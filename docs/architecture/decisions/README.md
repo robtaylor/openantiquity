@@ -92,6 +92,8 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0052](0052-an-emailed-link-never-says-whether-an-account-exists-keeps-its-token-out-of-logs-and-is-limited-in-layers.md) | An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers | Proposed |
 | [0053](0053-a-link-opened-in-another-browser-signs-in-only-when-the-address-is-typed-in-full.md) | A link opened in another browser signs in only when the address is typed in full | Proposed |
 | [0054](0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) | A handle given up is held back for a year, and an account holds back at most three | Proposed |
+| [0055](0055-deleting-an-account-keeps-what-was-contributed-credited-to-a-former-member.md) | Deleting an account keeps what was contributed, credited to a former member | Proposed |
+| [0056](0056-every-photo-is-drawn-again-into-a-new-file-one-at-a-time-in-a-process.md) | Every photo is drawn again into a new file, one at a time in a process | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
