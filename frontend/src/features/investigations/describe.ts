@@ -10,6 +10,7 @@
  * private investigation has one member (Decision 0009).
  */
 
+import { dayText } from "../../ui/dates.js";
 import { HANDLE_PATTERN } from "../account/handles.js";
 import type { InvestigationDetail, ItemKind, Member, Role, Unavailable, Visibility } from "./api.js";
 
@@ -109,11 +110,9 @@ export function cleanHandle(text: string): string | null {
   return HANDLE_PATTERN.test(handle) ? handle : null;
 }
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
-
+/** "1 November 2026", the day in Britain (`ui/dates.ts`). */
 export function dateText(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : DATE.format(date);
+  return dayText(value) ?? "";
 }
 
 /** "3 items", "1 item", "Nothing in it yet". */

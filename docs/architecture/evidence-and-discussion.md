@@ -256,7 +256,7 @@ The backend's tests are `tests/media/` and `tests/test_storage.py`.
 
 On one day a follow-up comes before a change of shape, and both before a step. "Add to the timeline" is offered where evidence may be added. It opens `KindChooser.tsx` with the follow-up kinds, then the evidence section's own form for the one chosen, so a visit gets the field-visit rules first.
 
-Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The rule for dates across the interface is [The interface](interface.md)'s.
+Every date on the page is written by `formatDate` in `describe.ts`, as the day in Britain. The rule for dates across the interface is [The interface](interface.md)'s.
 
 ## Downloads
 
@@ -301,7 +301,6 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 | What each evidence form asks for | `evidenceForms.ts` asks for more than `check_evidence_fields` requires, and `/meta` doesn't describe the fields | [Interface leftovers](../plans/interface-leftovers.md) |
 | An aerial photo's upload | The aerial-photo form demands a link and offers no upload, though the server takes either | [Interface leftovers](../plans/interface-leftovers.md) |
 | Removing evidence on a withdrawn finding | `delete_evidence` allows it and the interface offers Remove, while adding, voting and verifying are refused there | [Interface leftovers](../plans/interface-leftovers.md) |
-| Dates on a finding's page | Formatted in UTC, where the rest of the interface differs | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

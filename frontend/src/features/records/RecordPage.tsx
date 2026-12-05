@@ -8,6 +8,7 @@ import { useMeta } from "../../api/useMeta.js";
 import { formatGridRef, wgs84ToGrid } from "../../map/gridref.js";
 import { useMapStore, useViewAreaStore } from "../../map/store.js";
 import { Button } from "../../ui/Button.js";
+import { dayText } from "../../ui/dates.js";
 import { EmptyState } from "../../ui/EmptyState.js";
 import { Skeleton } from "../../ui/Skeleton.js";
 import { AddToInvestigation } from "../investigations/AddToInvestigation.js";
@@ -38,14 +39,6 @@ function showOnMap(record: RecordOut, imprecise: boolean): void {
   requestCamera({ lng: record.lon, lat: record.lat, zoom: imprecise ? wanted : Math.max(camera.zoom, wanted) });
 }
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
-
-function dateText(value: string | null): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : DATE.format(date);
-}
-
 /** Periods are shown by the vocabulary's label when the source used one of its ids, and as given otherwise. */
 function periodLabel(meta: Meta, value: string): string {
   return meta.vocab.periods.find((period) => period.id === value)?.label ?? value;
@@ -54,8 +47,8 @@ function periodLabel(meta: Meta, value: string): string {
 function RecordBody({ record, meta }: { record: RecordOut; meta: Meta }) {
   const shape = recordShape(record);
   const grid = wgs84ToGrid(record.lon, record.lat);
-  const copied = dateText(record.ingested_at);
-  const changed = dateText(record.source_updated_at);
+  const copied = dayText(record.ingested_at);
+  const changed = dayText(record.source_updated_at);
   const periods = record.periods.map((period) => periodLabel(meta, period));
 
   return (

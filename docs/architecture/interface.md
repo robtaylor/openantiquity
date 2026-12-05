@@ -153,17 +153,11 @@ State the server doesn't hold lives in Zustand stores made with `create`, one or
 
 ### Dates
 
-Dates are formatted by several `Intl.DateTimeFormat` instances in `en-GB`, and they don't agree on the time zone:
+A date shown as a day is the day in Britain, whatever the reader's own time zone. `dayText` in `ui/dates.ts` formats it in `en-GB` in `Europe/London` (`BRITISH_TIME`), and every day on a page goes through it: `formatDate` in `features/finding/describe.ts` for a finding's page, its byline, evidence, comments, timeline, shape changes, suggestions and keeping, mention cards, a person's page, the photo queue, the moderation screens and `whenWords` in `features/activity/time.ts` for anything over a week old; `dateText` in `features/investigations/describe.ts` for an investigation's start, its items and the list's "changed"; and a record's "copied" and "changed" dates (`ingested_at`, `source_updated_at`) on its page. `JOINED` in `features/people/describe.ts` gives the month a person joined in the same zone.
 
-| Formatter | Time zone | Used for |
-|---|---|---|
-| `formatDate` in `features/finding/describe.ts` | UTC | A finding's page: its byline, evidence, comments, timeline, shape changes, suggestions and keeping. Also mention cards, a person's page, the photo queue, the moderation screens, and `whenWords` in `features/activity/time.ts` for anything over a week old |
-| `JOINED` in `features/people/describe.ts` | UTC | When a person joined |
-| `dateText` in `features/records/RecordPage.tsx` | The browser's | A record's "copied" and "changed" dates (`ingested_at`, `source_updated_at`) |
-| `dateText` in `features/investigations/describe.ts` | The browser's | An investigation's start, its items and the list's "changed" |
-| `FULL` in `features/activity/time.ts`, `DUE` in `features/moderation/describe.ts` | The browser's | Exact times with the hour |
+A source that gives a date with no time is stored as midnight UTC: `he_turning_the_plough_2.record_date` does this for `source_updated_at`. Midnight UTC falls on the same day in Britain in summer and in winter, so the day shown is the day the source wrote. A time between midnight and one in the morning in British Summer Time shows as the British day, not the UTC one.
 
-A source that gives a date with no time is stored as midnight UTC: `he_turning_the_plough_2.record_date` does this for `source_updated_at`. A record's page formats it in local time, so west of Greenwich it shows the day before. On a finding's page a time between midnight and one in the morning in British Summer Time shows as the day before.
+Exact times with the hour, `FULL` in `features/activity/time.ts` and `DUE` in `features/moderation/describe.ts`, are in the browser's own zone.
 
 ## The UI kit
 
@@ -304,7 +298,6 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Dates | A record's page and investigations format dates in local time, a finding's page in UTC. A date-only value from a source, such as Turning the Plough's survey date, is stored as midnight UTC and shows the day before west of Greenwich | [Interface leftovers](../plans/interface-leftovers.md) |
 | The notices | Their words are drafts, not yet settled with legal advice | [Owner actions](../plans/owner-actions.md), WS16 |
 | The guide's views | `ea_hillshade` and `nls_hillshade` have no entry in `VIEW_NOTES`, so their cards show `/meta`'s description and no picture | [Interface leftovers](../plans/interface-leftovers.md) |
 | The repository's address | No route or `/meta` field gives it, so the interface holds its own copy in `SOURCE_URL` | [Interface leftovers](../plans/interface-leftovers.md) |
