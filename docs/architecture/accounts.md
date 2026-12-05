@@ -318,3 +318,7 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 - [Decision 0020 — Sign-in providers' pictures are not shown](decisions/0020-sign-in-providers-pictures-are-not-shown.md)
 - [Decision 0022 — Signed-out drafts belong to the tab that made them](decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.md)
 - [Decision 0024 — Drafts taken over at sign-in wait to be sent](decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.md)
+- [Decision 0051 — A provider sign-in keeps its flow in a signed cookie, and links accounts only by addresses it can trust](decisions/0051-a-provider-sign-in-keeps-its-flow-in-a-signed-cookie-and-links-accounts-only-by-addresses-it-can-trust.md) (Proposed)
+- [Decision 0052 — An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers](decisions/0052-an-emailed-link-never-says-whether-an-account-exists-keeps-its-token-out-of-logs-and-is-limited-in-layers.md) (Proposed)
+- [Decision 0053 — A link opened in another browser signs in only when the address is typed in full](decisions/0053-a-link-opened-in-another-browser-signs-in-only-when-the-address-is-typed-in-full.md) (Proposed)
+- [Decision 0054 — A handle given up is held back for a year, and an account holds back at most three](decisions/0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) (Proposed)

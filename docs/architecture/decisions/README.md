@@ -88,6 +88,10 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0048](0048-the-service-binds-0-0-0-0-so-only-requests-through-fly-s-proxy-reach-it.md) | The service binds 0.0.0.0, so only requests through Fly's proxy reach it | Proposed |
 | [0049](0049-answers-are-private-unless-they-are-the-same-for-everyone-and-findings-never-come-as-tiles.md) | Answers are private unless they are the same for everyone, and findings never come as tiles | Proposed |
 | [0050](0050-each-address-may-ask-for-2-400-tiles-a-minute-and-the-render-queue-keeps-drawing-within-the-server-s-means.md) | Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means | Proposed |
+| [0051](0051-a-provider-sign-in-keeps-its-flow-in-a-signed-cookie-and-links-accounts-only-by-addresses-it-can-trust.md) | A provider sign-in keeps its flow in a signed cookie, and links accounts only by addresses it can trust | Proposed |
+| [0052](0052-an-emailed-link-never-says-whether-an-account-exists-keeps-its-token-out-of-logs-and-is-limited-in-layers.md) | An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers | Proposed |
+| [0053](0053-a-link-opened-in-another-browser-signs-in-only-when-the-address-is-typed-in-full.md) | A link opened in another browser signs in only when the address is typed in full | Proposed |
+| [0054](0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) | A handle given up is held back for a year, and an account holds back at most three | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
