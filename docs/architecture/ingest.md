@@ -312,3 +312,4 @@ The runner, base, registry, CLI, loader base and lock tests are in `backend/test
 - [Decision 0011 — The Wikidata cross-walk is stored but kept off the map](decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.md)
 - [Decision 0043 — A download removes the copy it replaces before it fetches, and its partial file when the disk fills](decisions/0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.md)
 - [Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind](decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md)
+- [Decision 0047 — Ingest fails a run rather than store rows it doubts](decisions/0047-ingest-fails-a-run-rather-than-store-rows-it-doubts.md) (Proposed)
