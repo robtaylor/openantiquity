@@ -310,3 +310,4 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 - [Decision 0010 — People who answered are named only to those who may see answers](decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.md)
 - [Decision 0013 — Moderators hide what others posted and every moderation route needs the welcome step](decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.md)
 - [Decision 0019 — Answers and votes keep the weight they were given with](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)
+- [Decision 0056 — Every photo is drawn again into a new file, one at a time in a process](decisions/0056-every-photo-is-drawn-again-into-a-new-file-one-at-a-time-in-a-process.md) (Proposed)
