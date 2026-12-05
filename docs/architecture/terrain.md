@@ -368,3 +368,4 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 - [Decision 0012 — The national overview is built from our own mirror](decisions/0012-the-national-overview-is-built-from-our-own-mirror.md)
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
 - [Decision 0027 — The web app never fetches elevation, and a deploy checks the mirror first](decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.md)
+- [Decision 0050 — Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means](decisions/0050-each-address-may-ask-for-2-400-tiles-a-minute-and-the-render-queue-keeps-drawing-within-the-server-s-means.md) (Proposed)

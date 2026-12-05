@@ -502,7 +502,7 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 - **The client header can't be skipped.** Only an exact path in `FORM_POST_CALLBACK_PATHS`, for POST, is exempt. A pattern can't be.
 - **Rate limits are per process.** With several machines each keeps its own buckets.
 - **No inline script.** The app shell must not hold an inline `<script>`, and editing its inline `<style>` changes the hash the policy allows, worked out from the built `index.html`.
-- **The service stays bound to `0.0.0.0`.** The address it listens on is `FIELDCLUB_HOST`, set to `0.0.0.0` in `infra/Dockerfile`, and the header named by `FIELDCLUB_CLIENT_IP_HEADER` is believed from any sender ([The caller's address](#the-callers-address)). Only requests through Fly's proxy reach that address, so don't change the bind address. The reasoning waits for a decision record ([Decisions to write](../plans/decisions-to-write.md)).
+- **The service stays bound to `0.0.0.0`.** The address it listens on is `FIELDCLUB_HOST`, set to `0.0.0.0` in `infra/Dockerfile`, and the header named by `FIELDCLUB_CLIENT_IP_HEADER` is believed from any sender ([The caller's address](#the-callers-address)). Only requests through Fly's proxy reach that address, so don't change the bind address. The reasoning is in [Decision 0048](decisions/0048-the-service-binds-0-0-0-0-so-only-requests-through-fly-s-proxy-reach-it.md), proposed and awaiting the owner.
 
 ## Implementation status
 
@@ -551,3 +551,6 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 - [Decision 0009 — Contributors are 16 or over and there is no private messaging](decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)
 - [Decision 0013 — Moderators hide what others posted and every moderation route needs the welcome step](decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.md)
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
+- [Decision 0048 — The service binds 0.0.0.0, so only requests through Fly's proxy reach it](decisions/0048-the-service-binds-0-0-0-0-so-only-requests-through-fly-s-proxy-reach-it.md) (Proposed)
+- [Decision 0049 — Answers are private unless they are the same for everyone, and findings never come as tiles](decisions/0049-answers-are-private-unless-they-are-the-same-for-everyone-and-findings-never-come-as-tiles.md) (Proposed)
+- [Decision 0050 — Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means](decisions/0050-each-address-may-ask-for-2-400-tiles-a-minute-and-the-render-queue-keeps-drawing-within-the-server-s-means.md) (Proposed)
