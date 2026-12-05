@@ -108,7 +108,8 @@ function MapPanes({ meta, insets }: MapViewProps) {
   useProfileOnMap(mainMap, shownCompare);
   useAreaOnMap(mainMap, shownCompare);
   useScanOnMap(meta, mainMap, shownCompare);
-  useTerrainLoadingOnMap(meta, mainMap);
+  useTerrainLoadingOnMap(meta, mainMap, "main");
+  useTerrainLoadingOnMap(meta, shownCompare, "compare");
   useTileRefresh(meta, [mainMap, shownCompare]);
 
   // The handle moves within the part of the map that is not under the rail or the panel.
