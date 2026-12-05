@@ -278,6 +278,49 @@
   color: var(--text-muted);
 }
 
+/* An approximate height, which shows why when pressed. */
+.fc-status__why {
+  position: relative;
+}
+
+.fc-status__height {
+  min-height: 24px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fc-status__height:hover,
+.fc-status__height[aria-expanded="true"] {
+  color: var(--text);
+}
+
+.fc-status__height:focus-visible {
+  outline: 2px solid var(--focus-colour);
+  outline-offset: 1px;
+}
+
+.fc-status__why-text {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: min(320px, calc(100vw - 24px));
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  white-space: normal;
+}
+
 /* A small button inside the status bar, which is shorter than any standard control. */
 .fc-status__copy {
   position: relative;
