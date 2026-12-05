@@ -85,6 +85,9 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) | A maintainer's pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one | Accepted (2026-12-06) |
 | [0046](0046-the-schema-is-built-on-the-live-database-at-each-deploy-with-no-migration-history.md) | The schema is built on the live database at each deploy, with no migration history | Proposed |
 | [0047](0047-ingest-fails-a-run-rather-than-store-rows-it-doubts.md) | Ingest fails a run rather than store rows it doubts | Proposed |
+| [0048](0048-the-service-binds-0-0-0-0-so-only-requests-through-fly-s-proxy-reach-it.md) | The service binds 0.0.0.0, so only requests through Fly's proxy reach it | Proposed |
+| [0049](0049-answers-are-private-unless-they-are-the-same-for-everyone-and-findings-never-come-as-tiles.md) | Answers are private unless they are the same for everyone, and findings never come as tiles | Proposed |
+| [0050](0050-each-address-may-ask-for-2-400-tiles-a-minute-and-the-render-queue-keeps-drawing-within-the-server-s-means.md) | Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
