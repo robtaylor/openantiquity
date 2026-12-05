@@ -77,7 +77,7 @@ The interface decides or words each of these itself because no route gives it. T
 - A backend without the elevation supply's login answers each 1 m tile the mirror lacks `elevation_preparing` on the first request each minute and `elevation_credentials_missing` after it, so a contributor's clone draws no terrain. See [Terrain](../architecture/terrain.md).
 - The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason.
 - The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn't meet it.
-- The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`.
+- The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`. Done on 2026-12-05: each has two sentences from `docs/sources/`, and no picture.
 - `finding/NextSteps.tsx` shows a step code `/meta` doesn't name by its prompt, with no button. It could use the step's label.
 - The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md).
 - Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly.
