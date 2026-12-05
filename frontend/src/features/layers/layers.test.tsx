@@ -11,7 +11,7 @@ import { useMapCover, visibleCentre } from "../../map/visibleArea.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { BORDER_COVERAGE } from "../../test/fixtures/coverage.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
-import { json, mapReady, metaResponse, renderShell, setUpShellTests } from "../../test/shellHarness.js";
+import { json, liveMaps, mapReady, metaResponse, renderShell, setUpShellTests } from "../../test/shellHarness.js";
 import { useToastStore } from "../../ui/toastStore.js";
 import { useCoverageStore } from "./coverage/store.js";
 import { COVERAGE_LAYERS } from "./coverage/useCoverageOnMap.js";
@@ -643,6 +643,39 @@ describe("coverage", () => {
       const notice = await screen.findByTestId("coverage-notice");
       expect(regions.some((region) => region.contains(notice))).toBe(true);
       expect(regions.every((region) => region.isConnected)).toBe(true);
+    });
+
+    it("says why a tile of the terrain in the comparison pane was refused, and forgets it once that pane draws", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=osm_standard&c=composite");
+      await mapReady();
+      await waitFor(() => expect(liveMaps()).toHaveLength(2));
+      const [main, compare] = liveMaps();
+      if (!main || !compare) throw new Error("no comparison pane");
+      await ask(tile(), apiError(503, "elevation_unavailable", "Not now.")).done;
+      expect(await screen.findByTestId("coverage-notice")).toHaveTextContent(
+        /^Some of the terrain here can't be read just now\. Those parts are blank for now\.$/,
+      );
+      // The main pane coming to rest says nothing about the comparison pane's tiles.
+      act(() => main.fire("sourcedata", { dataType: "source", sourceId: "view-composite", tile: {} }));
+      act(() => main.fire("idle"));
+      expect(screen.getByText(/Those parts are blank for now/)).toBeInTheDocument();
+      // Nor does the comparison pane coming to rest with the tile still blank.
+      act(() => compare.fire("idle"));
+      expect(screen.getByText(/Those parts are blank for now/)).toBeInTheDocument();
+      // Drawn there with nothing refused, there is nothing left to say.
+      act(() => compare.fire("sourcedata", { dataType: "source", sourceId: "view-composite", tile: {} }));
+      act(() => compare.fire("idle"));
+      expect(screen.queryByText(/Those parts are blank for now/)).toBeNull();
+    });
+
+    it("forgets a refusal in the comparison pane when the comparison is closed", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=osm_standard&c=composite");
+      await mapReady();
+      await waitFor(() => expect(liveMaps()).toHaveLength(2));
+      await ask(tile(), apiError(503, "elevation_unavailable", "Not now.")).done;
+      expect(await screen.findByText(/can't be read just now/)).toBeInTheDocument();
+      act(() => useMapStore.getState().setCompareView(null));
+      expect(screen.queryByText(/can't be read just now/)).toBeNull();
     });
 
     it("forgets a refusal when another view is chosen", async () => {

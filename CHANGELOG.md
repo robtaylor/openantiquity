@@ -93,6 +93,7 @@ OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is
 - Moderators can look up a banned or a deleted account. The lookup offers the roles, the ban or the lifting of one that the server allows for that person, and says why it doesn't offer the rest. A ban is given from the lookup: a reported person's card and each "Could be trusted" card link to it.
 - Every date is the day in Britain, wherever you read it from. A record's survey date no longer shows as the day before west of Greenwich, and something done just after midnight in summer no longer shows as the day before on a finding's page.
 - The guide says what the Environment Agency's and the National Library of Scotland's hillshades are and what each is good for.
+- While two layers are compared, the map says why terrain on the right-hand side is blank, as it already did for the left.
 
 ### Changed
 

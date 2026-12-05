@@ -75,7 +75,7 @@ The interface decides or words each of these itself because no route gives it. T
 - Dates are formatted in local time on a record's page and in investigations, and in UTC on a finding's page. West of Greenwich a date with no time can show a day early. One rule for all three. See [The interface](../architecture/interface.md). Done on 2026-12-05: every day shown is the day in Britain (`ui/dates.ts`).
 - With every terrain tile in view refused and the street overlay off, the map is black apart from the notice. The default layers include the streets. See [The map](../architecture/map.md).
 - A backend without the elevation supply's login answers each 1 m tile the mirror lacks `elevation_preparing` on the first request each minute and `elevation_credentials_missing` after it, so a contributor's clone draws no terrain. See [Terrain](../architecture/terrain.md).
-- The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason.
+- The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason. Done on 2026-12-05: the notice watches both panes.
 - The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn't meet it.
 - The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`. Done on 2026-12-05: each has two sentences from `docs/sources/`, and no picture.
 - `finding/NextSteps.tsx` shows a step code `/meta` doesn't name by its prompt, with no button. It could use the step's label.
