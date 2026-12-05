@@ -322,3 +322,4 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 - [Decision 0052 — An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers](decisions/0052-an-emailed-link-never-says-whether-an-account-exists-keeps-its-token-out-of-logs-and-is-limited-in-layers.md) (Proposed)
 - [Decision 0053 — A link opened in another browser signs in only when the address is typed in full](decisions/0053-a-link-opened-in-another-browser-signs-in-only-when-the-address-is-typed-in-full.md) (Proposed)
 - [Decision 0054 — A handle given up is held back for a year, and an account holds back at most three](decisions/0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) (Proposed)
+- [Decision 0055 — Deleting an account keeps what was contributed, credited to a former member](decisions/0055-deleting-an-account-keeps-what-was-contributed-credited-to-a-former-member.md) (Proposed)
