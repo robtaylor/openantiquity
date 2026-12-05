@@ -335,3 +335,4 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 - [Decision 0015 — Records are hidden during a blind second look](decisions/0015-records-are-hidden-during-a-blind-second-look.md)
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
 - [Decision 0036 — The map puts findings first, and record counts are a choice](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)
+- [Decision 0049 — Answers are private unless they are the same for everyone, and findings never come as tiles](decisions/0049-answers-are-private-unless-they-are-the-same-for-everyone-and-findings-never-come-as-tiles.md) (Proposed)
