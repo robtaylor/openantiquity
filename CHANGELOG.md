@@ -94,6 +94,7 @@ OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is
 - Every date is the day in Britain, wherever you read it from. A record's survey date no longer shows as the day before west of Greenwich, and something done just after midnight in summer no longer shows as the day before on a finding's page.
 - The guide says what the Environment Agency's and the National Library of Scotland's hillshades are and what each is good for.
 - While two layers are compared, the map says why terrain on the right-hand side is blank, as it already did for the left.
+- A height in the status bar marked ≈ can be pressed, by keyboard or by touch, to say why it is only approximate. The reason used to show only when a mouse rested on it.
 
 ### Changed
 
