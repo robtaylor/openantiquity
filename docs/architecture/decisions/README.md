@@ -94,6 +94,9 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0054](0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) | A handle given up is held back for a year, and an account holds back at most three | Proposed |
 | [0055](0055-deleting-an-account-keeps-what-was-contributed-credited-to-a-former-member.md) | Deleting an account keeps what was contributed, credited to a former member | Proposed |
 | [0056](0056-every-photo-is-drawn-again-into-a-new-file-one-at-a-time-in-a-process.md) | Every photo is drawn again into a new file, one at a time in a process | Proposed |
+| [0057](0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) | A finding seen only as its square isn't placed more closely through its records, its title or a distance | Proposed |
+| [0058](0058-a-step-a-vote-caused-names-no-evidence-item.md) | A step a vote caused names no evidence item | Proposed |
+| [0059](0059-a-mention-keeps-a-thumbnail-only-from-youtube-s-and-vimeo-s-image-hosts.md) | A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
