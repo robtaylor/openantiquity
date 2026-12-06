@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { AVEBURY, openMap, panelTitled } from "./support/app.js";
 import { expect, test } from "./support/fixtures.js";
 import { apiRoute } from "./support/network.js";
-import { answerCompositeTiles, drawCompositeHere, repeated, serveProfile } from "./support/terrain.js";
+import { answerCompositeTiles, drawCompositeHere, PROFILE_NOTES, repeated, serveProfile } from "./support/terrain.js";
 
 /**
  * What the map and the height profile say when the server refuses terrain:
@@ -124,7 +124,9 @@ test.describe("a refused height profile", () => {
         status: 429,
         contentType: "application/json",
         headers: { "Retry-After": "2" },
-        body: JSON.stringify({ error: { code: "rate_limited", message: "Too many requests." } }),
+        body: JSON.stringify({
+          error: { code: "rate_limited", message: "Too many requests.", note: PROFILE_NOTES.rate_limited },
+        }),
       });
     });
     await openMap(page, `${LINE}${AVEBURY}`);
@@ -146,7 +148,13 @@ test.describe("a refused height profile", () => {
         status: 503,
         contentType: "application/json",
         headers: { "Retry-After": "1" },
-        body: JSON.stringify({ error: { code: "elevation_unavailable", message: "Elevation isn't available." } }),
+        body: JSON.stringify({
+          error: {
+            code: "elevation_unavailable",
+            message: "Elevation isn't available.",
+            note: PROFILE_NOTES.elevation_unavailable,
+          },
+        }),
       });
     });
     await openMap(page, `${LINE}${AVEBURY}`);

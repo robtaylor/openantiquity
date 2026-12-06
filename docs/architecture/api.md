@@ -54,7 +54,7 @@ Every error leaves the app as one envelope (`errors.py`):
 {"error": {"code": "finding_not_found", "message": "There's no finding with that id.", "request_id": "3f2a9c01b7de4410"}}
 ```
 
-`details` is present only when the error has some, and `request_id` whenever the error is raised while a request is handled.
+`details` is present only when the error has some, and `request_id` whenever the error is raised while a request is handled. `note` is present only where the route that refused knows better than `message` what to tell the person who met it: the terrain routes give one ([Terrain](terrain.md#refusals)). A client reads it as optional.
 
 - Every error raised on purpose is a subclass of `AppError` with a stable `code`, a status and a default `message`. The interface may show `message` and decides what to do by `code`.
 - A request that fails validation is 422 `validation_error`, with `details` a list of `{field, message}`, `field` being the path to it, such as `body.title`.

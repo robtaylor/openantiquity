@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The notices about terrain the map and the height profile can't get take their words from the server that refused, so they can't drift from it. Nothing changes in what they say.
 - The welcome sheet offers only the age bands this copy of the site accepts, and says its own minimum age.
 - The height under the pointer says plainly when a copy of the site doesn't fetch the one-metre LIDAR, rather than that it hasn't yet.
 - The guide's account of how a finding climbs says that moderators' and admins' answers count as a trusted member's.

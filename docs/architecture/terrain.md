@@ -172,6 +172,8 @@ Each refusal is in the error envelope that [API](api.md) describes. Errors carry
 
 A tile that touches several 5 km tiles is refused whole while any of them is missing.
 
+Each refusal of a map tile also carries `error.note`, a sentence for the person looking at the map, in the words of `TILE_NOTES` (`terrain/refusals.py`): one for `tiles_busy`, `rate_limited`, `elevation_unavailable`, `elevation_preparing`, `elevation_fetch_failed`, and the same two sentences for `elevation_credentials_missing` and `elevation_supply_refused`. A profile's refusals carry the words of `PROFILE_NOTES` for `rate_limited`, `elevation_unavailable` and `elevation_preparing`. Any other code, `elevation_busy` among them, has no note. The notes are added by the `noting` dependency listed first on the tile router and on the profile route, so the rate limit's refusal gets one too. The interface shows `note` and holds no words of its own.
+
 ### Never waiting
 
 No request waits for a tile to be added to the mirror ([Decision 0016](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)). `Prefetcher.request(names)` (`terrain/prefetch.py`) does three things for each named tile the mirror lacks:
@@ -357,7 +359,6 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 | Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
 | The North York Moors | 351 km² with no data, drawn at sea level by the DEM, until Defra's post-2022 tiles fill it | [Plan: v1 England](../plans/v1-england.md), WS2 |
 | A contributor without the supply's login | A backend without `DEFRA_SFTP_*` draws only what its mirror and source folders hold, which in a fresh clone is nothing. Every other 1 m tile is answered `elevation_preparing` once a minute and `elevation_credentials_missing` for the rest of it | [Interface leftovers](../plans/interface-leftovers.md) |
-| Words for terrain refusals | The refusal messages are in the error envelope, but the interface words each terrain refusal code itself, tile and profile alike | [Interface leftovers](../plans/interface-leftovers.md) |
 | A profile's limits | No route serves `MAX_PROFILE_VERTICES`, `MAX_PROFILE_SAMPLES` or `MAX_PROFILE_M`, so the interface holds copies of the first two | [Interface leftovers](../plans/interface-leftovers.md) |
 | A server that adds nothing | It answers a missing tile `elevation_preparing` once a minute before `elevation_unavailable`, where Decision 0027 point 2 has `elevation_unavailable` alone | [Interface leftovers](../plans/interface-leftovers.md) |
 | Per-survey provenance | Each 5 km tile carries only the years its surveys were flown (`years.py`), not which survey each pixel came from, where Decision 0006 point 4 has per-survey provenance | [Interface leftovers](../plans/interface-leftovers.md) |

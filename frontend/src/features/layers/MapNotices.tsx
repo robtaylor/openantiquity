@@ -14,36 +14,22 @@ import "./layers.css";
 /** The lead said while the terrain here is still being drawn, whether a tile was put off for it or is slow. */
 const PREPARING = "Preparing the terrain here…";
 
-/**
- * What each refusal of a terrain tile means, by its code. The live site
- * sends the first three; the rest are met only in development, where the
- * server fetches elevation from the supply. A code with no entry here says
- * nothing, and a slow tile is left to the timer's words.
- */
-const REFUSAL_LEADS: Readonly<Record<string, string>> = {
-  tiles_busy: "The terrain server is busy.",
-  rate_limited: "The map has asked for a lot of terrain at once.",
-  elevation_unavailable: "Some of the terrain here can't be read just now.",
-  elevation_preparing: PREPARING,
-  elevation_fetch_failed: "Some of the terrain here couldn't be fetched.",
-};
-
-/** The words for a refused tile, or null when its code is one this build has nothing to say about. */
+/** The words for a refused tile, in the server's own, or null when it gave none. */
 export function refusalWords(refusal: TerrainRefusal): ReactNode {
-  const { code } = refusal;
-  if (code === null) return null;
+  const { code, note } = refusal;
+  if (note === null) return null;
   if (isSupplyNotSetUp(code)) {
+    // The note is two sentences, and the first is the lead. Nothing follows: the tile isn't asked for again.
+    const [, lead = note, rest = ""] = /^(.+?[.…])(?:\s+(.*))?$/s.exec(note) ?? [];
     return (
       <>
-        <strong>No terrain here yet.</strong> This copy of the site can't fetch more, so these parts stay blank.
+        <strong>{lead}</strong> {rest}
       </>
     );
   }
-  const lead = Object.hasOwn(REFUSAL_LEADS, code) ? REFUSAL_LEADS[code] : undefined;
-  if (lead === undefined) return null;
   return (
     <>
-      <strong>{lead}</strong> {refusal.retrying ? "Asking again in a moment." : "Those parts are blank for now."}
+      <strong>{note}</strong> {refusal.retrying ? "Asking again in a moment." : "Those parts are blank for now."}
     </>
   );
 }
