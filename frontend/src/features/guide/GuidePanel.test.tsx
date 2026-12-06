@@ -92,7 +92,9 @@ describe("the guide", () => {
     const panel = await openGuide();
     const ladder = within(panel.getByRole("region", { name: "How a finding climbs" }));
     expect(
-      ladder.getByText(/A member's answer counts for 1, a trusted member's for 1\.5 and an archaeologist's for 3\./),
+      ladder.getByText(
+        /A member's answer counts for 1, a trusted member's, a moderator's or an admin's for 1\.5 and an archaeologist's for 3\./,
+      ),
     ).toBeInTheDocument();
     const steps = within(ladder.getByRole("list", { name: "The steps" })).getAllByRole("listitem");
     expect(steps.map((step) => step.querySelector(".fc-tier-badge")?.textContent)).toEqual(

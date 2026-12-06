@@ -156,9 +156,9 @@ An active, unbanned member who reaches 50 points (`TRUSTED_AT`) becomes eligible
 
 ## The ladder's numbers in /meta and the guide
 
-`/meta` gives the ladder's numbers in its `ladder` block, built by `meta.build_ladder` from `THRESHOLDS` and the role weights, never copied: `weights` (`member`, `trusted`, `expert`), `seen`, `corroborated`, `probable`, `evidence`, `disputed` and `ruled_out`. `vocab.tiers` gives each tier's label, description and `base_score`, and `vocab.states`, `vocab.checks`, `vocab.explanations` and `vocab.next_steps` the rest.
+`/meta` gives the ladder's numbers in its `ladder` block, built by `meta.build_ladder` from `THRESHOLDS` and the role weights, never copied: `weights` (every role, `member`, `trusted`, `expert`, `moderator` and `admin`), `seen`, `corroborated`, `probable`, `evidence`, `disputed` and `ruled_out`. `vocab.tiers` gives each tier's label, description and `base_score`, and `vocab.states`, `vocab.checks`, `vocab.explanations` and `vocab.next_steps` the rest.
 
-The guide's section "How a finding climbs" (`features/guide/GuidePanel.tsx`, `ladder.ts`) writes each rule in words with the numbers from `/meta`, and names every step and state by its `/meta` label. It holds no threshold. The sentences around the numbers are the interface's own, in `TIER_WORDS` and `STATE_WORDS`. A step or state with no entry there shows its `/meta` description alone, as Spotted and On record do. `shareWords` writes a share as "2 in 3" when it is a fraction with a denominator up to 10, and as a percentage otherwise. `shareRangeWords` writes the two ends of the disputed band alike, so with `/meta`'s 0.33 they read "33%" and "67%". The weights sentence names members, trusted members and archaeologists, because `ladder.weights` has no field for moderators and admins.
+The guide's section "How a finding climbs" (`features/guide/GuidePanel.tsx`, `ladder.ts`) writes each rule in words with the numbers from `/meta`, and names every step and state by its `/meta` label. It holds no threshold. The sentences around the numbers are the interface's own, in `TIER_WORDS` and `STATE_WORDS`. A step or state with no entry there shows its `/meta` description alone, as Spotted and On record do. `shareWords` writes a share as "2 in 3" when it is a fraction with a denominator up to 10, and as a percentage otherwise. `shareRangeWords` writes the two ends of the disputed band alike, so with `/meta`'s 0.33 they read "33%" and "67%". The weights sentence names moderators and admins beside the role whose weight they share, when `ladder.weights` gives theirs (`weightWords`). From a server older than those fields it names members, trusted members and archaeologists alone.
 
 ## Second looks
 
@@ -307,7 +307,6 @@ The engine's tests are in `backend/tests/confidence/`: every tier and state boun
 | Part | Gap | Tracking |
 |---|---|---|
 | The disputed share in `/meta` | `ladder.disputed.ratio_low` and `ruled_out.ratio` are 0.33, so the guide writes "33%" beside "67%". The sentences around the numbers are the interface's own (`TIER_WORDS`, `STATE_WORDS`) | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
-| Moderators' and admins' weight in `/meta` | `ladder.weights` has `member`, `trusted` and `expert` only, with no field saying moderators and admins weigh as trusted | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 | `known` from the finder's own record link | An archaeologist finder's own `same_as` link (weight 3.0, above `known_weight` 2.0) makes the finding `known` with nobody else's input, against [Decision 0003](decisions/0003-confidence-ladder.md) point 5. `_evidence_status` tests no independence for `matches_record` | [Interface leftovers](../plans/interface-leftovers.md) |
 | Help wanted's words | The kinds of helper and each strand's name are held in `features/help/kinds.ts`. No route gives them | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 

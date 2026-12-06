@@ -500,14 +500,9 @@ def test_each_evidence_kind_says_whether_it_is_a_follow_up(meta: dict) -> None:
 def test_the_ladder_numbers_are_the_engine_s_own(meta: dict) -> None:
     """Every threshold the engine uses is stated once, with the engine's value, and so are the weights."""
     ladder = meta["ladder"]
-    assert ladder["weights"] == {
-        "member": vocab.role_weight(vocab.Role.MEMBER),
-        "trusted": vocab.role_weight(vocab.Role.TRUSTED),
-        "expert": vocab.role_weight(vocab.Role.EXPERT),
-    }
-    assert ladder["weights"] == {"member": 1.0, "trusted": 1.5, "expert": 3.0}
-    # Moderators and admins count as trusted, so a guide stating three weights says it all.
-    assert {vocab.role_weight(role) for role in vocab.Role} == set(ladder["weights"].values())
+    # Every role's weight, so the guide needn't know that moderators and admins count as trusted.
+    assert ladder["weights"] == {role.value: vocab.role_weight(role) for role in vocab.Role}
+    assert ladder["weights"] == {"member": 1.0, "trusted": 1.5, "expert": 3.0, "moderator": 1.5, "admin": 1.5}
     stated = {
         "seen_weight": ladder["seen"]["weight"],
         "seen_observers": ladder["seen"]["observers"],

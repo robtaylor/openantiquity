@@ -348,7 +348,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
   "notices": {"field_visit": {"england": ["..."], "scotland": ["..."], "wales": ["..."], "northern_ireland": ["..."]}, "field_visit_16_17": "...", "sensitivity": "...", "find_reporting": {"england": {"scheme": "Portable Antiquities Scheme", "url": "https://finds.org.uk/", "text": "..."}}},
   "terrain": {"fine_minzoom": 13, "catalogue_tiles": 5877, "mirrored_tiles": 430, "overview": {"built": true, "built_at": "2026-11-10T09:00:00Z", "tiles": 412, "covers_mirror": false}},
   "ladder": {
-    "weights": {"member": 1.0, "trusted": 1.5, "expert": 3.0},
+    "weights": {"member": 1.0, "trusted": 1.5, "expert": 3.0, "moderator": 1.5, "admin": 1.5},
     "seen": {"weight": 2.0, "observers": 2, "ratio": 0.6666666666666666},
     "corroborated": {"strands": 2, "class_agreement": 0.6666666666666666, "class_people": 2, "class_support": 2.0},
     "probable": {"check_weight": 2.0, "check_margin": 2.0, "seen_without_reviewer": 7.0},
@@ -446,7 +446,7 @@ The confidence engine's `Thresholds`, every field once, and the role weights, re
 
 | Field | Holds |
 |---|---|
-| `weights` | `member`, `trusted`, `expert` |
+| `weights` | Every role's weight: `member`, `trusted`, `expert`, `moderator`, `admin`. `parseMeta` checks the first three, and the interface reads `moderator` and `admin` as optional |
 | `seen` | `weight`, `observers`, `ratio` |
 | `corroborated` | `strands`, `class_agreement`, `class_people`, `class_support` |
 | `probable` | `check_weight`, `check_margin`, `seen_without_reviewer` |
@@ -532,7 +532,6 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 |---|---|---|
 | Why outbound HTTP has more than one client | Decision 0001, point 3, says one shared client. `safe_fetch` keeps a guarded client of its own for addresses others chose, and the GB1900 gazetteer connector builds one for its certificate. Both are deliberate, and no decision record holds why | [Decisions to write](../plans/decisions-to-write.md), WS2 |
 | The disputed share | `ladder.disputed.ratio_low` and `ladder.ruled_out.ratio` are 0.33, not an exact fraction | [Interface leftovers](../plans/interface-leftovers.md) |
-| Moderators' and admins' weight | No field of `/meta` says that moderators and admins weigh as trusted. `ladder.weights` has `member`, `trusted` and `expert` alone | [Interface leftovers](../plans/interface-leftovers.md) |
 | The points needed for trusted | No route gives it. The interface holds 50 as `TRUSTED_AT` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | Which parts of moderation a role opens | Copied from the server's checks into `isModerator`, `isAdmin` and `mayApprovePhotos` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |

@@ -52,10 +52,24 @@ export function timesWords(value: number): string {
   return value === 2 ? "twice" : `${numberWords(value)} times`;
 }
 
-/** "A member's answer counts for 1, a trusted member's for 1.5 and an archaeologist's for 3." */
+/**
+ * "A member's answer counts for 1, a trusted member's, a moderator's or an
+ * admin's for 1.5 and an archaeologist's for 3." A moderator and an admin are
+ * named beside the role they weigh as, when `/meta` gives their weights, as a
+ * server older than those fields doesn't.
+ */
 export function weightWords(meta: Meta): string {
-  const { member, trusted, expert } = meta.ladder.weights;
-  return `A member's answer counts for ${numberWords(member)}, a trusted member's for ${numberWords(trusted)} and an archaeologist's for ${numberWords(expert)}.`;
+  const { member, trusted, expert, moderator, admin } = meta.ladder.weights;
+  const named = { trusted: ["a trusted member's"], expert: ["an archaeologist's"] };
+  for (const [whose, weight] of [
+    ["a moderator's", moderator],
+    ["an admin's", admin],
+  ] as const) {
+    if (weight === trusted) named.trusted.push(whose);
+    else if (weight === expert) named.expert.push(whose);
+  }
+  const or = (people: string[]) => listWords(people, "or");
+  return `A member's answer counts for ${numberWords(member)}, ${or(named.trusted)} for ${numberWords(trusted)} and ${or(named.expert)} for ${numberWords(expert)}.`;
 }
 
 export interface RuleWords {

@@ -96,11 +96,7 @@ def build_ladder() -> schema.Ladder:
     t = THRESHOLDS
     weight = vocab.role_weight
     return schema.Ladder(
-        weights=schema.LadderWeights(
-            member=weight(vocab.Role.MEMBER),
-            trusted=weight(vocab.Role.TRUSTED),
-            expert=weight(vocab.Role.EXPERT),
-        ),
+        weights=schema.LadderWeights(**{role.value: weight(role) for role in vocab.Role}),
         seen=schema.SeenRule(weight=t.seen_weight, observers=t.seen_observers, ratio=t.seen_ratio),
         corroborated=schema.CorroboratedRule(
             strands=t.corroborating_strands,
