@@ -24,7 +24,7 @@ Write a decision record for each choice whose reason was held only by `docs/ARCH
 
 ## Where things stand (2026-12-06)
 
-- WS1 The reasons, by topic: drafted, awaiting the owner. 35 entries were kept from a reading of the whole contract against every decision record. An entry was left out when a record already holds its reason. Decisions 0046 to 0068 are Proposed drafts covering 34 of them, written from the contract, the code and the commit history, with the alternatives that history shows. Where none could be found, a record says so. No entry is struck until the owner has read the drafts. Line 520's entry has no draft, because features now add sources and layers of their own to the main map's style, so the contract's reason no longer describes the code.
+- WS1 The reasons, by topic: drafted, awaiting the owner. 35 entries were kept from a reading of the whole contract against every decision record. An entry was left out when a record already holds its reason. Decisions 0046 to 0068, and 0071, which took the lock timeout out of 0046, are Proposed drafts covering 34 of them, written from the contract, the code and the commit history, with the alternatives that history shows. Where none could be found, a record says so. No entry is struck until the owner has read the drafts. Line 520's entry has no draft, because features now add sources and layers of their own to the main map's style, so the contract's reason no longer describes the code.
 - WS2 Records that need a successor: drafted, awaiting the owner. Decision 0069 would supersede Decision 0001 and Decision 0070 would supersede Decision 0006. Both old records keep their status lines and stay where they are until the owner accepts the successors.
 
 ## Workstreams
