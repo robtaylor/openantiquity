@@ -191,6 +191,9 @@ class SftpFetcher:
         self._clock = clock
         self._refused: tuple[float, SupplyRefusedError] | None = None
         self._pool: sftp.SessionPool | None = None
+        # True once `refuse_if_not_set_up` found a fault other than a missing login,
+        # such as a missing host key file.
+        self._set_up_fault = False
         self._guard = threading.Lock()
 
     def _get_pool(self) -> sftp.SessionPool:
@@ -202,9 +205,20 @@ class SftpFetcher:
     def refuse_if_not_set_up(self) -> None:
         """Raise `CredentialsMissingError` at once when the supply's login isn't set, as a fetch would.
 
-        Makes no connection: the connector only checks the settings, and the pool connects on first use.
+        Makes no connection: the connector only checks the settings, and the
+        pool connects on first use. Any other fault of the set-up, such as a
+        missing host key file, is left for a fetch to report, and the
+        connector isn't built for this check again, since it logs that fault
+        each time.
         """
-        self._get_pool()
+        if self._set_up_fault:
+            return
+        try:
+            self._get_pool()
+        except CredentialsMissingError:
+            raise
+        except AppError:
+            self._set_up_fault = True
 
     def fetch(self, tile: SourceTile, work_dir: Path) -> Fetched | None:
         refused = self._refused
@@ -372,9 +386,6 @@ class Mirror:
                 except CredentialsMissingError as exc:
                     exc.expected = True
                     raise
-                except AppError:
-                    # Some other fault of the set-up, such as a missing host key file: the fetch says it.
-                    pass
             return
 
     def _refuse_if_failed(self, name: str) -> None:
