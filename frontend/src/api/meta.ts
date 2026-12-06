@@ -215,10 +215,15 @@ export interface NextStepRule {
 export interface SensitivityLevel {
   id: string;
   label: string;
-  /** Who sees the exact place, in a sentence or three, downloads included. */
+  /** Who sees the exact place and who sees the square, in a sentence. An older server adds the downloads rule. */
   who_sees: string;
   /** Why someone shown only the square isn't shown the place, and what would change that. Null for open. */
   square_sentence: string | null;
+  /**
+   * Who a download gives the exact place to, when fewer people than the page
+   * shows it to, or null. Absent from a server older than the field.
+   */
+  downloads?: string | null;
   /** The kinds of viewer who see the exact place, such as "member" or "moderator". */
   exact_for: string[];
 }
@@ -556,6 +561,7 @@ export function parseMeta(value: unknown): Meta {
         typeof level.label === "string" &&
         typeof level.who_sees === "string" &&
         (level.square_sentence === null || typeof level.square_sentence === "string") &&
+        (level.downloads === undefined || level.downloads === null || typeof level.downloads === "string") &&
         isStringArray(level.exact_for),
       'each of "vocab.sensitivity_levels" needs an id, a label, who sees it and its square sentence',
     );

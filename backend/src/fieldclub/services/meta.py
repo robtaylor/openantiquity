@@ -82,6 +82,7 @@ def build_vocab() -> schema.Vocab:
                 label=item.label,
                 who_sees=item.who_sees,
                 square_sentence=item.square_sentence,
+                downloads=item.downloads,
                 exact_for=[viewer for viewer in vocab.SensitivityViewer if viewer in item.exact_for],
             )
             for item in vocab.SENSITIVITY_LEVELS

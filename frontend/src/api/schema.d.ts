@@ -5541,6 +5541,8 @@ export interface components {
          * @description The words for one location level (Decision 0005), true of `services.sensitivity`.
          */
         SensitivityLevelOut: {
+            /** Downloads */
+            downloads: string | null;
             /** Exact For */
             exact_for: components["schemas"]["SensitivityViewer"][];
             id: components["schemas"]["Sensitivity"];

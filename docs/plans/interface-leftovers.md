@@ -24,7 +24,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 
 ## Where things stand (2026-11-30)
 
-- WS1 Routes for what the interface still holds: in progress. The first three items are done, and the fourth is served, waiting on the owner's choice about the card.
+- WS1 Routes for what the interface still holds: in progress. The first three items are done, the fourth is served, waiting on the owner's choice about the card, and the fifth is done.
 - WS2 Small faults in the interface: not started.
 - WS3 The LERC abort, reported upstream: not started.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
@@ -52,7 +52,7 @@ The interface decides or words each of these itself because no route gives it. T
 - **Done.** **Why an action isn't allowed, in the server's words.** Each of a person's `actions` on `GET /mod/users/{handle}` now carries the route's `message`, and the interface shows it in place of its own sentences. `not_eligible`'s message gives the points the person has. See [Moderation](../architecture/moderation.md).
 - **Done.** **What a moderator may do to a finding.** A finding's `actions` now carry `hide` and `show`, and `FindingModeration.tsx` shows itself and offers levels by them and by `raise_level` and `lower_level`. `HideButton.tsx` on comments and evidence still decides by a rule of its own: their `actions` say nothing about hiding. See [Moderation](../architecture/moderation.md).
 - **Served.** **The report queue's people.** Each report on a person carries `person_actions`, as `GET /mod/users/{handle}` gives `actions`. The card doesn't read them yet: whether the Ban button comes back on the card is the owner's choice, under "Choices for the owner".
-- **`who_sees` for the protected level as one sentence**, with the rule about downloads in a field of its own. It is three sentences today, which is long for the marking form on a phone. See [Location sensitivity](../architecture/sensitivity.md).
+- **Done.** **`who_sees` for the protected level as one sentence**, with the rule about downloads in `downloads`, a field of its own that the interface reads as optional. The marking form shows `who_sees` alone. See [Location sensitivity](../architecture/sensitivity.md).
 - **Ladder numbers as exact fractions.** `/meta` gives the disputed share as 0.33, so the guide writes "33%" beside "67%". One third would read better. The sentences around the numbers are the client's, and `/meta` has no field saying that moderators and admins weigh as trusted. See [Confidence and second looks](../architecture/confidence.md).
 - **Elevation words.** A sentence for each `elevation_status` of `GET /geo/point`, a status that tells "this server isn't set up to fetch" from "failed", and a sentence for each terrain refusal code, tile and profile alike. See [Terrain](../architecture/terrain.md).
 - **A notebook note that joins figures into a grid reference.** Markup such as `SU 123**456**` makes a reference the text as typed doesn't hold. The printable report shows such a note as plain text (`services/notes_markdown.py`), and the interface's renderer can't know to. Nothing checks a note for positions when it is saved: the guard hides positions when the note is read, and only in the text as typed. The server should refuse the note when it is saved, or tell the interface to show it plain.
