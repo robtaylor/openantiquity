@@ -197,7 +197,6 @@ A pull request from a branch of this repository gets a preview of the whole site
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Shots for investigations | "The lists" failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The stand-in isn't shared: `serveInvestigations` makes a new `FakeInvestigations` for each page, and the shots configuration doesn't run a file's tests in parallel | [Interface leftovers](../plans/interface-leftovers.md) |
 | Shots in CI | CI doesn't run `pnpm shots` | [Interface leftovers](../plans/interface-leftovers.md) |
 | Comparing form screenshots | Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly | [Interface leftovers](../plans/interface-leftovers.md) |
 

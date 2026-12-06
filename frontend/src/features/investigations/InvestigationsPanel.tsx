@@ -46,7 +46,10 @@ function useInvestigationList(scope: ListId, bbox: string | null, enabled: boole
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor ?? null,
     enabled,
-    placeholderData: keepPreviousData,
+    // The public list keeps what it showed while the box it is narrowed to changes. Another list's
+    // investigations are never kept under this one's tab: under Invitations they would each offer Accept.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === scope ? keepPreviousData(previous) : undefined,
     retry: (failures, error) => failures < 1 && isTransient(error),
   });
 }

@@ -148,6 +148,22 @@ describe("the list", () => {
     expect(api.calls.find((call) => call.method === "POST")?.body).toEqual({ title: "Hollow ways" });
   });
 
+  it("never shows one list's investigations under another's tab while that list loads", async () => {
+    signIn(ADA);
+    fake.seed({ title: "Barrows of Overton Down", owner: ADA });
+    fake.seed({ title: "Hollow ways to the ford", owner: ADA });
+    const user = userEvent.setup();
+    renderShell("/investigations?list=mine");
+    const list = await panel("Investigations");
+    await within(list).findByRole("link", { name: /Hollow ways to the ford/ });
+    // The invitations never come, so whatever shows under their tab is what was kept from before.
+    held = /^\/investigations$/;
+    await user.click(within(list).getByRole("tab", { name: "Invitations" }));
+    expect(within(list).queryByRole("button", { name: "Accept" })).toBeNull();
+    expect(within(list).queryByRole("link", { name: /Hollow ways to the ford/ })).toBeNull();
+    expect(within(list).getByText("Loading the investigations")).toBeInTheDocument();
+  });
+
   it("lets someone invited accept from the list", async () => {
     signIn(MARY);
     const id = fake.seed({ title: "Enclosures of the Kennet", owner: GUS, visibility: "unlisted" });
