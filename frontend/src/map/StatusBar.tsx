@@ -86,6 +86,38 @@ export function heightReadout(
 }
 
 /**
+ * An approximate or missing height, and why. A title reaches only a mouse, so
+ * the height is a button that shows the reason above the bar to a keyboard or
+ * a finger, and closes again on Escape or a press elsewhere. While it is
+ * closed the reason is in the page as visually hidden text, so a screen reader
+ * reads it in line after the height.
+ */
+function HeightWithReason({ text, reason }: { text: string; reason: string }) {
+  const [open, setOpen] = useState(false);
+  const reasonId = useId();
+  const ref = useRef<HTMLSpanElement>(null);
+  useDismiss(ref, open, () => setOpen(false));
+  return (
+    <span className="fc-status__why" ref={ref}>
+      <button
+        type="button"
+        className="fc-status__item fc-status__height fc-mono"
+        title={reason}
+        aria-expanded={open}
+        aria-controls={reasonId}
+        data-testid="status-height"
+        onClick={() => setOpen((shown) => !shown)}
+      >
+        {text}
+      </button>
+      <span id={reasonId} className={open ? "fc-status__why-text" : "fc-visually-hidden"}>
+        {reason}
+      </span>
+    </span>
+  );
+}
+
+/**
  * The parts of the readout that follow the pointer. Kept apart from the
  * credits so that a pointer move re-renders only these.
  */
@@ -135,11 +167,13 @@ function PointerReadout({ compact }: { compact: boolean }) {
           </span>
           {missing ? null : (
             <>
-              <span className="fc-status__item fc-mono" title={height.title} data-testid="status-height">
-                {height.text}
-              </span>
-              {/* A title reaches only a mouse, so why a height is approximate or missing is in the page as well. */}
-              {height.caveat ? <span className="fc-visually-hidden">{height.title}</span> : null}
+              {height.caveat ? (
+                <HeightWithReason text={height.text} reason={height.title} />
+              ) : (
+                <span className="fc-status__item fc-mono" title={height.title} data-testid="status-height">
+                  {height.text}
+                </span>
+              )}
             </>
           )}
           <span className="fc-status__item fc-mono" title="Zoom level" data-testid="status-zoom">
@@ -157,7 +191,7 @@ function PointerReadout({ compact }: { compact: boolean }) {
  * to the centre of the map on touch screens, where there is no pointer to
  * follow. The height comes from the server once the pointer has rested, and
  * is left out if the server cannot give one. A height that isn't from the
- * one-metre LIDAR is shown as approximate, and its title and a visually hidden line say why. The compact form, for phones,
+ * one-metre LIDAR is shown as approximate, and pressing it says why. The compact form, for phones,
  * keeps the grid reference and attribution only, and asks the server nothing.
  */
 export const StatusBar = memo(function StatusBar({ meta, compact }: { meta: Meta; compact: boolean }) {

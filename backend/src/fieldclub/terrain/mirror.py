@@ -42,11 +42,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from fieldclub.errors import AppError
 from fieldclub.terrain import sftp
 from fieldclub.terrain.blobs import Folder, LocalFolder, ObjectLock, S3Folder, folder
 from fieldclub.terrain.catalogue import Catalogue, SourceTile, normalise_name
 from fieldclub.terrain.cog import COG_FORMAT, UNREADABLE_ERRORS, to_cog
 from fieldclub.terrain.errors import (
+    CredentialsMissingError,
     ElevationUnavailableError,
     FetchFailedError,
     SourceUnreadableError,
@@ -143,6 +145,10 @@ class LocalSourceFetcher:
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
 
+    def holds(self, tile: SourceTile) -> bool:
+        """Whether a file of the tile's name is on disk. `fetch` still checks its size."""
+        return (self.root / tile.source_filename).is_file()
+
     def fetch(self, tile: SourceTile, work_dir: Path) -> Fetched | None:
         path = self.root / tile.source_filename
         if not path.is_file():
@@ -185,6 +191,9 @@ class SftpFetcher:
         self._clock = clock
         self._refused: tuple[float, SupplyRefusedError] | None = None
         self._pool: sftp.SessionPool | None = None
+        # True once `refuse_if_not_set_up` found a fault other than a missing login,
+        # such as a missing host key file.
+        self._set_up_fault = False
         self._guard = threading.Lock()
 
     def _get_pool(self) -> sftp.SessionPool:
@@ -192,6 +201,24 @@ class SftpFetcher:
             if self._pool is None:
                 self._pool = sftp.SessionPool(self._connector(), self._sessions)
             return self._pool
+
+    def refuse_if_not_set_up(self) -> None:
+        """Raise `CredentialsMissingError` at once when the supply's login isn't set, as a fetch would.
+
+        Makes no connection: the connector only checks the settings, and the
+        pool connects on first use. Any other fault of the set-up, such as a
+        missing host key file, is left for a fetch to report, and the
+        connector isn't built for this check again, since it logs that fault
+        each time.
+        """
+        if self._set_up_fault:
+            return
+        try:
+            self._get_pool()
+        except CredentialsMissingError:
+            raise
+        except AppError:
+            self._set_up_fault = True
 
     def fetch(self, tile: SourceTile, work_dir: Path) -> Fetched | None:
         refused = self._refused
@@ -337,6 +364,29 @@ class Mirror:
     def refuse_if_failed(self, name: str) -> None:
         """Raise `ElevationUnavailableError` for a tile that couldn't be added lately, as `ensure` would."""
         self._refuse_if_failed(normalise_name(name))
+
+    def refuse_if_not_set_up(self, name: str) -> None:
+        """Raise at once, with no fetch, when the supply's login isn't set and no file on disk has the tile.
+
+        A fetch tries the fetchers in turn, so the tile would come to the
+        supply, whose connector raises `CredentialsMissingError` before any
+        connection. Saying so now spares a contributor's clone "being
+        prepared" for a tile it can never add. Any fetcher this can't judge
+        without trying leaves the tile to be fetched.
+        """
+        tile = self.catalogue.get(name)
+        if tile is None:
+            return
+        for fetcher in self.fetchers:
+            if isinstance(fetcher, LocalSourceFetcher) and not fetcher.holds(tile):
+                continue
+            if isinstance(fetcher, SftpFetcher):
+                try:
+                    fetcher.refuse_if_not_set_up()
+                except CredentialsMissingError as exc:
+                    exc.expected = True
+                    raise
+            return
 
     def _refuse_if_failed(self, name: str) -> None:
         """Raise `ElevationUnavailableError` when this process or the folder says the tile failed lately."""

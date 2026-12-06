@@ -72,15 +72,15 @@ The interface decides or words each of these itself because no route gives it. T
 
 **Deliverables:**
 
-- Dates are formatted in local time on a record's page and in investigations, and in UTC on a finding's page. West of Greenwich a date with no time can show a day early. One rule for all three. See [The interface](../architecture/interface.md).
+- Dates are formatted in local time on a record's page and in investigations, and in UTC on a finding's page. West of Greenwich a date with no time can show a day early. One rule for all three. See [The interface](../architecture/interface.md). Done on 2026-12-05: every day shown is the day in Britain (`ui/dates.ts`).
 - With every terrain tile in view refused and the street overlay off, the map is black apart from the notice. The default layers include the streets. See [The map](../architecture/map.md).
-- A backend without the elevation supply's login answers each 1 m tile the mirror lacks `elevation_preparing` on the first request each minute and `elevation_credentials_missing` after it, so a contributor's clone draws no terrain. See [Terrain](../architecture/terrain.md).
-- The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason.
-- The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn't meet it.
-- The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`.
+- A backend without the elevation supply's login answers each 1 m tile the mirror lacks `elevation_preparing` on the first request each minute and `elevation_credentials_missing` after it, so a contributor's clone draws no terrain. See [Terrain](../architecture/terrain.md). Done on 2026-12-05: such a tile is answered `elevation_credentials_missing` at once and nothing is started. What a clone fetches is unchanged.
+- The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason. Done on 2026-12-05: the notice watches both panes.
+- The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn't meet it. Done on 2026-12-05: an approximate height is a button that shows why. A phone still shows no height.
+- The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`. Done on 2026-12-05: each has two sentences from `docs/sources/`, and no picture.
 - `finding/NextSteps.tsx` shows a step code `/meta` doesn't name by its prompt, with no button. It could use the step's label.
-- The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md).
-- Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly.
+- The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md). Done on 2026-12-05: the list kept the last tab's investigations as placeholder data while Invitations loaded, so the person's own two showed with Accept beside each. A list now keeps only its own.
+- Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly. Done on 2026-12-05: the page's own smooth scroll on opening a form raced the spec's. The shots now ask for reduced motion and scroll after the page has, and three runs differ by at most one level of grey in a pixel.
 
 **Exit criteria:**
 

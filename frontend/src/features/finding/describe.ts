@@ -6,6 +6,7 @@
  */
 
 import type { EvidenceKind, Meta, NextStepRule, SensitivityLevel } from "../../api/meta.js";
+import { dayText } from "../../ui/dates.js";
 import type { ActionOut, CreditKind, Evidence, FindingDetail, NextStep } from "./types.js";
 
 export function labelOf(list: ReadonlyArray<{ id: string; label: string }>, id: string): string {
@@ -36,12 +37,9 @@ export function lowerFirst(text: string): string {
   return second === second.toUpperCase() && /\p{L}/u.test(second) ? text : first.toLowerCase() + text.slice(1);
 }
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "1 November 2026". */
+/** "1 November 2026", the day in Britain (`ui/dates.ts`). */
 export function formatDate(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : DATE.format(date);
+  return dayText(iso) ?? iso;
 }
 
 /** "48 m away", "1.2 km away". */

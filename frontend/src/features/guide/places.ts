@@ -127,6 +127,22 @@ export const VIEW_NOTES: ViewNote[] = [
       alt: "Silbury Hill lit by a low sun from the north-west: the great mound bright on one side and black on the other, with its silted ditch around it.",
     },
   },
+  // Other publishers' pictures of the same 2022 survey, served from their own sites. What each is comes from
+  // `docs/sources/lidar.md` and `docs/sources/map-layers.md`. The guide draws no picture of them.
+  {
+    view: "ea_hillshade",
+    sentences: [
+      "The Environment Agency's own grey hillshade of the 2022 survey, lit from a single direction.",
+      "A bank that runs the way the light falls can vanish in it, so use it to check what OpenAntiquity's views show rather than to search with.",
+    ],
+  },
+  {
+    view: "nls_hillshade",
+    sentences: [
+      "The National Library of Scotland's picture of the same survey, made with the Relief Visualization Toolbox and lit from three directions mixed into one colour picture.",
+      "Its lights come from bearings of 315°, 15° and 75°, so set it beside Multi-direction shade to see whether a feature shows in both.",
+    ],
+  },
 ];
 
 /** Silbury Hill, where the guide sends someone to try raking light. */

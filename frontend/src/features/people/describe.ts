@@ -6,6 +6,7 @@
  */
 
 import type { Meta } from "../../api/meta.js";
+import { BRITISH_TIME } from "../../ui/dates.js";
 import { labelOf, lowerFirst } from "../finding/describe.js";
 import type { Contribution } from "./api.js";
 
@@ -55,7 +56,7 @@ export function pointsWords(points: number): string {
   return `${rounded} ${rounded === 1 ? "point" : "points"}`;
 }
 
-const JOINED = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const JOINED = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: BRITISH_TIME });
 
 /** "Joined November 2026". */
 export function joinedWords(iso: string): string {

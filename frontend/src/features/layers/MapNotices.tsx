@@ -8,7 +8,7 @@ import { useMapCover, visibleOffset } from "../../map/visibleArea.js";
 import { type CoverageSummary, useCoverageStore } from "./coverage/store.js";
 import { isTerrainView } from "./coverage/useCoverageOnMap.js";
 import { useProfileLine } from "./profile/useProfile.js";
-import { type TerrainRefusal, useTerrainLoading } from "./terrainLoading.js";
+import { shownRefusal, type TerrainRefusal, useTerrainLoading } from "./terrainLoading.js";
 import "./layers.css";
 
 /** The lead said while the terrain here is still being drawn, whether a tile was put off for it or is slow. */
@@ -76,7 +76,7 @@ export function CoverageNotice({ meta }: { meta: Meta }) {
   const terrain = useMapStore((state) => isTerrainView(meta, state.mainView) || isTerrainView(meta, state.compareView));
   const summary = useCoverageStore((state) => state.summary);
   const preparing = useTerrainLoading((state) => state.preparing);
-  const refusal = useTerrainLoading((state) => state.refusal);
+  const refusal = useTerrainLoading(shownRefusal);
   const zoomedOut = useViewAreaStore((state) => state.bounds !== null && state.zoom < meta.terrain.fine_minzoom);
   const words = terrain ? terrainWords(meta, { summary, preparing, refusal, zoomedOut }) : null;
   return <LiveNotice testId="coverage-notice">{words}</LiveNotice>;

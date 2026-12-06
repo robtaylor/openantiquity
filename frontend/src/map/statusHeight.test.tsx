@@ -1,4 +1,5 @@
 import { act, screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { json, mapReady, renderShell, setUpShellTests, usePhoneLayout } from "../test/shellHarness.js";
 import { heightText } from "./StatusBar.js";
@@ -120,10 +121,59 @@ describe("the height in the status bar", () => {
     const reason = `Approximate ground height under the pointer, from the coarser national overview. ${why}`;
     expect(screen.getByTestId("status-height")).toHaveAttribute("title", reason);
     // The reason is in the page too, for those who never see a title: a screen reader reads it in line, after the
-    // height. The readout can't take focus, so it isn't also given as a description, which would say it twice.
+    // height. It isn't also given as a description, which would say it twice.
     expect(screen.getByTestId("status-height")).not.toHaveAttribute("aria-describedby");
     expect(screen.getByText(reason)).toHaveClass("fc-visually-hidden");
     expect(screen.getByTestId("status-height").nextElementSibling).toBe(screen.getByText(reason));
+  });
+
+  it("shows why a height is approximate to whoever presses it, by keyboard or by touch, and hides it again", async () => {
+    harness.answer("/geo/point", () =>
+      json({ grid_ref: "SU 1 2", nation: "england", elevation: 160.6, elevation_status: "not_mirrored" }),
+    );
+    renderShell();
+    await mapReady();
+    await rest();
+    const reason =
+      "Approximate ground height at the centre of the map, from the coarser national overview. The one-metre LIDAR here exists, but this site hasn't fetched it yet.";
+    const height = await screen.findByRole("button", { name: /≈161 m/ });
+    expect(height).toHaveAttribute("aria-expanded", "false");
+    const user = userEvent.setup();
+    height.focus();
+    await user.keyboard("{Enter}");
+    expect(height).toHaveAttribute("aria-expanded", "true");
+    const shown = screen.getByText(reason);
+    expect(shown).not.toHaveClass("fc-visually-hidden");
+    expect(height.getAttribute("aria-controls")).toBe(shown.id);
+    // Said once, not again in hidden text.
+    expect(screen.getAllByText(reason)).toHaveLength(1);
+    await user.keyboard("{Escape}");
+    expect(height).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText(reason)).toHaveClass("fc-visually-hidden");
+    // Escape with the box already shut leaves it shut, and the height still has focus.
+    await user.keyboard("{Escape}");
+    expect(height).toHaveAttribute("aria-expanded", "false");
+    expect(height).toHaveFocus();
+    // Space opens it as Enter does, and closes it again.
+    await user.keyboard(" ");
+    expect(height).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(reason)).not.toHaveClass("fc-visually-hidden");
+    await user.keyboard(" ");
+    expect(height).toHaveAttribute("aria-expanded", "false");
+    // A tap opens it as well, and a tap elsewhere closes it.
+    await user.click(height);
+    expect(screen.getByText(reason)).not.toHaveClass("fc-visually-hidden");
+    await user.click(document.body);
+    expect(screen.getByText(reason)).toHaveClass("fc-visually-hidden");
+  });
+
+  it("offers nothing to press for a height from the one-metre LIDAR", async () => {
+    answerPoints();
+    renderShell();
+    await mapReady();
+    await rest();
+    await waitFor(() => expect(screen.getByTestId("status-height")).toHaveTextContent(/\d m$/));
+    expect(screen.getByTestId("status-height").tagName).toBe("SPAN");
   });
 
   it("shows a height as approximate, with no reason, when the server gives a status this build doesn't know", async () => {
