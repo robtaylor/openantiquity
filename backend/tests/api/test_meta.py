@@ -547,3 +547,14 @@ def test_limits_give_the_profile_caps_the_terrain_service_holds(meta: dict) -> N
         "max_points": terrain_service.MAX_PROFILE_VERTICES,
         "max_samples": terrain_service.MAX_PROFILE_SAMPLES,
     }
+
+
+def test_limits_give_the_scan_limits_the_squares_service_checks(meta: dict) -> None:
+    from fieldclub.services import squares
+
+    assert meta["limits"]["scan"] == {
+        "max_exclude": squares.MAX_EXCLUDE,
+        "max_seconds": squares.MAX_SECONDS,
+        "max_findings": squares.MAX_FINDINGS,
+        "max_coverage_km2": squares.MAX_COVERAGE_KM2,
+    }

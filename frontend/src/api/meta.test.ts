@@ -172,6 +172,11 @@ describe("parseMeta", () => {
       '"shapes" needs every limit',
     ],
     [
+      "scan limits given as text",
+      (m: Breakable) => (m.limits.scan.max_exclude = "100"),
+      '"limits.scan" needs every limit on a scan',
+    ],
+    [
       "profile limits given as text",
       (m: Breakable) => (m.limits.profile.max_points = "200"),
       '"limits.profile" needs max_points and max_samples',

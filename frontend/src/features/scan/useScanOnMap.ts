@@ -121,7 +121,8 @@ function useCoverageOnMap(meta: Meta, main: MapLibreMap | null, compare: MapLibr
   const shown = useMapStore((state) => overlayId !== undefined && overlayShown(state, overlayId));
   const attempt = useMapStore((state) => (key === null ? 0 : (state.retries[key] ?? 0)));
   const bounds = useViewAreaStore((state) => state.bounds);
-  const box = useMemo(() => (bounds ? coverageBox(bounds) : null), [bounds]);
+  const maxKm2 = meta.limits?.scan?.max_coverage_km2;
+  const box = useMemo(() => (bounds ? coverageBox(bounds, maxKm2) : null), [bounds, maxKm2]);
 
   const query = useQuery({
     queryKey: scanKeys.coverage(box ?? [], attempt),

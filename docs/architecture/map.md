@@ -292,9 +292,9 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 - The sun's altitude runs from 15° to 70°. Above about 48.6° the raking light drifts lighter than mid-grey.
 - Slopes steeper than about 80% shade alike in raking light at tile zoom 15 and deeper, about 43% at tile zoom 12 and 28% at tile zoom 10, the price of `HILLSHADE_DEM_SCALE`.
 - A profile has at most the points and samples `/meta`'s `limits.profile` gives. A terrain tile is waited for at most 30 s over 8 tries.
-- Terrain coverage is asked for from zoom 9, and its gaps shaded only up to 900 squares in view. Scan coverage is asked for only up to 2,500 km².
+- Terrain coverage is asked for from zoom 9, and its gaps shaded only up to 900 squares in view. Scan coverage is asked for only up to `limits.scan.max_coverage_km2` (2,500 on the live site), and not at all from a server that doesn't give it.
 - Vector layers are fetched again after a failure through two members MapLibre doesn't document. If an upgrade removes them, a failing vector layer isn't fetched again.
-- The interface holds copies of values the backend owns: record zoom 12, the scan coverage limit of 2,500 km², but no words of its own for a terrain or profile refusal.
+- The interface holds copies of values the backend owns: record zoom 12, but no words of its own for a terrain or profile refusal.
 
 ## Implementation status
 

@@ -13,7 +13,7 @@ from fieldclub.auth.providers import provider_statuses
 from fieldclub.config import Settings
 from fieldclub.layers import TileVersion, build_layers, default_tile_version
 from fieldclub.schemas import meta as schema
-from fieldclub.services import looked_at, record_tiles, records, sensitivity, shapes
+from fieldclub.services import looked_at, record_tiles, records, sensitivity, shapes, squares
 from fieldclub.services.confidence import STEP_RULES, THRESHOLDS
 from fieldclub.services.findings import FIELD_KINDS, OFFICIAL_KINDS
 from fieldclub.terrain.catalogue import england_catalogue
@@ -224,5 +224,11 @@ def build_meta(
         ),
         limits=schema.Limits(
             profile=schema.ProfileLimits(max_points=MAX_PROFILE_VERTICES, max_samples=MAX_PROFILE_SAMPLES),
+            scan=schema.ScanLimits(
+                max_exclude=squares.MAX_EXCLUDE,
+                max_seconds=squares.MAX_SECONDS,
+                max_findings=squares.MAX_FINDINGS,
+                max_coverage_km2=squares.MAX_COVERAGE_KM2,
+            ),
         ),
     )

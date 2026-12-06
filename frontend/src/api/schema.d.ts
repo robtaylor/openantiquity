@@ -3763,6 +3763,7 @@ export interface components {
          */
         Limits: {
             profile: components["schemas"]["ProfileLimits"];
+            scan: components["schemas"]["ScanLimits"];
         };
         /** LineString */
         LineString: {
@@ -5531,6 +5532,20 @@ export interface components {
             sun_azimuth?: number | null;
             /** Zoom */
             zoom?: number | null;
+        };
+        /**
+         * ScanLimits
+         * @description What "Scan a square" may ask for and report, from `services.squares`.
+         */
+        ScanLimits: {
+            /** Max Coverage Km2 */
+            max_coverage_km2: number;
+            /** Max Exclude */
+            max_exclude: number;
+            /** Max Findings */
+            max_findings: number;
+            /** Max Seconds */
+            max_seconds: number;
         };
         /**
          * Scope
