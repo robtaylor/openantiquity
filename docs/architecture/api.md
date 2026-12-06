@@ -463,6 +463,7 @@ Numbers the interface used to copy from the server, each read from the constant 
 | Group | Fields | Read from |
 |---|---|---|
 | `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
+| `scan` | `max_exclude`, `max_seconds`, `max_findings`, `max_coverage_km2` | `services.squares.MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` and `MAX_COVERAGE_KM2` |
 
 ### `shapes`
 
@@ -545,7 +546,6 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 | The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |
 | The zoom from which records are drawn one by one | `RECORD_FEATURES_FROM_ZOOM = 12` in `map/overlayLayers.ts`, a copy of `record_tiles.FEATURES_FROM_ZOOM` | [Interface leftovers](../plans/interface-leftovers.md) |
 | A profile's caps | `MAX_DISPLAY_NAME`, `MAX_BIO` (`features/account/AccountPage.tsx`) and `HANDLE_MAX_LENGTH` (`features/account/handles.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
-| The scan limits | `MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS`, `MAX_COVERAGE_KM2` in `features/scan/api.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
 | The repository's address | `SOURCE_URL` in `features/problem/repository.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
 | Help wanted's words | The kinds of helper and each strand's name, `STRAND_WORDS` in `features/help/kinds.ts`. `vocab.evidence_kinds` gives a strand's id and no name | [Interface leftovers](../plans/interface-leftovers.md) |
 | Names of roles, moderation actions and their targets | `ROLE_WORDS` (`features/people/roles.ts`), `VERBS` and `KIND_WORDS` (`features/moderation/describe.ts`), `TARGET_WORDS` (`features/reports/words.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |

@@ -793,6 +793,9 @@ const vocab: Vocab = {
   ],
 };
 
+/** What "Scan a square" may ask for and report, as `/meta` gives it. */
+export const SCAN_LIMITS = { max_exclude: 100, max_seconds: 86_400, max_findings: 100, max_coverage_km2: 2500 };
+
 /** What `POST /terrain/profile` takes, as `/meta` gives it. */
 export const PROFILE_LIMITS = { max_points: 200, max_samples: 1000 };
 
@@ -1082,6 +1085,7 @@ export const metaFixture: Meta = {
   },
   limits: {
     profile: PROFILE_LIMITS,
+    scan: SCAN_LIMITS,
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {

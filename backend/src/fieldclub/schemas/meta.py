@@ -537,6 +537,19 @@ class ProfileLimits(BaseModel):
     max_samples: int
 
 
+class ScanLimits(BaseModel):
+    """What "Scan a square" may ask for and report, from `services.squares`."""
+
+    # The most squares `GET /squares/next` takes in `exclude`.
+    max_exclude: int
+    # The longest time, in seconds, a result may say was spent on a square.
+    max_seconds: int
+    # The most findings a result may count.
+    max_findings: int
+    # The largest box, in square kilometres, `GET /squares/coverage` answers for.
+    max_coverage_km2: float
+
+
 class Limits(BaseModel):
     """Limits the interface used to copy, each read from the constant the server checks.
 
@@ -544,6 +557,7 @@ class Limits(BaseModel):
     """
 
     profile: ProfileLimits
+    scan: ScanLimits
 
 
 class Meta(BaseModel):

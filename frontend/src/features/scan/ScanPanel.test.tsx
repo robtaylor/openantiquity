@@ -7,7 +7,7 @@ import { useMapCover, visibleCentre } from "../../map/visibleArea.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { createdFinding, findingCollection, findingPage } from "../../test/fixtures/findings.js";
 import { meFixture } from "../../test/fixtures/me.js";
-import { metaFixture } from "../../test/fixtures/meta.js";
+import { metaFixture, SCAN_LIMITS } from "../../test/fixtures/meta.js";
 import { coverageOf, SQUARE_SPOT, squareAt, squareEastOf } from "../../test/fixtures/squares.js";
 import { json, mapReady, renderShell, setUpShellTests, signedOutResponse } from "../../test/shellHarness.js";
 import { useToastStore } from "../../ui/toastStore.js";
@@ -18,7 +18,7 @@ import type { FindingCreate } from "../findings/types.js";
 import { useTerrainLoading } from "../layers/terrainLoading.js";
 import { findingDrafts } from "../mark/findingDrafts.js";
 import { useMarkStore } from "../mark/markStore.js";
-import { MAX_EXCLUDE, type Square } from "./api.js";
+import type { Square } from "./api.js";
 import { useScanStore } from "./scanStore.js";
 import { squareDrafts } from "./squareDrafts.js";
 import { SQUARE_LAYERS, SQUARE_SOURCES, useScanCoverage } from "./useScanOnMap.js";
@@ -436,8 +436,21 @@ describe("squares already done in this browser", () => {
     const { panel } = await openScan();
     expect(await panel.findByText(SECOND.grid_ref, { selector: ".fc-mono" })).toBeInTheDocument();
     const first = routes.callsTo("GET /squares/next")[0]?.url.searchParams.getAll("exclude") ?? [];
-    expect(first).toHaveLength(MAX_EXCLUDE);
+    expect(first).toHaveLength(SCAN_LIMITS.max_exclude);
     expect(first.at(-1)).toBe(FIRST.square);
+  });
+});
+
+describe("a server older than /meta's scan limits", () => {
+  it("is sent every square passed, and asked for no coverage it can't be sure the server answers", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    useScanStore.setState({ passed: Array.from({ length: 120 }, (_, n) => `SU${String(n).padStart(4, "0")}`) });
+    const routes = serve([FIRST]);
+    routes.on("GET /meta", () => json(older));
+    const { panel } = await openScan();
+    expect(await panel.findByText(FIRST.grid_ref, { selector: ".fc-mono" })).toBeInTheDocument();
+    expect(routes.callsTo("GET /squares/next")[0]?.url.searchParams.getAll("exclude")).toHaveLength(120);
+    expect(routes.callsTo("GET /squares/coverage")).toHaveLength(0);
   });
 });
 

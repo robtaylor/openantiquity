@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coverageLayers } from "../../map/overlayLayers.js";
 import { visibleCentre } from "../../map/visibleArea.js";
+import { SCAN_LIMITS } from "../../test/fixtures/meta.js";
 import { coverageOf, SQUARE_SPOT, squareAt, squareEastOf } from "../../test/fixtures/squares.js";
 import {
   areaKm2,
@@ -82,16 +83,20 @@ describe("the square on the map", () => {
 
 describe("the coverage box", () => {
   it("pushes the view out to a grid, so small moves ask for the same box", () => {
-    const a = coverageBox([-1.9, 51.4, -1.8, 51.45]);
-    const b = coverageBox([-1.899, 51.401, -1.801, 51.449]);
+    const a = coverageBox([-1.9, 51.4, -1.8, 51.45], SCAN_LIMITS.max_coverage_km2);
+    const b = coverageBox([-1.899, 51.401, -1.801, 51.449], SCAN_LIMITS.max_coverage_km2);
     expect(a).toEqual(b);
     expect(a).toEqual([-1.9, 51.4, -1.8, 51.46]);
   });
 
   it("asks nothing for a view wider than the server answers for", () => {
     // About 70 km by 45 km: a desktop screen at zoom 10.
-    expect(areaKm2([-2.4, 51.2, -1.4, 51.6])).toBeGreaterThan(2500);
-    expect(coverageBox([-2.4, 51.2, -1.4, 51.6])).toBeNull();
+    expect(areaKm2([-2.4, 51.2, -1.4, 51.6])).toBeGreaterThan(SCAN_LIMITS.max_coverage_km2);
+    expect(coverageBox([-2.4, 51.2, -1.4, 51.6], SCAN_LIMITS.max_coverage_km2)).toBeNull();
+  });
+
+  it("asks nothing when the server hasn't said how large a box it answers for", () => {
+    expect(coverageBox([-1.9, 51.4, -1.8, 51.45], undefined)).toBeNull();
   });
 
   it("turns the server's squares into features carrying their counts", () => {

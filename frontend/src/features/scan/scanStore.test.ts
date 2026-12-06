@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { SCAN_LIMITS } from "../../test/fixtures/meta.js";
 import { SQUARE_SPOT, squareAt, squareEastOf } from "../../test/fixtures/squares.js";
 import { parseKept, SCAN_STORAGE_KEY, useScanStore } from "./scanStore.js";
 import { parseSquareDraft } from "./squareDrafts.js";
@@ -73,8 +74,20 @@ describe("a result's body", () => {
     expect(surveyBody("skipped", 0, null)).toEqual({ result: "skipped", findings_count: 0 });
   });
 
+  it("sends the numbers as they are when the server hasn't said what its limits are", () => {
+    expect(surveyBody("marked", 500, 0, 10 ** 12, undefined)).toEqual({
+      result: "marked",
+      findings_count: 500,
+      seconds: 10 ** 9,
+    });
+  });
+
   it("keeps within the server's limits", () => {
-    expect(surveyBody("marked", 500, 0, 10 ** 12)).toEqual({ result: "marked", findings_count: 100, seconds: 86_400 });
+    expect(surveyBody("marked", 500, 0, 10 ** 12, SCAN_LIMITS)).toEqual({
+      result: "marked",
+      findings_count: SCAN_LIMITS.max_findings,
+      seconds: SCAN_LIMITS.max_seconds,
+    });
   });
 });
 

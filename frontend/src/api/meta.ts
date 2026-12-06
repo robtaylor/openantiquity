@@ -363,6 +363,18 @@ export interface ProfileLimits {
   max_samples: number;
 }
 
+/** What "Scan a square" may ask for and report, from the backend's `services.squares`. */
+export interface ScanLimits {
+  /** The most squares `GET /squares/next` takes in `exclude`. */
+  max_exclude: number;
+  /** The longest time, in seconds, a result may say was spent on a square. */
+  max_seconds: number;
+  /** The most findings a result may count. */
+  max_findings: number;
+  /** The largest box, in square kilometres, `GET /squares/coverage` answers for. */
+  max_coverage_km2: number;
+}
+
 /**
  * Limits the interface used to copy from the backend, each read from the
  * constant the server checks. Optional as a whole and group by group: a
@@ -371,6 +383,7 @@ export interface ProfileLimits {
  */
 export interface Limits {
   profile?: ProfileLimits;
+  scan?: ScanLimits;
 }
 
 export interface Meta {
@@ -647,7 +660,13 @@ export function parseMeta(value: unknown): Meta {
   const { limits } = value;
   check(limits === undefined || isRecord(limits), '"limits" is not an object');
   if (limits !== undefined) {
-    const { profile } = limits;
+    const { profile, scan } = limits;
+    check(
+      scan === undefined ||
+        (isRecord(scan) &&
+          ["max_exclude", "max_seconds", "max_findings", "max_coverage_km2"].every((key) => isFiniteNumber(scan[key]))),
+      '"limits.scan" needs every limit on a scan',
+    );
     check(
       profile === undefined ||
         (isRecord(profile) && isFiniteNumber(profile.max_points) && isFiniteNumber(profile.max_samples)),
