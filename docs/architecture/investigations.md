@@ -250,3 +250,4 @@ The backend's tests are in `backend/tests/investigations/`, which covers the ser
 - [Decision 0009 — Contributors are 16 or over and there is no private messaging](decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)
 - [Decision 0023 — What is drawn near a protected finding is judged by distance and shown as whole squares](decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.md)
 - [Decision 0057 — A finding seen only as its square isn't placed more closely through its records, its title or a distance](decisions/0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) (Proposed)
+- [Decision 0062 — Notes are read by a Markdown parser of our own that takes time in proportion to their length](decisions/0062-notes-are-read-by-a-markdown-parser-of-our-own-that-takes-time-in-proportion-to-their-length.md) (Proposed)
