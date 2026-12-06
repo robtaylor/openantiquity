@@ -20,7 +20,7 @@ Proposed, open the Context with one line on what the code does today.
 
 ## Context
 
-This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `accounts.delete_account` removes the address, identities, sessions, follows, notifications and photo files, keeps findings, answers, evidence, votes, comments, mentions, square surveys and investigation items under "Former member", keeps a refused or hidden photo's row, and deletes files after the commit.
+This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `accounts.delete_account` removes the address, the provider identities, the sessions and unused sign-in links, the bio, settings and picture, the follows and notifications, the person's private investigations and their memberships and invitations elsewhere, and the rows of their photos, keeping a refused or hidden photo's row. A shared investigation they own passes to its longest-standing editor (`investigations.forget_account`). Findings, second looks, evidence, votes, comments, mentions, square surveys and the items they added to others' investigations stay, credited to "Former member". `delete_account` returns the storage keys of the photo files, and its caller deletes them with `media.delete_files` after the commit.
 
 Decision 0004, point 5, kept contributions under an open licence that permits commercial reuse.
 
@@ -30,10 +30,10 @@ On 2026-11-11, commit `3347836` found that "Deleting an account deleted every ph
 
 ## Decision
 
-1. Deleting an account removes the address, the provider identities, the sessions, the follows, the notifications and the file of every photo the person uploaded, and marks the account deleted.
-2. Their contributions stay, credited to "former member": findings, answers, evidence, votes, comments, mentions, square surveys and investigation items. So do reports they made or that are about them, and the moderation log.
-3. A photo's row goes with its file, except a refused or hidden photo's, whose row stays so that the same image stays refused to everyone. Nobody can download it.
-4. Files are deleted only after the deletion commits.
+1. Deleting an account removed what was personal: the address, the provider identities, the sessions and unused sign-in links, the bio, settings and picture, the follows and notifications, the person's private investigations and their memberships and invitations elsewhere, and the file of every photo they uploaded. A shared investigation they owned passed to an editor. The account was marked deleted.
+2. Their contributions stayed, credited to "former member": findings, second looks, evidence, votes, comments, mentions, square surveys and the items they had added to investigations that stayed. So did reports they made or that were about them, and the moderation log.
+3. A photo's row went with its file, except a refused or hidden photo's, whose row stayed so that the same image stayed refused to everyone. Nobody could download it.
+4. Files were deleted only after the deletion committed.
 
 ## Alternatives considered
 

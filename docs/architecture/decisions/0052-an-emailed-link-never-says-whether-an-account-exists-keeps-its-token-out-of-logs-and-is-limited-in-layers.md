@@ -37,16 +37,16 @@ The contract gave the reasons, on line 311 at `d57a830`:
 
 ## Decision
 
-1. A link is sent for any well-formed address without looking it up, so the answer never says whether an account has it. Only the token's SHA-256 is stored.
-2. The token is in the link's fragment.
-3. Links are limited to three an hour per mailbox for each caller, an IPv6 caller counted by its /48; twenty an hour per mailbox from all callers together; and ten an hour per caller. A mailbox is its address with any `+tag` removed.
-4. A browser that has signed in to the mailbox by link before asks from a budget of its own, ten an hour, outside the shared twenty. It is known by a cookie holding a keyed hash of each of the last four mailboxes it signed in to, kept a year.
+1. A link was sent for any well-formed address without looking it up, so the answer never said whether an account had it. Only the token's SHA-256 was stored.
+2. The token was in the link's fragment.
+3. Links were limited to three an hour per mailbox for each caller, an IPv6 caller counted by its /48; twenty an hour per mailbox from all callers together; and ten an hour per caller. A mailbox was its address with any `+tag` removed.
+4. A browser that had signed in to the mailbox by link before asked from a budget of its own, ten an hour, outside the shared twenty. It was known by a cookie holding a keyed hash of each of the last four mailboxes it had signed in to, kept a year.
 
 ## Alternatives considered
 
-- **One budget per address for everyone**, five links an hour, as first built in `b2e7608` — made per caller as well in `5617503`, because one stranger could use up an address's budget and lock its owner out.
+- **One budget per address for everyone**, five links an hour, beside ten an hour per caller, as first built in `b2e7608` (its contract line 232: "Five links an hour per address and ten per caller") — made per caller as well in `5617503`, because one stranger could use up an address's budget and lock its owner out.
 - **A per-caller budget with no budget of the owner's own**, as built in `5617503` — given the known browser's budget in `fa71fd9`, because strangers on many addresses could still lock the owner out.
-- **A per-mailbox count that tells `ann+tag@` from `ann@`**, as first built — changed in `559291d`, since both reach one mailbox.
+- **A per-mailbox count that tells `ann+tag@` from `ann@`**, as first built — changed in `559291d`. The reason is in `email_link.rate_key`'s docstring, which counts "the mailbox an address delivers to".
 
 What else was weighed for the token's place in the link, and for the answer to an unknown address, wasn't written down.
 

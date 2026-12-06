@@ -30,9 +30,9 @@ The contract said (line 448 at `d57a830`): "The pixels are copied into a new ima
 
 ## Decision
 
-1. Every upload's pixels are copied into a new image, turned the way the EXIF orientation says, scaled to at most 4096 pixels across, and saved as a JPEG, or a PNG when it has transparency. Nothing else of the file is kept.
-2. One upload is decoded at a time in each process. One that waits more than 30 seconds is refused with `uploads_busy`.
-3. A JPEG is decoded at a half, a quarter or an eighth of its size where that leaves at least 3072 pixels across, and a picture over 4096 by 4096 pixels needs at least one byte of file for every 200 pixels.
+1. Every upload's pixels were copied into a new image, turned the way the EXIF orientation said, scaled to at most 4096 pixels across, and saved as a JPEG, or a PNG when it had transparency. Nothing else of the file was kept.
+2. One upload was decoded at a time in each process. One that waited more than 30 seconds was refused with `uploads_busy`.
+3. A JPEG was decoded at a half, a quarter or an eighth of its size where that left at least 3072 pixels across, and a picture over 4096 by 4096 pixels needed at least one byte of file for every 200 pixels.
 
 ## Alternatives considered
 

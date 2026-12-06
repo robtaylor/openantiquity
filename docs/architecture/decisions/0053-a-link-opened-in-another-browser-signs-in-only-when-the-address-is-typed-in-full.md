@@ -30,9 +30,9 @@ Decision 0022 had already kept a browser from taking over signed-out drafts afte
 
 ## Decision
 
-1. A link signs in at once only in the browser that asked for it, known by a cookie whose value's hash is stored on the link.
-2. In any other browser, verify spends nothing and answers `confirmation_required`. It signs in only when posted again with the address the person types, which must be the one the link was sent to.
-3. The link's page asks for the address and never fills it in.
+1. A link signed in at once only in the browser that asked for it, known by a cookie whose value's hash was stored on the link.
+2. In any other browser, verify spent nothing and answered `confirmation_required`. It signed in only when posted again with the address the person typed, which had to be the one the link was sent to.
+3. The link's page asked for the address and never filled it in.
 
 ## Alternatives considered
 

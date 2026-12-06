@@ -28,8 +28,8 @@ The service believed the header from any sender. Fly's private network is IPv6 a
 
 ## Decision
 
-1. The service binds `0.0.0.0`, set as `FIELDCLUB_HOST` in the image.
-2. The bind address counts as a security control. It must not be changed to `::`, `fly-local-6pn` or any address on the private network while the header is believed from any sender.
+1. The service bound `0.0.0.0`, set as `FIELDCLUB_HOST` in the image.
+2. The bind address counted as a security control. It was not to be changed to `::`, `fly-local-6pn` or any address on the private network while the header was believed from any sender.
 
 ## Alternatives considered
 
