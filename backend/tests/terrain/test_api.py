@@ -22,7 +22,7 @@ from fieldclub.terrain.grid import tile_at
 from fieldclub.terrain.mirror import SftpFetcher
 from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.render import terrarium_decode
-from fieldclub.terrain.service import Terrain, get_terrain
+from fieldclub.terrain.service import HEIGHT_NOTES, PointHeight, Terrain, get_terrain
 from tests.helpers import admin_area, error_code
 from tests.terrain.fakes import TO_LONLAT, decode_png, local_mirror, local_terrain, write_source_tile
 
@@ -536,3 +536,9 @@ def test_a_refused_bulk_supply_never_puts_its_address_in_the_log(
         assert secret not in caplog.text, secret
         assert secret not in remembered.text, secret
         assert secret not in failed.text, secret
+
+
+def test_the_terrain_service_gives_each_height_its_note() -> None:
+    """The route passes on the note the service gives, and words nothing itself."""
+    assert PointHeight(None, "not_fetched").note == HEIGHT_NOTES["not_fetched"]
+    assert PointHeight(412.5, "ready").note is None

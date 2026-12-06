@@ -251,7 +251,7 @@ describe("the drafts bar", () => {
     renderApp();
     const welcome = within(await screen.findByRole("dialog", { name: "Welcome to OpenAntiquity" }));
     expect(saved).toEqual([]);
-    await userEvent.click(welcome.getByRole("radio", { name: "18 or over" }));
+    await userEvent.click(welcome.getByRole("radio", { name: "18 and over" }));
     await userEvent.click(welcome.getByRole("checkbox", { name: "I accept the contributor terms" }));
     await userEvent.click(welcome.getByRole("button", { name: "Join OpenAntiquity" }));
     const b = await bar();

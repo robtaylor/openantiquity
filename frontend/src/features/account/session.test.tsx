@@ -173,7 +173,7 @@ describe("requireAccount", () => {
     expect(probe().getByTestId("outcome")).toHaveTextContent("nothing yet");
 
     routes.on("POST /auth/welcome", () => json(meFixture()));
-    await userEvent.click(within(welcome).getByRole("radio", { name: "18 or over" }));
+    await userEvent.click(within(welcome).getByRole("radio", { name: "18 and over" }));
     await userEvent.click(within(welcome).getByRole("checkbox", { name: "I accept the contributor terms" }));
     await userEvent.click(within(welcome).getByRole("button", { name: "Join OpenAntiquity" }));
     await waitFor(() => expect(probe().getByTestId("outcome")).toHaveTextContent("ready as QuietBarrow42"));

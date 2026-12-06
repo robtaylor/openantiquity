@@ -271,7 +271,7 @@ test("completes the welcome sheet by keyboard alone", async ({ page }) => {
   await tabTo(page, sheet.getByRole("radio", { name: "Under 16" }));
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(sheet.getByRole("radio", { name: "18 or over" })).toHaveAttribute("aria-checked", "true");
+  await expect(sheet.getByRole("radio", { name: "18 and over" })).toHaveAttribute("aria-checked", "true");
   await tabTo(page, sheet.getByRole("checkbox", { name: "I accept the contributor terms" }));
   await page.keyboard.press("Space");
   await tabTo(page, sheet.getByRole("button", { name: "Join OpenAntiquity" }));
@@ -301,7 +301,7 @@ test.describe("a handle the server refuses", () => {
     const sheet = page.getByRole("dialog", { name: "Welcome to OpenAntiquity" });
     const handle = sheet.getByLabel("Your name on the map");
     await handle.fill("Admin");
-    await sheet.getByRole("radio", { name: "18 or over" }).click();
+    await sheet.getByRole("radio", { name: "18 and over" }).click();
     await sheet.getByRole("checkbox", { name: "I accept the contributor terms" }).check();
     await sheet.getByRole("button", { name: "Join OpenAntiquity" }).click();
     await expect(handle).toHaveAttribute("aria-invalid", "true");
