@@ -140,7 +140,7 @@ export const VIEW_NOTES: ViewNote[] = [
     view: "nls_hillshade",
     sentences: [
       "The National Library of Scotland's picture of the same survey, made with the Relief Visualization Toolbox and lit from three directions mixed into one colour picture.",
-      "Its lights come from the north-west, the north-north-east and the east-north-east, so set it beside Multi-direction shade to see whether a feature shows in both.",
+      "Its lights come from bearings of 315°, 15° and 75°, so set it beside Multi-direction shade to see whether a feature shows in both.",
     ],
   },
 ];

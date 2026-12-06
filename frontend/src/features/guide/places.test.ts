@@ -45,6 +45,8 @@ describe("the guide's catalogue", () => {
       // Every picture in the guide is drawn from OpenAntiquity's own tiles.
       expect(note?.picture, view).toBeUndefined();
     }
+    // The bearings as docs/sources/map-layers.md gives them, not rounded to points of the compass.
+    expect(VIEW_NOTES.find((entry) => entry.view === "nls_hillshade")?.sentences[1]).toContain("315°, 15° and 75°");
   });
 
   it("leaves out a view /meta doesn't list, and shows one it doesn't know with no note", () => {
