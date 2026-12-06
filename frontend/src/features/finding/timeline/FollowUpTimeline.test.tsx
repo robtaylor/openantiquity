@@ -1,15 +1,15 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type ApiRoutes, apiError, routeApi } from "../../../test/apiRoutes.js";
+import { type ApiRoutes, routeApi } from "../../../test/apiRoutes.js";
 import {
   EXPERT,
   evidenceFixture,
+  ladderStepFixture,
   OTHER,
   seenFixture,
   squareFixture,
   suggestionsFixture,
-  tierChangedFixture,
 } from "../../../test/fixtures/findingPage.js";
 import { meFixture } from "../../../test/fixtures/me.js";
 import { json, mapReady, renderShell, setUpShellTests, signedOutResponse } from "../../../test/shellHarness.js";
@@ -17,7 +17,6 @@ import type { Me } from "../../account/api.js";
 import { useAccountUi } from "../../account/requireAccount.js";
 import { resetDraftsForTests } from "../../drafts/store.js";
 import type { FindingDetail } from "../types.js";
-import type { ActivityEvent } from "./followUps.js";
 
 vi.mock("maplibre-gl", async () => {
   const fake = await import("../../../test/fakeMapLibre.js");
@@ -34,9 +33,20 @@ beforeEach(() => {
   resetDraftsForTests();
 });
 
+/**
+ * Oldest first, as the page lists them: a second look moved it and names no
+ * item, an item since deleted took it back once, and the dig moved it up.
+ */
+const STEPS: FindingDetail["steps"] = [
+  ladderStepFixture(41, "spotted", "seen", { at: "2026-10-10T09:00:00Z", cause: "second_look" }),
+  ladderStepFixture(42, "ground_checked", "probable", { evidenceId: 99, at: "2026-10-20T09:00:00Z" }),
+  ladderStepFixture(43, "probable", "ground_checked", { evidenceId: 2, at: "2026-11-01T00:00:01Z" }),
+];
+
 /** A dig in September that moved the finding up, a visit in June, and an old map that isn't a follow-up. */
 function withFollowUps(overrides: Partial<FindingDetail> = {}): FindingDetail {
   return seenFixture({
+    steps: STEPS,
     evidence: [
       evidenceFixture({ id: 1, kind: "historic_map" }),
       evidenceFixture({
@@ -65,17 +75,6 @@ function withFollowUps(overrides: Partial<FindingDetail> = {}): FindingDetail {
   });
 }
 
-/**
- * Newest first, as the feed sends them: the dig moved it up, a second look
- * moved it before that and names no item, and an item since deleted took it
- * back once.
- */
-const EVENTS: ActivityEvent[] = [
-  tierChangedFixture(43, "probable", "ground_checked", { evidenceId: 2, at: "2026-11-01T00:00:01Z", actor: EXPERT }),
-  tierChangedFixture(42, "ground_checked", "probable", { evidenceId: 99, at: "2026-10-20T09:00:00Z", actor: OTHER }),
-  tierChangedFixture(41, "spotted", "seen", { at: "2026-10-10T09:00:00Z" }),
-];
-
 function serve(finding: FindingDetail, me: Me | null = MEMBER): ApiRoutes {
   return routeApi(harness.fetchMock(), {
     "GET /auth/me": () => (me ? json(me) : signedOutResponse()),
@@ -83,7 +82,6 @@ function serve(finding: FindingDetail, me: Me | null = MEMBER): ApiRoutes {
     "GET /findings/f-ring/comments": () => json({ items: [], next_cursor: null }),
     "GET /findings/f-ring/suggested-records": () => json(suggestionsFixture([])),
     "GET /findings/f-ring/mentions": () => json({ items: [], next_cursor: null }),
-    "GET /activity": () => json({ items: EVENTS, next_cursor: null }),
   });
 }
 
@@ -126,32 +124,25 @@ describe("the follow-up timeline", () => {
     expect(await theDig.findByText(/It moved the finding up to/)).toHaveTextContent("Checked on the ground");
     expect(theVisit.queryByText(/It moved the finding/)).toBeNull();
 
-    // A step a second look caused names no item, and one whose item is gone is a step with no item too.
+    // A step a second look caused names no item, and says why it happened in /meta's words.
+    // One whose item is gone is a step with no item too, and says that evidence moved it.
     const [looked, gone] = steps.map((step) => within(step as HTMLElement));
     expect(looked?.getByText("10 October 2026")).toBeVisible();
     expect(looked?.getByText(/^It moved up to/)).toHaveTextContent("Seen by others");
+    expect(looked?.getByText("A second look was given or taken back.")).toBeVisible();
     expect(gone?.getByText("20 October 2026")).toBeVisible();
     expect(gone?.getByText(/^It went back to/)).toHaveTextContent("Probable");
-    expect(section.queryByRole("alert")).toBeNull();
+    expect(gone?.getByText("Evidence was added, removed or verified.")).toBeVisible();
 
-    // The steps come from the finding's own tier changes in the public feed.
-    const [call] = routes.callsTo("GET /activity");
-    expect(call?.url.searchParams.get("finding")).toBe("f-ring");
-    expect(call?.url.searchParams.getAll("kind")).toEqual(["tier_changed"]);
+    // The steps come with the finding, so nothing else is asked for.
+    expect(routes.callsTo("GET /activity")).toHaveLength(0);
   });
 
   it("names desk evidence still on the page that moved it, on a step of its own", async () => {
-    const finding = withFollowUps();
-    const routes = serve(finding);
-    routes.on("GET /activity", () =>
-      json({
-        items: [
-          tierChangedFixture(50, "seen", "corroborated", { evidenceId: 1, at: "2026-11-04T09:00:00Z", actor: OTHER }),
-        ],
-        next_cursor: null,
-      }),
-    );
-    const { section } = await open(routes, finding);
+    const finding = withFollowUps({
+      steps: [ladderStepFixture(50, "seen", "corroborated", { evidenceId: 1, at: "2026-11-04T09:00:00Z" })],
+    });
+    const { section } = await open(serve(finding), finding);
     const step = await section.findByText(/^It moved up to/);
     expect(step).toHaveTextContent("Corroborated");
     expect(
@@ -171,51 +162,10 @@ describe("the follow-up timeline", () => {
 
   it("says what goes there when nothing has happened yet", async () => {
     const finding = seenFixture({ evidence: [evidenceFixture({ id: 1, kind: "historic_map" })] });
-    const routes = serve(finding);
-    routes.on("GET /activity", () => json({ items: [], next_cursor: null }));
-    const { section } = await open(routes, finding);
-    await waitFor(() => expect(routes.callsTo("GET /activity")).toHaveLength(1));
+    const { section } = await open(serve(finding), finding);
     expect(
       section.getByText(/Nothing yet\. A site visit, a survey, a dig or a new heritage record goes here/),
     ).toBeVisible();
-  });
-
-  it("still lists the entries when the moves couldn't be loaded, and tries again", async () => {
-    const finding = withFollowUps();
-    const routes = serve(finding);
-    let fail = true;
-    routes.on("GET /activity", () =>
-      fail ? apiError(503, "unavailable", "The server is busy.") : json({ items: EVENTS, next_cursor: null }),
-    );
-    const { section } = await open(routes, finding);
-    expect(await section.findByRole("alert")).toHaveTextContent(
-      "The steps it took on the ladder couldn't be loaded. The server is busy.",
-    );
-    expect(section.getAllByRole("listitem")).toHaveLength(2);
-    fail = false;
-    await userEvent.setup().click(section.getByRole("button", { name: "Try again" }));
-    expect(await section.findByText(/It moved the finding up to/)).toBeVisible();
-  });
-
-  it("asks for the moves once more after a passing failure, and not after a refusal", async () => {
-    const finding = withFollowUps();
-    const routes = serve(finding);
-    routes.on("GET /activity", () => apiError(503, "unavailable", "The server is busy."));
-    const { section } = await open(routes, finding);
-    await waitFor(() => expect(routes.callsTo("GET /activity")).toHaveLength(2), { timeout: 3000 });
-    expect(await section.findByRole("alert")).toHaveTextContent("The server is busy.");
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect(routes.callsTo("GET /activity")).toHaveLength(2);
-  });
-
-  it("doesn't ask for the moves again when the server refuses them", async () => {
-    const finding = withFollowUps();
-    const routes = serve(finding);
-    routes.on("GET /activity", () => apiError(422, "invalid", "That isn't a finding."));
-    const { section } = await open(routes, finding);
-    expect(await section.findByRole("alert")).toHaveTextContent("That isn't a finding.");
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect(routes.callsTo("GET /activity")).toHaveLength(1);
   });
 
   it("adds an entry through the evidence form, which reminds people of the rules before a visit", async () => {
@@ -254,7 +204,7 @@ describe("the follow-up timeline", () => {
   });
 
   it("isn't offered to add to for someone who sees only the square", async () => {
-    const finding = squareFixture({ evidence: withFollowUps().evidence });
+    const finding = squareFixture({ evidence: withFollowUps().evidence, steps: STEPS });
     const { section } = await open(serve(finding, null), finding);
     await waitFor(() => expect(section.getAllByRole("listitem")).toHaveLength(4));
     await waitFor(() => expect(section.queryByRole("button", { name: "Add to the timeline" })).toBeNull());

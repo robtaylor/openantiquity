@@ -89,6 +89,12 @@ class MentionKindOut(ApiModel):
     label: str
 
 
+class StepCauseOut(ApiModel):
+    id: str
+    # A sentence the timeline shows under a step that no item on the page explains.
+    label: str
+
+
 class RecordCategoryOut(ApiModel):
     id: str
     label: str
@@ -185,6 +191,8 @@ class Vocab(BaseModel):
     link_coverages: list[LinkCoverageOut]
     link_verified: list[LinkVerifiedOut]
     sensitivity_levels: list[SensitivityLevelOut]
+    # What may move a finding a step on the ladder, as a finding's `steps` name it.
+    step_causes: list[StepCauseOut]
 
 
 # --------------------------------------------------------------------------

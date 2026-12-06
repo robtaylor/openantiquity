@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- A finding's timeline now says why each step up or down the ladder happened, such as a second look or a vote, even when no single piece of evidence did it. It names nobody. Its steps come with the finding, so the page makes one request fewer.
 - The code is open. It is published at github.com/robtaylor/openantiquity under the GNU Affero General Public License, version 3, so anyone may read it, change it and run their own copy, and whoever runs a changed copy has to share its source.
 - "Report a problem", on the about page and wherever something fails to load, opens a short form that shows exactly what it will send and lets you open it as a GitHub issue or copy it. It never gives where the map is unless you tick for it, and then only the one-kilometre square and the zoom. A page showing a finding, a draft or an investigation doesn't offer it.
 - The about page links to the source code and the list of known problems, and says which build is running.

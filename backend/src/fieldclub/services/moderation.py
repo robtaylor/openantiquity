@@ -156,6 +156,7 @@ from fieldclub.vocab import (
     ReportTarget,
     Role,
     Sensitivity,
+    StepCause,
 )
 
 logger = logging.getLogger(__name__)
@@ -914,7 +915,7 @@ def set_hidden(
         _recount(db, finding.id)
     elif isinstance(row, Evidence):
         assert finding is not None
-        findings.reassess(db, finding, None)
+        findings.reassess(db, finding, None, cause=StepCause.MODERATION)
     log_action(
         db,
         moderator,
@@ -1060,7 +1061,7 @@ def reassess_standing(db: Session, user: User) -> None:
     for finding_id in standing_findings(db, user):
         finding = db.get(Finding, finding_id)
         assert finding is not None
-        findings.reassess(db, findings.lock(db, finding), None)
+        findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
 
 
 def check_role_change(actor: User, target: User, new_role: Role) -> None:

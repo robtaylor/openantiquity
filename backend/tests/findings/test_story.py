@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from fieldclub.models import Activity, Notification, ReputationEvent, User
 from fieldclub.services import findings, review
-from fieldclub.vocab import EvidenceKind, FeatureClass, Visible
+from fieldclub.vocab import EvidenceKind, FeatureClass, StepCause, Visible
 from tests.findings.support import add_desk_evidence, answer, create
 from tests.helpers import MakeUser
 
@@ -58,7 +58,9 @@ def test_spotted_to_seen_to_corroborated(db: Session, make_user: MakeUser) -> No
     seen = _notified(db, "tier_changed")
     # Everyone following is told except Cat, whose answer it was. The change
     # is credited to nobody, so it doesn't say how Cat answered.
-    assert seen == {user.id: [{"from": "spotted", "to": "seen"}] for user in (ann, ben)}
+    assert seen == {
+        user.id: [{"from": "spotted", "to": "seen", "cause": "second_look"}] for user in (ann, ben)
+    }
     assert _points(db) == [(ann.id, "tier_seen", 2.0)]
 
     # Two independent kinds of desk evidence, from two people who aren't the finder.
@@ -77,8 +79,8 @@ def test_spotted_to_seen_to_corroborated(db: Session, make_user: MakeUser) -> No
     # never been told of a tier change: the first was her own answer's. The
     # step names the map that made it, where the first, an answer's, named nothing.
     assert corroborated == {
-        ann.id: [{"from": "seen", "to": "corroborated", "evidence_id": old_map.id}],
-        ben.id: [{"from": "seen", "to": "corroborated", "evidence_id": old_map.id}],
+        ann.id: [{"from": "seen", "to": "corroborated", "cause": "evidence", "evidence_id": old_map.id}],
+        ben.id: [{"from": "seen", "to": "corroborated", "cause": "evidence", "evidence_id": old_map.id}],
     }
     expected = sorted(
         [
@@ -105,7 +107,7 @@ def test_spotted_to_seen_to_corroborated(db: Session, make_user: MakeUser) -> No
     ]
 
     # Reassessing again, or a change that moves nothing, pays nothing twice.
-    findings.reassess(db, findings.lock(db, finding), None)
+    findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
     answer(db, finding, ben, Visible.YES, feature_class=FeatureClass.ENCLOSURE, note="Still see it")
     db.commit()
     assert _points(db) == expected

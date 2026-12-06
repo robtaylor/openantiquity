@@ -3216,6 +3216,8 @@ export interface components {
             state: components["schemas"]["FindingState"];
             /** State Reason */
             state_reason: string | null;
+            /** Steps */
+            steps: components["schemas"]["LadderStepOut"][];
             tier: components["schemas"]["Tier"];
             /** Title */
             title: string;
@@ -3705,6 +3707,24 @@ export interface components {
             ruled_out: components["schemas"]["RuledOutRule"];
             seen: components["schemas"]["SeenRule"];
             weights: components["schemas"]["LadderWeights"];
+        };
+        /**
+         * LadderStepOut
+         * @description One step the finding took on the ladder, oldest first on its page. It names nobody.
+         */
+        LadderStepOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            cause: components["schemas"]["StepCause"] | null;
+            /** Evidence Id */
+            evidence_id: number | null;
+            /** Id */
+            id: number;
+            tier_from: components["schemas"]["Tier"];
+            tier_to: components["schemas"]["Tier"];
         };
         /**
          * LadderWeights
@@ -5744,6 +5764,21 @@ export interface components {
          */
         StateReason: "not_visible" | "modern" | "natural" | "artefact" | "ground_check";
         /**
+         * StepCause
+         * @description What moved a finding a step on the ladder, kept on its `tier_changed` event as `cause`.
+         *
+         *     A cause names no person. `evidence` is the only one that names an item.
+         * @enum {string}
+         */
+        StepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "moderation" | "withdrawn";
+        /** StepCauseOut */
+        StepCauseOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /**
          * Strand
          * @enum {string}
          */
@@ -6141,6 +6176,8 @@ export interface components {
             sensitivity_levels: components["schemas"]["SensitivityLevelOut"][];
             /** States */
             states: components["schemas"]["State"][];
+            /** Step Causes */
+            step_causes: components["schemas"]["StepCauseOut"][];
             /** Tiers */
             tiers: components["schemas"]["TierOut"][];
         };

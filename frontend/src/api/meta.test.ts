@@ -24,6 +24,14 @@ describe("parseMeta", () => {
     expect(parseMeta(preview).app.preview_pull_request).toBe(12);
   });
 
+  it("reads the words for what moved a step, and takes an older server's document without them", () => {
+    expect(parseMeta(metaFixture).vocab.step_causes?.map((cause) => cause.id)).toContain("second_look");
+    const older = broken((m) => {
+      delete m.vocab.step_causes;
+    });
+    expect(parseMeta(older).vocab.step_causes).toBeUndefined();
+  });
+
   it("accepts an overview whose build can't be read, which the server sends as null", () => {
     const meta = broken((m) => {
       m.terrain.overview.built = null;
@@ -203,6 +211,16 @@ describe("parseMeta", () => {
       "a preview's pull request of zero",
       (m: Breakable) => (m.app.preview_pull_request = 0),
       '"app.preview_pull_request" is not a pull request number',
+    ],
+    [
+      "step causes that aren't a list",
+      (m: Breakable) => (m.vocab.step_causes = "vote"),
+      '"vocab.step_causes" is not a list',
+    ],
+    [
+      "a step cause with no words",
+      (m: Breakable) => (m.vocab.step_causes = [{ id: "vote" }]),
+      'each of "vocab.step_causes" needs an id and a label',
     ],
     ["no ladder", (m: Breakable) => delete m.ladder, '"ladder" is missing'],
     [

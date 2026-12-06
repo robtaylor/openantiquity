@@ -17,8 +17,9 @@ This area is what gathers on a finding's page: what the viewer may do there (`ac
 | `following` | Whether this viewer follows the finding |
 | `keeper`, `keeping` | [Findings](findings.md#keeping-and-suggestions) |
 | `actions` | What this viewer may do, below |
+| `steps` | The newest 100 steps on the ladder, oldest first, each `{id, at, tier_from, tier_to, cause, evidence_id}` (`LadderStepOut`), read from the finding's `tier_changed` events by `findings.ladder_steps`. A step names nobody. `cause` is one of `/meta`'s `step_causes`, or null for a step recorded before causes were and for a cause this version doesn't know. A change of class and a change of shape share the cause `edited`, so no step says a protected finding has a shape. A step recorded before causes were that names an item has `cause` `evidence`. A step with a tier this version doesn't know is left out |
 
-Comments, mentions, other people's answers and the timeline's steps aren't in it. Each has its own route.
+Comments, mentions and other people's answers aren't in it. Each has its own route.
 
 ### `actions`
 
@@ -250,7 +251,7 @@ The backend's tests are `tests/media/` and `tests/test_storage.py`.
 
 - **Entries** are the evidence items whose kind `/meta` gives a `follow_up` of `field` or `official`: the kinds the server logs as `followup_logged` (`services/meta.follow_up`). They are in date order by `occurred_on`, or the day they were added when they have none (`timelineEntries`). Each shows its date, kind, title or reference, who did it and who logged it, its outcome, verification or stance, its note, and its link through `safeHref`, named for its kind and date.
 - **Changes to the shape** are listed among them by their day ([Findings](findings.md#second-looks-and-the-ground-they-cover)).
-- **Steps on the ladder.** The page asks `GET /activity?finding=<public id>&kind=tier_changed&limit=100` (`timeline/api.ts`). Each entry of the answer is an activity event carrying a summary of its finding, not a whole copy: public id, title, class, tier, state and location (`ActivityFinding`). The query key is `findingPageKeys.ladderEvents(id, as)` under the finding's own key, where `as` is the tier and the entries' ids, so the steps are asked for again whenever the finding's key is invalidated, and whenever the tier or the entries change. A step whose `details.evidence_id` names an entry is shown on that entry, up or down. Every other step is an entry of its own by its date: one that names no item, because a second look, a vote, a change of class or shape, moderation, creation or withdrawal caused it, and one whose item isn't an entry, because it is desk evidence or was hidden or deleted. A step whose item is desk evidence still on the page says which kind it was. A step with no item can't say why it happened. A step this build can't place on the ladder says "moved to".
+- **Steps on the ladder** are the finding's own `steps` (`ladderSteps` in `followUps.ts`), so the timeline asks for nothing more. A step whose `evidence_id` names an entry is shown on that entry, up or down. Every other step is an entry of its own by its date: one that names no item, because a second look, a vote, a change of class or shape, moderation, creation or withdrawal caused it, and one whose item isn't an entry, because it is desk evidence or was hidden or deleted. A step whose item is desk evidence still on the page says which kind it was. Any other says why it happened in `/meta`'s `step_causes` words (`causeWords`), or nothing when its cause is null or has no words there. A step this build can't place on the ladder says "moved to".
 
 On one day a follow-up comes before a change of shape, and both before a step. "Add to the timeline" is offered where evidence may be added. It opens `KindChooser.tsx` with the follow-up kinds, then the evidence section's own form for the one chosen, so a visit gets the field-visit rules first.
 
@@ -269,7 +270,7 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 
 - Evidence, votes and answers need the exact place. Comments don't.
 - A finding's page carries all its standing evidence, unpaged.
-- The timeline reads at most 100 steps on the ladder.
+- A finding's page lists at most 100 steps on the ladder, the newest.
 - A mention's preview is cached in one process, so another machine fetches the address again. The fetch budget of 600 an hour is for each process.
 - One photo is decoded at a time in each process. A photo over 15 MB or 50 million pixels is refused. Any format but JPEG, PNG and WebP, HEIC included, is refused.
 - A download holds at most 5,000 findings.
@@ -287,14 +288,13 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 | Comments and following | `backend/src/fieldclub/api/comments.py`, `frontend/src/features/finding/Discussion.tsx` |
 | Mentions, previews and the safe fetch | `backend/src/fieldclub/api/mentions.py`, `services/mentions.py`, `services/unfurl.py`, `safe_fetch.py`, `frontend/src/features/mentions/` |
 | Photos and storage | `backend/src/fieldclub/api/media.py`, `services/media.py`, `storage.py`, `frontend/src/features/photos/` |
-| The follow-up timeline | `frontend/src/features/finding/timeline/` |
+| The follow-up timeline and the steps on the ladder | `backend/src/fieldclub/services/findings.py` (`ladder_steps`), `frontend/src/features/finding/timeline/` |
 | Downloads | `backend/src/fieldclub/services/exports.py`, the export routes in `api/findings.py`, `frontend/src/features/finding/Tools.tsx` |
 
 **Deferred:**
 
 | Part | Gap | Tracking |
 |---|---|---|
-| A finding's steps on the ladder | No list of steps comes with the finding. The timeline asks `GET /activity?finding=…&kind=tier_changed&limit=100` for every page, and again whenever the finding's key is invalidated, and each entry carries its finding's summary. A step with no item can't say why it happened | [Interface leftovers](../plans/interface-leftovers.md) |
 | A step code `/meta` doesn't name | `NextSteps.tsx` shows it by its prompt, with no button | [Interface leftovers](../plans/interface-leftovers.md) |
 | Words for a stance, an outcome and a kind of credit | `STANCE_WORDS`, `OUTCOME_WORDS` and `CREDIT_WORDS` in `describe.ts` are the interface's own, and no route gives them. So are a record link's relations (`RELATION_WORDS` in `RecordLinkForm.tsx`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | What each evidence form asks for | `evidenceForms.ts` asks for more than `check_evidence_fields` requires, and `/meta` doesn't describe the fields | [Interface leftovers](../plans/interface-leftovers.md) |

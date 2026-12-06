@@ -43,7 +43,8 @@ def test_a_follower_is_not_told_of_their_own_second_look(db: Session, make_user:
     # Nobody is named, and nothing says how anyone answered (Decision 0008).
     for row in db.scalars(select(Notification)):
         assert row.actor_id is None
-        assert row.data is None or set(row.data) <= {"from", "to", "reason"}
+        assert row.data is None or set(row.data) <= {"from", "to", "reason", "cause"}
+        assert row.data is None or row.data.get("cause") in (None, "second_look")
 
 
 def test_taking_a_second_look_back_tells_others_but_not_the_person(db: Session, make_user: MakeUser) -> None:
