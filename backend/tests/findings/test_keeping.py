@@ -335,8 +335,8 @@ def test_the_actions_are_answered_by_the_routes_own_checks(db: Session, make_use
     finding = create(db, finder)
     found = actions.finding_actions(finding, finder, None, [], keeper=finder)
     assert found.hand_on == found.edit == found.decide_suggestions == actions.Action(True)
-    assert found.suggest == actions.Action(False, "own_marking")
-    assert found.take_keeping == actions.Action(False, "not_offered")
+    assert (found.suggest.allowed, found.suggest.reason) == (False, "own_marking")
+    assert (found.take_keeping.allowed, found.take_keeping.reason) == (False, "not_offered")
     assert Role(finder.role) is Role.MEMBER
 
 

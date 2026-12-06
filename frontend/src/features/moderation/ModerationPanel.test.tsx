@@ -292,7 +292,9 @@ describe("photos, members and the log", () => {
     expect(
       refusals.getByText(/A member needs 50 points to be made trusted, and they have 12 points\./),
     ).toHaveTextContent("Trusted member");
-    expect(refusals.getByText(/only an admin makes or unmakes a moderator/)).toHaveTextContent("Moderator or admin");
+    // In the server's words, one line for each reason.
+    expect(refusals.getByText(/Only an admin makes or unmakes a moderator\./)).toHaveTextContent(/^Moderator:/);
+    expect(refusals.getByText(/Admins are made and unmade outside OpenAntiquity\./)).toHaveTextContent(/^Admin:/);
     await user.click(panel.getByRole("button", { name: "Change role" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Change KeenLynchet7's role" }));
     expect(dialog.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Archaeologist"]);
@@ -313,11 +315,15 @@ describe("photos, members and the log", () => {
           actions: {
             ...MEMBER_ACTIONS,
             roles: {
-              member: { allowed: true, reason: null },
-              trusted: { allowed: true, reason: null },
-              expert: { allowed: true, reason: null },
-              moderator: { allowed: false, reason: "current_role" },
-              admin: { allowed: false, reason: "role_change_forbidden" },
+              member: { allowed: true, reason: null, message: null },
+              trusted: { allowed: true, reason: null, message: null },
+              expert: { allowed: true, reason: null, message: null },
+              moderator: { allowed: false, reason: "current_role", message: "This is the role they have now." },
+              admin: {
+                allowed: false,
+                reason: "role_change_forbidden",
+                message: "Admins are made and unmade outside OpenAntiquity.",
+              },
             },
           },
         }),
@@ -348,7 +354,7 @@ describe("photos, members and the log", () => {
     );
     const panel = within(lookupSection(await openMod("/mod/members?handle=ModMax")));
     const refusals = within(await panel.findByRole("list", { name: "What you can't do" }));
-    expect(refusals.getByText(/only an admin does it to a moderator/)).toHaveTextContent(/^Ban/);
+    expect(refusals.getByText(/Only an admin can ban or unban a moderator\./)).toHaveTextContent(/^Ban/);
     expect(panel.queryByRole("button", { name: "Change role" })).toBeNull();
     expect(panel.queryByRole("button", { name: /^Ban/ })).toBeNull();
   });
@@ -367,7 +373,7 @@ describe("photos, members and the log", () => {
     // A banned person's page can't be found, so the name isn't a link.
     expect(panel.queryByRole("link", { name: "Bob Barrow" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Change role" })).toBeNull();
-    expect(panel.getByText(/Their role can't change while they're banned\./)).toBeInTheDocument();
+    expect(panel.getByText(/This account is banned\. Lift the ban first\./)).toBeInTheDocument();
     await user.click(panel.getByRole("button", { name: "Lift the ban on BannedBob" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Lift the ban on BannedBob?" }));
     await user.type(dialog.getByLabelText("Why"), "Appealed.");

@@ -255,6 +255,15 @@ class NotEligibleError(ConflictError):
     message = f"A member can be made trusted once they have {TRUSTED_AT:.0f} points."
 
 
+def _short_of_points(points: float) -> str:
+    """Why a member can't be made trusted yet, with the points they have, to a tenth."""
+    rounded = round(points, 1)
+    return (
+        f"A member needs {TRUSTED_AT:.0f} points to be made trusted, "
+        f"and they have {rounded:g} {'point' if rounded == 1 else 'points'}."
+    )
+
+
 class UserBannedError(ConflictError):
     code = "user_banned"
     message = "This account is banned. Lift the ban first."
@@ -1078,7 +1087,7 @@ def check_role_change(actor: User, target: User, new_role: Role) -> None:
     if target.is_banned:
         raise UserBannedError()
     if current is Role.MEMBER and new_role is Role.TRUSTED and target.reputation < TRUSTED_AT:
-        raise NotEligibleError()
+        raise NotEligibleError(_short_of_points(target.reputation))
 
 
 def change_role(db: Session, handle: str, actor: User, new_role: Role, reason: str) -> User:
