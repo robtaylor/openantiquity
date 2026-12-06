@@ -581,6 +581,28 @@ describe("photos, members and the log", () => {
     expect(panel.getByRole("heading", { name: "Find a member" })).toHaveFocus();
   });
 
+  it("writes the log in the server's words for what was done and to what", async () => {
+    const routes = serve(MODERATOR);
+    const { vocab } = metaFixture;
+    routes.on("GET /meta", () =>
+      json({
+        ...metaFixture,
+        vocab: {
+          ...vocab,
+          moderation_actions: [{ id: "hide", label: "zzz-hid" }],
+          moderation_targets: [
+            { id: "comment", label: "Zzz comment", phrase: "a zzz comment", this_phrase: "this zzz comment" },
+          ],
+        },
+      }),
+    );
+    const panel = await openMod("/mod/log");
+    const list = await panel.findByRole("list", { name: "Moderation log" });
+    const entry = within(cardsOf(list)[0] as HTMLElement);
+    expect(entry.getByText("Morag Kerr zzz-hid a zzz comment on “Ring ditch by the long barrow”.")).toBeInTheDocument();
+    expect(entry.getByText("Zzz comment")).toBeInTheDocument();
+  });
+
   it("writes the log as sentences, and shows something hidden again from it", async () => {
     const user = userEvent.setup();
     const routes = serve(MODERATOR);

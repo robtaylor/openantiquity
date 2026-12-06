@@ -45,7 +45,7 @@ function LogEntry({
       </p>
       <details className="fc-mod-log__details">
         <summary>What it was about</summary>
-        <TargetSummary target={{ ...target, hidden }} />
+        <TargetSummary meta={meta} target={{ ...target, hidden }} />
       </details>
       {offerShow && isHideable(target.kind) && target.ref !== null ? (
         <div className="fc-mod-card__actions">

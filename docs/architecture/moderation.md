@@ -242,7 +242,7 @@ Uphold and Dismiss open a dialog that asks for a note for the log and says how m
 
 ### The log
 
-`ActionLog.tsx` lists `GET /mod/actions` 20 at a time, each entry as a sentence (`actionSentence` in `describe.ts`), with its reason, when, and the target's summary under "What it was about". A level is named in `/meta`'s words, and a level `/meta` doesn't list by its code. A `hide` entry whose target still exists and is still hidden offers "Show again", which is the only way back for hidden evidence.
+`ActionLog.tsx` lists `GET /mod/actions` 20 at a time, each entry as a sentence (`actionSentence` in `describe.ts`), with its reason, when, and the target's summary under "What it was about". What each action did, what it was done to and how a resolved report ended are `/meta`'s `moderation_actions`, `moderation_targets` and `report_outcomes` (`vocab.MODERATION_ACTIONS`, `REPORT_TARGETS` and `REPORT_OUTCOMES`), read by `verbOf` and `targetWords` in `describe.ts`. A target is named three ways, for a heading ("Comment"), a sentence ("a comment") and a button ("this comment"), and the report button and `HideButton` use the third and the second. A server older than these gives no verb, and the entry says "acted on" with no detail, and it names a target by its own id ("the comment", "this user"). A level is named in `/meta`'s words, and a level `/meta` doesn't list by its code. A `hide` entry whose target still exists and is still hidden offers "Show again", which is the only way back for hidden evidence.
 
 ### On a finding's page
 
@@ -256,7 +256,6 @@ These rules and words are held by the interface, because no route gives them:
 
 - The number 50 is written as "fifty" by hand in the trusted role's hint in `vocab.ROLES` (served as `vocab.roles`) and in the prose of `people/ProfilePanel.tsx`. A backend test fails if `TRUSTED_AT` stops being 50. The "Could be trusted" list gets the number from `/meta`'s `limits.moderation.trusted_at_points` (`Members.tsx`), and says "enough points" when a server doesn't give it.
 - Which parts of moderation a role opens: `isModerator`, `isAdmin` and `mayApprovePhotos` in `access.ts`. `isAdmin` decides only whether "No keeper" is offered. What an admin may do to one marking is the finding's `actions.hand_on` and `actions.remove_marking`.
-- The names of moderation actions and of the kinds of target (`VERBS`, `KIND_WORDS` and `KIND_TITLES` in `describe.ts`, `TARGET_WORDS` in `reports/words.ts`).
 - When `HideButton` shows itself on a comment or an evidence item: to a moderator through the welcome step who didn't post the thing. Neither carries `actions` for hiding.
 - When upholding offers to hide the target (`mayHide` in `ReportQueue.tsx`).
 

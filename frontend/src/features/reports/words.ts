@@ -1,24 +1,13 @@
 /**
- * The words around a report: what each kind of target is called, what the
- * reporter is told once it is sent, and why one was refused. `/meta` gives
- * the reasons themselves (`vocab.report_reasons`); it has no words for
- * these, so they are written here, typed over every target kind.
+ * The words around a report: what the reporter is told once it is sent, and
+ * why one was refused. `/meta` gives the reasons themselves
+ * (`vocab.report_reasons`) and what each kind of target is called
+ * (`vocab.moderation_targets`).
  */
 
 import { ApiError, isTransient } from "../../api/client.js";
 import type { ReportReason } from "../../api/meta.js";
 import type { ReportTargetKind } from "./api.js";
-
-/** "this comment", for the button's name and the dialog's title. */
-export const TARGET_WORDS: Record<ReportTargetKind, string> = {
-  finding: "this finding",
-  comment: "this comment",
-  evidence: "this evidence",
-  mention: "this mention",
-  photo: "this photo",
-  user: "this person",
-  investigation: "this investigation",
-};
 
 /** What happens next, said once the report is in. A reporter is told nothing more later (Decision 0009). */
 export function afterReport(kind: ReportTargetKind, reason: ReportReason | undefined): string[] {

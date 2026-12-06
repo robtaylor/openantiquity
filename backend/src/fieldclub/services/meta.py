@@ -89,6 +89,11 @@ def build_vocab() -> schema.Vocab:
         ],
         step_causes=[schema.StepCauseOut.model_validate(item) for item in vocab.STEP_CAUSES],
         roles=[schema.RoleOut(id=info.id, label=info.label, hint=info.description) for info in vocab.ROLES],
+        moderation_targets=[schema.ModerationTargetOut.model_validate(item) for item in vocab.REPORT_TARGETS],
+        moderation_actions=[
+            schema.ModerationActionOut.model_validate(item) for item in vocab.MODERATION_ACTIONS
+        ],
+        report_outcomes=[schema.ReportOutcomeOut.model_validate(item) for item in vocab.REPORT_OUTCOMES],
         activity_groups=[
             schema.ActivityGroupOut(
                 id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]

@@ -1167,6 +1167,62 @@ class ModerationActionKind(StrEnum):
     REMOVE_MARKING = "remove_marking"
 
 
+@dataclass(frozen=True)
+class ReportTargetInfo:
+    id: ReportTarget
+    # For a heading: "Comment".
+    label: str
+    # For a sentence: "a comment".
+    phrase: str
+    # For a button's name and a dialog's title: "this comment".
+    this_phrase: str
+
+
+REPORT_TARGETS: tuple[ReportTargetInfo, ...] = (
+    ReportTargetInfo(ReportTarget.FINDING, "Finding", "a finding", "this finding"),
+    ReportTargetInfo(ReportTarget.COMMENT, "Comment", "a comment", "this comment"),
+    ReportTargetInfo(ReportTarget.EVIDENCE, "Evidence", "a piece of evidence", "this evidence"),
+    ReportTargetInfo(ReportTarget.MENTION, "Mention", "a mention", "this mention"),
+    ReportTargetInfo(ReportTarget.PHOTO, "Photo", "a photo", "this photo"),
+    ReportTargetInfo(ReportTarget.USER, "Person", "a person", "this person"),
+    ReportTargetInfo(ReportTarget.INVESTIGATION, "Investigation", "an investigation", "this investigation"),
+)
+
+
+@dataclass(frozen=True)
+class ModerationActionInfo:
+    id: ModerationActionKind
+    # What the log says the actor did, to be followed by what it was done to: "hid", "showed again".
+    label: str
+
+
+MODERATION_ACTIONS: tuple[ModerationActionInfo, ...] = (
+    ModerationActionInfo(ModerationActionKind.HIDE, "hid"),
+    ModerationActionInfo(ModerationActionKind.UNHIDE, "showed again"),
+    ModerationActionInfo(ModerationActionKind.RESOLVE_REPORT, "resolved a report on"),
+    ModerationActionInfo(ModerationActionKind.CHANGE_ROLE, "changed the role of"),
+    ModerationActionInfo(ModerationActionKind.BAN, "banned"),
+    ModerationActionInfo(ModerationActionKind.UNBAN, "lifted the ban on"),
+    ModerationActionInfo(ModerationActionKind.CHANGE_SENSITIVITY, "changed the level of"),
+    ModerationActionInfo(ModerationActionKind.APPROVE_PHOTO, "approved"),
+    ModerationActionInfo(ModerationActionKind.REJECT_PHOTO, "refused"),
+    ModerationActionInfo(ModerationActionKind.REMOVE_MARKING, "took back the marking of"),
+)
+
+
+@dataclass(frozen=True)
+class ReportOutcomeInfo:
+    id: ReportStatus
+    # What the log says of a `resolve_report` action that ended this way, to be followed by its target.
+    label: str
+
+
+REPORT_OUTCOMES: tuple[ReportOutcomeInfo, ...] = (
+    ReportOutcomeInfo(ReportStatus.UPHELD, "upheld a report on"),
+    ReportOutcomeInfo(ReportStatus.DISMISSED, "dismissed a report on"),
+)
+
+
 class PointKind(StrEnum):
     """A tapped point of a finding's path. A segment between two corners is straight."""
 
@@ -1623,6 +1679,8 @@ def _check_complete() -> None:
         (Sensitivity, SENSITIVITY_LEVELS),
         (LinkVerified, LINK_VERIFIED),
         (ShownStepCause, STEP_CAUSES),
+        (ReportTarget, REPORT_TARGETS),
+        (ModerationActionKind, MODERATION_ACTIONS),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses
@@ -1630,6 +1688,9 @@ def _check_complete() -> None:
     assert set(FIELD_VISIT_NOTICES) == set(Nation), "every nation needs field visit notices"
     assert set(FIND_REPORTING) == set(Nation), "every nation needs a route for reporting a find"
     assert set(AGE_BAND_YOUNGEST) == set(AgeBand), "every age band needs its youngest age"
+    assert [row.id for row in REPORT_OUTCOMES] == [
+        status for status in ReportStatus if status is not ReportStatus.OPEN
+    ], "every way a report ends needs words"
     grouped = [kind for group in ACTIVITY_GROUPS for kind in group.kinds]
     assert len(grouped) == len(set(grouped)), "an activity kind is in two groups"
     assert set(grouped) == set(ActivityKind) - NOTIFICATION_ONLY_KINDS, (

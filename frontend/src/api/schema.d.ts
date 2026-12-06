@@ -4296,6 +4296,13 @@ export interface components {
          * @enum {string}
          */
         ModerationActionKind: "hide" | "unhide" | "resolve_report" | "change_role" | "ban" | "unban" | "change_sensitivity" | "approve_photo" | "reject_photo" | "remove_marking";
+        /** ModerationActionOut */
+        ModerationActionOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * ModerationLimits
          * @description The one number a moderator's lists rest on, from `services.reputation`.
@@ -4303,6 +4310,17 @@ export interface components {
         ModerationLimits: {
             /** Trusted At Points */
             trusted_at_points: number;
+        };
+        /** ModerationTargetOut */
+        ModerationTargetOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Phrase */
+            phrase: string;
+            /** This Phrase */
+            this_phrase: string;
         };
         /**
          * NearbyPlace
@@ -5410,6 +5428,13 @@ export interface components {
             status: components["schemas"]["ReportStatus"];
             target: components["schemas"]["TargetOut"];
         };
+        /** ReportOutcomeOut */
+        ReportOutcomeOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * ReportReason
          * @enum {string}
@@ -6267,12 +6292,18 @@ export interface components {
             link_verified: components["schemas"]["LinkVerifiedOut"][];
             /** Mention Kinds */
             mention_kinds: components["schemas"]["MentionKindOut"][];
+            /** Moderation Actions */
+            moderation_actions: components["schemas"]["ModerationActionOut"][];
+            /** Moderation Targets */
+            moderation_targets: components["schemas"]["ModerationTargetOut"][];
             /** Next Steps */
             next_steps: components["schemas"]["NextStepRuleOut"][];
             /** Periods */
             periods: components["schemas"]["PeriodOut"][];
             /** Record Categories */
             record_categories: components["schemas"]["RecordCategoryOut"][];
+            /** Report Outcomes */
+            report_outcomes: components["schemas"]["ReportOutcomeOut"][];
             /** Report Reasons */
             report_reasons: components["schemas"]["ReportReasonOut"][];
             /** Roles */

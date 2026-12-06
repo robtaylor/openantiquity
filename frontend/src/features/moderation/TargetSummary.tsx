@@ -1,12 +1,13 @@
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router";
+import type { Meta } from "../../api/meta.js";
 import { safeHref } from "../../map/attribution.js";
 import { formatDate } from "../finding/describe.js";
 import { profilePath } from "../people/api.js";
 import { roleWords, useRoles } from "../people/roles.js";
 import { Photo } from "../photos/Photo.js";
 import type { Target } from "./api.js";
-import { KIND_TITLES, targetState } from "./describe.js";
+import { targetState, targetWords } from "./describe.js";
 
 /** Where in the app a target can be seen, or null for one that has gone. */
 export function targetPath(target: Target): string | null {
@@ -22,7 +23,7 @@ export function targetPath(target: Target): string | null {
  * what it is and where, who posted it, its words, its link and its photo,
  * and whether it is hidden or gone.
  */
-export function TargetSummary({ target }: { target: Target }) {
+export function TargetSummary({ meta, target }: { meta: Meta; target: Target }) {
   const path = targetPath(target);
   const state = targetState(target);
   const owner = target.owner;
@@ -30,7 +31,7 @@ export function TargetSummary({ target }: { target: Target }) {
   return (
     <div className="fc-mod-target">
       <p className="fc-mod-target__kind">
-        <strong>{KIND_TITLES[target.kind]}</strong>
+        <strong>{targetWords(meta, target.kind).label}</strong>
         {target.finding && target.kind !== "finding" ? (
           <>
             {" on "}
@@ -72,7 +73,7 @@ export function TargetSummary({ target }: { target: Target }) {
       {target.photo_url ? (
         <Photo
           src={target.photo_url}
-          alt={`The ${KIND_TITLES[target.kind].toLowerCase()}'s photo`}
+          alt={`The ${targetWords(meta, target.kind).label.toLowerCase()}'s photo`}
           unavailable="Its photo can't be shown. Its file may have been refused or removed."
         />
       ) : null}
