@@ -290,6 +290,19 @@ export interface Vocab {
    * server older than the field. Checked by `parseMeta` when present.
    */
   roles?: RoleWords[];
+  /**
+   * The kinds of activity, in the groups the feed's filter offers, with the
+   * words for each group. Absent from a server older than the field. Checked
+   * by `parseMeta` when present.
+   */
+  activity_groups?: ActivityGroupWords[];
+}
+
+export interface ActivityGroupWords {
+  id: string;
+  label: string;
+  /** The `ActivityKind`s the group asks the feed for. */
+  kinds: string[];
 }
 
 export interface RoleWords {
@@ -636,13 +649,23 @@ export function parseMeta(value: unknown): Meta {
   check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
   // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
   check(vocab.roles === undefined || Array.isArray(vocab.roles), '"vocab.roles" is not a list');
-  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes", "roles"]) {
+  check(
+    vocab.activity_groups === undefined || Array.isArray(vocab.activity_groups),
+    '"vocab.activity_groups" is not a list',
+  );
+  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes", "roles", "activity_groups"]) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
         `each of "vocab.${key}" needs an id and a label`,
       );
     }
+  }
+  for (const group of (vocab.activity_groups ?? []) as Array<Record<string, unknown>>) {
+    check(
+      Array.isArray(group.kinds) && group.kinds.every((kind) => typeof kind === "string"),
+      'each of "vocab.activity_groups" needs a list of kinds',
+    );
   }
   for (const role of (vocab.roles ?? []) as Array<Record<string, unknown>>) {
     check(typeof role.hint === "string", 'each of "vocab.roles" needs a hint');

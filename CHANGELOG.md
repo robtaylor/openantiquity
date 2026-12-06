@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The groups of activity the feed's filter offers, and their names, come from the server. Nothing changes in what you see.
 - The names of roles, and what each means, come from the server. Nothing changes in what you see.
 - The list of members who could be trusted takes the points they need from the server. Nothing changes in what you see.
 - The two search fields take the longest search they allow from the server, so the two can't drift. Nothing changes in what you see.

@@ -2378,6 +2378,15 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ActivityGroupOut */
+        ActivityGroupOut: {
+            /** Id */
+            id: string;
+            /** Kinds */
+            kinds: string[];
+            /** Label */
+            label: string;
+        };
         /** ActivityInvestigation */
         ActivityInvestigation: {
             /** Public Id */
@@ -6240,6 +6249,8 @@ export interface components {
         Visible: "yes" | "unsure" | "no";
         /** Vocab */
         Vocab: {
+            /** Activity Groups */
+            activity_groups: components["schemas"]["ActivityGroupOut"][];
             /** Checks */
             checks: components["schemas"]["CheckKindOut"][];
             /** Evidence Kinds */

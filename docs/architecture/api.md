@@ -403,6 +403,7 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 | `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, `downloads`, which is null where a download gives the same as the page, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
 | `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it (`vocab.ShownStepCause`), with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
 | `roles` | `id`, `label`, `hint`: what each role is called and means, weakest first (`vocab.ROLES`) | [Accounts and drafts](accounts.md) |
+| `activity_groups` | `id`, `label`, `kinds`: the groups of activity kinds the feed's "What" filter offers, in its order (`vocab.ACTIVITY_GROUPS`). Every kind the feed lists is in exactly one group, and the five kinds that are only notifications (`vocab.NOTIFICATION_ONLY_KINDS`) are in none | [Activity](activity.md#the-activity-feed-in-the-interface) |
 
 ### `layers`
 
@@ -496,8 +497,8 @@ The limits on a finding's line or shape and the curve's name, from `services.sha
 
 - `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, and `app.preview_pull_request` a whole number above 0 when present;
 - `auth.providers`, each with `id`, `label` and `enabled`, and `auth.age_bands`, a list of text when present;
-- every `vocab` list but `step_causes` and `roles`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
-- `vocab.step_causes` and `vocab.roles`, when present, lists whose items each have an `id` and a `label`, and each role a `hint`. A server older than the field leaves it out;
+- every `vocab` list but `step_causes`, `roles` and `activity_groups`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- `vocab.step_causes`, `vocab.roles` and `vocab.activity_groups`, when present, lists whose items each have an `id` and a `label`, each role a `hint` and each group a list of `kinds`. A server older than the field leaves it out;
 - `sources` a list, and `notices.field_visit_16_17` and `notices.find_reporting`;
 - every number in `shapes` and its `curve`, and every number in each part of `ladder` (`LADDER_FIELDS`);
 - `terrain.fine_minzoom` and `terrain.overview.built`;

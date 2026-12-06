@@ -5,6 +5,7 @@ import { useViewAreaStore } from "../../map/store.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { FakeEventSource, useFakeEventSource } from "../../test/fakeEventSource.js";
 import { pageFixture, seenFixture, suggestionsFixture } from "../../test/fixtures/findingPage.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import { json, mapReady, renderShell, setUpShellTests, signedOutResponse } from "../../test/shellHarness.js";
 import { useSelectedFinding } from "../findings/selection.js";
 import type { ActivityItem } from "./api.js";
@@ -168,6 +169,39 @@ describe("the activity feed", () => {
     // Everywhere and every kind, as the feed first asked.
     expect(await panel.findByRole("list", { name: "What has happened" })).toBeInTheDocument();
     expect(panel.getByRole("button", { name: "Filters" })).toBeInTheDocument();
+  });
+
+  it("offers the groups the server names, in its words, and asks for the kinds it puts in each", async () => {
+    const user = userEvent.setup();
+    const routes = serve();
+    const groups = [
+      { id: "zzz", label: "Zzz kind", kinds: ["comment_added", "mention_added"] },
+      { id: "yyy", label: "Yyy kind", kinds: ["tier_changed"] },
+    ];
+    routes.on("GET /meta", () => json({ ...metaFixture, vocab: { ...metaFixture.vocab, activity_groups: groups } }));
+    const { panel } = await openFeed();
+    await user.click(panel.getByRole("button", { name: "Filters" }));
+    expect(panel.getByRole("button", { name: "Zzz kind" })).toBeInTheDocument();
+    expect(panel.queryByRole("button", { name: "Steps and states" })).toBeNull();
+    await user.click(panel.getByRole("button", { name: "Zzz kind" }));
+    await waitFor(() =>
+      expect(routes.callsTo("GET /activity").at(-1)?.url.searchParams.getAll("kind")).toEqual([
+        "comment_added",
+        "mention_added",
+      ]),
+    );
+  });
+
+  it("offers no choice of kind when an older server names none, and still filters by place", async () => {
+    const user = userEvent.setup();
+    const routes = serve();
+    const { activity_groups: _groups, ...vocab } = metaFixture.vocab;
+    routes.on("GET /meta", () => json({ ...metaFixture, vocab }));
+    const { panel } = await openFeed();
+    await user.click(panel.getByRole("button", { name: "Filters" }));
+    expect(panel.getByRole("radio", { name: "In the map's view" })).toBeInTheDocument();
+    expect(panel.queryByRole("heading", { name: "What" })).toBeNull();
+    expect(panel.queryByRole("button", { name: "Steps and states" })).toBeNull();
   });
 
   it("says when nothing has happened, and offers a retry when the feed fails", async () => {

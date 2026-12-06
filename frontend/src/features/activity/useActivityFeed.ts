@@ -1,22 +1,22 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { create } from "zustand";
 import { isTransient } from "../../api/client.js";
-import { useViewAreaStore } from "../../map/store.js";
+import { useMapStore, useViewAreaStore } from "../../map/store.js";
 import { useDebounced } from "../../ui/useDebounced.js";
 import { bboxParam, snapBbox } from "../findings/api.js";
 import { FINDINGS_DEBOUNCE_MS } from "../findings/useFindingsInBox.js";
 import { type ActivityItem, fetchActivity } from "./api.js";
 import { activityKeys } from "./keys.js";
-import { type KindGroupId, kindsFor } from "./kinds.js";
+import { activityGroups, kindsFor } from "./kinds.js";
 
 export type FeedWhere = "everywhere" | "view";
 
 interface FeedFiltersState {
   where: FeedWhere;
   /** The kinds of activity chosen, by group. None chosen shows every kind. */
-  groups: KindGroupId[];
+  groups: string[];
   setWhere: (where: FeedWhere) => void;
-  setGroups: (groups: KindGroupId[]) => void;
+  setGroups: (groups: string[]) => void;
   clear: () => void;
 }
 
@@ -64,7 +64,8 @@ export function useActivityFeed(): ActivityFeed {
   const zoom = useViewAreaStore((state) => state.zoom);
   const box = useDebounced(bounds === null ? null : bboxParam(snapBbox(bounds, zoom)), FINDINGS_DEBOUNCE_MS);
   const bbox = inView ? box : null;
-  const kinds = kindsFor(groups);
+  const meta = useMapStore((state) => state.meta);
+  const kinds = kindsFor(activityGroups(meta), groups);
 
   const query = useInfiniteQuery({
     queryKey: activityKeys.feed(bbox, kinds),

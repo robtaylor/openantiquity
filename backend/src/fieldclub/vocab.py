@@ -1219,6 +1219,45 @@ class ActivityKind(StrEnum):
     SUGGESTION_DECIDED = "suggestion_decided"
 
 
+# Notifications to one person only: never an `activity` row, so never in the feed.
+NOTIFICATION_ONLY_KINDS: frozenset[ActivityKind] = frozenset(
+    {
+        ActivityKind.INVESTIGATION_INVITATION,
+        ActivityKind.KEEPING_OFFERED,
+        ActivityKind.KEEPER_GONE,
+        ActivityKind.SHAPE_SUGGESTED,
+        ActivityKind.SUGGESTION_DECIDED,
+    }
+)
+
+
+@dataclass(frozen=True)
+class ActivityGroup:
+    """A group of kinds the feed's "What" filter offers as one choice."""
+
+    id: str
+    label: str
+    kinds: tuple[ActivityKind, ...]
+
+
+# In the order the filter shows them. Every kind the feed lists is in exactly one.
+ACTIVITY_GROUPS: tuple[ActivityGroup, ...] = (
+    ActivityGroup(
+        "findings",
+        "Findings marked, drawn further or handed on",
+        (ActivityKind.FINDING_CREATED, ActivityKind.SHAPE_EXTENDED, ActivityKind.KEEPER_CHANGED),
+    ),
+    ActivityGroup("steps", "Steps and states", (ActivityKind.TIER_CHANGED, ActivityKind.STATE_CHANGED)),
+    ActivityGroup("looks", "Second looks", (ActivityKind.OBSERVATION_ADDED,)),
+    ActivityGroup(
+        "evidence", "Evidence and visits", (ActivityKind.EVIDENCE_ADDED, ActivityKind.FOLLOWUP_LOGGED)
+    ),
+    ActivityGroup("comments", "Comments", (ActivityKind.COMMENT_ADDED,)),
+    ActivityGroup("mentions", "Mentions", (ActivityKind.MENTION_ADDED,)),
+    ActivityGroup("investigations", "Investigations", (ActivityKind.INVESTIGATION_PUBLISHED,)),
+)
+
+
 class StepCause(StrEnum):
     """What moved a finding a step on the ladder, kept on its `tier_changed` row as `cause`.
 
@@ -1591,6 +1630,11 @@ def _check_complete() -> None:
     assert set(FIELD_VISIT_NOTICES) == set(Nation), "every nation needs field visit notices"
     assert set(FIND_REPORTING) == set(Nation), "every nation needs a route for reporting a find"
     assert set(AGE_BAND_YOUNGEST) == set(AgeBand), "every age band needs its youngest age"
+    grouped = [kind for group in ACTIVITY_GROUPS for kind in group.kinds]
+    assert len(grouped) == len(set(grouped)), "an activity kind is in two groups"
+    assert set(grouped) == set(ActivityKind) - NOTIFICATION_ONLY_KINDS, (
+        "every feed kind needs exactly one group"
+    )
     assert SENSITIVITY_ORDER[0] is Sensitivity.OPEN
     assert [info.base_score for info in TIERS] == sorted(info.base_score for info in TIERS)
 

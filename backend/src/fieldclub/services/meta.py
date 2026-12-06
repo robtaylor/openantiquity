@@ -89,6 +89,12 @@ def build_vocab() -> schema.Vocab:
         ],
         step_causes=[schema.StepCauseOut.model_validate(item) for item in vocab.STEP_CAUSES],
         roles=[schema.RoleOut(id=info.id, label=info.label, hint=info.description) for info in vocab.ROLES],
+        activity_groups=[
+            schema.ActivityGroupOut(
+                id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]
+            )
+            for group in vocab.ACTIVITY_GROUPS
+        ],
     )
 
 

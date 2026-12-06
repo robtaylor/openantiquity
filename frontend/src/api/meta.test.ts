@@ -28,6 +28,10 @@ describe("parseMeta", () => {
     expect(parseMeta(broken((m) => delete m.vocab.roles)).vocab.roles).toBeUndefined();
   });
 
+  it("takes an older server's document without words for the feed's groups", () => {
+    expect(parseMeta(broken((m) => delete m.vocab.activity_groups)).vocab.activity_groups).toBeUndefined();
+  });
+
   it("takes an older server's document without limits, or with some groups of them", () => {
     expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
     expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
@@ -161,6 +165,11 @@ describe("parseMeta", () => {
       "an evidence kind that doesn't say whether it is a follow-up",
       (m: Breakable) => delete m.vocab.evidence_kinds[5].follow_up,
       'each of "vocab.evidence_kinds" needs an id and whether it is a follow-up',
+    ],
+    [
+      "a feed group with no kinds",
+      (m: Breakable) => delete m.vocab.activity_groups[0].kinds,
+      'each of "vocab.activity_groups" needs a list of kinds',
     ],
     ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],
