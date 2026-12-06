@@ -867,6 +867,45 @@ const vocab: Vocab = {
     { id: "observation_ruled_out", label: "Your second look agreed that it was explained" },
     { id: "second_looks", label: "Your second looks agreed with how findings turned out" },
   ],
+  // `vocab.HELP_KINDS`, word for word.
+  help_kinds: [
+    {
+      id: "second_look",
+      name: "Second looks",
+      line: "Look at a finding in the view its finder used, and say whether you can see it. You're shown what they thought afterwards, so your eye stays your own.",
+    },
+    {
+      id: "lidar",
+      name: "Layer lookers",
+      line: "Layer lookers check a finding in another LIDAR view, or with the light from another side.",
+    },
+    {
+      id: "aerial",
+      name: "Sky checkers",
+      line: "Sky checkers look for cropmarks and shadows in aerial photos.",
+    },
+    {
+      id: "historic_map",
+      name: "Map detectives",
+      line: "Map detectives check old maps for a feature drawn or named there.",
+    },
+    {
+      id: "records",
+      name: "Record matchers",
+      line: "Record matchers link findings to the heritage records that already describe them.",
+    },
+    { id: "literature", name: "Readers", line: "Readers look for a mention in books, articles and reports." },
+    {
+      id: "need_ground",
+      name: "Field walkers",
+      line: "Field walkers go and look, with the landowner's permission, and say what they found on the ground.",
+    },
+    {
+      id: "need_official",
+      name: "Record keepers",
+      line: "Record keepers find it in a Historic Environment Record (the local list of known sites), a designation or a publication.",
+    },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },

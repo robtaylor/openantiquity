@@ -158,6 +158,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "outcomes",
         "credit_kinds",
         "point_reasons",
+        "help_kinds",
     ]
 
 
@@ -713,3 +714,28 @@ def test_point_reasons_say_where_each_kind_of_award_came_from_in_the_words_the_i
     }
     assert set(by_id) == written
     assert reputation.evidence_reason(12) == f"{reputation.EVIDENCE_ENDORSED}_12"
+
+
+def test_help_kinds_name_each_kind_of_helper_in_the_words_the_interface_showed(meta: dict) -> None:
+    listed = meta["vocab"]["help_kinds"]
+    # Second looks, then each desk strand in the vocabulary's order, then the field and official work.
+    assert [item["id"] for item in listed] == [
+        "second_look",
+        "lidar",
+        "aerial",
+        "historic_map",
+        "records",
+        "literature",
+        "need_ground",
+        "need_official",
+    ]
+    assert all(set(item) == {"id", "name", "line"} for item in listed)
+    by_id = {item["id"]: item for item in listed}
+    assert by_id["historic_map"]["name"] == "Map detectives"
+    assert (
+        by_id["historic_map"]["line"] == "Map detectives check old maps for a feature drawn or named there."
+    )
+    assert by_id["need_ground"]["name"] == "Field walkers"
+    assert by_id["second_look"]["name"] == "Second looks"
+    # Every strand a desk finding can lack has a helper.
+    assert {item["id"] for item in listed} >= {strand.value for strand in vocab.DESK_STRANDS}

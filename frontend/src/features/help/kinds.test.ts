@@ -113,6 +113,55 @@ describe("helpKinds", () => {
   });
 });
 
+describe("the words for each kind of helper", () => {
+  const zzz = {
+    ...meta,
+    vocab: {
+      ...meta.vocab,
+      help_kinds: [
+        { id: "second_look", name: "Zzz looks", line: "Zzz looks look." },
+        { id: "historic_map", name: "Zzz maps", line: "Zzz maps check maps." },
+        { id: "need_ground", name: "Zzz walkers", line: "Zzz walkers walk." },
+      ],
+    },
+  };
+  const { help_kinds: _helpers, ...bare } = meta.vocab;
+  const older = { ...meta, vocab: bare };
+
+  it("are the server's, each found by the strand or step code it is for", () => {
+    const kinds = helpKinds(zzz, GROUPS);
+    expect(findKind(kinds, "second-look")).toMatchObject({ name: "Zzz looks", line: "Zzz looks look.", blind: true });
+    expect(findKind(kinds, "historic_map")).toMatchObject({ name: "Zzz maps", line: "Zzz maps check maps." });
+    expect(findKind(kinds, "need_ground")).toMatchObject({ name: "Zzz walkers", line: "Zzz walkers walk." });
+    expect(kindFromAddress(zzz, "historic_map")?.name).toBe("Zzz maps");
+  });
+
+  it("are /meta's other words for the work when the server gives none for a kind, so every kind is still offered", () => {
+    const kinds = helpKinds(zzz, GROUPS);
+    // The server names no helper for aerial photos: the first kind of evidence in the strand does.
+    expect(findKind(kinds, "aerial")).toMatchObject({ name: "Aerial photo", line: expect.any(String) });
+    // Nor for the official work: the step's own label and description do.
+    expect(findKind(kinds, "need_official")).toMatchObject({
+      name: "Find it on record",
+      line: "Find a heritage record, designation or publication that includes it, for an archaeologist to check.",
+    });
+  });
+
+  it("are /meta's words for the step when an older server gives none, and every kind is still offered", () => {
+    const kinds = helpKinds(older, GROUPS);
+    expect(kinds.map((kind) => kind.id)).toEqual(helpKinds(meta, GROUPS).map((kind) => kind.id));
+    expect(findKind(kinds, "need_ground")).toMatchObject({
+      name: "Look on the ground",
+      line: "Visit it with the landowner's permission, or survey it, and say what you found.",
+    });
+    expect(findKind(kinds, "second-look")).toMatchObject({
+      name: "Second looks",
+      line: "Look at it as the finder did and say whether you can see it too.",
+      blind: true,
+    });
+  });
+});
+
 describe("kindTasks and kindCount", () => {
   const kinds = helpKinds(meta, GROUPS);
   const aerial = findKind(kinds, "aerial");

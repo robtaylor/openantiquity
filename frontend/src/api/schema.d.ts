@@ -3514,6 +3514,15 @@ export interface components {
             /** Samples */
             samples: components["schemas"]["ProfileSample"][];
         };
+        /** HelpKindOut */
+        HelpKindOut: {
+            /** Id */
+            id: string;
+            /** Line */
+            line: string;
+            /** Name */
+            name: string;
+        };
         /** Hidden */
         Hidden: {
             /** Hidden */
@@ -6314,6 +6323,8 @@ export interface components {
             explanations: components["schemas"]["ExplanationOut"][];
             /** Feature Classes */
             feature_classes: components["schemas"]["FeatureClassOut"][];
+            /** Help Kinds */
+            help_kinds: components["schemas"]["HelpKindOut"][];
             /** Link Coverages */
             link_coverages: components["schemas"]["LinkCoverageOut"][];
             /** Link Shows */

@@ -269,7 +269,7 @@ Help wanted, at `/help`, lives in `features/help/`. It asks `GET /review/tasks` 
 - **One kind for each desk strand** of the evidence kinds that `/meta`'s rule for `need_strand` names, in the vocabulary's order, counted by the group's `strands`.
 - **Field walkers** for `need_ground` and **Record keepers** for `need_official`.
 
-Each kind has a name for the people who do it, such as "Map detectives", and a line on what the work is, written in `kinds.ts` (`STRAND_WORDS`, `CODE_WORDS`), because no route gives the strands' names or those people. A strand with no entry there takes the label and hint of its first evidence kind. A step code with no entry is still listed, by `/meta`'s `label` and `description` for it, or for a code that page's `/meta` lacks too, by its code and the task's prompt. Any kind but second looks opens `/help/:kind`, a list of 50 at a time (`TASKS_PER_PAGE`) paged by the group's cursor, a strand's asked for with `code=need_strand&strand=`. Each finding opens its page with the right form ready through `stepLink.ts` ([Evidence and discussion](evidence-and-discussion.md)).
+Each kind has a name for the people who do it, such as "Map detectives", and a line on what the work is, from `/meta`'s `vocab.help_kinds` (`vocab.HELP_KINDS`), by `second_look`, the strand's id or the step code. The icons and which step codes are a kind of their own (`FIELD_CODES`) are `kinds.ts`'s. A strand the server names no helper for, as an older server names none, takes the label and hint of its first evidence kind, and second looks and a step code take `/meta`'s `label` and `description` for the step. A step code with no helper is still listed, by those, or for a code that page's `/meta` lacks too, by its code and the task's prompt. Any kind but second looks opens `/help/:kind`, a list of 50 at a time (`TASKS_PER_PAGE`) paged by the group's cursor, a strand's asked for with `code=need_strand&strand=`. Each finding opens its page with the right form ready through `stepLink.ts` ([Evidence and discussion](evidence-and-discussion.md)).
 
 ## Tests
 
@@ -308,7 +308,6 @@ The engine's tests are in `backend/tests/confidence/`: every tier and state boun
 |---|---|---|
 | The disputed share in `/meta` | `ladder.disputed.ratio_low` and `ruled_out.ratio` are 0.33, so the guide writes "33%" beside "67%". The sentences around the numbers are the interface's own (`TIER_WORDS`, `STATE_WORDS`) | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 | `known` from the finder's own record link | An archaeologist finder's own `same_as` link (weight 3.0, above `known_weight` 2.0) makes the finding `known` with nobody else's input, against [Decision 0003](decisions/0003-confidence-ladder.md) point 5. `_evidence_status` tests no independence for `matches_record` | [Interface leftovers](../plans/interface-leftovers.md) |
-| Help wanted's words | The kinds of helper and each strand's name are held in `features/help/kinds.ts`. No route gives them | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 
 ## Decisions behind this
 
