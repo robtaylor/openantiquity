@@ -325,7 +325,6 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | One way to try terrain again | A refused tile's notice has no "Try again" of its own; the view's toast offers it once the layer goes on failing, and both can be on screen at once | [Interface leftovers](../plans/interface-leftovers.md) |
 | A map with nothing drawn | With every terrain tile in view refused and the street overlay off, the map is the dark background apart from the notice and any findings or records | [Interface leftovers](../plans/interface-leftovers.md) |
 | A height on a phone | The compact status bar shows no height, so a phone has neither the height nor the reason it is approximate | [Interface leftovers](../plans/interface-leftovers.md) |
-| Terrain on a backend without the supply's login | A tile the mirror lacks is refused as `elevation_preparing` on the first request each minute and as `elevation_credentials_missing` after it ([Terrain](terrain.md)). The second is drawn blank with "No terrain here yet" | [Interface leftovers](../plans/interface-leftovers.md) |
 | Words and limits from the server | The interface words each `elevation_status` and refusal code itself, and holds copies of the profile's caps and of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
