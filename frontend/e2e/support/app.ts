@@ -69,9 +69,24 @@ export async function sheetTo(page: Page, stop: "peek" | "half" | "full"): Promi
   }
 }
 
-/** Scroll the panel so `locator` is at its top. */
+/**
+ * Scroll the panel so `locator` is at its top. A part the page has just
+ * opened brings itself into view on the next frame (`useReveal` in
+ * `FindingPanel.tsx`), so this waits two frames first, or the page's own
+ * scroll could land after this one, and by a little more or less each run.
+ */
 export async function scrollTo(locator: Locator): Promise<void> {
-  await locator.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await locator.evaluate(
+    (element) =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            element.scrollIntoView({ block: "start" });
+            resolve();
+          }),
+        );
+      }),
+  );
 }
 
 export interface Box {

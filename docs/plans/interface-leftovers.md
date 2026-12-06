@@ -80,7 +80,7 @@ The interface decides or words each of these itself because no route gives it. T
 - The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`. Done on 2026-12-05: each has two sentences from `docs/sources/`, and no picture.
 - `finding/NextSteps.tsx` shows a step code `/meta` doesn't name by its prompt, with no button. It could use the step's label.
 - The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md). Done on 2026-12-05: the list kept the last tab's investigations as placeholder data while Invitations loaded, so the person's own two showed with Accept beside each. A list now keeps only its own.
-- Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly.
+- Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly. Done on 2026-12-05: the page's own smooth scroll on opening a form raced the spec's. The shots now ask for reduced motion and scroll after the page has, and three runs differ by at most one level of grey in a pixel.
 
 **Exit criteria:**
 
