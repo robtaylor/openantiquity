@@ -707,7 +707,9 @@ describe("the form", () => {
     await user.click(panel().getByRole("radio", { name: "Round barrow or mound" }));
     expect(panel().queryByText("Choose what it looks like.")).toBeNull();
     expect(
-      panel().getByText(/^Findings like this start protected\. Only people who have signed in see its exact place\./),
+      panel().getByText(
+        /^Findings like this start protected\. Only people who have signed in see its exact place, and everyone else its one-kilometre square\.$/,
+      ),
     ).toBeInTheDocument();
     await user.click(panel().getByRole("radio", { name: "Enclosure" }));
     expect(panel().queryByText(/start protected/)).toBeNull();

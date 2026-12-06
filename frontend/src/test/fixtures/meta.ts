@@ -761,22 +761,23 @@ const vocab: Vocab = {
     },
     { id: "other", label: "Something else", hint: "Tell the moderators what is wrong in the note.", due_hours: null },
   ],
-  // `vocab.SENSITIVITY_LEVELS`, word for word as `/meta` served it on 29 November 2026.
+  // `vocab.SENSITIVITY_LEVELS`, word for word.
   sensitivity_levels: [
     {
       id: "open",
       label: "Open",
       who_sees: "Everyone sees its exact place.",
       square_sentence: null,
+      downloads: null,
       exact_for: ["signed_out", "member", "finder", "trusted", "expert", "moderator"],
     },
     {
       id: "protected",
       label: "Protected",
-      who_sees:
-        "Only people who have signed in see its exact place. Everyone else sees its one-kilometre square. Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
+      who_sees: "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
       square_sentence:
         "Sites like this can attract illegal metal detecting, so its exact place is kept back. Sign in to see it.",
+      downloads: "Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
       exact_for: ["member", "finder", "trusted", "expert", "moderator"],
     },
   ],

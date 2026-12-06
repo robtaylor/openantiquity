@@ -170,6 +170,9 @@ class SensitivityLevelOut(ApiModel):
     # The sentence for someone shown only the square: why, and what would
     # change it. Null for `open`, which nobody sees as a square.
     square_sentence: str | None
+    # Who a download gives the exact place to, when fewer people than the page shows it to.
+    # Null when a download gives the same as the page.
+    downloads: str | None
     # The viewers who see the exact place: `signed_out`, `member`, `finder`,
     # `trusted`, `expert` and `moderator` (admins count as moderators).
     exact_for: list[SensitivityViewer]

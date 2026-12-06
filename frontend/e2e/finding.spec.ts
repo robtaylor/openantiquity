@@ -140,7 +140,7 @@ test("the finder gets their own controls and a link to ask others", async ({ pag
   await expect(dialog).toBeHidden();
   await panel.getByRole("button", { name: "Protect it" }).click();
   await expect(page.getByRole("dialog", { name: "Protect this finding" })).toContainText(
-    "Only people who have signed in see its exact place.",
+    "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
   );
 });
 
@@ -414,6 +414,7 @@ test.describe("the level, in the server's words", () => {
     const dialog = page.getByRole("dialog", { name: "Protect this finding" });
     await expect(dialog.getByRole("radio", { name: kept.label })).toHaveAttribute("aria-checked", "true");
     await expect(dialog.getByText(kept.who_sees, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(kept.downloads ?? "", { exact: true })).toBeVisible();
   });
 
   test("the finder of a protected finding is told who sees it, and a signed-out visitor why it's a square", async ({
@@ -427,7 +428,7 @@ test.describe("the level, in the server's words", () => {
     const fake = await fakeFindingPage(page, finding);
     const panel = await openFinding(page, finding);
     await expect(panel.getByRole("region", { name: "Your finding" })).toContainText(
-      `It's protected now. ${kept.who_sees}`,
+      `It's protected now. ${kept.who_sees} ${kept.downloads}`,
     );
 
     session.set(null);

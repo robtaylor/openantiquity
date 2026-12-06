@@ -185,6 +185,14 @@ export function levelNow(meta: Meta, level: string): string {
   return words ? `${now} ${words.who_sees}` : now;
 }
 
+/**
+ * Who a download gives the level's exact place to, in `/meta`'s words, when
+ * that is fewer people than the page shows it to, or null.
+ */
+export function levelDownloads(meta: Meta, level: string): string | null {
+  return sensitivityLevel(meta, level)?.downloads ?? null;
+}
+
 // --------------------------------------------------------------------------
 // Next steps
 // --------------------------------------------------------------------------

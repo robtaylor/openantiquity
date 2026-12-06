@@ -841,11 +841,13 @@ class SensitivityViewer(StrEnum):
 class SensitivityInfo:
     id: Sensitivity
     label: str
-    # Who sees the exact place, and who sees the square, in one or two sentences, and a third
-    # when a download gives the exact place to fewer people than the page does.
+    # Who sees the exact place, and who sees the square, in one sentence.
     who_sees: str
     # What someone shown only the square is told: why, and what would change it. None for open.
     square_sentence: str | None
+    # Who a download gives the exact place to, when that is fewer people than the page shows it to.
+    # None when a download gives the same as the page.
+    downloads: str | None
     # The viewers who see the exact place. `tests/services/test_sensitivity_words.py`
     # holds each to `services.sensitivity.sees_exact`.
     exact_for: frozenset[SensitivityViewer]
@@ -859,15 +861,15 @@ _FEW_DOWNLOAD_IT = (
 
 SENSITIVITY_LEVELS: tuple[SensitivityInfo, ...] = (
     SensitivityInfo(
-        Sensitivity.OPEN, "Open", "Everyone sees its exact place.", None, frozenset(SensitivityViewer)
+        Sensitivity.OPEN, "Open", "Everyone sees its exact place.", None, None, frozenset(SensitivityViewer)
     ),
     SensitivityInfo(
         Sensitivity.PROTECTED,
         "Protected",
-        "Only people who have signed in see its exact place. Everyone else sees its one-kilometre square. "
-        + _FEW_DOWNLOAD_IT,
+        "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
         "Sites like this can attract illegal metal detecting, so its exact place is kept back. "
         "Sign in to see it.",
+        _FEW_DOWNLOAD_IT,
         frozenset(SensitivityViewer) - {SensitivityViewer.SIGNED_OUT},
     ),
 )

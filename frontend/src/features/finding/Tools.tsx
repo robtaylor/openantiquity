@@ -14,7 +14,7 @@ import { savedPath } from "../mark/ChangeShapePanel.js";
 import { changeShapePath, suggestPath } from "../mark/editingKey.js";
 import { removeMarkingPath } from "../moderation/paths.js";
 import { changeSensitivity, exportUrl, lowerSensitivity, updateFinding, withdrawFinding } from "./api.js";
-import { levelNow, shownClass, type ViewerPosition } from "./describe.js";
+import { levelDownloads, levelNow, shownClass, type ViewerPosition } from "./describe.js";
 import { reasonOf, toastFailure } from "./feedback.js";
 import { OfferDialog, OfferStanding } from "./Keeping.js";
 import { LevelChooser } from "./LevelChooser.js";
@@ -358,7 +358,9 @@ export function Tools({ meta, finding, position, onApplied }: ToolsProps) {
       {own || position.mayRaise || position.mayLower ? (
         <section className="fc-finding__section" aria-labelledby="fc-yours-title">
           <h3 id="fc-yours-title">{own ? "Your finding" : "Protecting it"}</h3>
-          <p className="fc-finding__hint">{levelNow(meta, finding.sensitivity)}</p>
+          <p className="fc-finding__hint">
+            {[levelNow(meta, finding.sensitivity), levelDownloads(meta, finding.sensitivity)].filter(Boolean).join(" ")}
+          </p>
           <div className="fc-finding__tools">
             {position.mayEdit ? (
               <Button size="sm" icon={<Pencil size={15} aria-hidden />} onClick={() => setDialog("edit")}>

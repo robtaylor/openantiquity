@@ -82,7 +82,8 @@ describe("suggestTitle", () => {
 describe("notices", () => {
   it("says who sees the exact place, in /meta's words, only for a class that starts protected", () => {
     expect(sensitivityNotice(meta, "round_barrow")).toBe(
-      "Findings like this start protected. Only people who have signed in see its exact place. Everyone else sees its one-kilometre square. Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
+      // Short enough for the marking form on a phone: the rule about downloads isn't in it.
+      "Findings like this start protected. Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
     );
     expect(sensitivityNotice(meta, "enclosure")).toBeNull();
     expect(sensitivityNotice(meta, null)).toBeNull();
