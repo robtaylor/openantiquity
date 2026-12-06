@@ -16,39 +16,31 @@ Write the body in past tense, as the state at decision time. While this is
 Proposed, open the Context with one line on what the code does today.
 -->
 
-**TL;DR.** In the context of a schema changed by every few deploys while the old version still serves, facing a schema step that queued every query on a table behind one long query, we chose to build what the database lacks from the models and `extras.sql` at each deploy, under a 5-second lock timeout and with no table scanned under the strongest lock, rather than keep a migration history, to keep the site answering through a deploy, accepting that the schema step only ever adds.
+**TL;DR.** In the context of a schema that changes as the site is built, facing the choice between a migration history and a step that builds what the database lacks, we chose to run `create_schema` from the models and `extras.sql` at each deploy, with no migration history, in place of the Alembic history the contract first planned, accepting a reason for the change that was never written down.
 
 ## Context
 
-This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `db.create_schema()` runs in the release command of every deploy, `SCHEMA_LOCK_TIMEOUT_MS` is 5,000, and a vocabulary check is made again `NOT VALID` and validated in a second transaction.
+This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: each deploy's release command runs `db.create_schema()`, which builds what the database lacks from the models and `models/extras.sql`, and there is no migration tool in the backend.
 
-The contract's first version, on 2026-11-10, said: "Until the first release there's no migration history. `fieldclub.db.create_schema()` builds everything from the models plus `models/extras.sql`. Alembic starts at the first deploy."
+The contract's first version, on 2026-11-10 (commit `8c85b74`, line 67), said: "Until the first release there's no migration history. `fieldclub.db.create_schema()` builds everything from the models plus `models/extras.sql`. Alembic starts at the first deploy." The module's docstring in `db.py` still says "Until the first release there's no migration history".
 
-On 2026-11-12, commit `16b9bc7` found that the release ran `create_schema` while the old version served, that `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` took an `ACCESS EXCLUSIVE` lock even when the columns existed, and that with no `lock_timeout` one long query made it wait while every other query on the table queued behind it. The activity kind check was rebuilt only when it lacked one value, which worked once for one kind.
-
-On 2026-11-13, commit `793ae4e` replaced the contract's sentence about Alembic with a description of the release, and the contract said from then on (line 97 at `d57a830`): "There's no migration history." It went on: "A vocabulary check whose values differ from its enumeration's is dropped and added again `NOT VALID`, which scans no rows, and a second transaction validates it, which lets reads and writes go on." Neither the commit nor the contract gave a reason for dropping Alembic.
+On 2026-11-13, commit `793ae4e` replaced the sentence about Alembic with a description of the release. From then on the contract said (line 97 at `d57a830`): "There's no migration history. Every deploy runs `fieldclub-release` ... once, before any machine is replaced." Neither the commit nor the contract gave a reason for dropping Alembic.
 
 ## Decision
 
-1. There is no migration history. Each deploy's release command runs `create_schema`, which creates what the database lacks from the models and `models/extras.sql`, on the live database while the old version still serves.
-2. It works under an advisory lock, and each wait for a lock on a table is limited to 5 seconds. A longer wait fails the run, and the transaction changes nothing.
-3. Every `ALTER TABLE` in `extras.sql` that adds columns runs only when one of them is missing.
-4. A vocabulary check whose values differ from its enumeration's is dropped and added again `NOT VALID`, and a second transaction validates it, so no table is scanned under the strongest lock.
+1. There was no migration history. Each deploy's release command ran `create_schema`, which created what the database lacked from the models and `models/extras.sql`, on the live database while the old version still served.
+2. Running the step again changed nothing.
 
 ## Alternatives considered
 
 - **Alembic from the first deploy** — the contract's plan until 2026-11-13 (commit `8c85b74`, line 67). It was dropped in commit `793ae4e`, which gave no reason.
-- **The schema step without a lock timeout**, as built before `16b9bc7` — replaced because a long query made every other query on the table queue behind the deploy.
-- **A check rebuilt when it lacked a known value, under the strongest lock**, as built before `16b9bc7` — replaced because it worked once for one kind, and validating a check under `ACCESS EXCLUSIVE` scans the table while nothing else can read it.
 
-Why a migration tool was set aside in favour of an additive schema step wasn't written down.
+Why a migration tool was set aside wasn't written down.
 
 ## Consequences
 
-- A deploy that can't get its locks within 5 seconds fails and leaves the old version serving.
-- The schema step only ever adds. It drops no table, column or index, renames nothing and changes no column's type, so such a change needs work by hand outside the release.
-- Every column `extras.sql` adds must be nullable or have a default, and a backfill is a command of its own.
-- Running the step again changes nothing, so a failed deploy can simply be run again.
+- A change that `create_all` and the guarded statements in `extras.sql` can't express, such as a rename or a change of a column's type, has no place in the release.
+- A failed deploy can be run again, because the step is safe to repeat.
 
 ## Walk-back options
 
@@ -56,5 +48,6 @@ Why a migration tool was set aside in favour of an additive schema step wasn't w
 
 ## Links
 
+- Decision 0071 — the lock timeout and checks validated outside the locking transaction.
 - Decision 0027 — the release checks the terrain mirror before it touches the schema.
 - Decision 0033 and Decision 0035 — how a version treats stored values a later one added.

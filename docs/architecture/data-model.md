@@ -323,3 +323,4 @@ Each index below serves a query named in the code.
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
 - [Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind](decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md)
 - [Decision 0046 — The schema is built on the live database at each deploy, with no migration history](decisions/0046-the-schema-is-built-on-the-live-database-at-each-deploy-with-no-migration-history.md) (Proposed)
+- [Decision 0071 — The schema step waits at most five seconds for a lock and validates checks outside the locking transaction](decisions/0071-the-schema-step-waits-at-most-five-seconds-for-a-lock-and-validates-checks-outside-the-locking-transaction.md) (Proposed)
