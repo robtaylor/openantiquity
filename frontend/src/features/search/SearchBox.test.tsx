@@ -232,6 +232,14 @@ describe("the search box", () => {
     expect(screen.queryByRole("complementary", { name: AVENUE_RECORD.name })).toBeNull();
   });
 
+  it("stops at the length the server gives, whatever it is", async () => {
+    api.on("GET /meta", () =>
+      json({ ...metaFixture, limits: { ...metaFixture.limits, records: { query_max_chars: 17 } } }),
+    );
+    const { box } = await openSearch();
+    expect(box).toHaveAttribute("maxLength", "17");
+  });
+
   it("puts no limit on the text when an older server hasn't said what it is", async () => {
     const { limits: _limits, ...older } = metaFixture;
     api.on("GET /meta", () => json(older));

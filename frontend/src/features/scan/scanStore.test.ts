@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { SCAN_LIMITS } from "../../test/fixtures/meta.js";
+import { useMapStore } from "../../map/store.js";
+import { metaFixture, SCAN_LIMITS } from "../../test/fixtures/meta.js";
 import { SQUARE_SPOT, squareAt, squareEastOf } from "../../test/fixtures/squares.js";
 import { parseKept, SCAN_STORAGE_KEY, useScanStore } from "./scanStore.js";
 import { parseSquareDraft } from "./squareDrafts.js";
@@ -80,6 +81,17 @@ describe("a result's body", () => {
       findings_count: 500,
       seconds: 10 ** 9,
     });
+  });
+
+  it("keeps within the limits in the loaded /meta, whatever they are", () => {
+    useMapStore.setState({
+      meta: {
+        ...metaFixture,
+        limits: { ...metaFixture.limits, scan: { ...SCAN_LIMITS, max_findings: 4, max_seconds: 90 } },
+      },
+    });
+    expect(surveyBody("marked", 500, 0, 10 ** 12)).toEqual({ result: "marked", findings_count: 4, seconds: 90 });
+    useMapStore.setState({ meta: null });
   });
 
   it("keeps within the server's limits", () => {

@@ -1,20 +1,32 @@
 import { ApiError, apiFetch } from "../../../api/client.js";
 import type { components, operations } from "../../../api/schema.js";
 import { MAX_WAIT_MS } from "../../../map/patientTiles.js";
+import type { ItemIn } from "../../investigations/api.js";
 import { type LngLat, lineLengthM, sampleCount } from "./line.js";
 
 /** `POST /terrain/profile`, as the generated schema has it. */
 export type ProfileOut = operations["terrain_profile"]["responses"][200]["content"]["application/json"];
 export type ProfileSample = components["schemas"]["ProfileSample"];
-type ProfileRequest = components["schemas"]["ProfileRequest"];
+/** The request, with `samples` optional as the route has it: it defaults when left out. */
+type ProfileRequest = Omit<components["schemas"]["ProfileRequest"], "samples"> & { samples?: number };
 
 /**
  * The samples a profile asks for, `ProfileData` for an investigation as well as the request. With no limit
  * from the server, none is named and the server's own number is used, as the schema's default says.
  */
-export function profileSamples(points: readonly LngLat[], maxSamples: number | null): { samples: number } {
+export function profileSamples(points: readonly LngLat[], maxSamples: number | null): { samples?: number } {
   const samples = sampleCount(lineLengthM(points), maxSamples);
-  return (samples === null ? {} : { samples }) as { samples: number };
+  return samples === null ? {} : { samples };
+}
+
+/**
+ * The notebook item for a profile. The generated type marks `samples`
+ * required because the route gives it a default, which is the one reason
+ * for the cast: the route accepts the item with it left out.
+ */
+export function profileItem(points: readonly LngLat[], maxSamples: number | null): ItemIn {
+  const line = { type: "LineString" as const, coordinates: points.map(([lng, lat]): [number, number] => [lng, lat]) };
+  return { kind: "profile", profile: { line, ...profileSamples(points, maxSamples) } } as ItemIn;
 }
 
 export function fetchProfile(

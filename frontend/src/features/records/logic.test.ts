@@ -377,6 +377,11 @@ describe("the record search in the address", () => {
     expect(terms.sources).toEqual([metaFixture.sources[0]?.key]);
   });
 
+  it("cuts an address's search at the length the server gives, whatever it is", () => {
+    const meta = { ...metaFixture, limits: { ...metaFixture.limits, records: { query_max_chars: 12 } } };
+    expect(searchFromParams(new URLSearchParams(`q=${"x".repeat(250)}`), meta).q).toHaveLength(12);
+  });
+
   it("keeps a long search whole when the server hasn't said how long one may be", () => {
     const { limits: _limits, ...older } = metaFixture;
     expect(searchFromParams(new URLSearchParams(`q=${"x".repeat(250)}`), older).q).toHaveLength(250);

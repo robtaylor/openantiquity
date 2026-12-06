@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { safeHref } from "../../map/attribution.js";
 import { formatDate } from "../finding/describe.js";
 import { profilePath } from "../people/api.js";
-import { roleWords } from "../people/roles.js";
+import { roleWords, useRoles } from "../people/roles.js";
 import { Photo } from "../photos/Photo.js";
 import type { Target } from "./api.js";
 import { KIND_TITLES, targetState } from "./describe.js";
@@ -26,6 +26,7 @@ export function TargetSummary({ target }: { target: Target }) {
   const path = targetPath(target);
   const state = targetState(target);
   const owner = target.owner;
+  const roles = useRoles();
   return (
     <div className="fc-mod-target">
       <p className="fc-mod-target__kind">
@@ -45,7 +46,7 @@ export function TargetSummary({ target }: { target: Target }) {
           {target.kind === "user" ? "" : "Posted by "}
           <Link to={profilePath(owner.handle)}>{owner.display_name}</Link>
           {owner.display_name !== owner.handle ? <span className="fc-muted"> @{owner.handle}</span> : null}
-          <span className="fc-muted"> · {roleWords(owner.role).label}</span>
+          <span className="fc-muted"> · {roleWords(roles, owner.role).label}</span>
         </p>
       ) : null}
       {target.title && target.kind !== "user" ? <p className="fc-mod-target__title">{target.title}</p> : null}

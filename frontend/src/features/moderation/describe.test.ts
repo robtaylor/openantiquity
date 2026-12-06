@@ -1,5 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { useMapStore } from "../../map/store.js";
+import { describe, expect, it } from "vitest";
 import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   actionFixture,
@@ -42,11 +41,6 @@ describe("the order of the report queue", () => {
     expect(dueWords(reportFixture({ due_at: "2026-11-12T09:00:00Z" }), now)).toMatch(/^Due by Thu 12 Nov/);
     expect(dueWords(reportFixture({ due_at: "2026-11-10T09:00:00Z" }), now)).toMatch(/^Overdue since Tue 10 Nov/);
   });
-});
-
-// Role names are read from /meta, as the shell has loaded it.
-beforeEach(() => {
-  useMapStore.setState({ meta: metaFixture });
 });
 
 describe("moderation in words", () => {
@@ -162,7 +156,7 @@ describe("who may do what", () => {
 
 describe("what a moderator is offered for one person", () => {
   it("offers exactly what the server allows, and says why each other thing isn't in the server's words", () => {
-    expect(personOffer(modPersonFixture())).toEqual({
+    expect(personOffer(modPersonFixture(), metaFixture.vocab.roles)).toEqual({
       roles: ["expert"],
       ban: "ban",
       refusals: [
@@ -174,7 +168,7 @@ describe("what a moderator is offered for one person", () => {
   });
 
   it("offers to lift a ban, and no change of role while it lasts", () => {
-    expect(personOffer(bannedPersonFixture())).toEqual({
+    expect(personOffer(bannedPersonFixture(), metaFixture.vocab.roles)).toEqual({
       roles: [],
       ban: "unban",
       refusals: [
@@ -186,7 +180,7 @@ describe("what a moderator is offered for one person", () => {
   });
 
   it("says once that nothing can be done to a deleted account", () => {
-    expect(personOffer(deletedPersonFixture())).toEqual({
+    expect(personOffer(deletedPersonFixture(), metaFixture.vocab.roles)).toEqual({
       roles: [],
       ban: null,
       refusals: [{ what: null, why: "Their account is deleted, so nothing can be changed." }],
@@ -194,7 +188,10 @@ describe("what a moderator is offered for one person", () => {
   });
 
   it("names the ban among the refusals when it isn't allowed", () => {
-    const offer = personOffer(modPersonFixture({ role: "moderator", actions: OUT_OF_REACH_ACTIONS }));
+    const offer = personOffer(
+      modPersonFixture({ role: "moderator", actions: OUT_OF_REACH_ACTIONS }),
+      metaFixture.vocab.roles,
+    );
     expect(offer.roles).toEqual([]);
     expect(offer.ban).toBeNull();
     expect(offer.refusals).toEqual([
@@ -206,7 +203,7 @@ describe("what a moderator is offered for one person", () => {
       { what: "Admin", why: "Admins are made and unmade outside OpenAntiquity." },
     ]);
     // Banned, and out of reach: it is the lifting that is refused.
-    const banned = personOffer(bannedPersonFixture({ actions: OUT_OF_REACH_ACTIONS }));
+    const banned = personOffer(bannedPersonFixture({ actions: OUT_OF_REACH_ACTIONS }), metaFixture.vocab.roles);
     expect(banned.refusals[0]?.what).toBe("Lift the ban");
   });
 
@@ -217,7 +214,7 @@ describe("what a moderator is offered for one person", () => {
       ban: { allowed: false, reason: "cooling_off", message: null },
       roles: { ...person.actions.roles, field_officer: { allowed: true, reason: null, message: null } },
     };
-    const offer = personOffer({ ...person, actions });
+    const offer = personOffer({ ...person, actions }, metaFixture.vocab.roles);
     expect(offer.roles).toEqual(["expert", "field_officer"]);
     expect(offer.ban).toBeNull();
     expect(offer.refusals[0]).toEqual({ what: "Ban", why: "OpenAntiquity doesn't allow this just now." });

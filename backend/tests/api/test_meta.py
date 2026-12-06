@@ -583,3 +583,14 @@ def test_roles_are_named_and_explained_in_the_words_the_interface_showed(meta: d
     )
     assert by_id["member"]["hint"] == "Someone who has joined OpenAntiquity."
     assert by_id["moderator"]["hint"] == "Looks after reports and protected places."
+
+
+def test_the_trusted_hint_says_fifty_by_hand_so_the_number_must_stay_fifty() -> None:
+    from fieldclub.services import reputation
+
+    hint = next(info.description for info in vocab.ROLES if info.id is vocab.Role.TRUSTED)
+    assert reputation.TRUSTED_AT == 50, (
+        f"reputation.TRUSTED_AT is {reputation.TRUSTED_AT}: the trusted role's hint in vocab.ROLES says "
+        f"'fifty' by hand ({hint!r}), so change the hint too"
+    )
+    assert "fifty" in hint

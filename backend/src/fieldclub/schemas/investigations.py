@@ -45,6 +45,7 @@ from fieldclub.services.investigations import (
     item_content,
     item_text,
 )
+from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES
 from fieldclub.vocab import InvestigationItemKind, InvestigationRole, Visibility
 
 TITLE_MAX = 120
@@ -56,8 +57,6 @@ CITATION_MAX = 1000
 URL_MAX = 2000
 # The most points an area may have, counting every ring.
 AREA_MAX_POINTS = 2000
-# The most points a height profile's line may have. The profile endpoint takes the same.
-PROFILE_MAX_POINTS = 200
 PUBLIC_ID_MAX = 20
 
 Lon = Annotated[float, Field(ge=-180, le=180)]
@@ -92,7 +91,7 @@ class ProfileLine(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     type: Literal["LineString"]
-    coordinates: list[Position] = Field(min_length=2, max_length=PROFILE_MAX_POINTS)
+    coordinates: list[Position] = Field(min_length=2, max_length=MAX_PROFILE_VERTICES)
 
 
 class ProfileData(BaseModel):
@@ -101,7 +100,7 @@ class ProfileData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     line: ProfileLine
-    samples: int = Field(default=200, ge=2, le=1000)
+    samples: int = Field(default=200, ge=2, le=MAX_PROFILE_SAMPLES)
 
 
 ItemTitle = Annotated[str | None, Field(default=None, min_length=1, max_length=ITEM_TITLE_MAX)]

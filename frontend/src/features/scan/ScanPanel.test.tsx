@@ -441,15 +441,44 @@ describe("squares already done in this browser", () => {
   });
 });
 
+function metaWithScan(scan: Partial<typeof SCAN_LIMITS>) {
+  return json({ ...metaFixture, limits: { ...metaFixture.limits, scan: { ...SCAN_LIMITS, ...scan } } });
+}
+
+describe("the scan limits the server gives", () => {
+  it("are the ones used, whatever they are: the most squares left out", async () => {
+    useScanStore.setState({ passed: Array.from({ length: 12 }, (_, n) => `SU${String(n).padStart(4, "0")}`) });
+    const routes = serve([FIRST]);
+    routes.on("GET /meta", () => metaWithScan({ max_exclude: 3 }));
+    const { panel } = await openScan();
+    expect(await panel.findByText(FIRST.grid_ref, { selector: ".fc-mono" })).toBeInTheDocument();
+    expect(routes.callsTo("GET /squares/next")[0]?.url.searchParams.getAll("exclude")).toHaveLength(3);
+  });
+
+  it("are the ones used, whatever they are: no coverage is asked for past the largest box", async () => {
+    const user = userEvent.setup();
+    const routes = serve([FIRST]);
+    routes.on("GET /meta", () => metaWithScan({ max_coverage_km2: 0.5 }));
+    const { panel } = await openScan();
+    await panel.findByText(FIRST.grid_ref, { selector: ".fc-mono" });
+    await user.click(panel.getByRole("switch", { name: "Scan coverage" }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(routes.callsTo("GET /squares/coverage")).toHaveLength(0);
+  });
+});
+
 describe("a server older than /meta's scan limits", () => {
   it("is sent every square passed, and asked for no coverage it can't be sure the server answers", async () => {
     const { limits: _limits, ...older } = metaFixture;
+    const user = userEvent.setup();
     useScanStore.setState({ passed: Array.from({ length: 120 }, (_, n) => `SU${String(n).padStart(4, "0")}`) });
     const routes = serve([FIRST]);
     routes.on("GET /meta", () => json(older));
     const { panel } = await openScan();
     expect(await panel.findByText(FIRST.grid_ref, { selector: ".fc-mono" })).toBeInTheDocument();
     expect(routes.callsTo("GET /squares/next")[0]?.url.searchParams.getAll("exclude")).toHaveLength(120);
+    await user.click(panel.getByRole("switch", { name: "Scan coverage" }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     expect(routes.callsTo("GET /squares/coverage")).toHaveLength(0);
   });
 });

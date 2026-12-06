@@ -74,7 +74,8 @@ function change(meta: Meta, action: Action): string | null {
   const from = text(action.data?.from);
   const to = text(action.data?.to);
   if (from === null || to === null) return null;
-  if (action.action === "change_role") return `from ${roleWords(from).label} to ${roleWords(to).label}`;
+  if (action.action === "change_role")
+    return `from ${roleWords(meta.vocab.roles, from).label} to ${roleWords(meta.vocab.roles, to).label}`;
   if (action.action === "change_sensitivity") return `from ${levelWord(meta, from)} to ${levelWord(meta, to)}`;
   return null;
 }

@@ -211,7 +211,7 @@ Each refusal is told to `onTileRefused` listeners, with its code and whether the
 3. "No one-metre LIDAR here. The terrain views have nothing to show in this area yet." where every 5 km square in view has no data, or "Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground." where some haven't.
 4. Below `/meta`'s `terrain.fine_minzoom`, "Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail." when `terrain.overview.built` is true, and otherwise "Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest."
 
-The words for a refusal (`refusalWords`) are the `note` the tile route sent with it (`terrain/refusals.py`, `TILE_NOTES`), then "Asking again in a moment." while the tile is asked for again, or "Those parts are blank for now." once it is given up:
+The words for a refusal (`refusalWords`) are the `note` the tile route sent with it (`terrain/refusals.py`, `TILE_NOTES`), whole and in bold, then "Asking again in a moment." while the tile is asked for again, or "Those parts are blank for now." once it is given up (nothing follows the note of a supply that isn't set up):
 
 | Code | `note` |
 |---|---|

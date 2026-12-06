@@ -372,6 +372,15 @@ describe("the height profile", () => {
       expect(await screen.findByRole("slider", { name: "Height along the line" })).toBeInTheDocument();
     });
 
+    it("says the server's note, whatever it is, for a profile it puts off", async () => {
+      api.on("POST /terrain/profile", () =>
+        apiError(503, "elevation_unavailable", "Not now.", { note: "Heights are being re-measured." }),
+      );
+      open("/profile?line=-1.9,51.4,-1.8,51.45");
+      await mapReady();
+      expect(await screen.findByText("Heights are being re-measured. Try again in a moment.")).toBeInTheDocument();
+    });
+
     it("isn't asked again when the refusal names no wait", async () => {
       api.on("POST /terrain/profile", () => apiError(503, "elevation_unavailable", "Not now."));
       open("/profile?line=-1.9,51.4,-1.8,51.45");
@@ -402,6 +411,26 @@ describe("the height profile", () => {
     expect(screen.queryByRole("slider", { name: "Height along the line" })).toBeNull();
     const panel = screen.getByRole("complementary", { name: "Height profile" });
     expect(within(panel).queryByText("– m")).toBeNull();
+  });
+
+  it("takes the most points and samples from what the server says, whatever they are", async () => {
+    api.on("GET /meta", () =>
+      metaResponse({ ...metaFixture, limits: { ...metaFixture.limits, profile: { max_points: 7, max_samples: 50 } } }),
+    );
+    // Nine points in the address, one more than the server takes: the line keeps the first seven.
+    const nine = Array.from({ length: 9 }, (_, i) => `${(-1.853 + i * 0.002).toFixed(5)},51.4286`);
+    open(`/profile?line=${nine.join(",")}#m=16/51.4286/-1.851/0/0&v=composite`);
+    await mapReady();
+    await screen.findByRole("slider", { name: "Height along the line" });
+    expect(screen.getByRole("button", { name: "Add a point at the cross" })).toBeDisabled();
+    expect(screen.getByText(/This line has the most points it can take, 7/)).toBeInTheDocument();
+    const asked = api.callsTo("POST /terrain/profile")[0]?.body as {
+      samples: number;
+      line: { coordinates: unknown[] };
+    };
+    expect(asked.line.coordinates).toHaveLength(7);
+    // About a kilometre, so a sample a metre would be a thousand: the server's limit holds it to 50.
+    expect(asked.samples).toBe(50);
   });
 
   it("says why no more points can be added once the line has as many as it can take", async () => {
@@ -587,6 +616,18 @@ describe("coverage", () => {
       expect(asked.fetch).toHaveBeenCalledTimes(2);
     });
 
+    it("says what the server's note says, even for a code this build has never heard of", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=composite");
+      await mapReady();
+      await ask(
+        tile(),
+        apiError(503, "a_code_from_a_later_server", "Not now.", { note: "The terrain is being re-surveyed." }),
+      ).done;
+      expect(await screen.findByTestId("coverage-notice")).toHaveTextContent(
+        "The terrain is being re-surveyed. Those parts are blank for now.",
+      );
+    });
+
     it("says a tile that was given up is blank, until the map has moved and its terrain is in", async () => {
       open("/#m=15/51.4286/-1.8542/0/0&v=composite");
       const map = await mapReady();
@@ -668,8 +709,11 @@ describe("coverage", () => {
         expect(notice).toHaveTextContent(
           "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank.",
         );
-        // Only the lead is set in bold, as with every other refusal.
-        expect(notice.querySelector("strong")).toHaveTextContent(/^No terrain here yet\.$/);
+        // The note is the lead, set whole in bold as with every other refusal, and nothing follows it.
+        expect(notice.querySelector("strong")).toHaveTextContent(
+          "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank.",
+        );
+        expect(notice).not.toHaveTextContent(/Asking again|Those parts are blank/);
         // Moving the map doesn't put the blank parts right, so the words stay.
         act(() => map.fire("movestart"));
         act(() => map.fire("idle"));

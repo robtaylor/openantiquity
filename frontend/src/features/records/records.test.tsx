@@ -627,6 +627,15 @@ describe("the record search panel", () => {
     expect(screen.getByRole("searchbox", { name: "Words to look for" })).toHaveAttribute("maxLength", "200");
   });
 
+  it("stops the words to look for at the length the server gives, whatever it is", async () => {
+    api.on("GET /meta", () =>
+      json({ ...metaFixture, limits: { ...metaFixture.limits, records: { query_max_chars: 17 } } }),
+    );
+    renderShell("/records");
+    await mapReady();
+    expect(screen.getByRole("searchbox", { name: "Words to look for" })).toHaveAttribute("maxLength", "17");
+  });
+
   it("puts no limit on the words to look for when an older server hasn't said what it is", async () => {
     const { limits: _limits, ...older } = metaFixture;
     api.on("GET /meta", () => json(older));

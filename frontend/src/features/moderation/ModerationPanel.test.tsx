@@ -264,6 +264,17 @@ describe("photos, members and the log", () => {
     expect(panel.getByText(/Members with 50 points or more\./)).toBeInTheDocument();
   });
 
+  it("says whatever points the server gives", async () => {
+    const routes = serve(MODERATOR);
+    routes.on("GET /meta", () =>
+      json({ ...metaFixture, limits: { ...metaFixture.limits, moderation: { trusted_at_points: 75 } } }),
+    );
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach 75 points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with 75 points or more\./)).toBeInTheDocument();
+  });
+
   it("says it without a number when an older server gives none", async () => {
     const { limits: _limits, ...older } = metaFixture;
     const routes = serve(MODERATOR);
