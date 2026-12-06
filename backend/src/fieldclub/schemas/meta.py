@@ -89,6 +89,79 @@ class MentionKindOut(ApiModel):
     label: str
 
 
+class RoleOut(ApiModel):
+    id: str
+    label: str
+    # What the role means, in a sentence. A trusted member is made so by a moderator, not by points alone.
+    hint: str
+
+
+class ActivityGroupOut(ApiModel):
+    id: str
+    # What the feed's "What" filter calls the group.
+    label: str
+    # The `ActivityKind`s the group asks the feed for.
+    kinds: list[str]
+
+
+class ModerationTargetOut(ApiModel):
+    id: str
+    # For a heading: "Comment".
+    label: str
+    # For a sentence: "a comment".
+    phrase: str
+    # For a button's name and a dialog's title: "this comment".
+    this_phrase: str
+
+
+class ModerationActionOut(ApiModel):
+    id: str
+    # What the log says the actor did, to be followed by what it was done to: "hid".
+    label: str
+
+
+class ReportOutcomeOut(ApiModel):
+    id: str
+    # What the log says of a resolved report, to be followed by its target: "upheld a report on".
+    label: str
+
+
+class StanceOut(ApiModel):
+    id: str
+    # How evidence is said to bear on the claim: "Supports it".
+    label: str
+
+
+class OutcomeOut(ApiModel):
+    id: str
+    # What a site visit, survey or dig found: "Found it".
+    label: str
+
+
+class CreditKindOut(ApiModel):
+    id: str
+    # What a person did, after their name: "spotted it".
+    label: str
+
+
+class PointReasonOut(ApiModel):
+    # A reason an award is written with, or `evidence_endorsed` for each of `evidence_endorsed_<id>`.
+    id: str
+    # Where the points came from, said to the person who got them.
+    label: str
+    # The same, said to a moderator reading about that person.
+    about: str
+
+
+class HelpKindOut(ApiModel):
+    # `second_look`, a strand of desk evidence, or the step code of the field or official work.
+    id: str
+    # The people who do it: "Map detectives".
+    name: str
+    # What the work is, in a sentence.
+    line: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -196,6 +269,26 @@ class Vocab(BaseModel):
     sensitivity_levels: list[SensitivityLevelOut]
     # What may move a finding a step on the ladder, as a finding's `steps` name it.
     step_causes: list[StepCauseOut]
+    # What each role is called, weakest first.
+    roles: list[RoleOut]
+    # The kinds of activity, in the groups the feed's filter offers, as they are named.
+    activity_groups: list[ActivityGroupOut]
+    # What a report or a moderator's action can be about, in three forms.
+    moderation_targets: list[ModerationTargetOut]
+    # What the moderation log says each kind of action did.
+    moderation_actions: list[ModerationActionOut]
+    # What the log says of a report that was upheld or dismissed.
+    report_outcomes: list[ReportOutcomeOut]
+    # How a piece of evidence bears on the claim, most helpful first.
+    stances: list[StanceOut]
+    # What a site visit, survey or dig found, most helpful first.
+    outcomes: list[OutcomeOut]
+    # What a finding's credits say each person did.
+    credit_kinds: list[CreditKindOut]
+    # Where a member's points came from, by the reason each award is written with.
+    point_reasons: list[PointReasonOut]
+    # The kinds of help Help wanted offers, in the order it offers them.
+    help_kinds: list[HelpKindOut]
 
 
 # --------------------------------------------------------------------------
@@ -528,6 +621,54 @@ class ShapeLimits(BaseModel):
     looked_at_min_kept: float
 
 
+class ProfileLimits(BaseModel):
+    """What `POST /terrain/profile` takes, from `terrain.service`."""
+
+    # The most points a line may have.
+    max_points: int
+    # The most samples one profile may ask for.
+    max_samples: int
+
+
+class ScanLimits(BaseModel):
+    """What "Scan a square" may ask for and report, from `services.squares`."""
+
+    # The most squares `GET /squares/next` takes in `exclude`.
+    max_exclude: int
+    # The longest time, in seconds, a result may say was spent on a square.
+    max_seconds: int
+    # The most findings a result may count.
+    max_findings: int
+    # The largest box, in square kilometres, `GET /squares/coverage` answers for.
+    max_coverage_km2: float
+
+
+class RecordLimits(BaseModel):
+    """What a search of the records and of places reads, from `services.records`."""
+
+    # The longest text searched for, in characters. A longer `q` is refused with 422.
+    query_max_chars: int
+
+
+class ModerationLimits(BaseModel):
+    """The one number a moderator's lists rest on, from `services.reputation`."""
+
+    # The points that make a member eligible to be made trusted. Points never make anyone trusted alone.
+    trusted_at_points: float
+
+
+class Limits(BaseModel):
+    """Limits the interface used to copy, each read from the constant the server checks.
+
+    Every group is optional to a client: a server older than it sends none.
+    """
+
+    profile: ProfileLimits
+    scan: ScanLimits
+    records: RecordLimits
+    moderation: ModerationLimits
+
+
 class Meta(BaseModel):
     app: AppInfo
     auth: AuthInfo
@@ -538,3 +679,4 @@ class Meta(BaseModel):
     terrain: TerrainState
     ladder: Ladder
     shapes: ShapeLimits
+    limits: Limits

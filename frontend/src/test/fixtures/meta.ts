@@ -781,6 +781,155 @@ const vocab: Vocab = {
       exact_for: ["member", "finder", "trusted", "expert", "moderator"],
     },
   ],
+  // `vocab.ROLES`, word for word.
+  roles: [
+    { id: "member", label: "Member", hint: "Someone who has joined OpenAntiquity." },
+    {
+      id: "trusted",
+      label: "Trusted member",
+      hint: "Trusted by a moderator after earning fifty points. Their checks count for more.",
+    },
+    { id: "expert", label: "Archaeologist", hint: "A recognised archaeologist or records officer." },
+    { id: "moderator", label: "Moderator", hint: "Looks after reports and protected places." },
+    { id: "admin", label: "Admin", hint: "Runs the service." },
+  ],
+  // `vocab.ACTIVITY_GROUPS`, word for word.
+  activity_groups: [
+    {
+      id: "findings",
+      label: "Findings marked, drawn further or handed on",
+      kinds: ["finding_created", "shape_extended", "keeper_changed"],
+    },
+    { id: "steps", label: "Steps and states", kinds: ["tier_changed", "state_changed"] },
+    { id: "looks", label: "Second looks", kinds: ["observation_added"] },
+    { id: "evidence", label: "Evidence and visits", kinds: ["evidence_added", "followup_logged"] },
+    { id: "comments", label: "Comments", kinds: ["comment_added"] },
+    { id: "mentions", label: "Mentions", kinds: ["mention_added"] },
+    { id: "investigations", label: "Investigations", kinds: ["investigation_published"] },
+  ],
+  // `vocab.REPORT_TARGETS`, `vocab.MODERATION_ACTIONS` and `vocab.REPORT_OUTCOMES`, word for word.
+  moderation_targets: [
+    { id: "finding", label: "Finding", phrase: "a finding", this_phrase: "this finding" },
+    { id: "comment", label: "Comment", phrase: "a comment", this_phrase: "this comment" },
+    { id: "evidence", label: "Evidence", phrase: "a piece of evidence", this_phrase: "this evidence" },
+    { id: "mention", label: "Mention", phrase: "a mention", this_phrase: "this mention" },
+    { id: "photo", label: "Photo", phrase: "a photo", this_phrase: "this photo" },
+    { id: "user", label: "Person", phrase: "a person", this_phrase: "this person" },
+    { id: "investigation", label: "Investigation", phrase: "an investigation", this_phrase: "this investigation" },
+  ],
+  moderation_actions: [
+    { id: "hide", label: "hid" },
+    { id: "unhide", label: "showed again" },
+    { id: "resolve_report", label: "resolved a report on" },
+    { id: "change_role", label: "changed the role of" },
+    { id: "ban", label: "banned" },
+    { id: "unban", label: "lifted the ban on" },
+    { id: "change_sensitivity", label: "changed the level of" },
+    { id: "approve_photo", label: "approved" },
+    { id: "reject_photo", label: "refused" },
+    { id: "remove_marking", label: "took back the marking of" },
+  ],
+  report_outcomes: [
+    { id: "upheld", label: "upheld a report on" },
+    { id: "dismissed", label: "dismissed a report on" },
+  ],
+  // `vocab.STANCES`, `vocab.OUTCOMES` and `confidence.CREDIT_WORDS`, word for word.
+  stances: [
+    { id: "supports", label: "Supports it" },
+    { id: "neutral", label: "Neither way" },
+    { id: "contradicts", label: "Counts against it" },
+  ],
+  outcomes: [
+    { id: "supports", label: "Found it" },
+    { id: "inconclusive", label: "Couldn't tell" },
+    { id: "contradicts", label: "Found nothing there" },
+  ],
+  credit_kinds: [
+    { id: "spotted", label: "spotted it" },
+    { id: "saw_it", label: "can see it" },
+    { id: "could_not_see", label: "can't see it" },
+    { id: "unsure", label: "isn't sure" },
+    { id: "explained", label: "explained it" },
+    { id: "added_evidence", label: "added evidence" },
+    { id: "endorsed", label: "endorsed evidence" },
+    { id: "verified", label: "verified a record" },
+  ],
+  // `reputation.POINT_REASONS`, word for word.
+  point_reasons: [
+    { id: "tier_seen", label: "Your finding reached Seen by others", about: "Their finding reached Seen by others" },
+    {
+      id: "tier_corroborated",
+      label: "Your finding reached Corroborated",
+      about: "Their finding reached Corroborated",
+    },
+    { id: "tier_probable", label: "Your finding reached Probable", about: "Their finding reached Probable" },
+    {
+      id: "tier_ground_checked",
+      label: "Your finding reached Checked on the ground",
+      about: "Their finding reached Checked on the ground",
+    },
+    { id: "tier_confirmed", label: "Your finding reached On record", about: "Their finding reached On record" },
+    {
+      id: "evidence_endorsed",
+      label: "Two people endorsed evidence you added",
+      about: "Two people endorsed evidence they added",
+    },
+    { id: "known_record", label: "Your finding matched a known record", about: "Their finding matched a known record" },
+    {
+      id: "observation_corroborated",
+      label: "Your second look agreed with how it turned out",
+      about: "Their second look agreed with how it turned out",
+    },
+    {
+      id: "observation_ruled_out",
+      label: "Your second look agreed that it was explained",
+      about: "Their second look agreed that it was explained",
+    },
+    {
+      id: "second_looks",
+      label: "Your second looks agreed with how findings turned out",
+      about: "Their second looks agreed with how findings turned out",
+    },
+  ],
+  // `vocab.HELP_KINDS`, word for word.
+  help_kinds: [
+    {
+      id: "second_look",
+      name: "Second looks",
+      line: "Look at a finding in the view its finder used, and say whether you can see it. You're shown what they thought afterwards, so your eye stays your own.",
+    },
+    {
+      id: "lidar",
+      name: "Layer lookers",
+      line: "Layer lookers check a finding in another LIDAR view, or with the light from another side.",
+    },
+    {
+      id: "aerial",
+      name: "Sky checkers",
+      line: "Sky checkers look for cropmarks and shadows in aerial photos.",
+    },
+    {
+      id: "historic_map",
+      name: "Map detectives",
+      line: "Map detectives check old maps for a feature drawn or named there.",
+    },
+    {
+      id: "records",
+      name: "Record matchers",
+      line: "Record matchers link findings to the heritage records that already describe them.",
+    },
+    { id: "literature", name: "Readers", line: "Readers look for a mention in books, articles and reports." },
+    {
+      id: "need_ground",
+      name: "Field walkers",
+      line: "Field walkers go and look, with the landowner's permission, and say what they found on the ground.",
+    },
+    {
+      id: "need_official",
+      name: "Record keepers",
+      line: "Record keepers find it in a Historic Environment Record (the local list of known sites), a designation or a publication.",
+    },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },
@@ -792,6 +941,18 @@ const vocab: Vocab = {
     { id: "withdrawn", label: "It was withdrawn." },
   ],
 };
+
+/** The points that make a member eligible for trusted, as `/meta` gives them. */
+export const MODERATION_LIMITS = { trusted_at_points: 50 };
+
+/** What a search reads, as `/meta` gives it. */
+export const RECORD_LIMITS = { query_max_chars: 200 };
+
+/** What "Scan a square" may ask for and report, as `/meta` gives it. */
+export const SCAN_LIMITS = { max_exclude: 100, max_seconds: 86_400, max_findings: 100, max_coverage_km2: 2500 };
+
+/** What `POST /terrain/profile` takes, as `/meta` gives it. */
+export const PROFILE_LIMITS = { max_points: 200, max_samples: 1000 };
 
 export const metaFixture: Meta = {
   app: {
@@ -1076,6 +1237,12 @@ export const metaFixture: Meta = {
     curve: "catmull-rom-centripetal-1",
     looked_at_max_move_m: 250,
     looked_at_min_kept: 0.75,
+  },
+  limits: {
+    profile: PROFILE_LIMITS,
+    scan: SCAN_LIMITS,
+    records: RECORD_LIMITS,
+    moderation: MODERATION_LIMITS,
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {

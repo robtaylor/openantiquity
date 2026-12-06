@@ -1,25 +1,21 @@
 /**
- * What each role is called, and what it means in a sentence. `/meta` has no
- * words for roles, so they are written here, typed over every role in the
- * schema so a new one doesn't build until it has words. The labels are the
- * server's own (`vocab.ROLES`).
+ * What each role is called, and what it means in a sentence, from `/meta`'s
+ * `vocab.roles`. A server older than the field gives none: a role is then
+ * named by its id with no hint, which is true if plain.
  */
 
+import type { RoleWords } from "../../api/meta.js";
 import type { components } from "../../api/schema.js";
+import { useMapStore } from "../../map/store.js";
 
 export type Role = components["schemas"]["Role"];
 
-export const ROLE_WORDS: Record<Role, { label: string; hint: string }> = {
-  member: { label: "Member", hint: "Someone who has joined OpenAntiquity." },
-  trusted: {
-    label: "Trusted member",
-    hint: "Trusted by a moderator after earning fifty points. Their checks count for more.",
-  },
-  expert: { label: "Archaeologist", hint: "A recognised archaeologist or records officer." },
-  moderator: { label: "Moderator", hint: "Looks after reports and protected places." },
-  admin: { label: "Admin", hint: "Runs the service." },
-};
+/** The words for roles in the loaded `/meta`, or undefined from a server that gives none. */
+export function useRoles(): readonly RoleWords[] | undefined {
+  return useMapStore((state) => state.meta?.vocab.roles);
+}
 
-export function roleWords(role: string): { label: string; hint: string } {
-  return ROLE_WORDS[role as Role] ?? { label: role.replaceAll("_", " "), hint: "" };
+export function roleWords(roles: readonly RoleWords[] | undefined, role: string): { label: string; hint: string } {
+  const known = roles?.find((entry) => entry.id === role);
+  return known ? { label: known.label, hint: known.hint } : { label: role.replaceAll("_", " "), hint: "" };
 }

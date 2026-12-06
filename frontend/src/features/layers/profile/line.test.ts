@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PROFILE_LIMITS } from "../../../test/fixtures/meta.js";
 import {
   distanceM,
   distanceText,
@@ -6,7 +7,6 @@ import {
   LINE_PARAM,
   type LngLat,
   lineLengthM,
-  MAX_LINE_POINTS,
   nearestIndex,
   PROFILE_PATH,
   parseLine,
@@ -22,7 +22,7 @@ describe("profilePath and parseLine", () => {
     ]);
     expect(path).toBe("/profile?line=-1.8542,51.4286,-1.85,51.43");
     const value = new URL(path, "http://localhost").searchParams.get(LINE_PARAM);
-    expect(parseLine(value)).toEqual([
+    expect(parseLine(value, null)).toEqual([
       [-1.8542, 51.4286],
       [-1.85, 51.43],
     ]);
@@ -30,20 +30,26 @@ describe("profilePath and parseLine", () => {
 
   it("leave the address bare for an empty line", () => {
     expect(profilePath([])).toBe(PROFILE_PATH);
-    expect(parseLine(null)).toEqual([]);
-    expect(parseLine("")).toEqual([]);
+    expect(parseLine(null, null)).toEqual([]);
+    expect(parseLine("", null)).toEqual([]);
   });
 
   it("give an empty line for a damaged one rather than a wrong one", () => {
-    expect(parseLine("-1.85,51.42,-1.86")).toEqual([]);
-    expect(parseLine("-1.85,51.42,abc,51.43")).toEqual([]);
-    expect(parseLine("-1.85,51.42,,51.43")).toEqual([]);
-    expect(parseLine("-1.85,91,-1.86,51.43")).toEqual([]);
+    expect(parseLine("-1.85,51.42,-1.86", null)).toEqual([]);
+    expect(parseLine("-1.85,51.42,abc,51.43", null)).toEqual([]);
+    expect(parseLine("-1.85,51.42,,51.43", null)).toEqual([]);
+    expect(parseLine("-1.85,91,-1.86,51.43", null)).toEqual([]);
   });
 
-  it("keep no more points than the server takes", () => {
-    const many = Array.from({ length: MAX_LINE_POINTS + 5 }, (_, i) => `${-1.8 - i / 1000},51.4`).join(",");
-    expect(parseLine(many)).toHaveLength(MAX_LINE_POINTS);
+  it("keep no more points than the server says it takes", () => {
+    const most = PROFILE_LIMITS.max_points;
+    const many = Array.from({ length: most + 5 }, (_, i) => `${-1.8 - i / 1000},51.4`).join(",");
+    expect(parseLine(many, most)).toHaveLength(most);
+  });
+
+  it("keep every point when the server hasn't said how many it takes", () => {
+    const many = Array.from({ length: 300 }, (_, i) => `${-1.8 - i / 1000},51.4`).join(",");
+    expect(parseLine(many, null)).toHaveLength(300);
   });
 });
 
@@ -63,10 +69,15 @@ describe("distances", () => {
   });
 
   it("ask for about a sample a metre, within the server's limits", () => {
-    expect(sampleCount(0)).toBe(2);
-    expect(sampleCount(Number.NaN)).toBe(2);
-    expect(sampleCount(120.2)).toBe(122);
-    expect(sampleCount(4800)).toBe(1000);
+    const most = PROFILE_LIMITS.max_samples;
+    expect(sampleCount(0, most)).toBe(2);
+    expect(sampleCount(Number.NaN, most)).toBe(2);
+    expect(sampleCount(120.2, most)).toBe(122);
+    expect(sampleCount(4800, most)).toBe(most);
+  });
+
+  it("ask for no number of samples when the server hasn't said how many it takes, and so get its own", () => {
+    expect(sampleCount(120.2, null)).toBeNull();
   });
 
   it("say distances in metres, then kilometres", () => {

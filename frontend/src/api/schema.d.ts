@@ -2378,6 +2378,15 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ActivityGroupOut */
+        ActivityGroupOut: {
+            /** Id */
+            id: string;
+            /** Kinds */
+            kinds: string[];
+            /** Label */
+            label: string;
+        };
         /** ActivityInvestigation */
         ActivityInvestigation: {
             /** Public Id */
@@ -2742,6 +2751,13 @@ export interface components {
          * @enum {string}
          */
         CreditKind: "spotted" | "saw_it" | "could_not_see" | "unsure" | "explained" | "added_evidence" | "endorsed" | "verified";
+        /** CreditKindOut */
+        CreditKindOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** CreditOut */
         CreditOut: {
             /** Evidence Id */
@@ -3498,6 +3514,15 @@ export interface components {
             /** Samples */
             samples: components["schemas"]["ProfileSample"][];
         };
+        /** HelpKindOut */
+        HelpKindOut: {
+            /** Id */
+            id: string;
+            /** Line */
+            line: string;
+            /** Name */
+            name: string;
+        };
         /** Hidden */
         Hidden: {
             /** Hidden */
@@ -3754,6 +3779,18 @@ export interface components {
             overlays: (components["schemas"]["OpenMapTilesOverlay"] | components["schemas"]["RecordsOverlay"] | components["schemas"]["FindingsOverlay"] | components["schemas"]["CoverageOverlay"])[];
             /** Views */
             views: (components["schemas"]["RasterView"] | components["schemas"]["RakingView"])[];
+        };
+        /**
+         * Limits
+         * @description Limits the interface used to copy, each read from the constant the server checks.
+         *
+         *     Every group is optional to a client: a server older than it sends none.
+         */
+        Limits: {
+            moderation: components["schemas"]["ModerationLimits"];
+            profile: components["schemas"]["ProfileLimits"];
+            records: components["schemas"]["RecordLimits"];
+            scan: components["schemas"]["ScanLimits"];
         };
         /** LineString */
         LineString: {
@@ -4201,6 +4238,7 @@ export interface components {
             auth: components["schemas"]["AuthInfo"];
             ladder: components["schemas"]["Ladder"];
             layers: components["schemas"]["Layers"];
+            limits: components["schemas"]["Limits"];
             notices: components["schemas"]["Notices"];
             shapes: components["schemas"]["ShapeLimits"];
             /** Sources */
@@ -4274,6 +4312,32 @@ export interface components {
          * @enum {string}
          */
         ModerationActionKind: "hide" | "unhide" | "resolve_report" | "change_role" | "ban" | "unban" | "change_sensitivity" | "approve_photo" | "reject_photo" | "remove_marking";
+        /** ModerationActionOut */
+        ModerationActionOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * ModerationLimits
+         * @description The one number a moderator's lists rest on, from `services.reputation`.
+         */
+        ModerationLimits: {
+            /** Trusted At Points */
+            trusted_at_points: number;
+        };
+        /** ModerationTargetOut */
+        ModerationTargetOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Phrase */
+            phrase: string;
+            /** This Phrase */
+            this_phrase: string;
+        };
         /**
          * NearbyPlace
          * @description The nearest settlement in the gazetteer, for a suggested title such as "Enclosure near Avebury".
@@ -4522,6 +4586,13 @@ export interface components {
          * @enum {string}
          */
         Outcome: "supports" | "inconclusive" | "contradicts";
+        /** OutcomeOut */
+        OutcomeOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** OverviewState */
         OverviewState: {
             /** Built */
@@ -4777,6 +4848,15 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** PointReasonOut */
+        PointReasonOut: {
+            /** About */
+            about: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** PointSourceOut */
         PointSourceOut: {
             finding: components["schemas"]["TargetFinding"] | null;
@@ -4839,6 +4919,16 @@ export interface components {
             profile: components["schemas"]["ProfileData"];
             /** Title */
             title?: string | null;
+        };
+        /**
+         * ProfileLimits
+         * @description What `POST /terrain/profile` takes, from `terrain.service`.
+         */
+        ProfileLimits: {
+            /** Max Points */
+            max_points: number;
+            /** Max Samples */
+            max_samples: number;
         };
         /** ProfileLine */
         ProfileLine: {
@@ -5148,6 +5238,14 @@ export interface components {
             title?: string | null;
         };
         /**
+         * RecordLimits
+         * @description What a search of the records and of places reads, from `services.records`.
+         */
+        RecordLimits: {
+            /** Query Max Chars */
+            query_max_chars: number;
+        };
+        /**
          * RecordOut
          * @description One record in full, for its page.
          */
@@ -5362,6 +5460,13 @@ export interface components {
             status: components["schemas"]["ReportStatus"];
             target: components["schemas"]["TargetOut"];
         };
+        /** ReportOutcomeOut */
+        ReportOutcomeOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * ReportReason
          * @enum {string}
@@ -5473,6 +5578,15 @@ export interface components {
             reason: string;
             role: components["schemas"]["Role"];
         };
+        /** RoleOut */
+        RoleOut: {
+            /** Hint */
+            hint: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * RuledOutRule
          * @description Ruled out: enough weight of no with a low share of yes, or one heavy explanation.
@@ -5511,6 +5625,20 @@ export interface components {
             sun_azimuth?: number | null;
             /** Zoom */
             zoom?: number | null;
+        };
+        /**
+         * ScanLimits
+         * @description What "Scan a square" may ask for and report, from `services.squares`.
+         */
+        ScanLimits: {
+            /** Max Coverage Km2 */
+            max_coverage_km2: number;
+            /** Max Exclude */
+            max_exclude: number;
+            /** Max Findings */
+            max_findings: number;
+            /** Max Seconds */
+            max_seconds: number;
         };
         /**
          * Scope
@@ -5786,6 +5914,13 @@ export interface components {
          * @enum {string}
          */
         Stance: "supports" | "neutral" | "contradicts";
+        /** StanceOut */
+        StanceOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** State */
         State: {
             /** Description */
@@ -6178,14 +6313,20 @@ export interface components {
         Visible: "yes" | "unsure" | "no";
         /** Vocab */
         Vocab: {
+            /** Activity Groups */
+            activity_groups: components["schemas"]["ActivityGroupOut"][];
             /** Checks */
             checks: components["schemas"]["CheckKindOut"][];
+            /** Credit Kinds */
+            credit_kinds: components["schemas"]["CreditKindOut"][];
             /** Evidence Kinds */
             evidence_kinds: components["schemas"]["EvidenceKindOut"][];
             /** Explanations */
             explanations: components["schemas"]["ExplanationOut"][];
             /** Feature Classes */
             feature_classes: components["schemas"]["FeatureClassOut"][];
+            /** Help Kinds */
+            help_kinds: components["schemas"]["HelpKindOut"][];
             /** Link Coverages */
             link_coverages: components["schemas"]["LinkCoverageOut"][];
             /** Link Shows */
@@ -6194,16 +6335,30 @@ export interface components {
             link_verified: components["schemas"]["LinkVerifiedOut"][];
             /** Mention Kinds */
             mention_kinds: components["schemas"]["MentionKindOut"][];
+            /** Moderation Actions */
+            moderation_actions: components["schemas"]["ModerationActionOut"][];
+            /** Moderation Targets */
+            moderation_targets: components["schemas"]["ModerationTargetOut"][];
             /** Next Steps */
             next_steps: components["schemas"]["NextStepRuleOut"][];
+            /** Outcomes */
+            outcomes: components["schemas"]["OutcomeOut"][];
             /** Periods */
             periods: components["schemas"]["PeriodOut"][];
+            /** Point Reasons */
+            point_reasons: components["schemas"]["PointReasonOut"][];
             /** Record Categories */
             record_categories: components["schemas"]["RecordCategoryOut"][];
+            /** Report Outcomes */
+            report_outcomes: components["schemas"]["ReportOutcomeOut"][];
             /** Report Reasons */
             report_reasons: components["schemas"]["ReportReasonOut"][];
+            /** Roles */
+            roles: components["schemas"]["RoleOut"][];
             /** Sensitivity Levels */
             sensitivity_levels: components["schemas"]["SensitivityLevelOut"][];
+            /** Stances */
+            stances: components["schemas"]["StanceOut"][];
             /** States */
             states: components["schemas"]["State"][];
             /** Step Causes */

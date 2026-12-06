@@ -18,6 +18,7 @@ import { metaFixture as meta } from "../../test/fixtures/meta.js";
 import {
   changeMessage,
   classLabel,
+  creditWords,
   formatDate,
   groupEvidence,
   isAnswerStep,
@@ -27,9 +28,11 @@ import {
   lowerFirst,
   needsVerifying,
   offered,
+  outcomeWords,
   positionOf,
   sensitivityLevel,
   shownClass,
+  stanceWords,
   stateReason,
   stepActions,
   type Viewer,
@@ -330,5 +333,30 @@ describe("needsVerifying", () => {
   it("is true for the kinds /meta's rules say are verified before they count", () => {
     expect(needsVerifying(meta, "her_record")).toBe(true);
     expect(needsVerifying(meta, "historic_map")).toBe(false);
+  });
+});
+
+describe("the words for a stance, an outcome and a kind of credit", () => {
+  const zzz = structuredClone(meta);
+  zzz.vocab.stances = [{ id: "supports", label: "Zzz stance" }];
+  zzz.vocab.outcomes = [{ id: "supports", label: "Zzz outcome" }];
+  zzz.vocab.credit_kinds = [{ id: "spotted", label: "zzz credit" }];
+  const { stances: _s, outcomes: _o, credit_kinds: _c, ...bare } = meta.vocab;
+  const older = { ...meta, vocab: bare };
+
+  it("are read from /meta", () => {
+    expect(stanceWords(meta, "contradicts")).toBe("Counts against it");
+    expect(outcomeWords(meta, "inconclusive")).toBe("Couldn't tell");
+    expect(creditWords(meta, "could_not_see")).toBe("can't see it");
+    expect(stanceWords(zzz, "supports")).toBe("Zzz stance");
+    expect(outcomeWords(zzz, "supports")).toBe("Zzz outcome");
+    expect(creditWords(zzz, "spotted")).toBe("zzz credit");
+  });
+
+  it("are the code, spelt out, when an older server gives none or this build is ahead of it", () => {
+    expect(stanceWords(older, "contradicts")).toBe("contradicts");
+    expect(outcomeWords(older, "inconclusive")).toBe("inconclusive");
+    expect(creditWords(older, "could_not_see")).toBe("could not see");
+    expect(creditWords(zzz, "endorsed")).toBe("endorsed");
   });
 });

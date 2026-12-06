@@ -13,7 +13,7 @@ import { useNow, whenWords } from "../activity/time.js";
 import { toastFailure } from "../finding/feedback.js";
 import { profilePath } from "../people/api.js";
 import { fetchReports, isHideable, type Report, resolveReport, setHidden, type Target } from "./api.js";
-import { deadlineReasons, dueWords, KIND_WORDS, queueOrder, reasonLabel } from "./describe.js";
+import { deadlineReasons, dueWords, queueOrder, reasonLabel, targetWords } from "./describe.js";
 import { HIDING, HideButton } from "./HideButton.js";
 import { moderationKeys } from "./keys.js";
 import { LookUpLink } from "./Members.js";
@@ -140,7 +140,7 @@ function ReportCard({
       </div>
       <p className="fc-mod-card__by">
         <Link to={profilePath(report.reporter.handle)}>{report.reporter.display_name}</Link> reported{" "}
-        {KIND_WORDS[report.target.kind]} {whenWords(report.created_at, now)}
+        {targetWords(meta, report.target.kind).phrase} {whenWords(report.created_at, now)}
         {report.open_on_target > 1 ? ` · ${report.open_on_target} open reports on it` : ""}
       </p>
       {report.note ? (
@@ -151,7 +151,7 @@ function ReportCard({
           </blockquote>
         </figure>
       ) : null}
-      <TargetSummary target={target} />
+      <TargetSummary meta={meta} target={target} />
       <div className="fc-mod-card__actions">
         <Button size="sm" variant="primary" icon={<Check size={14} aria-hidden />} onClick={() => onResolve("upheld")}>
           Uphold

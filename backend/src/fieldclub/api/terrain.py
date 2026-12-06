@@ -17,6 +17,7 @@ from fieldclub.api.deps import BBoxQuery, IfNoneMatch, TerrainDep, not_modified
 from fieldclub.ratelimit import rate_limit
 from fieldclub.schemas.common import parse_bbox
 from fieldclub.terrain.coverage import coverage, coverage_edition
+from fieldclub.terrain.refusals import PROFILE_NOTES, noting
 from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES
 
 router = APIRouter(prefix="/terrain", tags=["terrain"])
@@ -53,7 +54,7 @@ class HeightProfileOut(BaseModel):
 @router.post(
     "/profile",
     response_model=HeightProfileOut,
-    dependencies=[Depends(rate_limit("terrain_profile", 30, per_seconds=60))],
+    dependencies=[Depends(noting(PROFILE_NOTES)), Depends(rate_limit("terrain_profile", 30, per_seconds=60))],
 )
 def profile(body: ProfileRequest, terrain: TerrainDep) -> HeightProfileOut:
     """Ground height along a line, at evenly spaced samples. Lines are at most 5 km long."""

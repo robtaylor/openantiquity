@@ -6,6 +6,7 @@ import { useFakeEventSource } from "../../test/fakeEventSource.js";
 import { FINDER } from "../../test/fixtures/findingPage.js";
 import { findingSummary, findingsData } from "../../test/fixtures/findings.js";
 import { meFixture } from "../../test/fixtures/me.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   contributionFixture,
   ownProfileFixture,
@@ -58,6 +59,22 @@ async function openProfile(path: string, title: string) {
 }
 
 describe("a person's page", () => {
+  it("names the role in the words the server gives, whatever they are", async () => {
+    const routes = serve(profileFixture({ role: "trusted" }));
+    routes.on("GET /meta", () =>
+      json({
+        ...metaFixture,
+        vocab: {
+          ...metaFixture.vocab,
+          roles: [{ id: "trusted", label: "Keeper of the Downs", hint: "Looks after the chalk." }],
+        },
+      }),
+    );
+    const panel = await openProfile("/u/KeenLynchet7", "Mary Anning");
+    expect(panel.getByText("Keeper of the Downs")).toBeInTheDocument();
+    expect(panel.getByText("Looks after the chalk.")).toBeInTheDocument();
+  });
+
   it("shows what someone found and helped with, their role and when they joined", async () => {
     const user = userEvent.setup();
     const routes = serve(profileFixture({ role: "trusted" }));

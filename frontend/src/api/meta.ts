@@ -285,6 +285,87 @@ export interface Vocab {
    * `parseMeta` when present.
    */
   step_causes?: StepCause[];
+  /**
+   * What each role is called, and what it means in a sentence. Absent from a
+   * server older than the field. Checked by `parseMeta` when present.
+   */
+  roles?: RoleWords[];
+  /**
+   * The kinds of activity, in the groups the feed's filter offers, with the
+   * words for each group. Absent from a server older than the field. Checked
+   * by `parseMeta` when present.
+   */
+  activity_groups?: ActivityGroupWords[];
+  /**
+   * What a report or a moderator's action can be about, named three ways.
+   * Absent from a server older than the field. Checked by `parseMeta` when
+   * present.
+   */
+  moderation_targets?: ModerationTargetWords[];
+  /** What the moderation log says each kind of action did: "hid". Absent from an older server. */
+  moderation_actions?: IdLabel[];
+  /** What the log says of a resolved report: "upheld a report on". Absent from an older server. */
+  report_outcomes?: IdLabel[];
+  /** How a piece of evidence bears on the claim, most helpful first: "Supports it". Absent from an older server. */
+  stances?: IdLabel[];
+  /** What a site visit, survey or dig found, most helpful first: "Found it". Absent from an older server. */
+  outcomes?: IdLabel[];
+  /** What a finding's credits say each person did, to follow their name: "spotted it". Absent from an older server. */
+  credit_kinds?: IdLabel[];
+  /**
+   * Where a member's points came from, by the reason each award is written
+   * with, said to the person who got them. `evidence_endorsed` stands for
+   * each `evidence_endorsed_<id>`. Absent from an older server.
+   */
+  point_reasons?: PointReasonWords[];
+  /**
+   * The kinds of help Help wanted offers, by `second_look`, the strand of
+   * desk evidence or the step code the work is for: what the people who do
+   * it are called and what the work is. Absent from an older server.
+   */
+  help_kinds?: HelpKindWords[];
+}
+
+export interface PointReasonWords extends IdLabel {
+  /** The same, said to a moderator reading about the person. */
+  about: string;
+}
+
+export interface HelpKindWords {
+  id: string;
+  /** The people who do it: "Map detectives". */
+  name: string;
+  /** What the work is, in a sentence. */
+  line: string;
+}
+
+/** A word or phrase for an id. */
+export interface IdLabel {
+  id: string;
+  label: string;
+}
+
+export interface ModerationTargetWords {
+  id: string;
+  /** For a heading: "Comment". */
+  label: string;
+  /** For a sentence: "a comment". */
+  phrase: string;
+  /** For a button's name and a dialog's title: "this comment". */
+  this_phrase: string;
+}
+
+export interface ActivityGroupWords {
+  id: string;
+  label: string;
+  /** The `ActivityKind`s the group asks the feed for. */
+  kinds: string[];
+}
+
+export interface RoleWords {
+  id: string;
+  label: string;
+  hint: string;
 }
 
 export interface StepCause {
@@ -357,6 +438,49 @@ export interface ShapeLimits {
   looked_at_min_kept: number;
 }
 
+/** What `POST /terrain/profile` takes, from the backend's `terrain.service`. */
+export interface ProfileLimits {
+  max_points: number;
+  max_samples: number;
+}
+
+/** The one number a moderator's lists rest on, from the backend's `services.reputation`. */
+export interface ModerationLimits {
+  /** The points that make a member eligible to be made trusted. Points never make anyone trusted alone. */
+  trusted_at_points: number;
+}
+
+/** What a search of the records and of places reads, from the backend's `services.records`. */
+export interface RecordLimits {
+  /** The longest text searched for, in characters. A longer one is refused with 422. */
+  query_max_chars: number;
+}
+
+/** What "Scan a square" may ask for and report, from the backend's `services.squares`. */
+export interface ScanLimits {
+  /** The most squares `GET /squares/next` takes in `exclude`. */
+  max_exclude: number;
+  /** The longest time, in seconds, a result may say was spent on a square. */
+  max_seconds: number;
+  /** The most findings a result may count. */
+  max_findings: number;
+  /** The largest box, in square kilometres, `GET /squares/coverage` answers for. */
+  max_coverage_km2: number;
+}
+
+/**
+ * Limits the interface used to copy from the backend, each read from the
+ * constant the server checks. Optional as a whole and group by group: a
+ * server older than a group doesn't send it, and what the interface does
+ * without it is said where it reads it.
+ */
+export interface Limits {
+  profile?: ProfileLimits;
+  scan?: ScanLimits;
+  records?: RecordLimits;
+  moderation?: ModerationLimits;
+}
+
 export interface Meta {
   app: {
     name: string;
@@ -416,6 +540,8 @@ export interface Meta {
    */
   terrain: TerrainFacts;
   shapes: ShapeLimits;
+  /** See `Limits`. Absent from a server older than it. */
+  limits?: Limits;
   /**
    * The confidence engine's thresholds, every one once, and what one
    * person's agreement weighs by role, read from the engine at each request
@@ -579,13 +705,56 @@ export function parseMeta(value: unknown): Meta {
   // The timeline says why a step happened by these. A server older than the field leaves it out.
   check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
   // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
-  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes"]) {
+  const labelled = [
+    "link_shows",
+    "link_coverages",
+    "link_verified",
+    "step_causes",
+    "roles",
+    "activity_groups",
+    "moderation_targets",
+    "moderation_actions",
+    "report_outcomes",
+    "stances",
+    "outcomes",
+    "credit_kinds",
+    "point_reasons",
+  ];
+  for (const reason of (vocab.point_reasons ?? []) as Array<Record<string, unknown>>) {
+    check(typeof reason.about === "string", 'each of "vocab.point_reasons" needs an about');
+  }
+  check(vocab.help_kinds === undefined || Array.isArray(vocab.help_kinds), '"vocab.help_kinds" is not a list');
+  for (const kind of (vocab.help_kinds ?? []) as Array<Record<string, unknown>>) {
+    check(
+      typeof kind.id === "string" && typeof kind.name === "string" && typeof kind.line === "string",
+      'each of "vocab.help_kinds" needs an id, a name and a line',
+    );
+  }
+  for (const key of labelled) {
+    check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
+  }
+  for (const key of labelled) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
         `each of "vocab.${key}" needs an id and a label`,
       );
     }
+  }
+  for (const group of (vocab.activity_groups ?? []) as Array<Record<string, unknown>>) {
+    check(
+      Array.isArray(group.kinds) && group.kinds.every((kind) => typeof kind === "string"),
+      'each of "vocab.activity_groups" needs a list of kinds',
+    );
+  }
+  for (const target of (vocab.moderation_targets ?? []) as Array<Record<string, unknown>>) {
+    check(
+      typeof target.phrase === "string" && typeof target.this_phrase === "string",
+      'each of "vocab.moderation_targets" needs a phrase and a this_phrase',
+    );
+  }
+  for (const role of (vocab.roles ?? []) as Array<Record<string, unknown>>) {
+    check(typeof role.hint === "string", 'each of "vocab.roles" needs a hint');
   }
   // Which steps are blind rests on these, so a rule that can't be read stops here rather than listing a
   // second look's finding by name in help wanted (Decision 0008).
@@ -625,6 +794,31 @@ export function parseMeta(value: unknown): Meta {
       typeof shapes.curve === "string",
     '"shapes" needs every limit on a line or shape',
   );
+
+  const { limits } = value;
+  check(limits === undefined || isRecord(limits), '"limits" is not an object');
+  if (limits !== undefined) {
+    const { profile, scan, records, moderation } = limits;
+    check(
+      moderation === undefined || (isRecord(moderation) && isFiniteNumber(moderation.trusted_at_points)),
+      '"limits.moderation" needs trusted_at_points',
+    );
+    check(
+      records === undefined || (isRecord(records) && isFiniteNumber(records.query_max_chars)),
+      '"limits.records" needs query_max_chars',
+    );
+    check(
+      scan === undefined ||
+        (isRecord(scan) &&
+          ["max_exclude", "max_seconds", "max_findings", "max_coverage_km2"].every((key) => isFiniteNumber(scan[key]))),
+      '"limits.scan" needs every limit on a scan',
+    );
+    check(
+      profile === undefined ||
+        (isRecord(profile) && isFiniteNumber(profile.max_points) && isFiniteNumber(profile.max_samples)),
+      '"limits.profile" needs max_points and max_samples',
+    );
+  }
 
   // The guide states the ladder's numbers, so a rule it can't read stops here rather than printing a gap.
   const { ladder } = value;

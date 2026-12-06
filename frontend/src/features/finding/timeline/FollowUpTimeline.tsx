@@ -30,11 +30,11 @@ import "./timeline.css";
 
 /** What a follow-up found, in a few words: its outcome, whether a record is verified, or its stance. */
 function foundWords(meta: Meta, item: Evidence): string {
-  if (item.outcome) return outcomeWords(item.outcome);
+  if (item.outcome) return outcomeWords(meta, item.outcome);
   if (needsVerifying(meta, item.kind)) {
     return item.verified_by ? `Verified by ${item.verified_by.display_name}` : "Not verified yet";
   }
-  return stanceWords(item.stance);
+  return stanceWords(meta, item.stance);
 }
 
 const STEP_ICONS = { up: TrendingUp, down: TrendingDown, to: ArrowRight } as const;

@@ -1,46 +1,56 @@
 /**
  * Moderation in words: what a reported or acted-on thing is, what a
  * moderator did, and when a report is due. Built only from what the server
- * sent. `/meta` has no words for these, so they are written here, typed
- * over every target and action kind. Levels, tiers and report reasons are
- * named by `/meta`.
+ * sent. Targets, actions, levels, tiers and report reasons are all named by
+ * `/meta`.
  */
 
 import type { Meta } from "../../api/meta.js";
-import { labelOf, levelWord } from "../finding/describe.js";
+import { findById, labelOf, levelWord } from "../finding/describe.js";
 import { pointWords } from "../people/describe.js";
 import { roleWords } from "../people/roles.js";
-import type { Action, ActionKind, Report, Target, TargetKind } from "./api.js";
+import type { Action, Report, Target, TargetKind } from "./api.js";
 
-/** "a comment", for a sentence. */
-export const KIND_WORDS: Record<TargetKind, string> = {
-  finding: "a finding",
-  comment: "a comment",
-  evidence: "a piece of evidence",
-  mention: "a mention",
-  photo: "a photo",
-  user: "a person",
-  investigation: "an investigation",
-};
+/** What a kind of target is called three ways, from `/meta`: "Comment", "a comment", "this comment". */
+export interface TargetWords {
+  label: string;
+  phrase: string;
+  /** The phrase with no article, to follow one of the sentence's own: "this comment", "The comment couldn't be hidden". */
+  noun: string;
+  thisPhrase: string;
+}
 
-/** "Comment", for a heading. */
-export const KIND_TITLES: Record<TargetKind, string> = {
-  finding: "Finding",
-  comment: "Comment",
-  evidence: "Evidence",
-  mention: "Mention",
-  photo: "Photo",
-  user: "Person",
-  investigation: "Investigation",
-};
+/**
+ * The words for a kind of target. A server older than the field, or a kind
+ * it names no words for, is said by the kind's own id, which is true of
+ * every kind and tells two kinds apart.
+ */
+function capitalised(kind: string): string {
+  const words = kind.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function targetWords(meta: Meta | undefined, kind: TargetKind): TargetWords {
+  const known = findById(meta?.vocab.moderation_targets, kind);
+  if (known) {
+    return {
+      label: known.label,
+      phrase: known.phrase,
+      noun: known.phrase.replace(/^an? /, ""),
+      thisPhrase: known.this_phrase,
+    };
+  }
+  const noun = kind.replaceAll("_", " ");
+  return { label: capitalised(kind), phrase: `the ${noun}`, noun, thisPhrase: `this ${noun}` };
+}
 
 /** What a target is, in a phrase: "a comment on Ring ditch by the long barrow", "the person QuietBarrow42". */
-export function targetPhrase(target: Target): string {
+export function targetPhrase(meta: Meta | undefined, target: Target): string {
   if (target.kind === "user") return target.title ? `${target.title}` : "a person who has left";
   if (target.kind === "finding") return target.title ? `the finding “${target.title}”` : "a finding";
   if (target.kind === "investigation") return target.title ? `the investigation “${target.title}”` : "an investigation";
   const on = target.finding ? ` on “${target.finding.title}”` : "";
-  return `${KIND_WORDS[target.kind]}${on}`;
+  return `${targetWords(meta, target.kind).phrase}${on}`;
 }
 
 /** Where a target is now, beside it: hidden, removed by its author, gone. */
@@ -50,19 +60,6 @@ export function targetState(target: Target): string | null {
   if (target.hidden) return "Hidden by a moderator.";
   return null;
 }
-
-const VERBS: Record<ActionKind, string> = {
-  hide: "hid",
-  unhide: "showed again",
-  resolve_report: "resolved a report on",
-  change_role: "changed the role of",
-  ban: "banned",
-  unban: "lifted the ban on",
-  change_sensitivity: "changed the level of",
-  approve_photo: "approved",
-  reject_photo: "refused",
-  remove_marking: "took back the marking of",
-};
 
 function text(value: unknown): string | null {
   return typeof value === "string" ? value : null;
@@ -74,7 +71,8 @@ function change(meta: Meta, action: Action): string | null {
   const from = text(action.data?.from);
   const to = text(action.data?.to);
   if (from === null || to === null) return null;
-  if (action.action === "change_role") return `from ${roleWords(from).label} to ${roleWords(to).label}`;
+  if (action.action === "change_role")
+    return `from ${roleWords(meta.vocab.roles, from).label} to ${roleWords(meta.vocab.roles, to).label}`;
   if (action.action === "change_sensitivity") return `from ${levelWord(meta, from)} to ${levelWord(meta, to)}`;
   return null;
 }
@@ -85,15 +83,20 @@ function markingWords(toRevision: unknown): string | null {
   return typeof toRevision === "number" ? `to its shape at revision ${toRevision}` : null;
 }
 
+/** What the log says the actor did, from `/meta`, or null when the server gives no words for it. */
+function verbOf(meta: Meta, action: Action): string | null {
+  const verb = findById(meta.vocab.moderation_actions, action.action)?.label ?? null;
+  if (verb === null || action.action !== "resolve_report") return verb;
+  const outcome = text(action.data?.outcome);
+  return findById(meta.vocab.report_outcomes, outcome ?? "")?.label ?? verb;
+}
+
 /** One entry of the log in a sentence: "Ada Lovelace hid a comment on “Ring ditch”." */
 export function actionSentence(meta: Meta, action: Action): string {
-  let verb = VERBS[action.action];
-  if (action.action === "resolve_report") {
-    const outcome = text(action.data?.outcome);
-    verb = outcome === "upheld" ? "upheld a report on" : outcome === "dismissed" ? "dismissed a report on" : verb;
-  }
-  const detail = change(meta, action);
-  return `${action.actor.display_name} ${verb} ${targetPhrase(action.target)}${detail ? ` ${detail}` : ""}.`;
+  const verb = verbOf(meta, action);
+  const who = `${action.actor.display_name} ${verb ?? "acted on"} ${targetPhrase(meta, action.target)}`;
+  const detail = verb === null ? null : change(meta, action);
+  return `${who}${detail ? ` ${detail}` : ""}.`;
 }
 
 /** The reasons whose reports the law gives a deadline, from `/meta`. */
@@ -159,6 +162,6 @@ export function pointSourceWords(meta: Meta, reasons: readonly string[]): string
     .map((tier) => labelOf(meta.vocab.tiers, tier));
   const others = reasons
     .filter((reason) => !reason.startsWith("tier_"))
-    .map((reason) => pointWords(meta, reason).replace(/^Your /, "Their "));
+    .map((reason) => pointWords(meta, reason, "them"));
   return [...(steps.length > 0 ? [`Their finding reached ${listWords(steps)}`] : []), ...others];
 }

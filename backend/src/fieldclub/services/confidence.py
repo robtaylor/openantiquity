@@ -535,6 +535,19 @@ class CreditKind(StrEnum):
     VERIFIED = "verified"
 
 
+# What a finding's page says a person did, after their name: "Ada Lovelace spotted it".
+CREDIT_WORDS: dict[CreditKind, str] = {
+    CreditKind.SPOTTED: "spotted it",
+    CreditKind.SAW_IT: "can see it",
+    CreditKind.COULD_NOT_SEE: "can't see it",
+    CreditKind.UNSURE: "isn't sure",
+    CreditKind.EXPLAINED: "explained it",
+    CreditKind.ADDED_EVIDENCE: "added evidence",
+    CreditKind.ENDORSED: "endorsed evidence",
+    CreditKind.VERIFIED: "verified a record",
+}
+assert list(CREDIT_WORDS) == list(CreditKind), "every kind of credit needs words, in the enum's order"
+
 _CREDIT_ORDER = {kind: index for index, kind in enumerate(CreditKind)}
 
 

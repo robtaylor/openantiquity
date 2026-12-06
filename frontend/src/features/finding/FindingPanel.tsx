@@ -211,7 +211,7 @@ function FindingPage({ meta, finding }: { meta: Meta; finding: FindingDetail }) 
         onApplied={apply}
       />
       <Answers meta={meta} finding={finding} />
-      <Credits finding={finding} />
+      <Credits meta={meta} finding={finding} />
       <MentionsSection
         meta={meta}
         finding={finding}

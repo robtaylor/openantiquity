@@ -82,6 +82,16 @@ describe("apiFetch", () => {
     expect(await apiFetch("/terrain/profile").catch((e: unknown) => e)).toMatchObject({ retryAfterMs: null });
   });
 
+  it("carries the note a route gives for a refusal, and null when it gives none", async () => {
+    const body = { error: { code: "tiles_busy", message: "Busy.", note: "The terrain server is busy." } };
+    stubFetch(json(body, 503));
+    expect(await apiFetch("/terrain/profile").catch((e: unknown) => e)).toMatchObject({
+      note: "The terrain server is busy.",
+    });
+    stubFetch(json({ error: { code: "tiles_busy", message: "Busy." } }, 503));
+    expect(await apiFetch("/terrain/profile").catch((e: unknown) => e)).toMatchObject({ note: null });
+  });
+
   it("copes with an error that has no envelope", async () => {
     stubFetch(new Response("<html>Bad gateway</html>", { status: 502, statusText: "Bad Gateway" }));
     const error = await apiFetch("/meta").catch((e: unknown) => e);

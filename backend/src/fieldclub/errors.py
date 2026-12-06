@@ -38,6 +38,9 @@ class AppError(Exception):
     code: str = "internal_error"
     message: str = "Something went wrong."
     expected: bool = False
+    # Words for the person who meets the error, where the route that raises it
+    # knows them better than `message` does (`terrain.refusals`). Sent as `note`.
+    note: str | None = None
 
     def __init__(
         self,
@@ -60,14 +63,16 @@ class AppError(Exception):
 
     def to_body(self) -> dict[str, Any]:
         """The envelope, with the id of the request being handled when there is one."""
-        return error_body(self.code, self.message, self.details)
+        return error_body(self.code, self.message, self.details, self.note)
 
 
-def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
-    """`{"error": {"code", "message", "details"?, "request_id"?}}` for the request being handled."""
+def error_body(code: str, message: str, details: Any = None, note: str | None = None) -> dict[str, Any]:
+    """`{"error": {"code", "message", "details"?, "note"?, "request_id"?}}` for the request being handled."""
     error: dict[str, Any] = {"code": code, "message": message}
     if details is not None:
         error["details"] = details
+    if note is not None:
+        error["note"] = note
     if (request_id := request_ids.current()) is not None:
         error["request_id"] = request_id
     return {"error": error}

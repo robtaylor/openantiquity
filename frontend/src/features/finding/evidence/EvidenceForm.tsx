@@ -155,8 +155,8 @@ export function EvidenceForm({
         if (field.id === "stance" || field.id === "outcome") {
           const options =
             field.id === "stance"
-              ? STANCES.map((id) => ({ id, label: stanceWords(id) }))
-              : OUTCOMES.map((id) => ({ id, label: outcomeWords(id) }));
+              ? STANCES.map((id) => ({ id, label: stanceWords(meta, id) }))
+              : OUTCOMES.map((id) => ({ id, label: outcomeWords(meta, id) }));
           const fallback = field.id === "stance" ? "supports" : null;
           return (
             <div className="fc-field" key={field.id}>

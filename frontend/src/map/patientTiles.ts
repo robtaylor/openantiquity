@@ -137,14 +137,21 @@ function whenVisible(signal: AbortSignal): Promise<void> {
   });
 }
 
-/** The code in a refusal's error envelope, such as `tiles_busy`, or null when it has none. The body is read. */
-async function refusalCode(response: Response): Promise<string | null> {
+/**
+ * The code in a refusal's error envelope, such as `tiles_busy`, and the
+ * `note` the server gave for it. Each is null when the envelope has none, as
+ * a server older than the note sends none. The body is read.
+ */
+async function refusalReading(response: Response): Promise<{ code: string | null; note: string | null }> {
   try {
     const payload: unknown = await response.json();
     const error = isRecord(payload) && isRecord(payload.error) ? payload.error : undefined;
-    return typeof error?.code === "string" && error.code !== "" ? error.code : null;
+    return {
+      code: typeof error?.code === "string" && error.code !== "" ? error.code : null,
+      note: typeof error?.note === "string" && error.note !== "" ? error.note : null,
+    };
   } catch {
-    return null;
+    return { code: null, note: null };
   }
 }
 
@@ -167,6 +174,8 @@ export interface TileRefusal {
   url: string;
   status: number;
   code: string | null;
+  /** The server's words for this refusal, or null when it gave none. */
+  note: string | null;
   /** True while the tile waits to be asked for again, false once it is given up. */
   retrying: boolean;
 }
@@ -208,10 +217,10 @@ export async function loadPatiently(
       };
     }
     const { status } = response;
-    const code = await refusalCode(response);
+    const { code, note } = await refusalReading(response);
     if (isSupplyNotSetUp(code)) {
       // Asking again won't help, so the tile is drawn blank rather than failed, and the map's notice says why.
-      tell({ url, status, code, retrying: false });
+      tell({ url, status, code, note, retrying: false });
       return { data: new ArrayBuffer(0) };
     }
     const named = RETRIED_STATUSES.has(status) ? retryAfterMs(response.headers.get("Retry-After")) : null;
@@ -219,11 +228,11 @@ export async function loadPatiently(
     const left = MAX_WAIT_MS - waited;
     // Never asked for sooner than the server said: a wait past what is left gives the tile up now.
     if (longer === null || attempt >= MAX_TRIES || longer > left) {
-      tell({ url, status, code, retrying: false });
+      tell({ url, status, code, note, retrying: false });
       throw new TileRefusedError(status, response.statusText, url, code);
     }
     const pause = Math.min(longer + random() * JITTER_MS, left);
-    tell({ url, status, code, retrying: true });
+    tell({ url, status, code, note, retrying: true });
     await wait(pause, signal);
     waited += pause;
     // A hidden page asks for nothing: the tile waits until the page is seen again, and then a moment at random.

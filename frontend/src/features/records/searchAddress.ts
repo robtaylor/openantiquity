@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { Meta } from "../../api/meta.js";
-import { MAX_QUERY_CHARS } from "../search/api.js";
+import { queryMaxChars } from "../search/api.js";
 import { RECORD_SEARCH_PATH } from "./paths.js";
 import { type RecordSearchState, type SearchScope, useRecordSearch } from "./searchStore.js";
 
@@ -39,7 +39,7 @@ export function searchFromParams(params: URLSearchParams, meta: Meta): SearchTer
     [...new Set(values)].filter((value) => allowed.has(value));
   const scope: SearchScope = params.get("scope") === "everywhere" ? "everywhere" : "view";
   return {
-    q: (params.get("q") ?? "").slice(0, MAX_QUERY_CHARS),
+    q: (params.get("q") ?? "").slice(0, queryMaxChars(meta)),
     scope,
     categories: known(params.getAll("category"), categories),
     sources: known(params.getAll("source"), sources).slice(0, 1),

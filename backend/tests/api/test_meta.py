@@ -35,6 +35,7 @@ def test_top_level_keys(meta: dict) -> None:
         "terrain",
         "ladder",
         "shapes",
+        "limits",
     ]
 
 
@@ -148,6 +149,16 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "link_verified",
         "sensitivity_levels",
         "step_causes",
+        "roles",
+        "activity_groups",
+        "moderation_targets",
+        "moderation_actions",
+        "report_outcomes",
+        "stances",
+        "outcomes",
+        "credit_kinds",
+        "point_reasons",
+        "help_kinds",
     ]
 
 
@@ -167,6 +178,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         ("link_coverages", ["id", "label"], len(vocab.LinkCoverage)),
         ("link_verified", ["id", "label", "description"], len(vocab.LinkVerified)),
         ("step_causes", ["id", "label"], len(vocab.ShownStepCause)),
+        ("roles", ["id", "label", "hint"], len(vocab.Role)),
     ],
 )
 def test_each_vocabulary_has_the_documented_item_shape(
@@ -537,3 +549,200 @@ def test_the_ladder_follows_the_engine_when_a_threshold_moves(
     monkeypatch.setattr(meta_service, "THRESHOLDS", tuned)
     ladder = client.get("/api/v1/meta").json()["ladder"]
     assert (ladder["seen"]["weight"], ladder["probable"]["seen_without_reviewer"]) == (2.5, 8.0)
+
+
+def test_limits_give_the_profile_caps_the_terrain_service_holds(meta: dict) -> None:
+    from fieldclub.terrain import service as terrain_service
+
+    assert meta["limits"]["profile"] == {
+        "max_points": terrain_service.MAX_PROFILE_VERTICES,
+        "max_samples": terrain_service.MAX_PROFILE_SAMPLES,
+    }
+
+
+def test_limits_give_the_scan_limits_the_squares_service_checks(meta: dict) -> None:
+    from fieldclub.services import squares
+
+    assert meta["limits"]["scan"] == {
+        "max_exclude": squares.MAX_EXCLUDE,
+        "max_seconds": squares.MAX_SECONDS,
+        "max_findings": squares.MAX_FINDINGS,
+        "max_coverage_km2": squares.MAX_COVERAGE_KM2,
+    }
+
+
+def test_limits_give_the_longest_search_the_records_service_reads(meta: dict) -> None:
+    from fieldclub.services import records
+
+    assert meta["limits"]["records"] == {"query_max_chars": records.MAX_QUERY_CHARS}
+
+
+def test_limits_give_the_points_that_make_a_member_eligible_for_trusted(meta: dict) -> None:
+    from fieldclub.services import reputation
+
+    assert meta["limits"]["moderation"] == {"trusted_at_points": reputation.TRUSTED_AT}
+
+
+def test_roles_are_named_and_explained_in_the_words_the_interface_showed(meta: dict) -> None:
+    by_id = {role["id"]: role for role in meta["vocab"]["roles"]}
+    assert [role["id"] for role in meta["vocab"]["roles"]] == list(vocab.Role)
+    assert by_id["expert"]["label"] == "Archaeologist"
+    assert by_id["trusted"]["hint"] == (
+        "Trusted by a moderator after earning fifty points. Their checks count for more."
+    )
+    assert by_id["member"]["hint"] == "Someone who has joined OpenAntiquity."
+    assert by_id["moderator"]["hint"] == "Looks after reports and protected places."
+
+
+def test_the_trusted_hint_says_fifty_by_hand_so_the_number_must_stay_fifty() -> None:
+    from fieldclub.services import reputation
+
+    hint = next(info.description for info in vocab.ROLES if info.id is vocab.Role.TRUSTED)
+    assert reputation.TRUSTED_AT == 50, (
+        f"reputation.TRUSTED_AT is {reputation.TRUSTED_AT}: the trusted role's hint in vocab.ROLES says "
+        f"'fifty' by hand ({hint!r}), so change the hint too"
+    )
+    assert "fifty" in hint
+
+
+def test_activity_groups_name_every_kind_the_feed_lists_in_the_words_the_filter_showed(meta: dict) -> None:
+    groups = meta["vocab"]["activity_groups"]
+    assert [group["id"] for group in groups] == [
+        "findings",
+        "steps",
+        "looks",
+        "evidence",
+        "comments",
+        "mentions",
+        "investigations",
+    ]
+    by_id = {group["id"]: group for group in groups}
+    assert by_id["findings"] == {
+        "id": "findings",
+        "label": "Findings marked, drawn further or handed on",
+        "kinds": ["finding_created", "shape_extended", "keeper_changed"],
+    }
+    assert by_id["steps"]["label"] == "Steps and states"
+    assert by_id["steps"]["kinds"] == ["tier_changed", "state_changed"]
+    assert by_id["evidence"]["kinds"] == ["evidence_added", "followup_logged"]
+    listed = [kind for group in groups for kind in group["kinds"]]
+    assert len(listed) == len(set(listed))
+    # The feed lists every kind but the ones that are only ever a notification to one person.
+    assert set(listed) == set(vocab.ActivityKind) - vocab.NOTIFICATION_ONLY_KINDS
+
+
+def test_moderation_targets_are_named_three_ways_in_the_words_the_interface_showed(meta: dict) -> None:
+    targets = meta["vocab"]["moderation_targets"]
+    assert [target["id"] for target in targets] == list(vocab.ReportTarget)
+    by_id = {target["id"]: target for target in targets}
+    assert by_id["comment"] == {
+        "id": "comment",
+        "label": "Comment",
+        "phrase": "a comment",
+        "this_phrase": "this comment",
+    }
+    assert by_id["evidence"]["phrase"] == "a piece of evidence"
+    assert by_id["user"] == {
+        "id": "user",
+        "label": "Person",
+        "phrase": "a person",
+        "this_phrase": "this person",
+    }
+    assert by_id["investigation"]["this_phrase"] == "this investigation"
+
+
+def test_moderation_actions_and_report_outcomes_say_what_a_moderator_did(meta: dict) -> None:
+    actions = meta["vocab"]["moderation_actions"]
+    assert [action["id"] for action in actions] == list(vocab.ModerationActionKind)
+    by_id = {action["id"]: action["label"] for action in actions}
+    assert by_id["hide"] == "hid"
+    assert by_id["unhide"] == "showed again"
+    assert by_id["unban"] == "lifted the ban on"
+    assert by_id["remove_marking"] == "took back the marking of"
+    assert by_id["resolve_report"] == "resolved a report on"
+    assert meta["vocab"]["report_outcomes"] == [
+        {"id": "upheld", "label": "upheld a report on"},
+        {"id": "dismissed", "label": "dismissed a report on"},
+    ]
+
+
+def test_stances_outcomes_and_credits_are_named_in_the_words_the_interface_showed(meta: dict) -> None:
+    from fieldclub.services.confidence import CreditKind
+
+    v = meta["vocab"]
+    assert [(item["id"], item["label"]) for item in v["stances"]] == [
+        ("supports", "Supports it"),
+        ("neutral", "Neither way"),
+        ("contradicts", "Counts against it"),
+    ]
+    assert [(item["id"], item["label"]) for item in v["outcomes"]] == [
+        ("supports", "Found it"),
+        ("inconclusive", "Couldn't tell"),
+        ("contradicts", "Found nothing there"),
+    ]
+    assert [item["id"] for item in v["stances"]] == list(vocab.Stance)
+    assert [item["id"] for item in v["outcomes"]] == list(vocab.Outcome)
+    assert [item["id"] for item in v["credit_kinds"]] == list(CreditKind)
+    credits = {item["id"]: item["label"] for item in v["credit_kinds"]}
+    assert credits["saw_it"] == "can see it"
+    assert credits["could_not_see"] == "can't see it"
+    assert credits["unsure"] == "isn't sure"
+    assert credits["verified"] == "verified a record"
+
+
+def test_point_reasons_say_where_each_kind_of_award_came_from_in_the_words_the_interface_showed(
+    meta: dict,
+) -> None:
+    from fieldclub.services import moderation, reputation
+
+    by_id = {item["id"]: item["label"] for item in meta["vocab"]["point_reasons"]}
+    about = {item["id"]: item["about"] for item in meta["vocab"]["point_reasons"]}
+    assert about["tier_seen"] == "Their finding reached Seen by others"
+    assert about["evidence_endorsed"] == "Two people endorsed evidence they added"
+    assert about["known_record"] == "Their finding matched a known record"
+    assert about["observation_corroborated"] == "Their second look agreed with how it turned out"
+    assert about["observation_ruled_out"] == "Their second look agreed that it was explained"
+    assert about["second_looks"] == "Their second looks agreed with how findings turned out"
+    assert by_id["tier_seen"] == "Your finding reached Seen by others"
+    assert by_id["tier_confirmed"] == "Your finding reached On record"
+    assert by_id["evidence_endorsed"] == "Two people endorsed evidence you added"
+    assert by_id["known_record"] == "Your finding matched a known record"
+    assert by_id["observation_corroborated"] == "Your second look agreed with how it turned out"
+    assert by_id["observation_ruled_out"] == "Your second look agreed that it was explained"
+    assert by_id["second_looks"] == "Your second looks agreed with how findings turned out"
+    # Every reason an award is written with has words, the evidence ones by their kind.
+    written = {reputation.tier_reason(tier) for tier in reputation.TIER_POINTS}
+    written |= {
+        reputation.KNOWN_RECORD,
+        reputation.OBSERVATION_CORROBORATED,
+        reputation.OBSERVATION_RULED_OUT,
+        moderation.SECOND_LOOKS,
+        reputation.EVIDENCE_ENDORSED,
+    }
+    assert set(by_id) == written
+    assert reputation.evidence_reason(12) == f"{reputation.EVIDENCE_ENDORSED}_12"
+
+
+def test_help_kinds_name_each_kind_of_helper_in_the_words_the_interface_showed(meta: dict) -> None:
+    listed = meta["vocab"]["help_kinds"]
+    # Second looks, then each desk strand in the vocabulary's order, then the field and official work.
+    assert [item["id"] for item in listed] == [
+        "second_look",
+        "lidar",
+        "aerial",
+        "historic_map",
+        "records",
+        "literature",
+        "need_ground",
+        "need_official",
+    ]
+    assert all(set(item) == {"id", "name", "line"} for item in listed)
+    by_id = {item["id"]: item for item in listed}
+    assert by_id["historic_map"]["name"] == "Map detectives"
+    assert (
+        by_id["historic_map"]["line"] == "Map detectives check old maps for a feature drawn or named there."
+    )
+    assert by_id["need_ground"]["name"] == "Field walkers"
+    assert by_id["second_look"]["name"] == "Second looks"
+    # Every strand a desk finding can lack has a helper.
+    assert {item["id"] for item in listed} >= {strand.value for strand in vocab.DESK_STRANDS}

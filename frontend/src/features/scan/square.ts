@@ -8,7 +8,7 @@ import { kmSquareAt } from "../../map/gridref.js";
 import { centreForVisible, type MapCover, NO_COVER } from "../../map/visibleArea.js";
 import type { GeoJSONGeometry } from "../findings/types.js";
 import { EMPTY_COLLECTION, type FeatureCollection } from "../records/geojson.js";
-import { type CoverageCollection, MAX_COVERAGE_KM2, type Square } from "./api.js";
+import type { CoverageCollection, Square } from "./api.js";
 
 /** West, south, east, north in degrees. */
 export type Box = readonly [number, number, number, number];
@@ -172,10 +172,12 @@ const COVERAGE_STEP = 0.02;
 
 /**
  * The box to ask coverage about for a view: the view pushed out to the grid,
- * or null when that is more than the server answers for, which is about
- * zoom 10 on a desktop screen.
+ * or null when that is more than the server answers for (`maxKm2`, from
+ * `/meta`), which is about zoom 10 on a desktop screen.
  */
-export function coverageBox([west, south, east, north]: Box): Box | null {
+export function coverageBox([west, south, east, north]: Box, maxKm2: number | undefined): Box | null {
+  // A server that hasn't said how large a box it answers for is asked for none.
+  if (maxKm2 === undefined) return null;
   const down = (value: number) => Math.round(Math.floor(value / COVERAGE_STEP) * COVERAGE_STEP * 100) / 100;
   const up = (value: number) => Math.round(Math.ceil(value / COVERAGE_STEP) * COVERAGE_STEP * 100) / 100;
   const box: Box = [
@@ -184,7 +186,7 @@ export function coverageBox([west, south, east, north]: Box): Box | null {
     Math.min(180, up(east)),
     Math.min(85, up(north)),
   ];
-  return areaKm2(box) <= MAX_COVERAGE_KM2 ? box : null;
+  return areaKm2(box) <= maxKm2 ? box : null;
 }
 
 /**
