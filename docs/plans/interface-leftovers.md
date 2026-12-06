@@ -24,7 +24,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 
 ## Where things stand (2026-11-30)
 
-- WS1 Routes for what the interface still holds: in progress. The first two items are done.
+- WS1 Routes for what the interface still holds: in progress. The first three items are done.
 - WS2 Small faults in the interface: not started.
 - WS3 The LERC abort, reported upstream: not started.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
@@ -50,7 +50,7 @@ The interface decides or words each of these itself because no route gives it. T
 
 - **Done.** **A finding's steps on the ladder, with the finding.** A finding's page now lists its `steps`, each with its cause and no name, and `/meta`'s `step_causes` gives the words, so the timeline no longer asks `GET /activity` and a step with no item says why it happened. See [Evidence and discussion](../architecture/evidence-and-discussion.md).
 - **Done.** **Why an action isn't allowed, in the server's words.** Each of a person's `actions` on `GET /mod/users/{handle}` now carries the route's `message`, and the interface shows it in place of its own sentences. `not_eligible`'s message gives the points the person has. See [Moderation](../architecture/moderation.md).
-- **What a moderator may do to a finding.** `FindingModeration.tsx` decides by a rule of its own when to show itself, and offers levels from a list in the client. The finding's `actions` should say whether hiding and setting a level are allowed.
+- **Done.** **What a moderator may do to a finding.** A finding's `actions` now carry `hide` and `show`, and `FindingModeration.tsx` shows itself and offers levels by them and by `raise_level` and `lower_level`. `HideButton.tsx` on comments and evidence still decides by a rule of its own: their `actions` say nothing about hiding. See [Moderation](../architecture/moderation.md).
 - **The report queue's people.** `actions` for each reported person, so a ban can be offered on the card again.
 - **`who_sees` for the protected level as one sentence**, with the rule about downloads in a field of its own. It is three sentences today, which is long for the marking form on a phone. See [Location sensitivity](../architecture/sensitivity.md).
 - **Ladder numbers as exact fractions.** `/meta` gives the disputed share as 0.33, so the guide writes "33%" beside "67%". One third would read better. The sentences around the numbers are the client's, and `/meta` has no field saying that moderators and admins weigh as trusted. See [Confidence and second looks](../architecture/confidence.md).

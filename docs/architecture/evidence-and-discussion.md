@@ -23,7 +23,7 @@ Comments, mentions and other people's answers aren't in it. Each has its own rou
 
 ### `actions`
 
-`services/actions.finding_actions` answers, for one viewer, whether they may answer, add evidence, comment, edit, withdraw, raise the level, lower it, verify, hand the marking on, take up an offer of it, take back an orphaned marking's shape, suggest a change to the shape and decide suggestions. Each is `{allowed, reason}` (`ActionOut`). It works each one out by running the check functions its route runs, in the same order, and catching the error a refusal raises, so `reason` is the code the route would refuse with. `evidence_actions` does the same for each evidence item's own `vote` and `verify`.
+`services/actions.finding_actions` answers, for one viewer, whether they may answer, add evidence, comment, edit, withdraw, raise the level, lower it, verify, hand the marking on, take up an offer of it, take back an orphaned marking's shape, suggest a change to the shape, decide suggestions, and, for a moderator, hide the finding or show it again. Each is `{allowed, reason}` (`ActionOut`). It works each one out by running the check functions its route runs, in the same order, and catching the error a refusal raises, so `reason` is the code the route would refuse with. `evidence_actions` does the same for each evidence item's own `vote` and `verify`.
 
 | Action | Route | Checks |
 |---|---|---|
@@ -36,6 +36,7 @@ Comments, mentions and other people's answers aren't in it. Each has its own rou
 | `lower_level` | `PUT /mod/findings/{id}/sensitivity` to the next level down | `moderation.check_moderator`, then `check_may_set_sensitivity` |
 | `verify` | `POST /evidence/{id}/verify` | `findings.check_may_verify`, then some item whose own `verify` is allowed |
 | `hand_on`, `take_keeping`, `remove_marking`, `suggest`, `decide_suggestions` | The keeping, marking and suggestion routes | [Findings](findings.md#keeping-and-suggestions) |
+| `hide`, `show` | `POST /mod/findings/{id}/hide` and `/unhide` | `moderation.check_moderator`, then not the moderator's own (`own_content`), then `already_hidden` or `not_hidden`. Only a moderator learns from them whether the finding is hidden ([Moderation](moderation.md)) |
 
 Every route first takes `Contributor`. A signed-out or banned viewer gets `unauthorised` for every action, someone who hasn't finished the welcome step `onboarding_required`, and someone in an age band below the minimum age setting `below_minimum_age` (`onboarding.check_contributor`). A few reasons are no route's error, because there is nothing to do: `already_answered`, `answer_withdrawn` (the viewer took their answer back), `highest_level`, `lowest_level` and `nothing_to_verify`. Whether someone may answer turns on their own answer alone, never on anyone else's. `person_actions` in the same file is moderation's, for `GET /mod/users/{handle}`.
 

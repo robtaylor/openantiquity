@@ -3139,9 +3139,11 @@ export interface components {
             decide_suggestions: components["schemas"]["ActionOut"];
             edit: components["schemas"]["ActionOut"];
             hand_on: components["schemas"]["ActionOut"];
+            hide: components["schemas"]["ActionOut"];
             lower_level: components["schemas"]["ActionOut"];
             raise_level: components["schemas"]["ActionOut"];
             remove_marking: components["schemas"]["ActionOut"];
+            show: components["schemas"]["ActionOut"];
             suggest: components["schemas"]["ActionOut"];
             take_keeping: components["schemas"]["ActionOut"];
             verify: components["schemas"]["ActionOut"];
