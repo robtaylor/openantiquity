@@ -141,7 +141,7 @@ export function EvidenceItem({
             {[
               item.occurred_on ? formatDate(item.occurred_on) : null,
               item.organisation,
-              item.outcome ? outcomeWords(item.outcome) : null,
+              item.outcome ? outcomeWords(meta, item.outcome) : null,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -173,7 +173,7 @@ export function EvidenceItem({
       ) : null}
 
       <div className="fc-evidence__tags">
-        <span className={`fc-stance fc-stance--${item.stance}`}>{stanceWords(item.stance)}</span>
+        <span className={`fc-stance fc-stance--${item.stance}`}>{stanceWords(meta, item.stance)}</span>
         {item.relation ? <span className="fc-stance">{RELATION_WORDS[item.relation].label}</span> : null}
       </div>
 

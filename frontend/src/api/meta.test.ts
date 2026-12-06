@@ -45,6 +45,19 @@ describe("parseMeta", () => {
     expect(older.vocab.report_outcomes).toBeUndefined();
   });
 
+  it("takes an older server's document without words for a stance, an outcome or a credit", () => {
+    const older = parseMeta(
+      broken((m) => {
+        delete m.vocab.stances;
+        delete m.vocab.outcomes;
+        delete m.vocab.credit_kinds;
+      }),
+    );
+    expect(older.vocab.stances).toBeUndefined();
+    expect(older.vocab.outcomes).toBeUndefined();
+    expect(older.vocab.credit_kinds).toBeUndefined();
+  });
+
   it("takes an older server's document without limits, or with some groups of them", () => {
     expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
     expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
@@ -193,6 +206,11 @@ describe("parseMeta", () => {
       "a moderation action with no label",
       (m: Breakable) => delete m.vocab.moderation_actions[0].label,
       'each of "vocab.moderation_actions" needs an id and a label',
+    ],
+    [
+      "a stance with no label",
+      (m: Breakable) => delete m.vocab.stances[0].label,
+      'each of "vocab.stances" needs an id and a label',
     ],
     ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],

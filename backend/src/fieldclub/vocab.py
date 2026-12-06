@@ -506,6 +506,20 @@ class Stance(StrEnum):
     CONTRADICTS = "contradicts"
 
 
+@dataclass(frozen=True)
+class StanceInfo:
+    id: Stance
+    # How evidence is said to bear on the claim, in a chip: "Supports it".
+    label: str
+
+
+STANCES: tuple[StanceInfo, ...] = (
+    StanceInfo(Stance.SUPPORTS, "Supports it"),
+    StanceInfo(Stance.NEUTRAL, "Neither way"),
+    StanceInfo(Stance.CONTRADICTS, "Counts against it"),
+)
+
+
 class Relation(StrEnum):
     SAME_AS = "same_as"
     PART_OF = "part_of"
@@ -536,6 +550,20 @@ class Outcome(StrEnum):
     SUPPORTS = "supports"
     INCONCLUSIVE = "inconclusive"
     CONTRADICTS = "contradicts"
+
+
+@dataclass(frozen=True)
+class OutcomeInfo:
+    id: Outcome
+    # What a site visit, survey or dig found, in a chip: "Found it".
+    label: str
+
+
+OUTCOMES: tuple[OutcomeInfo, ...] = (
+    OutcomeInfo(Outcome.SUPPORTS, "Found it"),
+    OutcomeInfo(Outcome.INCONCLUSIVE, "Couldn't tell"),
+    OutcomeInfo(Outcome.CONTRADICTS, "Found nothing there"),
+)
 
 
 # --------------------------------------------------------------------------
@@ -1681,6 +1709,8 @@ def _check_complete() -> None:
         (ShownStepCause, STEP_CAUSES),
         (ReportTarget, REPORT_TARGETS),
         (ModerationActionKind, MODERATION_ACTIONS),
+        (Stance, STANCES),
+        (Outcome, OUTCOMES),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses

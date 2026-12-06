@@ -534,6 +534,41 @@ describe("evidence", () => {
     expect(await screen.findByText(/Your vote couldn't be saved\. This finding was withdrawn\./)).toBeInTheDocument();
   });
 
+  it("says a stance, an outcome and a credit in the server's words, and by the code when an older server gives none", async () => {
+    const user = userEvent.setup();
+    const { vocab } = metaFixture;
+    const zzz = {
+      ...metaFixture,
+      vocab: {
+        ...vocab,
+        stances: [{ id: "supports", label: "Zzz stance" }],
+        outcomes: [{ id: "supports", label: "Zzz outcome" }],
+        credit_kinds: [{ id: "spotted", label: "zzz credit" }],
+      },
+    };
+    const finding = seenFixture({ evidence: [evidenceFixture({ id: 1 })] });
+    const routes = serve(finding);
+    routes.on("GET /meta", () => json(zzz));
+    const { panel } = await open(finding, MEMBER, routes);
+    expect(panel.getByText("Zzz stance")).toBeInTheDocument();
+    expect(panel.getByText("zzz credit")).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Add evidence" }));
+    await user.click(panel.getByRole("button", { name: "Site visit" }));
+    const form = within(await panel.findByRole("form", { name: "Add site visit" }));
+    expect(form.getByRole("radio", { name: "Zzz outcome" })).toBeInTheDocument();
+  });
+
+  it("says a stance and a credit by the code when an older server gives no words for them", async () => {
+    const { stances: _s, outcomes: _o, credit_kinds: _c, ...vocab } = metaFixture.vocab;
+    const finding = seenFixture({ evidence: [evidenceFixture({ id: 1 })] });
+    const routes = serve(finding);
+    routes.on("GET /meta", () => json({ ...metaFixture, vocab }));
+    const { panel } = await open(finding, MEMBER, routes);
+    expect(panel.queryByText("Supports it")).toBeNull();
+    expect(panel.getByText("supports")).toBeInTheDocument();
+    expect(panel.getByText("spotted")).toBeInTheDocument();
+  });
+
   it("reminds people of the rules before a site visit is logged, and sends only what that kind needs", async () => {
     const user = userEvent.setup();
     const finding = seenFixture();

@@ -60,7 +60,7 @@ export function Answers({ meta, finding }: { meta: Meta; finding: FindingDetail 
 }
 
 /** Who did what (DESIGN.md, "Credit is specific"). How someone answered shows only once answers are visible. */
-export function Credits({ finding }: { finding: FindingDetail }) {
+export function Credits({ meta, finding }: { meta: Meta; finding: FindingDetail }) {
   if (finding.credits.length === 0) return null;
   // One line per person, with everything they did.
   const byPerson = new Map<string, { name: string; handle: string; did: string[] }>();
@@ -70,7 +70,7 @@ export function Credits({ finding }: { finding: FindingDetail }) {
       handle: credit.user.handle,
       did: [],
     };
-    const words = creditWords(credit.kind);
+    const words = creditWords(meta, credit.kind);
     if (!entry.did.includes(words)) entry.did.push(words);
     byPerson.set(credit.user.handle, entry);
   }

@@ -309,37 +309,17 @@ export function needsVerifying(meta: Meta, kindId: string): boolean {
   return meta.vocab.next_steps.some((rule) => rule.needs_verification && rule.evidence_kinds.includes(kindId));
 }
 
-const STANCE_WORDS: Record<string, string> = {
-  supports: "Supports it",
-  neutral: "Neither way",
-  contradicts: "Counts against it",
-};
-
-export function stanceWords(stance: string): string {
-  return STANCE_WORDS[stance] ?? stance;
+/** How a piece of evidence bears on the claim, from `/meta`, or its code where the server gives no words. */
+export function stanceWords(meta: Meta, stance: string): string {
+  return labelOf(meta.vocab.stances ?? [], stance);
 }
 
-const OUTCOME_WORDS: Record<string, string> = {
-  supports: "Found it",
-  inconclusive: "Couldn't tell",
-  contradicts: "Found nothing there",
-};
-
-export function outcomeWords(outcome: string): string {
-  return OUTCOME_WORDS[outcome] ?? outcome;
+/** What a site visit, survey or dig found, from `/meta`, or its code where the server gives no words. */
+export function outcomeWords(meta: Meta, outcome: string): string {
+  return labelOf(meta.vocab.outcomes ?? [], outcome);
 }
 
-const CREDIT_WORDS: Record<CreditKind, string> = {
-  spotted: "spotted it",
-  saw_it: "can see it",
-  could_not_see: "can't see it",
-  unsure: "isn't sure",
-  explained: "explained it",
-  added_evidence: "added evidence",
-  endorsed: "endorsed evidence",
-  verified: "verified a record",
-};
-
-export function creditWords(kind: CreditKind): string {
-  return CREDIT_WORDS[kind];
+/** What a person did, to follow their name, from `/meta`, or the code spelt out where the server gives no words. */
+export function creditWords(meta: Meta, kind: CreditKind): string {
+  return labelOf(meta.vocab.credit_kinds ?? [], kind);
 }

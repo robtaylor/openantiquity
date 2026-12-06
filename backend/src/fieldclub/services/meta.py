@@ -14,7 +14,7 @@ from fieldclub.config import Settings
 from fieldclub.layers import TileVersion, build_layers, default_tile_version
 from fieldclub.schemas import meta as schema
 from fieldclub.services import looked_at, record_tiles, records, reputation, sensitivity, shapes, squares
-from fieldclub.services.confidence import STEP_RULES, THRESHOLDS
+from fieldclub.services.confidence import CREDIT_WORDS, STEP_RULES, THRESHOLDS
 from fieldclub.services.findings import FIELD_KINDS, OFFICIAL_KINDS
 from fieldclub.terrain.catalogue import england_catalogue
 from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES, TerrainStatus
@@ -94,6 +94,11 @@ def build_vocab() -> schema.Vocab:
             schema.ModerationActionOut.model_validate(item) for item in vocab.MODERATION_ACTIONS
         ],
         report_outcomes=[schema.ReportOutcomeOut.model_validate(item) for item in vocab.REPORT_OUTCOMES],
+        stances=[schema.StanceOut.model_validate(item) for item in vocab.STANCES],
+        outcomes=[schema.OutcomeOut.model_validate(item) for item in vocab.OUTCOMES],
+        credit_kinds=[
+            schema.CreditKindOut(id=kind.value, label=words) for kind, words in CREDIT_WORDS.items()
+        ],
         activity_groups=[
             schema.ActivityGroupOut(
                 id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]

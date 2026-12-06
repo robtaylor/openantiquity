@@ -306,6 +306,12 @@ export interface Vocab {
   moderation_actions?: IdLabel[];
   /** What the log says of a resolved report: "upheld a report on". Absent from an older server. */
   report_outcomes?: IdLabel[];
+  /** How a piece of evidence bears on the claim, most helpful first: "Supports it". Absent from an older server. */
+  stances?: IdLabel[];
+  /** What a site visit, survey or dig found, most helpful first: "Found it". Absent from an older server. */
+  outcomes?: IdLabel[];
+  /** What a finding's credits say each person did, to follow their name: "spotted it". Absent from an older server. */
+  credit_kinds?: IdLabel[];
 }
 
 /** A word or phrase for an id. */
@@ -679,7 +685,14 @@ export function parseMeta(value: unknown): Meta {
     vocab.activity_groups === undefined || Array.isArray(vocab.activity_groups),
     '"vocab.activity_groups" is not a list',
   );
-  for (const key of ["moderation_targets", "moderation_actions", "report_outcomes"]) {
+  for (const key of [
+    "moderation_targets",
+    "moderation_actions",
+    "report_outcomes",
+    "stances",
+    "outcomes",
+    "credit_kinds",
+  ]) {
     check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
   }
   for (const key of [
@@ -692,6 +705,9 @@ export function parseMeta(value: unknown): Meta {
     "moderation_targets",
     "moderation_actions",
     "report_outcomes",
+    "stances",
+    "outcomes",
+    "credit_kinds",
   ]) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(

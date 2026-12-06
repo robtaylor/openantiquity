@@ -833,6 +833,27 @@ const vocab: Vocab = {
     { id: "upheld", label: "upheld a report on" },
     { id: "dismissed", label: "dismissed a report on" },
   ],
+  // `vocab.STANCES`, `vocab.OUTCOMES` and `confidence.CREDIT_WORDS`, word for word.
+  stances: [
+    { id: "supports", label: "Supports it" },
+    { id: "neutral", label: "Neither way" },
+    { id: "contradicts", label: "Counts against it" },
+  ],
+  outcomes: [
+    { id: "supports", label: "Found it" },
+    { id: "inconclusive", label: "Couldn't tell" },
+    { id: "contradicts", label: "Found nothing there" },
+  ],
+  credit_kinds: [
+    { id: "spotted", label: "spotted it" },
+    { id: "saw_it", label: "can see it" },
+    { id: "could_not_see", label: "can't see it" },
+    { id: "unsure", label: "isn't sure" },
+    { id: "explained", label: "explained it" },
+    { id: "added_evidence", label: "added evidence" },
+    { id: "endorsed", label: "endorsed evidence" },
+    { id: "verified", label: "verified a record" },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },

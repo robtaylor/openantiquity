@@ -154,6 +154,9 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "moderation_targets",
         "moderation_actions",
         "report_outcomes",
+        "stances",
+        "outcomes",
+        "credit_kinds",
     ]
 
 
@@ -659,3 +662,27 @@ def test_moderation_actions_and_report_outcomes_say_what_a_moderator_did(meta: d
         {"id": "upheld", "label": "upheld a report on"},
         {"id": "dismissed", "label": "dismissed a report on"},
     ]
+
+
+def test_stances_outcomes_and_credits_are_named_in_the_words_the_interface_showed(meta: dict) -> None:
+    from fieldclub.services.confidence import CreditKind
+
+    v = meta["vocab"]
+    assert [(item["id"], item["label"]) for item in v["stances"]] == [
+        ("supports", "Supports it"),
+        ("neutral", "Neither way"),
+        ("contradicts", "Counts against it"),
+    ]
+    assert [(item["id"], item["label"]) for item in v["outcomes"]] == [
+        ("supports", "Found it"),
+        ("inconclusive", "Couldn't tell"),
+        ("contradicts", "Found nothing there"),
+    ]
+    assert [item["id"] for item in v["stances"]] == list(vocab.Stance)
+    assert [item["id"] for item in v["outcomes"]] == list(vocab.Outcome)
+    assert [item["id"] for item in v["credit_kinds"]] == list(CreditKind)
+    credits = {item["id"]: item["label"] for item in v["credit_kinds"]}
+    assert credits["saw_it"] == "can see it"
+    assert credits["could_not_see"] == "can't see it"
+    assert credits["unsure"] == "isn't sure"
+    assert credits["verified"] == "verified a record"
