@@ -82,11 +82,27 @@ export const SIGNED_OUT_ACTIONS: Actions = Object.fromEntries(
   Object.keys(MEMBER_ACTIONS).map((name) => [name, { allowed: false, reason: "unauthorised" }]),
 ) as Actions;
 
-/** What a moderator who isn't the finder may do on an open finding. */
+/** What a moderator who isn't the finder may do on an open finding that isn't hidden. */
 export const MODERATOR_ACTIONS: Actions = {
   ...MEMBER_ACTIONS,
   raise_level: { allowed: true, reason: null },
   lower_level: { allowed: true, reason: null },
+  hide: { allowed: true, reason: null },
+  show: { allowed: false, reason: "not_hidden" },
+};
+
+/** The same, once a moderator has hidden it. */
+export const HIDDEN_MODERATOR_ACTIONS: Actions = {
+  ...MODERATOR_ACTIONS,
+  hide: { allowed: false, reason: "already_hidden" },
+  show: { allowed: true, reason: null },
+};
+
+/** What a moderator may do on their own finding: nothing a moderator does to others' work. */
+export const OWN_MODERATOR_ACTIONS: Actions = {
+  ...FINDER_ACTIONS,
+  hide: { allowed: false, reason: "own_content" },
+  show: { allowed: false, reason: "own_content" },
 };
 
 /** The same finding as its finder sees it: answers visible, with the tallies. */

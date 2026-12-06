@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { commentFixture, evidenceFixture, OTHER, seenFixture } from "../src/test/fixtures/findingPage.js";
+import {
+  commentFixture,
+  evidenceFixture,
+  MODERATOR_ACTIONS,
+  OTHER,
+  seenFixture,
+} from "../src/test/fixtures/findingPage.js";
 import { findingSummary, findingsData } from "../src/test/fixtures/findings.js";
 import {
   actionFixture,
@@ -231,7 +237,8 @@ test("a trusted member approves photos, and a member is told moderation isn't fo
 test("a moderator hides someone else's comment on a finding's page and can show it again", async ({ page }) => {
   await fakeSession(page, MORAG);
   const fake = await fakeModeration(page);
-  const finding = seenFixture({ evidence: [evidenceFixture({ contributor: OTHER })] });
+  // As the server answers a moderator on someone else's finding.
+  const finding = seenFixture({ evidence: [evidenceFixture({ contributor: OTHER })], actions: MODERATOR_ACTIONS });
   await fakeFindingPage(page, finding, { comments: [commentFixture({ id: 501 })] });
   await openMap(page, `/f/${finding.public_id}`);
   const panel = page.getByRole("complementary", { name: finding.title });

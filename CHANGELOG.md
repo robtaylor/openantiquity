@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- A moderator's tools on a finding's page now follow what the server allows, and say at once whether the finding is hidden, without reading the moderation log.
 - When a moderator looks someone up, each thing they can't do says why in the exact words the server would answer with, such as that only an admin makes a moderator, rather than one sentence covering several rules.
 - A finding's timeline now says why each step up or down the ladder happened, such as a second look or a vote, even when no single piece of evidence did it. It names nobody. Its steps come with the finding, so the page makes one request fewer.
 - The code is open. It is published at github.com/robtaylor/openantiquity under the GNU Affero General Public License, version 3, so anyone may read it, change it and run their own copy, and whoever runs a changed copy has to share its source.

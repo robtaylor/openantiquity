@@ -589,6 +589,10 @@ class FindingActionsOut(ApiModel):
     suggest: ActionOut
     # Accepting and declining suggestions: `POST .../suggestions/{suggestion_id}/accept` and `decline`.
     decide_suggestions: ActionOut
+    # A moderator hiding the finding, or showing it again, through `POST /mod/findings/{public_id}/hide`
+    # and `/unhide`. Which of the two is allowed says whether it is hidden, to a moderator alone.
+    hide: ActionOut
+    show: ActionOut
 
 
 class KeepingOut(ApiModel):

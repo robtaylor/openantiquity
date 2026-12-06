@@ -248,7 +248,7 @@ Uphold and Dismiss open a dialog that asks for a note for the log and says how m
 
 A moderator gets Hide on other people's comments and evidence (`HideButton.tsx`, in `finding/Discussion.tsx` and `finding/evidence/EvidenceItem.tsx`), never Remove. Its dialog says what hiding that kind of thing does (`HIDING`).
 
-`FindingModeration.tsx` adds a Moderation section on other people's findings: "Hide it" or "Show it again", and "Change its level", which offers every level but the current one and sends `PUT /mod/findings/{public_id}/sensitivity`. A finding's page doesn't say whether it is hidden, so the section reads the newest log entry about the finding (`GET /mod/actions?target_kind=finding&target_id=…`) and its target's `hidden`. Hide is off until that answer is in.
+`FindingModeration.tsx` adds a Moderation section to a finding's page when the finding's `actions` allow `hide` or `show`, which is to a moderator on someone else's finding. It offers "Hide it" when `hide` is allowed and "Show it again" when `show` is, and says the finding is hidden then. "Change its level" offers the next level down when `lower_level` is allowed and the next level up when `raise_level` is, in the order of `/meta`'s `sensitivity_levels`, and sends `PUT /mod/findings/{public_id}/sensitivity`. `raise_level` is the finder's route's flag, and a moderator may raise any finding's level, so on someone else's finding it says what the moderators' route does too. After hiding or showing, the finding is asked for again.
 
 ### What the interface decides for itself
 
@@ -257,7 +257,7 @@ These rules and words are held by the interface, because no route gives them:
 - `TRUSTED_AT = 50` in `access.ts`, also written as "fifty" in `people/roles.ts` and `people/ProfilePanel.tsx`.
 - Which parts of moderation a role opens: `isModerator`, `isAdmin` and `mayApprovePhotos` in `access.ts`. `isAdmin` decides only whether "No keeper" is offered. What an admin may do to one marking is the finding's `actions.hand_on` and `actions.remove_marking`.
 - The names of roles (`people/roles.ts`, copied from `vocab.ROLES`), of moderation actions and of the kinds of target (`VERBS`, `KIND_WORDS` and `KIND_TITLES` in `describe.ts`, `TARGET_WORDS` in `reports/words.ts`).
-- When `FindingModeration` and `HideButton` show themselves: to a moderator through the welcome step who didn't post the thing. The finding's `actions` carry `raise_level` and `lower_level` for one step each way, and nothing for hiding. `FindingModeration` offers levels from the client's `SENSITIVITIES` and doesn't read either.
+- When `HideButton` shows itself on a comment or an evidence item: to a moderator through the welcome step who didn't post the thing. Neither carries `actions` for hiding.
 - When upholding offers to hide the target (`mayHide` in `ReportQueue.tsx`).
 
 ## Tests
@@ -292,7 +292,7 @@ The backend's tests are in `backend/tests/moderation/`: who may call each route 
 | Part | Gap | Tracking |
 |---|---|---|
 | Banning from a report or the eligible list | A reported person's card and each "Could be trusted" card link to the lookup, and carry no Ban button of their own. Putting one back needs the report queue's answer, and the eligible list's, to carry `actions` for each person | [Interface leftovers](../plans/interface-leftovers.md) |
-| Hiding and a level on a finding's page | `FindingModeration.tsx` and `HideButton.tsx` decide by rules of their own when to show, and the level dialog offers levels from a list in the client. The finding's `actions` don't say whether hiding is allowed or which levels a moderator may set | [Interface leftovers](../plans/interface-leftovers.md) |
+| Hiding a comment or an evidence item | `HideButton.tsx` decides by a rule of its own when to show, because a comment's and an evidence item's `actions` don't say whether hiding is allowed | [Interface leftovers](../plans/interface-leftovers.md) |
 | Roles and words from the server | `TRUSTED_AT`, which parts of moderation a role opens, and the names of roles, of moderation actions and of what they act on are held by the interface, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
