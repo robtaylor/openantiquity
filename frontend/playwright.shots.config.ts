@@ -7,6 +7,8 @@ import base from "./playwright.config.js";
  */
 export default defineConfig({
   ...base,
+  // Without motion, a part the page scrolls into view arrives at once, so each run shoots the same pixels.
+  use: { ...base.use, reducedMotion: "reduce" },
   testDir: "e2e/shots",
   testIgnore: [],
   timeout: 120_000,

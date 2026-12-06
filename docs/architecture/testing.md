@@ -148,7 +148,7 @@ The automatic `stubs` fixture answers every request to an outside host with `stu
 
 ## Design-review screenshots: `pnpm shots`
 
-`pnpm shots` runs `frontend/e2e/shots/` with `playwright.shots.config.ts`, which takes the fixture-mode config and changes the folder, a 120-second limit for each test, two workers, no parallelism within a file and no retries. The screenshots go to `FIELDCLUB_SHOTS_DIR` (default `test-results/shots`), named by the shot and the viewport's size. They assert almost nothing and are for looking at the design. `shots.spec.ts` uses the live tile services the fixture `/meta` names, so its pictures show real terrain, and retries a page whose tiles haven't all arrived. Specs such as `investigations.spec.ts` stub the network as the tests do. `pnpm shots e2e/shots/investigations.spec.ts` takes one file, and `FIELDCLUB_E2E_PORT` moves the dev server when another run has 5199.
+`pnpm shots` runs `frontend/e2e/shots/` with `playwright.shots.config.ts`, which takes the fixture-mode config and changes the folder, a 120-second limit for each test, two workers, no parallelism within a file and no retries. It asks for reduced motion, so a part the page scrolls into view arrives at once instead of gliding, and `scrollTo` in `e2e/support/app.ts` waits two frames before it scrolls, so the page's own scroll on opening a form (`useReveal` in `FindingPanel.tsx`) has landed first. Taken twice, the evidence forms' shots differ by at most one level of grey in a pixel, at the anti-aliased edge of a box. The screenshots go to `FIELDCLUB_SHOTS_DIR` (default `test-results/shots`), named by the shot and the viewport's size. They assert almost nothing and are for looking at the design. `shots.spec.ts` uses the live tile services the fixture `/meta` names, so its pictures show real terrain, and retries a page whose tiles haven't all arrived. Specs such as `investigations.spec.ts` stub the network as the tests do. `pnpm shots e2e/shots/investigations.spec.ts` takes one file, and `FIELDCLUB_E2E_PORT` moves the dev server when another run has 5199.
 
 ## CI
 
@@ -198,7 +198,6 @@ A pull request from a branch of this repository gets a preview of the whole site
 | Part | Gap | Tracking |
 |---|---|---|
 | Shots in CI | CI doesn't run `pnpm shots` | [Interface leftovers](../plans/interface-leftovers.md) |
-| Comparing form screenshots | Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 
