@@ -150,6 +150,15 @@ describe("the follow-up timeline", () => {
     ).toBeVisible();
   });
 
+  it("draws the entries from a server older than the steps, during a rolling deploy", async () => {
+    // An old machine sends no `steps`: the page draws as it did before them, with no crash.
+    const { steps: _gone, ...older } = withFollowUps();
+    const finding = older as FindingDetail;
+    const { section } = await open(serve(finding), finding);
+    await waitFor(() => expect(section.getAllByRole("listitem")).toHaveLength(2));
+    expect(section.queryByText(/It moved/)).toBeNull();
+  });
+
   it("links nothing that isn't a web address", async () => {
     const finding = withFollowUps();
     const [first, dig, visit] = finding.evidence;

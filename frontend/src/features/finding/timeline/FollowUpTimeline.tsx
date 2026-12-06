@@ -156,7 +156,9 @@ export function FollowUpTimeline({ meta, finding, position, onAdd }: FollowUpTim
   const [choosing, setChoosing] = useState(false);
   const opener = useOpener("fc-timeline-add");
   const entries = timelineEntries(meta, finding.evidence);
-  const { onEntries, alone } = placeSteps(ladderSteps(meta, finding.steps), new Set(entries.map((item) => item.id)));
+  // A server older than `steps`, during a rolling deploy, sends none (Decision 0033).
+  const steps = ladderSteps(meta, finding.steps ?? []);
+  const { onEntries, alone } = placeSteps(steps, new Set(entries.map((item) => item.id)));
   const kinds = followUpKinds(meta);
   const changes = finding.location.shape.changes.map((change, index) => ({ change, index }));
   // Each list is oldest first. Merged by day, a follow-up goes before a change of the same day, and both before a step.

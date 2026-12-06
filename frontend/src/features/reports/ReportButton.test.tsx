@@ -259,6 +259,15 @@ describe("moderating on a finding's page", () => {
     expect(panel.queryByRole("heading", { name: "Moderation" })).toBeNull();
   });
 
+  it("draws the page from a server older than hide and show, during a rolling deploy", async () => {
+    const { hide: _hide, show: _show, ...older } = MODERATOR_ACTIONS;
+    const finding = seenFixture({ actions: older as FindingDetail["actions"] });
+    const { panel } = await open(finding, MODERATOR);
+    await panel.findByText(COMMENT.body ?? "");
+    // It offers what it can't be sure of to nobody, and the rest of the page draws.
+    expect(panel.queryByRole("heading", { name: "Moderation" })).toBeNull();
+  });
+
   it("gives a moderator none of it on their own finding", async () => {
     const own = meFixture({ handle: FINDER.handle, display_name: FINDER.display_name, role: "moderator" });
     const finding = seenFixture({ actions: OWN_MODERATOR_ACTIONS });
