@@ -28,9 +28,9 @@ The contract said (line 563 at `d57a830`): "Notes come from other members and ar
 
 ## Decision
 
-1. Notes, and every item's own note, are read with a small Markdown parser of the project's own: headings, paragraphs, lists, strong, emphasis and links. Anything else Markdown has is shown as written.
-2. The parser yields plain data that is rendered as React elements, so HTML in a note stays as the characters it is, and a link becomes one only for an http or https address.
-3. The parse takes time in proportion to the note's length whatever it holds: each search is remembered for the rest of the paragraph, every look ahead draws on a budget of 40 characters per character of the note, emphasis nests at most eight deep, and an address is at most 2,048 characters.
+1. Notes, and every item's own note, were read with a small Markdown parser of the project's own: headings, paragraphs, lists, strong, emphasis and links. Anything else Markdown has was shown as written.
+2. The parser yielded plain data that was rendered as React elements, so HTML in a note stayed as the characters it was, and a link became one only for an http or https address.
+3. The parse took time in proportion to the note's length whatever it held: each search was remembered for the rest of the paragraph, every look ahead drew on a budget of 40 characters per character of the note, emphasis nested at most eight deep, and an address was at most 2,048 characters.
 
 ## Alternatives considered
 

@@ -30,13 +30,13 @@ Two later decisions changed who fetches elevation. Decision 0016 had the API add
 
 ## Decision
 
-1. OpenAntiquity renders its own visualisations from raw elevation on the server, with its own numpy implementations of the Relief Visualization Toolbox's algorithms and presets. The map opens on Multi-direction shade. The combined blend is still served.
-2. Tiles are rendered on demand, each from its own bounds plus a buffer, and cached without expiry under a key that includes the style's version.
-3. Stretches are fixed and linear. Nothing is stretched per tile.
-4. Elevation is read through one interface, from our own mirror of cloud-optimised files: a bucket in production and a local folder in development, one mosaic per nation with per-survey provenance.
-5. A tile not in the mirror is added from the publisher's bulk supply, never from a web service on the path of a map tile. Who adds it, and when, is Decision 0016's and Decision 0027's.
-6. The same elevation is served as Terrarium-encoded tiles, for 3D terrain, the height readout, profiles and a light the user can steer.
-7. A coverage layer shows where LIDAR exists, its capture year and resolution. Coarse terrain is labelled as such.
+1. OpenAntiquity rendered its own visualisations from raw elevation on the server, with its own numpy implementations of the Relief Visualization Toolbox's algorithms and presets. The map opened on Multi-direction shade. The combined blend was still served.
+2. Tiles were rendered on demand, each from its own bounds plus a buffer, and cached without expiry under a key that included the style's version.
+3. Stretches were fixed and linear. Nothing was stretched per tile.
+4. Elevation was read through one interface, from our own mirror of cloud-optimised files: a bucket in production and a local folder in development, one mosaic per nation with per-survey provenance.
+5. A tile not in the mirror was added from the publisher's bulk supply, never from a web service on the path of a map tile. Who added it, and when, was left to Decisions 0016 and 0027.
+6. The same elevation was served as Terrarium-encoded tiles, for 3D terrain, the height readout, profiles and a light the user could steer.
+7. A coverage layer showed where LIDAR existed, its capture year and resolution. Coarse terrain was labelled as such.
 
 ## Alternatives considered
 
@@ -47,12 +47,12 @@ Two later decisions changed who fetches elevation. Decision 0016 had the API add
 
 - A first-time visitor sees a view in which a bank or ditch shows whichever way it runs.
 - `fieldclub-terrain warm` renders Multi-direction shade by default, so that is the style whose tiles are cached first.
-- Everything else Decision 0006 recorded, its costs included, carries over.
+- Decision 0006's other consequences carry over, except two that later decisions moved on from. "The first visitor to an uncached area waits for an upstream fetch and a render" and "the first view of it waits for a download of 40 to 90 MB" no longer hold: no request waits for the mirror (Decision 0016, point 1), and the web app never fetches (Decision 0027).
 
 ## Walk-back options
 
 - **If another view proves more useful to most people** — change `DEFAULT_STYLE`. Every style stays in the layer panel.
-- **The walk-backs of Decision 0006** — pre-rendering the most-used zooms, and filling a mirror from the publisher's tile download — still apply.
+- **The walk-backs of Decision 0006** still apply: pre-rendering the most-used zooms, and filling a mirror from the publisher's tile download.
 
 ## Links
 
