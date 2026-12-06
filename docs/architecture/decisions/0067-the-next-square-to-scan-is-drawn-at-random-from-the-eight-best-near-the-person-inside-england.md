@@ -28,8 +28,8 @@ The contract said (line 170 at `d57a830`) that `GET /squares/next` "picks at ran
 
 ## Decision
 
-1. The next square is chosen from the squares near the person that they haven't done, ranked by how many people have had them, skips included, then by distance, and picked at random among the best eight.
-2. A square has elevation to scan when the 5 km tile that holds it is in the catalogue and its centre is inside England's boundary. Until the boundary is loaded, the tile alone decides and a warning is logged.
+1. The next square was chosen from the squares near the person that they hadn't done, ranked by how many people had had them, skips included, then by distance, and picked at random among the best eight.
+2. A square had elevation to scan when the 5 km tile that held it was in the catalogue and its centre was inside England's boundary. Until the boundary was loaded, the tile alone decided and a warning was logged.
 
 ## Alternatives considered
 

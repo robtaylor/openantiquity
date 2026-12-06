@@ -28,8 +28,8 @@ On 2026-11-11, commit `3da2899` found that "A tier_changed caused by a vote carr
 
 ## Decision
 
-1. A `tier_changed` event caused by adding, removing or verifying an evidence item names it as `details.evidence_id`.
-2. One caused by a vote names no item. It keeps the voter as its actor.
+1. A `tier_changed` event caused by adding, removing or verifying an evidence item named it as `details.evidence_id`.
+2. One caused by a vote named no item. It kept the voter as its actor.
 
 ## Alternatives considered
 

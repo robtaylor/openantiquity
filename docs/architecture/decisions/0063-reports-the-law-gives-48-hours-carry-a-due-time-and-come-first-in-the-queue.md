@@ -2,7 +2,7 @@
 
 **Status:** Proposed.
 
-**Current architecture:** [Moderation, "The report queue"](../moderation.md#the-report-queue).
+**Current architecture:** [Moderation, "The report queue"](../moderation.md#the-report-queue-1).
 
 <!--
 Status words and their meaning: see README.md § Status legend.
@@ -28,8 +28,8 @@ Reports were built on 2026-11-10 (commit `8273505`) with `due_at`, and the inter
 
 ## Decision
 
-1. A report for an intimate image or an untrue statement about a person carries `due_at`, 48 hours after it was made, while it is open.
-2. The interface's queue puts reports with a due time first, soonest due first, marked as due or overdue, then the rest oldest first.
+1. A report for an intimate image or an untrue statement about a person carried `due_at`, 48 hours after it was made, while it was open.
+2. The interface's queue put reports with a due time first, soonest due first, marked as due or overdue, then the rest oldest first.
 
 ## Alternatives considered
 

@@ -30,8 +30,8 @@ The contract said (line 502 at `d57a830`): "A layer with no identifier of its ow
 
 ## Decision
 
-1. A layer with no identifier of its own gets a key hashed from the fields that name the feature and its shape in the source's own British National Grid coordinates, rounded to a tenth of a metre. A reader with no native shape falls back to WGS84 to seven decimal places.
-2. The detailed mapping is read from the Hub's GeoPackage export. It skips an exact repeat and tells two interpretations of one outline apart by a hash of their attributes.
+1. A layer with no identifier of its own got a key hashed from the fields that name the feature and its shape in the source's own British National Grid coordinates, rounded to a tenth of a metre. A reader with no native shape fell back to WGS84 to seven decimal places.
+2. The detailed mapping was read from the Hub's GeoPackage export. It skipped an exact repeat and told two interpretations of one outline apart by a hash of their attributes.
 
 ## Alternatives considered
 

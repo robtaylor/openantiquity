@@ -30,10 +30,10 @@ The contract gave the reasons, on line 460 at `d57a830`: "The square never leave
 
 ## Decision
 
-1. A client receives the activity's id, its kind, and the public ids of the finding, investigation and actor. No position and nothing about an answer. It refetches what it shows through the API.
-2. The hub announces only events a signed-out visitor's feed lists, checked once per event. An event it can't check is skipped, never announced unchecked.
-3. The interface treats an event as a hint and never shows its contents.
-4. One address may hold 8 streams unless set, and never more than a quarter of the process's limit.
+1. A client received the activity's id, its kind, and the public ids of the finding, investigation and actor. No position and nothing about an answer. It refetched what it showed through the API.
+2. The hub announced only events a signed-out visitor's feed listed, checked once per event. An event it couldn't check was skipped, never announced unchecked.
+3. The interface treated an event as a hint and never showed its contents.
+4. One address could hold 8 streams unless set, and never more than a quarter of the process's limit.
 
 ## Alternatives considered
 

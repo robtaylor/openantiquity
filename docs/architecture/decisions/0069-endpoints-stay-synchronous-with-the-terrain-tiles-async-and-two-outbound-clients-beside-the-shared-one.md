@@ -34,9 +34,9 @@ Hosting had also moved from Cloud Run, which Decision 0001's consequences named,
 
 ## Decision
 
-1. Endpoints are plain `def` functions on FastAPI's thread pool, with synchronous SQLAlchemy 2 sessions on psycopg 3, as Decision 0001 chose.
-2. Two kinds of endpoint are `async`: the event stream, on one listener per process (Decision 0001, point 4), and the terrain tile routes, which draw on threads of their own and touch no database session (Decision 0016).
-3. Outbound HTTP uses the shared synchronous client from `fieldclub.http`, with two exceptions. A fetch of an address someone else chose uses `safe_fetch`'s guarded client (Decision 0061). A connector whose server sends an incomplete certificate chain builds a client with `http.build_client(verify=...)`, which keeps the project's timeout and `User-Agent`. The GB1900 gazetteer's is the one such connector.
+1. Endpoints were plain `def` functions on FastAPI's thread pool, with synchronous SQLAlchemy 2 sessions on psycopg 3, as Decision 0001 chose.
+2. Two kinds of endpoint were `async`: the event stream, on one listener per process (Decision 0001, point 4), and the terrain tile routes, which drew on threads of their own and touched no database session (Decision 0016).
+3. Outbound HTTP used the shared synchronous client from `fieldclub.http`, with two exceptions. A fetch of an address someone else chose used `safe_fetch`'s guarded client (Decision 0061). A connector whose server sent an incomplete certificate chain built a client with `http.build_client(verify=...)`, which kept the project's timeout and `User-Agent`. The GB1900 gazetteer's was the one such connector.
 
 ## Alternatives considered
 
@@ -49,6 +49,7 @@ What else was weighed for the gazetteer's certificate wasn't written down.
 ## Consequences
 
 - The rule reads as the code is, and its exceptions each have a record.
+- Decision 0001's consequences carry over. The code stays simple to write and review, and tests use the ordinary `TestClient`. Each request holds a thread for its whole duration, waits on an upstream service included, and FastAPI's one pool has 40 threads by default (Decision 0016's context).
 - A new `async` endpoint, or a new client, needs a reason of the same weight.
 - The gazetteer's refresh fails from November 2027 until its intermediate is replaced or the host sends its full chain.
 
