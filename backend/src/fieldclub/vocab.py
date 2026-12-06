@@ -40,10 +40,15 @@ class RoleInfo:
 # account, so there is no lower weight for anonymous input. Moderators and
 # admins count as trusted.
 ROLES: tuple[RoleInfo, ...] = (
-    RoleInfo(Role.MEMBER, "Member", 1.0, "Someone who has signed in."),
-    RoleInfo(Role.TRUSTED, "Trusted member", 1.5, "A member whose contributions have earned fifty points."),
+    RoleInfo(Role.MEMBER, "Member", 1.0, "Someone who has joined OpenAntiquity."),
+    RoleInfo(
+        Role.TRUSTED,
+        "Trusted member",
+        1.5,
+        "Trusted by a moderator after earning fifty points. Their checks count for more.",
+    ),
     RoleInfo(Role.EXPERT, "Archaeologist", 3.0, "A recognised archaeologist or records officer."),
-    RoleInfo(Role.MODERATOR, "Moderator", 1.5, "Looks after reports and protected locations."),
+    RoleInfo(Role.MODERATOR, "Moderator", 1.5, "Looks after reports and protected places."),
     RoleInfo(Role.ADMIN, "Admin", 1.5, "Runs the service."),
 )
 

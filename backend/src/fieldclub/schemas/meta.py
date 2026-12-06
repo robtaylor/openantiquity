@@ -89,6 +89,13 @@ class MentionKindOut(ApiModel):
     label: str
 
 
+class RoleOut(ApiModel):
+    id: str
+    label: str
+    # What the role means, in a sentence. A trusted member is made so by a moderator, not by points alone.
+    hint: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -196,6 +203,8 @@ class Vocab(BaseModel):
     sensitivity_levels: list[SensitivityLevelOut]
     # What may move a finding a step on the ladder, as a finding's `steps` name it.
     step_causes: list[StepCauseOut]
+    # What each role is called, weakest first.
+    roles: list[RoleOut]
 
 
 # --------------------------------------------------------------------------

@@ -781,6 +781,18 @@ const vocab: Vocab = {
       exact_for: ["member", "finder", "trusted", "expert", "moderator"],
     },
   ],
+  // `vocab.ROLES`, word for word.
+  roles: [
+    { id: "member", label: "Member", hint: "Someone who has joined OpenAntiquity." },
+    {
+      id: "trusted",
+      label: "Trusted member",
+      hint: "Trusted by a moderator after earning fifty points. Their checks count for more.",
+    },
+    { id: "expert", label: "Archaeologist", hint: "A recognised archaeologist or records officer." },
+    { id: "moderator", label: "Moderator", hint: "Looks after reports and protected places." },
+    { id: "admin", label: "Admin", hint: "Runs the service." },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },

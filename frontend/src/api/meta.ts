@@ -285,6 +285,17 @@ export interface Vocab {
    * `parseMeta` when present.
    */
   step_causes?: StepCause[];
+  /**
+   * What each role is called, and what it means in a sentence. Absent from a
+   * server older than the field. Checked by `parseMeta` when present.
+   */
+  roles?: RoleWords[];
+}
+
+export interface RoleWords {
+  id: string;
+  label: string;
+  hint: string;
 }
 
 export interface StepCause {
@@ -624,13 +635,17 @@ export function parseMeta(value: unknown): Meta {
   // The timeline says why a step happened by these. A server older than the field leaves it out.
   check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
   // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
-  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes"]) {
+  check(vocab.roles === undefined || Array.isArray(vocab.roles), '"vocab.roles" is not a list');
+  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes", "roles"]) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
         `each of "vocab.${key}" needs an id and a label`,
       );
     }
+  }
+  for (const role of (vocab.roles ?? []) as Array<Record<string, unknown>>) {
+    check(typeof role.hint === "string", 'each of "vocab.roles" needs a hint');
   }
   // Which steps are blind rests on these, so a rule that can't be read stops here rather than listing a
   // second look's finding by name in help wanted (Decision 0008).
