@@ -303,7 +303,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
 
 ## The meta document
 
-`GET /meta` is the one place the interface learns vocabularies, layers, sign-in providers, sources, notices, the terrain's state, the ladder's numbers and the limits on shapes (`api/meta.py`, `services/meta.build_meta`, `schemas/meta.py`). It needs no session and no client header. It is the same for everyone and is sent `public, max-age=300`. Its top-level keys come in this order: `app`, `auth`, `vocab`, `layers`, `sources`, `notices`, `terrain`, `ladder`, `shapes`.
+`GET /meta` is the one place the interface learns vocabularies, layers, sign-in providers, sources, notices, the terrain's state, the ladder's numbers and the limits on shapes (`api/meta.py`, `services/meta.build_meta`, `schemas/meta.py`). It needs no session and no client header. It is the same for everyone and is sent `public, max-age=300`. Its top-level keys come in this order: `app`, `auth`, `vocab`, `layers`, `sources`, `notices`, `terrain`, `ladder`, `shapes`, `limits`.
 
 ```json
 {
@@ -455,6 +455,14 @@ The confidence engine's `Thresholds`, every field once, and the role weights, re
 | `ruled_out` | `unseen`, `ratio`, `explanation` |
 
 What each number decides is [Confidence](confidence.md)'s. The ratios are sent as floats: `disputed.ratio_low` and `ruled_out.ratio` are 0.33 in the engine itself, and the others are `2 / 3` as a float.
+
+### `limits`
+
+Numbers the interface used to copy from the server, each read from the constant the server checks, in groups. A client reads the key and each group as optional, because a server older than it sends none, and says in its own code what it does without one.
+
+| Group | Fields | Read from |
+|---|---|---|
+| `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
 
 ### `shapes`
 

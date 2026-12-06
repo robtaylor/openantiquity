@@ -793,6 +793,9 @@ const vocab: Vocab = {
   ],
 };
 
+/** What `POST /terrain/profile` takes, as `/meta` gives it. */
+export const PROFILE_LIMITS = { max_points: 200, max_samples: 1000 };
+
 export const metaFixture: Meta = {
   app: {
     name: "OpenAntiquity",
@@ -1076,6 +1079,9 @@ export const metaFixture: Meta = {
     curve: "catmull-rom-centripetal-1",
     looked_at_max_move_m: 250,
     looked_at_min_kept: 0.75,
+  },
+  limits: {
+    profile: PROFILE_LIMITS,
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {

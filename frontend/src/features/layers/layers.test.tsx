@@ -10,14 +10,14 @@ import { viewTroubleKey } from "../../map/trouble.js";
 import { useMapCover, visibleCentre } from "../../map/visibleArea.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { BORDER_COVERAGE } from "../../test/fixtures/coverage.js";
-import { metaFixture } from "../../test/fixtures/meta.js";
+import { metaFixture, PROFILE_LIMITS } from "../../test/fixtures/meta.js";
 import { PROFILE_NOTES, TILE_NOTES } from "../../test/fixtures/terrainNotes.js";
 import { json, mapReady, metaResponse, renderShell, setUpShellTests } from "../../test/shellHarness.js";
 import { useToastStore } from "../../ui/toastStore.js";
 import { useCoverageStore } from "./coverage/store.js";
 import { COVERAGE_LAYERS } from "./coverage/useCoverageOnMap.js";
 import type { ProfileOut } from "./profile/api.js";
-import { framingFor, MAX_LINE_POINTS } from "./profile/line.js";
+import { framingFor } from "./profile/line.js";
 import { useProfileHover } from "./profile/store.js";
 import { PROFILE_LAYERS, PROFILE_SOURCE } from "./profile/useProfileOnMap.js";
 
@@ -405,7 +405,10 @@ describe("the height profile", () => {
   });
 
   it("says why no more points can be added once the line has as many as it can take", async () => {
-    const many = Array.from({ length: MAX_LINE_POINTS }, (_, i) => `${(-1.853 + i * 0.00002).toFixed(5)},51.4286`);
+    const many = Array.from(
+      { length: PROFILE_LIMITS.max_points },
+      (_, i) => `${(-1.853 + i * 0.00002).toFixed(5)},51.4286`,
+    );
     open(`/profile?line=${many.join(",")}#m=16/51.4286/-1.851/0/0&v=composite`);
     const map = await mapReady();
     await screen.findByRole("slider", { name: "Height along the line" });
@@ -414,6 +417,19 @@ describe("the height profile", () => {
     const before = window.location.search;
     act(() => map.fire("click", { point: { x: 10, y: 10 }, lngLat: { lng: -1.84, lat: 51.4286 } }));
     expect(window.location.search).toBe(before);
+  });
+
+  it("says nothing of a most and caps nothing when an older server gives no limits, and asks for the server's own samples", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    api.on("GET /meta", () => metaResponse(older as unknown as typeof metaFixture));
+    const many = Array.from({ length: 205 }, (_, i) => `${(-1.853 + i * 0.00002).toFixed(5)},51.4286`);
+    open(`/profile?line=${many.join(",")}#m=16/51.4286/-1.851/0/0&v=composite`);
+    await mapReady();
+    await screen.findByRole("slider", { name: "Height along the line" });
+    expect(screen.getByRole("button", { name: "Add a point at the cross" })).toBeEnabled();
+    expect(screen.queryByText(/the most points it can take/)).toBeNull();
+    expect(api.callsTo("POST /terrain/profile")[0]?.body).not.toHaveProperty("samples");
+    expect(api.callsTo("POST /terrain/profile")[0]?.body).toHaveProperty("line.coordinates.204");
   });
 });
 

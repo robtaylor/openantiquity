@@ -239,11 +239,11 @@ The shading and outlines are drawn on the terrain, under every overlay. While th
 
 ## The height profile
 
-`/profile?line=lng,lat,lng,lat,...` is the height profile (`features/layers/profile/`), opened from "Draw a height profile". The line lives in the address, five decimal places to a coordinate, so a profile can be shared. `parseLine` turns anything that isn't a run of valid pairs into an empty line, and keeps at most 200 points (`MAX_LINE_POINTS`).
+`/profile?line=lng,lat,lng,lat,...` is the height profile (`features/layers/profile/`), opened from "Draw a height profile". The line lives in the address, five decimal places to a coordinate, so a profile can be shared. `parseLine` turns anything that isn't a run of valid pairs into an empty line, and keeps at most the `limits.profile.max_points` of `/meta` (200 on the live site). A server that doesn't give it keeps every point and refuses a line it can't take.
 
 While the panel is open and the layer panel isn't over it, `useProfileOnMap` sets the map tool to `profile`: a click on either pane adds a point, records and findings don't open, double-click zoom is off, and the cursor is a cross. "Add a point at the cross" adds the ground at the middle of the uncovered map, where `ProfileCrosshair` draws a cross. "Remove the last point" and "Start again" edit the line. Opening the layer panel keeps the rest of the address, so the line survives it, and the map's clicks are the map's again until it closes. A profile opened from a link whose line isn't wholly in view is framed once, in the uncovered map, no closer than zoom 17.
 
-`useProfileQuery` sends `POST /terrain/profile` with about one sample a metre, at most 1,000 (`sampleCount`, `MAX_SAMPLES`), so short lines are read from the 1 m grid. The panel and the map share the one answer. The chart (`ProfileChart.tsx`, `chart.ts`) is hand-drawn SVG. The pointer, a finger, or the arrow keys move a marker along it; Shift moves a tenth of the line, Home and End go to the ends, and Escape clears the marker. `useProfileHover` shares the marker, so the pointer within 14 px of the line on the map moves it too. Under the chart are the length, how often heights were read, the lowest, the highest and the difference.
+`useProfileQuery` sends `POST /terrain/profile` with about one sample a metre, at most `limits.profile.max_samples`, 1,000 on the live site (`sampleCount`), so short lines are read from the 1 m grid. The panel and the map share the one answer. The chart (`ProfileChart.tsx`, `chart.ts`) is hand-drawn SVG. The pointer, a finger, or the arrow keys move a marker along it; Shift moves a tenth of the line, Home and End go to the ends, and Escape clears the marker. `useProfileHover` shares the marker, so the pointer within 14 px of the line on the map moves it too. Under the chart are the length, how often heights were read, the lowest, the highest and the difference.
 
 | Answer | What the panel does |
 |---|---|
@@ -291,10 +291,10 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 - Zoom runs from 0 to 22 and pitch from 0 to 75. The terrain stops sharpening at zoom 16.
 - The sun's altitude runs from 15° to 70°. Above about 48.6° the raking light drifts lighter than mid-grey.
 - Slopes steeper than about 80% shade alike in raking light at tile zoom 15 and deeper, about 43% at tile zoom 12 and 28% at tile zoom 10, the price of `HILLSHADE_DEM_SCALE`.
-- A profile has at most 200 points and 1,000 samples. A terrain tile is waited for at most 30 s over 8 tries.
+- A profile has at most the points and samples `/meta`'s `limits.profile` gives. A terrain tile is waited for at most 30 s over 8 tries.
 - Terrain coverage is asked for from zoom 9, and its gaps shaded only up to 900 squares in view. Scan coverage is asked for only up to 2,500 km².
 - Vector layers are fetched again after a failure through two members MapLibre doesn't document. If an upgrade removes them, a failing vector layer isn't fetched again.
-- The interface holds copies of values the backend owns: the profile's 200 points and 1,000 samples, record zoom 12, the scan coverage limit of 2,500 km², but no words of its own for a terrain or profile refusal.
+- The interface holds copies of values the backend owns: record zoom 12, the scan coverage limit of 2,500 km², but no words of its own for a terrain or profile refusal.
 
 ## Implementation status
 
@@ -327,7 +327,7 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | Refusals in the comparison pane | The terrain notice watches the main pane only; a refused tile on the right gets the view's toast and no reason | [Interface leftovers](../plans/interface-leftovers.md) |
 | Why a height is approximate | The reason is a title and visually hidden text; a sighted person using a keyboard or a tablet doesn't meet it, and a phone shows no height | [Interface leftovers](../plans/interface-leftovers.md) |
 | Terrain on a backend without the supply's login | A tile the mirror lacks is refused as `elevation_preparing` on the first request each minute and as `elevation_credentials_missing` after it ([Terrain](terrain.md)). The second is drawn blank with "No terrain here yet" | [Interface leftovers](../plans/interface-leftovers.md) |
-| Limits from the server | The interface holds copies of the profile's caps and of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
+| Limits from the server | The interface holds a copy of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

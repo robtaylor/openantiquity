@@ -357,6 +357,22 @@ export interface ShapeLimits {
   looked_at_min_kept: number;
 }
 
+/** What `POST /terrain/profile` takes, from the backend's `terrain.service`. */
+export interface ProfileLimits {
+  max_points: number;
+  max_samples: number;
+}
+
+/**
+ * Limits the interface used to copy from the backend, each read from the
+ * constant the server checks. Optional as a whole and group by group: a
+ * server older than a group doesn't send it, and what the interface does
+ * without it is said where it reads it.
+ */
+export interface Limits {
+  profile?: ProfileLimits;
+}
+
 export interface Meta {
   app: {
     name: string;
@@ -416,6 +432,8 @@ export interface Meta {
    */
   terrain: TerrainFacts;
   shapes: ShapeLimits;
+  /** See `Limits`. Absent from a server older than it. */
+  limits?: Limits;
   /**
    * The confidence engine's thresholds, every one once, and what one
    * person's agreement weighs by role, read from the engine at each request
@@ -625,6 +643,17 @@ export function parseMeta(value: unknown): Meta {
       typeof shapes.curve === "string",
     '"shapes" needs every limit on a line or shape',
   );
+
+  const { limits } = value;
+  check(limits === undefined || isRecord(limits), '"limits" is not an object');
+  if (limits !== undefined) {
+    const { profile } = limits;
+    check(
+      profile === undefined ||
+        (isRecord(profile) && isFiniteNumber(profile.max_points) && isFiniteNumber(profile.max_samples)),
+      '"limits.profile" needs max_points and max_samples',
+    );
+  }
 
   // The guide states the ladder's numbers, so a rule it can't read stops here rather than printing a gap.
   const { ladder } = value;

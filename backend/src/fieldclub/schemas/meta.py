@@ -528,6 +528,24 @@ class ShapeLimits(BaseModel):
     looked_at_min_kept: float
 
 
+class ProfileLimits(BaseModel):
+    """What `POST /terrain/profile` takes, from `terrain.service`."""
+
+    # The most points a line may have.
+    max_points: int
+    # The most samples one profile may ask for.
+    max_samples: int
+
+
+class Limits(BaseModel):
+    """Limits the interface used to copy, each read from the constant the server checks.
+
+    Every group is optional to a client: a server older than it sends none.
+    """
+
+    profile: ProfileLimits
+
+
 class Meta(BaseModel):
     app: AppInfo
     auth: AuthInfo
@@ -538,3 +556,4 @@ class Meta(BaseModel):
     terrain: TerrainState
     ladder: Ladder
     shapes: ShapeLimits
+    limits: Limits

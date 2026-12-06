@@ -12,19 +12,11 @@ import { Skeleton } from "../../../ui/Skeleton.js";
 import { AddToInvestigation } from "../../investigations/AddToInvestigation.js";
 import { useDocumentTitle } from "../../placeholders.js";
 import { PanelFrame } from "../../shell/PanelFrame.js";
-import { type ProfileOut, profileRefusal } from "./api.js";
-import {
-  distanceText,
-  framingFor,
-  lineLengthM,
-  MAX_LINE_POINTS,
-  PROFILE_PATH,
-  profilePath,
-  sampleCount,
-} from "./line.js";
+import { type ProfileOut, profileRefusal, profileSamples } from "./api.js";
+import { distanceText, framingFor, lineLengthM, PROFILE_PATH, profilePath } from "./line.js";
 import { ProfileChart } from "./ProfileChart.js";
 import { useProfileCross, useProfileHover } from "./store.js";
-import { useProfileLine, useProfileQuery } from "./useProfile.js";
+import { useProfileLimits, useProfileLine, useProfileQuery } from "./useProfile.js";
 import "./profile.css";
 import { appViewport } from "../../../ui/viewport.js";
 
@@ -88,6 +80,9 @@ export function ProfilePanel() {
   useDocumentTitle("Height profile");
   const navigate = useNavigate();
   const { points } = useProfileLine();
+  const limits = useProfileLimits();
+  const maxPoints = limits?.max_points ?? null;
+  const maxSamples = limits?.max_samples ?? null;
   const profile = useProfileQuery(points);
   const hover = useProfileHover((state) => state.hover);
   const setHover = useProfileHover((state) => state.setHover);
@@ -210,7 +205,7 @@ export function ProfilePanel() {
           <Button
             size="sm"
             icon={<Crosshair size={16} aria-hidden />}
-            disabled={points.length >= MAX_LINE_POINTS || locateCross === null}
+            disabled={(maxPoints !== null && points.length >= maxPoints) || locateCross === null}
             onClick={() => {
               const point = locateCross?.();
               if (point) setPoints([...points, point]);
@@ -237,9 +232,9 @@ export function ProfilePanel() {
             Start again
           </Button>
         </div>
-        {points.length >= MAX_LINE_POINTS ? (
+        {maxPoints !== null && points.length >= maxPoints ? (
           <p className="fc-field__hint" role="status">
-            This line has the most points it can take, {MAX_LINE_POINTS}. Remove the last point to move its end.
+            This line has the most points it can take, {maxPoints}. Remove the last point to move its end.
           </p>
         ) : null}
         {body}
@@ -256,7 +251,7 @@ export function ProfilePanel() {
             <AddToInvestigation
               item={() => ({
                 kind: "profile",
-                profile: { line: { type: "LineString", coordinates: points }, samples: sampleCount(length) },
+                profile: { line: { type: "LineString", coordinates: points }, ...profileSamples(points, maxSamples) },
               })}
               what="This height profile"
             />

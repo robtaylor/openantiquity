@@ -35,6 +35,7 @@ def test_top_level_keys(meta: dict) -> None:
         "terrain",
         "ladder",
         "shapes",
+        "limits",
     ]
 
 
@@ -537,3 +538,12 @@ def test_the_ladder_follows_the_engine_when_a_threshold_moves(
     monkeypatch.setattr(meta_service, "THRESHOLDS", tuned)
     ladder = client.get("/api/v1/meta").json()["ladder"]
     assert (ladder["seen"]["weight"], ladder["probable"]["seen_without_reviewer"]) == (2.5, 8.0)
+
+
+def test_limits_give_the_profile_caps_the_terrain_service_holds(meta: dict) -> None:
+    from fieldclub.terrain import service as terrain_service
+
+    assert meta["limits"]["profile"] == {
+        "max_points": terrain_service.MAX_PROFILE_VERTICES,
+        "max_samples": terrain_service.MAX_PROFILE_SAMPLES,
+    }

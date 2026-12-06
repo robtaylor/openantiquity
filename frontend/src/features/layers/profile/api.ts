@@ -8,11 +8,24 @@ export type ProfileOut = operations["terrain_profile"]["responses"][200]["conten
 export type ProfileSample = components["schemas"]["ProfileSample"];
 type ProfileRequest = components["schemas"]["ProfileRequest"];
 
-export function fetchProfile(points: readonly LngLat[], signal?: AbortSignal): Promise<ProfileOut> {
+/**
+ * The samples a profile asks for, `ProfileData` for an investigation as well as the request. With no limit
+ * from the server, none is named and the server's own number is used, as the schema's default says.
+ */
+export function profileSamples(points: readonly LngLat[], maxSamples: number | null): { samples: number } {
+  const samples = sampleCount(lineLengthM(points), maxSamples);
+  return (samples === null ? {} : { samples }) as { samples: number };
+}
+
+export function fetchProfile(
+  points: readonly LngLat[],
+  maxSamples: number | null,
+  signal?: AbortSignal,
+): Promise<ProfileOut> {
   if (points.length < 2) throw new Error("A profile needs at least two points");
   const body: ProfileRequest = {
     line: { type: "LineString", coordinates: points.map(([lng, lat]): [number, number] => [lng, lat]) },
-    samples: sampleCount(lineLengthM(points)),
+    ...profileSamples(points, maxSamples),
   };
   return apiFetch<ProfileOut>("/terrain/profile", { method: "POST", body, signal });
 }
