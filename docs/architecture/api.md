@@ -463,6 +463,7 @@ Numbers the interface used to copy from the server, each read from the constant 
 | Group | Fields | Read from |
 |---|---|---|
 | `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
+| `records` | `query_max_chars` | `services.records.MAX_QUERY_CHARS` |
 | `scan` | `max_exclude`, `max_seconds`, `max_findings`, `max_coverage_km2` | `services.squares.MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` and `MAX_COVERAGE_KM2` |
 
 ### `shapes`

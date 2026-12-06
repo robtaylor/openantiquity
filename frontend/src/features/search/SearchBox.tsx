@@ -17,7 +17,7 @@ import {
   groupResults,
   isSearchRefused,
   isSearchTimeout,
-  MAX_QUERY_CHARS,
+  queryMaxChars,
   resultSources,
   searchKeys,
   takesOnEnter,
@@ -63,6 +63,7 @@ export function SearchBox({
   onDone?: (how: SearchDone) => void;
 } = {}) {
   const navigate = useNavigate();
+  const maxChars = queryMaxChars(useMapStore((state) => state.meta));
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -266,7 +267,7 @@ export function SearchBox({
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
-          maxLength={MAX_QUERY_CHARS}
+          maxLength={maxChars}
           onChange={(event) => {
             setText(event.currentTarget.value);
             setOpen(true);

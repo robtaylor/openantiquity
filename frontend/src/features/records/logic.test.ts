@@ -376,6 +376,11 @@ describe("the record search in the address", () => {
     expect(terms.categories).toEqual(["find"]);
     expect(terms.sources).toEqual([metaFixture.sources[0]?.key]);
   });
+
+  it("keeps a long search whole when the server hasn't said how long one may be", () => {
+    const { limits: _limits, ...older } = metaFixture;
+    expect(searchFromParams(new URLSearchParams(`q=${"x".repeat(250)}`), older).q).toHaveLength(250);
+  });
 });
 
 describe("recordPath", () => {

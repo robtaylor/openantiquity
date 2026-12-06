@@ -200,7 +200,7 @@ The search lives in its address, `/records?q=&scope=everywhere&category=&source=
 - The list grows to the foot of the uncovered map and scrolls, with a shade at the end it can scroll towards. "Try again", after a failure the server didn't refuse, and the last option, which opens the record search with the same words, stay at its foot. Under them are the name and licence of each source the results came from.
 - A button beside the field opens `/elsewhere` for the middle of the uncovered map.
 
-Both search fields stop at 200 characters, and a search the server refuses with 422 is answered with no retry. The limit is `MAX_QUERY_CHARS` in `search/api.ts`, a copy of the backend's.
+Both search fields stop at `/meta`'s `limits.records.query_max_chars`, the backend's `MAX_QUERY_CHARS` (200), and a search the server refuses with 422 is answered with no retry. A server that doesn't give it leaves the fields with no limit, and the address's `q` uncut (`queryMaxChars` in `search/api.ts`).
 
 ## Live sources in the browser
 
@@ -231,7 +231,7 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 - Records near a point reach 20 km at most and return at most 200.
 - A records tile carries at most 5,000 records. A busier tile carries counts.
 - A live source gives at most 200 records per view, within 12 s and 5 MB.
-- The interface holds copies of numbers no route serves: the zoom from which records are drawn one by one (12), the longest query (200 characters), the precision from which a record is a square (1000 m) and a live source's default lowest zoom (13).
+- The interface holds copies of numbers no route serves: the zoom from which records are drawn one by one (12), the precision from which a record is a square (1000 m) and a live source's default lowest zoom (13).
 
 ## Implementation status
 
@@ -261,7 +261,7 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 | Withheld live sources, against [Decision 0007](decisions/0007-the-record-index-stores-only-what-licences-allow.md) | The Archaeology Data Service catalogue, the nine Know Your Place services and the Exmoor and Aberdeenshire HERs are in the catalogue with `shown: false`, so not offered | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | Deep links by record id, against Decision 0007 | Heritage Gateway, the Portable Antiquities Scheme, trove.scot's places and the other id templates are in `deep_links.json`, and no route fills them in | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | A GB1900 record's address in a download | A GeoJSON feature carries the stored `url`, empty for GB1900, where the JSON answers carry the old-map viewer's address | [Plan: interface leftovers](../plans/interface-leftovers.md) |
-| The interface's other copies of backend numbers | The longest query, 200 characters (`MAX_QUERY_CHARS`), the precision from which a record is a square, 1,000 m (`SQUARE_PRECISION_M`), and a live source's default lowest zoom, 13 (`DEFAULT_LIVE_MIN_ZOOM`), are held in the interface with no route serving them | [Plan: interface leftovers](../plans/interface-leftovers.md) |
+| The interface's other copies of backend numbers | The precision from which a record is a square, 1,000 m (`SQUARE_PRECISION_M`), and a live source's default lowest zoom, 13 (`DEFAULT_LIVE_MIN_ZOOM`), are held in the interface with no route serving them | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

@@ -558,3 +558,9 @@ def test_limits_give_the_scan_limits_the_squares_service_checks(meta: dict) -> N
         "max_findings": squares.MAX_FINDINGS,
         "max_coverage_km2": squares.MAX_COVERAGE_KM2,
     }
+
+
+def test_limits_give_the_longest_search_the_records_service_reads(meta: dict) -> None:
+    from fieldclub.services import records
+
+    assert meta["limits"]["records"] == {"query_max_chars": records.MAX_QUERY_CHARS}

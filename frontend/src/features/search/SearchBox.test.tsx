@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMapStore } from "../../map/store.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   AVENUE_RECORD,
   GEO_RESULTS,
@@ -229,6 +230,13 @@ describe("the search box", () => {
     expect(box).toHaveAttribute("aria-expanded", "true");
     expect(useMapStore.getState().camera.zoom).not.toBe(18);
     expect(screen.queryByRole("complementary", { name: AVENUE_RECORD.name })).toBeNull();
+  });
+
+  it("puts no limit on the text when an older server hasn't said what it is", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    api.on("GET /meta", () => json(older));
+    const { box } = await openSearch();
+    expect(box).not.toHaveAttribute("maxLength");
   });
 
   it("stops at the server's limit, and asks for a shorter search, with no retry, when one is refused", async () => {

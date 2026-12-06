@@ -550,6 +550,13 @@ class ScanLimits(BaseModel):
     max_coverage_km2: float
 
 
+class RecordLimits(BaseModel):
+    """What a search of the records and of places reads, from `services.records`."""
+
+    # The longest text searched for, in characters. A longer `q` is refused with 422.
+    query_max_chars: int
+
+
 class Limits(BaseModel):
     """Limits the interface used to copy, each read from the constant the server checks.
 
@@ -558,6 +565,7 @@ class Limits(BaseModel):
 
     profile: ProfileLimits
     scan: ScanLimits
+    records: RecordLimits
 
 
 class Meta(BaseModel):

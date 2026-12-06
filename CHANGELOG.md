@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The two search fields take the longest search they allow from the server, so the two can't drift. Nothing changes in what you see.
 - "Scan a square" takes its limits from the server, so the two can't drift. Nothing changes in what you see.
 - The height profile takes its caps on points and samples from the server, so the two can't drift. Nothing changes in what you see.
 - The notices about terrain the map and the height profile can't get take their words from the server that refused, so they can't drift from it. Nothing changes in what they say.
