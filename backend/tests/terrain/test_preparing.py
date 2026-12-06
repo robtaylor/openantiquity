@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 from fieldclub.config import DefraSftpSettings
 from fieldclub.terrain.catalogue import SourceTile
-from fieldclub.terrain.errors import SupplyRefusedError
+from fieldclub.terrain.errors import CredentialsMissingError, SupplyRefusedError
 from fieldclub.terrain.grid import tile_at
 from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher, SftpFetcher
 from fieldclub.terrain.prefetch import Prefetcher
@@ -423,3 +423,22 @@ def test_shutting_down_stops_the_background_threads_and_forgets_them(monkeypatch
     assert sorted(closed) == ["prefetch", "workers"]
     assert get_tile_workers() is not first
     close_terrain()
+
+
+def test_a_tile_on_disk_is_started_even_when_a_tile_only_the_supply_has_is_refused(
+    sources: Path, tmp_path: Path
+) -> None:
+    supply = SftpFetcher(lambda: defra_connector(NO_CREDENTIALS))
+    mirror = local_mirror(
+        tmp_path, sources=sources, extra=["SU16ne"], fetchers=[LocalSourceFetcher(sources), supply]
+    )
+    prefetch = Prefetcher(mirror, 1)
+    try:
+        # A read across both 5 km tiles, the supply's first.
+        with pytest.raises(CredentialsMissingError):
+            prefetch.request(["SU16ne", "SU16nw"])
+        prefetch.wait(timeout=60)
+    finally:
+        prefetch.close()
+    assert mirror.has("SU16nw")
+    assert not mirror.has("SU16ne")

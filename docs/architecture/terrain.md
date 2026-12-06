@@ -180,7 +180,7 @@ No request waits for a tile to be added to the mirror ([Decision 0016](decisions
 2. asks the mirror's own longer memory of failures (`Mirror.refuse_if_failed`), which other servers sharing a bucket write too;
 3. starts adding the tile on a pool of `FIELDCLUB_TERRAIN_FETCH_CONCURRENCY` threads of its own, unless it is already being added.
 
-It returns the tiles still missing, and the read raises `elevation_preparing` naming them. A background attempt that raises something other than an `AppError` is remembered as `elevation_unavailable`. A background failure that is an `AppError` is logged as a warning when it happens, and any other at ERROR with its traceback. Answering it again is logged at INFO without a traceback, as every expected 5xx is.
+A tile refused by any of these, or by `Mirror.refuse_if_not_set_up` ([A backend without the supply's login](#a-backend-without-the-supplys-login)), starts nothing, but the request goes on to start the other tiles before it raises the first refusal. Otherwise it returns the tiles still missing, and the read raises `elevation_preparing` naming them. A background attempt that raises something other than an `AppError` is remembered as `elevation_unavailable`. A background failure that is an `AppError` is logged as a warning when it happens, and any other at ERROR with its traceback. Answering it again is logged at INFO without a traceback, as every expected 5xx is.
 
 `Terrain.close()` stops the prefetcher's pool. On shutdown the API's lifespan calls `terrain.service.close_terrain()`, which cancels queued fetches and tile draws. A fetch already running isn't waited for, and the next request for its tile starts it again.
 

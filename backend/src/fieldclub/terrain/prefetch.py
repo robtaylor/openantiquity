@@ -74,19 +74,28 @@ class Prefetcher:
     def request(self, names: Sequence[str]) -> list[str]:
         """Start adding the tiles of `names` the mirror lacks, and return those still missing.
 
-        Raises the error of a missing tile that couldn't be added lately,
-        without starting anything for it.
+        Raises the error of the first missing tile that couldn't be added
+        lately, or can't be added here at all, without starting anything for
+        it. The other missing tiles are started first, so a read across two
+        tiles still prepares the one that can be had.
         """
         missing = [normalise_name(name) for name in names if not self.mirror.has(name)]
+        refusal: AppError | None = None
         for name in missing:
-            self._refuse_if_failed(name)
-            # The mirror's longer memory, which other servers sharing a bucket write too.
-            self.mirror.refuse_if_failed(name)
-            # A tile only the supply has, on a server without its login, can't be prepared at all.
-            self.mirror.refuse_if_not_set_up(name)
+            try:
+                self._refuse_if_failed(name)
+                # The mirror's longer memory, which other servers sharing a bucket write too.
+                self.mirror.refuse_if_failed(name)
+                # A tile only the supply has, on a server without its login, can't be prepared at all.
+                self.mirror.refuse_if_not_set_up(name)
+            except AppError as exc:
+                refusal = refusal or exc
+                continue
             with self._guard:
                 if name not in self._pending:
                     self._pending[name] = self._pool.submit(self._add, name)
+        if refusal is not None:
+            raise refusal
         return missing
 
     def _refuse_if_failed(self, name: str) -> None:
