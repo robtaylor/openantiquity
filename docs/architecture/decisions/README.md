@@ -97,6 +97,10 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0057](0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) | A finding seen only as its square isn't placed more closely through its records, its title or a distance | Proposed |
 | [0058](0058-a-step-a-vote-caused-names-no-evidence-item.md) | A step a vote caused names no evidence item | Proposed |
 | [0059](0059-a-mention-keeps-a-thumbnail-only-from-youtube-s-and-vimeo-s-image-hosts.md) | A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts | Proposed |
+| [0060](0060-a-shape-from-a-client-is-checked-for-empty-and-short-parts-before-geos-sees-it.md) | A shape from a client is checked for empty and short parts before GEOS sees it | Proposed |
+| [0061](0061-a-fetch-of-an-address-a-member-chose-uses-a-client-of-its-own-and-holds-no-database-connection.md) | A fetch of an address a member chose uses a client of its own and holds no database connection | Proposed |
+| [0062](0062-notes-are-read-by-a-markdown-parser-of-our-own-that-takes-time-in-proportion-to-their-length.md) | Notes are read by a Markdown parser of our own that takes time in proportion to their length | Proposed |
+| [0063](0063-reports-the-law-gives-48-hours-carry-a-due-time-and-come-first-in-the-queue.md) | Reports the law gives 48 hours carry a due time and come first in the queue | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 

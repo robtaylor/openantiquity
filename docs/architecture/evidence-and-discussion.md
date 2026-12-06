@@ -313,3 +313,4 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 - [Decision 0056 — Every photo is drawn again into a new file, one at a time in a process](decisions/0056-every-photo-is-drawn-again-into-a-new-file-one-at-a-time-in-a-process.md) (Proposed)
 - [Decision 0057 — A finding seen only as its square isn't placed more closely through its records, its title or a distance](decisions/0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) (Proposed)
 - [Decision 0059 — A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts](decisions/0059-a-mention-keeps-a-thumbnail-only-from-youtube-s-and-vimeo-s-image-hosts.md) (Proposed)
+- [Decision 0061 — A fetch of an address a member chose uses a client of its own and holds no database connection](decisions/0061-a-fetch-of-an-address-a-member-chose-uses-a-client-of-its-own-and-holds-no-database-connection.md) (Proposed)

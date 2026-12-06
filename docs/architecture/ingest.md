@@ -313,3 +313,4 @@ The runner, base, registry, CLI, loader base and lock tests are in `backend/test
 - [Decision 0043 — A download removes the copy it replaces before it fetches, and its partial file when the disk fills](decisions/0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.md)
 - [Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind](decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md)
 - [Decision 0047 — Ingest fails a run rather than store rows it doubts](decisions/0047-ingest-fails-a-run-rather-than-store-rows-it-doubts.md) (Proposed)
+- [Decision 0060 — A shape from a client is checked for empty and short parts before GEOS sees it](decisions/0060-a-shape-from-a-client-is-checked-for-empty-and-short-parts-before-geos-sees-it.md) (Proposed)

@@ -307,3 +307,4 @@ The backend's tests are in `backend/tests/moderation/`: who may call each route 
 - [Decision 0032 — Findings are open or protected, and the restricted level is dropped](decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0040 — An admin takes back an orphaned marking's shape and never deletes the finding](decisions/0040-an-admin-takes-back-an-orphaned-marking-s-shape-and-never-deletes-the-finding.md)
+- [Decision 0063 — Reports the law gives 48 hours carry a due time and come first in the queue](decisions/0063-reports-the-law-gives-48-hours-carry-a-due-time-and-come-first-in-the-queue.md) (Proposed)
