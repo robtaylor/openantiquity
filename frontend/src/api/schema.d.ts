@@ -4839,6 +4839,13 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** PointReasonOut */
+        PointReasonOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** PointSourceOut */
         PointSourceOut: {
             finding: components["schemas"]["TargetFinding"] | null;
@@ -6325,6 +6332,8 @@ export interface components {
             outcomes: components["schemas"]["OutcomeOut"][];
             /** Periods */
             periods: components["schemas"]["PeriodOut"][];
+            /** Point Reasons */
+            point_reasons: components["schemas"]["PointReasonOut"][];
             /** Record Categories */
             record_categories: components["schemas"]["RecordCategoryOut"][];
             /** Report Outcomes */

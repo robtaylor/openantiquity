@@ -212,6 +212,17 @@ describe("where a member's points came from", () => {
   });
 });
 
+describe("where a member's points came from, in the server's words", () => {
+  it("says the rest of a member's reasons in the server's words, of them and not to them", () => {
+    const zzz = structuredClone(metaFixture);
+    zzz.vocab.point_reasons = [{ id: "known_record", label: "Your zzz record" }];
+    expect(pointSourceWords(zzz, ["tier_seen", "known_record"])).toEqual([
+      "Their finding reached Seen by others",
+      "Their zzz record",
+    ]);
+  });
+});
+
 describe("who may do what", () => {
   it("lets trusted members, archaeologists and moderators approve photos", () => {
     expect(mayApprovePhotos("member")).toBe(false);

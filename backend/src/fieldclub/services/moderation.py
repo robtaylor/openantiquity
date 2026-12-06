@@ -147,7 +147,12 @@ from fieldclub.models import (
 )
 from fieldclub.schemas.common import PublicUser, int_from_cursor, paginate
 from fieldclub.services import findings, ids, investigations, media, sensitivity
-from fieldclub.services.reputation import OBSERVATION_CORROBORATED, OBSERVATION_RULED_OUT, TRUSTED_AT
+from fieldclub.services.reputation import (
+    OBSERVATION_CORROBORATED,
+    OBSERVATION_RULED_OUT,
+    SECOND_LOOKS,
+    TRUSTED_AT,
+)
 from fieldclub.vocab import (
     MODERATOR_ROLES,
     REPORT_DUE_HOURS,
@@ -183,7 +188,6 @@ REPORT_COOLING_OFF = timedelta(hours=24)
 # Reputation reasons that say how the person answered a finding (Decision 0008).
 ANSWER_REASONS = frozenset({OBSERVATION_CORROBORATED, OBSERVATION_RULED_OUT})
 # The reason on the one source that adds up answer points from findings the reader can't see answers on.
-SECOND_LOOKS = "second_looks"
 
 
 # --------------------------------------------------------------------------

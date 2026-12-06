@@ -56,6 +56,7 @@ describe("parseMeta", () => {
     expect(older.vocab.stances).toBeUndefined();
     expect(older.vocab.outcomes).toBeUndefined();
     expect(older.vocab.credit_kinds).toBeUndefined();
+    expect(parseMeta(broken((m) => delete m.vocab.point_reasons)).vocab.point_reasons).toBeUndefined();
   });
 
   it("takes an older server's document without limits, or with some groups of them", () => {
@@ -211,6 +212,11 @@ describe("parseMeta", () => {
       "a stance with no label",
       (m: Breakable) => delete m.vocab.stances[0].label,
       'each of "vocab.stances" needs an id and a label',
+    ],
+    [
+      "a point reason with no label",
+      (m: Breakable) => delete m.vocab.point_reasons[0].label,
+      'each of "vocab.point_reasons" needs an id and a label',
     ],
     ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],
