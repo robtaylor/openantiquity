@@ -150,6 +150,16 @@ describe("the height in the status bar", () => {
     await user.keyboard("{Escape}");
     expect(height).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText(reason)).toHaveClass("fc-visually-hidden");
+    // Escape with the box already shut leaves it shut, and the height still has focus.
+    await user.keyboard("{Escape}");
+    expect(height).toHaveAttribute("aria-expanded", "false");
+    expect(height).toHaveFocus();
+    // Space opens it as Enter does, and closes it again.
+    await user.keyboard(" ");
+    expect(height).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(reason)).not.toHaveClass("fc-visually-hidden");
+    await user.keyboard(" ");
+    expect(height).toHaveAttribute("aria-expanded", "false");
     // A tap opens it as well, and a tap elsewhere closes it.
     await user.click(height);
     expect(screen.getByText(reason)).not.toHaveClass("fc-visually-hidden");

@@ -25,6 +25,13 @@ describe("dates", () => {
     expect(investigationDate(DATE_ONLY)).toBe("1 June 2019");
   });
 
+  it("show a time in winter as its day in Britain, which is its UTC day", () => {
+    // Greenwich Mean Time: the last half-hour of the day is still that day, here and in Britain.
+    expect(formatDate("2026-12-05T23:30:00Z")).toBe("5 December 2026");
+    expect(investigationDate("2026-12-05T23:30:00Z")).toBe("5 December 2026");
+    expect(formatDate("2026-12-06T00:00:00Z")).toBe("6 December 2026");
+  });
+
   it("show a time as its day in Britain, on a finding's page and in investigations alike", () => {
     expect(formatDate(JUST_AFTER_MIDNIGHT)).toBe("2 July 2026");
     expect(investigationDate(JUST_AFTER_MIDNIGHT)).toBe("2 July 2026");
