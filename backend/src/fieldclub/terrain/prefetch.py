@@ -23,6 +23,9 @@ caller answers `elevation_preparing` with a `Retry-After`.
   is longer.
 - A remembered failure was logged when it happened, so answering it again is
   `expected` and logs no traceback.
+- A tile that only the bulk supply could provide, on a server without the
+  supply's login, is refused at once with `elevation_credentials_missing`
+  and nothing is started (`Mirror.refuse_if_not_set_up`).
 
 `fieldclub-terrain mirror` and `warm` don't use this: they fetch in the
 foreground, as a command should.
@@ -79,6 +82,8 @@ class Prefetcher:
             self._refuse_if_failed(name)
             # The mirror's longer memory, which other servers sharing a bucket write too.
             self.mirror.refuse_if_failed(name)
+            # A tile only the supply has, on a server without its login, can't be prepared at all.
+            self.mirror.refuse_if_not_set_up(name)
             with self._guard:
                 if name not in self._pending:
                     self._pending[name] = self._pool.submit(self._add, name)
