@@ -126,6 +126,24 @@ class ReportOutcomeOut(ApiModel):
     label: str
 
 
+class StanceOut(ApiModel):
+    id: str
+    # How evidence is said to bear on the claim: "Supports it".
+    label: str
+
+
+class OutcomeOut(ApiModel):
+    id: str
+    # What a site visit, survey or dig found: "Found it".
+    label: str
+
+
+class CreditKindOut(ApiModel):
+    id: str
+    # What a person did, after their name: "spotted it".
+    label: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -243,6 +261,12 @@ class Vocab(BaseModel):
     moderation_actions: list[ModerationActionOut]
     # What the log says of a report that was upheld or dismissed.
     report_outcomes: list[ReportOutcomeOut]
+    # How a piece of evidence bears on the claim, most helpful first.
+    stances: list[StanceOut]
+    # What a site visit, survey or dig found, most helpful first.
+    outcomes: list[OutcomeOut]
+    # What a finding's credits say each person did.
+    credit_kinds: list[CreditKindOut]
 
 
 # --------------------------------------------------------------------------

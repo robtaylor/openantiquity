@@ -2751,6 +2751,13 @@ export interface components {
          * @enum {string}
          */
         CreditKind: "spotted" | "saw_it" | "could_not_see" | "unsure" | "explained" | "added_evidence" | "endorsed" | "verified";
+        /** CreditKindOut */
+        CreditKindOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** CreditOut */
         CreditOut: {
             /** Evidence Id */
@@ -4570,6 +4577,13 @@ export interface components {
          * @enum {string}
          */
         Outcome: "supports" | "inconclusive" | "contradicts";
+        /** OutcomeOut */
+        OutcomeOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** OverviewState */
         OverviewState: {
             /** Built */
@@ -5882,6 +5896,13 @@ export interface components {
          * @enum {string}
          */
         Stance: "supports" | "neutral" | "contradicts";
+        /** StanceOut */
+        StanceOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** State */
         State: {
             /** Description */
@@ -6278,6 +6299,8 @@ export interface components {
             activity_groups: components["schemas"]["ActivityGroupOut"][];
             /** Checks */
             checks: components["schemas"]["CheckKindOut"][];
+            /** Credit Kinds */
+            credit_kinds: components["schemas"]["CreditKindOut"][];
             /** Evidence Kinds */
             evidence_kinds: components["schemas"]["EvidenceKindOut"][];
             /** Explanations */
@@ -6298,6 +6321,8 @@ export interface components {
             moderation_targets: components["schemas"]["ModerationTargetOut"][];
             /** Next Steps */
             next_steps: components["schemas"]["NextStepRuleOut"][];
+            /** Outcomes */
+            outcomes: components["schemas"]["OutcomeOut"][];
             /** Periods */
             periods: components["schemas"]["PeriodOut"][];
             /** Record Categories */
@@ -6310,6 +6335,8 @@ export interface components {
             roles: components["schemas"]["RoleOut"][];
             /** Sensitivity Levels */
             sensitivity_levels: components["schemas"]["SensitivityLevelOut"][];
+            /** Stances */
+            stances: components["schemas"]["StanceOut"][];
             /** States */
             states: components["schemas"]["State"][];
             /** Step Causes */

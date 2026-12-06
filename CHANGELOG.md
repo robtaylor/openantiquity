@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The words for how evidence bears on a finding, what a site visit found and what each person did for a finding come from the server. Nothing changes in what you see.
 - The names of what a moderator can act on and what each action did, in the moderation log and on the report and hide buttons, come from the server. Nothing changes in what you see.
 - The groups of activity the feed's filter offers, and their names, come from the server. Nothing changes in what you see.
 - The names of roles, and what each means, come from the server. Nothing changes in what you see.
