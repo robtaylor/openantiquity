@@ -85,7 +85,13 @@ describe("the height in the status bar", () => {
 
   it("shows a dash where nothing has a height, and says why", async () => {
     harness.answer("/geo/point", () =>
-      json({ grid_ref: "SU 1 2", nation: "england", elevation: null, elevation_status: "none" }),
+      json({
+        grid_ref: "SU 1 2",
+        nation: "england",
+        elevation: null,
+        elevation_status: "none",
+        elevation_note: "There is no one-metre LIDAR here at all.",
+      }),
     );
     renderShell();
     const map = await mapReady();
@@ -107,10 +113,13 @@ describe("the height in the status bar", () => {
     ["not_mirrored", "The one-metre LIDAR here exists, but this site hasn't fetched it yet."],
     ["preparing", "The one-metre LIDAR here is being fetched now."],
     ["failed", "The one-metre LIDAR here couldn't be read the last time it was tried."],
+    ["not_fetched", "The one-metre LIDAR here exists, but this copy of the site doesn't fetch it."],
     ["none", "There is no one-metre LIDAR here at all."],
+    // The words are the server's, whatever the status.
+    ["from_a_later_server", "Words a later server chose."],
   ])("shows a height that isn't from the one-metre LIDAR as approximate, when it is %s", async (status, why) => {
     harness.answer("/geo/point", () =>
-      json({ grid_ref: "SU 1 2", nation: "england", elevation: 160.6, elevation_status: status }),
+      json({ grid_ref: "SU 1 2", nation: "england", elevation: 160.6, elevation_status: status, elevation_note: why }),
     );
     renderShell();
     const map = await mapReady();
@@ -126,9 +135,9 @@ describe("the height in the status bar", () => {
     expect(screen.getByTestId("status-height").nextElementSibling).toBe(screen.getByText(reason));
   });
 
-  it("shows a height as approximate, with no reason, when the server gives a status this build doesn't know", async () => {
+  it("shows a height as approximate, with no reason, from a server older than the note", async () => {
     harness.answer("/geo/point", () =>
-      json({ grid_ref: "SU 1 2", nation: "england", elevation: 160.6, elevation_status: "from_a_later_server" }),
+      json({ grid_ref: "SU 1 2", nation: "england", elevation: 160.6, elevation_status: "not_mirrored" }),
     );
     renderShell();
     const map = await mapReady();

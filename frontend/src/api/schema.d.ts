@@ -3421,11 +3421,13 @@ export interface components {
             county: string | null;
             /** Elevation */
             elevation: number | null;
+            /** Elevation Note */
+            elevation_note: string | null;
             /**
              * Elevation Status
              * @enum {string}
              */
-            elevation_status: "ready" | "preparing" | "failed" | "not_mirrored" | "none";
+            elevation_status: "ready" | "preparing" | "failed" | "not_mirrored" | "not_fetched" | "none";
             /** Grid Ref */
             grid_ref: string | null;
             /** Lat */

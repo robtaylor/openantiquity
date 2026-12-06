@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The height under the pointer says plainly when a copy of the site doesn't fetch the one-metre LIDAR, rather than that it hasn't yet.
 - The guide's account of how a finding climbs says that moderators' and admins' answers count as a trusted member's.
 - The marking form says who will see a protected site's exact place in one sentence. The rule that downloads give the exact place to fewer people is said on the finding's page, where its level is changed.
 - A moderator's tools on a finding's page now follow what the server allows, and say at once whether the finding is hidden, without reading the moderation log.

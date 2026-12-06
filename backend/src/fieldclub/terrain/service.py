@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import numpy as np
 
@@ -103,8 +103,19 @@ class TerrainStatus:
 # Where a point's height came from: `ready`, the 1 m data. Where the 1 m data exists but its tile
 # isn't in the mirror, the overview's, or nothing, and why: `preparing` while the tile is being
 # added in the background, `failed` while its last attempt's failure is remembered, and
-# `not_mirrored` when nothing has asked for it lately. `none` outside the 1 m data.
-HeightStatus = Literal["ready", "preparing", "failed", "not_mirrored", "none"]
+# `not_mirrored` when nothing has asked for it lately, and `not_fetched` on a server whose mirror
+# adds nothing (`Mirror.adds_tiles`). `none` outside the 1 m data.
+HeightStatus = Literal["ready", "preparing", "failed", "not_mirrored", "not_fetched", "none"]
+
+# What the status bar says of a height that isn't from the 1 m data, for each status but `ready`.
+HEIGHT_NOTES: dict[HeightStatus, str] = {
+    "preparing": "The one-metre LIDAR here is being fetched now.",
+    "failed": "The one-metre LIDAR here couldn't be read the last time it was tried.",
+    "not_mirrored": "The one-metre LIDAR here exists, but this site hasn't fetched it yet.",
+    "not_fetched": "The one-metre LIDAR here exists, but this copy of the site doesn't fetch it.",
+    "none": "There is no one-metre LIDAR here at all.",
+}
+assert set(HEIGHT_NOTES) == set(get_args(HeightStatus)) - {"ready"}, "every status but ready has a note"
 
 
 @dataclass(frozen=True)
@@ -223,6 +234,8 @@ class Terrain:
         """Why the 1 m tiles `missing` from the mirror under a point aren't there."""
         if not missing:
             return "none"
+        if not self.mirror.adds_tiles:
+            return "not_fetched"
         if self.prefetch is not None:
             if missing & self.prefetch.pending():
                 return "preparing"
