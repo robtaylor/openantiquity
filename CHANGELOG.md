@@ -96,6 +96,7 @@ OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is
 - While two layers are compared, the map says why terrain on the right-hand side is blank, as it already did for the left.
 - A height in the status bar marked ≈ can be pressed, by keyboard or by touch, to say why it is only approximate. The reason used to show only when a mouse rested on it.
 - If you run your own copy without the elevation supply's login, terrain it can't fetch is blank at once with a notice saying so, where it used to say it was being prepared and then refuse.
+- Opening Invitations in the investigations list no longer shows your own investigations, each with Accept, for a moment before your invitations arrive.
 
 ### Changed
 
