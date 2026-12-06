@@ -38,6 +38,16 @@ Wave f3 changed three things the owner may want a say in. Each stays as it is un
 - **"Compare two layers" opens on the 2016 satellite view.** The second pane takes the first view of another group (`map/store.ts`). On the live site that has been the satellite view since the layer was added.
 - **A refused tile's notice has no "Try again" of its own.** The notice says why terrain is blank. The layer's own toast offers "Try again" when the layer goes on failing, as for every layer. Both can be on screen at once.
 
+WS1's routes left five more. Each is built the cautious way until the owner says otherwise.
+
+- **How much a step's cause may say.** A step on a finding's ladder caused by a moderator's hide or show, a ban or its lifting, a change of role, or a second look taken back is served with the one cause `counts_changed`, "What counts towards it changed.", to every reader. The row stores whether it was a look taken back or an act of moderation. Serving more would tell a reader that a moderator acted, or that someone changed their mind.
+- **A banned person's steps.** A finding's page leaves out a step whose actor is banned, as the feed does and as the page did when it read the feed. The step after it then starts from a tier the one before didn't reach, which marks a step left out, as the feed always has. Showing a banned actor's rows as nobody's, on the page and in the feed alike, would close that. The author of the routes recommends it.
+- **The Ban button on a reported person's card.** Each report on a person now carries `person_actions`, so the card could offer Ban by the server's rule. The card doesn't read them yet. The author recommends putting the button back.
+- **The disputed share: 0.33 or a third.** The guide writes "33%" beside "67%". A third would read better, and would change the engine: `services/confidence.py`, note 9, keeps an exact one-to-two split disputed because 0.33 lies below a third. The author recommends keeping 0.33.
+- **A notebook note whose markup joins a grid reference.** Not built. The author recommends that the server refuse the note when it is saved if its rendered text holds a position the text as typed doesn't.
+
+One cost was accepted without asking. For the minutes of a rolling deploy, while an older server answers the new interface, a finding's page doesn't draw its Moderation section, because the older answer doesn't say whether the moderator may hide or show.
+
 ## Workstreams
 
 ### WS1 — Routes for what the interface still holds
