@@ -53,3 +53,4 @@ The contract said (line 472 at `d57a830`): "These fetches use a client of their 
 ## Links
 
 - Decision 0001 — one shared outbound client.
+- Decision 0069 — restates Decision 0001 with this client as an exception.
