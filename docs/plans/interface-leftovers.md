@@ -24,7 +24,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 
 ## Where things stand (2026-11-30)
 
-- WS1 Routes for what the interface still holds: in progress. The first three items are done, the fourth is served, waiting on the owner's choice about the card, the fifth is done, the sixth is done but for a choice for the owner, and the seventh is half done.
+- WS1 Routes for what the interface still holds: in progress. The first three items are done, the fourth is served, waiting on the owner's choice about the card, the fifth is done, the sixth is done but for a choice for the owner, the seventh is half done, and the twelfth is done.
 - WS2 Small faults in the interface: not started.
 - WS3 The LERC abort, reported upstream: not started.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
@@ -59,7 +59,7 @@ The interface decides or words each of these itself because no route gives it. T
 - **Numbers and lists with no route:** the points needed for trusted (`TRUSTED_AT` in `moderation/access.ts`), which parts of moderation a role opens, the classes that invite a line (`LINEAR_CLASSES`), the zoom from which records are drawn one by one, a profile's caps, the scan limits, the repository's address, the 200-character limit on a search, the 1,000 m precision of a square and the zoom of 13 from which live sources are asked.
 - **Words with no route:** the kinds of helper in Help wanted and each strand's name, the names of roles, of moderation actions and of what they act on, the words for a stance, an outcome and a kind of credit, the name of each kind of activity, and the reason given with each award of points.
 - **The evidence forms' rules.** `finding/evidenceForms.ts` holds its own copy of what each kind of evidence needs, and asks for more than the server requires. The aerial-photo form demands a link and offers no upload, though the server takes either. See [Evidence and discussion](../architecture/evidence-and-discussion.md).
-- **The age bands on the welcome sheet.** The sheet offers fixed bands and doesn't read `auth.age_bands` from `/meta`, and its hint says 16 or over whatever the minimum is. See [Accounts and drafts](../architecture/accounts.md).
+- **Done.** **The age bands on the welcome sheet.** The sheet offers the bands `auth.age_bands` gives, after "Under" the minimum age, and its hint says that minimum. See [Accounts and drafts](../architecture/accounts.md).
 
 **Exit criteria:**
 

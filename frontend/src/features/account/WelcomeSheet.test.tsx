@@ -130,6 +130,27 @@ describe("the welcome sheet", () => {
     expect(await screen.findByText(/Your sign-in has been removed/)).toBeInTheDocument();
   });
 
+  it("offers only the bands /meta gives, and turns away anyone under its minimum", async () => {
+    const adults = { ...metaFixture, auth: { ...metaFixture.auth, age_bands: ["18_plus"] } };
+    const { w } = await openWelcome({ "GET /meta": () => json(adults) });
+    await waitFor(() =>
+      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 18", "18 or over"]),
+    );
+    expect(w.getByText(/Contributors must be 18 or over\./)).toBeInTheDocument();
+    await userEvent.click(w.getByRole("radio", { name: "Under 18" }));
+    expect(w.getByText("OpenAntiquity is for people aged 18 and over")).toBeInTheDocument();
+    expect(w.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("offers both bands from an older server's /meta, which gives none", async () => {
+    const { age_bands: _gone, ...auth } = metaFixture.auth;
+    const { w } = await openWelcome({ "GET /meta": () => json({ ...metaFixture, auth }) });
+    await waitFor(() =>
+      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 16", "16 or 17", "18 or over"]),
+    );
+    expect(w.getByText(/Contributors must be 16 or over\./)).toBeInTheDocument();
+  });
+
   it("shows the server's words when the minimum age is higher than the band chosen", async () => {
     const { w } = await openWelcome({
       "POST /auth/welcome": () => apiError(403, "below_minimum_age", "Contributors must be 18 or over."),
