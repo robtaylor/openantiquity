@@ -12,6 +12,8 @@ import { setHidden, setLevel } from "./api.js";
 import { HIDING } from "./HideButton.js";
 import { ReasonDialog } from "./ReasonDialog.js";
 
+const REFUSED = { allowed: false, reason: null } as const;
+
 /**
  * The levels a moderator may move the finding to: the next one down and the
  * next one up, each as the finding's `actions` allow, in `/meta`'s order.
@@ -35,7 +37,10 @@ export function FindingModeration({ meta, finding }: { meta: Meta; finding: Find
   const applyFinding = useApplyFinding();
   const optimistic = useOptimisticFinding(finding.public_id);
   const client = useQueryClient();
-  const { hide: hideAction, show: showAction } = finding.actions;
+  // A server older than `hide` and `show`, during a rolling deploy, sends neither (Decision 0033).
+  // Without them nothing here can be offered for certain, so the section waits for the new server.
+  const hideAction = finding.actions.hide ?? REFUSED;
+  const showAction = finding.actions.show ?? REFUSED;
   // Shown at once, ahead of the finding being asked for again.
   const [shown, setShown] = useState<boolean | null>(null);
   const hidden = shown ?? showAction.allowed;
