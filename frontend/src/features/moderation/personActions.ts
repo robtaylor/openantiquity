@@ -6,6 +6,7 @@
  * gives each refusal's words with its code (`services.actions.person_actions`).
  */
 
+import type { RoleWords } from "../../api/meta.js";
 import { listWords } from "../../ui/listWords.js";
 import { lowerFirst } from "../finding/describe.js";
 import { roleWords } from "../people/roles.js";
@@ -43,7 +44,7 @@ function whatWords(names: readonly string[]): string {
   );
 }
 
-export function personOffer(person: ModPerson): PersonOffer {
+export function personOffer(person: ModPerson, roleVocab: readonly RoleWords[] | undefined): PersonOffer {
   const { actions } = person;
   const roles = Object.entries(actions.roles);
   const banAction = person.banned ? actions.unban : actions.ban;
@@ -53,7 +54,7 @@ export function personOffer(person: ModPerson): PersonOffer {
   }
   for (const [role, action] of roles) {
     if (!action.allowed && !UNSAID.has(action.reason ?? ""))
-      refused.push({ what: roleWords(role).label, why: action.message ?? UNEXPLAINED });
+      refused.push({ what: roleWords(roleVocab, role).label, why: action.message ?? UNEXPLAINED });
   }
 
   const groups = new Map<string, string[]>();

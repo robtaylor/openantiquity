@@ -16,7 +16,7 @@ import { formatDate } from "../finding/describe.js";
 import { toastFailure } from "../finding/feedback.js";
 import { isNoSuchPerson, profilePath } from "../people/api.js";
 import { joinedWords, pointsWords } from "../people/describe.js";
-import { roleWords } from "../people/roles.js";
+import { roleWords, useRoles } from "../people/roles.js";
 import { changeRole, type Eligible, fetchEligible, fetchPerson, type ModPerson, type Role, setBanned } from "./api.js";
 import { BanButton } from "./BanButton.js";
 import { pointSourceWords } from "./describe.js";
@@ -42,10 +42,11 @@ function RoleDialog({
   onClose: () => void;
 }) {
   const [role, setRole] = useState<Role | null>(initial);
+  const roles = useRoles();
   return (
     <ReasonDialog
       title={`Change ${handle}'s role`}
-      confirmLabel={role ? `Make them ${roleWords(role).label.toLowerCase()}` : "Change it"}
+      confirmLabel={role ? `Make them ${roleWords(roles, role).label.toLowerCase()}` : "Change it"}
       ready={role !== null}
       onConfirm={(reason) => {
         if (role) onConfirm(role, reason);
@@ -56,9 +57,9 @@ function RoleDialog({
         label="New role"
         value={role}
         onChange={(value) => setRole(value as Role)}
-        options={choices.map((id) => ({ id, label: roleWords(id).label }))}
+        options={choices.map((id) => ({ id, label: roleWords(roles, id).label }))}
       />
-      {role ? <p className="fc-mod__hint">{roleWords(role).hint}</p> : null}
+      {role ? <p className="fc-mod__hint">{roleWords(roles, role).hint}</p> : null}
       {role === "trusted" ? (
         <p className="fc-mod__hint">
           A trusted member's second looks count for more, they can protect a finding someone else found, they approve
@@ -308,7 +309,8 @@ function PersonCard({ asked, person }: { asked: string; person: ModPerson }) {
   const key = moderationKeys.person(asked);
   const [changing, setChanging] = useState(false);
   const [saving, setSaving] = useState(false);
-  const offer = personOffer(person);
+  const roles = useRoles();
+  const offer = personOffer(person, roles);
   // A banned or deleted person's page can't be found, so their name isn't a link to it.
   const findable = !person.banned && !person.deleted;
 
@@ -344,7 +346,7 @@ function PersonCard({ asked, person }: { asked: string; person: ModPerson }) {
   const giveRole = (role: Role, reason: string) =>
     void apply(
       () => changeRole(person.handle, role, reason),
-      `${person.handle} is now ${roleWords(role).label.toLowerCase()}.`,
+      `${person.handle} is now ${roleWords(roles, role).label.toLowerCase()}.`,
       "Their role couldn't be changed.",
     );
 
@@ -371,7 +373,12 @@ function PersonCard({ asked, person }: { asked: string; person: ModPerson }) {
             {person.display_name !== person.handle ? <span className="fc-muted"> @{person.handle}</span> : null}
           </p>
           <p className="fc-muted">
-            {[roleWords(person.role).label, standing, pointsWords(person.reputation), joinedWords(person.created_at)]
+            {[
+              roleWords(roles, person.role).label,
+              standing,
+              pointsWords(person.reputation),
+              joinedWords(person.created_at),
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>

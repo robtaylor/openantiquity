@@ -12,7 +12,7 @@ import { Skeleton } from "../../../ui/Skeleton.js";
 import { AddToInvestigation } from "../../investigations/AddToInvestigation.js";
 import { useDocumentTitle } from "../../placeholders.js";
 import { PanelFrame } from "../../shell/PanelFrame.js";
-import { type ProfileOut, profileRefusal, profileSamples } from "./api.js";
+import { type ProfileOut, profileItem, profileRefusal } from "./api.js";
 import { distanceText, framingFor, lineLengthM, PROFILE_PATH, profilePath } from "./line.js";
 import { ProfileChart } from "./ProfileChart.js";
 import { useProfileCross, useProfileHover } from "./store.js";
@@ -248,13 +248,7 @@ export function ProfilePanel() {
             >
               Copy a link to this profile
             </Button>
-            <AddToInvestigation
-              item={() => ({
-                kind: "profile",
-                profile: { line: { type: "LineString", coordinates: points }, ...profileSamples(points, maxSamples) },
-              })}
-              what="This height profile"
-            />
+            <AddToInvestigation item={() => profileItem(points, maxSamples)} what="This height profile" />
           </div>
         ) : null}
       </div>

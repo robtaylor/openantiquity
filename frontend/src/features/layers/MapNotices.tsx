@@ -14,19 +14,16 @@ import "./layers.css";
 /** The lead said while the terrain here is still being drawn, whether a tile was put off for it or is slow. */
 const PREPARING = "Preparing the terrain here…";
 
-/** The words for a refused tile, in the server's own, or null when it gave none. */
+/**
+ * The words for a refused tile: the server's note whole, as the lead, and
+ * then whether the tile is being asked for again. A tile for a supply that
+ * isn't set up is never asked for again, and its note says so, so nothing
+ * follows. Null when the server gave no note.
+ */
 export function refusalWords(refusal: TerrainRefusal): ReactNode {
   const { code, note } = refusal;
   if (note === null) return null;
-  if (isSupplyNotSetUp(code)) {
-    // The note is two sentences, and the first is the lead. Nothing follows: the tile isn't asked for again.
-    const [, lead = note, rest = ""] = /^(.+?[.…])(?:\s+(.*))?$/s.exec(note) ?? [];
-    return (
-      <>
-        <strong>{lead}</strong> {rest}
-      </>
-    );
-  }
+  if (isSupplyNotSetUp(code)) return <strong>{note}</strong>;
   return (
     <>
       <strong>{note}</strong> {refusal.retrying ? "Asking again in a moment." : "Those parts are blank for now."}

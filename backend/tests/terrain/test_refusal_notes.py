@@ -62,3 +62,4 @@ def test_a_refused_rate_limit_carries_the_routes_note(
     assert response.status_code == 429
     assert error_code(response) == "rate_limited"
     assert response.json()["error"]["note"] == notes["rate_limited"]
+    assert response.headers["retry-after"] == "5"

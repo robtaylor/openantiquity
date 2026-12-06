@@ -205,7 +205,7 @@ What a page counts and lists follows the viewer. Findings that are withdrawn or 
 
 Two tabs, "Found" and "Helped", list what they found and what they helped with, 20 at a time with "Show more" (`PEOPLE_PAGE_SIZE`). The person's own page adds "Second looks", which never says how they answered, and "Points", with the total and where each point came from. Neither is asked for on anyone else's page. Someone else's page says that OpenAntiquity has no private messages and offers only a report button, and to a moderator or admin a "Moderate" link to that person in `/mod/members`. An unknown, deleted or banned handle reads "There's nobody here".
 
-The words for roles come from `/meta`'s `vocab.roles` (`roleWords` in `people/roles.ts`, which says only the role's id, with no hint, for a server that gives none), and the words for point reasons in `people/describe.ts`, because no route gives them. There is no leaderboard.
+The words for roles come from `/meta`'s `vocab.roles` (`roleWords(roles, role)` in `people/roles.ts`, given the vocabulary by its caller through `useRoles()`, which says only the role's id, with no hint, for a server that gives none), and the words for point reasons in `people/describe.ts`, because no route gives them. There is no leaderboard.
 
 ## The interface's session
 
