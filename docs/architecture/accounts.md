@@ -238,7 +238,7 @@ A link opened in a browser that didn't ask for it asks the person to type the ad
 
 ### The welcome sheet and the account page
 
-The welcome sheet (`WelcomeSheet.tsx`) opens by itself once for someone who owes the welcome step, and whenever a save needs it. It asks for a handle, offering "Suggest another", an age band and acceptance of the contributor terms. It offers three fixed choices, "Under 16", "16 or 17" and "18 or over". "Under 16" stores nothing and offers to delete the sign-in just made. The sheet doesn't read `auth.age_bands`, so when `FIELDCLUB_MIN_AGE` is above 16 the server's `below_minimum_age` is shown beside the band.
+The welcome sheet (`WelcomeSheet.tsx`) opens by itself once for someone who owes the welcome step, and whenever a save needs it. It asks for a handle, offering "Suggest another", an age band and acceptance of the contributor terms. It offers "Under" the minimum age, then each band `/meta`'s `auth.age_bands` accepts that the interface has a name for, youngest first (`bandChoices`, with `knownBands` and `minimumAge` in `features/about/facts.ts`): "Under 16", "16 or 17" and "18 or over" at the default minimum, and "Under 18" and "18 or over" at 17 or 18. Its hint says contributors must be the minimum age or over. "Under" stores nothing and offers to delete the sign-in just made. A `/meta` from a server older than `auth.age_bands` gives both bands, as the backend's default does. A server that still refuses the band chosen has its `below_minimum_age` message shown beside it.
 
 `/account` (`AccountPage.tsx`) shows the person's name, handle, a link to their page, the moderation link for their role, their notifications, a form for display name, handle and bio, a sentence on pictures, and "Sign out", "Sign out everywhere" and "Delete my account". The bio is closed until the welcome step is done. Signing out with drafts in the browser asks whether to keep them, and deleting the account discards them unless told not to.
 
@@ -306,7 +306,6 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 |---|---|---|
 | Role names | The words for each role and their sentences are written in `features/people/roles.ts`. No route gives them, though the backend holds them in `vocab.ROLES` | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 | Point reasons | The words for each reputation reason are written in `features/people/describe.ts`, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
-| Age bands on the welcome sheet | The sheet offers fixed bands and doesn't read `auth.age_bands`, so above a minimum age of 16 it offers a band the server refuses, and its hint says 16 or over whatever the minimum | [Interface leftovers](../plans/interface-leftovers.md) |
 | Provider sign-in over its rate limit | The start and the callback answer a JSON 429 in the browser's window instead of redirecting with `signin_error`, and the callback leaves the flow cookie | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this

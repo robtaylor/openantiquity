@@ -12,10 +12,15 @@ const BANDS: Record<string, { youngest: number; words: string }> = {
 };
 
 /** The bands the backend sends that this build knows, youngest first. */
-function knownBands(meta: Meta): { youngest: number; words: string }[] {
+export function knownBands(meta: Meta): { id: string; youngest: number; words: string }[] {
   // Older documents lack the list. The backend's default minimum is 16, which accepts both bands.
   const ids = meta.auth.age_bands ?? ["16_17", "18_plus"];
-  return ids.flatMap((id) => BANDS[id] ?? []).sort((a, b) => a.youngest - b.youngest);
+  return ids
+    .flatMap((id) => {
+      const band = BANDS[id];
+      return band ? [{ id, ...band }] : [];
+    })
+    .sort((a, b) => a.youngest - b.youngest);
 }
 
 /** The youngest age a contributor may be. */
