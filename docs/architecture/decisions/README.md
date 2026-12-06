@@ -108,6 +108,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0068](0068-the-interface-refuses-a-meta-it-can-t-read-asks-once-more-past-the-cache-and-then-doesn-t-start.md) | The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start | Proposed |
 | [0069](0069-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md) | Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one | Proposed |
 | [0070](0070-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) | Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade | Proposed |
+| [0071](0071-the-schema-step-waits-at-most-five-seconds-for-a-lock-and-validates-checks-outside-the-locking-transaction.md) | The schema step waits at most five seconds for a lock and validates checks outside the locking transaction | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
