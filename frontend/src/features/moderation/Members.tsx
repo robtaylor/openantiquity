@@ -17,7 +17,6 @@ import { toastFailure } from "../finding/feedback.js";
 import { isNoSuchPerson, profilePath } from "../people/api.js";
 import { joinedWords, pointsWords } from "../people/describe.js";
 import { roleWords } from "../people/roles.js";
-import { TRUSTED_AT } from "./access.js";
 import { changeRole, type Eligible, fetchEligible, fetchPerson, type ModPerson, type Role, setBanned } from "./api.js";
 import { BanButton } from "./BanButton.js";
 import { pointSourceWords } from "./describe.js";
@@ -139,6 +138,17 @@ function EligibleCard({ meta, member, onTrusted }: { meta: Meta; member: Eligibl
   );
 }
 
+/**
+ * The points that make a member eligible, as `/meta` gives them. A server
+ * that doesn't say gets words with no number in them.
+ */
+function pointsToBeTrusted(meta: Meta): { reach: string; atLeast: string } {
+  const points = meta.limits?.moderation?.trusted_at_points;
+  return points === undefined
+    ? { reach: "enough points", atLeast: "enough points" }
+    : { reach: `${points} points`, atLeast: `${points} points or more` };
+}
+
 function EligibleList({ meta }: { meta: Meta }) {
   const query = useInfiniteQuery({
     queryKey: moderationKeys.eligible,
@@ -198,7 +208,9 @@ function EligibleList({ meta }: { meta: Meta }) {
   } else if (items.length === 0) {
     body = (
       <EmptyState icon={<Users size={22} />} title="Nobody is waiting">
-        <p>Members who reach {TRUSTED_AT} points show here, for a moderator to decide whether to trust them.</p>
+        <p>
+          Members who reach {pointsToBeTrusted(meta).reach} show here, for a moderator to decide whether to trust them.
+        </p>
       </EmptyState>
     );
   } else {
@@ -215,8 +227,8 @@ function EligibleList({ meta }: { meta: Meta }) {
     <section className="fc-mod-section" aria-labelledby="fc-mod-eligible">
       <h3 id="fc-mod-eligible">Could be trusted</h3>
       <p className="fc-mod__hint">
-        Members with {TRUSTED_AT} points or more. Points never make anyone trusted by themselves: a moderator decides,
-        because a few accounts working together could otherwise earn it.
+        Members with {pointsToBeTrusted(meta).atLeast}. Points never make anyone trusted by themselves: a moderator
+        decides, because a few accounts working together could otherwise earn it.
       </p>
       {body}
       {query.hasNextPage ? (

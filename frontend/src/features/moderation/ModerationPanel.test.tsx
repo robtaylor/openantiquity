@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { useFakeEventSource } from "../../test/fakeEventSource.js";
 import { meFixture } from "../../test/fixtures/me.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   actionFixture,
   BANNED_ACTIONS,
@@ -253,6 +254,24 @@ describe("photos, members and the log", () => {
     await user.click(dialog.getByRole("button", { name: "Refuse it" }));
     expect(await panel.findByText("No photos are waiting")).toBeInTheDocument();
     expect(routes.callsTo("POST /mod/media/78/reject")[0]?.body).toEqual({ reason: "Shows a house." });
+  });
+
+  it("says the points that make a member eligible as /meta gives them", async () => {
+    const routes = serve(MODERATOR);
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach 50 points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with 50 points or more\./)).toBeInTheDocument();
+  });
+
+  it("says it without a number when an older server gives none", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    const routes = serve(MODERATOR);
+    routes.on("GET /meta", () => json(older));
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach enough points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with enough points\./)).toBeInTheDocument();
   });
 
   it("lists who could be trusted with where their points came from, and makes one trusted", async () => {

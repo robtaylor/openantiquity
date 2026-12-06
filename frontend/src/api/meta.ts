@@ -363,6 +363,12 @@ export interface ProfileLimits {
   max_samples: number;
 }
 
+/** The one number a moderator's lists rest on, from the backend's `services.reputation`. */
+export interface ModerationLimits {
+  /** The points that make a member eligible to be made trusted. Points never make anyone trusted alone. */
+  trusted_at_points: number;
+}
+
 /** What a search of the records and of places reads, from the backend's `services.records`. */
 export interface RecordLimits {
   /** The longest text searched for, in characters. A longer one is refused with 422. */
@@ -391,6 +397,7 @@ export interface Limits {
   profile?: ProfileLimits;
   scan?: ScanLimits;
   records?: RecordLimits;
+  moderation?: ModerationLimits;
 }
 
 export interface Meta {
@@ -667,7 +674,11 @@ export function parseMeta(value: unknown): Meta {
   const { limits } = value;
   check(limits === undefined || isRecord(limits), '"limits" is not an object');
   if (limits !== undefined) {
-    const { profile, scan, records } = limits;
+    const { profile, scan, records, moderation } = limits;
+    check(
+      moderation === undefined || (isRecord(moderation) && isFiniteNumber(moderation.trusted_at_points)),
+      '"limits.moderation" needs trusted_at_points',
+    );
     check(
       records === undefined || (isRecord(records) && isFiniteNumber(records.query_max_chars)),
       '"limits.records" needs query_max_chars',

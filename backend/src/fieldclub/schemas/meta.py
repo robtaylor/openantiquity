@@ -557,6 +557,13 @@ class RecordLimits(BaseModel):
     query_max_chars: int
 
 
+class ModerationLimits(BaseModel):
+    """The one number a moderator's lists rest on, from `services.reputation`."""
+
+    # The points that make a member eligible to be made trusted. Points never make anyone trusted alone.
+    trusted_at_points: float
+
+
 class Limits(BaseModel):
     """Limits the interface used to copy, each read from the constant the server checks.
 
@@ -566,6 +573,7 @@ class Limits(BaseModel):
     profile: ProfileLimits
     scan: ScanLimits
     records: RecordLimits
+    moderation: ModerationLimits
 
 
 class Meta(BaseModel):

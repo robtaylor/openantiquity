@@ -3762,6 +3762,7 @@ export interface components {
          *     Every group is optional to a client: a server older than it sends none.
          */
         Limits: {
+            moderation: components["schemas"]["ModerationLimits"];
             profile: components["schemas"]["ProfileLimits"];
             records: components["schemas"]["RecordLimits"];
             scan: components["schemas"]["ScanLimits"];
@@ -4286,6 +4287,14 @@ export interface components {
          * @enum {string}
          */
         ModerationActionKind: "hide" | "unhide" | "resolve_report" | "change_role" | "ban" | "unban" | "change_sensitivity" | "approve_photo" | "reject_photo" | "remove_marking";
+        /**
+         * ModerationLimits
+         * @description The one number a moderator's lists rest on, from `services.reputation`.
+         */
+        ModerationLimits: {
+            /** Trusted At Points */
+            trusted_at_points: number;
+        };
         /**
          * NearbyPlace
          * @description The nearest settlement in the gazetteer, for a suggested title such as "Enclosure near Avebury".

@@ -463,6 +463,7 @@ Numbers the interface used to copy from the server, each read from the constant 
 | Group | Fields | Read from |
 |---|---|---|
 | `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
+| `moderation` | `trusted_at_points` | `services.reputation.TRUSTED_AT` |
 | `records` | `query_max_chars` | `services.records.MAX_QUERY_CHARS` |
 | `scan` | `max_exclude`, `max_seconds`, `max_findings`, `max_coverage_km2` | `services.squares.MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` and `MAX_COVERAGE_KM2` |
 
@@ -542,7 +543,6 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 |---|---|---|
 | Why outbound HTTP has more than one client | Decision 0001, point 3, says one shared client. `safe_fetch` keeps a guarded client of its own for addresses others chose, and the GB1900 gazetteer connector builds one for its certificate. Both are deliberate, and no decision record holds why | [Decisions to write](../plans/decisions-to-write.md), WS2 |
 | The disputed share | `ladder.disputed.ratio_low` and `ladder.ruled_out.ratio` are 0.33, not an exact fraction | [Interface leftovers](../plans/interface-leftovers.md) |
-| The points needed for trusted | No route gives it. The interface holds 50 as `TRUSTED_AT` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | Which parts of moderation a role opens | Copied from the server's checks into `isModerator`, `isAdmin` and `mayApprovePhotos` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |
 | The zoom from which records are drawn one by one | `RECORD_FEATURES_FROM_ZOOM = 12` in `map/overlayLayers.ts`, a copy of `record_tiles.FEATURES_FROM_ZOOM` | [Interface leftovers](../plans/interface-leftovers.md) |
