@@ -70,9 +70,9 @@ An admin's removal of an orphaned marking passes `unannounced`, so it records no
 
 ### Who a step or a change of state names
 
-`findings.reassess(db, finding, actor, *, cause, state=None, quiet_for=None, evidence_id=None)` records `tier_changed` and `state_changed` with the actor and `evidence_id` its caller passes. A `tier_changed` row also keeps `cause`, a `vocab.StepCause`, in `data`. The feed and notifications don't serve it: a finding's page does ([Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). The callers decide:
+`findings.reassess(db, finding, actor, *, cause, state=None, quiet_for=None, evidence_id=None)` records `tier_changed` and `state_changed` with the actor and `evidence_id` its caller passes. A `tier_changed` row also keeps `cause`, a `vocab.StepCause`, in `data`. The feed and notifications don't serve it. A finding's page serves it as a `vocab.ShownStepCause`, through `vocab.shown_step_cause` ([Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). The callers decide:
 
-| What happened | `cause` | Actor | `evidence_id` |
+| What happened | `cause` stored, and shown | Actor | `evidence_id` |
 |---|---|---|---|
 | Adding evidence (`add_evidence`) | `evidence` | The contributor | The item |
 | Removing your own evidence (`delete_evidence`) | `evidence` | The contributor | The item |
@@ -82,11 +82,12 @@ An admin's removal of an orphaned marking passes `unannounced`, so it records no
 | A change of class (`update_finding`) | `edited` | The editor | None |
 | A change of shape (`apply_shape_change`) | `edited`, as a change of class, so that no step tells someone who sees only the square that the finding has a shape | Whoever it is credited to, or none for an admin's removal | None |
 | Withdrawing (`withdraw_finding`) | `withdrawn` | The finder | None |
-| Answering, revealing or taking back a second look (`review.py`) | `second_look` | None, with the answerer as `quiet_for` | None |
-| A moderator hiding or unhiding evidence (`moderation.set_hidden`) | `moderation` | None | None |
-| A moderator changing someone's role or standing (`moderation.reassess_standing`), see [Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md) | `moderation` | None | None |
+| Answering or revealing a second look (`review.py`) | `second_look` | None, with the answerer as `quiet_for` | None |
+| Taking back a second look (`review.delete_observation`) | `second_look_withdrawn`, shown as `taken_away` | None, with the answerer as `quiet_for` | None |
+| A moderator hiding or unhiding evidence (`moderation.set_hidden`) | `moderation`, shown as `taken_away` | None | None |
+| A moderator changing someone's role or standing (`moderation.reassess_standing`), see [Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md) | `moderation`, shown as `taken_away` | None | None |
 
-A vote's step names no item, because with the voter as its actor it would say who voted on which item and, from the step's direction, how, while an item gives its votes only as counts. A second look's step names no item and no actor, and `reassess` asserts that no `evidence_id` comes without an actor, that only `evidence` names an item, and that `second_look` has no actor ([Decision 0008](decisions/0008-second-looks-are-blind.md)). Its `cause` says only that a second look moved it, which the `observation_added` event beside it says already. The item named may since have been hidden or removed, and the step stays listed when it is.
+A vote's step names no item, because with the voter as its actor it would say who voted on which item and, from the step's direction, how, while an item gives its votes only as counts. A second look's step names no item and no actor, and `reassess` asserts that no `evidence_id` comes without an actor, that only `evidence` names an item, and that neither `second_look` nor `second_look_withdrawn` has an actor ([Decision 0008](decisions/0008-second-looks-are-blind.md)). A finding's page shows `second_look` only for a look given, which the `observation_added` event beside it says already. A look taken back records no event of its own, so the page shows it as `taken_away`, the cause it shares with a moderator hiding evidence and a change to someone's role or standing. A reader can't tell those apart, as before causes were served: a ban gives a step at the same instant to every finding the person added to, and a separate cause would mark those findings out and tell a ban from a deleted account. The stored row keeps the exact cause. The item named may since have been hidden or removed, and the step stays listed when it is.
 
 ### Notifications only
 

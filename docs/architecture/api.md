@@ -328,7 +328,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
     "link_coverages": [{"id": "gb", "label": "Great Britain"}],
     "link_verified": [{"id": "redirect_only", "label": "Redirects", "description": "..."}],
     "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}],
-    "step_causes": [{"id": "second_look", "label": "A second look was given or taken back."}]
+    "step_causes": [{"id": "second_look", "label": "Someone took a second look."}]
   },
   "layers": {
     "views": [
@@ -401,7 +401,7 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 | `next_steps` | `confidence.STEP_RULES`: `id` (the step code), `label` and `description` naming its work for the help-wanted lists, `met_by` (`second_look` or `evidence`), `evidence_kinds`, `record_relations`, `outcome`, `stance`, `endorsement` (`not_needed`, `if_added_by_finder` or `unless_added_by_trusted_other`) and `needs_verification` | [Confidence](confidence.md) |
 | `link_shows`, `link_coverages`, `link_verified` | The words for the `shows`, `coverage` and `verified` values of `GET /context/links` | [Records](records.md) |
 | `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
-| `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it, with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
+| `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it (`vocab.ShownStepCause`), with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
 
 ### `layers`
 

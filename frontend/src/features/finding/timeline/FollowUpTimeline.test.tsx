@@ -129,7 +129,7 @@ describe("the follow-up timeline", () => {
     const [looked, gone] = steps.map((step) => within(step as HTMLElement));
     expect(looked?.getByText("10 October 2026")).toBeVisible();
     expect(looked?.getByText(/^It moved up to/)).toHaveTextContent("Seen by others");
-    expect(looked?.getByText("A second look was given or taken back.")).toBeVisible();
+    expect(looked?.getByText("Someone took a second look.")).toBeVisible();
     expect(gone?.getByText("20 October 2026")).toBeVisible();
     expect(gone?.getByText(/^It went back to/)).toHaveTextContent("Probable");
     expect(gone?.getByText("Evidence was added, removed or verified.")).toBeVisible();

@@ -547,7 +547,9 @@ def reassess(
     """
     assert evidence_id is None or actor is not None, "a change with no actor names no evidence"
     assert (evidence_id is not None) == (cause is StepCause.EVIDENCE), "only an evidence step names its item"
-    assert cause is not StepCause.SECOND_LOOK or actor is None, "a second look's step names nobody"
+    assert cause not in (StepCause.SECOND_LOOK, StepCause.SECOND_LOOK_WITHDRAWN) or actor is None, (
+        "a second look's step names nobody"
+    )
     old = load_assessment(finding.assessment)
     tier_before, state_before = Tier(finding.tier), FindingState(finding.state)
     new = assess(gather_inputs(db, finding, state))

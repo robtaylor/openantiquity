@@ -60,12 +60,13 @@ from fieldclub.vocab import (
     Sensitivity,
     ShapeChangeKind,
     ShapeKind,
+    ShownStepCause,
     Stance,
-    StepCause,
     Strand,
     SuggestionState,
     Tier,
     Visible,
+    shown_step_cause,
     stored_class,
 )
 
@@ -610,9 +611,9 @@ class LadderStepOut(ApiModel):
     at: datetime
     tier_from: Tier
     tier_to: Tier
-    # What moved it, in `/meta`'s `step_causes`. Null for a step recorded before
-    # causes were, or with a cause this version doesn't know.
-    cause: StepCause | None
+    # What moved it, in `/meta`'s `step_causes` (`vocab.shown_step_cause`). Null for a
+    # step recorded before causes were, or with a cause this version doesn't know.
+    cause: ShownStepCause | None
     # The evidence item whose adding, removal or verification caused it. It may
     # since have been hidden or removed, so it may not be in `evidence`.
     evidence_id: int | None
@@ -624,7 +625,7 @@ class LadderStepOut(ApiModel):
             at=step.at,
             tier_from=step.tier_from,
             tier_to=step.tier_to,
-            cause=step.cause,
+            cause=shown_step_cause(step.cause) if step.cause is not None else None,
             evidence_id=step.evidence_id,
         )
 

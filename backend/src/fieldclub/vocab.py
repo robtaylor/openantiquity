@@ -1213,37 +1213,71 @@ class ActivityKind(StrEnum):
 
 
 class StepCause(StrEnum):
-    """What moved a finding a step on the ladder, kept on its `tier_changed` event as `cause`.
+    """What moved a finding a step on the ladder, kept on its `tier_changed` row as `cause`.
 
-    A cause names no person. `evidence` is the only one that names an item.
+    The row keeps what happened. A finding's page serves `ShownStepCause`
+    instead, through `shown_step_cause`, which says less. A cause names no
+    person, and `evidence` is the only one that names an item.
     """
 
     CREATED = "created"
     EVIDENCE = "evidence"
     VOTE = "vote"
     SECOND_LOOK = "second_look"
+    SECOND_LOOK_WITHDRAWN = "second_look_withdrawn"
     # A change of class or of shape, told apart by nobody: a change of shape would
     # say, to someone who sees only the square, that the finding has a shape.
     EDITED = "edited"
+    # A moderator hid evidence, or changed the role or standing of someone who took part.
     MODERATION = "moderation"
     WITHDRAWN = "withdrawn"
 
 
+class ShownStepCause(StrEnum):
+    """A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
+
+    `taken_away` stands for every step that came from something being taken
+    away by someone other than whoever added it: a second look taken back, a
+    moderator's act, a ban. Before causes were served, a reader couldn't tell
+    these apart, and shouldn't now: a look taken back records no event of its
+    own, and a ban gives a step to every finding the person added to at once.
+    """
+
+    CREATED = "created"
+    EVIDENCE = "evidence"
+    VOTE = "vote"
+    SECOND_LOOK = "second_look"
+    EDITED = "edited"
+    TAKEN_AWAY = "taken_away"
+    WITHDRAWN = "withdrawn"
+
+
+_SHOWN_AS: dict[StepCause, ShownStepCause] = {
+    StepCause.SECOND_LOOK_WITHDRAWN: ShownStepCause.TAKEN_AWAY,
+    StepCause.MODERATION: ShownStepCause.TAKEN_AWAY,
+}
+
+
+def shown_step_cause(cause: StepCause) -> ShownStepCause:
+    """The cause a finding's page serves for a stored one. The one place the two meet."""
+    return _SHOWN_AS.get(cause) or ShownStepCause(cause.value)
+
+
 @dataclass(frozen=True)
 class StepCauseInfo:
-    id: StepCause
+    id: ShownStepCause
     # A sentence the timeline shows under a step that no item on the page explains.
     label: str
 
 
 STEP_CAUSES: tuple[StepCauseInfo, ...] = (
-    StepCauseInfo(StepCause.CREATED, "It was marked on the map."),
-    StepCauseInfo(StepCause.EVIDENCE, "Evidence was added, removed or verified."),
-    StepCauseInfo(StepCause.VOTE, "Someone voted on its evidence."),
-    StepCauseInfo(StepCause.SECOND_LOOK, "A second look was given or taken back."),
-    StepCauseInfo(StepCause.EDITED, "It was changed by whoever keeps it."),
-    StepCauseInfo(StepCause.MODERATION, "A moderator's decision changed what counts towards it."),
-    StepCauseInfo(StepCause.WITHDRAWN, "It was withdrawn."),
+    StepCauseInfo(ShownStepCause.CREATED, "It was marked on the map."),
+    StepCauseInfo(ShownStepCause.EVIDENCE, "Evidence was added, removed or verified."),
+    StepCauseInfo(ShownStepCause.VOTE, "Someone voted on its evidence."),
+    StepCauseInfo(ShownStepCause.SECOND_LOOK, "Someone took a second look."),
+    StepCauseInfo(ShownStepCause.EDITED, "Its class or its shape was changed."),
+    StepCauseInfo(ShownStepCause.TAKEN_AWAY, "Something that counted towards it was taken away."),
+    StepCauseInfo(ShownStepCause.WITHDRAWN, "It was withdrawn."),
 )
 
 
@@ -1539,7 +1573,7 @@ def _check_complete() -> None:
         (LinkCoverage, LINK_COVERAGES),
         (Sensitivity, SENSITIVITY_LEVELS),
         (LinkVerified, LINK_VERIFIED),
-        (StepCause, STEP_CAUSES),
+        (ShownStepCause, STEP_CAUSES),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses
@@ -1552,3 +1586,4 @@ def _check_complete() -> None:
 
 
 _check_complete()
+assert all(shown_step_cause(cause) for cause in StepCause), "every stored cause is shown as one"

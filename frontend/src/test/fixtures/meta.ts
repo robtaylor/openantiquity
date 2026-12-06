@@ -785,9 +785,9 @@ const vocab: Vocab = {
     { id: "created", label: "It was marked on the map." },
     { id: "evidence", label: "Evidence was added, removed or verified." },
     { id: "vote", label: "Someone voted on its evidence." },
-    { id: "second_look", label: "A second look was given or taken back." },
-    { id: "edited", label: "It was changed by whoever keeps it." },
-    { id: "moderation", label: "A moderator's decision changed what counts towards it." },
+    { id: "second_look", label: "Someone took a second look." },
+    { id: "edited", label: "Its class or its shape was changed." },
+    { id: "taken_away", label: "Something that counted towards it was taken away." },
     { id: "withdrawn", label: "It was withdrawn." },
   ],
 };
