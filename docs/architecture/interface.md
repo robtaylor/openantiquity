@@ -315,3 +315,4 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 - [Decision 0020 — Sign-in providers' pictures are not shown](decisions/0020-sign-in-providers-pictures-are-not-shown.md)
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0037 — A problem report is public, so it carries no place finer than a one-kilometre square](decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.md)
+- [Decision 0068 — The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start](decisions/0068-the-interface-refuses-a-meta-it-can-t-read-asks-once-more-past-the-cache-and-then-doesn-t-start.md) (Proposed)
