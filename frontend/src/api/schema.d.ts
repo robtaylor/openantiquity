@@ -4850,6 +4850,8 @@ export interface components {
         };
         /** PointReasonOut */
         PointReasonOut: {
+            /** About */
+            about: string;
             /** Id */
             id: string;
             /** Label */

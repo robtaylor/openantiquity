@@ -30,7 +30,7 @@ import {
   ScrollText,
 } from "lucide-react";
 import type { Meta } from "../../api/meta.js";
-import { isAnswerStep, stepRule } from "../finding/describe.js";
+import { findById, isAnswerStep, stepRule } from "../finding/describe.js";
 import { findingStepPath } from "../finding/stepLink.js";
 import type { TaskGroup, TaskItem } from "./api.js";
 
@@ -80,7 +80,7 @@ function iconFor(id: string): LucideIcon {
 }
 
 function helper(meta: Meta, id: string): { name: string; line: string } | undefined {
-  const known = meta.vocab.help_kinds?.find((entry) => entry.id === id);
+  const known = findById(meta.vocab.help_kinds, id);
   return known ? { name: known.name, line: known.line } : undefined;
 }
 

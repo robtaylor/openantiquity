@@ -28,23 +28,24 @@ describe("a person's page in words", () => {
   it("says where a point came from in the server's words, finding each by its reason", () => {
     const zzz = structuredClone(metaFixture);
     zzz.vocab.point_reasons = [
-      { id: "tier_seen", label: "Zzz tier" },
-      { id: "evidence_endorsed", label: "Zzz endorsed" },
-      { id: "known_record", label: "Zzz record" },
+      { id: "tier_seen", label: "Zzz tier", about: "Zzz tier of theirs" },
+      { id: "evidence_endorsed", label: "Zzz endorsed", about: "Zzz endorsed of theirs" },
+      { id: "known_record", label: "Zzz record", about: "Zzz record of theirs" },
     ];
     expect(pointWords(zzz, "tier_seen")).toBe("Zzz tier");
     // One entry stands for every `evidence_endorsed_<id>`.
     expect(pointWords(zzz, "evidence_endorsed_12")).toBe("Zzz endorsed");
     expect(pointWords(zzz, "known_record")).toBe("Zzz record");
-    // A reason it has no words for is its code, spelt out.
-    expect(pointWords(zzz, "observation_corroborated")).toBe("observation corroborated");
+    // A moderator reading about the member is given the server's other sentence.
+    expect(pointWords(zzz, "known_record", "them")).toBe("Zzz record of theirs");
   });
 
-  it("says a reason by its code, spelt out, when an older server gives no words for reasons", () => {
+  it("names a tier from /meta's tiers, and shows no id, when an older server gives no words for reasons", () => {
     const { point_reasons: _reasons, ...vocab } = metaFixture.vocab;
     const older = { ...metaFixture, vocab };
-    expect(pointWords(older, "tier_seen")).toBe("tier seen");
-    expect(pointWords(older, "evidence_endorsed_12")).toBe("evidence endorsed 12");
+    expect(pointWords(older, "tier_probable")).toBe("Your finding reached Probable");
+    expect(pointWords(older, "tier_probable", "them")).toBe("Their finding reached Probable");
+    expect(pointWords(older, "evidence_endorsed_12")).toBe("evidence endorsed");
     expect(pointWords(older, "known_record")).toBe("known record");
   });
 

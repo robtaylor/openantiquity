@@ -111,21 +111,45 @@ class PointReasonInfo:
     id: str
     # Where the points came from, said to the person who got them.
     label: str
+    # The same, said to a moderator reading about that person.
+    about: str
 
 
 assert ENDORSERS_NEEDED == 2, "the words for an endorsement say two people"
 
 POINT_REASONS: tuple[PointReasonInfo, ...] = (
     *(
-        PointReasonInfo(tier_reason(info.id), f"Your finding reached {info.label}")
+        PointReasonInfo(
+            tier_reason(info.id),
+            f"Your finding reached {info.label}",
+            f"Their finding reached {info.label}",
+        )
         for info in TIERS
         if info.id in TIER_POINTS
     ),
-    PointReasonInfo(EVIDENCE_ENDORSED, "Two people endorsed evidence you added"),
-    PointReasonInfo(KNOWN_RECORD, "Your finding matched a known record"),
-    PointReasonInfo(OBSERVATION_CORROBORATED, "Your second look agreed with how it turned out"),
-    PointReasonInfo(OBSERVATION_RULED_OUT, "Your second look agreed that it was explained"),
-    PointReasonInfo(SECOND_LOOKS, "Your second looks agreed with how findings turned out"),
+    PointReasonInfo(
+        EVIDENCE_ENDORSED,
+        "Two people endorsed evidence you added",
+        "Two people endorsed evidence they added",
+    ),
+    PointReasonInfo(
+        KNOWN_RECORD, "Your finding matched a known record", "Their finding matched a known record"
+    ),
+    PointReasonInfo(
+        OBSERVATION_CORROBORATED,
+        "Your second look agreed with how it turned out",
+        "Their second look agreed with how it turned out",
+    ),
+    PointReasonInfo(
+        OBSERVATION_RULED_OUT,
+        "Your second look agreed that it was explained",
+        "Their second look agreed that it was explained",
+    ),
+    PointReasonInfo(
+        SECOND_LOOKS,
+        "Your second looks agreed with how findings turned out",
+        "Their second looks agreed with how findings turned out",
+    ),
 )
 
 

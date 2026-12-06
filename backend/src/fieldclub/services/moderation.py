@@ -187,7 +187,6 @@ _NUMERIC_REF = re.compile(r"[1-9][0-9]{0,17}")
 REPORT_COOLING_OFF = timedelta(hours=24)
 # Reputation reasons that say how the person answered a finding (Decision 0008).
 ANSWER_REASONS = frozenset({OBSERVATION_CORROBORATED, OBSERVATION_RULED_OUT})
-# The reason on the one source that adds up answer points from findings the reader can't see answers on.
 
 
 # --------------------------------------------------------------------------

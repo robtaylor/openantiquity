@@ -856,16 +856,40 @@ const vocab: Vocab = {
   ],
   // `reputation.POINT_REASONS`, word for word.
   point_reasons: [
-    { id: "tier_seen", label: "Your finding reached Seen by others" },
-    { id: "tier_corroborated", label: "Your finding reached Corroborated" },
-    { id: "tier_probable", label: "Your finding reached Probable" },
-    { id: "tier_ground_checked", label: "Your finding reached Checked on the ground" },
-    { id: "tier_confirmed", label: "Your finding reached On record" },
-    { id: "evidence_endorsed", label: "Two people endorsed evidence you added" },
-    { id: "known_record", label: "Your finding matched a known record" },
-    { id: "observation_corroborated", label: "Your second look agreed with how it turned out" },
-    { id: "observation_ruled_out", label: "Your second look agreed that it was explained" },
-    { id: "second_looks", label: "Your second looks agreed with how findings turned out" },
+    { id: "tier_seen", label: "Your finding reached Seen by others", about: "Their finding reached Seen by others" },
+    {
+      id: "tier_corroborated",
+      label: "Your finding reached Corroborated",
+      about: "Their finding reached Corroborated",
+    },
+    { id: "tier_probable", label: "Your finding reached Probable", about: "Their finding reached Probable" },
+    {
+      id: "tier_ground_checked",
+      label: "Your finding reached Checked on the ground",
+      about: "Their finding reached Checked on the ground",
+    },
+    { id: "tier_confirmed", label: "Your finding reached On record", about: "Their finding reached On record" },
+    {
+      id: "evidence_endorsed",
+      label: "Two people endorsed evidence you added",
+      about: "Two people endorsed evidence they added",
+    },
+    { id: "known_record", label: "Your finding matched a known record", about: "Their finding matched a known record" },
+    {
+      id: "observation_corroborated",
+      label: "Your second look agreed with how it turned out",
+      about: "Their second look agreed with how it turned out",
+    },
+    {
+      id: "observation_ruled_out",
+      label: "Your second look agreed that it was explained",
+      about: "Their second look agreed that it was explained",
+    },
+    {
+      id: "second_looks",
+      label: "Your second looks agreed with how findings turned out",
+      about: "Their second looks agreed with how findings turned out",
+    },
   ],
   // `vocab.HELP_KINDS`, word for word.
   help_kinds: [
