@@ -16,6 +16,7 @@ from fieldclub.schemas import meta as schema
 from fieldclub.services import looked_at, record_tiles, records, reputation, sensitivity, shapes, squares
 from fieldclub.services.confidence import CREDIT_WORDS, STEP_RULES, THRESHOLDS
 from fieldclub.services.findings import FIELD_KINDS, OFFICIAL_KINDS
+from fieldclub.services.reputation import POINT_REASONS
 from fieldclub.terrain.catalogue import england_catalogue
 from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES, TerrainStatus
 from fieldclub.terrain.styles import FINE_MINZOOM
@@ -99,6 +100,7 @@ def build_vocab() -> schema.Vocab:
         credit_kinds=[
             schema.CreditKindOut(id=kind.value, label=words) for kind, words in CREDIT_WORDS.items()
         ],
+        point_reasons=[schema.PointReasonOut.model_validate(item) for item in POINT_REASONS],
         activity_groups=[
             schema.ActivityGroupOut(
                 id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]

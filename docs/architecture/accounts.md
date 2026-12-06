@@ -205,7 +205,7 @@ What a page counts and lists follows the viewer. Findings that are withdrawn or 
 
 Two tabs, "Found" and "Helped", list what they found and what they helped with, 20 at a time with "Show more" (`PEOPLE_PAGE_SIZE`). The person's own page adds "Second looks", which never says how they answered, and "Points", with the total and where each point came from. Neither is asked for on anyone else's page. Someone else's page says that OpenAntiquity has no private messages and offers only a report button, and to a moderator or admin a "Moderate" link to that person in `/mod/members`. An unknown, deleted or banned handle reads "There's nobody here".
 
-The words for roles come from `/meta`'s `vocab.roles` (`roleWords(roles, role)` in `people/roles.ts`, given the vocabulary by its caller through `useRoles()`, which says only the role's id, with no hint, for a server that gives none), and the words for point reasons in `people/describe.ts`, because no route gives them. There is no leaderboard.
+The words for roles come from `/meta`'s `vocab.roles` (`roleWords(roles, role)` in `people/roles.ts`, given the vocabulary by its caller through `useRoles()`, which says only the role's id, with no hint, for a server that gives none), and the words for point reasons from `vocab.point_reasons` (`pointWords` in `people/describe.ts`, which says the reason's code, spelt out, for a server that gives none). There is no leaderboard.
 
 ## The interface's session
 
@@ -304,7 +304,6 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Point reasons | The words for each reputation reason are written in `features/people/describe.ts`, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 | Provider sign-in over its rate limit | The start and the callback answer a JSON 429 in the browser's window instead of redirecting with `signin_error`, and the callback leaves the flow cookie | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this

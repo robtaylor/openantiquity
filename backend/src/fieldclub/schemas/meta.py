@@ -144,6 +144,13 @@ class CreditKindOut(ApiModel):
     label: str
 
 
+class PointReasonOut(ApiModel):
+    # A reason an award is written with, or `evidence_endorsed` for each of `evidence_endorsed_<id>`.
+    id: str
+    # Where the points came from, said to the person who got them.
+    label: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -267,6 +274,8 @@ class Vocab(BaseModel):
     outcomes: list[OutcomeOut]
     # What a finding's credits say each person did.
     credit_kinds: list[CreditKindOut]
+    # Where a member's points came from, by the reason each award is written with.
+    point_reasons: list[PointReasonOut]
 
 
 # --------------------------------------------------------------------------

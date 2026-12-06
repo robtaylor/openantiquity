@@ -157,6 +157,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "stances",
         "outcomes",
         "credit_kinds",
+        "point_reasons",
     ]
 
 
@@ -686,3 +687,29 @@ def test_stances_outcomes_and_credits_are_named_in_the_words_the_interface_showe
     assert credits["could_not_see"] == "can't see it"
     assert credits["unsure"] == "isn't sure"
     assert credits["verified"] == "verified a record"
+
+
+def test_point_reasons_say_where_each_kind_of_award_came_from_in_the_words_the_interface_showed(
+    meta: dict,
+) -> None:
+    from fieldclub.services import moderation, reputation
+
+    by_id = {item["id"]: item["label"] for item in meta["vocab"]["point_reasons"]}
+    assert by_id["tier_seen"] == "Your finding reached Seen by others"
+    assert by_id["tier_confirmed"] == "Your finding reached On record"
+    assert by_id["evidence_endorsed"] == "Two people endorsed evidence you added"
+    assert by_id["known_record"] == "Your finding matched a known record"
+    assert by_id["observation_corroborated"] == "Your second look agreed with how it turned out"
+    assert by_id["observation_ruled_out"] == "Your second look agreed that it was explained"
+    assert by_id["second_looks"] == "Your second looks agreed with how findings turned out"
+    # Every reason an award is written with has words, the evidence ones by their kind.
+    written = {reputation.tier_reason(tier) for tier in reputation.TIER_POINTS}
+    written |= {
+        reputation.KNOWN_RECORD,
+        reputation.OBSERVATION_CORROBORATED,
+        reputation.OBSERVATION_RULED_OUT,
+        moderation.SECOND_LOOKS,
+        reputation.EVIDENCE_ENDORSED,
+    }
+    assert set(by_id) == written
+    assert reputation.evidence_reason(12) == f"{reputation.EVIDENCE_ENDORSED}_12"

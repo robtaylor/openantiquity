@@ -1,8 +1,8 @@
 /**
  * A person's page in words: what each contribution was, where each point
  * came from, and how long they have been a member. Built only from what the
- * server sent, with steps and evidence kinds taken from `/meta`. `/meta` has
- * no words for point reasons, so they are written here.
+ * server sent, with steps, evidence kinds and point reasons taken from
+ * `/meta`.
  */
 
 import type { Meta } from "../../api/meta.js";
@@ -27,26 +27,19 @@ export function contributionWords(meta: Meta, item: Contribution, mine: boolean)
   }
 }
 
-const TIER_REASON = /^tier_(.+)$/;
-const ENDORSED_REASON = /^evidence_endorsed_\d+$/;
+/** One entry of `vocab.point_reasons` stands for every `evidence_endorsed_<id>`, as the server names them. */
+const ENDORSED_REASON = /^(evidence_endorsed)_\d+$/;
 
-/** Where a point came from, in a sentence, from its `reason` (`services/reputation.py`). */
+/**
+ * Where a point came from, in a sentence, from its `reason`
+ * (`services/reputation.py`). The server gives the words in
+ * `vocab.point_reasons`. A reason it gives none for, as an older server
+ * gives none at all, is its code spelt out.
+ */
 export function pointWords(meta: Meta, reason: string): string {
-  const tier = TIER_REASON.exec(reason)?.[1];
-  if (tier !== undefined) return `Your finding reached ${labelOf(meta.vocab.tiers, tier)}`;
-  if (ENDORSED_REASON.test(reason)) return "Two people endorsed evidence you added";
-  switch (reason) {
-    case "known_record":
-      return "Your finding matched a known record";
-    case "observation_corroborated":
-      return "Your second look agreed with how it turned out";
-    case "observation_ruled_out":
-      return "Your second look agreed that it was explained";
-    case "second_looks":
-      return "Your second looks agreed with how findings turned out";
-    default:
-      return reason.replaceAll("_", " ");
-  }
+  const reasons = meta.vocab.point_reasons ?? [];
+  const key = ENDORSED_REASON.exec(reason)?.[1] ?? reason;
+  return reasons.find((entry) => entry.id === key)?.label ?? reason.replaceAll("_", " ");
 }
 
 /** "1 point", "2.5 points". */

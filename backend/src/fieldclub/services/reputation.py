@@ -66,7 +66,7 @@ from sqlalchemy.orm import Session
 
 from fieldclub.models import ReputationEvent, User
 from fieldclub.services.confidence import CLOSED_STATES, Assessment, EvidenceStatus
-from fieldclub.vocab import FindingState, Role, Tier, Visible
+from fieldclub.vocab import TIERS, FindingState, Role, Tier, Visible
 
 logger = logging.getLogger(__name__)
 
@@ -91,12 +91,42 @@ OBSERVATION_RULED_OUT = "observation_ruled_out"
 ANSWER_REASONS: frozenset[str] = frozenset({OBSERVATION_CORROBORATED, OBSERVATION_RULED_OUT})
 
 
+# An endorsed piece of evidence's reason is this and its id, one award for each piece.
+EVIDENCE_ENDORSED = "evidence_endorsed"
+# Only for a moderator's list of members: one source that sums a member's matching answers.
+SECOND_LOOKS = "second_looks"
+
+
 def tier_reason(tier: Tier) -> str:
     return f"tier_{tier.value}"
 
 
 def evidence_reason(evidence_id: int) -> str:
-    return f"evidence_endorsed_{evidence_id}"
+    return f"{EVIDENCE_ENDORSED}_{evidence_id}"
+
+
+@dataclass(frozen=True)
+class PointReasonInfo:
+    # A reason an award is written with, or `evidence_endorsed` for each of `evidence_endorsed_<id>`.
+    id: str
+    # Where the points came from, said to the person who got them.
+    label: str
+
+
+assert ENDORSERS_NEEDED == 2, "the words for an endorsement say two people"
+
+POINT_REASONS: tuple[PointReasonInfo, ...] = (
+    *(
+        PointReasonInfo(tier_reason(info.id), f"Your finding reached {info.label}")
+        for info in TIERS
+        if info.id in TIER_POINTS
+    ),
+    PointReasonInfo(EVIDENCE_ENDORSED, "Two people endorsed evidence you added"),
+    PointReasonInfo(KNOWN_RECORD, "Your finding matched a known record"),
+    PointReasonInfo(OBSERVATION_CORROBORATED, "Your second look agreed with how it turned out"),
+    PointReasonInfo(OBSERVATION_RULED_OUT, "Your second look agreed that it was explained"),
+    PointReasonInfo(SECOND_LOOKS, "Your second looks agreed with how findings turned out"),
+)
 
 
 @dataclass(frozen=True)

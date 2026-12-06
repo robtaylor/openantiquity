@@ -312,6 +312,12 @@ export interface Vocab {
   outcomes?: IdLabel[];
   /** What a finding's credits say each person did, to follow their name: "spotted it". Absent from an older server. */
   credit_kinds?: IdLabel[];
+  /**
+   * Where a member's points came from, by the reason each award is written
+   * with, said to the person who got them. `evidence_endorsed` stands for
+   * each `evidence_endorsed_<id>`. Absent from an older server.
+   */
+  point_reasons?: IdLabel[];
 }
 
 /** A word or phrase for an id. */
@@ -680,22 +686,7 @@ export function parseMeta(value: unknown): Meta {
   // The timeline says why a step happened by these. A server older than the field leaves it out.
   check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
   // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
-  check(vocab.roles === undefined || Array.isArray(vocab.roles), '"vocab.roles" is not a list');
-  check(
-    vocab.activity_groups === undefined || Array.isArray(vocab.activity_groups),
-    '"vocab.activity_groups" is not a list',
-  );
-  for (const key of [
-    "moderation_targets",
-    "moderation_actions",
-    "report_outcomes",
-    "stances",
-    "outcomes",
-    "credit_kinds",
-  ]) {
-    check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
-  }
-  for (const key of [
+  const labelled = [
     "link_shows",
     "link_coverages",
     "link_verified",
@@ -708,7 +699,12 @@ export function parseMeta(value: unknown): Meta {
     "stances",
     "outcomes",
     "credit_kinds",
-  ]) {
+    "point_reasons",
+  ];
+  for (const key of labelled) {
+    check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
+  }
+  for (const key of labelled) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
