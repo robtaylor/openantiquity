@@ -157,6 +157,8 @@ A date shown as a day is the day in Britain, whatever the reader's own time zone
 
 A source that gives a date with no time is stored as midnight UTC: `he_turning_the_plough_2.record_date` does this for `source_updated_at`. Midnight UTC falls on the same day in Britain in summer and in winter, so the day shown is the day the source wrote. A time between midnight and one in the morning in British Summer Time shows as the British day, not the UTC one.
 
+The printable report and the downloads of an investigation follow the same rule (`british_day` and `day_text` in `services/investigation_exports.py`, [Investigations](investigations.md)).
+
 Exact times with the hour, `FULL` in `features/activity/time.ts` and `DUE` in `features/moderation/describe.ts`, are in the browser's own zone.
 
 ## The UI kit
