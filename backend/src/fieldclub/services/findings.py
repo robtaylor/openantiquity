@@ -1589,14 +1589,30 @@ def _read_step(row: Activity) -> LadderStep | None:
     )
 
 
+def actor_listed_clause(actor_id: Any, actor_banned_at: Any) -> ColumnElement[bool]:
+    """Rows whose actor may be listed: those with none, and those whose actor isn't banned.
+
+    The feed (`services.feed`) and a finding's steps share it, so a step on
+    the page is never one the feed leaves out: one would say its actor is
+    banned now, and tell a ban from a deleted account, whose rows stay.
+    """
+    return or_(actor_id.is_(None), actor_banned_at.is_(None))
+
+
 def ladder_steps(db: Session, finding: Finding) -> list[LadderStep]:
     """The finding's newest `LADDER_STEPS_SHOWN` steps on the ladder, oldest first.
 
-    Every step is listed, whoever caused it, because none names its actor.
+    A step names nobody. A banned actor's steps are left out while the ban
+    lasts, as the feed leaves out their rows (`actor_listed_clause`).
     """
     newest = db.scalars(
         select(Activity)
-        .where(Activity.finding_id == finding.id, Activity.kind == ActivityKind.TIER_CHANGED.value)
+        .outerjoin(User, User.id == Activity.actor_id)
+        .where(
+            Activity.finding_id == finding.id,
+            Activity.kind == ActivityKind.TIER_CHANGED.value,
+            actor_listed_clause(Activity.actor_id, User.banned_at),
+        )
         .order_by(Activity.id.desc())
         .limit(LADDER_STEPS_SHOWN)
     ).all()

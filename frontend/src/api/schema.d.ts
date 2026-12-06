@@ -5646,14 +5646,16 @@ export interface components {
          * ShownStepCause
          * @description A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
          *
-         *     `taken_away` stands for every step that came from something being taken
-         *     away by someone other than whoever added it: a second look taken back, a
-         *     moderator's act, a ban. Before causes were served, a reader couldn't tell
-         *     these apart, and shouldn't now: a look taken back records no event of its
-         *     own, and a ban gives a step to every finding the person added to at once.
+         *     `counts_changed` stands for every step that came from a change to what
+         *     counts, up or down: a second look taken back, a moderator hiding or
+         *     showing evidence again, and a change to someone's role or standing, a
+         *     ban and its lifting included. Before causes were served, a reader
+         *     couldn't tell these apart, and shouldn't now: a look taken back records
+         *     no event of its own, and a ban gives a step to every finding the person
+         *     added to at once.
          * @enum {string}
          */
-        ShownStepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "taken_away" | "withdrawn";
+        ShownStepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "counts_changed" | "withdrawn";
         /** SourceOut */
         SourceOut: {
             /** Access */

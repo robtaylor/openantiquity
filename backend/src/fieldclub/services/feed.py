@@ -157,7 +157,7 @@ def _listed[*Row](
             kind != ActivityKind.SHAPE_EXTENDED.value,
             sensitivity.as_sql(sensitivity.sees_exact_clause(viewer)),
         ),
-        or_(actor_id.is_(None), Actor.banned_at.is_(None)),
+        findings.actor_listed_clause(actor_id, Actor.banned_at),
         not_(_content_gone(kind, data, viewer)),
     ]
     if investigation_id is not None:

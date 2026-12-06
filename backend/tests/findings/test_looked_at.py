@@ -26,11 +26,14 @@ from tests.findings.support import (
     LAT,
     LON,
     answer,
+    answered,
     changes_of,
     create,
     drawn,
     east,
     edit,
+    extend_line,
+    line_finding,
     meridian,
     outline_of,
     path,
@@ -40,17 +43,6 @@ from tests.helpers import ClientAs, MakeUser, error_code
 NEW_PART = "look_at_new_part"
 # About 111 m of latitude.
 STEP = 0.001
-
-
-def answered(
-    db: Session, make_user: MakeUser, finding: Finding, people: int = 1, role: str = "member"
-) -> list[User]:
-    """`people` who see the finding exactly give it a yes."""
-    helpers = [make_user(role) for _ in range(people)]
-    for helper in helpers:
-        answer(db, finding, helper, Visible.YES)
-    db.expire_all()
-    return helpers
 
 
 def seen_on(finding: Finding) -> BaseGeometry:
@@ -657,37 +649,14 @@ def test_the_backfill_seeds_what_was_looked_at_once(db: Session, make_user: Make
 # --------------------------------------------------------------------------
 
 
-def _line(client_as: ClientAs, finder: User, *, sensitivity: str = "open") -> str:
-    made = client_as(finder).post(
-        f"{API}/findings",
-        json={
-            "feature_class": "linear",
-            "sensitivity": sensitivity,
-            "path": {"points": [{"lon": LON, "lat": LAT + d, "kind": "corner"} for d in (0, 0.01)]},
-        },
-    )
-    assert made.status_code == 201, made.text
-    return made.json()["public_id"]
-
-
-def _extend(client_as: ClientAs, finder: User, public_id: str, revision: int, *offsets: float) -> Any:
-    return client_as(finder).patch(
-        f"{API}/findings/{public_id}",
-        json={
-            "path": {"points": [{"lon": LON, "lat": LAT + d, "kind": "corner"} for d in offsets]},
-            "path_revision": revision,
-        },
-    )
-
-
 def test_the_page_says_what_was_added_since_the_last_look_to_exact_viewers_only(
     db: Session, client: TestClient, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder = make_user()
-    public_id = _line(client_as, finder, sensitivity="protected")
+    public_id = line_finding(client_as, finder, sensitivity="protected")
     finding = findings.get_finding(db, public_id, finder)
     answered(db, make_user, finding, role="trusted")
-    assert _extend(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+    assert extend_line(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
 
     own = client_as(finder).get(f"{API}/findings/{public_id}").json()
     assert own["location"]["shape"]["added_since_looked_m"] == pytest.approx(2224 - 250, abs=8)
@@ -706,9 +675,9 @@ def test_a_viewer_who_hasnt_answered_learns_no_count_of_answers(
     db: Session, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder = make_user()
-    public_id = _line(client_as, finder)
+    public_id = line_finding(client_as, finder)
     answered(db, make_user, findings.get_finding(db, public_id, finder), people=2)
-    assert _extend(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+    assert extend_line(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
 
     page = client_as(make_user()).get(f"{API}/findings/{public_id}").json()
     assert page["answers_visible"] is False
@@ -722,7 +691,7 @@ def test_looked_at_goes_only_to_the_one_who_may_change_the_finding(
     db: Session, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder = make_user()
-    public_id = _line(client_as, finder)
+    public_id = line_finding(client_as, finder)
     unseen = client_as(finder).get(f"{API}/findings/{public_id}").json()
     assert unseen["location"]["shape"]["looked_at"] is None
     answered(db, make_user, findings.get_finding(db, public_id, finder))
@@ -739,9 +708,9 @@ def test_an_edit_that_moves_what_was_looked_at_is_refused_with_its_code(
     db: Session, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder = make_user()
-    public_id = _line(client_as, finder)
+    public_id = line_finding(client_as, finder)
     answered(db, make_user, findings.get_finding(db, public_id, finder))
-    moved = _extend(client_as, finder, public_id, 0, 0.02, 0.03)
+    moved = extend_line(client_as, finder, public_id, 0, 0.02, 0.03)
     assert (moved.status_code, error_code(moved)) == (422, "looked_at_moved")
     message = moved.json()["error"]["message"]
     assert "0%" in message
@@ -753,9 +722,9 @@ def test_help_wanted_and_the_queue_frame_the_new_part(
     db: Session, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder = make_user()
-    public_id = _line(client_as, finder)
+    public_id = line_finding(client_as, finder)
     answered(db, make_user, findings.get_finding(db, public_id, finder))
-    assert _extend(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+    assert extend_line(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
     finding = findings.get_finding(db, public_id, finder)
     view = finding.added_view
     assert view is not None
@@ -778,7 +747,7 @@ def test_an_answer_over_http_names_the_shape_it_was_given_on(
     db: Session, client_as: ClientAs, make_user: MakeUser
 ) -> None:
     finder, helper = make_user(), make_user()
-    public_id = _line(client_as, finder)
+    public_id = line_finding(client_as, finder)
     reviewer = client_as(helper)
     cards = reviewer.get(f"{API}/review/next", params={"limit": 50}).json()["items"]
     (card,) = [card for card in cards if card["public_id"] == public_id]
@@ -788,7 +757,7 @@ def test_an_answer_over_http_names_the_shape_it_was_given_on(
     assert tasks
     assert {task["shape_revision"] for task in tasks} == {0}
 
-    assert _extend(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+    assert extend_line(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
     stale = reviewer.put(
         f"{API}/findings/{public_id}/observation", json={"visible": "yes", "shape_revision": 0}
     )

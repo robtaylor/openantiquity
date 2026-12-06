@@ -129,3 +129,37 @@ def changes_of(db: Session, finding: Finding) -> list[FindingShapeChange]:
             .order_by(FindingShapeChange.revision)
         )
     )
+
+
+def answered(
+    db: Session, make_user: Any, finding: Finding, people: int = 1, role: str = "member"
+) -> list[User]:
+    """`people` who see the finding exactly give it a yes."""
+    helpers = [make_user(role) for _ in range(people)]
+    for helper in helpers:
+        answer(db, finding, helper, Visible.YES)
+    db.expire_all()
+    return helpers
+
+
+def line_finding(client_as: Any, finder: User, *, sensitivity: str = "open") -> str:
+    made = client_as(finder).post(
+        f"{API}/findings",
+        json={
+            "feature_class": "linear",
+            "sensitivity": sensitivity,
+            "path": {"points": [{"lon": LON, "lat": LAT + d, "kind": "corner"} for d in (0, 0.01)]},
+        },
+    )
+    assert made.status_code == 201, made.text
+    return made.json()["public_id"]
+
+
+def extend_line(client_as: Any, finder: User, public_id: str, revision: int, *offsets: float) -> Any:
+    return client_as(finder).patch(
+        f"{API}/findings/{public_id}",
+        json={
+            "path": {"points": [{"lon": LON, "lat": LAT + d, "kind": "corner"} for d in offsets]},
+            "path_revision": revision,
+        },
+    )
