@@ -4721,16 +4721,29 @@ export interface components {
             label: string;
         };
         /**
+         * PersonActionOut
+         * @description One thing a moderator may or may not do to a person, with the route's own message when not.
+         */
+        PersonActionOut: {
+            /** Allowed */
+            allowed: boolean;
+            /** Message */
+            message: string | null;
+            /** Reason */
+            reason: string | null;
+        };
+        /**
          * PersonActionsOut
          * @description What this moderator may do to the person, in the shape a finding page's actions take.
          *
-         *     Each is `{allowed, reason}`, and `reason` is the code the route would
-         *     refuse with, or `current_role` for the role the person has now.
+         *     Each is `{allowed, reason, message}`. `reason` is the code the route would
+         *     refuse with, or `current_role` for the role the person has now, and
+         *     `message` its words.
          */
         PersonActionsOut: {
-            ban: components["schemas"]["ActionOut"];
+            ban: components["schemas"]["PersonActionOut"];
             roles: components["schemas"]["RoleActionsOut"];
-            unban: components["schemas"]["ActionOut"];
+            unban: components["schemas"]["PersonActionOut"];
         };
         /**
          * PointKind
@@ -5439,11 +5452,11 @@ export interface components {
          * @description Whether the moderator may give the person each role, through `PUT /mod/users/{handle}/role`.
          */
         RoleActionsOut: {
-            admin: components["schemas"]["ActionOut"];
-            expert: components["schemas"]["ActionOut"];
-            member: components["schemas"]["ActionOut"];
-            moderator: components["schemas"]["ActionOut"];
-            trusted: components["schemas"]["ActionOut"];
+            admin: components["schemas"]["PersonActionOut"];
+            expert: components["schemas"]["PersonActionOut"];
+            member: components["schemas"]["PersonActionOut"];
+            moderator: components["schemas"]["PersonActionOut"];
+            trusted: components["schemas"]["PersonActionOut"];
         };
         /** RoleIn */
         RoleIn: {

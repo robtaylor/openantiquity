@@ -54,7 +54,8 @@ answer turns on their own answer only.
 person is banned already (`already_banned`, `not_banned`), and
 `moderation.check_role_change` for each role. A deleted account is
 `user_not_found` for all of them, as those routes answer, and the role the
-person has now is `current_role`, which no route raises.
+person has now is `current_role`, which no route raises. Each refusal
+carries the route's own message, so the interface writes none of its own.
 """
 
 from __future__ import annotations
@@ -82,6 +83,8 @@ class Action:
     allowed: bool
     # The code the route would refuse with, or why there is nothing to do. None when allowed.
     reason: str | None = None
+    # The message that goes with `reason`, in the route's words. None when allowed.
+    message: str | None = None
 
 
 @dataclass(frozen=True)
@@ -118,8 +121,8 @@ class PersonActions:
 class _NothingToDoError(AppError):
     """A reason there is nothing to do, which no route raises."""
 
-    def __init__(self, code: str) -> None:
-        super().__init__(code=code)
+    def __init__(self, code: str, message: str | None = None) -> None:
+        super().__init__(message, code=code)
 
 
 def _action(*checks: Callable[[], None]) -> Action:
@@ -128,7 +131,7 @@ def _action(*checks: Callable[[], None]) -> Action:
         for check in checks:
             check()
     except AppError as refused:
-        return Action(False, refused.code)
+        return Action(False, refused.code, refused.message)
     return Action(True)
 
 
@@ -149,9 +152,9 @@ def _level_beside(finding: Finding, step: int) -> Sensitivity | None:
     return SENSITIVITY_ORDER[rank] if 0 <= rank < len(SENSITIVITY_ORDER) else None
 
 
-def _nothing(code: str) -> Callable[[], None]:
+def _nothing(code: str, message: str | None = None) -> Callable[[], None]:
     def check() -> None:
-        raise _NothingToDoError(code)
+        raise _NothingToDoError(code, message)
 
     return check
 
@@ -238,7 +241,8 @@ def person_actions(target: User, moderator: User) -> PersonActions:
 
     def present() -> None:
         if target.is_deleted:
-            raise UserNotFoundError()
+            # The routes say there's nobody by the handle. The moderator is looking at the account.
+            raise UserNotFoundError("Their account is deleted, so nothing can be changed.")
 
     def not_banned() -> None:
         if target.is_banned:
@@ -255,7 +259,9 @@ def person_actions(target: User, moderator: User) -> PersonActions:
         return _action(
             present,
             lambda: moderation.check_role_change(moderator, target, role),
-            _nothing(CURRENT_ROLE) if Role(target.role) is role else lambda: None,
+            _nothing(CURRENT_ROLE, "This is the role they have now.")
+            if Role(target.role) is role
+            else lambda: None,
         )
 
     return PersonActions(

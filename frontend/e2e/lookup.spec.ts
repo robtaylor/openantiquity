@@ -48,7 +48,8 @@ test("a moderator looks up a member, is offered what the server allows, and bans
   await expect(section.getByText(/Member · 12 points · Joined September 2026/)).toBeVisible();
   const refusals = section.getByRole("list", { name: "What you can't do" });
   await expect(refusals).toContainText("Trusted member: A member needs 50 points to be made trusted");
-  await expect(refusals).toContainText("Moderator or admin: Nobody changes their own role");
+  await expect(refusals).toContainText("Moderator: Only an admin makes or unmakes a moderator.");
+  await expect(refusals).toContainText("Admin: Admins are made and unmade outside OpenAntiquity.");
 
   await section.getByRole("button", { name: "Change role" }).click();
   const roles = page.getByRole("dialog", { name: "Change KeenLynchet7's role" });
@@ -62,7 +63,7 @@ test("a moderator looks up a member, is offered what the server allows, and bans
   await expect(section.getByRole("button", { name: "Lift the ban on KeenLynchet7" })).toBeVisible();
   await expect(section.getByText(/Banned since/)).toBeVisible();
   await expect(section.getByRole("button", { name: "Change role" })).toHaveCount(0);
-  await expect(section.getByText("Their role can't change while they're banned.", { exact: false })).toBeVisible();
+  await expect(section.getByText("This account is banned. Lift the ban first.", { exact: false })).toBeVisible();
   expect(fake.sent["POST /mod/users/KeenLynchet7/ban"]).toEqual([{ reason: "Spam." }]);
 });
 
@@ -100,7 +101,7 @@ test("a moderator is offered nothing on another moderator, and is told why", asy
   await fakeModeration(page, { persons: { [MAX.handle]: { ...MAX, actions: OUT_OF_REACH_ACTIONS } } });
   const section = await open(page, MAX.handle);
   await expect(section.getByRole("list", { name: "What you can't do" })).toContainText(
-    "Ban: Nobody does this to themselves or to an admin, and only an admin does it to a moderator.",
+    "Ban: Only an admin can ban or unban a moderator.",
   );
   await expect(section.getByRole("button", { name: /Ban|Change role/ })).toHaveCount(0);
 });
@@ -114,11 +115,15 @@ test("an admin is offered the roles an admin may give a moderator, and gives one
         actions: {
           ...MEMBER_ACTIONS,
           roles: {
-            member: { allowed: true, reason: null },
-            trusted: { allowed: true, reason: null },
-            expert: { allowed: true, reason: null },
-            moderator: { allowed: false, reason: "current_role" },
-            admin: { allowed: false, reason: "role_change_forbidden" },
+            member: { allowed: true, reason: null, message: null },
+            trusted: { allowed: true, reason: null, message: null },
+            expert: { allowed: true, reason: null, message: null },
+            moderator: { allowed: false, reason: "current_role", message: "This is the role they have now." },
+            admin: {
+              allowed: false,
+              reason: "role_change_forbidden",
+              message: "Admins are made and unmade outside OpenAntiquity.",
+            },
           },
         },
       },

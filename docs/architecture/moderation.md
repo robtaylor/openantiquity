@@ -119,7 +119,7 @@ The members' route, `PUT /findings/{public_id}/sensitivity`, only raises a level
 2. Making or unmaking an admin: 403 `role_change_forbidden`. Admins are made outside the API.
 3. Making or unmaking a moderator, by anyone but an admin: 403 `role_change_forbidden`. A moderator gives and takes away `member`, `trusted` and `expert` (`MODERATOR_MANAGED_ROLES`).
 4. A banned account: 409 `user_banned`.
-5. A member made trusted with fewer than fifty points: 409 `not_eligible`. The fifty is `TRUSTED_AT = 50.0` in `services/reputation.py`.
+5. A member made trusted with fewer than fifty points: 409 `not_eligible`, with a message that gives the points they have to a tenth. The fifty is `TRUSTED_AT = 50.0` in `services/reputation.py`.
 
 A deleted account is 404 `user_not_found`. Giving the role someone has already changes nothing and logs nothing. Otherwise the role is set, `change_role` is logged with `data = {"from": …, "to": …}`, and the findings the person's role bears on are reassessed with no actor (`moderation.reassess_standing`): those they found and those with evidence they added or verified. Findings they only answered or voted on aren't reassessed ([Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)).
 
@@ -139,7 +139,7 @@ Second looks stay blind for moderators ([Decision 0008](decisions/0008-second-lo
 
 `GET /mod/users/{handle}` shows one person to a moderator, a banned or deleted account included (`moderation.get_person`). `ModPerson` holds the handle, display name, role, reputation, age band, when they joined, `banned`, `banned_at`, `deleted` and `actions`. It never holds an email address or a sign-in identity. The name follows `PublicUser`'s rules.
 
-`actions` is in a finding page's shape, `{allowed, reason}` for each of `ban`, `unban` and every role under `roles`. `services.actions.person_actions` works each one out by running the route's own checks in the route's order, so `reason` is the code the route would answer:
+`actions` is `{allowed, reason, message}` for each of `ban`, `unban` and every role under `roles` (`PersonActionOut`), a finding page's shape with the route's message added. `services.actions.person_actions` works each one out by running the route's own checks in the route's order, so `reason` is the code the route would answer and `message` its words. Both are null when the action is allowed:
 
 | Action | Checks | Reasons |
 |---|---|---|
@@ -147,7 +147,7 @@ Second looks stay blind for moderators ([Decision 0008](decisions/0008-second-lo
 | `unban` | Account present, `check_may_ban`, banned | `user_not_found`, `ban_forbidden`, `not_banned` |
 | `roles.<role>` | Account present, `check_role_change`, not the role they have | `user_not_found`, `role_change_forbidden`, `user_banned`, `not_eligible`, `current_role` |
 
-`current_role` is the one reason no route raises. The writes find a person with `moderation.get_user`, which leaves deleted accounts out, so a deleted account is `user_not_found` everywhere.
+`current_role` is the one reason no route raises, and its message is "This is the role they have now." The writes find a person with `moderation.get_user`, which leaves deleted accounts out, so a deleted account is `user_not_found` everywhere. Its message in `actions` is "Their account is deleted, so nothing can be changed.", where the routes say there is nobody with that handle.
 
 ## Bans
 
@@ -238,7 +238,7 @@ Uphold and Dismiss open a dialog that asks for a note for the log and says how m
 
 "Could be trusted" lists `GET /mod/users/eligible`, 20 at a time. Each card shows the member's points and when they joined, where the points came from in words (`pointSourceWords`), with "Second looks, counted together" for the source with no finding, who else was on each finding, and who else was on those findings and on how many. It offers "Make trusted", which asks for a reason, and "Look up". It has no Ban button of its own.
 
-"Find a member" looks a handle up through `GET /mod/users/{handle}`, kept in the address as `?handle=`. The card shows the role, whether the person is banned and since when or that the account is deleted, their points and when they joined, and links the name to the person's page only when they are neither banned nor deleted. `personOffer` (`personActions.ts`) reads `actions`: it offers "Change role" with exactly the roles allowed, and Ban or "Lift the ban" (`BanButton.tsx`) where allowed. It says in one sentence why each other thing isn't allowed, grouped by the refusal's code, and says nothing for `current_role`, `already_banned` and `not_banned`. A role change or a ban is sent, and then the person is asked for again whether the server made the change or refused it. Until that answer is in, the card says "Saving…" and offers nothing. A refusal also says why in a toast. A lookup refused with `user_not_found`, `moderators_only`, `banned` or `onboarding_required` says so in a state of its own.
+"Find a member" looks a handle up through `GET /mod/users/{handle}`, kept in the address as `?handle=`. The card shows the role, whether the person is banned and since when or that the account is deleted, their points and when they joined, and links the name to the person's page only when they are neither banned nor deleted. `personOffer` (`personActions.ts`) reads `actions`: it offers "Change role" with exactly the roles allowed, and Ban or "Lift the ban" (`BanButton.tsx`) where allowed. It says why each other thing isn't allowed in the refusal's `message`, grouping the things that share one, and says nothing for `current_role`, `already_banned` and `not_banned`. A refusal with no message reads "OpenAntiquity doesn't allow this just now." A role change or a ban is sent, and then the person is asked for again whether the server made the change or refused it. Until that answer is in, the card says "Saving…" and offers nothing. A refusal also says why in a toast. A lookup refused with `user_not_found`, `moderators_only`, `banned` or `onboarding_required` says so in a state of its own.
 
 ### The log
 
@@ -257,7 +257,6 @@ These rules and words are held by the interface, because no route gives them:
 - `TRUSTED_AT = 50` in `access.ts`, also written as "fifty" in `people/roles.ts` and `people/ProfilePanel.tsx`.
 - Which parts of moderation a role opens: `isModerator`, `isAdmin` and `mayApprovePhotos` in `access.ts`. `isAdmin` decides only whether "No keeper" is offered. What an admin may do to one marking is the finding's `actions.hand_on` and `actions.remove_marking`.
 - The names of roles (`people/roles.ts`, copied from `vocab.ROLES`), of moderation actions and of the kinds of target (`VERBS`, `KIND_WORDS` and `KIND_TITLES` in `describe.ts`, `TARGET_WORDS` in `reports/words.ts`).
-- One general sentence for each code a person's `actions` refuses with (`refusalWords` in `personActions.ts`). The route's own message is more exact: `ban_forbidden` says which of yourself, an admin or a moderator, and `role_change_forbidden` which of its three rules.
 - When `FindingModeration` and `HideButton` show themselves: to a moderator through the welcome step who didn't post the thing. The finding's `actions` carry `raise_level` and `lower_level` for one step each way, and nothing for hiding. `FindingModeration` offers levels from the client's `SENSITIVITIES` and doesn't read either.
 - When upholding offers to hide the target (`mayHide` in `ReportQueue.tsx`).
 
@@ -293,7 +292,6 @@ The backend's tests are in `backend/tests/moderation/`: who may call each route 
 | Part | Gap | Tracking |
 |---|---|---|
 | Banning from a report or the eligible list | A reported person's card and each "Could be trusted" card link to the lookup, and carry no Ban button of their own. Putting one back needs the report queue's answer, and the eligible list's, to carry `actions` for each person | [Interface leftovers](../plans/interface-leftovers.md) |
-| Why a person's action isn't allowed | `actions` gives only a code, and the interface writes one general sentence for each. The route's own message is more exact | [Interface leftovers](../plans/interface-leftovers.md) |
 | Hiding and a level on a finding's page | `FindingModeration.tsx` and `HideButton.tsx` decide by rules of their own when to show, and the level dialog offers levels from a list in the client. The finding's `actions` don't say whether hiding is allowed or which levels a moderator may set | [Interface leftovers](../plans/interface-leftovers.md) |
 | Roles and words from the server | `TRUSTED_AT`, which parts of moderation a role opens, and the names of roles, of moderation actions and of what they act on are held by the interface, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md) |
 
