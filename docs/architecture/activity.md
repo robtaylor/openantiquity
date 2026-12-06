@@ -193,7 +193,7 @@ Settings refuse to load when the per-address cap is more than a quarter of the p
 
 The feed is the panel at `/activity` (`ActivityPanel.tsx`). It asks `GET /activity` for 30 items at a time (`ACTIVITY_PAGE_SIZE`), newest first, with "Show more" (`useActivityFeed.ts`). A page is used for 30 seconds before it is asked for again, live events aside (`FEED_STALE_MS`).
 
-The filters are "Where" and "What", kept in a zustand store outside the panel (`useFeedFilters`), so the layer panel can open over the feed without losing them. "In the map's view" sends the box the map's markers ask for: `snapBbox` widens the view by half a grid square, because the server matches each event by the centre of its finding's square, and the box is taken 300 ms after the map holds still. "What" offers the kinds in groups:
+The filters are "Where" and "What", kept in a zustand store outside the panel (`useFeedFilters`), so the layer panel can open over the feed without losing them. "In the map's view" sends the box the map's markers ask for: `snapBbox` widens the view by half a grid square, because the server matches each event by the centre of its finding's square, and the box is taken 300 ms after the map holds still. "What" offers the kinds in groups, as `/meta`'s `vocab.activity_groups` names them (`vocab.ACTIVITY_GROUPS`, which `vocab._check_complete` holds to every kind the feed lists in exactly one group):
 
 | Group | Kinds |
 |---|---|
@@ -205,7 +205,7 @@ The filters are "Where" and "What", kept in a zustand store outside the panel (`
 | Mentions | `mention_added` |
 | Investigations | `investigation_published` |
 
-`kinds.ts` writes the names, because `/meta` has none for activity kinds. Its map is typed over every `ActivityKind` but the five notification-only kinds (`NOTIFICATION_ONLY`), so a new kind in the generated schema doesn't build until it is placed in a group. The filter bar also links to "Recent mentions", which belongs to the Activity mode.
+`activityGroups` in `kinds.ts` reads them from the loaded `/meta`. It leaves out a kind this build doesn't know, and a group left with none, so a choice always asks for what it says. A server older than the field names no groups, and the filter then offers "Where" only. `kinds.ts` also lists the kinds the feed shows (`FEED_KINDS`) and the five notification-only kinds (`NOTIFICATION_ONLY`), typed over every `ActivityKind`, so a new kind in the generated schema doesn't build until this build says whether the feed lists it. The filter bar also links to "Recent mentions", which belongs to the Activity mode.
 
 `describe.ts` turns an item into a sentence from what the server sent and nothing more. An event with no actor, which is every event a second look caused ([Decision 0008](decisions/0008-second-looks-are-blind.md)), every event by a deleted account and anything the system did, names nobody and never guesses. Steps, states, explanations and evidence kinds take their words from `/meta`. `EventRow.tsx` draws the sentence, an icon for the kind and the time in words (`time.ts`). Each row opens its finding, marked on the map as Explore marks it, or its investigation, or for `keeper_gone` the admins' list of markings without a keeper. A finding whose place the viewer may not see is given by its square.
 

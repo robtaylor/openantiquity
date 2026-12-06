@@ -793,6 +793,20 @@ const vocab: Vocab = {
     { id: "moderator", label: "Moderator", hint: "Looks after reports and protected places." },
     { id: "admin", label: "Admin", hint: "Runs the service." },
   ],
+  // `vocab.ACTIVITY_GROUPS`, word for word.
+  activity_groups: [
+    {
+      id: "findings",
+      label: "Findings marked, drawn further or handed on",
+      kinds: ["finding_created", "shape_extended", "keeper_changed"],
+    },
+    { id: "steps", label: "Steps and states", kinds: ["tier_changed", "state_changed"] },
+    { id: "looks", label: "Second looks", kinds: ["observation_added"] },
+    { id: "evidence", label: "Evidence and visits", kinds: ["evidence_added", "followup_logged"] },
+    { id: "comments", label: "Comments", kinds: ["comment_added"] },
+    { id: "mentions", label: "Mentions", kinds: ["mention_added"] },
+    { id: "investigations", label: "Investigations", kinds: ["investigation_published"] },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },

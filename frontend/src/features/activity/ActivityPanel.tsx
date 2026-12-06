@@ -11,7 +11,7 @@ import { RECENT_MENTIONS_PATH } from "../mentions/paths.js";
 import { useDocumentTitle } from "../placeholders.js";
 import { PanelFrame } from "../shell/PanelFrame.js";
 import { EventRow } from "./EventRow.js";
-import { isKindGroupId, KIND_GROUPS } from "./kinds.js";
+import { activityGroups } from "./kinds.js";
 import { useLiveStatus } from "./LiveEvents.js";
 import type { LiveStatus } from "./liveStream.js";
 import { useNow } from "./time.js";
@@ -42,7 +42,8 @@ export function liveWords(status: LiveStatus | null): string | null {
   }
 }
 
-function Filters() {
+function Filters({ meta }: { meta: Meta }) {
+  const kindGroups = activityGroups(meta);
   const where = useFeedFilters((state) => state.where);
   const groups = useFeedFilters((state) => state.groups);
   const setWhere = useFeedFilters((state) => state.setWhere);
@@ -85,16 +86,18 @@ function Filters() {
               onChange={(value) => setWhere(value === "view" ? "view" : "everywhere")}
             />
           </div>
-          <div className="fc-activity__filter">
-            <h3 className="fc-activity__filter-title">What</h3>
-            <ChipGroup
-              multiple
-              label="What"
-              value={groups}
-              options={KIND_GROUPS.map((group) => ({ id: group.id, label: group.label }))}
-              onChange={(values) => setGroups(values.filter(isKindGroupId))}
-            />
-          </div>
+          {kindGroups.length > 0 ? (
+            <div className="fc-activity__filter">
+              <h3 className="fc-activity__filter-title">What</h3>
+              <ChipGroup
+                multiple
+                label="What"
+                value={groups}
+                options={kindGroups.map((group) => ({ id: group.id, label: group.label }))}
+                onChange={setGroups}
+              />
+            </div>
+          ) : null}
           <p className="fc-activity__hint">
             A step is how far a finding has got on the ladder from spotted to on record. A second look is someone
             checking a finding without being told what it is, and nobody is named for one.
@@ -215,7 +218,7 @@ export function ActivityPanel({ meta }: { meta: Meta }) {
   return (
     <PanelFrame panelKey={ACTIVITY_PATH} title="Activity" subtitle="What people have been doing">
       <div className="fc-activity">
-        <Filters />
+        <Filters meta={meta} />
         <p className="fc-activity__live" role="status">
           {live}
         </p>

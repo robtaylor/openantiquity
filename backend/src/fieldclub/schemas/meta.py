@@ -96,6 +96,14 @@ class RoleOut(ApiModel):
     hint: str
 
 
+class ActivityGroupOut(ApiModel):
+    id: str
+    # What the feed's "What" filter calls the group.
+    label: str
+    # The `ActivityKind`s the group asks the feed for.
+    kinds: list[str]
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -205,6 +213,8 @@ class Vocab(BaseModel):
     step_causes: list[StepCauseOut]
     # What each role is called, weakest first.
     roles: list[RoleOut]
+    # The kinds of activity, in the groups the feed's filter offers, as they are named.
+    activity_groups: list[ActivityGroupOut]
 
 
 # --------------------------------------------------------------------------

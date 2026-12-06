@@ -150,6 +150,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "sensitivity_levels",
         "step_causes",
         "roles",
+        "activity_groups",
     ]
 
 
@@ -594,3 +595,29 @@ def test_the_trusted_hint_says_fifty_by_hand_so_the_number_must_stay_fifty() -> 
         f"'fifty' by hand ({hint!r}), so change the hint too"
     )
     assert "fifty" in hint
+
+
+def test_activity_groups_name_every_kind_the_feed_lists_in_the_words_the_filter_showed(meta: dict) -> None:
+    groups = meta["vocab"]["activity_groups"]
+    assert [group["id"] for group in groups] == [
+        "findings",
+        "steps",
+        "looks",
+        "evidence",
+        "comments",
+        "mentions",
+        "investigations",
+    ]
+    by_id = {group["id"]: group for group in groups}
+    assert by_id["findings"] == {
+        "id": "findings",
+        "label": "Findings marked, drawn further or handed on",
+        "kinds": ["finding_created", "shape_extended", "keeper_changed"],
+    }
+    assert by_id["steps"]["label"] == "Steps and states"
+    assert by_id["steps"]["kinds"] == ["tier_changed", "state_changed"]
+    assert by_id["evidence"]["kinds"] == ["evidence_added", "followup_logged"]
+    listed = [kind for group in groups for kind in group["kinds"]]
+    assert len(listed) == len(set(listed))
+    # The feed lists every kind but the ones that are only ever a notification to one person.
+    assert set(listed) == set(vocab.ActivityKind) - vocab.NOTIFICATION_ONLY_KINDS

@@ -1,10 +1,10 @@
 /**
  * The kinds of activity, grouped the way the feed's filter offers them. The
- * kinds are the API's `ActivityKind`. `/meta` has no words for them, so the
- * names are written here, typed over every kind the feed lists: a new kind
- * in the schema doesn't build until it is given a group.
+ * kinds are the API's `ActivityKind`; the groups and their names are
+ * `/meta`'s `vocab.activity_groups`.
  */
 
+import type { Meta } from "../../api/meta.js";
 import type { ActivityKind } from "./api.js";
 
 /** The kinds that are notifications to one person only, never in the feed (docs/architecture/activity.md). */
@@ -18,58 +18,52 @@ export const NOTIFICATION_ONLY = [
 
 export type FeedKind = Exclude<ActivityKind, (typeof NOTIFICATION_ONLY)[number]>;
 
-export type KindGroupId = "findings" | "steps" | "looks" | "evidence" | "comments" | "mentions" | "investigations";
+/** Every kind the feed lists, which this build knows how to say. Typed so that a new kind in the schema doesn't build until it is here. */
+const FEED_KINDS = {
+  finding_created: true,
+  tier_changed: true,
+  state_changed: true,
+  observation_added: true,
+  evidence_added: true,
+  followup_logged: true,
+  comment_added: true,
+  mention_added: true,
+  investigation_published: true,
+  shape_extended: true,
+  keeper_changed: true,
+} as const satisfies Record<FeedKind, true>;
 
+/** A group of kinds the feed's filter offers as one choice. Its name and its kinds come from `/meta`. */
 export interface KindGroup {
-  id: KindGroupId;
+  id: string;
   label: string;
   kinds: FeedKind[];
 }
 
-const GROUP_OF = {
-  finding_created: "findings",
-  tier_changed: "steps",
-  state_changed: "steps",
-  observation_added: "looks",
-  evidence_added: "evidence",
-  followup_logged: "evidence",
-  comment_added: "comments",
-  mention_added: "mentions",
-  investigation_published: "investigations",
-  shape_extended: "findings",
-  keeper_changed: "findings",
-} as const satisfies Record<FeedKind, KindGroupId>;
-
-const GROUP_LABELS: Record<KindGroupId, string> = {
-  findings: "Findings marked, drawn further or handed on",
-  steps: "Steps and states",
-  looks: "Second looks",
-  evidence: "Evidence and visits",
-  comments: "Comments",
-  mentions: "Mentions",
-  investigations: "Investigations",
-};
-
-/** The groups, in the order the filter shows them. */
-export const KIND_GROUPS: KindGroup[] = (Object.keys(GROUP_LABELS) as KindGroupId[]).map((id) => ({
-  id,
-  label: GROUP_LABELS[id],
-  kinds: (Object.keys(GROUP_OF) as FeedKind[]).filter((kind) => GROUP_OF[kind] === id),
-}));
-
-/** The kinds to ask for, for the groups chosen. None chosen asks for every kind. */
-export function kindsFor(groups: readonly KindGroupId[]): FeedKind[] {
-  return KIND_GROUPS.filter((group) => groups.includes(group.id)).flatMap((group) => group.kinds);
+/**
+ * The groups the filter offers, as `/meta` names them, in its order. A kind
+ * this build doesn't know is left out, and a group left with none isn't
+ * offered, so a choice always asks for what it says. A server older than the
+ * field names none, and the filter then offers no choice of kind.
+ */
+export function activityGroups(meta: Meta | null): KindGroup[] {
+  const groups: KindGroup[] = [];
+  for (const group of meta?.vocab.activity_groups ?? []) {
+    const kinds = group.kinds.filter((kind): kind is FeedKind => Object.hasOwn(FEED_KINDS, kind));
+    if (kinds.length > 0) groups.push({ id: group.id, label: group.label, kinds });
+  }
+  return groups;
 }
 
-export function isKindGroupId(value: string): value is KindGroupId {
-  return Object.hasOwn(GROUP_LABELS, value);
+/** The kinds to ask for, for the groups chosen. None chosen asks for every kind. */
+export function kindsFor(groups: readonly KindGroup[], chosen: readonly string[]): FeedKind[] {
+  return groups.filter((group) => chosen.includes(group.id)).flatMap((group) => group.kinds);
 }
 
 /** Whether this build knows a kind the server sent. */
 export function isActivityKind(value: unknown): value is ActivityKind {
   return (
     typeof value === "string" &&
-    (Object.hasOwn(GROUP_OF, value) || (NOTIFICATION_ONLY as readonly string[]).includes(value))
+    (Object.hasOwn(FEED_KINDS, value) || (NOTIFICATION_ONLY as readonly string[]).includes(value))
   );
 }
