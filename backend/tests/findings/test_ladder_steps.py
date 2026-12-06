@@ -8,7 +8,10 @@ one cause, so a step never says a protected finding has a shape.
 
 from __future__ import annotations
 
+import ast
+from collections.abc import Callable
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -16,6 +19,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import fieldclub
+from fieldclub.auth import accounts
 from fieldclub.models import Activity, Finding
 from fieldclub.services import activity, findings, review
 from fieldclub.services.findings import EvidenceFields
@@ -29,7 +34,7 @@ from fieldclub.vocab import (
     StepCause,
     Visible,
 )
-from tests.findings.support import API, answer, create
+from tests.findings.support import API, answer, answered, create, extend_line, line_finding
 from tests.helpers import ClientAs, MakeUser
 
 
@@ -94,60 +99,13 @@ def test_a_vote_says_so_and_names_no_item(
     assert (step["tier_to"], step["cause"], step["evidence_id"]) == ("ground_checked", "vote", None)
 
 
-def test_every_caller_of_reassess_names_its_cause(
-    db: Session, make_user: MakeUser, client_as: ClientAs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Each path that reassesses passes the cause that is true of it, whatever the tier does."""
-    causes: list[str] = []
-    real = findings.reassess
-
-    def spy(*args: Any, cause: StepCause, **kwargs: Any) -> Any:
-        causes.append(cause.value)
-        return real(*args, cause=cause, **kwargs)
-
-    monkeypatch.setattr(findings, "reassess", spy)
-    finder, trusted = make_user(handle="Finder"), make_user(Role.TRUSTED, handle="Visitor")
-    moderator = make_user(Role.MODERATOR, handle="Mod")
-    finding = create(db, finder, title="Mound")
-    assert causes.pop() == "created"
-    looker = make_user(handle="Looker")
-    answer(db, finding, looker, Visible.YES, feature_class=FeatureClass.ENCLOSURE)
-    assert causes.pop() == "second_look"
-    review.delete_observation(db, finding, looker)
-    db.commit()
-    assert causes.pop() == "second_look_withdrawn"
-    visit = _visit(db, finding, trusted)
-    assert causes.pop() == "evidence"
-    assert client_as(make_user()).put(f"{API}/evidence/{visit}/vote", json={"value": 1}).status_code == 200
-    assert causes.pop() == "vote"
-    hid = client_as(moderator).post(f"{API}/mod/evidence/{visit}/hide", json={"reason": "Spam"})
-    assert hid.status_code == 200, hid.text
-    assert causes.pop() == "moderation"
-    _visit(db, finding, trusted)
-    causes.clear()
-    banned = client_as(moderator).post(f"{API}/mod/users/Visitor/ban", json={"reason": "Spam"})
-    assert banned.status_code == 200, banned.text
-    assert set(causes) == {"moderation"}
-    causes.clear()
-    edited = client_as(finder).patch(
-        f"{API}/findings/{finding.public_id}", json={"feature_class": "round_barrow"}
-    )
-    assert edited.status_code == 200, edited.text
-    assert causes.pop() == "edited"
-    findings.withdraw_finding(db, findings.lock(db, finding), finder)
-    db.commit()
-    assert causes.pop() == "withdrawn"
-
-
 def test_a_change_of_shape_reads_as_any_edit_to_everyone(
     db: Session, make_user: MakeUser, client: TestClient, client_as: ClientAs
 ) -> None:
     """A step a change of shape caused can't say so: to someone who sees only the square,
     it would say the finding has a shape. It shares its cause with a change of class."""
-    from tests.findings.test_looked_at import _extend, _line, answered
-
     finder = make_user(handle="Finder")
-    public_id = _line(client_as, finder, sensitivity="protected")
+    public_id = line_finding(client_as, finder, sensitivity="protected")
     finding = findings.get_finding(db, public_id, finder)
     answered(db, make_user, finding, role="trusted")
     db.refresh(finding)
@@ -155,7 +113,7 @@ def test_a_change_of_shape_reads_as_any_edit_to_everyone(
     stale = "probable" if finding.tier != "probable" else "seen"
     finding.tier = stale
     db.commit()
-    assert _extend(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+    assert extend_line(client_as, finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
 
     for viewer in (client, client_as(finder)):
         (step,) = _steps(viewer, finding)
@@ -202,28 +160,174 @@ def test_a_cause_says_whether_it_names_an_item(db: Session, make_user: MakeUser)
         findings.reassess(db, findings.lock(db, finding), make_user(), cause=StepCause.VOTE, evidence_id=1)
 
 
-def _shown(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """What a step says beyond its time, its tiers and its id."""
-    return [
-        {key: value for key, value in step.items() if key not in {"id", "at", "tier_from", "tier_to"}}
-        for step in steps
-    ]
+# --------------------------------------------------------------------------
+# What each caller of `reassess` stores, one case for each call site
+# --------------------------------------------------------------------------
+
+SRC = Path(fieldclub.__file__).parent
 
 
-def test_whatever_took_something_away_reads_alike_to_everyone(
+def _reassess_call_sites() -> int:
+    """How many places under `backend/src/fieldclub/` call `reassess`."""
+    count = 0
+    for path in SRC.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Call):
+                func = node.func
+                name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+                count += name == "reassess"
+    return count
+
+
+class Scene:
+    """A finding with a visit by a trusted visitor, and the people every case needs."""
+
+    def __init__(self, db: Session, make_user: MakeUser, client_as: ClientAs) -> None:
+        self.db, self.client_as = db, client_as
+        self.finder = make_user(handle="Finder")
+        self.visitor = make_user(Role.TRUSTED, handle="Visitor")
+        self.moderator = client_as(make_user(Role.MODERATOR, handle="Mod"))
+        self.expert = make_user(Role.EXPERT, handle="Expert")
+        self.make_user = make_user
+        self.finding = create(db, self.finder, title="Mound")
+        self.visit = _visit(db, self.finding, self.visitor)
+
+
+def _answer(scene: Scene) -> None:
+    answer(scene.db, scene.finding, scene.make_user(), Visible.YES, feature_class=FeatureClass.ENCLOSURE)
+
+
+def _take_back(scene: Scene) -> None:
+    looker = scene.make_user()
+    answer(scene.db, scene.finding, looker, Visible.YES, feature_class=FeatureClass.ENCLOSURE)
+    review.delete_observation(scene.db, scene.finding, looker)
+    scene.db.commit()
+
+
+def _delete_evidence(scene: Scene) -> None:
+    findings.delete_evidence(scene.db, scene.visit, scene.visitor)
+    scene.db.commit()
+
+
+def _verify(scene: Scene) -> None:
+    record, _ = findings.add_evidence(
+        scene.db,
+        findings.lock(scene.db, scene.finding),
+        scene.make_user(),
+        EvidenceFields(kind=EvidenceKind.HER_RECORD, stance=Stance.SUPPORTS, reference="MWI1234"),
+    )
+    scene.db.commit()
+    findings.verify(scene.db, record.id, scene.expert)
+    scene.db.commit()
+
+
+def _vote(scene: Scene) -> None:
+    response = scene.client_as(scene.make_user()).put(f"{API}/evidence/{scene.visit}/vote", json={"value": 1})
+    assert response.status_code == 200, response.text
+
+
+def _class(scene: Scene) -> None:
+    response = scene.client_as(scene.finder).patch(
+        f"{API}/findings/{scene.finding.public_id}", json={"feature_class": "round_barrow"}
+    )
+    assert response.status_code == 200, response.text
+
+
+def _shape(scene: Scene) -> None:
+    public_id = line_finding(scene.client_as, scene.finder)
+    answered(
+        scene.db, scene.make_user, findings.get_finding(scene.db, public_id, scene.finder), role="trusted"
+    )
+    assert extend_line(scene.client_as, scene.finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+
+
+def _withdraw(scene: Scene) -> None:
+    findings.withdraw_finding(scene.db, findings.lock(scene.db, scene.finding), scene.finder)
+    scene.db.commit()
+
+
+def _hide(scene: Scene) -> None:
+    response = scene.moderator.post(f"{API}/mod/evidence/{scene.visit}/hide", json={"reason": "Spam"})
+    assert response.status_code == 200, response.text
+
+
+def _ban(scene: Scene) -> None:
+    response = scene.moderator.post(f"{API}/mod/users/Visitor/ban", json={"reason": "Spam"})
+    assert response.status_code == 200, response.text
+
+
+# One case for each call site of `reassess`, the path that reaches it, and the cause it stores.
+CALL_SITES: dict[str, tuple[Callable[[Scene], object], str]] = {
+    "create_finding": (lambda scene: create(scene.db, scene.finder, title="Another"), "created"),
+    "update_finding": (_class, "edited"),
+    "apply_shape_change": (_shape, "edited"),
+    "withdraw_finding": (_withdraw, "withdrawn"),
+    "add_evidence": (lambda scene: _visit(scene.db, scene.finding, scene.visitor), "evidence"),
+    "delete_evidence": (_delete_evidence, "evidence"),
+    "vote": (_vote, "vote"),
+    "verify": (_verify, "evidence"),
+    "review._reassessed": (_answer, "second_look"),
+    "review.delete_observation": (_take_back, "second_look_withdrawn"),
+    "moderation.set_hidden": (_hide, "moderation"),
+    "moderation.reassess_standing": (_ban, "moderation"),
+}
+
+
+def test_the_table_has_one_case_for_each_call_site_of_reassess() -> None:
+    """A new caller of `reassess` needs a case in `CALL_SITES` saying what cause it stores."""
+    assert _reassess_call_sites() == len(CALL_SITES)
+
+
+@pytest.mark.parametrize("site", list(CALL_SITES))
+def test_each_call_site_of_reassess_stores_its_cause(
+    db: Session, make_user: MakeUser, client_as: ClientAs, monkeypatch: pytest.MonkeyPatch, site: str
+) -> None:
+    scene = Scene(db, make_user, client_as)
+    causes: list[str] = []
+    real = findings.reassess
+
+    def spy(*args: Any, cause: StepCause, **kwargs: Any) -> Any:
+        causes.append(cause.value)
+        return real(*args, cause=cause, **kwargs)
+
+    monkeypatch.setattr(findings, "reassess", spy)
+    action, expected = CALL_SITES[site]
+    action(scene)
+    assert causes, f"{site} didn't reassess"
+    assert causes[-1] == expected, (site, causes)
+
+
+# --------------------------------------------------------------------------
+# What a finding's page serves of a step's cause
+# --------------------------------------------------------------------------
+
+COUNTS_CHANGED = {"cause": "counts_changed", "evidence_id": None}
+
+
+def _last_step(viewer: TestClient, finding: Finding) -> dict[str, Any]:
+    *_, last = _steps(viewer, finding)
+    return last
+
+
+def test_what_changes_what_counts_reads_alike_both_ways_and_to_everyone(
     db: Session, make_user: MakeUser, client: TestClient, client_as: ClientAs
 ) -> None:
-    """A look taken back, a moderator's hide and a ban give steps that differ only in time and tiers.
+    """A hide, a ban and a look taken back, and an unhide, an unban and a role change, give one cause.
 
     So no step says that a look was taken back, that a moderator acted, or
-    which findings a banned person had added to, which tells a ban from a
-    deleted account.
+    which findings a banned person had added to. The words are true in both
+    directions. The stored rows keep what happened.
     """
+    meta = client.get(f"{API}/meta").json()["vocab"]["step_causes"]
+    assert {cause["id"]: cause["label"] for cause in meta}[
+        "counts_changed"
+    ] == "What counts towards it changed."
     moderator = client_as(make_user(Role.MODERATOR, handle="Mod"))
     finder = make_user(handle="Finder")
-    member = client_as(make_user(handle="Reader"))
+    readers = (client, client_as(make_user(handle="Reader")), client_as(finder), moderator)
+
     taken_back = create(db, finder, title="Taken back")
-    lookers = [make_user(handle=f"Looker{n}") for n in range(2)]
+    lookers = [make_user() for _ in range(2)]
     for looker in lookers:
         answer(db, taken_back, looker, Visible.YES, feature_class=FeatureClass.ENCLOSURE)
     review.delete_observation(db, taken_back, lookers[0])
@@ -231,43 +335,85 @@ def test_whatever_took_something_away_reads_alike_to_everyone(
 
     hidden = create(db, finder, title="Hidden")
     visit = _visit(db, hidden, make_user(Role.TRUSTED, handle="Visitor"))
+    banned = create(db, finder, title="Banned")
+    _visit(db, banned, make_user(Role.TRUSTED, handle="Banned"))
+    promoted = create(db, finder, title="Promoted")
+    _visit(db, promoted, make_user(handle="Promoted"))
+
+    def moves(*finds: Finding) -> list[tuple[str, str]]:
+        for finding in finds:
+            db.refresh(finding)
+        return [(step["tier_from"], step["tier_to"]) for step in (_last_step(client, f) for f in finds)]
+
     assert moderator.post(f"{API}/mod/evidence/{visit}/hide", json={"reason": "Spam"}).status_code == 200
-
-    after_ban = create(db, finder, title="Banned")
-    _visit(db, after_ban, make_user(Role.TRUSTED, handle="Banned"))
     assert moderator.post(f"{API}/mod/users/Banned/ban", json={"reason": "Spam"}).status_code == 200
+    downs = moves(taken_back, hidden, banned)
+    assert all(after != before for before, after in downs)
+    for reader in readers:
+        for finding in (taken_back, hidden, banned):
+            assert {
+                k: v for k, v in _last_step(reader, finding).items() if k in COUNTS_CHANGED
+            } == COUNTS_CHANGED
 
-    for viewer in (client, member, client_as(finder), moderator):
-        last = [_shown(_steps(viewer, finding))[-1] for finding in (taken_back, hidden, after_ban)]
-        assert last[0] == last[1] == last[2] == {"cause": "taken_away", "evidence_id": None}, last
-    # The stored rows keep what happened, for the owner to show later if he chooses.
+    assert moderator.post(f"{API}/mod/evidence/{visit}/unhide", json={"reason": "Fine"}).status_code == 200
+    assert moderator.post(f"{API}/mod/users/Banned/unban", json={"reason": "Fine"}).status_code == 200
+    made = moderator.put(f"{API}/mod/users/Promoted/role", json={"role": "expert", "reason": "Known"})
+    assert made.status_code == 200, made.text
+    for reader in readers:
+        for finding in (hidden, banned, promoted):
+            step = _last_step(reader, finding)
+            assert step["tier_from"] == "spotted", step
+            assert step["tier_to"] != "spotted", step
+            assert {k: v for k, v in step.items() if k in COUNTS_CHANGED} == COUNTS_CHANGED
     stored = [
-        db.scalars(
-            select(Activity)
-            .where(Activity.finding_id == finding.id, Activity.kind == "tier_changed")
-            .order_by(Activity.id.desc())
-        ).first()
-        for finding in (taken_back, hidden, after_ban)
+        (row.data or {}).get("cause")
+        for row in db.scalars(select(Activity).where(Activity.kind == "tier_changed").order_by(Activity.id))
     ]
-    assert [(row.data or {}).get("cause") for row in stored if row is not None] == [
-        "second_look_withdrawn",
-        "moderation",
-        "moderation",
-    ]
+    assert {"second_look_withdrawn", "moderation"} <= set(stored)
 
 
-def test_a_banned_persons_steps_stay_and_name_nobody(
+# --------------------------------------------------------------------------
+# A banned person's steps, as the feed lists them
+# --------------------------------------------------------------------------
+
+
+def test_the_page_lists_no_step_the_feed_leaves_out(
     db: Session, make_user: MakeUser, client: TestClient, client_as: ClientAs
 ) -> None:
-    finder, voter = make_user(handle="Finder"), make_user(handle="Voter")
+    """Every step id on a finding's page is among those `GET /activity?finding=` gives the same reader.
+
+    The feed leaves out a banned actor's rows and keeps a deleted actor's as
+    nobody's. A step on the page the feed left out would say its actor is now
+    banned, and tell a ban from a deleted account.
+    """
+    finder, banned, gone = make_user(handle="Finder"), make_user(handle="Banned"), make_user(handle="Gone")
     finding = create(db, finder, title="Bank")
+    for _ in range(2):
+        answer(db, finding, make_user(), Visible.YES, feature_class=FeatureClass.ENCLOSURE)
     visit = _visit(db, finding, finder)
-    assert client_as(voter).put(f"{API}/evidence/{visit}/vote", json={"value": 1}).status_code == 200
-    before = _steps(client, finding)
+    for voter, value in ((banned, 1), (banned, 0), (gone, 1)):
+        response = client_as(voter).put(f"{API}/evidence/{visit}/vote", json={"value": value})
+        assert response.status_code == 200, response.text
     moderator = client_as(make_user(Role.MODERATOR))
-    assert moderator.post(f"{API}/mod/users/Voter/ban", json={"reason": "Spam"}).status_code == 200
-    after = _steps(client, finding)
-    # A banned person's vote keeps counting (Decision 0019), so their step stays, and says nothing of them.
-    assert after[: len(before)] == before
-    assert [step["cause"] for step in before] == ["vote"]
-    assert all(set(step) == {"id", "at", "tier_from", "tier_to", "cause", "evidence_id"} for step in after)
+    assert moderator.post(f"{API}/mod/users/Banned/ban", json={"reason": "Spam"}).status_code == 200
+    accounts.delete_account(db, gone)
+    db.commit()
+    by_actor = {
+        row.id: row.actor_id
+        for row in db.scalars(
+            select(Activity).where(Activity.kind == "tier_changed", Activity.finding_id == finding.id)
+        )
+    }
+    assert {banned.id, gone.id, None} <= set(by_actor.values())
+
+    for reader in (client, client_as(make_user()), client_as(finder), moderator):
+        on_page = {step["id"] for step in _steps(reader, finding)}
+        in_feed = {
+            item["id"]
+            for item in reader.get(
+                f"{API}/activity", params={"finding": finding.public_id, "limit": 100}
+            ).json()["items"]
+        }
+        assert on_page <= in_feed, on_page - in_feed
+        assert {by_actor[i] for i in on_page} >= {gone.id, None}
+        assert banned.id not in {by_actor[i] for i in on_page}

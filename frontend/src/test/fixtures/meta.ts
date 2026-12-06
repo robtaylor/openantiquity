@@ -788,7 +788,7 @@ const vocab: Vocab = {
     { id: "vote", label: "Someone voted on its evidence." },
     { id: "second_look", label: "Someone took a second look." },
     { id: "edited", label: "Its class or its shape was changed." },
-    { id: "taken_away", label: "Something that counted towards it was taken away." },
+    { id: "counts_changed", label: "What counts towards it changed." },
     { id: "withdrawn", label: "It was withdrawn." },
   ],
 };

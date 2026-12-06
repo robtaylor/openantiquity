@@ -467,6 +467,26 @@ describe("photos, members and the log", () => {
     expect(dialog.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Archaeologist", "field officer"]);
   });
 
+  it("says plainly why not when a server older than the messages sends none, during a rolling deploy", async () => {
+    const person = modPersonFixture();
+    const bare = ({ message: _gone, ...action }: { allowed: boolean; reason: string | null; message: string | null }) =>
+      action;
+    const older = {
+      ban: bare(person.actions.ban),
+      unban: bare(person.actions.unban),
+      roles: Object.fromEntries(Object.entries(person.actions.roles).map(([role, action]) => [role, bare(action)])),
+    };
+    serve(MODERATOR).on("GET /mod/users/KeenLynchet7", () => json({ ...person, actions: older }));
+    const panel = within(lookupSection(await openMod("/mod/members?handle=KeenLynchet7")));
+    const refusals = within(await panel.findByRole("list", { name: "What you can't do" }));
+    // Every refusal that isn't left unsaid, in one line, since none says more.
+    expect(refusals.getAllByRole("listitem")).toHaveLength(1);
+    expect(refusals.getByText(/OpenAntiquity doesn't allow this just now\./)).toHaveTextContent(
+      /^Trusted member, moderator or admin:/,
+    );
+    expect(panel.getByRole("button", { name: "Ban KeenLynchet7" })).toBeInTheDocument();
+  });
+
   it.each([
     [404, "user_not_found", "Nobody has that handle", /Check it and try again\./],
     [403, "moderators_only", "This is for moderators", /Your role may have changed since this page opened\./],

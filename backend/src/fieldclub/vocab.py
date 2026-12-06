@@ -1230,7 +1230,8 @@ class StepCause(StrEnum):
     # A change of class or of shape, told apart by nobody: a change of shape would
     # say, to someone who sees only the square, that the finding has a shape.
     EDITED = "edited"
-    # A moderator hid evidence, or changed the role or standing of someone who took part.
+    # A moderator hid evidence or showed it again, or changed the role or standing of someone
+    # who took part, a ban and its lifting included.
     MODERATION = "moderation"
     WITHDRAWN = "withdrawn"
 
@@ -1238,11 +1239,13 @@ class StepCause(StrEnum):
 class ShownStepCause(StrEnum):
     """A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
 
-    `taken_away` stands for every step that came from something being taken
-    away by someone other than whoever added it: a second look taken back, a
-    moderator's act, a ban. Before causes were served, a reader couldn't tell
-    these apart, and shouldn't now: a look taken back records no event of its
-    own, and a ban gives a step to every finding the person added to at once.
+    `counts_changed` stands for every step that came from a change to what
+    counts, up or down: a second look taken back, a moderator hiding or
+    showing evidence again, and a change to someone's role or standing, a
+    ban and its lifting included. Before causes were served, a reader
+    couldn't tell these apart, and shouldn't now: a look taken back records
+    no event of its own, and a ban gives a step to every finding the person
+    added to at once.
     """
 
     CREATED = "created"
@@ -1250,13 +1253,13 @@ class ShownStepCause(StrEnum):
     VOTE = "vote"
     SECOND_LOOK = "second_look"
     EDITED = "edited"
-    TAKEN_AWAY = "taken_away"
+    COUNTS_CHANGED = "counts_changed"
     WITHDRAWN = "withdrawn"
 
 
 _SHOWN_AS: dict[StepCause, ShownStepCause] = {
-    StepCause.SECOND_LOOK_WITHDRAWN: ShownStepCause.TAKEN_AWAY,
-    StepCause.MODERATION: ShownStepCause.TAKEN_AWAY,
+    StepCause.SECOND_LOOK_WITHDRAWN: ShownStepCause.COUNTS_CHANGED,
+    StepCause.MODERATION: ShownStepCause.COUNTS_CHANGED,
 }
 
 
@@ -1278,7 +1281,7 @@ STEP_CAUSES: tuple[StepCauseInfo, ...] = (
     StepCauseInfo(ShownStepCause.VOTE, "Someone voted on its evidence."),
     StepCauseInfo(ShownStepCause.SECOND_LOOK, "Someone took a second look."),
     StepCauseInfo(ShownStepCause.EDITED, "Its class or its shape was changed."),
-    StepCauseInfo(ShownStepCause.TAKEN_AWAY, "Something that counted towards it was taken away."),
+    StepCauseInfo(ShownStepCause.COUNTS_CHANGED, "What counts towards it changed."),
     StepCauseInfo(ShownStepCause.WITHDRAWN, "It was withdrawn."),
 )
 
