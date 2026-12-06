@@ -124,6 +124,11 @@ class PointHeight:
     elevation: float | None
     status: HeightStatus
 
+    @property
+    def note(self) -> str | None:
+        """Why the height isn't from the 1 m data, in a sentence, or None when it is (`HEIGHT_NOTES`)."""
+        return HEIGHT_NOTES.get(self.status)
+
 
 class Terrain:
     def __init__(

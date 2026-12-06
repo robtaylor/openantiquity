@@ -25,14 +25,13 @@ const UNDER_MINIMUM = "under_minimum";
 const TERMS_FALLBACK_URL = "/about/terms";
 type BandChoice = AgeBand | typeof UNDER_MINIMUM;
 
-/** How the sheet names each band this build knows, from the generated `AgeBand` type. */
-const BAND_LABELS: Record<AgeBand, string> = { "16_17": "16 or 17", "18_plus": "18 or over" };
-
-/** The bands `/meta`'s `auth.age_bands` accepts, youngest first, after the answer that can't join. */
+/**
+ * The bands `/meta`'s `auth.age_bands` accepts, youngest first, in the words
+ * the about page uses (`knownBands`), after the answer that can't join. The
+ * server always accepts `18_plus` (`auth.onboarding.allowed_age_bands`).
+ */
 function bandChoices(meta: Meta): { id: BandChoice; label: string }[] {
-  const bands = knownBands(meta).flatMap((band) =>
-    Object.hasOwn(BAND_LABELS, band.id) ? [{ id: band.id as AgeBand, label: BAND_LABELS[band.id as AgeBand] }] : [],
-  );
+  const bands = knownBands(meta).map((band) => ({ id: band.id as AgeBand, label: band.words }));
   return [{ id: UNDER_MINIMUM, label: `Under ${minimumAge(meta)}` }, ...bands];
 }
 

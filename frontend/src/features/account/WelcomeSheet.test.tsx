@@ -33,7 +33,7 @@ describe("the welcome sheet", () => {
     const { sheet, w } = await openWelcome();
     expect(w.getByLabelText("Your name on the map")).toHaveValue("QuietBarrow42");
     expect(w.getByRole("radiogroup", { name: "How old are you?" })).toBeInTheDocument();
-    expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 16", "16 or 17", "18 or over"]);
+    expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 16", "16 or 17", "18 and over"]);
     expect(w.getByRole("checkbox", { name: "I accept the contributor terms" })).not.toBeChecked();
     expect(w.getByText(/What you add is public and published under/)).toBeInTheDocument();
     // The licence is linked through the address /meta gives, in another tab.
@@ -83,12 +83,12 @@ describe("the welcome sheet", () => {
     const { api, w } = await openWelcome({ "POST /auth/welcome": () => apiError(409, "handle_taken", "Taken.") });
     await userEvent.clear(w.getByLabelText("Your name on the map"));
     await userEvent.type(w.getByLabelText("Your name on the map"), "Barrow");
-    await userEvent.click(w.getByRole("radio", { name: "18 or over" }));
+    await userEvent.click(w.getByRole("radio", { name: "18 and over" }));
     await userEvent.click(w.getByRole("checkbox", { name: "I accept the contributor terms" }));
     await userEvent.click(w.getByRole("button", { name: "Join OpenAntiquity" }));
     expect(await w.findByText(/Someone already has that name/)).toBeInTheDocument();
     expect(w.getByLabelText("Your name on the map")).toHaveAccessibleDescription(/Someone already has that name/);
-    expect(w.getByRole("radio", { name: "18 or over" })).toHaveAttribute("aria-checked", "true");
+    expect(w.getByRole("radio", { name: "18 and over" })).toHaveAttribute("aria-checked", "true");
     expect(api.callsTo("POST /auth/welcome")[0]?.body).toEqual({
       age_band: "18_plus",
       accept_terms: true,
@@ -108,7 +108,7 @@ describe("the welcome sheet", () => {
     const { w } = await openWelcome({ "POST /auth/welcome": () => apiError(status, code, message) });
     await userEvent.clear(w.getByLabelText("Your name on the map"));
     await userEvent.type(w.getByLabelText("Your name on the map"), "admin");
-    await userEvent.click(w.getByRole("radio", { name: "18 or over" }));
+    await userEvent.click(w.getByRole("radio", { name: "18 and over" }));
     await userEvent.click(w.getByRole("checkbox", { name: "I accept the contributor terms" }));
     await userEvent.click(w.getByRole("button", { name: "Join OpenAntiquity" }));
     await waitFor(() =>
@@ -134,7 +134,7 @@ describe("the welcome sheet", () => {
     const adults = { ...metaFixture, auth: { ...metaFixture.auth, age_bands: ["18_plus"] } };
     const { w } = await openWelcome({ "GET /meta": () => json(adults) });
     await waitFor(() =>
-      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 18", "18 or over"]),
+      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 18", "18 and over"]),
     );
     expect(w.getByText(/Contributors must be 18 or over\./)).toBeInTheDocument();
     await userEvent.click(w.getByRole("radio", { name: "Under 18" }));
@@ -146,7 +146,11 @@ describe("the welcome sheet", () => {
     const { age_bands: _gone, ...auth } = metaFixture.auth;
     const { w } = await openWelcome({ "GET /meta": () => json({ ...metaFixture, auth }) });
     await waitFor(() =>
-      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Under 16", "16 or 17", "18 or over"]),
+      expect(w.getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
+        "Under 16",
+        "16 or 17",
+        "18 and over",
+      ]),
     );
     expect(w.getByText(/Contributors must be 16 or over\./)).toBeInTheDocument();
   });

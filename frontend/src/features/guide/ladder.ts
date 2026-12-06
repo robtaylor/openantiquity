@@ -52,24 +52,38 @@ export function timesWords(value: number): string {
   return value === 2 ? "twice" : `${numberWords(value)} times`;
 }
 
+/** Whose answer each weight in `ladder.weights` is, in the order the guide names them. */
+const WHOSE: readonly [keyof Meta["ladder"]["weights"], string][] = [
+  ["member", "a member's"],
+  ["trusted", "a trusted member's"],
+  ["expert", "an archaeologist's"],
+  ["moderator", "a moderator's"],
+  ["admin", "an admin's"],
+];
+
 /**
  * "A member's answer counts for 1, a trusted member's, a moderator's or an
- * admin's for 1.5 and an archaeologist's for 3." A moderator and an admin are
- * named beside the role they weigh as, when `/meta` gives their weights, as a
- * server older than those fields doesn't.
+ * admin's for 1.5 and an archaeologist's for 3." Every role `ladder.weights`
+ * gives is named: beside the role whose weight it shares, or with its own
+ * weight when it shares none. A server older than `moderator` and `admin`
+ * gives neither, and they aren't named.
  */
 export function weightWords(meta: Meta): string {
-  const { member, trusted, expert, moderator, admin } = meta.ladder.weights;
-  const named = { trusted: ["a trusted member's"], expert: ["an archaeologist's"] };
-  for (const [whose, weight] of [
-    ["a moderator's", moderator],
-    ["an admin's", admin],
-  ] as const) {
-    if (weight === trusted) named.trusted.push(whose);
-    else if (weight === expert) named.expert.push(whose);
+  const groups: { weight: number; whose: string[] }[] = [];
+  for (const [role, whose] of WHOSE) {
+    const weight = meta.ladder.weights[role];
+    if (weight === undefined) continue;
+    const group = groups.find((each) => each.weight === weight);
+    if (group) group.whose.push(whose);
+    else groups.push({ weight, whose: [whose] });
   }
-  const or = (people: string[]) => listWords(people, "or");
-  return `A member's answer counts for ${numberWords(member)}, ${or(named.trusted)} for ${numberWords(trusted)} and ${or(named.expert)} for ${numberWords(expert)}.`;
+  const parts = groups.map(({ weight, whose }, index) => {
+    const people = listWords(whose, "or");
+    return index === 0
+      ? `${people.charAt(0).toUpperCase()}${people.slice(1)} answer counts for ${numberWords(weight)}`
+      : `${people} for ${numberWords(weight)}`;
+  });
+  return `${listWords(parts, "and")}.`;
 }
 
 export interface RuleWords {

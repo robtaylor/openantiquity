@@ -12,7 +12,7 @@ from fieldclub.gridref import GridRefError, to_gridref
 from fieldclub.models import Source
 from fieldclub.schemas.records import SourceRef, source_ref
 from fieldclub.services.geo import locality_sources, locate, nearest_place
-from fieldclub.terrain.service import HEIGHT_NOTES, HeightStatus
+from fieldclub.terrain.service import HeightStatus
 
 router = APIRouter(prefix="/geo", tags=["geo"])
 
@@ -91,7 +91,7 @@ def point(
         county=place.county,
         elevation=height.elevation,
         elevation_status=height.status,
-        elevation_note=HEIGHT_NOTES.get(height.status),
+        elevation_note=height.note,
         sources=[source_ref(source) for source in locality_sources(db, place)],
         place=_nearby(db, lon, lat),
     )

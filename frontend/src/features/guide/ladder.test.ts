@@ -82,6 +82,21 @@ describe("numbers in words", () => {
       "A member's answer counts for 1, a trusted member's or an admin's for 1.5 and an archaeologist's or a moderator's for 3.",
     );
   });
+
+  it("names every role /meta weighs, beside a member or with a weight of its own", () => {
+    const asMember = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 1, admin: 1.5 });
+    });
+    expect(weightWords(asMember)).toBe(
+      "A member's or a moderator's answer counts for 1, a trusted member's or an admin's for 1.5 and an archaeologist's for 3.",
+    );
+    const alone = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 2, admin: 2 });
+    });
+    expect(weightWords(alone)).toBe(
+      "A member's answer counts for 1, a trusted member's for 1.5, an archaeologist's for 3 and a moderator's or an admin's for 2.",
+    );
+  });
 });
 
 describe("what each step needs", () => {
