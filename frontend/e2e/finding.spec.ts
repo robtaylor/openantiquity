@@ -7,6 +7,7 @@ import {
   FINDER,
   finderView,
   heldFixture,
+  ladderStepFixture,
   pageFixture,
   seenFixture,
   squareFixture,
@@ -139,7 +140,7 @@ test("the finder gets their own controls and a link to ask others", async ({ pag
   await expect(dialog).toBeHidden();
   await panel.getByRole("button", { name: "Protect it" }).click();
   await expect(page.getByRole("dialog", { name: "Protect this finding" })).toContainText(
-    "Only people who have signed in see its exact place.",
+    "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
   );
 });
 
@@ -413,6 +414,7 @@ test.describe("the level, in the server's words", () => {
     const dialog = page.getByRole("dialog", { name: "Protect this finding" });
     await expect(dialog.getByRole("radio", { name: kept.label })).toHaveAttribute("aria-checked", "true");
     await expect(dialog.getByText(kept.who_sees, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(kept.downloads ?? "", { exact: true })).toBeVisible();
   });
 
   test("the finder of a protected finding is told who sees it, and a signed-out visitor why it's a square", async ({
@@ -426,7 +428,7 @@ test.describe("the level, in the server's words", () => {
     const fake = await fakeFindingPage(page, finding);
     const panel = await openFinding(page, finding);
     await expect(panel.getByRole("region", { name: "Your finding" })).toContainText(
-      `It's protected now. ${kept.who_sees}`,
+      `It's protected now. ${kept.who_sees} ${kept.downloads}`,
     );
 
     session.set(null);
@@ -441,19 +443,6 @@ test.describe("the level, in the server's words", () => {
 });
 
 test.describe("the timeline's steps", () => {
-  /** A step on the ladder as the feed sends it, naming the item that caused it or none. */
-  function stepEvent(id: number, at: string, from: string, to: string, evidenceId: number | null) {
-    return {
-      id,
-      kind: "tier_changed",
-      created_at: at,
-      actor: null,
-      finding: null,
-      investigation: null,
-      details: { tier_from: from, tier_to: to, ...(evidenceId === null ? {} : { evidence_id: evidenceId }) },
-    };
-  }
-
   test("puts a step on the visit that made it, and lists one with no item and one whose item is gone", async ({
     page,
   }) => {
@@ -469,22 +458,17 @@ test.describe("the timeline's steps", () => {
           created_at: "2026-10-03T09:00:00Z",
         }),
       ],
+      steps: [
+        ladderStepFixture(71, "spotted", "seen", { at: "2026-09-01T10:00:00Z", cause: "second_look" }),
+        ladderStepFixture(72, "corroborated", "probable", { at: "2026-09-20T10:00:00Z", evidenceId: 404 }),
+        ladderStepFixture(73, "probable", "ground_checked", { at: "2026-10-03T09:00:01Z", evidenceId: 31 }),
+      ],
     });
     await fakeFindingPage(page, finding);
-    const kinds: string[][] = [];
+    let asked = 0;
     await page.route(apiRoute("/activity"), (route) => {
-      kinds.push(new URL(route.request().url()).searchParams.getAll("kind"));
-      return route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({
-          items: [
-            stepEvent(73, "2026-10-03T09:00:01Z", "probable", "ground_checked", 31),
-            stepEvent(72, "2026-09-20T10:00:00Z", "corroborated", "probable", 404),
-            stepEvent(71, "2026-09-01T10:00:00Z", "spotted", "seen", null),
-          ],
-          next_cursor: null,
-        }),
-      });
+      asked += 1;
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [], next_cursor: null }) });
     });
     const panel = await openFinding(page, finding);
     const timeline = panel.getByRole("list", { name: "What happened, oldest first" });
@@ -493,14 +477,15 @@ test.describe("the timeline's steps", () => {
     await expect(entries.nth(0)).toContainText("1 September 2026");
     await expect(entries.nth(0)).toContainText("It moved up to");
     await expect(entries.nth(0)).toContainText("Seen by others");
-    // The item that took it up is gone: the step stands alone, and nothing says it failed.
+    await expect(entries.nth(0)).toContainText("Someone took a second look.");
+    // The item that took it up is gone: the step stands alone, and says evidence moved it.
     await expect(entries.nth(1)).toContainText("20 September 2026");
     await expect(entries.nth(1)).toContainText("Probable");
+    await expect(entries.nth(1)).toContainText("Evidence was added, removed or verified.");
     await expect(entries.nth(2)).toContainText("Walked the bank with the farmer");
     await expect(entries.nth(2)).toContainText("It moved the finding up to");
     await expect(entries.nth(2)).toContainText("Checked on the ground");
-    await expect(panel.getByRole("region", { name: "Timeline" }).getByRole("alert")).toHaveCount(0);
-    await entries.nth(2).scrollIntoViewIfNeeded();
-    expect(kinds).toContainEqual(["tier_changed"]);
+    // The steps come with the finding: the feed isn't asked for them.
+    expect(asked).toBe(0);
   });
 });

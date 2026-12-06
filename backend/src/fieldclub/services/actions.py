@@ -30,6 +30,11 @@ is the code the route would answer with:
   `sensitivity.may_change_sensitivity`.
 - `lower_level`: `PUT /mod/findings/{id}/sensitivity` to the next level down.
   `moderation.check_moderator`, then `moderation.check_may_set_sensitivity`.
+- `hide`, `show`: `POST /mod/findings/{id}/hide` and `.../unhide`.
+  `moderation.check_moderator`, then not the moderator's own finding
+  (`own_content`), then whether it is hidden already (`already_hidden`,
+  `not_hidden`), as `moderation.set_hidden` checks. Only a moderator learns
+  whether a finding is hidden.
 - `verify`: `POST /evidence/{id}/verify` on an official item someone else
   added. `findings.check_may_verify`, then some item on the page that its
   own `verify` allows (`nothing_to_verify` when none is).
@@ -54,7 +59,8 @@ answer turns on their own answer only.
 person is banned already (`already_banned`, `not_banned`), and
 `moderation.check_role_change` for each role. A deleted account is
 `user_not_found` for all of them, as those routes answer, and the role the
-person has now is `current_role`, which no route raises.
+person has now is `current_role`, which no route raises. Each refusal
+carries the route's own message, so the interface writes none of its own.
 """
 
 from __future__ import annotations
@@ -82,6 +88,8 @@ class Action:
     allowed: bool
     # The code the route would refuse with, or why there is nothing to do. None when allowed.
     reason: str | None = None
+    # The message that goes with `reason`, in the route's words. None when allowed.
+    message: str | None = None
 
 
 @dataclass(frozen=True)
@@ -99,6 +107,8 @@ class FindingActions:
     remove_marking: Action
     suggest: Action
     decide_suggestions: Action
+    hide: Action
+    show: Action
 
 
 @dataclass(frozen=True)
@@ -118,8 +128,8 @@ class PersonActions:
 class _NothingToDoError(AppError):
     """A reason there is nothing to do, which no route raises."""
 
-    def __init__(self, code: str) -> None:
-        super().__init__(code=code)
+    def __init__(self, code: str, message: str | None = None) -> None:
+        super().__init__(message, code=code)
 
 
 def _action(*checks: Callable[[], None]) -> Action:
@@ -128,7 +138,7 @@ def _action(*checks: Callable[[], None]) -> Action:
         for check in checks:
             check()
     except AppError as refused:
-        return Action(False, refused.code)
+        return Action(False, refused.code, refused.message)
     return Action(True)
 
 
@@ -149,9 +159,9 @@ def _level_beside(finding: Finding, step: int) -> Sensitivity | None:
     return SENSITIVITY_ORDER[rank] if 0 <= rank < len(SENSITIVITY_ORDER) else None
 
 
-def _nothing(code: str) -> Callable[[], None]:
+def _nothing(code: str, message: str | None = None) -> Callable[[], None]:
     def check() -> None:
-        raise _NothingToDoError(code)
+        raise _NothingToDoError(code, message)
 
     return check
 
@@ -187,6 +197,13 @@ def finding_actions(
                 return
         raise _NothingToDoError(NOTHING_TO_VERIFY)
 
+    def not_own() -> None:
+        if user.has_id(finding.author_id):
+            raise moderation.OwnContentError()
+
+    # What `set_hidden` checks of a moderator and a finding before its state.
+    moderating = (lambda: moderation.check_moderator(user), not_own)
+
     def unanswered() -> None:
         if mine is not None:
             raise _NothingToDoError(ALREADY_ANSWERED if mine.withdrawn_at is None else ANSWER_WITHDRAWN)
@@ -218,7 +235,15 @@ def finding_actions(
         remove_marking=_action(lambda: moderation.check_admin(user), lambda: keeping.check_orphaned(keeper)),
         suggest=_action(lambda: suggestions.check_may_suggest(finding, user)),
         decide_suggestions=_action(lambda: findings.check_keeper(finding, user)),
+        hide=_action(*moderating, lambda: _hidden_is(finding, hidden=False)),
+        show=_action(*moderating, lambda: _hidden_is(finding, hidden=True)),
     )
+
+
+def _hidden_is(finding: Finding, *, hidden: bool) -> None:
+    """Refuse as `set_hidden` does when the finding is already as the change would leave it."""
+    if (finding.hidden_at is not None) != hidden:
+        raise moderation.NotHiddenError() if hidden else moderation.AlreadyHiddenError()
 
 
 def evidence_actions(finding: Finding, evidence: Evidence, viewer: User | None) -> EvidenceActions:
@@ -238,7 +263,8 @@ def person_actions(target: User, moderator: User) -> PersonActions:
 
     def present() -> None:
         if target.is_deleted:
-            raise UserNotFoundError()
+            # The routes say there's nobody by the handle. The moderator is looking at the account.
+            raise UserNotFoundError("Their account is deleted, so nothing can be changed.")
 
     def not_banned() -> None:
         if target.is_banned:
@@ -255,7 +281,9 @@ def person_actions(target: User, moderator: User) -> PersonActions:
         return _action(
             present,
             lambda: moderation.check_role_change(moderator, target, role),
-            _nothing(CURRENT_ROLE) if Role(target.role) is role else lambda: None,
+            _nothing(CURRENT_ROLE, "This is the role they have now.")
+            if Role(target.role) is role
+            else lambda: None,
         )
 
     return PersonActions(

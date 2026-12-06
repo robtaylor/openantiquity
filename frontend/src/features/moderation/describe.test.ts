@@ -155,16 +155,14 @@ describe("who may do what", () => {
 });
 
 describe("what a moderator is offered for one person", () => {
-  it("offers exactly what the server allows, and says in a sentence why each other thing isn't", () => {
+  it("offers exactly what the server allows, and says why each other thing isn't in the server's words", () => {
     expect(personOffer(modPersonFixture())).toEqual({
       roles: ["expert"],
       ban: "ban",
       refusals: [
         { what: "Trusted member", why: "A member needs 50 points to be made trusted, and they have 12 points." },
-        {
-          what: "Moderator or admin",
-          why: "Nobody changes their own role, admins are made outside OpenAntiquity, and only an admin makes or unmakes a moderator.",
-        },
+        { what: "Moderator", why: "Only an admin makes or unmakes a moderator." },
+        { what: "Admin", why: "Admins are made and unmade outside OpenAntiquity." },
       ],
     });
   });
@@ -174,11 +172,9 @@ describe("what a moderator is offered for one person", () => {
       roles: [],
       ban: "unban",
       refusals: [
-        { what: "Member, trusted member or archaeologist", why: "Their role can't change while they're banned." },
-        {
-          what: "Moderator or admin",
-          why: "Nobody changes their own role, admins are made outside OpenAntiquity, and only an admin makes or unmakes a moderator.",
-        },
+        { what: "Member, trusted member or archaeologist", why: "This account is banned. Lift the ban first." },
+        { what: "Moderator", why: "Only an admin makes or unmakes a moderator." },
+        { what: "Admin", why: "Admins are made and unmade outside OpenAntiquity." },
       ],
     });
   });
@@ -196,23 +192,24 @@ describe("what a moderator is offered for one person", () => {
     expect(offer.roles).toEqual([]);
     expect(offer.ban).toBeNull();
     expect(offer.refusals).toEqual([
-      { what: "Ban", why: "Nobody does this to themselves or to an admin, and only an admin does it to a moderator." },
+      { what: "Ban", why: "Only an admin can ban or unban a moderator." },
       {
-        what: "Member, trusted member, archaeologist, moderator or admin",
-        why: "Nobody changes their own role, admins are made outside OpenAntiquity, and only an admin makes or unmakes a moderator.",
+        what: "Member, trusted member, archaeologist or moderator",
+        why: "Only an admin makes or unmakes a moderator.",
       },
+      { what: "Admin", why: "Admins are made and unmade outside OpenAntiquity." },
     ]);
     // Banned, and out of reach: it is the lifting that is refused.
     const banned = personOffer(bannedPersonFixture({ actions: OUT_OF_REACH_ACTIONS }));
     expect(banned.refusals[0]?.what).toBe("Lift the ban");
   });
 
-  it("shows a role or a reason this build has no words for by what the server sends", () => {
+  it("shows a role this build has no words for by what the server sends, and a refusal with no message plainly", () => {
     const person = modPersonFixture();
     const actions = {
       ...person.actions,
-      ban: { allowed: false, reason: "cooling_off" },
-      roles: { ...person.actions.roles, field_officer: { allowed: true, reason: null } },
+      ban: { allowed: false, reason: "cooling_off", message: null },
+      roles: { ...person.actions.roles, field_officer: { allowed: true, reason: null, message: null } },
     };
     const offer = personOffer({ ...person, actions });
     expect(offer.roles).toEqual(["expert", "field_officer"]);

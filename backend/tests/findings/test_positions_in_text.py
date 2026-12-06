@@ -21,7 +21,7 @@ from fieldclub.schemas.findings import CommentOut, EvidenceOut, FindingDetail, F
 from fieldclub.schemas.mentions import MentionOut
 from fieldclub.services import findings, sensitivity
 from fieldclub.services.text_positions import PLACEHOLDER
-from fieldclub.vocab import EvidenceKind, FeatureClass, InvestigationItemKind, Sensitivity, Visible
+from fieldclub.vocab import EvidenceKind, FeatureClass, InvestigationItemKind, Sensitivity, StepCause, Visible
 from tests.findings.support import API, add_desk_evidence, answer, create, point
 from tests.helpers import ClientAs, MakeUser, error_code
 from tests.investigations.support import add, make
@@ -311,7 +311,7 @@ def test_a_stale_hidden_title_catches_up_the_next_time_the_finding_is_saved(
         db.execute(update(Finding).where(Finding.id == finding.id).values(title_public=stale))
         db.commit()
         db.refresh(finding)
-        findings.reassess(db, findings.lock(db, finding), None)
+        findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
         db.commit()
         db.refresh(finding)
         assert finding.title_public == f"Bank at {PLACEHOLDER}"

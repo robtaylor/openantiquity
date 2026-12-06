@@ -14,7 +14,7 @@ import time_machine
 from sqlalchemy.orm import Session
 
 from fieldclub.models import Finding, User
-from fieldclub.vocab import FeatureClass, Period, Visible
+from fieldclub.vocab import FeatureClass, Period, StepCause, Visible
 from tests.findings.support import API, answer, create
 from tests.helpers import ClientAs, MakeFinding, MakeUser, error_code
 
@@ -71,7 +71,7 @@ def test_a_view_cannot_smuggle_anything_onto_a_card(
     )
     from fieldclub.services import findings
 
-    findings.reassess(db, findings.lock(db, finding), None)
+    findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
     db.commit()
     (card,) = client_as(make_user()).get(f"{API}/review/next").json()["items"]
     assert card["view_state"] == {**dict.fromkeys(VIEW_KEYS), "layer": "slope", "pitch": 40}

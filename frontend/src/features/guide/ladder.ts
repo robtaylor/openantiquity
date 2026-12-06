@@ -52,10 +52,38 @@ export function timesWords(value: number): string {
   return value === 2 ? "twice" : `${numberWords(value)} times`;
 }
 
-/** "A member's answer counts for 1, a trusted member's for 1.5 and an archaeologist's for 3." */
+/** Whose answer each weight in `ladder.weights` is, in the order the guide names them. */
+const WHOSE: readonly [keyof Meta["ladder"]["weights"], string][] = [
+  ["member", "a member's"],
+  ["trusted", "a trusted member's"],
+  ["expert", "an archaeologist's"],
+  ["moderator", "a moderator's"],
+  ["admin", "an admin's"],
+];
+
+/**
+ * "A member's answer counts for 1, a trusted member's, a moderator's or an
+ * admin's for 1.5 and an archaeologist's for 3." Every role `ladder.weights`
+ * gives is named: beside the role whose weight it shares, or with its own
+ * weight when it shares none. A server older than `moderator` and `admin`
+ * gives neither, and they aren't named.
+ */
 export function weightWords(meta: Meta): string {
-  const { member, trusted, expert } = meta.ladder.weights;
-  return `A member's answer counts for ${numberWords(member)}, a trusted member's for ${numberWords(trusted)} and an archaeologist's for ${numberWords(expert)}.`;
+  const groups: { weight: number; whose: string[] }[] = [];
+  for (const [role, whose] of WHOSE) {
+    const weight = meta.ladder.weights[role];
+    if (weight === undefined) continue;
+    const group = groups.find((each) => each.weight === weight);
+    if (group) group.whose.push(whose);
+    else groups.push({ weight, whose: [whose] });
+  }
+  const parts = groups.map(({ weight, whose }, index) => {
+    const people = listWords(whose, "or");
+    return index === 0
+      ? `${people.charAt(0).toUpperCase()}${people.slice(1)} answer counts for ${numberWords(weight)}`
+      : `${people} for ${numberWords(weight)}`;
+  });
+  return `${listWords(parts, "and")}.`;
 }
 
 export interface RuleWords {

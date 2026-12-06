@@ -89,6 +89,12 @@ class MentionKindOut(ApiModel):
     label: str
 
 
+class StepCauseOut(ApiModel):
+    id: str
+    # A sentence the timeline shows under a step that no item on the page explains.
+    label: str
+
+
 class RecordCategoryOut(ApiModel):
     id: str
     label: str
@@ -164,6 +170,9 @@ class SensitivityLevelOut(ApiModel):
     # The sentence for someone shown only the square: why, and what would
     # change it. Null for `open`, which nobody sees as a square.
     square_sentence: str | None
+    # Who a download gives the exact place to, when fewer people than the page shows it to.
+    # Null when a download gives the same as the page.
+    downloads: str | None
     # The viewers who see the exact place: `signed_out`, `member`, `finder`,
     # `trusted`, `expert` and `moderator` (admins count as moderators).
     exact_for: list[SensitivityViewer]
@@ -185,6 +194,8 @@ class Vocab(BaseModel):
     link_coverages: list[LinkCoverageOut]
     link_verified: list[LinkVerifiedOut]
     sensitivity_levels: list[SensitivityLevelOut]
+    # What may move a finding a step on the ladder, as a finding's `steps` name it.
+    step_causes: list[StepCauseOut]
 
 
 # --------------------------------------------------------------------------
@@ -419,11 +430,13 @@ class TerrainState(BaseModel):
 
 
 class LadderWeights(BaseModel):
-    """The weight one person's agreement carries. Moderators and admins count as trusted."""
+    """The weight one person's agreement carries, for every role."""
 
     member: float
     trusted: float
     expert: float
+    moderator: float
+    admin: float
 
 
 class SeenRule(BaseModel):

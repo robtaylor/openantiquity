@@ -8,7 +8,10 @@ import {
   EXPERT,
   evidenceFixture,
   FINDER,
+  HIDDEN_MODERATOR_ACTIONS,
+  MODERATOR_ACTIONS,
   OTHER,
+  OWN_MODERATOR_ACTIONS,
   seenFixture,
   suggestionsFixture,
 } from "../../test/fixtures/findingPage.js";
@@ -208,18 +211,27 @@ describe("moderating on a finding's page", () => {
 
   it("lets a moderator hide someone else's finding and lower its level, each with a reason", async () => {
     const user = userEvent.setup();
-    const finding = seenFixture({ sensitivity: "protected", evidence: [evidenceFixture({ contributor: EXPERT })] });
-    const { panel, routes } = await open(finding, MODERATOR);
+    let finding = seenFixture({
+      sensitivity: "protected",
+      evidence: [evidenceFixture({ contributor: EXPERT })],
+      actions: { ...MODERATOR_ACTIONS, raise_level: { allowed: false, reason: "highest_level" } },
+    });
+    const routes = serve(finding, MODERATOR);
+    routes.on("GET /findings/f-ring", () => json(finding));
+    const { panel } = await open(finding, MODERATOR, routes);
     routes.on("PUT /mod/findings/f-ring/sensitivity", () => json({ ...finding, sensitivity: "open" }));
-    routes.on("POST /mod/findings/f-ring/hide", () =>
-      json({ target_kind: "finding", target_id: "f-ring", hidden: true, hidden_at: "2026-11-11T10:00:00Z" }),
-    );
+    routes.on("POST /mod/findings/f-ring/hide", () => {
+      finding = { ...finding, actions: HIDDEN_MODERATOR_ACTIONS };
+      return json({ target_kind: "finding", target_id: "f-ring", hidden: true, hidden_at: "2026-11-11T10:00:00Z" });
+    });
     const section = within(
       (await panel.findByRole("heading", { name: "Moderation" })).closest("section") as HTMLElement,
     );
     await user.click(await section.findByRole("button", { name: "Change its level" }));
     let dialog = within(await screen.findByRole("dialog", { name: "Change its level" }));
     expect(dialog.getByRole("button", { name: "Change it" })).toBeDisabled();
+    // Only the levels the finding's actions allow: down to open, and nothing higher.
+    expect(dialog.getAllByRole("radio")).toHaveLength(1);
     await user.click(dialog.getByRole("radio", { name: "Open" }));
     await user.type(dialog.getByLabelText("Why"), "A field boundary, not a barrow.");
     await user.click(dialog.getByRole("button", { name: "Change it" }));
@@ -230,18 +242,36 @@ describe("moderating on a finding's page", () => {
       }),
     );
 
-    await waitFor(() => expect(section.getByRole("button", { name: "Hide it" })).toBeEnabled());
     await user.click(section.getByRole("button", { name: "Hide it" }));
     dialog = within(await screen.findByRole("dialog", { name: "Hide this finding?" }));
     await user.type(dialog.getByLabelText("Why"), "Asked by the landowner.");
     await user.click(dialog.getByRole("button", { name: "Hide it" }));
     expect(await section.findByRole("button", { name: "Show it again" })).toBeInTheDocument();
     expect(section.getByText(/This finding is hidden/)).toBeInTheDocument();
+    // Whether it is hidden comes from the finding's own actions, not the moderation log.
+    expect(routes.callsTo("GET /mod/actions")).toHaveLength(0);
+  });
+
+  it("offers the section by the finding's actions, not by the viewer's role", async () => {
+    const finding = seenFixture();
+    const { panel } = await open(finding, MODERATOR);
+    await panel.findByText(COMMENT.body ?? "");
+    expect(panel.queryByRole("heading", { name: "Moderation" })).toBeNull();
+  });
+
+  it("draws the page from a server older than hide and show, during a rolling deploy", async () => {
+    const { hide: _hide, show: _show, ...older } = MODERATOR_ACTIONS;
+    const finding = seenFixture({ actions: older as FindingDetail["actions"] });
+    const { panel } = await open(finding, MODERATOR);
+    await panel.findByText(COMMENT.body ?? "");
+    // It offers what it can't be sure of to nobody, and the rest of the page draws.
+    expect(panel.queryByRole("heading", { name: "Moderation" })).toBeNull();
   });
 
   it("gives a moderator none of it on their own finding", async () => {
     const own = meFixture({ handle: FINDER.handle, display_name: FINDER.display_name, role: "moderator" });
-    const { panel } = await open(seenFixture(), own, serve(seenFixture(), own, [commentFixture({ author: FINDER })]));
+    const finding = seenFixture({ actions: OWN_MODERATOR_ACTIONS });
+    const { panel } = await open(finding, own, serve(finding, own, [commentFixture({ author: FINDER })]));
     await panel.findByText(COMMENT.body ?? "");
     expect(panel.queryByRole("heading", { name: "Moderation" })).toBeNull();
     expect(panel.queryByRole("button", { name: /^Hide/ })).toBeNull();

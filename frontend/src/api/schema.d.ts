@@ -3139,9 +3139,11 @@ export interface components {
             decide_suggestions: components["schemas"]["ActionOut"];
             edit: components["schemas"]["ActionOut"];
             hand_on: components["schemas"]["ActionOut"];
+            hide: components["schemas"]["ActionOut"];
             lower_level: components["schemas"]["ActionOut"];
             raise_level: components["schemas"]["ActionOut"];
             remove_marking: components["schemas"]["ActionOut"];
+            show: components["schemas"]["ActionOut"];
             suggest: components["schemas"]["ActionOut"];
             take_keeping: components["schemas"]["ActionOut"];
             verify: components["schemas"]["ActionOut"];
@@ -3216,6 +3218,8 @@ export interface components {
             state: components["schemas"]["FindingState"];
             /** State Reason */
             state_reason: string | null;
+            /** Steps */
+            steps: components["schemas"]["LadderStepOut"][];
             tier: components["schemas"]["Tier"];
             /** Title */
             title: string;
@@ -3417,11 +3421,13 @@ export interface components {
             county: string | null;
             /** Elevation */
             elevation: number | null;
+            /** Elevation Note */
+            elevation_note: string | null;
             /**
              * Elevation Status
              * @enum {string}
              */
-            elevation_status: "ready" | "preparing" | "failed" | "not_mirrored" | "none";
+            elevation_status: "ready" | "preparing" | "failed" | "not_mirrored" | "not_fetched" | "none";
             /** Grid Ref */
             grid_ref: string | null;
             /** Lat */
@@ -3707,14 +3713,36 @@ export interface components {
             weights: components["schemas"]["LadderWeights"];
         };
         /**
+         * LadderStepOut
+         * @description One step the finding took on the ladder, oldest first on its page. It names nobody.
+         */
+        LadderStepOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            cause: components["schemas"]["ShownStepCause"] | null;
+            /** Evidence Id */
+            evidence_id: number | null;
+            /** Id */
+            id: number;
+            tier_from: components["schemas"]["Tier"];
+            tier_to: components["schemas"]["Tier"];
+        };
+        /**
          * LadderWeights
-         * @description The weight one person's agreement carries. Moderators and admins count as trusted.
+         * @description The weight one person's agreement carries, for every role.
          */
         LadderWeights: {
+            /** Admin */
+            admin: number;
             /** Expert */
             expert: number;
             /** Member */
             member: number;
+            /** Moderator */
+            moderator: number;
             /** Trusted */
             trusted: number;
         };
@@ -4701,16 +4729,29 @@ export interface components {
             label: string;
         };
         /**
+         * PersonActionOut
+         * @description One thing a moderator may or may not do to a person, with the route's own message when not.
+         */
+        PersonActionOut: {
+            /** Allowed */
+            allowed: boolean;
+            /** Message */
+            message: string | null;
+            /** Reason */
+            reason: string | null;
+        };
+        /**
          * PersonActionsOut
          * @description What this moderator may do to the person, in the shape a finding page's actions take.
          *
-         *     Each is `{allowed, reason}`, and `reason` is the code the route would
-         *     refuse with, or `current_role` for the role the person has now.
+         *     Each is `{allowed, reason, message}`. `reason` is the code the route would
+         *     refuse with, or `current_role` for the role the person has now, and
+         *     `message` its words.
          */
         PersonActionsOut: {
-            ban: components["schemas"]["ActionOut"];
+            ban: components["schemas"]["PersonActionOut"];
             roles: components["schemas"]["RoleActionsOut"];
-            unban: components["schemas"]["ActionOut"];
+            unban: components["schemas"]["PersonActionOut"];
         };
         /**
          * PointKind
@@ -5312,6 +5353,7 @@ export interface components {
             note: string | null;
             /** Open On Target */
             open_on_target: number;
+            person_actions: components["schemas"]["PersonActionsOut"] | null;
             reason: components["schemas"]["ReportReason"];
             reporter: components["schemas"]["PublicUser"];
             /** Resolved At */
@@ -5419,11 +5461,11 @@ export interface components {
          * @description Whether the moderator may give the person each role, through `PUT /mod/users/{handle}/role`.
          */
         RoleActionsOut: {
-            admin: components["schemas"]["ActionOut"];
-            expert: components["schemas"]["ActionOut"];
-            member: components["schemas"]["ActionOut"];
-            moderator: components["schemas"]["ActionOut"];
-            trusted: components["schemas"]["ActionOut"];
+            admin: components["schemas"]["PersonActionOut"];
+            expert: components["schemas"]["PersonActionOut"];
+            member: components["schemas"]["PersonActionOut"];
+            moderator: components["schemas"]["PersonActionOut"];
+            trusted: components["schemas"]["PersonActionOut"];
         };
         /** RoleIn */
         RoleIn: {
@@ -5505,6 +5547,8 @@ export interface components {
          * @description The words for one location level (Decision 0005), true of `services.sensitivity`.
          */
         SensitivityLevelOut: {
+            /** Downloads */
+            downloads: string | null;
             /** Exact For */
             exact_for: components["schemas"]["SensitivityViewer"][];
             id: components["schemas"]["Sensitivity"];
@@ -5604,6 +5648,20 @@ export interface components {
             /** Suggestions */
             suggestions?: components["schemas"]["SuggestionOut"][];
         };
+        /**
+         * ShownStepCause
+         * @description A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
+         *
+         *     `counts_changed` stands for every step that came from a change to what
+         *     counts, up or down: a second look taken back, a moderator hiding or
+         *     showing evidence again, and a change to someone's role or standing, a
+         *     ban and its lifting included. Before causes were served, a reader
+         *     couldn't tell these apart, and shouldn't now: a look taken back records
+         *     no event of its own, and a ban gives a step to every finding the person
+         *     added to at once.
+         * @enum {string}
+         */
+        ShownStepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "counts_changed" | "withdrawn";
         /** SourceOut */
         SourceOut: {
             /** Access */
@@ -5743,6 +5801,13 @@ export interface components {
          * @enum {string}
          */
         StateReason: "not_visible" | "modern" | "natural" | "artefact" | "ground_check";
+        /** StepCauseOut */
+        StepCauseOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * Strand
          * @enum {string}
@@ -6141,6 +6206,8 @@ export interface components {
             sensitivity_levels: components["schemas"]["SensitivityLevelOut"][];
             /** States */
             states: components["schemas"]["State"][];
+            /** Step Causes */
+            step_causes: components["schemas"]["StepCauseOut"][];
             /** Tiers */
             tiers: components["schemas"]["TierOut"][];
         };

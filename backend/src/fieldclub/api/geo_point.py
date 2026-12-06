@@ -44,9 +44,12 @@ class GeoPoint(BaseModel):
     # national overview's, to the nearest 8 m cell, and the status says why:
     # `preparing` while it is being added (a map tile or profile here asked
     # for it), `failed` while its last attempt's failure is remembered, and
-    # `not_mirrored` when nothing has asked for it. `none` outside the 1 m
-    # data. This read never waits for data, nor starts fetching it.
+    # `not_mirrored` when nothing has asked for it, and `not_fetched` on a
+    # server that adds nothing to its mirror. `none` outside the 1 m data.
+    # This read never waits for data, nor starts fetching it.
     elevation_status: HeightStatus
+    # Why the height isn't from the 1 m data, in a sentence, or null when it is (`HEIGHT_NOTES`).
+    elevation_note: str | None
     # The boundary sources that gave the nation and county, whose attribution goes with them.
     sources: list[SourceRef]
     # The nearest settlement within 10 km, or null.
@@ -88,6 +91,7 @@ def point(
         county=place.county,
         elevation=height.elevation,
         elevation_status=height.status,
+        elevation_note=height.note,
         sources=[source_ref(source) for source in locality_sources(db, place)],
         place=_nearby(db, lon, lat),
     )

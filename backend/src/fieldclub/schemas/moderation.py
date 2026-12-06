@@ -14,6 +14,7 @@ from fieldclub.models import Finding, User
 from fieldclub.schemas.common import ApiModel, PublicUser, RequestModel
 from fieldclub.schemas.findings import ActionOut, FindingSummary, PathOut
 from fieldclub.schemas.media import REASON_MAX, media_url
+from fieldclub.services import actions as person_rules
 from fieldclub.services import keeping, moderation
 from fieldclub.services.actions import PersonActions
 from fieldclub.vocab import (
@@ -129,6 +130,51 @@ class TargetOut(ApiModel):
         )
 
 
+class PersonActionOut(ActionOut):
+    """One thing a moderator may or may not do to a person, with the route's own message when not."""
+
+    # Null when allowed. Otherwise what the route would answer, in its words.
+    message: str | None
+
+    @classmethod
+    def build(cls, action: person_rules.Action) -> PersonActionOut:
+        return cls(allowed=action.allowed, reason=action.reason, message=action.message)
+
+
+class RoleActionsOut(ApiModel):
+    """Whether the moderator may give the person each role, through `PUT /mod/users/{handle}/role`."""
+
+    member: PersonActionOut
+    trusted: PersonActionOut
+    expert: PersonActionOut
+    moderator: PersonActionOut
+    admin: PersonActionOut
+
+
+class PersonActionsOut(ApiModel):
+    """What this moderator may do to the person, in the shape a finding page's actions take.
+
+    Each is `{allowed, reason, message}`. `reason` is the code the route would
+    refuse with, or `current_role` for the role the person has now, and
+    `message` its words.
+    """
+
+    ban: PersonActionOut
+    unban: PersonActionOut
+    roles: RoleActionsOut
+
+    @classmethod
+    def build(cls, actions: PersonActions) -> PersonActionsOut:
+        assert set(actions.roles) == set(Role), "every role is answered"
+        return cls(
+            ban=PersonActionOut.build(actions.ban),
+            unban=PersonActionOut.build(actions.unban),
+            roles=RoleActionsOut(
+                **{role.value: PersonActionOut.build(action) for role, action in actions.roles.items()}
+            ),
+        )
+
+
 class ReportOut(ApiModel):
     id: int
     created_at: datetime
@@ -143,10 +189,14 @@ class ReportOut(ApiModel):
     due_at: datetime | None
     resolved_by: PublicUser | None
     resolved_at: datetime | None
+    # For a reported person, what this moderator may do to them, as `GET /mod/users/{handle}`
+    # gives it. Null for anything else.
+    person_actions: PersonActionsOut | None
 
     @classmethod
-    def build(cls, queued: moderation.QueuedReport) -> ReportOut:
+    def build(cls, queued: moderation.QueuedReport, moderator: User) -> ReportOut:
         report = queued.report
+        person = queued.target.owner if queued.target.kind is ReportTarget.USER else None
         return cls(
             id=report.id,
             created_at=report.created_at,
@@ -159,6 +209,9 @@ class ReportOut(ApiModel):
             due_at=queued.due_at,
             resolved_by=PublicUser.from_user(queued.resolver) if queued.resolver is not None else None,
             resolved_at=report.resolved_at,
+            person_actions=PersonActionsOut.build(person_rules.person_actions(person, moderator))
+            if person is not None
+            else None,
         )
 
 
@@ -205,39 +258,6 @@ class ModUser(ApiModel):
             created_at=user.created_at,
             banned=user.is_banned,
             banned_at=user.banned_at,
-        )
-
-
-class RoleActionsOut(ApiModel):
-    """Whether the moderator may give the person each role, through `PUT /mod/users/{handle}/role`."""
-
-    member: ActionOut
-    trusted: ActionOut
-    expert: ActionOut
-    moderator: ActionOut
-    admin: ActionOut
-
-
-class PersonActionsOut(ApiModel):
-    """What this moderator may do to the person, in the shape a finding page's actions take.
-
-    Each is `{allowed, reason}`, and `reason` is the code the route would
-    refuse with, or `current_role` for the role the person has now.
-    """
-
-    ban: ActionOut
-    unban: ActionOut
-    roles: RoleActionsOut
-
-    @classmethod
-    def build(cls, actions: PersonActions) -> PersonActionsOut:
-        assert set(actions.roles) == set(Role), "every role is answered"
-        return cls(
-            ban=ActionOut.build(actions.ban),
-            unban=ActionOut.build(actions.unban),
-            roles=RoleActionsOut(
-                **{role.value: ActionOut.build(action) for role, action in actions.roles.items()}
-            ),
         )
 
 

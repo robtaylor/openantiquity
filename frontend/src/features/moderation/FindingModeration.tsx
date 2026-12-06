@@ -1,73 +1,68 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Shield } from "lucide-react";
 import { useState } from "react";
 import type { Meta } from "../../api/meta.js";
 import { Button } from "../../ui/Button.js";
-import { useSession } from "../account/session.js";
 import { toastFailure } from "../finding/feedback.js";
 import { LevelChooser } from "../finding/LevelChooser.js";
 import { useApplyFinding, useOptimisticFinding } from "../finding/useFinding.js";
-import { type FindingDetail, SENSITIVITIES, type Sensitivity } from "../findings/types.js";
-import { isModerator } from "./access.js";
-import { fetchActions, setHidden, setLevel } from "./api.js";
+import { findingKeys } from "../findings/keys.js";
+import { type FindingDetail, isSensitivity, type Sensitivity } from "../findings/types.js";
+import { setHidden, setLevel } from "./api.js";
 import { HIDING } from "./HideButton.js";
-import { moderationKeys } from "./keys.js";
 import { ReasonDialog } from "./ReasonDialog.js";
 
+const REFUSED = { allowed: false, reason: null } as const;
+
 /**
- * Whether a finding is hidden. A finding's page doesn't say, so this reads
- * the newest entry about it in the moderation log, which every hide and
- * show writes, and which carries the finding as it is now.
+ * The levels a moderator may move the finding to: the next one down and the
+ * next one up, each as the finding's `actions` allow, in `/meta`'s order.
  */
-function useFindingHidden(publicId: string, enabled: boolean) {
-  const target = { kind: "finding" as const, ref: publicId };
-  const query = useQuery({
-    queryKey: moderationKeys.actions(target),
-    queryFn: ({ signal }) => fetchActions({ target }, signal),
-    enabled,
-  });
-  // A change shows at once, ahead of the log being asked for again.
-  const [shown, setShown] = useState<boolean | null>(null);
-  const logged = query.data?.items[0]?.target.hidden ?? false;
-  return {
-    known: query.isSuccess,
-    hidden: shown ?? logged,
-    setShown,
-    refetch: () => void query.refetch(),
-  };
+function levelChoices(meta: Meta, finding: FindingDetail): Sensitivity[] {
+  const order = meta.vocab.sensitivity_levels.map((level) => level.id);
+  const at = order.indexOf(finding.sensitivity);
+  const { lower_level: lower, raise_level: raise } = finding.actions;
+  return [lower.allowed ? order[at - 1] : undefined, raise.allowed ? order[at + 1] : undefined].filter(isSensitivity);
 }
 
 /**
  * A moderator's controls on someone else's finding: hide it or show it
- * again, and set its level, lower as well as higher, each with a reason for
- * the log. A moderator's own finding gets none of these, since the server
- * refuses them (`own_content`).
+ * again, and set its level, each with a reason for the log. The finding's
+ * `actions` say which: `hide` and `show`, of which one is allowed to a
+ * moderator and so says whether it is hidden, and `lower_level` and
+ * `raise_level`. Anyone else, a moderator on their own finding included,
+ * is refused both `hide` and `show`, and gets nothing.
  */
 export function FindingModeration({ meta, finding }: { meta: Meta; finding: FindingDetail }) {
-  const session = useSession();
   const applyFinding = useApplyFinding();
   const optimistic = useOptimisticFinding(finding.public_id);
   const client = useQueryClient();
-  const allowed = isModerator(session.role) && session.ready && session.me?.handle !== finding.author.handle;
-  const state = useFindingHidden(finding.public_id, allowed);
+  // A server older than `hide` and `show`, during a rolling deploy, sends neither (Decision 0033).
+  // Without them nothing here can be offered for certain, so the section waits for the new server.
+  const hideAction = finding.actions.hide ?? REFUSED;
+  const showAction = finding.actions.show ?? REFUSED;
+  // Shown at once, ahead of the finding being asked for again.
+  const [shown, setShown] = useState<boolean | null>(null);
+  const hidden = shown ?? showAction.allowed;
   const [dialog, setDialog] = useState<"hide" | "level" | null>(null);
-  const others = SENSITIVITIES.filter((level) => level !== finding.sensitivity);
+  const choices = levelChoices(meta, finding);
   const [level, setChosen] = useState<Sensitivity | null>(null);
-  if (!allowed) return null;
+  if (!hideAction.allowed && !showAction.allowed) return null;
 
   async function hide(reason: string): Promise<void> {
-    const next = !state.hidden;
-    state.setShown(next);
+    const next = !hidden;
+    setShown(next);
     try {
       await setHidden("finding", finding.public_id, next, reason);
-      state.refetch();
+      await client.invalidateQueries({ queryKey: findingKeys.detail(finding.public_id) });
+      setShown(null);
       for (const queryKey of [
         ["findings", "bbox"],
         ["findings", "list"],
       ])
         void client.invalidateQueries({ queryKey });
     } catch (error) {
-      state.setShown(!next);
+      setShown(null);
       toastFailure(next ? "The finding couldn't be hidden." : "The finding couldn't be shown again.", error);
     }
   }
@@ -87,37 +82,38 @@ export function FindingModeration({ meta, finding }: { meta: Meta; finding: Find
       <h3 id="fc-moderation-title">Moderation</h3>
       <p className="fc-finding__hint">
         Only moderators see this. Each change goes in the moderation log with your reason.
-        {state.hidden ? " This finding is hidden: only its finder and moderators can find it." : ""}
+        {hidden ? " This finding is hidden: only its finder and moderators can find it." : ""}
       </p>
       <div className="fc-finding__tools">
         <Button
           size="sm"
-          icon={state.hidden ? <Eye size={15} aria-hidden /> : <EyeOff size={15} aria-hidden />}
-          disabled={!state.known}
+          icon={hidden ? <Eye size={15} aria-hidden /> : <EyeOff size={15} aria-hidden />}
           onClick={() => setDialog("hide")}
         >
-          {state.hidden ? "Show it again" : "Hide it"}
+          {hidden ? "Show it again" : "Hide it"}
         </Button>
-        <Button
-          size="sm"
-          icon={<Shield size={15} aria-hidden />}
-          onClick={() => {
-            setChosen(null);
-            setDialog("level");
-          }}
-        >
-          Change its level
-        </Button>
+        {choices.length > 0 ? (
+          <Button
+            size="sm"
+            icon={<Shield size={15} aria-hidden />}
+            onClick={() => {
+              setChosen(null);
+              setDialog("level");
+            }}
+          >
+            Change its level
+          </Button>
+        ) : null}
       </div>
       {dialog === "hide" ? (
         <ReasonDialog
-          title={state.hidden ? "Show this finding again?" : "Hide this finding?"}
-          confirmLabel={state.hidden ? "Show it again" : "Hide it"}
-          danger={!state.hidden}
+          title={hidden ? "Show this finding again?" : "Hide this finding?"}
+          confirmLabel={hidden ? "Show it again" : "Hide it"}
+          danger={!hidden}
           onConfirm={(reason) => void hide(reason)}
           onClose={() => setDialog(null)}
         >
-          <p>{state.hidden ? "Everyone who could find it before will find it again." : HIDING.finding}</p>
+          <p>{hidden ? "Everyone who could find it before will find it again." : HIDING.finding}</p>
         </ReasonDialog>
       ) : null}
       {dialog === "level" ? (
@@ -130,7 +126,7 @@ export function FindingModeration({ meta, finding }: { meta: Meta; finding: Find
           }}
           onClose={() => setDialog(null)}
         >
-          <LevelChooser meta={meta} now={finding.sensitivity} choices={others} chosen={level} onChoose={setChosen} />
+          <LevelChooser meta={meta} now={finding.sensitivity} choices={choices} chosen={level} onChoose={setChosen} />
         </ReasonDialog>
       ) : null}
     </section>

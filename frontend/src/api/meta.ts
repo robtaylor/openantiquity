@@ -215,10 +215,15 @@ export interface NextStepRule {
 export interface SensitivityLevel {
   id: string;
   label: string;
-  /** Who sees the exact place, in a sentence or three, downloads included. */
+  /** Who sees the exact place and who sees the square, in a sentence. An older server adds the downloads rule. */
   who_sees: string;
   /** Why someone shown only the square isn't shown the place, and what would change that. Null for open. */
   square_sentence: string | null;
+  /**
+   * Who a download gives the exact place to, when fewer people than the page
+   * shows it to, or null. Absent from a server older than the field.
+   */
+  downloads?: string | null;
   /** The kinds of viewer who see the exact place, such as "member" or "moderator". */
   exact_for: string[];
 }
@@ -274,6 +279,17 @@ export interface Vocab {
   link_verified: LinkVerifiedTerm[];
   /** Each level's words, lowest first. Checked by `parseMeta`. */
   sensitivity_levels: SensitivityLevel[];
+  /**
+   * What may move a finding a step on the ladder, each with the sentence the
+   * timeline shows. Absent from a server older than the field. Checked by
+   * `parseMeta` when present.
+   */
+  step_causes?: StepCause[];
+}
+
+export interface StepCause {
+  id: string;
+  label: string;
 }
 
 export interface SourceSummary {
@@ -413,6 +429,9 @@ export interface LadderWeights {
   member: number;
   trusted: number;
   expert: number;
+  /** Absent from a server older than the field. Not checked by `parseMeta`. */
+  moderator?: number;
+  admin?: number;
 }
 
 /**
@@ -545,6 +564,7 @@ export function parseMeta(value: unknown): Meta {
         typeof level.label === "string" &&
         typeof level.who_sees === "string" &&
         (level.square_sentence === null || typeof level.square_sentence === "string") &&
+        (level.downloads === undefined || level.downloads === null || typeof level.downloads === "string") &&
         isStringArray(level.exact_for),
       'each of "vocab.sensitivity_levels" needs an id, a label, who sees it and its square sentence',
     );
@@ -556,9 +576,11 @@ export function parseMeta(value: unknown): Meta {
       'each of "vocab.evidence_kinds" needs an id and whether it is a follow-up',
     );
   }
-  // The Open elsewhere panel names every group, area and check by these.
-  for (const key of ["link_shows", "link_coverages", "link_verified"]) {
-    for (const term of vocab[key] as unknown[]) {
+  // The timeline says why a step happened by these. A server older than the field leaves it out.
+  check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
+  // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
+  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes"]) {
+    for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
         `each of "vocab.${key}" needs an id and a label`,

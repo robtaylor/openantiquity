@@ -327,7 +327,8 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
     "link_shows": [{"id": "historic_maps", "label": "Old maps", "description": "..."}],
     "link_coverages": [{"id": "gb", "label": "Great Britain"}],
     "link_verified": [{"id": "redirect_only", "label": "Redirects", "description": "..."}],
-    "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}]
+    "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "downloads": "Downloads give its exact place only to ...", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}],
+    "step_causes": [{"id": "second_look", "label": "Someone took a second look."}]
   },
   "layers": {
     "views": [
@@ -347,7 +348,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
   "notices": {"field_visit": {"england": ["..."], "scotland": ["..."], "wales": ["..."], "northern_ireland": ["..."]}, "field_visit_16_17": "...", "sensitivity": "...", "find_reporting": {"england": {"scheme": "Portable Antiquities Scheme", "url": "https://finds.org.uk/", "text": "..."}}},
   "terrain": {"fine_minzoom": 13, "catalogue_tiles": 5877, "mirrored_tiles": 430, "overview": {"built": true, "built_at": "2026-11-10T09:00:00Z", "tiles": 412, "covers_mirror": false}},
   "ladder": {
-    "weights": {"member": 1.0, "trusted": 1.5, "expert": 3.0},
+    "weights": {"member": 1.0, "trusted": 1.5, "expert": 3.0, "moderator": 1.5, "admin": 1.5},
     "seen": {"weight": 2.0, "observers": 2, "ratio": 0.6666666666666666},
     "corroborated": {"strands": 2, "class_agreement": 0.6666666666666666, "class_people": 2, "class_support": 2.0},
     "probable": {"check_weight": 2.0, "check_margin": 2.0, "seen_without_reviewer": 7.0},
@@ -399,7 +400,8 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 | `report_reasons` | `id`, `label`, `hint`, `due_hours` (null where no deadline applies) | [Moderation](moderation.md) |
 | `next_steps` | `confidence.STEP_RULES`: `id` (the step code), `label` and `description` naming its work for the help-wanted lists, `met_by` (`second_look` or `evidence`), `evidence_kinds`, `record_relations`, `outcome`, `stance`, `endorsement` (`not_needed`, `if_added_by_finder` or `unless_added_by_trusted_other`) and `needs_verification` | [Confidence](confidence.md) |
 | `link_shows`, `link_coverages`, `link_verified` | The words for the `shows`, `coverage` and `verified` values of `GET /context/links` | [Records](records.md) |
-| `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
+| `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, `downloads`, which is null where a download gives the same as the page, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
+| `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it (`vocab.ShownStepCause`), with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
 
 ### `layers`
 
@@ -444,7 +446,7 @@ The confidence engine's `Thresholds`, every field once, and the role weights, re
 
 | Field | Holds |
 |---|---|
-| `weights` | `member`, `trusted`, `expert` |
+| `weights` | Every role's weight: `member`, `trusted`, `expert`, `moderator`, `admin`. `parseMeta` checks the first three, and the interface reads `moderator` and `admin` as optional |
 | `seen` | `weight`, `observers`, `ratio` |
 | `corroborated` | `strands`, `class_agreement`, `class_people`, `class_support` |
 | `probable` | `check_weight`, `check_margin`, `seen_without_reviewer` |
@@ -482,7 +484,8 @@ The limits on a finding's line or shape and the curve's name, from `services.sha
 
 - `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, and `app.preview_pull_request` a whole number above 0 when present;
 - `auth.providers`, each with `id`, `label` and `enabled`, and `auth.age_bands`, a list of text when present;
-- every `vocab` list, each `sensitivity_levels` item's words and `exact_for`, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- every `vocab` list but `step_causes`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- `vocab.step_causes`, when present, a list whose items each have an `id` and a `label`. A server older than the field leaves it out;
 - `sources` a list, and `notices.field_visit_16_17` and `notices.find_reporting`;
 - every number in `shapes` and its `curve`, and every number in each part of `ladder` (`LADDER_FIELDS`);
 - `terrain.fine_minzoom` and `terrain.overview.built`;
@@ -528,9 +531,7 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 | Part | Gap | Tracking |
 |---|---|---|
 | Why outbound HTTP has more than one client | Decision 0001, point 3, says one shared client. `safe_fetch` keeps a guarded client of its own for addresses others chose, and the GB1900 gazetteer connector builds one for its certificate. Both are deliberate, and no decision record holds why | [Decisions to write](../plans/decisions-to-write.md), WS2 |
-| The protected level's words | `vocab.sensitivity_levels[].who_sees` for `protected` is three sentences, with the rule about downloads inside it, not a field of its own | [Interface leftovers](../plans/interface-leftovers.md) |
 | The disputed share | `ladder.disputed.ratio_low` and `ladder.ruled_out.ratio` are 0.33, not an exact fraction | [Interface leftovers](../plans/interface-leftovers.md) |
-| Moderators' and admins' weight | No field of `/meta` says that moderators and admins weigh as trusted. `ladder.weights` has `member`, `trusted` and `expert` alone | [Interface leftovers](../plans/interface-leftovers.md) |
 | The points needed for trusted | No route gives it. The interface holds 50 as `TRUSTED_AT` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | Which parts of moderation a role opens | Copied from the server's checks into `isModerator`, `isAdmin` and `mayApprovePhotos` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |

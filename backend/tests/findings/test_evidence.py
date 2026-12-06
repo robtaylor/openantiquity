@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from fieldclub.models import Evidence, Follow, Media, Record, User
 from fieldclub.services import findings, review
 from fieldclub.services.findings import EvidenceFields, InvalidEvidenceError
-from fieldclub.vocab import EvidenceKind, Outcome, Relation, Stance
+from fieldclub.vocab import EvidenceKind, Outcome, Relation, Stance, StepCause
 from tests.findings.support import API, add_desk_evidence, create
 from tests.helpers import ClientAs, MakeUser, add_record, add_source, error_code
 
@@ -182,7 +182,7 @@ def test_evidence_counts_endorsements_and_disputes_as_the_engine_does(
     db.commit()
     banned.banned_at = datetime.now(UTC)
     db.commit()
-    findings.reassess(db, findings.lock(db, finding), None)
+    findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
     db.commit()
 
     (item,) = client_as(make_user()).get(f"{API}/findings/{finding.public_id}").json()["evidence"]

@@ -17,12 +17,13 @@ This area is what gathers on a finding's page: what the viewer may do there (`ac
 | `following` | Whether this viewer follows the finding |
 | `keeper`, `keeping` | [Findings](findings.md#keeping-and-suggestions) |
 | `actions` | What this viewer may do, below |
+| `steps` | The newest 100 steps on the ladder, oldest first, each `{id, at, tier_from, tier_to, cause, evidence_id}` (`LadderStepOut`), read from the finding's `tier_changed` events by `findings.ladder_steps`. A step names nobody. `cause` is one of `/meta`'s `step_causes`, mapped from the stored cause by `vocab.shown_step_cause`, or null for a step recorded before causes were and for a cause this version doesn't know. A change of class and a change of shape share the cause `edited`, so no step says a protected finding has a shape. A second look taken back, a moderator hiding evidence or showing it again, and a change to someone's role or standing, a ban and its lifting included, share `counts_changed`, so no step says which ([Activity](activity.md#who-a-step-or-a-change-of-state-names)). Every viewer, moderators included, is served the same causes. A banned actor's steps are left out while the ban lasts, as the feed leaves out their rows. A step recorded before causes were that names an item has `cause` `evidence`. A step with a tier this version doesn't know is left out |
 
-Comments, mentions, other people's answers and the timeline's steps aren't in it. Each has its own route.
+Comments, mentions and other people's answers aren't in it. Each has its own route.
 
 ### `actions`
 
-`services/actions.finding_actions` answers, for one viewer, whether they may answer, add evidence, comment, edit, withdraw, raise the level, lower it, verify, hand the marking on, take up an offer of it, take back an orphaned marking's shape, suggest a change to the shape and decide suggestions. Each is `{allowed, reason}` (`ActionOut`). It works each one out by running the check functions its route runs, in the same order, and catching the error a refusal raises, so `reason` is the code the route would refuse with. `evidence_actions` does the same for each evidence item's own `vote` and `verify`.
+`services/actions.finding_actions` answers, for one viewer, whether they may answer, add evidence, comment, edit, withdraw, raise the level, lower it, verify, hand the marking on, take up an offer of it, take back an orphaned marking's shape, suggest a change to the shape, decide suggestions, and, for a moderator, hide the finding or show it again. Each is `{allowed, reason}` (`ActionOut`). It works each one out by running the check functions its route runs, in the same order, and catching the error a refusal raises, so `reason` is the code the route would refuse with. `evidence_actions` does the same for each evidence item's own `vote` and `verify`.
 
 | Action | Route | Checks |
 |---|---|---|
@@ -35,6 +36,7 @@ Comments, mentions, other people's answers and the timeline's steps aren't in it
 | `lower_level` | `PUT /mod/findings/{id}/sensitivity` to the next level down | `moderation.check_moderator`, then `check_may_set_sensitivity` |
 | `verify` | `POST /evidence/{id}/verify` | `findings.check_may_verify`, then some item whose own `verify` is allowed |
 | `hand_on`, `take_keeping`, `remove_marking`, `suggest`, `decide_suggestions` | The keeping, marking and suggestion routes | [Findings](findings.md#keeping-and-suggestions) |
+| `hide`, `show` | `POST /mod/findings/{id}/hide` and `/unhide` | `moderation.check_moderator`, then not the moderator's own (`own_content`), then `already_hidden` or `not_hidden`. Only a moderator learns from them whether the finding is hidden ([Moderation](moderation.md)) |
 
 Every route first takes `Contributor`. A signed-out or banned viewer gets `unauthorised` for every action, someone who hasn't finished the welcome step `onboarding_required`, and someone in an age band below the minimum age setting `below_minimum_age` (`onboarding.check_contributor`). A few reasons are no route's error, because there is nothing to do: `already_answered`, `answer_withdrawn` (the viewer took their answer back), `highest_level`, `lowest_level` and `nothing_to_verify`. Whether someone may answer turns on their own answer alone, never on anyone else's. `person_actions` in the same file is moderation's, for `GET /mod/users/{handle}`.
 
@@ -250,7 +252,7 @@ The backend's tests are `tests/media/` and `tests/test_storage.py`.
 
 - **Entries** are the evidence items whose kind `/meta` gives a `follow_up` of `field` or `official`: the kinds the server logs as `followup_logged` (`services/meta.follow_up`). They are in date order by `occurred_on`, or the day they were added when they have none (`timelineEntries`). Each shows its date, kind, title or reference, who did it and who logged it, its outcome, verification or stance, its note, and its link through `safeHref`, named for its kind and date.
 - **Changes to the shape** are listed among them by their day ([Findings](findings.md#second-looks-and-the-ground-they-cover)).
-- **Steps on the ladder.** The page asks `GET /activity?finding=<public id>&kind=tier_changed&limit=100` (`timeline/api.ts`). Each entry of the answer is an activity event carrying a summary of its finding, not a whole copy: public id, title, class, tier, state and location (`ActivityFinding`). The query key is `findingPageKeys.ladderEvents(id, as)` under the finding's own key, where `as` is the tier and the entries' ids, so the steps are asked for again whenever the finding's key is invalidated, and whenever the tier or the entries change. A step whose `details.evidence_id` names an entry is shown on that entry, up or down. Every other step is an entry of its own by its date: one that names no item, because a second look, a vote, a change of class or shape, moderation, creation or withdrawal caused it, and one whose item isn't an entry, because it is desk evidence or was hidden or deleted. A step whose item is desk evidence still on the page says which kind it was. A step with no item can't say why it happened. A step this build can't place on the ladder says "moved to".
+- **Steps on the ladder** are the finding's own `steps` (`ladderSteps` in `followUps.ts`), so the timeline asks for nothing more. A step whose `evidence_id` names an entry is shown on that entry, up or down. Every other step is an entry of its own by its date: one that names no item, because a second look, a vote, a change of class or shape, moderation, creation or withdrawal caused it, and one whose item isn't an entry, because it is desk evidence or was hidden or deleted. A step whose item is desk evidence still on the page says which kind it was. Any other says why it happened in `/meta`'s `step_causes` words (`causeWords`), or nothing when its cause is null or has no words there. A step this build can't place on the ladder says "moved to".
 
 On one day a follow-up comes before a change of shape, and both before a step. "Add to the timeline" is offered where evidence may be added. It opens `KindChooser.tsx` with the follow-up kinds, then the evidence section's own form for the one chosen, so a visit gets the field-visit rules first.
 
@@ -269,7 +271,7 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 
 - Evidence, votes and answers need the exact place. Comments don't.
 - A finding's page carries all its standing evidence, unpaged.
-- The timeline reads at most 100 steps on the ladder.
+- A finding's page lists at most 100 steps on the ladder, the newest.
 - A mention's preview is cached in one process, so another machine fetches the address again. The fetch budget of 600 an hour is for each process.
 - One photo is decoded at a time in each process. A photo over 15 MB or 50 million pixels is refused. Any format but JPEG, PNG and WebP, HEIC included, is refused.
 - A download holds at most 5,000 findings.
@@ -287,14 +289,13 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 | Comments and following | `backend/src/fieldclub/api/comments.py`, `frontend/src/features/finding/Discussion.tsx` |
 | Mentions, previews and the safe fetch | `backend/src/fieldclub/api/mentions.py`, `services/mentions.py`, `services/unfurl.py`, `safe_fetch.py`, `frontend/src/features/mentions/` |
 | Photos and storage | `backend/src/fieldclub/api/media.py`, `services/media.py`, `storage.py`, `frontend/src/features/photos/` |
-| The follow-up timeline | `frontend/src/features/finding/timeline/` |
+| The follow-up timeline and the steps on the ladder | `backend/src/fieldclub/services/findings.py` (`ladder_steps`), `frontend/src/features/finding/timeline/` |
 | Downloads | `backend/src/fieldclub/services/exports.py`, the export routes in `api/findings.py`, `frontend/src/features/finding/Tools.tsx` |
 
 **Deferred:**
 
 | Part | Gap | Tracking |
 |---|---|---|
-| A finding's steps on the ladder | No list of steps comes with the finding. The timeline asks `GET /activity?finding=…&kind=tier_changed&limit=100` for every page, and again whenever the finding's key is invalidated, and each entry carries its finding's summary. A step with no item can't say why it happened | [Interface leftovers](../plans/interface-leftovers.md) |
 | A step code `/meta` doesn't name | `NextSteps.tsx` shows it by its prompt, with no button | [Interface leftovers](../plans/interface-leftovers.md) |
 | Words for a stance, an outcome and a kind of credit | `STANCE_WORDS`, `OUTCOME_WORDS` and `CREDIT_WORDS` in `describe.ts` are the interface's own, and no route gives them. So are a record link's relations (`RELATION_WORDS` in `RecordLinkForm.tsx`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | What each evidence form asks for | `evidenceForms.ts` asks for more than `check_evidence_fields` requires, and `/meta` doesn't describe the fields | [Interface leftovers](../plans/interface-leftovers.md) |

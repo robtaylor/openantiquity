@@ -114,6 +114,8 @@ ROUTES: dict[str, Route] = {
         json={"level": _next_level(f, -1), "reason": "Checked"},
     ),
     "verify": lambda c, f: c.client.post(f"{API}/evidence/{c.official.id}/verify"),
+    "hide": lambda c, f: c.client.post(f"{API}/mod/findings/{f.public_id}/hide", json={"reason": "Spam"}),
+    "show": lambda c, f: c.client.post(f"{API}/mod/findings/{f.public_id}/unhide", json={"reason": "Fine"}),
 }
 
 
@@ -238,3 +240,53 @@ def test_each_evidence_flag_is_what_its_route_does(
             flags = next(e["actions"] for e in page["evidence"] if e["id"] == item.id)
             where = f"{action} on {which} evidence by {viewer}, {level.value}, withdrawn={withdrawn}"
             _holds(flags[action], EVIDENCE_ROUTES[action](case, item), where)
+
+
+def test_a_moderator_may_show_a_hidden_finding_again_and_not_hide_it_twice(
+    db: Session, make_user: MakeUser, client_as: ClientAs
+) -> None:
+    moderator = client_as(make_user("moderator"))
+    finding = create(db, make_user(), feature_class=FeatureClass.ENCLOSURE)
+    response = moderator.post(f"{API}/mod/findings/{finding.public_id}/hide", json={"reason": "Spam"})
+    assert response.status_code == 200, response.text
+    actions = moderator.get(f"{API}/findings/{finding.public_id}").json()["actions"]
+    assert actions["hide"] == {"allowed": False, "reason": "already_hidden"}
+    assert actions["show"] == {"allowed": True, "reason": None}
+    again = moderator.post(f"{API}/mod/findings/{finding.public_id}/hide", json={"reason": "Spam"})
+    assert error_code(again) == "already_hidden"
+
+
+def test_a_moderator_is_not_offered_to_hide_their_own_finding(
+    db: Session, make_user: MakeUser, client_as: ClientAs
+) -> None:
+    own = make_user("moderator")
+    finding = create(db, own, feature_class=FeatureClass.ENCLOSURE)
+    client = client_as(own)
+    actions = client.get(f"{API}/findings/{finding.public_id}").json()["actions"]
+    assert actions["hide"] == {"allowed": False, "reason": "own_content"}
+    assert actions["show"] == {"allowed": False, "reason": "own_content"}
+    response = client.post(f"{API}/mod/findings/{finding.public_id}/hide", json={"reason": "Mine"})
+    assert error_code(response) == "own_content"
+
+
+@pytest.mark.parametrize("viewer", ["signed_out", "member", "finder"])
+def test_nobody_but_a_moderator_can_tell_a_hidden_finding_by_its_actions(
+    db: Session, make_user: MakeUser, client_as: ClientAs, client: TestClient, viewer: str
+) -> None:
+    finder = make_user()
+    reader = {"signed_out": client, "member": client_as(make_user()), "finder": client_as(finder)}[viewer]
+    finding = create(db, finder, feature_class=FeatureClass.ENCLOSURE)
+    shown = reader.get(f"{API}/findings/{finding.public_id}").json()["actions"]
+    moderator = client_as(make_user("moderator"))
+    response = moderator.post(f"{API}/mod/findings/{finding.public_id}/hide", json={"reason": "Spam"})
+    assert response.status_code == 200, response.text
+    page = reader.get(f"{API}/findings/{finding.public_id}")
+    if page.status_code == 200:
+        # `hide` and `show` read the same either way. `hand_on` was already refused on a hidden
+        # finding (`finding_hidden`), to its finder, who is told it is hidden in any case.
+        after = page.json()["actions"]
+        assert (after["hide"], after["show"]) == (shown["hide"], shown["show"]), viewer
+    else:
+        # Only its finder may still open a hidden finding: anyone else is told it isn't there.
+        assert viewer != "finder", page.text
+        assert page.status_code == 404, page.text

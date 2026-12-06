@@ -32,6 +32,7 @@ from fieldclub.vocab import (
     InvestigationItemKind,
     Relation,
     Sensitivity,
+    StepCause,
     Visibility,
     Visible,
 )
@@ -263,7 +264,7 @@ def test_a_second_look_naming_the_later_class_reads_as_not_sure(
     finding, _ = second_look
 
     listed = client_as(finder).get(f"{API}/findings/{finding.public_id}/observations")
-    findings.reassess(db, findings.lock(db, finding), None)
+    findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
     db.commit()
 
     assert listed.status_code == 200, listed.text

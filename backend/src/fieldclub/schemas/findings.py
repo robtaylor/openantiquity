@@ -44,7 +44,7 @@ from fieldclub.services.confidence import (
     EvidenceStatus,
     NextStep,
 )
-from fieldclub.services.findings import EvidenceView, FindingView, may_see_hidden_comment
+from fieldclub.services.findings import EvidenceView, FindingView, LadderStep, may_see_hidden_comment
 from fieldclub.services.media import may_see_media
 from fieldclub.vocab import (
     CHECK_EXPLANATIONS,
@@ -60,11 +60,13 @@ from fieldclub.vocab import (
     Sensitivity,
     ShapeChangeKind,
     ShapeKind,
+    ShownStepCause,
     Stance,
     Strand,
     SuggestionState,
     Tier,
     Visible,
+    shown_step_cause,
     stored_class,
 )
 
@@ -588,6 +590,10 @@ class FindingActionsOut(ApiModel):
     suggest: ActionOut
     # Accepting and declining suggestions: `POST .../suggestions/{suggestion_id}/accept` and `decline`.
     decide_suggestions: ActionOut
+    # A moderator hiding the finding, or showing it again, through `POST /mod/findings/{public_id}/hide`
+    # and `/unhide`. Which of the two is allowed says whether it is hidden, to a moderator alone.
+    hide: ActionOut
+    show: ActionOut
 
 
 class KeepingOut(ApiModel):
@@ -595,6 +601,33 @@ class KeepingOut(ApiModel):
 
     offered_to: PublicUser
     offered_at: datetime
+
+
+class LadderStepOut(ApiModel):
+    """One step the finding took on the ladder, oldest first on its page. It names nobody."""
+
+    # The step's activity event.
+    id: int
+    at: datetime
+    tier_from: Tier
+    tier_to: Tier
+    # What moved it, in `/meta`'s `step_causes` (`vocab.shown_step_cause`). Null for a
+    # step recorded before causes were, or with a cause this version doesn't know.
+    cause: ShownStepCause | None
+    # The evidence item whose adding, removal or verification caused it. It may
+    # since have been hidden or removed, so it may not be in `evidence`.
+    evidence_id: int | None
+
+    @classmethod
+    def from_step(cls, step: LadderStep) -> LadderStepOut:
+        return cls(
+            id=step.id,
+            at=step.at,
+            tier_from=step.tier_from,
+            tier_to=step.tier_to,
+            cause=shown_step_cause(step.cause) if step.cause is not None else None,
+            evidence_id=step.evidence_id,
+        )
 
 
 class EvidenceActionsOut(ApiModel):
@@ -700,6 +733,8 @@ class FindingDetail(FindingSummary):
     keeper: PublicUser
     keeping: KeepingOut | None
     actions: FindingActionsOut
+    # Its newest 100 steps on the ladder, oldest first, each with its cause.
+    steps: list[LadderStepOut]
 
     @classmethod
     def from_view(cls, view: FindingView, viewer: User | None) -> FindingDetail:
@@ -761,6 +796,7 @@ class FindingDetail(FindingSummary):
             keeper=PublicUser.from_user(view.keeper),
             keeping=_keeping(view, viewer),
             actions=_finding_actions(allowed),
+            steps=[LadderStepOut.from_step(step) for step in view.steps],
         )
 
 

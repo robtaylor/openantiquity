@@ -15,20 +15,25 @@ import { Notice } from "./Notice.js";
 import { useAccountUi } from "./requireAccount.js";
 import { signedIn, signedOut, useSession } from "./session.js";
 import "./account.css";
+import { knownBands, minimumAge } from "../about/facts.js";
 import { Licence } from "../about/notices.js";
 
-const UNDER_16 = "under_16";
+/** The answer that can't join: younger than the minimum age. */
+const UNDER_MINIMUM = "under_minimum";
 
 /** Where the contributor terms are when `/meta` doesn't say: the terms' own page. */
 const TERMS_FALLBACK_URL = "/about/terms";
-type BandChoice = AgeBand | typeof UNDER_16;
+type BandChoice = AgeBand | typeof UNDER_MINIMUM;
 
-/** The bands, from the generated `AgeBand` type, and the answer that can't join. */
-const BANDS: { id: BandChoice; label: string }[] = [
-  { id: UNDER_16, label: "Under 16" },
-  { id: "16_17", label: "16 or 17" },
-  { id: "18_plus", label: "18 or over" },
-];
+/**
+ * The bands `/meta`'s `auth.age_bands` accepts, youngest first, in the words
+ * the about page uses (`knownBands`), after the answer that can't join. The
+ * server always accepts `18_plus` (`auth.onboarding.allowed_age_bands`).
+ */
+function bandChoices(meta: Meta): { id: BandChoice; label: string }[] {
+  const bands = knownBands(meta).map((band) => ({ id: band.id as AgeBand, label: band.words }));
+  return [{ id: UNDER_MINIMUM, label: `Under ${minimumAge(meta)}` }, ...bands];
+}
 
 interface Errors {
   handle?: string;
@@ -55,7 +60,7 @@ function errorsFrom(error: unknown): Errors {
   }
 }
 
-function UnderSixteen() {
+function UnderMinimum({ minimum }: { minimum: number }) {
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   async function leave(): Promise<void> {
@@ -72,7 +77,7 @@ function UnderSixteen() {
   }
   return (
     <div className="fc-account-stack">
-      <Notice tone="info" title="OpenAntiquity is for people aged 16 and over">
+      <Notice tone="info" title={`OpenAntiquity is for people aged ${minimum} and over`}>
         <p>
           So you can't join yet, sorry. You can still explore the map, look at every finding and try marking things,
           which stays in this browser.
@@ -117,7 +122,7 @@ function WelcomeForm({ me, meta }: { me: Me; meta: Meta }) {
     if (band === null) found.band = "Choose your age band.";
     if (!terms) found.terms = "Tick the box to accept the contributor terms.";
     setErrors(found);
-    if (Object.keys(found).length > 0 || band === null || band === UNDER_16) return;
+    if (Object.keys(found).length > 0 || band === null || band === UNDER_MINIMUM) return;
     setBusy(true);
     try {
       const welcomed = await completeWelcome({
@@ -174,7 +179,7 @@ function WelcomeForm({ me, meta }: { me: Me; meta: Meta }) {
         </span>
         <ChipGroup
           label="How old are you?"
-          options={BANDS}
+          options={bandChoices(meta)}
           value={band}
           onChange={(id) => {
             setBand(id as BandChoice);
@@ -184,7 +189,7 @@ function WelcomeForm({ me, meta }: { me: Me; meta: Meta }) {
         <p className="fc-field__hint">
           {band === "16_17"
             ? "Other people will see only your handle, never a name or picture from your sign-in."
-            : "We keep only the band, to apply the right safety rules. Contributors must be 16 or over."}
+            : `We keep only the band, to apply the right safety rules. Contributors must be ${minimumAge(meta)} or over.`}
         </p>
         {errors.band ? (
           <p className="fc-field__error" role="alert">
@@ -193,8 +198,8 @@ function WelcomeForm({ me, meta }: { me: Me; meta: Meta }) {
         ) : null}
       </div>
 
-      {band === UNDER_16 ? (
-        <UnderSixteen />
+      {band === UNDER_MINIMUM ? (
+        <UnderMinimum minimum={minimumAge(meta)} />
       ) : (
         <>
           <div className="fc-field">

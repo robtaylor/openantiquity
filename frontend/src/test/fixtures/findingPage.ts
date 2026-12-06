@@ -1,4 +1,4 @@
-import type { ActivityEvent } from "../../features/finding/timeline/followUps.js";
+import type { LadderStepOut } from "../../features/finding/timeline/followUps.js";
 import type {
   Comment,
   Evidence,
@@ -82,11 +82,27 @@ export const SIGNED_OUT_ACTIONS: Actions = Object.fromEntries(
   Object.keys(MEMBER_ACTIONS).map((name) => [name, { allowed: false, reason: "unauthorised" }]),
 ) as Actions;
 
-/** What a moderator who isn't the finder may do on an open finding. */
+/** What a moderator who isn't the finder may do on an open finding that isn't hidden. */
 export const MODERATOR_ACTIONS: Actions = {
   ...MEMBER_ACTIONS,
   raise_level: { allowed: true, reason: null },
   lower_level: { allowed: true, reason: null },
+  hide: { allowed: true, reason: null },
+  show: { allowed: false, reason: "not_hidden" },
+};
+
+/** The same, once a moderator has hidden it. */
+export const HIDDEN_MODERATOR_ACTIONS: Actions = {
+  ...MODERATOR_ACTIONS,
+  hide: { allowed: false, reason: "already_hidden" },
+  show: { allowed: true, reason: null },
+};
+
+/** What a moderator may do on their own finding: nothing a moderator does to others' work. */
+export const OWN_MODERATOR_ACTIONS: Actions = {
+  ...FINDER_ACTIONS,
+  hide: { allowed: false, reason: "own_content" },
+  show: { allowed: false, reason: "own_content" },
 };
 
 /** The same finding as its finder sees it: answers visible, with the tallies. */
@@ -368,31 +384,25 @@ export function shapeSuggestionFixture(overrides: Partial<ShapeSuggestion> = {})
 }
 
 /**
- * A `tier_changed` event, as the activity feed sends it: the finding went
- * from one tier to another, perhaps because of an evidence item, and perhaps
- * with the person the server names.
+ * A step on the ladder, as a finding's page lists it: the finding went from
+ * one tier to another, for a cause, perhaps because of an evidence item.
  */
-export function tierChangedFixture(
+export function ladderStepFixture(
   id: number,
   from: string,
   to: string,
   {
     evidenceId = null,
     at = "2026-11-05T10:00:00Z",
-    actor = null,
-  }: { evidenceId?: number | null; at?: string; actor?: ActivityEvent["actor"] } = {},
-): ActivityEvent {
+    cause = evidenceId === null ? null : "evidence",
+  }: { evidenceId?: number | null; at?: string; cause?: string | null } = {},
+): LadderStepOut {
   return {
     id,
-    kind: "tier_changed",
-    created_at: at,
-    actor,
-    finding: null,
-    investigation: null,
-    details: {
-      tier_from: from as ActivityEvent["details"]["tier_from"],
-      tier_to: to as ActivityEvent["details"]["tier_to"],
-      ...(evidenceId === null ? {} : { evidence_id: evidenceId }),
-    },
+    at,
+    tier_from: from as LadderStepOut["tier_from"],
+    tier_to: to as LadderStepOut["tier_to"],
+    cause: cause as LadderStepOut["cause"],
+    evidence_id: evidenceId,
   };
 }

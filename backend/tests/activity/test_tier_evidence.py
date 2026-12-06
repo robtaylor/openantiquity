@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from fieldclub.models import Activity, Finding
 from fieldclub.services import activity, findings
 from fieldclub.services.findings import EvidenceFields
-from fieldclub.vocab import EvidenceKind, FeatureClass, Outcome, Role, Stance, Visible
+from fieldclub.vocab import EvidenceKind, FeatureClass, Outcome, Role, Stance, StepCause, Visible
 from tests.activity.support import API, follow, items
 from tests.findings.support import answer, create
 from tests.helpers import ClientAs, MakeUser
@@ -178,9 +178,10 @@ def test_a_step_a_vote_made_names_no_item(
         .where(Activity.kind == "tier_changed", Activity.finding_id == finding.id)
         .order_by(Activity.id)
     ).all()
+    # The row keeps its cause, a vote, and names no item.
     assert [row.data for row in rows] == [
-        {"from": "spotted", "to": "ground_checked"},
-        {"from": "ground_checked", "to": "spotted"},
+        {"from": "spotted", "to": "ground_checked", "cause": "vote"},
+        {"from": "ground_checked", "to": "spotted", "cause": "vote"},
     ]
 
 
@@ -198,8 +199,9 @@ def test_a_step_a_second_look_made_names_nothing(
     (row,) = db.scalars(
         select(Activity).where(Activity.kind == "tier_changed", Activity.finding_id == finding.id)
     ).all()
-    # The row itself holds the move and nothing else, so no later reader can learn more.
-    assert (row.actor_id, row.data) == (None, {"from": "spotted", "to": "seen"})
+    # The row holds the move and that a second look caused it, which the feed's
+    # `observation_added` event already says, and nobody's name or answer.
+    assert (row.actor_id, row.data) == (None, {"from": "spotted", "to": "seen", "cause": "second_look"})
 
     def assert_names_nothing(step: dict[str, Any], where: str) -> None:
         assert step["actor"] is None, where
@@ -226,4 +228,4 @@ def test_a_step_a_second_look_made_names_nothing(
 def test_a_change_a_second_look_caused_cannot_name_evidence(db: Session, make_user: MakeUser) -> None:
     finding = create(db, make_user(), title="Mound")
     with pytest.raises(AssertionError, match="names no evidence"):
-        findings.reassess(db, findings.lock(db, finding), None, evidence_id=1)
+        findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.SECOND_LOOK, evidence_id=1)
