@@ -28,9 +28,9 @@ The backend's foundation, built the same day (commit `60bff7b`), already had the
 
 ## Decision
 
-1. A connector asserts what it assumes about a publisher's payload, and raises when that doesn't hold, rather than storing what it can make of it.
-2. The runner refuses a record that breaks the rules for `records` with `InvalidRecordError`, a full run that saw nothing, and a full run that would remove more of the stored records than the shrink limit allows.
-3. A failed run records its error, deletes none of the source's rows, and raises.
+1. A connector asserted what it assumed about a publisher's payload, and raised when that didn't hold, rather than storing what it could make of it.
+2. The runner refused a record that broke the rules for `records` with `InvalidRecordError`, a full run that saw nothing, and a full run that would remove more of the stored records than the shrink limit allowed.
+3. A failed run recorded its error, deleted none of the source's rows, and raised.
 
 ## Alternatives considered
 

@@ -22,15 +22,15 @@ Proposed, open the Context with one line on what the code does today.
 
 This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `TILES_PER_MINUTE` is 2400 in `api/tiles.py` and `api/record_tiles.py`, through `ratelimit.rate_limit_by_address`.
 
-The security review of 2026-11-12 (commit `5617503`) rate-limited the public answers, tiles and scan coverage, by address alone, at 600 tiles a minute, "so they never touch a session". The fixes to that review the same day (commit `fa71fd9`) raised the tile budget, and the contract said from then on (line 285 at `d57a830`): "One map panned hard asks for about 1,200 a minute, and several people can share an address; the tile threads' queue is what keeps drawing within the server's means".
+The security review of 2026-11-12 (commit `5617503`) rate-limited the public answers, tiles and scan coverage, by address alone, at 600 tiles a minute, "so they never touch a session". The fixes to that review the same day (commit `fa71fd9`) raised the tile budget to 2,400. The contract, brought up to date the same day (commit `ae50893`), said from then on (line 285 at `d57a830`): "One map panned hard asks for about 1,200 a minute, and several people can share an address; the tile threads' queue is what keeps drawing within the server's means".
 
 The tile routes' docstring gives the rest: the limit stops one client holding every tile thread and every request slot by asking for tiles nobody has drawn yet, and "a household, a school or a mobile network puts several people behind one address, so the limit is twice that." Decision 0016 had given terrain tiles threads of their own and a bounded queue, past which a tile is answered 503 `tiles_busy`.
 
 ## Decision
 
-1. Each address may ask for 2,400 terrain tiles and 2,400 record tiles a minute, counted by address alone without looking up a session.
-2. The limit is set loose on purpose, at about twice what one map panned hard asks for.
-3. What keeps drawing within the server's means is the tile threads' queue (Decision 0016), not the limit.
+1. Each address could ask for 2,400 terrain tiles and 2,400 record tiles a minute, counted by address alone without looking up a session.
+2. The limit was set loose on purpose, at about twice what one map panned hard asked for.
+3. What kept drawing within the server's means was the tile threads' queue (Decision 0016), not the limit.
 
 ## Alternatives considered
 

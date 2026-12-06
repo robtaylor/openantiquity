@@ -30,10 +30,10 @@ The middleware's docstring gives the reason for a default rather than a policy o
 
 ## Decision
 
-1. An answer whose route sets no cache policy is sent `private, no-cache`, varying by cookie. One that sets a cookie is sent `private, no-store` whatever the route said.
-2. Only answers that are the same for everyone are publicly cacheable: tiles, the coverage layers, the context catalogue, and for five minutes `/meta`, `GET /sources`, record search, nearby records and a record's page. A test lists each route and fails when its policy and its row disagree.
-3. Tile endpoints sit outside `/api/v1`, so a CDN can cache them by path.
-4. Findings reach the map as GeoJSON from `GET /findings`, answered for each viewer, and never as tiles.
+1. An answer whose route set no cache policy was sent `private, no-cache`, varying by cookie. One that set a cookie was sent `private, no-store` whatever the route said.
+2. Only answers that were the same for everyone were publicly cacheable: tiles, the coverage layers, the context catalogue, and for five minutes `/meta`, `GET /sources`, record search, nearby records and a record's page. A test listed each route and failed when its policy and its row disagreed.
+3. Tile endpoints sat outside `/api/v1`, so a CDN could cache them by path.
+4. Findings reached the map as GeoJSON from `GET /findings`, answered for each viewer, and never as tiles.
 
 ## Alternatives considered
 
