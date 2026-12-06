@@ -272,3 +272,4 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 - [Decision 0011 — The Wikidata cross-walk is stored but kept off the map](decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.md)
 - [Decision 0036 — The map puts findings first, and record counts are a choice](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)
 - [Decision 0057 — A finding seen only as its square isn't placed more closely through its records, its title or a distance](decisions/0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) (Proposed)
+- [Decision 0065 — A record is one thing on the ground, and landscape datasets are map layers, not records](decisions/0065-a-record-is-one-thing-on-the-ground-and-landscape-datasets-are-map-layers-not-records.md) (Proposed)
