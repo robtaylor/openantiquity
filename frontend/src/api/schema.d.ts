@@ -5512,6 +5512,15 @@ export interface components {
             reason: string;
             role: components["schemas"]["Role"];
         };
+        /** RoleOut */
+        RoleOut: {
+            /** Hint */
+            hint: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /**
          * RuledOutRule
          * @description Ruled out: enough weight of no with a low share of yes, or one heavy explanation.
@@ -6255,6 +6264,8 @@ export interface components {
             record_categories: components["schemas"]["RecordCategoryOut"][];
             /** Report Reasons */
             report_reasons: components["schemas"]["ReportReasonOut"][];
+            /** Roles */
+            roles: components["schemas"]["RoleOut"][];
             /** Sensitivity Levels */
             sensitivity_levels: components["schemas"]["SensitivityLevelOut"][];
             /** States */

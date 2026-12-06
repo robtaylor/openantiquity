@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { useMapStore } from "../../map/store.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   actionFixture,
@@ -41,6 +42,11 @@ describe("the order of the report queue", () => {
     expect(dueWords(reportFixture({ due_at: "2026-11-12T09:00:00Z" }), now)).toMatch(/^Due by Thu 12 Nov/);
     expect(dueWords(reportFixture({ due_at: "2026-11-10T09:00:00Z" }), now)).toMatch(/^Overdue since Tue 10 Nov/);
   });
+});
+
+// Role names are read from /meta, as the shell has loaded it.
+beforeEach(() => {
+  useMapStore.setState({ meta: metaFixture });
 });
 
 describe("moderation in words", () => {

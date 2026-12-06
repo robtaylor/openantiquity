@@ -149,6 +149,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "link_verified",
         "sensitivity_levels",
         "step_causes",
+        "roles",
     ]
 
 
@@ -168,6 +169,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         ("link_coverages", ["id", "label"], len(vocab.LinkCoverage)),
         ("link_verified", ["id", "label", "description"], len(vocab.LinkVerified)),
         ("step_causes", ["id", "label"], len(vocab.ShownStepCause)),
+        ("roles", ["id", "label", "hint"], len(vocab.Role)),
     ],
 )
 def test_each_vocabulary_has_the_documented_item_shape(
@@ -570,3 +572,14 @@ def test_limits_give_the_points_that_make_a_member_eligible_for_trusted(meta: di
     from fieldclub.services import reputation
 
     assert meta["limits"]["moderation"] == {"trusted_at_points": reputation.TRUSTED_AT}
+
+
+def test_roles_are_named_and_explained_in_the_words_the_interface_showed(meta: dict) -> None:
+    by_id = {role["id"]: role for role in meta["vocab"]["roles"]}
+    assert [role["id"] for role in meta["vocab"]["roles"]] == list(vocab.Role)
+    assert by_id["expert"]["label"] == "Archaeologist"
+    assert by_id["trusted"]["hint"] == (
+        "Trusted by a moderator after earning fifty points. Their checks count for more."
+    )
+    assert by_id["member"]["hint"] == "Someone who has joined OpenAntiquity."
+    assert by_id["moderator"]["hint"] == "Looks after reports and protected places."

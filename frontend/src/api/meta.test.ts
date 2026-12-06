@@ -24,6 +24,10 @@ describe("parseMeta", () => {
     expect(parseMeta(preview).app.preview_pull_request).toBe(12);
   });
 
+  it("takes an older server's document without words for roles", () => {
+    expect(parseMeta(broken((m) => delete m.vocab.roles)).vocab.roles).toBeUndefined();
+  });
+
   it("takes an older server's document without limits, or with some groups of them", () => {
     expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
     expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
@@ -158,6 +162,7 @@ describe("parseMeta", () => {
       (m: Breakable) => delete m.vocab.evidence_kinds[5].follow_up,
       'each of "vocab.evidence_kinds" needs an id and whether it is a follow-up',
     ],
+    ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],
     ["age bands that aren't a list", (m: Breakable) => (m.auth.age_bands = "16_17"), '"auth.age_bands" is not a list'],
     [
