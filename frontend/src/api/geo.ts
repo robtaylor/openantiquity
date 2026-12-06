@@ -28,6 +28,8 @@ export interface GeoPoint {
   nation: string | null;
   elevation: number | null;
   elevation_status: string;
+  /** Why the height isn't from the one-metre data, in the server's words, or null. Absent from an older server. */
+  elevation_note: string | null;
   place: NearbyPlace | null;
 }
 
@@ -57,7 +59,14 @@ export class GeoPointError extends Error {
 
 export function parseGeoPoint(value: unknown): GeoPoint {
   if (!isRecord(value)) throw new GeoPointError("not an object");
-  const { grid_ref: gridRef, nation, elevation, elevation_status: elevationStatus, place } = value;
+  const {
+    grid_ref: gridRef,
+    nation,
+    elevation,
+    elevation_status: elevationStatus,
+    elevation_note: elevationNote,
+    place,
+  } = value;
   if (gridRef !== undefined && gridRef !== null && typeof gridRef !== "string") {
     throw new GeoPointError('"grid_ref" is not text');
   }
@@ -72,6 +81,7 @@ export function parseGeoPoint(value: unknown): GeoPoint {
     nation: typeof nation === "string" ? nation : null,
     elevation: typeof elevation === "number" ? elevation : null,
     elevation_status: elevationStatus,
+    elevation_note: typeof elevationNote === "string" && elevationNote !== "" ? elevationNote : null,
     place: parsePlace(place),
   };
 }

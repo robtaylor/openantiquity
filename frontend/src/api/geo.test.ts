@@ -8,7 +8,7 @@ describe("parseGeoPoint", () => {
   it("reads the nearest place, and treats a missing or broken one as none", () => {
     expect(
       parseGeoPoint({ ...answer, place: { name: "Avebury", kind: "village", distance_m: 640, source: null } }),
-    ).toEqual({ ...answer, place: { name: "Avebury", kind: "village", distance_m: 640 } });
+    ).toEqual({ ...answer, elevation_note: null, place: { name: "Avebury", kind: "village", distance_m: 640 } });
     expect(parseGeoPoint({ ...answer, place: null }).place).toBeNull();
     expect(parseGeoPoint(answer).place).toBeNull();
     expect(parseGeoPoint({ ...answer, place: { name: "Avebury" } }).place).toBeNull();
@@ -18,6 +18,13 @@ describe("parseGeoPoint", () => {
     for (const status of ["ready", "preparing", "failed", "not_mirrored", "none", "from_a_later_server"]) {
       expect(parseGeoPoint({ ...answer, elevation_status: status }).elevation_status).toBe(status);
     }
+  });
+
+  it("keeps the server's note on the height, and reads an older server's answer, which has none, as no note", () => {
+    const note = "The one-metre LIDAR here is being fetched now.";
+    expect(parseGeoPoint({ ...answer, elevation_status: "preparing", elevation_note: note }).elevation_note).toBe(note);
+    expect(parseGeoPoint(answer).elevation_note).toBeNull();
+    expect(parseGeoPoint({ ...answer, elevation_note: 3 }).elevation_note).toBeNull();
   });
 
   it("refuses an answer that doesn't say where its height came from", () => {

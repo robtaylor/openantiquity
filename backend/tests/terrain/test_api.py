@@ -436,6 +436,8 @@ def test_a_point_has_its_grid_reference_place_and_height(api: TestClient) -> Non
     assert body["county"] == "Wiltshire"
     assert body["elevation"] == pytest.approx(float(plane(np.array(412_505.0), np.array(0.0))), abs=0.05)
     assert body["elevation_status"] == "ready"
+    # A height from the 1 m data needs no note.
+    assert body["elevation_note"] is None
 
 
 @pytest.mark.usefixtures("wiltshire")
@@ -447,8 +449,26 @@ def test_a_point_never_fetches_and_has_no_height_where_nothing_is_mirrored(
     assert body["elevation"] is None
     # The 1 m data exists there and isn't in the mirror yet, and the read didn't start fetching it.
     assert body["elevation_status"] == "not_mirrored"
+    assert body["elevation_note"] == "The one-metre LIDAR here exists, but this site hasn't fetched it yet."
     assert prefetch_of(terrain).pending() == frozenset()
     assert not terrain.mirror.has("SU16nw")
+
+
+@pytest.mark.usefixtures("wiltshire")
+def test_a_point_says_when_this_server_doesnt_fetch_the_one_metre_data(
+    app: FastAPI, client: TestClient, mirror_dir: Path, tmp_path: Path
+) -> None:
+    """A server that adds nothing to its mirror says so, rather than that a fetch failed or is to come."""
+    mirror = local_mirror(tmp_path, sources=mirror_dir / "src", extra=["SU16ne"], fetchers=[])
+    assert not mirror.adds_tiles
+    app.dependency_overrides[get_terrain] = lambda: local_terrain(mirror, tmp_path / "tiles")
+    lon, lat = INSIDE
+    body = client.get("/api/v1/geo/point", params={"lon": lon, "lat": lat}).json()
+    assert body["elevation_status"] == "not_fetched"
+    assert (
+        body["elevation_note"]
+        == "The one-metre LIDAR here exists, but this copy of the site doesn't fetch it."
+    )
 
 
 def test_a_point_off_the_grids_has_nulls(api: TestClient) -> None:
@@ -461,6 +481,7 @@ def test_a_point_off_the_grids_has_nulls(api: TestClient) -> None:
         "county": None,
         "elevation": None,
         "elevation_status": "none",
+        "elevation_note": "There is no one-metre LIDAR here at all.",
         "sources": [],
         "place": None,
     }
