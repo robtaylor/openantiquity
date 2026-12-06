@@ -829,6 +829,60 @@ NEXT_STEPS: tuple[NextStepInfo, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class HelpKindInfo:
+    """A kind of help on offer in Help wanted, and what the people who do it are called."""
+
+    # `second_look`, a strand of desk evidence, or the step code of the field or official work.
+    id: str
+    # The people who do it: "Map detectives".
+    name: str
+    # What the work is, in a sentence.
+    line: str
+
+
+SECOND_LOOK_HELP = "second_look"
+
+HELP_KINDS: tuple[HelpKindInfo, ...] = (
+    HelpKindInfo(
+        SECOND_LOOK_HELP,
+        "Second looks",
+        "Look at a finding in the view its finder used, and say whether you can see it. "
+        "You're shown what they thought afterwards, so your eye stays your own.",
+    ),
+    HelpKindInfo(
+        Strand.LIDAR,
+        "Layer lookers",
+        "Layer lookers check a finding in another LIDAR view, or with the light from another side.",
+    ),
+    HelpKindInfo(
+        Strand.AERIAL, "Sky checkers", "Sky checkers look for cropmarks and shadows in aerial photos."
+    ),
+    HelpKindInfo(
+        Strand.HISTORIC_MAP,
+        "Map detectives",
+        "Map detectives check old maps for a feature drawn or named there.",
+    ),
+    HelpKindInfo(
+        Strand.RECORDS,
+        "Record matchers",
+        "Record matchers link findings to the heritage records that already describe them.",
+    ),
+    HelpKindInfo(Strand.LITERATURE, "Readers", "Readers look for a mention in books, articles and reports."),
+    HelpKindInfo(
+        NextStepCode.NEED_GROUND,
+        "Field walkers",
+        "Field walkers go and look, with the landowner's permission, and say what they found on the ground.",
+    ),
+    HelpKindInfo(
+        NextStepCode.NEED_OFFICIAL,
+        "Record keepers",
+        "Record keepers find it in a Historic Environment Record (the local list of known sites), "
+        "a designation or a publication.",
+    ),
+)
+
+
 class Sensitivity(StrEnum):
     """How much of a finding's position each viewer sees (Decision 0005, Decision 0032).
 
@@ -1718,6 +1772,13 @@ def _check_complete() -> None:
     assert set(FIELD_VISIT_NOTICES) == set(Nation), "every nation needs field visit notices"
     assert set(FIND_REPORTING) == set(Nation), "every nation needs a route for reporting a find"
     assert set(AGE_BAND_YOUNGEST) == set(AgeBand), "every age band needs its youngest age"
+    helped = [str(row.id) for row in HELP_KINDS]
+    assert helped == [
+        SECOND_LOOK_HELP,
+        *(strand.value for strand in Strand if strand in DESK_STRANDS),
+        NextStepCode.NEED_GROUND.value,
+        NextStepCode.NEED_OFFICIAL.value,
+    ], "every kind of help needs words, in the order Help wanted offers them"
     assert [row.id for row in REPORT_OUTCOMES] == [
         status for status in ReportStatus if status is not ReportStatus.OPEN
     ], "every way a report ends needs words"

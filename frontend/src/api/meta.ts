@@ -318,6 +318,20 @@ export interface Vocab {
    * each `evidence_endorsed_<id>`. Absent from an older server.
    */
   point_reasons?: IdLabel[];
+  /**
+   * The kinds of help Help wanted offers, by `second_look`, the strand of
+   * desk evidence or the step code the work is for: what the people who do
+   * it are called and what the work is. Absent from an older server.
+   */
+  help_kinds?: HelpKindWords[];
+}
+
+export interface HelpKindWords {
+  id: string;
+  /** The people who do it: "Map detectives". */
+  name: string;
+  /** What the work is, in a sentence. */
+  line: string;
 }
 
 /** A word or phrase for an id. */
@@ -701,6 +715,13 @@ export function parseMeta(value: unknown): Meta {
     "credit_kinds",
     "point_reasons",
   ];
+  check(vocab.help_kinds === undefined || Array.isArray(vocab.help_kinds), '"vocab.help_kinds" is not a list');
+  for (const kind of (vocab.help_kinds ?? []) as Array<Record<string, unknown>>) {
+    check(
+      typeof kind.id === "string" && typeof kind.name === "string" && typeof kind.line === "string",
+      'each of "vocab.help_kinds" needs an id, a name and a line',
+    );
+  }
   for (const key of labelled) {
     check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
   }

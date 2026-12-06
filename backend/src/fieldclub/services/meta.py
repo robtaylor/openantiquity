@@ -101,6 +101,9 @@ def build_vocab() -> schema.Vocab:
             schema.CreditKindOut(id=kind.value, label=words) for kind, words in CREDIT_WORDS.items()
         ],
         point_reasons=[schema.PointReasonOut.model_validate(item) for item in POINT_REASONS],
+        help_kinds=[
+            schema.HelpKindOut(id=str(item.id), name=item.name, line=item.line) for item in vocab.HELP_KINDS
+        ],
         activity_groups=[
             schema.ActivityGroupOut(
                 id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]

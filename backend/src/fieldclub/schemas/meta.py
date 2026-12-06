@@ -151,6 +151,15 @@ class PointReasonOut(ApiModel):
     label: str
 
 
+class HelpKindOut(ApiModel):
+    # `second_look`, a strand of desk evidence, or the step code of the field or official work.
+    id: str
+    # The people who do it: "Map detectives".
+    name: str
+    # What the work is, in a sentence.
+    line: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -276,6 +285,8 @@ class Vocab(BaseModel):
     credit_kinds: list[CreditKindOut]
     # Where a member's points came from, by the reason each award is written with.
     point_reasons: list[PointReasonOut]
+    # The kinds of help Help wanted offers, in the order it offers them.
+    help_kinds: list[HelpKindOut]
 
 
 # --------------------------------------------------------------------------
