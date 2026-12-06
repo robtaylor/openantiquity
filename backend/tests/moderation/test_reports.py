@@ -327,3 +327,49 @@ def test_an_investigation_can_be_reported_by_anyone_who_can_read_it_and_hidden(
         shown = client_as(who).get(path)
         assert (shown.status_code, shown.json()["hidden"]) == (200, True)
     assert moderator.get(path).json()["hidden"] is True
+
+
+def test_a_reported_person_comes_with_what_this_moderator_may_do_to_them(
+    db: Session, client_as: ClientAs, make_user: MakeUser, make_finding: MakeFinding
+) -> None:
+    """A person in the queue carries `person_actions`, as `GET /mod/users/{handle}` gives them.
+
+    Anything else reported carries none.
+    """
+    make_user(handle="Owner")
+    make_user(Role.MODERATOR, handle="OtherMod")
+    reporter = client_as(make_user())
+    for handle in ("Owner", "OtherMod"):
+        assert report(reporter, "user", handle).status_code == 201
+    assert report(reporter, "finding", make_finding().public_id).status_code == 201
+    moderator = client_as(make_user(Role.MODERATOR))
+    items = moderator.get(f"{API}/mod/reports").json()["items"]
+    by_target = {item["target"]["ref"]: item for item in items}
+    for handle in ("Owner", "OtherMod"):
+        looked_up = moderator.get(f"{API}/mod/users/{handle}").json()["actions"]
+        assert by_target[handle]["person_actions"] == looked_up, handle
+    assert by_target["Owner"]["person_actions"]["ban"]["allowed"] is True
+    assert by_target["OtherMod"]["person_actions"]["ban"] == {
+        "allowed": False,
+        "reason": "ban_forbidden",
+        "message": "Only an admin can ban or unban a moderator.",
+    }
+    (finding_item,) = [item for item in items if item["target"]["kind"] == "finding"]
+    assert finding_item["person_actions"] is None
+
+
+def test_a_reported_person_who_has_gone_can_have_nothing_done_to_them(
+    db: Session, client_as: ClientAs, make_user: MakeUser
+) -> None:
+    from fieldclub.auth import accounts
+
+    gone = make_user(handle="Leaving")
+    assert report(client_as(make_user()), "user", "Leaving").status_code == 201
+    accounts.delete_account(db, gone)
+    db.commit()
+    (item,) = client_as(make_user(Role.MODERATOR)).get(f"{API}/mod/reports").json()["items"]
+    actions = item["person_actions"]
+    assert actions is not None
+    assert {
+        action["reason"] for action in (actions["ban"], actions["unban"], *actions["roles"].values())
+    } == {"user_not_found"}

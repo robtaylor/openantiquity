@@ -5347,6 +5347,7 @@ export interface components {
             note: string | null;
             /** Open On Target */
             open_on_target: number;
+            person_actions: components["schemas"]["PersonActionsOut"] | null;
             reason: components["schemas"]["ReportReason"];
             reporter: components["schemas"]["PublicUser"];
             /** Resolved At */
