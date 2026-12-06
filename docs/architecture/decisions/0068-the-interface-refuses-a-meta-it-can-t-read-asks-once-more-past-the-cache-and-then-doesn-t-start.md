@@ -28,10 +28,9 @@ The contract said (line 506 at `d57a830`): "A second refused answer stops the wh
 
 ## Decision
 
-1. `parseMeta` checks every field of `/meta` the interface can't work without, and refuses an answer that lacks one.
-2. A refused answer is asked for once more with `cache: "reload"`. A request that fails is not asked again this way.
-3. A second refusal stops the whole app at start-up, rather than one screen.
-4. A field the interface requires ships in the API's answer in the same release as the interface that requires it, or earlier.
+1. `parseMeta` checked every field of `/meta` the interface couldn't work without, and refused an answer that lacked one.
+2. A refused answer was asked for once more with `cache: "reload"`. A request that failed was not asked again this way.
+3. A second refusal stopped the whole app at start-up, rather than one screen.
 
 ## Alternatives considered
 
@@ -42,7 +41,6 @@ The contract said (line 506 at `d57a830`): "A second refused answer stops the wh
 
 - A `/meta` the interface can't read shows "The map couldn't start" and the parser's message, rather than screens that half work.
 - A deploy whose interface needs a field its API doesn't send stops the site at start-up. Rolling back the image mends both.
-- During a deploy an older version may serve beside a new one, so a required field must ship first.
 
 ## Walk-back options
 

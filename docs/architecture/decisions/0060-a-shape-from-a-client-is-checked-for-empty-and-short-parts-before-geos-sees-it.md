@@ -2,7 +2,7 @@
 
 **Status:** Proposed.
 
-**Current architecture:** [Location sensitivity, "A generalised finding"](../sensitivity.md#a-generalised-finding).
+**Current architecture:** [The API, "Rules every route follows"](../api.md#rules-every-route-follows).
 
 <!--
 Status words and their meaning: see README.md § Status legend.
@@ -30,12 +30,12 @@ GEOS fixed the fault in pull request 1607, after 3.14.1. The interface leftovers
 
 ## Decision
 
-1. Every GeoJSON geometry a client sends has its structure checked before shapely sees it: every part non-empty, a line of two positions or more, a ring of four or more that closes, a position of two or three finite numbers.
-2. The check stays whatever GEOS is installed, including after a release with the fix.
+1. Every GeoJSON geometry a client sent had its structure checked before shapely saw it: every part non-empty, a line of two positions or more, a ring of four or more that closed, a position of two or three finite numbers.
+2. The check was to stay whatever GEOS was installed.
 
 ## Alternatives considered
 
-- **Relying on a GEOS release with the fix** — set aside. The fix came after the version the project shipped, and the guard was kept after it landed because a shape must never be able to end the process.
+- **Relying on a GEOS release with the fix** — not open on 2026-11-12, when no fix existed. It was a later choice: once GEOS fixed the fault in pull request 1607, the interface leftovers plan recorded that the project's guards stay, and the check's docstring gives the reason, that a shape must never be able to end the process.
 
 ## Consequences
 

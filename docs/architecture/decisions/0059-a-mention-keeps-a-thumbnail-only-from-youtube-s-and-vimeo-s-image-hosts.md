@@ -20,14 +20,14 @@ Proposed, open the Context with one line on what the code does today.
 
 ## Context
 
-This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `services/unfurl.py` keeps a thumbnail only when its host matches `_VIDEO_IMAGE_HOSTS`, and the content security policy's `img-src` names those hosts alone among third-party image hosts (`VIDEO_IMAGE_HOSTS`).
+This record was drafted on 2026-12-05 from the build contract, after the choice was built. The code does what it describes: `services/unfurl.py` keeps a thumbnail only when its host matches `_VIDEO_IMAGE_HOSTS`, and the content security policy's `img-src` lists those hosts (`VIDEO_IMAGE_HOSTS`) beside the map's tile hosts and the site's own.
 
 Mentions were built on 2026-11-10 (commit `25d0f1c`), fetching a page's Open Graph tags. A fix the same day (commit `b008a09`) said: "A page's own image is no longer kept." The security review of 2026-11-12 (commit `5617503`) limited the content security policy's images to the map hosts and "video thumbnails from YouTube's and Vimeo's image hosts". The contract said (line 470 at `d57a830`): "Thumbnails are kept only on https and only from YouTube's and Vimeo's image hosts: a page's own image is never kept, because the member chose its site and it would learn who looked at the finding."
 
 ## Decision
 
-1. A mention keeps a thumbnail only on https and only from YouTube's and Vimeo's image hosts.
-2. A page's own image is never kept.
+1. A mention kept a thumbnail only on https and only from YouTube's and Vimeo's image hosts.
+2. A page's own image was never kept.
 
 ## Alternatives considered
 

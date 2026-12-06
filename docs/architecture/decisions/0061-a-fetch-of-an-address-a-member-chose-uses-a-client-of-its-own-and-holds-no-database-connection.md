@@ -16,7 +16,7 @@ Write the body in past tense, as the state at decision time. While this is
 Proposed, open the Context with one line on what the code does today.
 -->
 
-**TL;DR.** In the context of mentions and evidence that fetch any address a member types, facing a stranger's server that can answer slowly or not at all, we chose to make those fetches on a client of their own with eight connections and to end the request's transaction before fetching, to keep a stalled server from taking the shared client's connections or the database's, accepting a second HTTP client beside the one Decision 0001 named.
+**TL;DR.** In the context of mentions, and the channel scan, that fetch addresses other people chose, facing a stranger's server that can answer slowly or not at all, we chose to make those fetches on a client of their own with eight connections and to end the request's transaction before fetching, to keep a stalled server from taking the shared client's connections or the database's, accepting a second HTTP client beside the one Decision 0001 named.
 
 ## Context
 
@@ -32,8 +32,8 @@ The contract said (line 472 at `d57a830`): "These fetches use a client of their 
 
 ## Decision
 
-1. Every fetch of an address someone else chose goes through `safe_fetch.fetch`, on a client of its own with eight connections.
-2. The routes that fetch such an address end the request's transaction before fetching, and read what they need again afterwards.
+1. Every fetch of an address someone else chose went through `safe_fetch.fetch`, on a client of its own with eight connections.
+2. The routes that fetched such an address ended the request's transaction before fetching, and read what they needed again afterwards.
 
 ## Alternatives considered
 

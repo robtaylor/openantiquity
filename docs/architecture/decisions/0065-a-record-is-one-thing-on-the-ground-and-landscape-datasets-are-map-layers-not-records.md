@@ -32,9 +32,9 @@ The contract gave the reasons, at `d57a830`:
 
 ## Decision
 
-1. Where a source publishes several features for one thing, its connector joins them into one record. York's monuments are one record per `MonUID`, and an undesignated park's parts of one name and HER within 2 km of each other are one record.
-2. Where a layer comes as points and as polygons of the same entries, only one is enabled. The listed buildings keep their points, and the building preservation notices and certificates of immunity keep their polygons. The other is registered disabled: its records are stored when it is run and left out of search, lists and tiles.
-3. Datasets that say what kind of land lies somewhere, rather than where a site is, are map layers and have no connector.
+1. Where a source published several features for one thing, its connector joined them into one record. York's monuments were one record per `MonUID`, and an undesignated park's parts of one name and HER within 2 km of each other were one record.
+2. Where a layer came as points and as polygons of the same entries, only one was enabled. The listed buildings kept their points, and the building preservation notices and certificates of immunity kept their polygons. The other was registered disabled: its records were stored when it was run and left out of search, lists and tiles.
+3. Datasets that said what kind of land lay somewhere, rather than where a site was, were map layers and had no connector.
 
 ## Alternatives considered
 
