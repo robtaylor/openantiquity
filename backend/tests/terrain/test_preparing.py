@@ -19,6 +19,7 @@ from fieldclub.terrain.errors import SupplyRefusedError
 from fieldclub.terrain.grid import tile_at
 from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher
 from fieldclub.terrain.prefetch import Prefetcher
+from fieldclub.terrain.refusals import PROFILE_NOTES, TILE_NOTES
 from fieldclub.terrain.render import RenderedTile
 from fieldclub.terrain.service import Terrain, close_terrain, get_terrain, get_tile_workers
 from fieldclub.terrain.workers import TileWorkers
@@ -103,6 +104,7 @@ def test_a_tile_whose_elevation_is_missing_is_answered_at_once_and_fetched_behin
     assert response.status_code == 503
     assert error_code(response) == "elevation_preparing"
     assert response.json()["error"]["details"] == {"tiles": ["SU16nw"]}
+    assert response.json()["error"]["note"] == TILE_NOTES["elevation_preparing"]
     assert response.headers["retry-after"] == "20"
     assert "no-cache" in response.headers["cache-control"]
     assert prefetch_of(terrain).pending() == {"SU16nw"}
@@ -146,6 +148,7 @@ def test_a_tile_whose_fetch_failed_says_so_rather_than_being_prepared_for_ever(
     response = api.get(path)
     assert response.status_code == 503
     assert error_code(response) == "elevation_unavailable"
+    assert response.json()["error"]["note"] == TILE_NOTES["elevation_unavailable"]
 
 
 def test_low_zooms_never_ask_for_a_tile_to_be_fetched(api: TestClient, terrain: Terrain) -> None:
@@ -182,6 +185,7 @@ def test_a_profile_says_the_data_is_being_prepared_instead_of_waiting(
     assert response.status_code == 503
     assert error_code(response) == "elevation_preparing"
     assert response.headers["retry-after"] == "20"
+    assert response.json()["error"]["note"] == PROFILE_NOTES["elevation_preparing"]
     fetcher.release.set()
     prefetch_of(terrain).wait(timeout=60)
     answered = api.post("/api/v1/terrain/profile", json=line_across(411_000, 411_400))
@@ -332,6 +336,7 @@ def test_a_flood_of_slow_tiles_leaves_meta_answered_promptly(
     assert len(turned_away) == flood - workers.capacity
     assert {error_code(response) for response in turned_away} == {"tiles_busy"}
     assert all(response.headers["retry-after"] == "1" for response in turned_away)
+    assert {response.json()["error"]["note"] for response in turned_away} == {TILE_NOTES["tiles_busy"]}
     assert workers.in_hand == 0
 
 

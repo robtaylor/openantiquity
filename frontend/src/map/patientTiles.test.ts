@@ -209,7 +209,9 @@ describe("a tile asking again won't help", () => {
 
     const heard = await refusalsDuring(load);
 
-    expect(heard).toEqual([{ url: TILE, status: 503, code: "elevation_credentials_missing", retrying: false }]);
+    expect(heard).toEqual([
+      { url: TILE, status: 503, code: "elevation_credentials_missing", note: null, retrying: false },
+    ]);
   });
 
   it("is asked for once each time the map asks for it", async () => {
@@ -306,15 +308,15 @@ describe("what is said about a refusal", () => {
   it("names each refusal's code and whether it is being asked for again", async () => {
     const { load } = harness([
       apiError(503, "elevation_preparing", "Not now.", { headers: { "Retry-After": "20" } }),
-      apiError(503, "tiles_busy", "Not now.", { headers: { "Retry-After": "1" } }),
+      apiError(503, "tiles_busy", "Not now.", { note: "The terrain server is busy.", headers: { "Retry-After": "1" } }),
       drawn(),
     ]);
 
     const heard = await refusalsDuring(load);
 
     expect(heard).toEqual([
-      { url: TILE, status: 503, code: "elevation_preparing", retrying: true },
-      { url: TILE, status: 503, code: "tiles_busy", retrying: true },
+      { url: TILE, status: 503, code: "elevation_preparing", note: null, retrying: true },
+      { url: TILE, status: 503, code: "tiles_busy", note: "The terrain server is busy.", retrying: true },
     ]);
   });
 
@@ -323,7 +325,7 @@ describe("what is said about a refusal", () => {
 
     const heard = await refusalsDuring(load);
 
-    expect(heard).toEqual([{ url: TILE, status: 502, code: "elevation_fetch_failed", retrying: false }]);
+    expect(heard).toEqual([{ url: TILE, status: 502, code: "elevation_fetch_failed", note: null, retrying: false }]);
   });
 
   it("has no code for a refusal that isn't the server's own envelope", async () => {
@@ -331,7 +333,7 @@ describe("what is said about a refusal", () => {
 
     const heard = await refusalsDuring(load);
 
-    expect(heard).toEqual([{ url: TILE, status: 502, code: null, retrying: false }]);
+    expect(heard).toEqual([{ url: TILE, status: 502, code: null, note: null, retrying: false }]);
   });
 
   it("stops telling a listener once it has stopped listening", async () => {

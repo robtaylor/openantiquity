@@ -211,9 +211,9 @@ Each refusal is told to `onTileRefused` listeners, with its code and whether the
 3. "No one-metre LIDAR here. The terrain views have nothing to show in this area yet." where every 5 km square in view has no data, or "Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground." where some haven't.
 4. Below `/meta`'s `terrain.fine_minzoom`, "Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail." when `terrain.overview.built` is true, and otherwise "Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest."
 
-The words for a refusal (`refusalWords`, `REFUSAL_LEADS`) are a lead and then "Asking again in a moment." while the tile is asked for again, or "Those parts are blank for now." once it is given up:
+The words for a refusal (`refusalWords`) are the `note` the tile route sent with it (`terrain/refusals.py`, `TILE_NOTES`), then "Asking again in a moment." while the tile is asked for again, or "Those parts are blank for now." once it is given up:
 
-| Code | Lead |
+| Code | `note` |
 |---|---|
 | `tiles_busy` | "The terrain server is busy." |
 | `rate_limited` | "The map has asked for a lot of terrain at once." |
@@ -222,7 +222,7 @@ The words for a refusal (`refusalWords`, `REFUSAL_LEADS`) are a lead and then "A
 | `elevation_fetch_failed` | "Some of the terrain here couldn't be fetched." |
 | `elevation_credentials_missing`, `elevation_supply_refused` | "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank." |
 
-A code with no entry says nothing. The notice offers no "Try again" of its own. A terrain view that goes on failing gets the view's toast with "Try again", as any layer does, and the notice and the toast can be on screen together. A tile answered blank for a supply that isn't set up raises no error, so it gets no toast.
+A refusal that carries no `note`, because its code has none or the server is older than the notes, says nothing; the tile is still asked for again as the `Retry-After` says. The notice offers no "Try again" of its own. A terrain view that goes on failing gets the view's toast with "Try again", as any layer does, and the notice and the toast can be on screen together. A tile answered blank for a supply that isn't set up raises no error, so it gets no toast.
 
 `useTerrainLoadingOnMap` (`features/layers/terrainLoading.ts`) watches the main pane only. It notes a refusal when the tile's address starts with the main view's template up to its first placeholder (`terrainTilePrefix`). A refusal being asked for again never replaces one given up, and is forgotten once the terrain is in or the map starts to move. A refusal given up stays said until another main view is chosen, or the map goes idle having drawn a tile of the terrain and had none refused since it was last idle. MapLibre keeps a failed tile that is still in view and doesn't ask for it again, so that happens after a move to ground that draws, or after another attempt at the source that succeeds.
 
@@ -294,7 +294,7 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 - A profile has at most 200 points and 1,000 samples. A terrain tile is waited for at most 30 s over 8 tries.
 - Terrain coverage is asked for from zoom 9, and its gaps shaded only up to 900 squares in view. Scan coverage is asked for only up to 2,500 km².
 - Vector layers are fetched again after a failure through two members MapLibre doesn't document. If an upgrade removes them, a failing vector layer isn't fetched again.
-- The interface holds copies of values the backend owns: the profile's 200 points and 1,000 samples, record zoom 12, the scan coverage limit of 2,500 km², and its own words for each terrain refusal code and each profile refusal.
+- The interface holds copies of values the backend owns: the profile's 200 points and 1,000 samples, record zoom 12, the scan coverage limit of 2,500 km², but no words of its own for a terrain or profile refusal.
 
 ## Implementation status
 
@@ -327,7 +327,7 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | Refusals in the comparison pane | The terrain notice watches the main pane only; a refused tile on the right gets the view's toast and no reason | [Interface leftovers](../plans/interface-leftovers.md) |
 | Why a height is approximate | The reason is a title and visually hidden text; a sighted person using a keyboard or a tablet doesn't meet it, and a phone shows no height | [Interface leftovers](../plans/interface-leftovers.md) |
 | Terrain on a backend without the supply's login | A tile the mirror lacks is refused as `elevation_preparing` on the first request each minute and as `elevation_credentials_missing` after it ([Terrain](terrain.md)). The second is drawn blank with "No terrain here yet" | [Interface leftovers](../plans/interface-leftovers.md) |
-| Words and limits from the server | The interface words each terrain and profile refusal code itself, and holds copies of the profile's caps and of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
+| Limits from the server | The interface holds copies of the profile's caps and of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

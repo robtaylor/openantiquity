@@ -2,7 +2,7 @@
  * The one place the frontend talks to the backend. Every request sends the
  * session cookie. Every mutation carries `X-OpenAntiquity-Client: web`, which the API
  * requires and a cross-site form cannot send. Failures become an `ApiError`
- * built from the `{"error": {"code", "message", "details"}}` envelope. A 401
+ * built from the `{"error": {"code", "message", "details", "note"}}` envelope. A 401
  * from any path is announced to `onUnauthorised` listeners, which is how the
  * session learns that nobody is signed in any more, and a 403 to `onForbidden`
  * listeners, which is how it learns the welcome step is still owed.
@@ -34,6 +34,12 @@ export class ApiError extends Error {
    * Null when it named no wait this can read.
    */
   readonly retryAfterMs: number | null;
+  /**
+   * The route's words for the person who met this error, from the envelope's
+   * `note`, as the terrain routes give one. Null when it had none, as every
+   * error from a server older than the note has.
+   */
+  readonly note: string | null;
 
   constructor(
     status: number,
@@ -44,6 +50,7 @@ export class ApiError extends Error {
       fields?: readonly FieldProblem[];
       requestId?: string | null;
       retryAfterMs?: number | null;
+      note?: string | null;
     },
   ) {
     super(message, options);
@@ -54,6 +61,7 @@ export class ApiError extends Error {
     this.fields = options?.fields ?? [];
     this.requestId = options?.requestId ?? null;
     this.retryAfterMs = options?.retryAfterMs ?? null;
+    this.note = options?.note ?? null;
   }
 }
 
@@ -175,7 +183,14 @@ function errorFromPayload(
   if (envelope && typeof envelope.code === "string" && typeof envelope.message === "string") {
     const details = isRecord(envelope.details) ? envelope.details : undefined;
     const fields = fieldProblems(envelope.details);
-    return new ApiError(status, envelope.code, envelope.message, { details, fields, requestId, retryAfterMs: wait });
+    const note = typeof envelope.note === "string" && envelope.note !== "" ? envelope.note : null;
+    return new ApiError(status, envelope.code, envelope.message, {
+      details,
+      fields,
+      requestId,
+      retryAfterMs: wait,
+      note,
+    });
   }
   const reason = statusText ? `${status} ${statusText}` : String(status);
   const message = GATEWAY_STATUSES.has(status)

@@ -40,6 +40,7 @@ from starlette.responses import Response
 
 from fieldclub.api.deps import IfNoneMatch, TerrainDep, body_etag, not_modified
 from fieldclub.ratelimit import rate_limit_by_address
+from fieldclub.terrain.refusals import TILE_NOTES, noting
 from fieldclub.terrain.render import RenderedTile
 from fieldclub.terrain.service import get_tile_workers
 from fieldclub.terrain.workers import TileWorkers
@@ -53,7 +54,10 @@ router = APIRouter(
     prefix="/tiles",
     tags=["tiles"],
     include_in_schema=False,
-    dependencies=[Depends(rate_limit_by_address("terrain_tiles", TILES_PER_MINUTE, per_seconds=60))],
+    dependencies=[
+        Depends(noting(TILE_NOTES)),
+        Depends(rate_limit_by_address("terrain_tiles", TILES_PER_MINUTE, per_seconds=60)),
+    ],
 )
 
 IMMUTABLE = "public, max-age=31536000, immutable"

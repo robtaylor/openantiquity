@@ -18,22 +18,21 @@ export function fetchProfile(points: readonly LngLat[], signal?: AbortSignal): P
 }
 
 /**
- * What a refusal that names a wait means, by its code: the server limits how
+ * The refusals a profile is asked for again after: the server limits how
  * many profiles one person asks for, can't read the elevation just now, or
- * in development is still adding it. A profile refused so is asked for once
- * more after the wait (`profileWait`).
+ * in development is still adding it (`profileWait`). Which of them it was is
+ * said in the words the server sent with it.
  */
-const PUT_OFF: Readonly<Record<string, string>> = {
-  rate_limited: "Too many height profiles have been asked for just now.",
-  elevation_unavailable: "The heights along this line can't be read just now.",
-  elevation_preparing: "The heights along this line are being added now.",
-};
+const PUT_OFF: ReadonlySet<string> = new Set(["rate_limited", "elevation_unavailable", "elevation_preparing"]);
 
-/** Why the server put a profile off, in a sentence, and the wait it named, or null for any other failure. */
-export function profileRefusal(error: unknown): { words: string; wait: number | null } | null {
-  if (!(error instanceof ApiError) || !Object.hasOwn(PUT_OFF, error.code)) return null;
-  const words = PUT_OFF[error.code];
-  return words === undefined ? null : { words, wait: error.retryAfterMs };
+/**
+ * Why the server put a profile off, in its words, or null when it gave none
+ * (as a server older than its notes gives none), and the wait it named; or
+ * null for any other failure.
+ */
+export function profileRefusal(error: unknown): { words: string | null; wait: number | null } | null {
+  if (!(error instanceof ApiError) || !PUT_OFF.has(error.code)) return null;
+  return { words: error.note, wait: error.retryAfterMs };
 }
 
 /**

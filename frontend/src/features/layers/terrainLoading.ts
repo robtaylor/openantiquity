@@ -24,6 +24,8 @@ export const PREPARING_AFTER_MS = 1500;
 /** What the server last said when it refused a tile of the terrain in view. */
 export interface TerrainRefusal {
   code: string | null;
+  /** The server's words for it, or null when it gave none: the notice then says nothing. */
+  note: string | null;
   /** True while the tile waits to be asked for again, false once it is given up. */
   retrying: boolean;
 }
@@ -54,7 +56,8 @@ export const useTerrainLoading = create<TerrainLoadingState>()((set, get) => ({
     const current = get().refusal;
     // A tile given up leaves its part blank however the others fare, so one asked for again never replaces it.
     if (refusal?.retrying && current !== null && !current.retrying) return;
-    const same = current?.code === refusal?.code && current?.retrying === refusal?.retrying;
+    const same =
+      current?.code === refusal?.code && current?.note === refusal?.note && current?.retrying === refusal?.retrying;
     if (!same) set({ refusal });
   },
 }));
@@ -133,11 +136,11 @@ export function useTerrainLoadingOnMap(meta: Meta, main: MapLibreMap | null): vo
       if (event.tile) drawn = true;
       if (event.isSourceLoaded) settle();
     };
-    const onRefused = ({ url, code, retrying }: TileRefusal): void => {
+    const onRefused = ({ url, code, note, retrying }: TileRefusal): void => {
       const prefix = terrainTilePrefix(meta, useMapStore.getState().mainView, window.location.origin);
       if (prefix === null || !url.startsWith(prefix)) return;
       refused = true;
-      setRefusal({ code, retrying });
+      setRefusal({ code, note, retrying });
     };
     const stopListening = onTileRefused(onRefused);
     const unsubscribe = useMapStore.subscribe((next, previous) => {

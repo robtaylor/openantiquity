@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../api/client.js";
 import { MAX_WAIT_MS } from "../../../map/patientTiles.js";
+import { PROFILE_NOTES } from "../../../test/fixtures/terrainNotes.js";
 import { profileRefusal, profileWait } from "./api.js";
 
-function putOff(waitMs: number | null, status = 429, code = "rate_limited"): ApiError {
-  return new ApiError(status, code, "Not now.", { retryAfterMs: waitMs });
+function putOff(
+  waitMs: number | null,
+  status = 429,
+  code = "rate_limited",
+  note: string | null = PROFILE_NOTES[code] ?? null,
+): ApiError {
+  return new ApiError(status, code, "Not now.", { retryAfterMs: waitMs, note });
 }
 
 describe("how long a refused profile waits", () => {
@@ -28,6 +34,11 @@ describe("how long a refused profile waits", () => {
 });
 
 describe("why a profile was put off", () => {
+  it("is null words, with the wait still named, from a server that sends no note", () => {
+    expect(profileRefusal(putOff(2000, 503, "elevation_preparing", null))).toEqual({ words: null, wait: 2000 });
+    expect(profileWait(putOff(2000, 503, "elevation_preparing", null))).toBe(2000);
+  });
+
   it("is read from the refusal's code, whatever status carries it", () => {
     expect(profileRefusal(putOff(2000, 503, "rate_limited"))?.words).toBe(
       "Too many height profiles have been asked for just now.",

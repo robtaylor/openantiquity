@@ -164,7 +164,9 @@ export function ProfilePanel() {
     body = (
       <div role="status" className="fc-profile__loading">
         {putOff?.wait != null ? (
-          <p className="fc-field__hint">{`${putOff.words} Asking again in ${waitText(putOff.wait)}.`}</p>
+          <p className="fc-field__hint">
+            {`${putOff.words === null ? "" : `${putOff.words} `}Asking again in ${waitText(putOff.wait)}.`}
+          </p>
         ) : (
           <span className="fc-visually-hidden">Reading the heights along the line</span>
         )}
