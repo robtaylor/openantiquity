@@ -793,6 +793,9 @@ const vocab: Vocab = {
   ],
 };
 
+/** What a search reads, as `/meta` gives it. */
+export const RECORD_LIMITS = { query_max_chars: 200 };
+
 /** What "Scan a square" may ask for and report, as `/meta` gives it. */
 export const SCAN_LIMITS = { max_exclude: 100, max_seconds: 86_400, max_findings: 100, max_coverage_km2: 2500 };
 
@@ -1086,6 +1089,7 @@ export const metaFixture: Meta = {
   limits: {
     profile: PROFILE_LIMITS,
     scan: SCAN_LIMITS,
+    records: RECORD_LIMITS,
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {

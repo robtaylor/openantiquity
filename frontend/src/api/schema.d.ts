@@ -3763,6 +3763,7 @@ export interface components {
          */
         Limits: {
             profile: components["schemas"]["ProfileLimits"];
+            records: components["schemas"]["RecordLimits"];
             scan: components["schemas"]["ScanLimits"];
         };
         /** LineString */
@@ -5167,6 +5168,14 @@ export interface components {
             record_id: number;
             /** Title */
             title?: string | null;
+        };
+        /**
+         * RecordLimits
+         * @description What a search of the records and of places reads, from `services.records`.
+         */
+        RecordLimits: {
+            /** Query Max Chars */
+            query_max_chars: number;
         };
         /**
          * RecordOut

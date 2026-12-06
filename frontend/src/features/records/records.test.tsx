@@ -627,6 +627,14 @@ describe("the record search panel", () => {
     expect(screen.getByRole("searchbox", { name: "Words to look for" })).toHaveAttribute("maxLength", "200");
   });
 
+  it("puts no limit on the words to look for when an older server hasn't said what it is", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    api.on("GET /meta", () => json(older));
+    renderShell("/records");
+    await mapReady();
+    expect(screen.getByRole("searchbox", { name: "Words to look for" })).not.toHaveAttribute("maxLength");
+  });
+
   it("shows a name's entities as the characters they stand for", async () => {
     const [first] = RECORD_SEARCH_PAGE_1.items;
     api.on("GET /records/search", () =>

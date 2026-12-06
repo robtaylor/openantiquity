@@ -363,6 +363,12 @@ export interface ProfileLimits {
   max_samples: number;
 }
 
+/** What a search of the records and of places reads, from the backend's `services.records`. */
+export interface RecordLimits {
+  /** The longest text searched for, in characters. A longer one is refused with 422. */
+  query_max_chars: number;
+}
+
 /** What "Scan a square" may ask for and report, from the backend's `services.squares`. */
 export interface ScanLimits {
   /** The most squares `GET /squares/next` takes in `exclude`. */
@@ -384,6 +390,7 @@ export interface ScanLimits {
 export interface Limits {
   profile?: ProfileLimits;
   scan?: ScanLimits;
+  records?: RecordLimits;
 }
 
 export interface Meta {
@@ -660,7 +667,11 @@ export function parseMeta(value: unknown): Meta {
   const { limits } = value;
   check(limits === undefined || isRecord(limits), '"limits" is not an object');
   if (limits !== undefined) {
-    const { profile, scan } = limits;
+    const { profile, scan, records } = limits;
+    check(
+      records === undefined || (isRecord(records) && isFiniteNumber(records.query_max_chars)),
+      '"limits.records" needs query_max_chars',
+    );
     check(
       scan === undefined ||
         (isRecord(scan) &&

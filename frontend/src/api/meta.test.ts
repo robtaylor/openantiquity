@@ -172,6 +172,11 @@ describe("parseMeta", () => {
       '"shapes" needs every limit',
     ],
     [
+      "a search limit given as text",
+      (m: Breakable) => (m.limits.records.query_max_chars = "200"),
+      '"limits.records" needs query_max_chars',
+    ],
+    [
       "scan limits given as text",
       (m: Breakable) => (m.limits.scan.max_exclude = "100"),
       '"limits.scan" needs every limit on a scan',

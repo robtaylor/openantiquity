@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from "../../api/client.js";
+import type { Meta } from "../../api/meta.js";
 import type { components } from "../../api/schema.js";
 
 /** `GET /geo/search`: the search box's answers. Its query keys live in `searchKeys` and nowhere else. */
@@ -79,11 +80,14 @@ export function isSearchTimeout(error: unknown): boolean {
 }
 
 /**
- * The longest text the server searches for, in characters. Both search
- * fields stop there, and the server refuses anything longer with a 422.
- * It is the backend's `records.MAX_QUERY_CHARS`.
+ * The longest text the server searches for, in characters, from `/meta`'s
+ * `limits.records`. Both search fields stop there, and the server refuses
+ * anything longer with a 422. Undefined from a server older than the limit:
+ * the fields then stop nowhere, and the server's refusal is said.
  */
-export const MAX_QUERY_CHARS = 200;
+export function queryMaxChars(meta: Meta | null | undefined): number | undefined {
+  return meta?.limits?.records?.query_max_chars;
+}
 
 /** True when the server refused the search itself, so asking again would be refused again. */
 export function isSearchRefused(error: unknown): boolean {

@@ -224,6 +224,7 @@ def build_meta(
         ),
         limits=schema.Limits(
             profile=schema.ProfileLimits(max_points=MAX_PROFILE_VERTICES, max_samples=MAX_PROFILE_SAMPLES),
+            records=schema.RecordLimits(query_max_chars=records.MAX_QUERY_CHARS),
             scan=schema.ScanLimits(
                 max_exclude=squares.MAX_EXCLUDE,
                 max_seconds=squares.MAX_SECONDS,
