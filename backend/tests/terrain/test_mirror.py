@@ -13,7 +13,7 @@ import rasterio
 from botocore.exceptions import ClientError
 
 from fieldclub.config import DefraSftpSettings
-from fieldclub.errors import DataIntegrityError
+from fieldclub.errors import ConfigError, DataIntegrityError
 from fieldclub.terrain.blobs import LocalFolder, S3Folder
 from fieldclub.terrain.catalogue import SourceTile
 from fieldclub.terrain.cog import check_cog
@@ -437,3 +437,19 @@ def test_a_failed_download_waits_in_this_process_only(sources: Path, tmp_path: P
     with pytest.raises(FetchFailedError):
         mirror.ensure("SU17sw")
     assert server.connections > connections
+
+
+def test_a_supply_set_up_wrong_is_looked_at_once_when_tiles_are_asked_for(
+    sources: Path, tmp_path: Path
+) -> None:
+    built: list[int] = []
+
+    def connector() -> Any:
+        built.append(1)
+        raise ConfigError("The bulk supply's pinned host key file doesn't exist.")
+
+    mirror = make_mirror(sources, tmp_path, [LocalSourceFetcher(sources), SftpFetcher(connector)])
+    # Not a missing login, so nothing is refused here: the fetch says what is wrong.
+    mirror.refuse_if_not_set_up("SU17sw")
+    mirror.refuse_if_not_set_up("SU17sw")
+    assert built == [1]
