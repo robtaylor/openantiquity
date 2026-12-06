@@ -83,6 +83,32 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0043](0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.md) | A download removes the copy it replaces before it fetches, and its partial file when the disk fills | Accepted (2026-11-30) |
 | [0044](0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md) | The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind | Accepted (2026-11-30) |
 | [0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) | A maintainer's pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one | Accepted (partial) (2026-12-06) |
+| [0046](0046-the-schema-is-built-on-the-live-database-at-each-deploy-with-no-migration-history.md) | The schema is built on the live database at each deploy, with no migration history | Proposed |
+| [0047](0047-ingest-fails-a-run-rather-than-store-rows-it-doubts.md) | Ingest fails a run rather than store rows it doubts | Proposed |
+| [0048](0048-the-service-binds-0-0-0-0-so-only-requests-through-fly-s-proxy-reach-it.md) | The service binds 0.0.0.0, so only requests through Fly's proxy reach it | Proposed |
+| [0049](0049-answers-are-private-unless-they-are-the-same-for-everyone-and-findings-never-come-as-tiles.md) | Answers are private unless they are the same for everyone, and findings never come as tiles | Proposed |
+| [0050](0050-each-address-may-ask-for-2-400-tiles-a-minute-and-the-render-queue-keeps-drawing-within-the-server-s-means.md) | Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means | Proposed |
+| [0051](0051-a-provider-sign-in-keeps-its-flow-in-a-signed-cookie-and-links-accounts-only-by-addresses-it-can-trust.md) | A provider sign-in keeps its flow in a signed cookie, and links accounts only by addresses it can trust | Proposed |
+| [0052](0052-an-emailed-link-never-says-whether-an-account-exists-keeps-its-token-out-of-logs-and-is-limited-in-layers.md) | An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers | Proposed |
+| [0053](0053-a-link-opened-in-another-browser-signs-in-only-when-the-address-is-typed-in-full.md) | A link opened in another browser signs in only when the address is typed in full | Proposed |
+| [0054](0054-a-handle-given-up-is-held-back-for-a-year-and-an-account-holds-back-at-most-three.md) | A handle given up is held back for a year, and an account holds back at most three | Proposed |
+| [0055](0055-deleting-an-account-keeps-what-was-contributed-credited-to-a-former-member.md) | Deleting an account keeps what was contributed, credited to a former member | Proposed |
+| [0056](0056-every-photo-is-drawn-again-into-a-new-file-one-at-a-time-in-a-process.md) | Every photo is drawn again into a new file, one at a time in a process | Proposed |
+| [0057](0057-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) | A finding seen only as its square isn't placed more closely through its records, its title or a distance | Proposed |
+| [0058](0058-a-step-a-vote-caused-names-no-evidence-item.md) | A step a vote caused names no evidence item | Proposed |
+| [0059](0059-a-mention-keeps-a-thumbnail-only-from-youtube-s-and-vimeo-s-image-hosts.md) | A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts | Proposed |
+| [0060](0060-a-shape-from-a-client-is-checked-for-empty-and-short-parts-before-geos-sees-it.md) | A shape from a client is checked for empty and short parts before GEOS sees it | Proposed |
+| [0061](0061-a-fetch-of-an-address-a-member-chose-uses-a-client-of-its-own-and-holds-no-database-connection.md) | A fetch of an address a member chose uses a client of its own and holds no database connection | Proposed |
+| [0062](0062-notes-are-read-by-a-markdown-parser-of-our-own-that-takes-time-in-proportion-to-their-length.md) | Notes are read by a Markdown parser of our own that takes time in proportion to their length | Proposed |
+| [0063](0063-reports-the-law-gives-48-hours-carry-a-due-time-and-come-first-in-the-queue.md) | Reports the law gives 48 hours carry a due time and come first in the queue | Proposed |
+| [0064](0064-a-live-event-carries-ids-alone-is-announced-only-when-the-signed-out-feed-lists-it-and-one-address-holds-few-streams.md) | A live event carries ids alone, is announced only when the signed-out feed lists it, and one address holds few streams | Proposed |
+| [0065](0065-a-record-is-one-thing-on-the-ground-and-landscape-datasets-are-map-layers-not-records.md) | A record is one thing on the ground, and landscape datasets are map layers, not records | Proposed |
+| [0066](0066-a-historic-england-feature-with-no-identifier-is-keyed-on-its-own-grid-coordinates-and-the-detailed-mapping-comes-from-the-hub-s-export.md) | A Historic England feature with no identifier is keyed on its own grid coordinates, and the detailed mapping comes from the Hub's export | Proposed |
+| [0067](0067-the-next-square-to-scan-is-drawn-at-random-from-the-eight-best-near-the-person-inside-england.md) | The next square to scan is drawn at random from the eight best near the person, inside England | Proposed |
+| [0068](0068-the-interface-refuses-a-meta-it-can-t-read-asks-once-more-past-the-cache-and-then-doesn-t-start.md) | The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start | Proposed |
+| [0069](0069-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md) | Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one | Proposed |
+| [0070](0070-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) | Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade | Proposed |
+| [0071](0071-the-schema-step-waits-at-most-five-seconds-for-a-lock-and-validates-checks-outside-the-locking-transaction.md) | The schema step waits at most five seconds for a lock and validates checks outside the locking transaction | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
