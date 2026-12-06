@@ -89,7 +89,7 @@ test("the guide states the ladder's weights and thresholds from /meta", async ({
   const ladder = guide.getByRole("region", { name: "How a finding climbs" });
   await expect(ladder.getByRole("heading", { name: "How a finding climbs" })).toBeFocused();
   await expect(ladder).toContainText(
-    "A member's answer counts for 1, a trusted member's for 1.5 and an archaeologist's for 3.",
+    "A member's answer counts for 1, a trusted member's, a moderator's or an admin's for 1.5 and an archaeologist's for 3.",
   );
   const steps = ladder.getByRole("list", { name: "The steps" }).getByRole("listitem");
   await expect(steps).toHaveCount(metaFixture.vocab.tiers.length);

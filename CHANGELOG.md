@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The guide's account of how a finding climbs says that moderators' and admins' answers count as a trusted member's.
 - The marking form says who will see a protected site's exact place in one sentence. The rule that downloads give the exact place to fewer people is said on the finding's page, where its level is changed.
 - A moderator's tools on a finding's page now follow what the server allows, and say at once whether the finding is hidden, without reading the moderation log.
 - When a moderator looks someone up, each thing they can't do says why in the server's words, such as that only an admin makes a moderator, rather than one sentence covering several rules.

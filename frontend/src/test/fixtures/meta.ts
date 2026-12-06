@@ -1079,7 +1079,7 @@ export const metaFixture: Meta = {
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {
-    weights: { member: 1, trusted: 1.5, expert: 3 },
+    weights: { member: 1, trusted: 1.5, expert: 3, moderator: 1.5, admin: 1.5 },
     seen: { weight: 2, observers: 2, ratio: 2 / 3 },
     corroborated: { strands: 2, class_agreement: 2 / 3, class_people: 2, class_support: 2 },
     probable: { check_weight: 2, check_margin: 2, seen_without_reviewer: 7 },

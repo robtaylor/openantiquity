@@ -3730,13 +3730,17 @@ export interface components {
         };
         /**
          * LadderWeights
-         * @description The weight one person's agreement carries. Moderators and admins count as trusted.
+         * @description The weight one person's agreement carries, for every role.
          */
         LadderWeights: {
+            /** Admin */
+            admin: number;
             /** Expert */
             expert: number;
             /** Member */
             member: number;
+            /** Moderator */
+            moderator: number;
             /** Trusted */
             trusted: number;
         };

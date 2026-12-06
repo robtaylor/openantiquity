@@ -429,6 +429,9 @@ export interface LadderWeights {
   member: number;
   trusted: number;
   expert: number;
+  /** Absent from a server older than the field. Not checked by `parseMeta`. */
+  moderator?: number;
+  admin?: number;
 }
 
 /**

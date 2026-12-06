@@ -430,11 +430,13 @@ class TerrainState(BaseModel):
 
 
 class LadderWeights(BaseModel):
-    """The weight one person's agreement carries. Moderators and admins count as trusted."""
+    """The weight one person's agreement carries, for every role."""
 
     member: float
     trusted: float
     expert: float
+    moderator: float
+    admin: float
 
 
 class SeenRule(BaseModel):
