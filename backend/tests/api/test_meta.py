@@ -564,3 +564,9 @@ def test_limits_give_the_longest_search_the_records_service_reads(meta: dict) ->
     from fieldclub.services import records
 
     assert meta["limits"]["records"] == {"query_max_chars": records.MAX_QUERY_CHARS}
+
+
+def test_limits_give_the_points_that_make_a_member_eligible_for_trusted(meta: dict) -> None:
+    from fieldclub.services import reputation
+
+    assert meta["limits"]["moderation"] == {"trusted_at_points": reputation.TRUSTED_AT}

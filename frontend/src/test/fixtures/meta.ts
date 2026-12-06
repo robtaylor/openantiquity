@@ -793,6 +793,9 @@ const vocab: Vocab = {
   ],
 };
 
+/** The points that make a member eligible for trusted, as `/meta` gives them. */
+export const MODERATION_LIMITS = { trusted_at_points: 50 };
+
 /** What a search reads, as `/meta` gives it. */
 export const RECORD_LIMITS = { query_max_chars: 200 };
 
@@ -1090,6 +1093,7 @@ export const metaFixture: Meta = {
     profile: PROFILE_LIMITS,
     scan: SCAN_LIMITS,
     records: RECORD_LIMITS,
+    moderation: MODERATION_LIMITS,
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {

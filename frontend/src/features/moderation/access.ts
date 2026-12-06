@@ -1,7 +1,6 @@
 /**
- * Which parts of moderation a role opens, and the points that make a member
- * eligible for trusted. No route says these, so they are copied from the
- * server's checks in `services/moderation.py` and listed as a known gap in
+ * Which parts of moderation a role opens. No route says these, so they are
+ * copied from the server's checks in `services/moderation.py` and listed as a known gap in
  * docs/architecture/moderation.md. What a moderator may do to one person
  * comes from `GET /mod/users/{handle}` instead (`personActions.ts`).
  */
@@ -30,6 +29,3 @@ export function mayApprovePhotos(role: string | null): boolean {
   const known = asRole(role);
   return known !== null && known !== "member";
 }
-
-/** Fifty points make a member eligible for trusted (docs/architecture/confidence.md, "Reputation"). No route gives it. */
-export const TRUSTED_AT = 50;

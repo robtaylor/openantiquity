@@ -172,6 +172,11 @@ describe("parseMeta", () => {
       '"shapes" needs every limit',
     ],
     [
+      "the points for trusted given as text",
+      (m: Breakable) => (m.limits.moderation.trusted_at_points = "50"),
+      '"limits.moderation" needs trusted_at_points',
+    ],
+    [
       "a search limit given as text",
       (m: Breakable) => (m.limits.records.query_max_chars = "200"),
       '"limits.records" needs query_max_chars',
