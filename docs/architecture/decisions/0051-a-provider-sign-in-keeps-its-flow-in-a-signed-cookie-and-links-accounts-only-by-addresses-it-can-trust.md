@@ -32,15 +32,15 @@ The contract gave the reasons, all on line 307 at `d57a830`:
 
 ## Decision
 
-1. The state, nonce and PKCE verifier of one provider sign-in travel in an HMAC-signed, HttpOnly cookie that lasts ten minutes, scoped to that provider's callback path, and cleared by the callback. No row is written for a flow.
-2. Only Google's and Apple's verified addresses count as verified, and Microsoft's only with `xms_edov`. OpenStreetMap is asked for no address, and Facebook never says one is verified, so neither links accounts.
-3. An address goes on an account only when it is verified and nobody else holds it.
-4. Two addresses the database matches count as the same only when they differ in nothing but ASCII case. Otherwise a link answers `email_unavailable`, and a provider identity gets an account of its own, without the address.
+1. The state, nonce and PKCE verifier of one provider sign-in travelled in an HMAC-signed, HttpOnly cookie that lasted ten minutes, scoped to that provider's callback path, and cleared by the callback. No row was written for a flow.
+2. Only Google's and Apple's verified addresses counted as verified, and Microsoft's only with `xms_edov`. OpenStreetMap was asked for no address, and Facebook never said one was verified, so neither linked accounts.
+3. An address went on an account only when it was verified and nobody else held it.
+4. Two addresses the database matched counted as the same only when they differed in nothing but ASCII case. Otherwise a link answered `email_unavailable`, and a provider identity got an account of its own, without the address.
 
 ## Alternatives considered
 
 - **The flow's state in a server-side row** — named and turned down in the contract's sentence: a cookie binds the flow to the browser that started it, and costs no write per click.
-- **Microsoft's address taken as it comes** — turned down because a Microsoft directory can set any address.
+- **Microsoft's address taken as it comes** — never built: `xms_edov` was required from the first build (`c92a60b`). Its only source is the contract's clause on line 307, which turns it down because a Microsoft directory can set any address.
 - **CITEXT's match taken as it comes**, as built in `c92a60b` — replaced in `559291d` because `lower()` folds a few non-ASCII capitals to ASCII letters.
 
 ## Consequences

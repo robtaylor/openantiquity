@@ -31,10 +31,10 @@ Decision 0005 generalised a protected finding to its 1 km square for readers who
 
 ## Decision
 
-1. A record's linked findings leave out every finding the viewer doesn't see exactly, and that finding's page leaves out the record for them.
-2. A title search matches the title with its positions hidden for every finding the reader doesn't see exactly.
-3. A finding's page gives the distance to the nearest named place only for an exact position.
-4. Scan coverage isn't reconciled with findings. A square stays marked after the finding marked there is hidden, withdrawn or deleted, which was judged safe because coverage shows no more than that somebody marked something in a public 1 km square.
+1. A record's linked findings left out every finding the viewer didn't see exactly, and that finding's page left out the record for them.
+2. A title search matched the title with its positions hidden for every finding the reader didn't see exactly.
+3. A finding's page gave the distance to the nearest named place only for an exact position.
+4. Scan coverage wasn't reconciled with findings. A square stayed marked after the finding marked there was hidden, withdrawn or deleted, which was judged safe because coverage showed no more than that somebody marked something in a public 1 km square.
 
 ## Alternatives considered
 

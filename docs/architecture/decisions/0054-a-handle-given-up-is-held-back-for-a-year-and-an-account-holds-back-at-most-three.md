@@ -30,9 +30,9 @@ Decision 0017 reserved the project's own names. That reservation, and the compar
 
 ## Decision
 
-1. A handle given up, by a change or by deleting the account, is held back from everyone else for a year.
-2. Whoever gave it up may take it back.
-3. An account holds back only its latest three given-up handles.
+1. A handle given up, by a change or by deleting the account, was held back from everyone else for a year.
+2. Whoever gave it up could take it back.
+3. An account held back only its latest three given-up handles.
 
 ## Alternatives considered
 
