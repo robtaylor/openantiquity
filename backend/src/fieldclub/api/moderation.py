@@ -90,7 +90,9 @@ def report_queue(
     queued, next_cursor = moderation.report_queue(
         db, moderator, status=status, reason=reason, limit=page.limit, cursor=page.cursor
     )
-    return Page[ReportOut](items=[ReportOut.build(item) for item in queued], next_cursor=next_cursor)
+    return Page[ReportOut](
+        items=[ReportOut.build(item, moderator) for item in queued], next_cursor=next_cursor
+    )
 
 
 @router.post("/reports/{report_id}/resolve", response_model=Resolved, dependencies=_writes)
@@ -105,7 +107,7 @@ def resolve_report(
         db, report_id, moderator, ReportStatus(body.outcome), body.note
     )
     db.commit()
-    return Resolved(report=ReportOut.build(queued), resolved=resolved)
+    return Resolved(report=ReportOut.build(queued, moderator), resolved=resolved)
 
 
 # --------------------------------------------------------------------------

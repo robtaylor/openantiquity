@@ -136,6 +136,8 @@ export function reportFixture(overrides: Partial<Report> = {}): Report {
     due_at: null,
     resolved_by: null,
     resolved_at: null,
+    // Null for anything but a reported person.
+    person_actions: null,
     ...overrides,
   };
 }
