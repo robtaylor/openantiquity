@@ -24,6 +24,11 @@ describe("parseMeta", () => {
     expect(parseMeta(preview).app.preview_pull_request).toBe(12);
   });
 
+  it("takes an older server's document without limits, or with some groups of them", () => {
+    expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
+    expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
+  });
+
   it("reads the words for what moved a step, and takes an older server's document without them", () => {
     expect(parseMeta(metaFixture).vocab.step_causes?.map((cause) => cause.id)).toContain("second_look");
     const older = broken((m) => {
@@ -165,6 +170,11 @@ describe("parseMeta", () => {
       "a line length limit given as text",
       (m: Breakable) => (m.shapes.line_max_length_m = "600000"),
       '"shapes" needs every limit',
+    ],
+    [
+      "profile limits given as text",
+      (m: Breakable) => (m.limits.profile.max_points = "200"),
+      '"limits.profile" needs max_points and max_samples',
     ],
     ["no terrain facts", (m: Breakable) => delete m.terrain, '"terrain" needs the zoom of the one-metre data'],
     [

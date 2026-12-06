@@ -17,7 +17,7 @@ from fieldclub.services import looked_at, record_tiles, records, sensitivity, sh
 from fieldclub.services.confidence import STEP_RULES, THRESHOLDS
 from fieldclub.services.findings import FIELD_KINDS, OFFICIAL_KINDS
 from fieldclub.terrain.catalogue import england_catalogue
-from fieldclub.terrain.service import TerrainStatus
+from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES, TerrainStatus
 from fieldclub.terrain.styles import FINE_MINZOOM
 
 
@@ -221,5 +221,8 @@ def build_meta(
             curve=shapes.CURVE,
             looked_at_max_move_m=looked_at.LOOKED_AT_MAX_MOVE_M,
             looked_at_min_kept=looked_at.LOOKED_AT_MIN_KEPT,
+        ),
+        limits=schema.Limits(
+            profile=schema.ProfileLimits(max_points=MAX_PROFILE_VERTICES, max_samples=MAX_PROFILE_SAMPLES),
         ),
     )

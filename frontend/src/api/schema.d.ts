@@ -3755,6 +3755,15 @@ export interface components {
             /** Views */
             views: (components["schemas"]["RasterView"] | components["schemas"]["RakingView"])[];
         };
+        /**
+         * Limits
+         * @description Limits the interface used to copy, each read from the constant the server checks.
+         *
+         *     Every group is optional to a client: a server older than it sends none.
+         */
+        Limits: {
+            profile: components["schemas"]["ProfileLimits"];
+        };
         /** LineString */
         LineString: {
             /** Coordinates */
@@ -4201,6 +4210,7 @@ export interface components {
             auth: components["schemas"]["AuthInfo"];
             ladder: components["schemas"]["Ladder"];
             layers: components["schemas"]["Layers"];
+            limits: components["schemas"]["Limits"];
             notices: components["schemas"]["Notices"];
             shapes: components["schemas"]["ShapeLimits"];
             /** Sources */
@@ -4839,6 +4849,16 @@ export interface components {
             profile: components["schemas"]["ProfileData"];
             /** Title */
             title?: string | null;
+        };
+        /**
+         * ProfileLimits
+         * @description What `POST /terrain/profile` takes, from `terrain.service`.
+         */
+        ProfileLimits: {
+            /** Max Points */
+            max_points: number;
+            /** Max Samples */
+            max_samples: number;
         };
         /** ProfileLine */
         ProfileLine: {

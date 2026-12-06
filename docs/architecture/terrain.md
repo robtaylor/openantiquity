@@ -254,7 +254,7 @@ The answer is `length_m`, `resolution_m` and `samples`, each with `distance_m`, 
 | Every point on the British National Grid | | | 400 `invalid_profile` |
 | Profiles a minute | 30 per member, or per address when signed out | `rate_limit("terrain_profile", 30, per_seconds=60)` | 429 `rate_limited` |
 
-A profile across a tile that isn't mirrored is refused as a map tile is, with `elevation_preparing` and the remembered failures in the table under [Tile routes](#refusals). The route is a plain `def` and runs on the API's shared pool, not the tile workers, so it never answers `tiles_busy`. No route serves the profile's limits, so the interface keeps its own copies of the points and samples caps (`frontend/src/features/layers/profile/line.ts`).
+A profile across a tile that isn't mirrored is refused as a map tile is, with `elevation_preparing` and the remembered failures in the table under [Tile routes](#refusals). The route is a plain `def` and runs on the API's shared pool, not the tile workers, so it never answers `tiles_busy`. `/meta`'s `limits.profile` gives the points and samples caps, so the interface keeps no copy of them. `MAX_PROFILE_M` is not served: the interface doesn't use it.
 
 ## Coverage: `GET /terrain/coverage`
 
@@ -359,7 +359,7 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 | Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
 | The North York Moors | 351 km² with no data, drawn at sea level by the DEM, until Defra's post-2022 tiles fill it | [Plan: v1 England](../plans/v1-england.md), WS2 |
 | A contributor without the supply's login | A backend without `DEFRA_SFTP_*` draws only what its mirror and source folders hold, which in a fresh clone is nothing. Every other 1 m tile is answered `elevation_preparing` once a minute and `elevation_credentials_missing` for the rest of it | [Interface leftovers](../plans/interface-leftovers.md) |
-| A profile's limits | No route serves `MAX_PROFILE_VERTICES`, `MAX_PROFILE_SAMPLES` or `MAX_PROFILE_M`, so the interface holds copies of the first two | [Interface leftovers](../plans/interface-leftovers.md) |
+| A profile's length limit | `MAX_PROFILE_M` isn't in `/meta`; the interface doesn't check a line's length, and the server's 400 says it is too long | [Interface leftovers](../plans/interface-leftovers.md) |
 | A server that adds nothing | It answers a missing tile `elevation_preparing` once a minute before `elevation_unavailable`, where Decision 0027 point 2 has `elevation_unavailable` alone | [Interface leftovers](../plans/interface-leftovers.md) |
 | Per-survey provenance | Each 5 km tile carries only the years its surveys were flown (`years.py`), not which survey each pixel came from, where Decision 0006 point 4 has per-survey provenance | [Interface leftovers](../plans/interface-leftovers.md) |
 | The default view | The map opens on `multi_shade` (`styles.DEFAULT_STYLE`), where Decision 0006 point 1 has the combined blend, `composite` | [Interface leftovers](../plans/interface-leftovers.md) |
