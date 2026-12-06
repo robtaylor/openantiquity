@@ -105,6 +105,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0065](0065-a-record-is-one-thing-on-the-ground-and-landscape-datasets-are-map-layers-not-records.md) | A record is one thing on the ground, and landscape datasets are map layers, not records | Proposed |
 | [0066](0066-a-historic-england-feature-with-no-identifier-is-keyed-on-its-own-grid-coordinates-and-the-detailed-mapping-comes-from-the-hub-s-export.md) | A Historic England feature with no identifier is keyed on its own grid coordinates, and the detailed mapping comes from the Hub's export | Proposed |
 | [0067](0067-the-next-square-to-scan-is-drawn-at-random-from-the-eight-best-near-the-person-inside-england.md) | The next square to scan is drawn at random from the eight best near the person, inside England | Proposed |
+| [0068](0068-the-interface-refuses-a-meta-it-can-t-read-asks-once-more-past-the-cache-and-then-doesn-t-start.md) | The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
