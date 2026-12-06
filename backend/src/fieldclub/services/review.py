@@ -410,7 +410,7 @@ def delete_observation(db: Session, finding: Finding, user: User) -> Reassessmen
         raise ObservationNotFoundError()
     observation.withdrawn_at = datetime.now(UTC)
     db.flush()
-    return findings.reassess(db, finding, None, cause=StepCause.SECOND_LOOK, quiet_for=user)
+    return findings.reassess(db, finding, None, cause=StepCause.SECOND_LOOK_WITHDRAWN, quiet_for=user)
 
 
 @dataclass(frozen=True)

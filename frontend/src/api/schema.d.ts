@@ -3720,7 +3720,7 @@ export interface components {
              * Format: date-time
              */
             at: string;
-            cause: components["schemas"]["StepCause"] | null;
+            cause: components["schemas"]["ShownStepCause"] | null;
             /** Evidence Id */
             evidence_id: number | null;
             /** Id */
@@ -5640,6 +5640,18 @@ export interface components {
             /** Suggestions */
             suggestions?: components["schemas"]["SuggestionOut"][];
         };
+        /**
+         * ShownStepCause
+         * @description A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
+         *
+         *     `taken_away` stands for every step that came from something being taken
+         *     away by someone other than whoever added it: a second look taken back, a
+         *     moderator's act, a ban. Before causes were served, a reader couldn't tell
+         *     these apart, and shouldn't now: a look taken back records no event of its
+         *     own, and a ban gives a step to every finding the person added to at once.
+         * @enum {string}
+         */
+        ShownStepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "taken_away" | "withdrawn";
         /** SourceOut */
         SourceOut: {
             /** Access */
@@ -5779,14 +5791,6 @@ export interface components {
          * @enum {string}
          */
         StateReason: "not_visible" | "modern" | "natural" | "artefact" | "ground_check";
-        /**
-         * StepCause
-         * @description What moved a finding a step on the ladder, kept on its `tier_changed` event as `cause`.
-         *
-         *     A cause names no person. `evidence` is the only one that names an item.
-         * @enum {string}
-         */
-        StepCause: "created" | "evidence" | "vote" | "second_look" | "edited" | "moderation" | "withdrawn";
         /** StepCauseOut */
         StepCauseOut: {
             /** Id */

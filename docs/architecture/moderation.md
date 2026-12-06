@@ -119,7 +119,7 @@ The members' route, `PUT /findings/{public_id}/sensitivity`, only raises a level
 2. Making or unmaking an admin: 403 `role_change_forbidden`. Admins are made outside the API.
 3. Making or unmaking a moderator, by anyone but an admin: 403 `role_change_forbidden`. A moderator gives and takes away `member`, `trusted` and `expert` (`MODERATOR_MANAGED_ROLES`).
 4. A banned account: 409 `user_banned`.
-5. A member made trusted with fewer than fifty points: 409 `not_eligible`, with a message that gives the points they have to a tenth. The fifty is `TRUSTED_AT = 50.0` in `services/reputation.py`.
+5. A member made trusted with fewer than fifty points: 409 `not_eligible`, with a message that gives the points they have, rounded down to a tenth, so nobody below fifty reads as having fifty. The fifty is `TRUSTED_AT = 50.0` in `services/reputation.py`.
 
 A deleted account is 404 `user_not_found`. Giving the role someone has already changes nothing and logs nothing. Otherwise the role is set, `change_role` is logged with `data = {"from": …, "to": …}`, and the findings the person's role bears on are reassessed with no actor (`moderation.reassess_standing`): those they found and those with evidence they added or verified. Findings they only answered or voted on aren't reassessed ([Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)).
 
@@ -139,7 +139,7 @@ Second looks stay blind for moderators ([Decision 0008](decisions/0008-second-lo
 
 `GET /mod/users/{handle}` shows one person to a moderator, a banned or deleted account included (`moderation.get_person`). `ModPerson` holds the handle, display name, role, reputation, age band, when they joined, `banned`, `banned_at`, `deleted` and `actions`. It never holds an email address or a sign-in identity. The name follows `PublicUser`'s rules.
 
-`actions` is `{allowed, reason, message}` for each of `ban`, `unban` and every role under `roles` (`PersonActionOut`), a finding page's shape with the route's message added. `services.actions.person_actions` works each one out by running the route's own checks in the route's order, so `reason` is the code the route would answer and `message` its words. Both are null when the action is allowed:
+`actions` is `{allowed, reason, message}` for each of `ban`, `unban` and every role under `roles` (`PersonActionOut`), a finding page's shape with a message added. `services.actions.person_actions` works each one out by running the route's own checks in the route's order, so `reason` is the code the route would answer. `message` is the route's own message, except for a deleted account and for `current_role`, below, whose messages are written for the moderator looking at the person. Both are null when the action is allowed:
 
 | Action | Checks | Reasons |
 |---|---|---|
@@ -159,7 +159,7 @@ A ban:
 - stops their evidence and their verifications counting while it lasts, and takes their evidence off finding pages and out of exports (`findings.standing_evidence_clause`). Evidence they verified doesn't name them while the ban lasts (`findings._standing_verifier`);
 - leaves their second looks and votes counting as they were given (Decision 0019);
 - stops their square surveys counting in coverage and in choosing the next square (`squares.counted_clause`);
-- takes their events and notifications out of every list, because the feed drops rows whose actor is banned (`services.feed`), and the live stream never announces them. A ban doesn't close a stream they hold open: the stream takes no user and carries only what the public feed lists until it ends. The feed and the stream are in [Activity](activity.md);
+- takes their events and notifications out of every list, because the feed drops rows whose actor is banned (`services.feed`), and the live stream never announces them. The steps their actions caused stay on the findings' pages, which name nobody for any step; A ban doesn't close a stream they hold open: the stream takes no user and carries only what the public feed lists until it ends. The feed and the stream are in [Activity](activity.md);
 - leaves any investigation invitation waiting for them in place. They can't accept it while banned, since accepting needs them signed in and they can't sign in. Invitations are in [Investigations](investigations.md);
 - makes their profile answer `user_not_found` (`people.get_person`), described in [Accounts](accounts.md);
 - clears every offer of a marking's keeping made to them (`findings.clear_offers_to`). Lifting the ban clears every standing offer on what they keep (`findings.clear_offers_kept_by`). Both are in [Findings](findings.md#keeping-and-suggestions);

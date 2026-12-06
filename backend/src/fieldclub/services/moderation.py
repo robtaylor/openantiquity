@@ -109,6 +109,7 @@ Services flush and never commit.
 from __future__ import annotations
 
 import logging
+import math
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
@@ -257,7 +258,8 @@ class NotEligibleError(ConflictError):
 
 def _short_of_points(points: float) -> str:
     """Why a member can't be made trusted yet, with the points they have, to a tenth."""
-    rounded = round(points, 1)
+    # Rounded down, so nobody below the bar is said to have reached it.
+    rounded = math.floor(points * 10) / 10
     return (
         f"A member needs {TRUSTED_AT:.0f} points to be made trusted, "
         f"and they have {rounded:g} {'point' if rounded == 1 else 'points'}."

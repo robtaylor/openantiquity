@@ -476,7 +476,7 @@ test.describe("the timeline's steps", () => {
     await expect(entries.nth(0)).toContainText("1 September 2026");
     await expect(entries.nth(0)).toContainText("It moved up to");
     await expect(entries.nth(0)).toContainText("Seen by others");
-    await expect(entries.nth(0)).toContainText("A second look was given or taken back.");
+    await expect(entries.nth(0)).toContainText("Someone took a second look.");
     // The item that took it up is gone: the step stands alone, and says evidence moved it.
     await expect(entries.nth(1)).toContainText("20 September 2026");
     await expect(entries.nth(1)).toContainText("Probable");

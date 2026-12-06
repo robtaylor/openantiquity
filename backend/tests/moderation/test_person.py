@@ -208,3 +208,9 @@ def test_a_member_short_of_the_points_is_told_how_many_they_have(
     assert trusted == {"allowed": False, "reason": "not_eligible", "message": message}
     response = client.put(f"{API}/mod/users/Target/role", json={"role": "trusted", **REASON})
     assert (error_code(response), response.json()["error"]["message"]) == ("not_eligible", message)
+
+
+def test_points_just_short_of_the_bar_never_read_as_the_bar(make_user: MakeUser, client_as: ClientAs) -> None:
+    make_user(handle="Target", reputation=49.96)
+    trusted = person(client_as(make_user(Role.MODERATOR)), "Target")["actions"]["roles"]["trusted"]
+    assert trusted["message"] == "A member needs 50 points to be made trusted, and they have 49.9 points."
