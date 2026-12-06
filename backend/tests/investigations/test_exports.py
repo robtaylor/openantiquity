@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from fieldclub.models import Investigation, User
+from fieldclub.models import Investigation, Record, User
 from fieldclub.services import exports, investigation_exports
 from fieldclub.vocab import FindingState, InvestigationItemKind, Visibility
 from tests.helpers import ClientAs, ClientFor, MakeFinding, MakeUser, add_record, add_source
@@ -129,6 +129,35 @@ def test_the_spreadsheet_uses_her_field_names_and_states_each_licence(
     # Published to a 1 km square, so written as one.
     assert len(village["grid_reference"].replace(" ", "")) == 6
     assert village["position_precision_m"] == "1000"
+
+
+def test_a_record_s_date_is_its_day_in_britain(
+    notebook: tuple[Investigation, User], client: TestClient, db: Session
+) -> None:
+    investigation, _ = notebook
+    henge = db.query(Record).filter_by(name="Avebury henge").one()
+    # Half past midnight in British Summer Time, the day after its UTC day.
+    henge.source_updated_at = datetime(2026, 7, 1, 23, 30, tzinfo=UTC)
+    db.commit()
+    rows = list(
+        csv.DictReader(io.StringIO(client.get(url(investigation, "/export"), params={"format": "csv"}).text))
+    )
+    assert next(row for row in rows if row["name"] == "Avebury henge")["date"] == "2026-07-02"
+
+
+def test_the_report_gives_the_day_it_was_exported_in_britain_with_no_leading_zero(
+    db: Session, make_user: MakeUser
+) -> None:
+    owner = make_user(handle="Owner", display_name="Ann Owner")
+    investigation = make(db, owner, Visibility.PUBLIC)
+    summer = investigation_exports.gather(
+        db, investigation, owner, now=datetime(2026, 7, 1, 23, 30, tzinfo=UTC)
+    )
+    assert "Exported 2 July 2026 from" in investigation_exports.to_html(summer)
+    winter = investigation_exports.gather(
+        db, investigation, owner, now=datetime(2026, 12, 5, 9, 30, tzinfo=UTC)
+    )
+    assert "Exported 5 December 2026 from" in investigation_exports.to_html(winter)
 
 
 def test_a_spreadsheet_cell_that_would_run_as_a_formula_is_escaped(
@@ -331,9 +360,10 @@ def test_markup_in_an_item_note_cannot_show_a_hidden_position(
 # --------------------------------------------------------------------------
 
 EXPORTED_AT = datetime(2026, 12, 5, 9, 30, tzinfo=UTC)
-# The sha256 of the report below, as this branch found it before previews existed. The live site's report
-# must stay byte for byte what it was.
-LIVE_REPORT_SHA256 = "7c3fcaa7cf1e81d2872874928409e5ae90505330ae306356435c1f46fb5796d2"
+# The sha256 of the report below, as this branch found it before previews existed, except that the day it
+# was exported lost its leading zero ("5 December", not "05 December") when the report took the
+# interface's rule for days. The live site's report must otherwise stay byte for byte what it was.
+LIVE_REPORT_SHA256 = "2522105a1e4b221ebcf1b8a72a5029bbce7ddbd9cb4d56971274910ee361987d"
 PREVIEW_NOTICE = "This is a test copy of pull request 12. Anything you make here is thrown away."
 
 
