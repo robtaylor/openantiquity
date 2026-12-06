@@ -70,23 +70,23 @@ An admin's removal of an orphaned marking passes `unannounced`, so it records no
 
 ### Who a step or a change of state names
 
-`findings.reassess(db, finding, actor, *, state=None, quiet_for=None, evidence_id=None)` records `tier_changed` and `state_changed` with the actor and `evidence_id` its caller passes. The callers decide:
+`findings.reassess(db, finding, actor, *, cause, state=None, quiet_for=None, evidence_id=None)` records `tier_changed` and `state_changed` with the actor and `evidence_id` its caller passes. A `tier_changed` row also keeps `cause`, a `vocab.StepCause`, in `data`. The feed and notifications don't serve it: a finding's page does ([Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). The callers decide:
 
-| Cause | Actor | `evidence_id` |
-|---|---|---|
-| Adding evidence (`add_evidence`) | The contributor | The item |
-| Removing your own evidence (`delete_evidence`) | The contributor | The item |
-| Verifying an item (`verify`) | The verifier | The item |
-| A vote, or taking one back (`vote`) | The voter | None |
-| Marking the finding (`create_finding`) | The finder | None |
-| A change of class (`update_finding`) | The editor | None |
-| A change of shape (`apply_shape_change`) | Whoever it is credited to, or none for an admin's removal | None |
-| Withdrawing (`withdraw_finding`) | The finder | None |
-| Answering, revealing or taking back a second look (`review.py`) | None, with the answerer as `quiet_for` | None |
-| A moderator hiding or unhiding evidence (`moderation.set_hidden`) | None | None |
-| A moderator changing someone's role or standing (`moderation.reassess_standing`), see [Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md) | None | None |
+| What happened | `cause` | Actor | `evidence_id` |
+|---|---|---|---|
+| Adding evidence (`add_evidence`) | `evidence` | The contributor | The item |
+| Removing your own evidence (`delete_evidence`) | `evidence` | The contributor | The item |
+| Verifying an item (`verify`) | `evidence` | The verifier | The item |
+| A vote, or taking one back (`vote`) | `vote` | The voter | None |
+| Marking the finding (`create_finding`) | `created` | The finder | None |
+| A change of class (`update_finding`) | `edited` | The editor | None |
+| A change of shape (`apply_shape_change`) | `edited`, as a change of class, so that no step tells someone who sees only the square that the finding has a shape | Whoever it is credited to, or none for an admin's removal | None |
+| Withdrawing (`withdraw_finding`) | `withdrawn` | The finder | None |
+| Answering, revealing or taking back a second look (`review.py`) | `second_look` | None, with the answerer as `quiet_for` | None |
+| A moderator hiding or unhiding evidence (`moderation.set_hidden`) | `moderation` | None | None |
+| A moderator changing someone's role or standing (`moderation.reassess_standing`), see [Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md) | `moderation` | None | None |
 
-A vote's step names no item, because with the voter as its actor it would say who voted on which item and, from the step's direction, how, while an item gives its votes only as counts. A second look's step names nothing, and `reassess` asserts that no `evidence_id` comes without an actor ([Decision 0008](decisions/0008-second-looks-are-blind.md)). The item named may since have been hidden or removed, and the step stays listed when it is.
+A vote's step names no item, because with the voter as its actor it would say who voted on which item and, from the step's direction, how, while an item gives its votes only as counts. A second look's step names no item and no actor, and `reassess` asserts that no `evidence_id` comes without an actor, that only `evidence` names an item, and that `second_look` has no actor ([Decision 0008](decisions/0008-second-looks-are-blind.md)). Its `cause` says only that a second look moved it, which the `observation_added` event beside it says already. The item named may since have been hidden or removed, and the step stays listed when it is.
 
 ### Notifications only
 
@@ -135,7 +135,7 @@ Each item is an `ActivityOut` with `id`, `kind`, `created_at`, `actor`, `finding
 
 ### A finding's steps for the timeline
 
-The follow-up timeline on a finding's page asks `GET /activity?finding=<id>&kind=tier_changed&limit=100` (`src/features/finding/timeline/api.ts`). The answer is the finding's `tier_changed` events, newest first, at most 100, under the listing rules above. A step whose actor has since been banned is left out while the ban lasts and comes back if it is lifted, though a banned person's votes keep counting ([Decision 0019](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)). So the timeline can lose the step a vote caused while the tier it reached stays. On a withdrawn finding the list is empty. Each entry repeats the same `ActivityFinding`, so the finding's title, class, tier, state and location come back once for every step. The timeline reads `details.tier_from`, `tier_to` and `evidence_id` from each, and places a step on the follow-up its `evidence_id` names (`ladderSteps`, `placeSteps` in `followUps.ts`). How the timeline draws them is in [Evidence and discussion](evidence-and-discussion.md).
+The follow-up timeline doesn't read the feed. A finding's page lists its steps itself, from the same `tier_changed` rows, naming nobody (`steps` on `FindingDetail`, [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). So a step whose actor is banned stays on the timeline, and a withdrawn finding's page still lists its steps.
 
 ### `GET /notifications` and `POST /notifications/read`
 
@@ -258,9 +258,8 @@ The backend's tests are in `backend/tests/activity/`: the feed and its filters (
 - The hub's connection must reach PostgreSQL directly. Through a transaction pooler `LISTEN` hears nothing.
 - `activity.location` is a square's centre, so a box filter is only as fine as 1 km.
 - An `ActivityFinding` carries the finding's values at the time of reading. A row can't say what a finding's title or class was when the event happened.
-- The timeline reads at most 100 steps of a finding.
+- A finding's page lists at most 100 steps, the newest (`findings.LADDER_STEPS_SHOWN`).
 - A follower is written a notification when a finding is withdrawn, and never sees it: notifications on withdrawn findings aren't listed.
-- A step whose actor is later banned leaves the timeline while the ban lasts.
 - Notifications are written when the event is recorded, to the followers at that moment. Following a finding later brings none of its earlier events.
 - Activity kinds have no words in `/meta`. The interface writes them in `kinds.ts` and `describe.ts`.
 
@@ -285,9 +284,7 @@ The backend's tests are in `backend/tests/activity/`: the feed and its filters (
 | Part | Gap | Tracking |
 |---|---|---|
 | Telling followers of a withdrawal | `withdraw_finding` writes a `state_changed` notification to each follower, but notifications on a withdrawn finding are never listed, so nobody sees it | [Interface leftovers](../plans/interface-leftovers.md) |
-| A banned actor's steps on the timeline | A step whose actor is banned leaves the feed, and so the timeline, while the ban lasts, though the person's votes keep counting | [Interface leftovers](../plans/interface-leftovers.md) |
 | Checking for news without `EventSource` | The feed says it is checked every minute or so, but nothing polls when the browser has no `EventSource` | [Interface leftovers](../plans/interface-leftovers.md) |
-| A finding's steps with the finding | The timeline asks `GET /activity` for the steps on every finding page, each entry repeating the finding, and a step with no item can't say why it happened | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

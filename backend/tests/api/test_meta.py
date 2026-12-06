@@ -147,6 +147,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "link_coverages",
         "link_verified",
         "sensitivity_levels",
+        "step_causes",
     ]
 
 
@@ -165,6 +166,7 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         ("link_shows", ["id", "label", "description"], len(vocab.LinkShows)),
         ("link_coverages", ["id", "label"], len(vocab.LinkCoverage)),
         ("link_verified", ["id", "label", "description"], len(vocab.LinkVerified)),
+        ("step_causes", ["id", "label"], len(vocab.StepCause)),
     ],
 )
 def test_each_vocabulary_has_the_documented_item_shape(

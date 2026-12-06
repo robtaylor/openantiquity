@@ -327,7 +327,8 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
     "link_shows": [{"id": "historic_maps", "label": "Old maps", "description": "..."}],
     "link_coverages": [{"id": "gb", "label": "Great Britain"}],
     "link_verified": [{"id": "redirect_only", "label": "Redirects", "description": "..."}],
-    "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}]
+    "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}],
+    "step_causes": [{"id": "second_look", "label": "A second look was given or taken back."}]
   },
   "layers": {
     "views": [
@@ -400,6 +401,7 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 | `next_steps` | `confidence.STEP_RULES`: `id` (the step code), `label` and `description` naming its work for the help-wanted lists, `met_by` (`second_look` or `evidence`), `evidence_kinds`, `record_relations`, `outcome`, `stance`, `endorsement` (`not_needed`, `if_added_by_finder` or `unless_added_by_trusted_other`) and `needs_verification` | [Confidence](confidence.md) |
 | `link_shows`, `link_coverages`, `link_verified` | The words for the `shows`, `coverage` and `verified` values of `GET /context/links` | [Records](records.md) |
 | `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
+| `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it, with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
 
 ### `layers`
 
@@ -482,7 +484,8 @@ The limits on a finding's line or shape and the curve's name, from `services.sha
 
 - `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, and `app.preview_pull_request` a whole number above 0 when present;
 - `auth.providers`, each with `id`, `label` and `enabled`, and `auth.age_bands`, a list of text when present;
-- every `vocab` list, each `sensitivity_levels` item's words and `exact_for`, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- every `vocab` list but `step_causes`, each `sensitivity_levels` item's words and `exact_for`, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- `vocab.step_causes`, when present, a list whose items each have an `id` and a `label`. A server older than the field leaves it out;
 - `sources` a list, and `notices.field_visit_16_17` and `notices.find_reporting`;
 - every number in `shapes` and its `curve`, and every number in each part of `ladder` (`LADDER_FIELDS`);
 - `terrain.fine_minzoom` and `terrain.overview.built`;

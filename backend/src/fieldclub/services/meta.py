@@ -86,6 +86,7 @@ def build_vocab() -> schema.Vocab:
             )
             for item in vocab.SENSITIVITY_LEVELS
         ],
+        step_causes=[schema.StepCauseOut.model_validate(item) for item in vocab.STEP_CAUSES],
     )
 
 

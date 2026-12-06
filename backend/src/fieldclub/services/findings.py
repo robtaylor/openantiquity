@@ -63,6 +63,7 @@ from fieldclub.errors import (
 )
 from fieldclub.errors import FindingNotFoundError as FindingNotFoundError
 from fieldclub.models import (
+    Activity,
     Comment,
     Evidence,
     EvidenceVote,
@@ -120,6 +121,7 @@ from fieldclub.vocab import (
     ShapeChangeKind,
     ShapeKind,
     Stance,
+    StepCause,
     SuggestionState,
     Tier,
     stored_class,
@@ -521,6 +523,7 @@ def reassess(
     finding: Finding,
     actor: User | None,
     *,
+    cause: StepCause,
     state: FindingState | None = None,
     quiet_for: User | None = None,
     evidence_id: int | None = None,
@@ -542,7 +545,9 @@ def reassess(
     Reputation awards are written every time: `reputation.awards` works out
     what is new and `record_awards` never pays twice.
     """
-    assert evidence_id is None or actor is not None, "a change a second look caused names no evidence"
+    assert evidence_id is None or actor is not None, "a change with no actor names no evidence"
+    assert (evidence_id is not None) == (cause is StepCause.EVIDENCE), "only an evidence step names its item"
+    assert cause is not StepCause.SECOND_LOOK or actor is None, "a second look's step names nobody"
     old = load_assessment(finding.assessment)
     tier_before, state_before = Tier(finding.tier), FindingState(finding.state)
     new = assess(gather_inputs(db, finding, state))
@@ -569,7 +574,7 @@ def reassess(
             ActivityKind.TIER_CHANGED,
             actor,
             finding,
-            data={"from": tier_before.value, "to": new.tier.value}
+            data={"from": tier_before.value, "to": new.tier.value, "cause": cause.value}
             | ({"evidence_id": evidence_id} if evidence_id is not None else {}),
             quiet_for=quiet_for,
         )
@@ -712,7 +717,7 @@ def create_finding(
 
     follow(db, author, finding)
     activity.record(db, ActivityKind.FINDING_CREATED, author, finding)
-    reassess(db, lock(db, finding), author)
+    reassess(db, lock(db, finding), author, cause=StepCause.CREATED)
     return finding
 
 
@@ -836,7 +841,7 @@ def update_finding(db: Session, finding: Finding, actor: User, changes: dict[str
         # A change of shape moved the activity with the anchor already.
         activity.relocate(db, finding)
     if class_changed:
-        reassess(db, finding, actor)
+        reassess(db, finding, actor, cause=StepCause.EDITED)
     return finding
 
 
@@ -896,7 +901,7 @@ def apply_shape_change(
         # Only so that the finding asks, or stops asking, for a look at
         # the new part: nothing the ladder weighs has changed.
         db.flush()
-        result = reassess(db, finding, None if unannounced else by)
+        result = reassess(db, finding, None if unannounced else by, cause=StepCause.EDITED)
         if result.tier_after is not result.tier_before:
             # Only an assessment stored before the engine last changed can move here.
             logger.warning(
@@ -932,7 +937,7 @@ def check_may_withdraw(finding: Finding, actor: User) -> None:
 def withdraw_finding(db: Session, finding: Finding, actor: User) -> Reassessment:
     """The finder takes the finding back. Hold the lock."""
     check_may_withdraw(finding, actor)
-    return reassess(db, finding, actor, state=FindingState.WITHDRAWN)
+    return reassess(db, finding, actor, cause=StepCause.WITHDRAWN, state=FindingState.WITHDRAWN)
 
 
 # --------------------------------------------------------------------------
@@ -1236,7 +1241,7 @@ def add_evidence(
         else ActivityKind.EVIDENCE_ADDED
     )
     activity.record(db, kind, user, finding, data={"evidence_id": evidence.id, "kind": evidence.kind})
-    return evidence, reassess(db, finding, user, evidence_id=evidence.id)
+    return evidence, reassess(db, finding, user, cause=StepCause.EVIDENCE, evidence_id=evidence.id)
 
 
 def get_evidence(db: Session, evidence_id: int, viewer: User | None) -> tuple[Evidence, Finding]:
@@ -1276,7 +1281,7 @@ def delete_evidence(db: Session, evidence_id: int, user: User) -> Reassessment:
         raise EvidenceForbiddenError()
     evidence.deleted_at = datetime.now(UTC)
     db.flush()
-    return reassess(db, finding, user, evidence_id=evidence.id)
+    return reassess(db, finding, user, cause=StepCause.EVIDENCE, evidence_id=evidence.id)
 
 
 def check_may_vote(finding: Finding, evidence: Evidence, user: User) -> None:
@@ -1308,7 +1313,7 @@ def vote(db: Session, evidence_id: int, user: User, value: int) -> Reassessment:
         follow(db, user, finding)
     # A step names no item here: with the voter as actor it would say who voted on which
     # item and, from the step's direction, how, which the item itself gives only as counts.
-    return reassess(db, finding, user)
+    return reassess(db, finding, user, cause=StepCause.VOTE)
 
 
 def check_may_verify(finding: Finding, user: User, evidence: Evidence | None = None) -> None:
@@ -1340,7 +1345,7 @@ def verify(db: Session, evidence_id: int, user: User) -> Reassessment:
         evidence.verified_at = datetime.now(UTC)
         db.flush()
     follow(db, user, finding)
-    return reassess(db, finding, user, evidence_id=evidence.id)
+    return reassess(db, finding, user, cause=StepCause.EVIDENCE, evidence_id=evidence.id)
 
 
 def _standing_verifier(people: Mapping[int, User], user_id: int | None) -> User | None:
@@ -1533,10 +1538,67 @@ class FindingView:
     suggestions: list[tuple[ShapeSuggestion, User]]
     # Who suggested each of `shape_changes` an accepted suggestion made, by revision.
     suggested_by: dict[int, User]
+    # The newest `LADDER_STEPS_SHOWN` steps on the ladder, oldest first.
+    steps: list[LadderStep]
 
 
 # How many changes of shape a finding's page holds: the newest, served oldest first.
 SHAPE_CHANGES_SHOWN = 50
+
+# How many steps on the ladder a finding's page holds: the newest, served oldest first.
+LADDER_STEPS_SHOWN = 100
+
+
+@dataclass(frozen=True)
+class LadderStep:
+    """One step a finding took on the ladder, read from its `tier_changed` event. It names nobody."""
+
+    id: int
+    at: datetime
+    tier_from: Tier
+    tier_to: Tier
+    # Null for a step recorded before causes were, or with a cause this version doesn't know.
+    cause: StepCause | None
+    # The item whose adding, removal or verification caused it. It may since have gone.
+    evidence_id: int | None
+
+
+def _read_step(row: Activity) -> LadderStep | None:
+    """A `tier_changed` row as a step, or None when it names a tier this version doesn't know.
+
+    A newer version serving beside this one can have written a tier or a
+    cause it added (Decision 0033), so neither is read strictly.
+    """
+    data = row.data or {}
+    if data.get("from") not in Tier or data.get("to") not in Tier:
+        return None
+    cause = data.get("cause")
+    evidence_id = data.get("evidence_id")
+    if cause is None and evidence_id is not None:
+        # Recorded before causes were: only evidence named an item.
+        cause = StepCause.EVIDENCE.value
+    return LadderStep(
+        id=row.id,
+        at=row.created_at,
+        tier_from=Tier(data["from"]),
+        tier_to=Tier(data["to"]),
+        cause=StepCause(cause) if cause in StepCause else None,
+        evidence_id=evidence_id if isinstance(evidence_id, int) else None,
+    )
+
+
+def ladder_steps(db: Session, finding: Finding) -> list[LadderStep]:
+    """The finding's newest `LADDER_STEPS_SHOWN` steps on the ladder, oldest first.
+
+    Every step is listed, whoever caused it, because none names its actor.
+    """
+    newest = db.scalars(
+        select(Activity)
+        .where(Activity.finding_id == finding.id, Activity.kind == ActivityKind.TIER_CHANGED.value)
+        .order_by(Activity.id.desc())
+        .limit(LADDER_STEPS_SHOWN)
+    ).all()
+    return [step for row in reversed(newest) if (step := _read_step(row)) is not None]
 
 
 def finding_view(db: Session, finding: Finding, viewer: User | None) -> FindingView:
@@ -1565,6 +1627,7 @@ def finding_view(db: Session, finding: Finding, viewer: User | None) -> FindingV
         if sensitivity.may_see_suggestions(finding, viewer)
         else [],
         suggested_by=accepted_suggesters(db, finding, [change.revision for change in changes]),
+        steps=ladder_steps(db, finding),
     )
 
 

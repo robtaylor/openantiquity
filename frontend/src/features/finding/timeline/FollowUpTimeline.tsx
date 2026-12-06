@@ -1,7 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BadgeCheck, ExternalLink, Footprints, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { isTransient } from "../../../api/client.js";
 import type { Meta } from "../../../api/meta.js";
 import { safeHref } from "../../../map/attribution.js";
 import { Button } from "../../../ui/Button.js";
@@ -17,11 +15,17 @@ import {
 } from "../describe.js";
 import { KindChooser, useOpener } from "../evidence/KindChooser.js";
 import { useSignedInFirst } from "../feedback.js";
-import { findingPageKeys } from "../keys.js";
 import { ShapeChangeEntry } from "../shapeChanges.js";
 import type { Evidence, FindingDetail } from "../types.js";
-import { fetchLadderEvents } from "./api.js";
-import { entryDay, followUpKinds, type LadderStep, ladderSteps, placeSteps, timelineEntries } from "./followUps.js";
+import {
+  causeWords,
+  entryDay,
+  followUpKinds,
+  type LadderStep,
+  ladderSteps,
+  placeSteps,
+  timelineEntries,
+} from "./followUps.js";
 import "./timeline.css";
 
 /** What a follow-up found, in a few words: its outcome, whether a record is verified, or its stance. */
@@ -55,9 +59,11 @@ function Moved({ meta, step, onEntry }: { meta: Meta; step: LadderStep; onEntry:
 /**
  * A step that isn't put on an entry: one a second look, a vote or a change
  * to the finding caused, or one whose item is desk evidence, or is hidden or
- * gone. Desk evidence still on the page is named.
+ * gone. Desk evidence still on the page is named. Any other step says why it
+ * happened in `/meta`'s words, when the server says.
  */
 function StepEntry({ meta, step, item }: { meta: Meta; step: LadderStep; item: Evidence | undefined }) {
+  const why = item ? null : causeWords(meta, step);
   return (
     <li className="fc-timeline__entry">
       <span className="fc-timeline__dot fc-timeline__dot--step" aria-hidden="true" />
@@ -70,6 +76,7 @@ function StepEntry({ meta, step, item }: { meta: Meta; step: LadderStep; item: E
           This followed the {lowerFirst(labelOf(meta.vocab.evidence_kinds, item.kind))} added under Evidence.
         </p>
       ) : null}
+      {why ? <p className="fc-timeline__who">{why}</p> : null}
     </li>
   );
 }
@@ -149,18 +156,7 @@ export function FollowUpTimeline({ meta, finding, position, onAdd }: FollowUpTim
   const [choosing, setChoosing] = useState(false);
   const opener = useOpener("fc-timeline-add");
   const entries = timelineEntries(meta, finding.evidence);
-  // Asked again whenever the step or the entries change, so a move shows on the entry that made it.
-  const as = [finding.assessment.tier, ...entries.map((item) => item.id)].join(",");
-  const events = useQuery({
-    // Under the finding's own key on purpose, so whatever asks for the finding again asks for its steps too.
-    queryKey: findingPageKeys.ladderEvents(finding.public_id, as),
-    queryFn: ({ signal }) => fetchLadderEvents(finding.public_id, signal),
-    retry: (failureCount, error) => failureCount < 1 && isTransient(error),
-  });
-  const { onEntries, alone } = placeSteps(
-    events.data ? ladderSteps(meta, events.data.items) : [],
-    new Set(entries.map((item) => item.id)),
-  );
+  const { onEntries, alone } = placeSteps(ladderSteps(meta, finding.steps), new Set(entries.map((item) => item.id)));
   const kinds = followUpKinds(meta);
   const changes = finding.location.shape.changes.map((change, index) => ({ change, index }));
   // Each list is oldest first. Merged by day, a follow-up goes before a change of the same day, and both before a step.
@@ -209,14 +205,6 @@ export function FollowUpTimeline({ meta, finding, position, onAdd }: FollowUpTim
           {ordered.map((item) => item.node)}
         </ol>
       )}
-      {events.isError ? (
-        <div className="fc-finding__inline-error" role="alert">
-          <p>The steps it took on the ladder couldn't be loaded. {events.error.message}</p>
-          <Button size="sm" onClick={() => void events.refetch()}>
-            Try again
-          </Button>
-        </div>
-      ) : null}
       {position.mayAddEvidence ? (
         choosing ? (
           <KindChooser

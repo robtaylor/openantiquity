@@ -1212,6 +1212,41 @@ class ActivityKind(StrEnum):
     SUGGESTION_DECIDED = "suggestion_decided"
 
 
+class StepCause(StrEnum):
+    """What moved a finding a step on the ladder, kept on its `tier_changed` event as `cause`.
+
+    A cause names no person. `evidence` is the only one that names an item.
+    """
+
+    CREATED = "created"
+    EVIDENCE = "evidence"
+    VOTE = "vote"
+    SECOND_LOOK = "second_look"
+    # A change of class or of shape, told apart by nobody: a change of shape would
+    # say, to someone who sees only the square, that the finding has a shape.
+    EDITED = "edited"
+    MODERATION = "moderation"
+    WITHDRAWN = "withdrawn"
+
+
+@dataclass(frozen=True)
+class StepCauseInfo:
+    id: StepCause
+    # A sentence the timeline shows under a step that no item on the page explains.
+    label: str
+
+
+STEP_CAUSES: tuple[StepCauseInfo, ...] = (
+    StepCauseInfo(StepCause.CREATED, "It was marked on the map."),
+    StepCauseInfo(StepCause.EVIDENCE, "Evidence was added, removed or verified."),
+    StepCauseInfo(StepCause.VOTE, "Someone voted on its evidence."),
+    StepCauseInfo(StepCause.SECOND_LOOK, "A second look was given or taken back."),
+    StepCauseInfo(StepCause.EDITED, "It was changed by whoever keeps it."),
+    StepCauseInfo(StepCause.MODERATION, "A moderator's decision changed what counts towards it."),
+    StepCauseInfo(StepCause.WITHDRAWN, "It was withdrawn."),
+)
+
+
 class SuggestionState(StrEnum):
     """Where a suggested change to a marking's shape stands (`services.suggestions`)."""
 
@@ -1504,6 +1539,7 @@ def _check_complete() -> None:
         (LinkCoverage, LINK_COVERAGES),
         (Sensitivity, SENSITIVITY_LEVELS),
         (LinkVerified, LINK_VERIFIED),
+        (StepCause, STEP_CAUSES),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses

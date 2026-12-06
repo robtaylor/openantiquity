@@ -82,6 +82,7 @@ from fieldclub.vocab import (
     FindingState,
     NextStepCode,
     Period,
+    StepCause,
     Strand,
     Tier,
     Visible,
@@ -356,7 +357,7 @@ def _add_detail(
 
 def _reassessed(db: Session, finding: Finding, user: User, observation: Observation) -> Reassessment:
     findings.follow(db, user, finding)
-    result = findings.reassess(db, finding, None, quiet_for=user)
+    result = findings.reassess(db, finding, None, cause=StepCause.SECOND_LOOK, quiet_for=user)
     db.refresh(observation)
     return result
 
@@ -409,7 +410,7 @@ def delete_observation(db: Session, finding: Finding, user: User) -> Reassessmen
         raise ObservationNotFoundError()
     observation.withdrawn_at = datetime.now(UTC)
     db.flush()
-    return findings.reassess(db, finding, None, quiet_for=user)
+    return findings.reassess(db, finding, None, cause=StepCause.SECOND_LOOK, quiet_for=user)
 
 
 @dataclass(frozen=True)

@@ -24,7 +24,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 
 ## Where things stand (2026-11-30)
 
-- WS1 Routes for what the interface still holds: not started.
+- WS1 Routes for what the interface still holds: in progress. The first item is done.
 - WS2 Small faults in the interface: not started.
 - WS3 The LERC abort, reported upstream: not started.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
@@ -42,13 +42,13 @@ Wave f3 changed three things the owner may want a say in. Each stays as it is un
 
 ### WS1 — Routes for what the interface still holds
 
-**Status:** Not started. About a day.
+**Status:** Active. About a day.
 
 The interface decides or words each of these itself because no route gives it. They are in rough order of worth.
 
 **Deliverables:**
 
-- **A finding's steps on the ladder, with the finding.** The timeline asks `GET /activity?finding=…&kind=tier_changed&limit=100` for every finding's page, and again whenever the finding is asked for again. Each entry repeats a summary of the finding. A list of steps on the finding's own answer, each with its cause, removes the request and lets a step with no item say why it happened. See [Evidence and discussion](../architecture/evidence-and-discussion.md).
+- **Done.** **A finding's steps on the ladder, with the finding.** A finding's page now lists its `steps`, each with its cause and no name, and `/meta`'s `step_causes` gives the words, so the timeline no longer asks `GET /activity` and a step with no item says why it happened. See [Evidence and discussion](../architecture/evidence-and-discussion.md).
 - **Why an action isn't allowed, in the server's words.** `actions` on `GET /mod/users/{handle}` gives a code for each thing not allowed. The interface writes one general sentence for each code (`moderation/personActions.ts`), and the route's own message is more exact. See [Moderation](../architecture/moderation.md).
 - **What a moderator may do to a finding.** `FindingModeration.tsx` decides by a rule of its own when to show itself, and offers levels from a list in the client. The finding's `actions` should say whether hiding and setting a level are allowed.
 - **The report queue's people.** `actions` for each reported person, so a ban can be offered on the card again.

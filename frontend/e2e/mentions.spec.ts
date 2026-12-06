@@ -1,13 +1,18 @@
 import type { Locator, Page } from "@playwright/test";
 import type { FindingDetail } from "../src/features/finding/types.js";
-import { EXPERT, evidenceFixture, seenFixture, squareFixture } from "../src/test/fixtures/findingPage.js";
+import {
+  EXPERT,
+  evidenceFixture,
+  ladderStepFixture,
+  seenFixture,
+  squareFixture,
+} from "../src/test/fixtures/findingPage.js";
 import { mentionFixture, paperMentionFixture } from "../src/test/fixtures/mentions.js";
 import { fakeSession, meWith } from "./support/account.js";
 import { openMap, sheetTo } from "./support/app.js";
 import { fakeFindingPage } from "./support/findingPage.js";
 import { expect, test } from "./support/fixtures.js";
 import { fakeMentions } from "./support/mentions.js";
-import { apiRoute } from "./support/network.js";
 
 /**
  * Mentions and the follow-up timeline in fixture mode, at desktop and phone
@@ -190,29 +195,11 @@ test("the timeline lists what happened on the ground, and a visit is logged afte
         outcome: "inconclusive",
       }),
     ],
+    // The step names the dig that caused it.
+    steps: [ladderStepFixture(41, "probable", "ground_checked", { evidenceId: 2, at: "2026-11-01T00:00:01Z" })],
   });
   await fakeFindingPage(page, finding, AS_MEMBER);
   await fakeMentions(page, finding, AS_MEMBER);
-  await page.route(apiRoute("/activity"), (route) =>
-    route.fulfill({
-      contentType: "application/json",
-      body: JSON.stringify({
-        // The step names the dig that caused it.
-        items: [
-          {
-            id: 41,
-            kind: "tier_changed",
-            created_at: "2026-11-01T00:00:01Z",
-            actor: EXPERT,
-            finding: null,
-            investigation: null,
-            details: { tier_from: "probable", tier_to: "ground_checked", evidence_id: 2 },
-          },
-        ],
-        next_cursor: null,
-      }),
-    }),
-  );
   const panel = await openFinding(page, finding);
   await sheetTo(page, "full");
   const timeline = panel.getByRole("region", { name: "Timeline" });

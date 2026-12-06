@@ -780,6 +780,16 @@ const vocab: Vocab = {
       exact_for: ["member", "finder", "trusted", "expert", "moderator"],
     },
   ],
+  // `vocab.STEP_CAUSES`, word for word.
+  step_causes: [
+    { id: "created", label: "It was marked on the map." },
+    { id: "evidence", label: "Evidence was added, removed or verified." },
+    { id: "vote", label: "Someone voted on its evidence." },
+    { id: "second_look", label: "A second look was given or taken back." },
+    { id: "edited", label: "It was changed by whoever keeps it." },
+    { id: "moderation", label: "A moderator's decision changed what counts towards it." },
+    { id: "withdrawn", label: "It was withdrawn." },
+  ],
 };
 
 export const metaFixture: Meta = {

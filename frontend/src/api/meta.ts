@@ -274,6 +274,17 @@ export interface Vocab {
   link_verified: LinkVerifiedTerm[];
   /** Each level's words, lowest first. Checked by `parseMeta`. */
   sensitivity_levels: SensitivityLevel[];
+  /**
+   * What may move a finding a step on the ladder, each with the sentence the
+   * timeline shows. Absent from a server older than the field. Checked by
+   * `parseMeta` when present.
+   */
+  step_causes?: StepCause[];
+}
+
+export interface StepCause {
+  id: string;
+  label: string;
 }
 
 export interface SourceSummary {
@@ -556,9 +567,11 @@ export function parseMeta(value: unknown): Meta {
       'each of "vocab.evidence_kinds" needs an id and whether it is a follow-up',
     );
   }
-  // The Open elsewhere panel names every group, area and check by these.
-  for (const key of ["link_shows", "link_coverages", "link_verified"]) {
-    for (const term of vocab[key] as unknown[]) {
+  // The timeline says why a step happened by these. A server older than the field leaves it out.
+  check(vocab.step_causes === undefined || Array.isArray(vocab.step_causes), '"vocab.step_causes" is not a list');
+  // The Open elsewhere panel names every group, area and check by these, and the timeline each step's cause.
+  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes"]) {
+    for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
         `each of "vocab.${key}" needs an id and a label`,

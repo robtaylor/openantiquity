@@ -190,6 +190,7 @@ export function findingDetail(summary: FindingSummary, overrides: Partial<Findin
     keeper: summary.author,
     keeping: null,
     actions: MEMBER_ACTIONS,
+    steps: [],
     ...overrides,
   };
 }
