@@ -6,7 +6,7 @@
  */
 
 import type { Meta } from "../../api/meta.js";
-import { labelOf, levelWord } from "../finding/describe.js";
+import { findById, labelOf, levelWord } from "../finding/describe.js";
 import { pointWords } from "../people/describe.js";
 import { roleWords } from "../people/roles.js";
 import type { Action, Report, Target, TargetKind } from "./api.js";
@@ -15,6 +15,8 @@ import type { Action, Report, Target, TargetKind } from "./api.js";
 export interface TargetWords {
   label: string;
   phrase: string;
+  /** The phrase with no article, to follow one of the sentence's own: "this comment", "The comment couldn't be hidden". */
+  noun: string;
   thisPhrase: string;
 }
 
@@ -29,10 +31,17 @@ function capitalised(kind: string): string {
 }
 
 export function targetWords(meta: Meta | undefined, kind: TargetKind): TargetWords {
-  const known = meta?.vocab.moderation_targets?.find((entry) => entry.id === kind);
-  return known
-    ? { label: known.label, phrase: known.phrase, thisPhrase: known.this_phrase }
-    : { label: capitalised(kind), phrase: `the ${kind}`, thisPhrase: `this ${kind}` };
+  const known = findById(meta?.vocab.moderation_targets, kind);
+  if (known) {
+    return {
+      label: known.label,
+      phrase: known.phrase,
+      noun: known.phrase.replace(/^an? /, ""),
+      thisPhrase: known.this_phrase,
+    };
+  }
+  const noun = kind.replaceAll("_", " ");
+  return { label: capitalised(kind), phrase: `the ${noun}`, noun, thisPhrase: `this ${noun}` };
 }
 
 /** What a target is, in a phrase: "a comment on Ring ditch by the long barrow", "the person QuietBarrow42". */
@@ -76,10 +85,10 @@ function markingWords(toRevision: unknown): string | null {
 
 /** What the log says the actor did, from `/meta`, or null when the server gives no words for it. */
 function verbOf(meta: Meta, action: Action): string | null {
-  const verb = meta.vocab.moderation_actions?.find((entry) => entry.id === action.action)?.label ?? null;
+  const verb = findById(meta.vocab.moderation_actions, action.action)?.label ?? null;
   if (verb === null || action.action !== "resolve_report") return verb;
   const outcome = text(action.data?.outcome);
-  return meta.vocab.report_outcomes?.find((entry) => entry.id === outcome)?.label ?? verb;
+  return findById(meta.vocab.report_outcomes, outcome ?? "")?.label ?? verb;
 }
 
 /** One entry of the log in a sentence: "Ada Lovelace hid a comment on “Ring ditch”." */
@@ -153,6 +162,6 @@ export function pointSourceWords(meta: Meta, reasons: readonly string[]): string
     .map((tier) => labelOf(meta.vocab.tiers, tier));
   const others = reasons
     .filter((reason) => !reason.startsWith("tier_"))
-    .map((reason) => pointWords(meta, reason).replace(/^Your /, "Their "));
+    .map((reason) => pointWords(meta, reason, "them"));
   return [...(steps.length > 0 ? [`Their finding reached ${listWords(steps)}`] : []), ...others];
 }

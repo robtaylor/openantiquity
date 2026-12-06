@@ -8,6 +8,11 @@
 import type { EvidenceKind, Meta, NextStepRule, SensitivityLevel } from "../../api/meta.js";
 import type { ActionOut, CreditKind, Evidence, FindingDetail, NextStep } from "./types.js";
 
+/** The entry of a `/meta` list with this id, or undefined, for a list an older server may leave out. */
+export function findById<T extends { id: string }>(list: readonly T[] | undefined, id: string): T | undefined {
+  return list?.find((entry) => entry.id === id);
+}
+
 export function labelOf(list: ReadonlyArray<{ id: string; label: string }>, id: string): string {
   return list.find((entry) => entry.id === id)?.label ?? id.replaceAll("_", " ");
 }

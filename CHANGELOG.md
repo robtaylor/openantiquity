@@ -11,7 +11,7 @@ service, so entries are dated, not versioned.
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
 - The names of the kinds of helper in Help wanted, and what each does, come from the server. Nothing changes in what you see.
-- The reason given with each award of points comes from the server. Nothing changes in what you see.
+- The reason given with each award of points comes from the server, once for the member and once for a moderator reading about them. A moderator's list of members now says that two people endorsed evidence "they added", where it said "you added".
 - The words for how evidence bears on a finding, what a site visit found and what each person did for a finding come from the server. Nothing changes in what you see.
 - The names of what a moderator can act on and what each action did, in the moderation log and on the report and hide buttons, come from the server. Nothing changes in what you see.
 - The groups of activity the feed's filter offers, and their names, come from the server. Nothing changes in what you see.

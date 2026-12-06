@@ -33,10 +33,11 @@ describe("TargetSummary", () => {
     const { moderation_targets: _targets, ...vocab } = metaFixture.vocab;
     render(
       <MemoryRouter>
-        <TargetSummary meta={{ ...metaFixture, vocab }} target={targetFixture()} />
+        <TargetSummary meta={{ ...metaFixture, vocab }} target={targetFixture({ kind: "user" })} />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Comment")).toBeInTheDocument();
+    // The old word for a person was "Person"; an older server gives the kind's own id.
+    expect(screen.getByText("User")).toBeInTheDocument();
   });
 
   it.each(["javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "vbscript:x", "/relative"])(

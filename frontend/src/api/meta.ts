@@ -317,13 +317,18 @@ export interface Vocab {
    * with, said to the person who got them. `evidence_endorsed` stands for
    * each `evidence_endorsed_<id>`. Absent from an older server.
    */
-  point_reasons?: IdLabel[];
+  point_reasons?: PointReasonWords[];
   /**
    * The kinds of help Help wanted offers, by `second_look`, the strand of
    * desk evidence or the step code the work is for: what the people who do
    * it are called and what the work is. Absent from an older server.
    */
   help_kinds?: HelpKindWords[];
+}
+
+export interface PointReasonWords extends IdLabel {
+  /** The same, said to a moderator reading about the person. */
+  about: string;
 }
 
 export interface HelpKindWords {
@@ -715,6 +720,9 @@ export function parseMeta(value: unknown): Meta {
     "credit_kinds",
     "point_reasons",
   ];
+  for (const reason of (vocab.point_reasons ?? []) as Array<Record<string, unknown>>) {
+    check(typeof reason.about === "string", 'each of "vocab.point_reasons" needs an about');
+  }
   check(vocab.help_kinds === undefined || Array.isArray(vocab.help_kinds), '"vocab.help_kinds" is not a list');
   for (const kind of (vocab.help_kinds ?? []) as Array<Record<string, unknown>>) {
     check(

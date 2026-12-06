@@ -6,7 +6,7 @@
  */
 
 import type { Meta } from "../../api/meta.js";
-import { labelOf, lowerFirst } from "../finding/describe.js";
+import { findById, labelOf, lowerFirst } from "../finding/describe.js";
 import type { Contribution } from "./api.js";
 
 /** "You added an aerial photo", "Commented", for the line under a finding. */
@@ -30,16 +30,24 @@ export function contributionWords(meta: Meta, item: Contribution, mine: boolean)
 /** One entry of `vocab.point_reasons` stands for every `evidence_endorsed_<id>`, as the server names them. */
 const ENDORSED_REASON = /^(evidence_endorsed)_\d+$/;
 
+const TIER_REASON = /^tier_(.+)$/;
+
 /**
  * Where a point came from, in a sentence, from its `reason`
- * (`services/reputation.py`). The server gives the words in
- * `vocab.point_reasons`. A reason it gives none for, as an older server
- * gives none at all, is its code spelt out.
+ * (`services/reputation.py`): said to the person who got it, or for `"them"`
+ * to a moderator reading about them. The server gives both in
+ * `vocab.point_reasons`. Without them, as an older server gives none, a
+ * tier is named from `vocab.tiers` and any other reason is its code spelt
+ * out, with no id after it.
  */
-export function pointWords(meta: Meta, reason: string): string {
-  const reasons = meta.vocab.point_reasons ?? [];
+export function pointWords(meta: Meta, reason: string, voice: "you" | "them" = "you"): string {
   const key = ENDORSED_REASON.exec(reason)?.[1] ?? reason;
-  return reasons.find((entry) => entry.id === key)?.label ?? reason.replaceAll("_", " ");
+  const known = findById(meta.vocab.point_reasons, key);
+  if (known) return voice === "you" ? known.label : known.about;
+  const tier = TIER_REASON.exec(reason)?.[1];
+  if (tier !== undefined)
+    return `${voice === "you" ? "Your" : "Their"} finding reached ${labelOf(meta.vocab.tiers, tier)}`;
+  return key.replaceAll("_", " ");
 }
 
 /** "1 point", "2.5 points". */

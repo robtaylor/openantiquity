@@ -153,6 +153,7 @@ describe("moderation in the server's words", () => {
     expect(targetWords(served, "comment")).toEqual({
       label: "Zzz comment",
       phrase: "a zzz comment",
+      noun: "zzz comment",
       thisPhrase: "this zzz comment",
     });
     expect(targetPhrase(served, targetFixture())).toBe("a zzz comment on “Ring ditch by the long barrow”");
@@ -175,10 +176,19 @@ describe("moderation in the server's words", () => {
     expect(targetWords(older, "comment")).toEqual({
       label: "Comment",
       phrase: "the comment",
+      noun: "comment",
       thisPhrase: "this comment",
     });
-    expect(targetWords(older, "user")).toEqual({ label: "User", phrase: "the user", thisPhrase: "this user" });
+    expect(targetWords(older, "user")).toEqual({
+      label: "User",
+      phrase: "the user",
+      noun: "user",
+      thisPhrase: "this user",
+    });
     expect(targetWords(undefined, "evidence").phrase).toBe("the evidence");
+    // A noun with no article, for a sentence that supplies its own ("Hide this comment").
+    expect(targetWords(older, "comment").noun).toBe("comment");
+    expect(targetWords(metaFixture, "evidence").noun).toBe("piece of evidence");
     expect(targetPhrase(older, targetFixture())).toBe("the comment on “Ring ditch by the long barrow”");
     expect(actionSentence(older, actionFixture())).toBe(
       "Morag Kerr acted on the comment on “Ring ditch by the long barrow”.",
@@ -215,10 +225,10 @@ describe("where a member's points came from", () => {
 describe("where a member's points came from, in the server's words", () => {
   it("says the rest of a member's reasons in the server's words, of them and not to them", () => {
     const zzz = structuredClone(metaFixture);
-    zzz.vocab.point_reasons = [{ id: "known_record", label: "Your zzz record" }];
+    zzz.vocab.point_reasons = [{ id: "known_record", label: "Your zzz record", about: "Zzz record of theirs" }];
     expect(pointSourceWords(zzz, ["tier_seen", "known_record"])).toEqual([
       "Their finding reached Seen by others",
-      "Their zzz record",
+      "Zzz record of theirs",
     ]);
   });
 });

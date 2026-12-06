@@ -45,7 +45,7 @@ export function HideButton({ kind, targetRef, ownerHandle, hidden, onChange, onD
   const meta = useMeta().data;
   const [asking, setAsking] = useState(false);
   if (!isModerator(session.role) || !session.ready || ownerHandle === session.me?.handle) return null;
-  const what = targetWords(meta, kind).phrase.replace(/^an? /, "");
+  const what = targetWords(meta, kind).noun;
 
   async function apply(reason: string): Promise<void> {
     onChange(!hidden);

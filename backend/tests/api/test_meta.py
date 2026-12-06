@@ -696,6 +696,13 @@ def test_point_reasons_say_where_each_kind_of_award_came_from_in_the_words_the_i
     from fieldclub.services import moderation, reputation
 
     by_id = {item["id"]: item["label"] for item in meta["vocab"]["point_reasons"]}
+    about = {item["id"]: item["about"] for item in meta["vocab"]["point_reasons"]}
+    assert about["tier_seen"] == "Their finding reached Seen by others"
+    assert about["evidence_endorsed"] == "Two people endorsed evidence they added"
+    assert about["known_record"] == "Their finding matched a known record"
+    assert about["observation_corroborated"] == "Their second look agreed with how it turned out"
+    assert about["observation_ruled_out"] == "Their second look agreed that it was explained"
+    assert about["second_looks"] == "Their second looks agreed with how findings turned out"
     assert by_id["tier_seen"] == "Your finding reached Seen by others"
     assert by_id["tier_confirmed"] == "Your finding reached On record"
     assert by_id["evidence_endorsed"] == "Two people endorsed evidence you added"

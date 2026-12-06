@@ -149,6 +149,8 @@ class PointReasonOut(ApiModel):
     id: str
     # Where the points came from, said to the person who got them.
     label: str
+    # The same, said to a moderator reading about that person.
+    about: str
 
 
 class HelpKindOut(ApiModel):
