@@ -151,6 +151,9 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
         "step_causes",
         "roles",
         "activity_groups",
+        "moderation_targets",
+        "moderation_actions",
+        "report_outcomes",
     ]
 
 
@@ -621,3 +624,38 @@ def test_activity_groups_name_every_kind_the_feed_lists_in_the_words_the_filter_
     assert len(listed) == len(set(listed))
     # The feed lists every kind but the ones that are only ever a notification to one person.
     assert set(listed) == set(vocab.ActivityKind) - vocab.NOTIFICATION_ONLY_KINDS
+
+
+def test_moderation_targets_are_named_three_ways_in_the_words_the_interface_showed(meta: dict) -> None:
+    targets = meta["vocab"]["moderation_targets"]
+    assert [target["id"] for target in targets] == list(vocab.ReportTarget)
+    by_id = {target["id"]: target for target in targets}
+    assert by_id["comment"] == {
+        "id": "comment",
+        "label": "Comment",
+        "phrase": "a comment",
+        "this_phrase": "this comment",
+    }
+    assert by_id["evidence"]["phrase"] == "a piece of evidence"
+    assert by_id["user"] == {
+        "id": "user",
+        "label": "Person",
+        "phrase": "a person",
+        "this_phrase": "this person",
+    }
+    assert by_id["investigation"]["this_phrase"] == "this investigation"
+
+
+def test_moderation_actions_and_report_outcomes_say_what_a_moderator_did(meta: dict) -> None:
+    actions = meta["vocab"]["moderation_actions"]
+    assert [action["id"] for action in actions] == list(vocab.ModerationActionKind)
+    by_id = {action["id"]: action["label"] for action in actions}
+    assert by_id["hide"] == "hid"
+    assert by_id["unhide"] == "showed again"
+    assert by_id["unban"] == "lifted the ban on"
+    assert by_id["remove_marking"] == "took back the marking of"
+    assert by_id["resolve_report"] == "resolved a report on"
+    assert meta["vocab"]["report_outcomes"] == [
+        {"id": "upheld", "label": "upheld a report on"},
+        {"id": "dismissed", "label": "dismissed a report on"},
+    ]

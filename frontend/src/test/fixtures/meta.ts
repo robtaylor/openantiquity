@@ -807,6 +807,32 @@ const vocab: Vocab = {
     { id: "mentions", label: "Mentions", kinds: ["mention_added"] },
     { id: "investigations", label: "Investigations", kinds: ["investigation_published"] },
   ],
+  // `vocab.REPORT_TARGETS`, `vocab.MODERATION_ACTIONS` and `vocab.REPORT_OUTCOMES`, word for word.
+  moderation_targets: [
+    { id: "finding", label: "Finding", phrase: "a finding", this_phrase: "this finding" },
+    { id: "comment", label: "Comment", phrase: "a comment", this_phrase: "this comment" },
+    { id: "evidence", label: "Evidence", phrase: "a piece of evidence", this_phrase: "this evidence" },
+    { id: "mention", label: "Mention", phrase: "a mention", this_phrase: "this mention" },
+    { id: "photo", label: "Photo", phrase: "a photo", this_phrase: "this photo" },
+    { id: "user", label: "Person", phrase: "a person", this_phrase: "this person" },
+    { id: "investigation", label: "Investigation", phrase: "an investigation", this_phrase: "this investigation" },
+  ],
+  moderation_actions: [
+    { id: "hide", label: "hid" },
+    { id: "unhide", label: "showed again" },
+    { id: "resolve_report", label: "resolved a report on" },
+    { id: "change_role", label: "changed the role of" },
+    { id: "ban", label: "banned" },
+    { id: "unban", label: "lifted the ban on" },
+    { id: "change_sensitivity", label: "changed the level of" },
+    { id: "approve_photo", label: "approved" },
+    { id: "reject_photo", label: "refused" },
+    { id: "remove_marking", label: "took back the marking of" },
+  ],
+  report_outcomes: [
+    { id: "upheld", label: "upheld a report on" },
+    { id: "dismissed", label: "dismissed a report on" },
+  ],
   // `vocab.STEP_CAUSES`, word for word.
   step_causes: [
     { id: "created", label: "It was marked on the map." },

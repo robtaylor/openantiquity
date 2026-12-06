@@ -18,6 +18,7 @@ import {
   queueOrder,
   targetPhrase,
   targetState,
+  targetWords,
 } from "./describe.js";
 import { personOffer } from "./personActions.js";
 
@@ -45,8 +46,10 @@ describe("the order of the report queue", () => {
 
 describe("moderation in words", () => {
   it("names a target and where it is", () => {
-    expect(targetPhrase(targetFixture())).toBe("a comment on “Ring ditch by the long barrow”");
-    expect(targetPhrase(targetFixture({ kind: "user", title: "Mary Anning", finding: null }))).toBe("Mary Anning");
+    expect(targetPhrase(metaFixture, targetFixture())).toBe("a comment on “Ring ditch by the long barrow”");
+    expect(targetPhrase(metaFixture, targetFixture({ kind: "user", title: "Mary Anning", finding: null }))).toBe(
+      "Mary Anning",
+    );
     expect(targetState(targetFixture({ removed: true }))).toBe("Its author removed it.");
     expect(targetState(targetFixture({ exists: false }))).toBe("It no longer exists.");
     expect(targetState(targetFixture({ hidden: true }))).toBe("Hidden by a moderator.");
@@ -126,6 +129,70 @@ describe("moderation in words", () => {
     expect(
       actionSentence(metaFixture, actionFixture({ action: "resolve_report", data: { outcome: "dismissed" } })),
     ).toMatch(/^Morag Kerr dismissed a report on a comment/);
+  });
+});
+
+describe("moderation in the server's words", () => {
+  const served = structuredClone(metaFixture);
+  served.vocab.moderation_targets = served.vocab.moderation_targets?.map((target) =>
+    target.id === "comment"
+      ? { id: "comment", label: "Zzz comment", phrase: "a zzz comment", this_phrase: "this zzz comment" }
+      : target,
+  );
+  served.vocab.moderation_actions = served.vocab.moderation_actions?.map((action) =>
+    action.id === "hide" ? { id: "hide", label: "zzz-hid" } : action,
+  );
+  served.vocab.report_outcomes = [
+    { id: "upheld", label: "zzz-upheld a report on" },
+    { id: "dismissed", label: "zzz-dismissed a report on" },
+  ];
+  const { moderation_targets: _t, moderation_actions: _a, report_outcomes: _o, ...bare } = metaFixture.vocab;
+  const older = { ...metaFixture, vocab: bare };
+
+  it("names a target, and says what a moderator did, as the server does", () => {
+    expect(targetWords(served, "comment")).toEqual({
+      label: "Zzz comment",
+      phrase: "a zzz comment",
+      thisPhrase: "this zzz comment",
+    });
+    expect(targetPhrase(served, targetFixture())).toBe("a zzz comment on “Ring ditch by the long barrow”");
+    expect(actionSentence(served, actionFixture())).toBe(
+      "Morag Kerr zzz-hid a zzz comment on “Ring ditch by the long barrow”.",
+    );
+    expect(actionSentence(served, actionFixture({ action: "resolve_report", data: { outcome: "upheld" } }))).toMatch(
+      /^Morag Kerr zzz-upheld a report on a zzz comment/,
+    );
+    expect(actionSentence(served, actionFixture({ action: "resolve_report", data: { outcome: "dismissed" } }))).toMatch(
+      /^Morag Kerr zzz-dismissed a report on/,
+    );
+    // A report resolved with an outcome the server gives no words for says only that it was resolved.
+    expect(actionSentence(served, actionFixture({ action: "resolve_report", data: { outcome: "withdrawn" } }))).toMatch(
+      /^Morag Kerr resolved a report on/,
+    );
+  });
+
+  it("says only what is true of every kind when an older server gives no words", () => {
+    expect(targetWords(older, "comment")).toEqual({
+      label: "Comment",
+      phrase: "the comment",
+      thisPhrase: "this comment",
+    });
+    expect(targetWords(older, "user")).toEqual({ label: "User", phrase: "the user", thisPhrase: "this user" });
+    expect(targetWords(undefined, "evidence").phrase).toBe("the evidence");
+    expect(targetPhrase(older, targetFixture())).toBe("the comment on “Ring ditch by the long barrow”");
+    expect(actionSentence(older, actionFixture())).toBe(
+      "Morag Kerr acted on the comment on “Ring ditch by the long barrow”.",
+    );
+    expect(
+      actionSentence(
+        older,
+        actionFixture({
+          action: "change_role",
+          target: targetFixture({ kind: "user", title: "Mary Anning", finding: null }),
+          data: { from: "member", to: "trusted" },
+        }),
+      ),
+    ).toBe("Morag Kerr acted on Mary Anning.");
   });
 });
 

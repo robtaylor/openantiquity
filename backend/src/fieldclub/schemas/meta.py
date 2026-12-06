@@ -104,6 +104,28 @@ class ActivityGroupOut(ApiModel):
     kinds: list[str]
 
 
+class ModerationTargetOut(ApiModel):
+    id: str
+    # For a heading: "Comment".
+    label: str
+    # For a sentence: "a comment".
+    phrase: str
+    # For a button's name and a dialog's title: "this comment".
+    this_phrase: str
+
+
+class ModerationActionOut(ApiModel):
+    id: str
+    # What the log says the actor did, to be followed by what it was done to: "hid".
+    label: str
+
+
+class ReportOutcomeOut(ApiModel):
+    id: str
+    # What the log says of a resolved report, to be followed by its target: "upheld a report on".
+    label: str
+
+
 class StepCauseOut(ApiModel):
     id: str
     # A sentence the timeline shows under a step that no item on the page explains.
@@ -215,6 +237,12 @@ class Vocab(BaseModel):
     roles: list[RoleOut]
     # The kinds of activity, in the groups the feed's filter offers, as they are named.
     activity_groups: list[ActivityGroupOut]
+    # What a report or a moderator's action can be about, in three forms.
+    moderation_targets: list[ModerationTargetOut]
+    # What the moderation log says each kind of action did.
+    moderation_actions: list[ModerationActionOut]
+    # What the log says of a report that was upheld or dismissed.
+    report_outcomes: list[ReportOutcomeOut]
 
 
 # --------------------------------------------------------------------------

@@ -296,6 +296,32 @@ export interface Vocab {
    * by `parseMeta` when present.
    */
   activity_groups?: ActivityGroupWords[];
+  /**
+   * What a report or a moderator's action can be about, named three ways.
+   * Absent from a server older than the field. Checked by `parseMeta` when
+   * present.
+   */
+  moderation_targets?: ModerationTargetWords[];
+  /** What the moderation log says each kind of action did: "hid". Absent from an older server. */
+  moderation_actions?: IdLabel[];
+  /** What the log says of a resolved report: "upheld a report on". Absent from an older server. */
+  report_outcomes?: IdLabel[];
+}
+
+/** A word or phrase for an id. */
+export interface IdLabel {
+  id: string;
+  label: string;
+}
+
+export interface ModerationTargetWords {
+  id: string;
+  /** For a heading: "Comment". */
+  label: string;
+  /** For a sentence: "a comment". */
+  phrase: string;
+  /** For a button's name and a dialog's title: "this comment". */
+  this_phrase: string;
 }
 
 export interface ActivityGroupWords {
@@ -653,7 +679,20 @@ export function parseMeta(value: unknown): Meta {
     vocab.activity_groups === undefined || Array.isArray(vocab.activity_groups),
     '"vocab.activity_groups" is not a list',
   );
-  for (const key of ["link_shows", "link_coverages", "link_verified", "step_causes", "roles", "activity_groups"]) {
+  for (const key of ["moderation_targets", "moderation_actions", "report_outcomes"]) {
+    check(vocab[key] === undefined || Array.isArray(vocab[key]), `"vocab.${key}" is not a list`);
+  }
+  for (const key of [
+    "link_shows",
+    "link_coverages",
+    "link_verified",
+    "step_causes",
+    "roles",
+    "activity_groups",
+    "moderation_targets",
+    "moderation_actions",
+    "report_outcomes",
+  ]) {
     for (const term of (vocab[key] ?? []) as unknown[]) {
       check(
         isRecord(term) && typeof term.id === "string" && typeof term.label === "string",
@@ -665,6 +704,12 @@ export function parseMeta(value: unknown): Meta {
     check(
       Array.isArray(group.kinds) && group.kinds.every((kind) => typeof kind === "string"),
       'each of "vocab.activity_groups" needs a list of kinds',
+    );
+  }
+  for (const target of (vocab.moderation_targets ?? []) as Array<Record<string, unknown>>) {
+    check(
+      typeof target.phrase === "string" && typeof target.this_phrase === "string",
+      'each of "vocab.moderation_targets" needs a phrase and a this_phrase',
     );
   }
   for (const role of (vocab.roles ?? []) as Array<Record<string, unknown>>) {

@@ -32,6 +32,19 @@ describe("parseMeta", () => {
     expect(parseMeta(broken((m) => delete m.vocab.activity_groups)).vocab.activity_groups).toBeUndefined();
   });
 
+  it("takes an older server's document without words for moderation", () => {
+    const older = parseMeta(
+      broken((m) => {
+        delete m.vocab.moderation_targets;
+        delete m.vocab.moderation_actions;
+        delete m.vocab.report_outcomes;
+      }),
+    );
+    expect(older.vocab.moderation_targets).toBeUndefined();
+    expect(older.vocab.moderation_actions).toBeUndefined();
+    expect(older.vocab.report_outcomes).toBeUndefined();
+  });
+
   it("takes an older server's document without limits, or with some groups of them", () => {
     expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
     expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
@@ -170,6 +183,16 @@ describe("parseMeta", () => {
       "a feed group with no kinds",
       (m: Breakable) => delete m.vocab.activity_groups[0].kinds,
       'each of "vocab.activity_groups" needs a list of kinds',
+    ],
+    [
+      "a moderation target with no phrase",
+      (m: Breakable) => delete m.vocab.moderation_targets[0].phrase,
+      'each of "vocab.moderation_targets" needs a phrase and a this_phrase',
+    ],
+    [
+      "a moderation action with no label",
+      (m: Breakable) => delete m.vocab.moderation_actions[0].label,
+      'each of "vocab.moderation_actions" needs an id and a label',
     ],
     ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],

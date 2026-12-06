@@ -6,8 +6,9 @@ import { Dialog } from "../../ui/Dialog.js";
 import { Field } from "../../ui/Field.js";
 import { useSession } from "../account/session.js";
 import { useSignedInFirst } from "../finding/feedback.js";
+import { targetWords } from "../moderation/describe.js";
 import { type ReportReasonId, type ReportTarget, sendReport } from "./api.js";
-import { afterReport, reportProblem, TARGET_WORDS } from "./words.js";
+import { afterReport, reportProblem } from "./words.js";
 import "./reports.css";
 
 const NOTE_MAX = 2000;
@@ -21,7 +22,7 @@ function ReportDialog({ target, onClose }: { target: ReportTarget; onClose: () =
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const legendId = useId();
-  const what = TARGET_WORDS[target.kind];
+  const what = targetWords(meta.data, target.kind).thisPhrase;
   const chosen = reasons.find((entry) => entry.id === reason);
 
   async function send(): Promise<void> {
@@ -136,6 +137,7 @@ export interface ReportButtonProps {
  */
 export function ReportButton({ target, ownerHandle = null, size = "sm", label = "Report" }: ReportButtonProps) {
   const session = useSession();
+  const meta = useMeta().data;
   const signedInFirst = useSignedInFirst();
   const [open, setOpen] = useState(false);
   const mine = session.me !== null && ownerHandle !== null && session.me.handle === ownerHandle;
@@ -146,7 +148,7 @@ export function ReportButton({ target, ownerHandle = null, size = "sm", label = 
         size={size}
         variant="ghost"
         icon={<Flag size={14} aria-hidden />}
-        aria-label={`Report ${TARGET_WORDS[target.kind]}`}
+        aria-label={`Report ${targetWords(meta, target.kind).thisPhrase}`}
         onClick={() => {
           void signedInFirst().then((ready) => {
             if (ready) setOpen(true);
