@@ -1592,9 +1592,10 @@ def _read_step(row: Activity) -> LadderStep | None:
 def actor_listed_clause(actor_id: Any, actor_banned_at: Any) -> ColumnElement[bool]:
     """Rows whose actor may be listed: those with none, and those whose actor isn't banned.
 
-    The feed (`services.feed`) and a finding's steps share it, so a step on
-    the page is never one the feed leaves out: one would say its actor is
-    banned now, and tell a ban from a deleted account, whose rows stay.
+    The feed (`services.feed`) and a finding's steps share it, so the page
+    lists no step the feed leaves out. A step left out still breaks the chain
+    of tiers, which the feed has always shown: showing a banned actor's rows
+    as nobody's, in both, is what would close that.
     """
     return or_(actor_id.is_(None), actor_banned_at.is_(None))
 

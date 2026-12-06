@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 import fieldclub
 from fieldclub.auth import accounts
-from fieldclub.models import Activity, Finding
+from fieldclub.models import Activity, Finding, User
 from fieldclub.services import activity, findings, review
 from fieldclub.services.findings import EvidenceFields
 from fieldclub.vocab import (
@@ -189,6 +189,10 @@ class Scene:
         self.moderator = client_as(make_user(Role.MODERATOR, handle="Mod"))
         self.expert = make_user(Role.EXPERT, handle="Expert")
         self.make_user = make_user
+        # What a case's set-up leaves for its act.
+        self.looker: User | None = None
+        self.record = 0
+        self.line = ""
         self.finding = create(db, self.finder, title="Mound")
         self.visit = _visit(db, self.finding, self.visitor)
 
@@ -197,10 +201,14 @@ def _answer(scene: Scene) -> None:
     answer(scene.db, scene.finding, scene.make_user(), Visible.YES, feature_class=FeatureClass.ENCLOSURE)
 
 
+def _give_a_look(scene: Scene) -> None:
+    scene.looker = scene.make_user()
+    answer(scene.db, scene.finding, scene.looker, Visible.YES, feature_class=FeatureClass.ENCLOSURE)
+
+
 def _take_back(scene: Scene) -> None:
-    looker = scene.make_user()
-    answer(scene.db, scene.finding, looker, Visible.YES, feature_class=FeatureClass.ENCLOSURE)
-    review.delete_observation(scene.db, scene.finding, looker)
+    assert scene.looker is not None, "the set-up gave a look"
+    review.delete_observation(scene.db, scene.finding, scene.looker)
     scene.db.commit()
 
 
@@ -209,7 +217,7 @@ def _delete_evidence(scene: Scene) -> None:
     scene.db.commit()
 
 
-def _verify(scene: Scene) -> None:
+def _add_a_record(scene: Scene) -> None:
     record, _ = findings.add_evidence(
         scene.db,
         findings.lock(scene.db, scene.finding),
@@ -217,7 +225,11 @@ def _verify(scene: Scene) -> None:
         EvidenceFields(kind=EvidenceKind.HER_RECORD, stance=Stance.SUPPORTS, reference="MWI1234"),
     )
     scene.db.commit()
-    findings.verify(scene.db, record.id, scene.expert)
+    scene.record = record.id
+
+
+def _verify(scene: Scene) -> None:
+    findings.verify(scene.db, scene.record, scene.expert)
     scene.db.commit()
 
 
@@ -233,12 +245,15 @@ def _class(scene: Scene) -> None:
     assert response.status_code == 200, response.text
 
 
-def _shape(scene: Scene) -> None:
-    public_id = line_finding(scene.client_as, scene.finder)
+def _draw_a_line(scene: Scene) -> None:
+    scene.line = line_finding(scene.client_as, scene.finder)
     answered(
-        scene.db, scene.make_user, findings.get_finding(scene.db, public_id, scene.finder), role="trusted"
+        scene.db, scene.make_user, findings.get_finding(scene.db, scene.line, scene.finder), role="trusted"
     )
-    assert extend_line(scene.client_as, scene.finder, public_id, 0, 0, 0.01, 0.03).status_code == 200
+
+
+def _extend(scene: Scene) -> None:
+    assert extend_line(scene.client_as, scene.finder, scene.line, 0, 0, 0.01, 0.03).status_code == 200
 
 
 def _withdraw(scene: Scene) -> None:
@@ -256,20 +271,25 @@ def _ban(scene: Scene) -> None:
     assert response.status_code == 200, response.text
 
 
-# One case for each call site of `reassess`, the path that reaches it, and the cause it stores.
-CALL_SITES: dict[str, tuple[Callable[[Scene], object], str]] = {
-    "create_finding": (lambda scene: create(scene.db, scene.finder, title="Another"), "created"),
-    "update_finding": (_class, "edited"),
-    "apply_shape_change": (_shape, "edited"),
-    "withdraw_finding": (_withdraw, "withdrawn"),
-    "add_evidence": (lambda scene: _visit(scene.db, scene.finding, scene.visitor), "evidence"),
-    "delete_evidence": (_delete_evidence, "evidence"),
-    "vote": (_vote, "vote"),
-    "verify": (_verify, "evidence"),
-    "review._reassessed": (_answer, "second_look"),
-    "review.delete_observation": (_take_back, "second_look_withdrawn"),
-    "moderation.set_hidden": (_hide, "moderation"),
-    "moderation.reassess_standing": (_ban, "moderation"),
+def _nothing(scene: Scene) -> None:
+    del scene
+
+
+# One case for each call site of `reassess`: what to set up, the act that reaches the call
+# site, and the cause it stores. Only the causes the act itself records are checked.
+CALL_SITES: dict[str, tuple[Callable[[Scene], object], Callable[[Scene], object], str]] = {
+    "create_finding": (_nothing, lambda scene: create(scene.db, scene.finder, title="Another"), "created"),
+    "update_finding": (_nothing, _class, "edited"),
+    "apply_shape_change": (_draw_a_line, _extend, "edited"),
+    "withdraw_finding": (_nothing, _withdraw, "withdrawn"),
+    "add_evidence": (_nothing, lambda scene: _visit(scene.db, scene.finding, scene.visitor), "evidence"),
+    "delete_evidence": (_nothing, _delete_evidence, "evidence"),
+    "vote": (_nothing, _vote, "vote"),
+    "verify": (_add_a_record, _verify, "evidence"),
+    "review._reassessed": (_nothing, _answer, "second_look"),
+    "review.delete_observation": (_give_a_look, _take_back, "second_look_withdrawn"),
+    "moderation.set_hidden": (_nothing, _hide, "moderation"),
+    "moderation.reassess_standing": (_nothing, _ban, "moderation"),
 }
 
 
@@ -291,10 +311,13 @@ def test_each_call_site_of_reassess_stores_its_cause(
         return real(*args, cause=cause, **kwargs)
 
     monkeypatch.setattr(findings, "reassess", spy)
-    action, expected = CALL_SITES[site]
-    action(scene)
-    assert causes, f"{site} didn't reassess"
-    assert causes[-1] == expected, (site, causes)
+    setup, act, expected = CALL_SITES[site]
+    setup(scene)
+    before = len(causes)
+    act(scene)
+    added = causes[before:]
+    assert added, f"{site} didn't reassess"
+    assert set(added) == {expected}, (site, added)
 
 
 # --------------------------------------------------------------------------

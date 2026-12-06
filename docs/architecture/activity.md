@@ -136,7 +136,7 @@ Each item is an `ActivityOut` with `id`, `kind`, `created_at`, `actor`, `finding
 
 ### A finding's steps for the timeline
 
-The follow-up timeline doesn't read the feed. A finding's page lists its steps itself, from the same `tier_changed` rows, naming nobody (`steps` on `FindingDetail`, [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). It leaves out a banned actor's rows while the ban lasts, by the condition the feed uses (`findings.actor_listed_clause`), so a step on the page is never one the feed leaves out, and a ban can't be told from a deleted account by comparing the two. A withdrawn finding's page still lists its steps, where the feed lists none.
+The follow-up timeline doesn't read the feed. A finding's page lists its steps itself, from the same `tier_changed` rows, naming nobody (`steps` on `FindingDetail`, [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline)). It leaves out a banned actor's rows while the ban lasts, by the condition the feed uses (`findings.actor_listed_clause`), so the page lists no step the feed leaves out. A step left out still breaks the chain of tiers: the next step's `tier_from` differs from the one before's `tier_to`, or the finding's tier from the last step's `tier_to`. A deleted actor's rows stay, so a break marks a banned actor's step, as the feed's `tier_from` and `tier_to` have always shown. A withdrawn finding's page still lists its steps, where the feed lists none.
 
 ### `GET /notifications` and `POST /notifications/read`
 
