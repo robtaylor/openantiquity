@@ -26,7 +26,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 
 - WS1 Routes for what the interface still holds: not started.
 - WS2 Small faults in the interface: not started.
-- WS3 The LERC abort, reported upstream: not started.
+- WS3 The LERC abort, reported upstream: done on 2026-12-06. It was already reported and fixed upstream, so nothing was filed.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
 - Three choices wait for the owner. They are listed under "Choices for the owner".
 
@@ -88,7 +88,9 @@ The interface decides or words each of these itself because no route gives it. T
 
 ### WS3 — The LERC abort, reported upstream
 
-**Status:** Not started. The owner wants faults in dependencies reported.
+**Status:** Done on 2026-12-06. Nothing was filed, because the search found the fault already reported and fixed: [geopandas/pyogrio#705](https://github.com/geopandas/pyogrio/issues/705), fixed by [#706](https://github.com/geopandas/pyogrio/pull/706). No release carries the fix yet, so the workaround stays, and the comment beside it links both.
+
+The fault was reduced to a few lines that use only `pyogrio`, `rasterio` and `numpy`: with pyogrio 0.13.0 imported before rasterio 1.5.2, writing a LERC-compressed file aborts on macOS on Apple Silicon. It didn't abort on Linux on arm64. [Ingest, the refresh and jobs](../architecture/ingest.md) says what was found of the cause.
 
 A process aborts in LERC when `pyogrio`'s GDAL loads before `rasterio`'s. `ingest/adapters/ogr.py` works round it, and `tests/ingest/adapters/test_ogr.py` reproduces it. See [Ingest, the refresh and jobs](../architecture/ingest.md).
 
@@ -151,7 +153,7 @@ When all of these are true, this plan closes:
 
 - [ ] Every item of WS1 and WS2 is done or struck with its reason.
 - [ ] The owner has answered each of the three choices, and the answer is in the area doc it changes.
-- [ ] The LERC abort is reported upstream.
+- [x] The LERC abort is reported upstream.
 - [ ] Each area doc's Implementation status no longer lists an item this plan closed.
 
 ## References
