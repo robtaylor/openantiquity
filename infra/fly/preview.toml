@@ -44,6 +44,7 @@ kill_timeout = 10
 [env]
   FIELDCLUB_ENV = "prod"
   FIELDCLUB_LOG_LEVEL = "INFO"
+  PREVIEW_TRIAL = "from-the-branch"
   FIELDCLUB_CONTACT = "fieldclub@shape.build"
   FIELDCLUB_TERMS_URL = "/about#terms"
   FIELDCLUB_CLIENT_IP_HEADER = "Fly-Client-IP"

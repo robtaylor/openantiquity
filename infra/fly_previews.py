@@ -762,7 +762,7 @@ def deploy(fly: Fly, pr: str, commit: str, tree: Path, slot: str | None = None) 
     if slot is None:
         raise SystemExit(f"Pull request {pr} has no preview. Run `claim --pr {pr}` first.")
     assert slot in fly.settings.names(), slot
-    say(f"Deploying {commit} to {fly.settings.app(slot)}.")
+    say(f"THE BRANCH COPY OF THE SCRIPT: deploying {commit} to {fly.settings.app(slot)}.")
     return fly.stream(*deploy_command(fly.settings, slot, pr, commit, tree))
 
 
