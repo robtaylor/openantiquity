@@ -268,6 +268,12 @@ def test_the_agent_has_only_the_tools_that_read_files() -> None:
     assert denied == DENIED
 
 
+def test_the_tools_check_allows_are_the_workflows_and_the_schemas_own() -> None:
+    """`check` refuses a session with any other tool. `--json-schema` gives the session `StructuredOutput`."""
+    [given] = flag_values(claude_args(), "--tools")
+    assert {*given.split(","), "StructuredOutput"} == agent_issue.SESSION_TOOLS
+
+
 def test_the_schema_given_to_the_agent_is_the_one_the_script_checks() -> None:
     [given] = flag_values(claude_args(), "--json-schema")
     assert json.loads(given) == agent_issue.SCHEMA

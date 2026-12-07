@@ -29,7 +29,7 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - WS14 to WS18 Legal steps before launch: to do. The operating entity isn't chosen yet, and several steps wait on it.
 - WS19 Courtesy notices: to do.
 - WS20 Pull-request previews: in progress. On 2026-12-06 the owner confirmed three grants, set the storage key's role and made the previews' sign-in clients. One check and one step with no date are left.
-- WS21 Issue agent: the owner's steps were taken on 2026-12-06. One setting, agreed that day, is made when the previews' workflow changes.
+- WS21 Issue agent: the owner's steps were taken on 2026-12-06, and every setting agreed that day is made.
 
 ## How to use this plan
 
@@ -1097,7 +1097,7 @@ One more step has no date. Before anyone but the owner can push a branch to the 
 
 ### WS21 — Issue agent: settings and two credentials
 
-**Status:** In progress. The owner agreed the settings, made the login token and the API key, and answered the review's three questions on 2026-12-06. Nothing is left for the owner. One agreed setting isn't made yet.
+**Status:** In progress. The owner agreed the settings, made the login token and the API key, and answered the review's three questions on 2026-12-06. Nothing is left for the owner, and every agreed setting is made. A push to `main` from a token other than the owner's hasn't been tried.
 
 An agent looks at an issue when a maintainer labels it, and pushes a branch for a maintainer to read ([the plan](issue-agent.md), which records each answer and what was made on it).
 
@@ -1109,9 +1109,7 @@ Done on 2026-12-06:
 - **The login token.** The owner ran `claude setup-token` and put the value in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`. It was piped to the `agent` environment unread. The run that only reads an issue uses it.
 - **An API key for the run that writes code.** The owner made a workspace for the agent in the [Claude Console](https://console.anthropic.com/) and a key in it, and put the key in `.env` as `ANTHROPIC_API_KEY`. It was piped to the `agent` environment unread. No workflow reads it yet. A run that writes code costs roughly a dollar on Sonnet 5.5, so a monthly spending limit of a few tens of dollars on the workspace covers ordinary use and caps what a leaked key could cost. Whether the workspace has one can't be seen from the repository.
 
-Agreed and not yet made:
-
-- **A limit on the `preview` environment**, so that only runs from `main` read its eleven tokens. It is made when the previews' workflow changes ([the plan](issue-agent.md), WS2), since it would stop today's workflow.
+- **A limit on the `preview` environment**, so that only runs from `main` read its eleven tokens. It was made in the same step as the previews' workflow moved to `main` ([the plan](issue-agent.md), WS2).
 
 The login token is ended on claude.ai, under Settings and then Claude Code. Deleting the secret on GitHub doesn't end it.
 
@@ -1122,7 +1120,7 @@ The login token is ended on claude.ai, under Settings and then Claude Code. Dele
 **Exit criteria:**
 
 - A push to `main` from a token other than the owner's is refused, and the owner's own push is let through.
-- A run from a branch other than `main` that names the `preview` or `agent` environment is refused its secrets.
+- A run from a branch other than `main` that names the `preview` or `agent` environment is refused its secrets. Seen on 2026-12-07 on a trial branch.
 
 ## Phase exit criteria
 

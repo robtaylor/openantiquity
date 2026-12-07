@@ -1,6 +1,6 @@
 # Plan — Pull-request previews: a maintainer's pull request deploys a preview of the whole site
 
-**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening. Three things are open. The copy hasn't yet run two nights by itself, no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and the workflow that runs from `main` hasn't yet run on GitHub.
+**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. Three things are open. The copy hasn't yet run two nights by itself, no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and four of WS7's exit criteria haven't been seen in full on GitHub.
 
 <!--
 Status lifecycle:
@@ -31,7 +31,7 @@ A pull request from a branch of the repository gets a preview of the whole site 
 - WS4 A preview says that it is one: done. It landed as pull request 35 and has been live since 2026-12-06.
 - WS5 Set-up: done. On 2026-12-06 the owner confirmed the three grants, gave the storage key its role on the elevation bucket and made the two sign-in clients, whose values went on the ten apps the same day.
 - WS6 Documents: done.
-- WS7 Previews that commits nobody with write access pushed can't start: built, and not yet run on GitHub. Decision 0045's condition about who can push a branch waits on what WS7's exit criteria say must be seen there.
+- WS7 Previews that commits nobody with write access pushed can't start: live since the night of 2026-12-06. Three of its seven exit criteria have been seen on GitHub in full and two in part. Decision 0045's condition about who can push a branch waits on the rest.
 
 ## Workstreams
 
@@ -165,7 +165,14 @@ The sign-in clients were the last step, and only the owner could take it. On 202
 
 ### WS7 — Previews that commits nobody with write access pushed can't start
 
-**Status:** Built, not yet run on GitHub. Decision 0045's condition about who can push a branch isn't met until the exit criteria below have been seen there.
+**Status:** In flight. It landed on `main` on 2026-12-06 as `819af49`, and the limit on the `preview` environment was made in the same step. The policy for `preview.yml` was narrowed to `pull_request_target` alone that night, once the workflow had run on it. Three exit criteria below have been seen on GitHub in full and two in part. Decision 0045's condition about who can push a branch isn't met until the rest have.
+
+Seen on GitHub that night:
+
+- The `preview` label on pull request 39 deployed its head commit to slot 02 and came off, and the comment named the whole commit.
+- Pull request 53 was a trial from the branch `claude/trial/preview-from-main`, opened by the owner. It got the comment that asks for the label, and its run skipped `slots` and `deploy`. Its branch changed what `infra/fly_previews.py` prints when it deploys and added a variable to `infra/fly/preview.toml`. The label then deployed it to slot 05 with `main`'s copies of both. The log holds `main`'s line and not the branch's, Fly validated `trusted/infra/fly/preview.toml`, and the machine has no such variable. Closing the pull request emptied the slot, and reopening it asked for the label again. It was closed unmerged.
+- A workflow on the trial branch `trial/environment-refused` named the `preview` and `agent` environments on a push. GitHub refused both jobs before a step ran. Its message for the first was `Branch "trial/environment-refused" is not allowed to deploy to preview due to environment protection rules.`
+- Both deploys built with Fly's Depot builder. Neither had a cached step, each being the first build in its app's own cache.
 
 Decision 0045 accepted that the workflow ran the pull request's own copy of the previews script with all eleven tokens, while the owner was the only person who could push a branch. Its walk-back options name two ways to end that before anyone else can push: an approval on the `preview` environment, or a workflow that runs the script from `main` and only builds the pull request's code. This workstream takes the second. Agents are to push branches under `claude/`, and the repository's rulesets let only the owner push anywhere else.
 
@@ -182,11 +189,11 @@ Decision 0045 accepted that the workflow ran the pull request's own copy of the 
 **Exit criteria, each seen on GitHub:**
 
 - A push by the owner to a branch outside `claude/` deploys its preview, and the comment names the whole commit.
-- A pull request from a `claude/` branch gets the comment that asks for the label, and its run names no token: `slots` and `deploy` are skipped.
-- The label then deploys it and comes off. Closing the pull request releases the slot.
-- A reopen, an "Update branch" and a maintainer-opened pull request from a `claude/` branch each ask for the label.
-- A run started from a branch other than `main` is refused the `preview` environment.
-- A preview's deploy and the live site's build with `--depot=true --builder-pool=false --depot-scope=app`.
+- A pull request from a `claude/` branch gets the comment that asks for the label, and its run names no token: `slots` and `deploy` are skipped. Seen on pull request 53.
+- The label then deploys it and comes off. Closing the pull request releases the slot. Seen on pull request 53.
+- A reopen, an "Update branch" and a maintainer-opened pull request from a `claude/` branch each ask for the label. The reopen and the maintainer-opened pull request were seen on pull request 53. "Update branch" hasn't been tried.
+- A run started from a branch other than `main` is refused the `preview` environment. Seen on the branch `trial/environment-refused`.
+- A preview's deploy and the live site's build with `--depot=true --builder-pool=false --depot-scope=app`. Both previews' logs show Depot's builder, and don't print the flags. The live site hasn't been deployed since.
 - Adding a label other than `preview` to a pull request with a waiting run leaves that run waiting.
 
 Follow-ups, not part of this workstream and not built:
@@ -212,7 +219,7 @@ When all of these are true, this plan closes:
 - [x] Closing the pull request removes the preview's machines and database and leaves its app.
 - [ ] The template is refreshed each night, and the owner is told when it isn't.
 - [x] GitHub's `preview` environment holds no token that can deploy to production. The criterion first said that GitHub held none at all. It names the environment because the `production` environment has held the live site's deploy token since 2026-11-27.
-- [ ] Decision 0045's condition about who can push a branch is met: each of WS7's exit criteria has been seen on GitHub. None has yet.
+- [ ] Decision 0045's condition about who can push a branch is met: each of WS7's exit criteria has been seen on GitHub. Three have in full and two in part, on the night of 2026-12-06.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
 
 ## References

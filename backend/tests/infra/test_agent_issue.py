@@ -27,6 +27,8 @@ from typing import Any
 
 import pytest
 
+from tests.infra.support import PROBE_SESSION, init
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = REPO_ROOT / "infra" / "agent_issue.py"
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "markdown"
@@ -866,16 +868,28 @@ def answer(text: Any = "The map loads before the style.", **changes: Any) -> dic
     return {"answer": text, "files_read": ["frontend/package.json"], "needs": "nothing", **changes}
 
 
-def run_check(
+def check_status(
     gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], messages: Any
-) -> tuple[str, str, str]:
+) -> tuple[int, str, str, str]:
+    """Run `check` on exactly these messages, and give its status, what it wrote, and what it printed."""
     path = gh.folder / "execution.json"
     if messages is not None:
         path.write_text(messages if isinstance(messages, str) else json.dumps(messages))
     monkeypatch.setenv("EXECUTION_FILE", str(path))
-    assert agent_issue.main(["check"]) == 0
+    status = agent_issue.main(["check"])
     printed = capsys.readouterr()
-    return github_output(gh), printed.out, printed.err
+    return status, github_output(gh), printed.out, printed.err
+
+
+def run_check(
+    gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], messages: Any
+) -> tuple[str, str, str]:
+    """Run `check` on a locked-down session's messages: `init()` goes first when `messages` is a list."""
+    if isinstance(messages, list):
+        messages = [init(), *messages]
+    status, written, printed, err = check_status(gh, monkeypatch, capsys, messages)
+    assert status == 0, err
+    return written, printed, err
 
 
 def result(output: Any) -> dict[str, Any]:
@@ -886,7 +900,7 @@ def test_a_clean_answer_leaves_the_look_on_one_line_and_is_never_printed(
     gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     text = "Line one.\nLine two, with \u2028 and \u00e9."
-    messages = [{"type": "system", "subtype": "init"}, result(answer("an earlier one")), result(answer(text))]
+    messages = [result(answer("an earlier one")), result(answer(text))]
     written, printed, err = run_check(gh, monkeypatch, capsys, messages)
     [line] = written.splitlines()
     assert line.startswith("answer=")
@@ -927,7 +941,7 @@ def test_check_drops_file_names_until_the_line_fits(
 def test_check_with_nowhere_to_write_fails(
     gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    (gh.folder / "execution.json").write_text(json.dumps([result(answer())]))
+    (gh.folder / "execution.json").write_text(json.dumps([init(), result(answer())]))
     monkeypatch.setenv("EXECUTION_FILE", str(gh.folder / "execution.json"))
     monkeypatch.delenv("GITHUB_OUTPUT")
     assert agent_issue.main(["check"]) == 1
@@ -1016,6 +1030,78 @@ def test_a_run_without_a_usable_answer_leaves_nothing(
 ) -> None:
     written, _, _ = run_check(gh, monkeypatch, capsys, messages)
     assert written == ""
+
+
+# --- check: the session was the one the workflow asks for -----------------------------------------
+
+
+def sample_init() -> dict[str, Any]:
+    """The first message of a real session run with the workflow's flags, cut down to the fields read."""
+    [first] = [m for m in json.loads(PROBE_SESSION.read_text()) if m.get("subtype") == "init"]
+    return first
+
+
+def test_check_takes_the_answer_of_the_real_sessions_init(
+    gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, written, _, err = check_status(gh, monkeypatch, capsys, [sample_init(), result(answer())])
+    assert status == 0, err
+    assert written.startswith("answer=")
+
+
+@pytest.mark.parametrize(
+    ("messages", "said"),
+    [
+        pytest.param([init(tools=["Read", "Bash"])], "Bash", id="Bash among its tools"),
+        pytest.param(
+            [init(tools=["Read", "mcp__github__add_comment"])], "mcp__github__add_comment", id="an mcp tool"
+        ),
+        pytest.param(
+            [init(mcp_servers=[{"name": "github", "status": "connected"}])], "MCP", id="an MCP server"
+        ),
+        pytest.param([init(mcp_servers=None)], "MCP", id="no list of MCP servers"),
+        pytest.param([init(permissionMode="auto")], "permission mode", id="auto mode"),
+        pytest.param(
+            [init(permissionMode="bypassPermissions")], "permission mode", id="bypassing permissions"
+        ),
+        pytest.param([init(permissionMode=None)], "permission mode", id="no permission mode"),
+        pytest.param([], "init", id="no init message"),
+        pytest.param([init(), init()], "init", id="two init messages"),
+        pytest.param([init(tools="Read,Grep,Glob")], "tools", id="tools not a list"),
+        pytest.param([init(tools=None)], "tools", id="no tools"),
+        pytest.param([init(tools=["Read", 7])], "tools", id="a tool that isn't a name"),
+    ],
+)
+def test_check_refuses_the_answer_of_a_session_that_wasnt_locked_down(
+    gh: Gh,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    messages: list[dict[str, Any]],
+    said: str,
+) -> None:
+    status, written, printed, err = check_status(gh, monkeypatch, capsys, [*messages, result(answer())])
+    assert status == 1
+    assert written == ""
+    assert printed == ""
+    [line] = err.splitlines()
+    assert said in line
+    assert "The map loads" not in err, "the answer is never printed"
+
+
+def test_check_never_prints_a_tool_name_that_isnt_one(
+    gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    name = "Bash\n::error::pwned"
+    status, written, _, err = check_status(
+        gh, monkeypatch, capsys, [init(tools=["Read", name]), result(answer())]
+    )
+    assert status == 1
+    assert written == ""
+    [line] = err.splitlines()
+    assert not line.startswith("::")
+    assert "pwned" not in err
+    assert "::error::" not in err
+    assert "a tool with a name that isn't one" in line
 
 
 # --- comment -------------------------------------------------------------------------------------

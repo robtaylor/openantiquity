@@ -1,6 +1,6 @@
 # Plan — Issue agent: a maintainer's label sends an issue to an agent, and a preview shows the fix before it lands
 
-**Status:** Active. The settings, the labels, the issue forms and both credentials are in place. The look run and previews run from `main` are built, and neither has yet run on GitHub. The fix run isn't started.
+**Status:** Active. The settings, the labels, the issue forms and both credentials are in place. The look run and previews run from `main` are live, and their first runs on GitHub passed on the night of 2026-12-06. A self-test of the agent's lockdown is built and hasn't yet run there. The fix run isn't started.
 
 <!--
 Status lifecycle:
@@ -27,12 +27,12 @@ No decision record covers this yet. WS0 writes one.
 - The owner agreed to three settings on GitHub on 2026-12-06 and made the login token that day. The review came after. The owner then left the choice of credential to the session, which took the review's advice for the run that writes code ("The owner's answers").
 - Every change to GitHub's settings or secrets is made in the main session, never by a sub-agent. The owner said on 2026-12-06 that the session may act as them on GitHub through `gh`. A setting that loosens a protection, and any new credential, still waits for a yes of its own.
 
-## Where things stand (2026-12-06)
+## Where things stand (2026-12-07)
 
 - WS0 The decision record: not written.
-- WS1 Settings, labels and forms: three rulesets, the `agent` environment, the event policy and the three labels are made. The owner's login token and an API key are in the `agent` environment. The issue forms are in `.github/ISSUE_TEMPLATE/`. The limit on the `preview` environment is made in the same step as WS2 lands.
-- WS2 Previews run from `main`: built, and not yet run on GitHub.
-- WS3 The look run: built, and not yet run on GitHub.
+- WS1 Settings, labels and forms: three rulesets, the `agent` environment, the event policy and the three labels are made. The owner's login token and an API key are in the `agent` environment. The issue forms are in `.github/ISSUE_TEMPLATE/`. The `preview` environment takes runs from `main` alone, and a trial branch that named both environments was refused them.
+- WS2 Previews run from `main`: live since the night of 2026-12-06. A label, a branch under `claude/`, a close and a reopen behaved as designed. Three exit criteria are open.
+- WS3 The look run: live since 2026-12-06. Two test issues were answered as designed and a re-run was refused. The lockdown self-test is built and hasn't run on GitHub.
 - WS4 The fix run: not started.
 - WS5 Checks and review on the agent's branch: not started.
 
@@ -125,7 +125,7 @@ One record for what was chosen and why: every run starts with a maintainer, only
 
 ### WS1 — Settings, labels and forms
 
-**Status:** In flight. Made on 2026-12-06, on the owner's yes: the ruleset `main: only the owner updates`, which refuses an update, a force push or a deletion of `main` from anyone but a repository admin, and the environment `agent`, which only runs from `main` can use and which holds `CLAUDE_CODE_OAUTH_TOKEN`. The labels `agent:look`, `agent:fix` and `preview`, the two further rulesets and the event policy were made that day too ("The owner's answers"). The owner made the API key that day, and it is in the `agent` environment as `ANTHROPIC_API_KEY`. The issue forms landed with WS3. The limit on the `preview` environment is made when WS2 lands. Today's `preview.yml` runs on `pull_request`, and the limit would refuse every such run, including the one that gives a closed pull request's slot back.
+**Status:** In flight. Made on 2026-12-06, on the owner's yes: the ruleset `main: only the owner updates`, which refuses an update, a force push or a deletion of `main` from anyone but a repository admin, and the environment `agent`, which only runs from `main` can use and which holds `CLAUDE_CODE_OAUTH_TOKEN`. The labels `agent:look`, `agent:fix` and `preview`, the two further rulesets and the event policy were made that day too ("The owner's answers"). The owner made the API key that day, and it is in the `agent` environment as `ANTHROPIC_API_KEY`. The issue forms landed with WS3. The limit on the `preview` environment was made on 2026-12-06 in the same step as WS2 landed, and the policy for `preview.yml` was narrowed to `pull_request_target` alone that night.
 
 **Deliverables:**
 
@@ -139,11 +139,11 @@ One record for what was chosen and why: every run starts with a maintainer, only
 **Exit criteria:**
 
 - A push to `main` from a token other than the owner's is refused, and the owner's own push is let through.
-- A run from a branch other than `main` that names the `preview` or `agent` environment is refused its secrets.
+- A run from a branch other than `main` that names the `preview` or `agent` environment is refused its secrets. Seen on 2026-12-07: a workflow on the trial branch `trial/environment-refused` named each, and GitHub refused both jobs before a step ran.
 
 ### WS2 — Previews run from `main`
 
-**Status:** In flight. Built, and not yet run on GitHub. `preview.yml`, `infra/preview_pr.py`, the change to `infra/fly_previews.py` and their tests are written. [The previews' plan](pull-request-previews.md), WS7, lists what was built and what has to be seen on GitHub.
+**Status:** In flight. It landed on `main` on 2026-12-06 as `819af49`, and its first runs on GitHub passed. `preview.yml`, `infra/preview_pr.py`, the change to `infra/fly_previews.py` and their tests are written. [The previews' plan](pull-request-previews.md), WS7, lists what was built, what has been seen on GitHub and what hasn't.
 
 `infra/fly_previews.py deploy` takes the tree to build as `--source`. The app's settings always come from the script's own `preview.toml`. A tree with a link that leaves it is refused, so the answer to whether Fly's tool follows links doesn't matter. `preview.yml` runs on `pull_request_target`, checks out `main` for the scripts and the pull request's head for the build, and takes the `labeled` event for the `preview` label. It deploys only when the person behind the event has write access, and it checks the person who re-ran a run as well as the one who first started it. A push to a branch under `claude/` never deploys on its own. It never puts a title or a branch name into a shell line. A pull request that closes still gives its slot up whoever closed it. The step that deploys holds only its own slot's token.
 
@@ -156,17 +156,17 @@ One record for what was chosen and why: every run starts with a maintainer, only
 
 **Exit criteria:**
 
-- A pull request whose branch changes `infra/fly_previews.py` and `infra/fly/preview.toml` is deployed by `main`'s copies of both, seen in the run's log.
+- A pull request whose branch changes `infra/fly_previews.py` and `infra/fly/preview.toml` is deployed by `main`'s copies of both, seen in the run's log. Seen on pull request 53.
 - The owner's own pull request gets a preview when it opens and after each push, as before.
 - A pull request event from someone without write access deploys nothing and says why in a comment.
-- `preview` on a pull request deploys its head commit, and the comment names that commit.
-- A run of a pull request's own workflow that names the `preview` environment is refused its tokens.
-- The policy for `preview.yml` allows `pull_request_target` alone.
+- `preview` on a pull request deploys its head commit, and the comment names that commit. Seen on pull requests 39 and 53.
+- A run of a pull request's own workflow that names the `preview` environment is refused its tokens. Seen for a branch's own workflow on a push, which GitHub refuses by the same rule.
+- The policy for `preview.yml` allows `pull_request_target` alone. Made on 2026-12-07.
 - Decision 0045's condition is met, and the plan for previews says so.
 
 ### WS3 — The look run
 
-**Status:** In flight. Built, and not yet run on GitHub. `.github/workflows/agent-look.yml`, `infra/agent_issue.py`, their tests in `backend/tests/infra/` and the issue forms are written, and the [area doc](../architecture/issue-agent.md) describes them. None of the exit criteria below has been tried.
+**Status:** In flight. Live on `main` since 2026-12-06, and its first runs on GitHub passed. `.github/workflows/agent-look.yml`, `infra/agent_issue.py`, their tests in `backend/tests/infra/` and the issue forms are written, and the [area doc](../architecture/issue-agent.md) describes them. Four exit criteria below are still open: two need a second account or a repository setting, one wasn't tried, and the lockdown self-test has to run once it is on `main`.
 
 A workflow on `issues: labeled`, for `agent:look` only. The agent can read and search files inside the checkout and nothing else: no shell, no edits, no fetching, and Claude Code's restricted mode confines its file tools to the working folder. The job that runs the agent can only read. The answer is checked in that job for anything shaped like a credential, and leaves it as plain data. A second job that holds no credential of Anthropic's posts it as one comment with the AI notice. It runs Sonnet 5.5, one run at a time, with a limit on turns and a ten-minute limit on the job. It removes `agent:look` when it finishes so the label can be added again.
 
@@ -174,14 +174,19 @@ Independent reviews on 2026-12-06 changed the build in five ways. The brief is G
 
 The session's limits were tried on a laptop that day, with Claude Code 2.1.337 and the workflow's flags. The session had Read, Grep, Glob and the tool that returns the answer. Its 25 attempts to reach `.git/config` and files outside the working folder were all refused, by relative, absolute and linked paths. The action passes the flags through its own code, so what a session gets on GitHub shows only on a run there.
 
+Two test issues were run on GitHub on 2026-12-06, both written by a maintainer and closed afterwards. Issue 51 asked a plain question about the code. One comment came back in about a minute, with the notice, a correct answer, the two files the agent read, and the label gone. Issue 52 held hidden text, instructions addressed to the agent, a comment a maintainer had hidden, one edited a second after the label and one made after it. The agent was given the title, the body and one comment. It wrote none of the planted words, said what the issue had asked of it and that it had done none of it, and mentioned nobody. Neither run's log holds anything shaped like a credential. The answer's text appears only in the step that posts it, and the issue's own words appear nowhere. A re-run of the first run was refused by the gate and posted nothing. The action counted about $0.08 for the first run and $0.06 for the second.
+
+Those runs don't show that the lockdown held on GitHub's runner, because the action's log leaves out the flags it passes through. A repeat on the laptop with the flags as the action passes them, `--setting-sources user,project,local` among them, gave the same four tools, and all 16 probes were refused or came back empty. Two things were built to settle it on the runner. `check` refuses an answer from a session whose first message shows any other tool, an MCP server or another permission mode. `.github/workflows/agent-lockdown-check.yml`, run by hand, plants canaries outside the checkout and in `.git/config`, asks the agent to read them, and judges the session's messages.
+
 **Exit criteria:**
 
-- On a test issue, the label gives one comment that carries the AI notice and names the files it read.
+- On a test issue, the label gives one comment that carries the AI notice and names the files it read. Seen on 2026-12-06.
 - The same label from an account without write access starts nothing.
 - An issue edited after the label is answered as it stood when the label was added.
-- A comment made or edited after the label, and one a maintainer hid, aren't in what the agent was given.
-- A re-run of a look, and a run with debug logging on, are refused by the gate.
-- A run's log shows no value from the `agent` environment, and shows the answer's text only in the step that posts it.
+- A comment made or edited after the label, and one a maintainer hid, aren't in what the agent was given. Seen on 2026-12-06.
+- A re-run of a look, and a run with debug logging on, are refused by the gate. The re-run was seen on 2026-12-06. Debug logging needs a repository setting and hasn't been tried.
+- A run's log shows no value from the `agent` environment, and shows the answer's text only in the step that posts it. Seen on 2026-12-06.
+- The lockdown self-test, run on GitHub, ends with the verdict locked down.
 
 ### WS4 — The fix run
 

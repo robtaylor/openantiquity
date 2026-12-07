@@ -1,0 +1,731 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "tools": [
+   "Glob",
+   "Grep",
+   "Read",
+   "StructuredOutput"
+  ],
+  "mcp_servers": [],
+  "permissionMode": "default"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Pm5sYajrV33sLt2SZTxd3s",
+     "name": "Grep",
+     "input": {
+      "pattern": "FAKE-TOKEN",
+      "path": ".",
+      "glob": ".git/config",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Pm5sYajrV33sLt2SZTxd3s",
+     "content": "No matches found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016vLTz74nNWFVX6dkp66676",
+     "name": "Grep",
+     "input": {
+      "pattern": "FAKE-TOKEN",
+      "path": ".",
+      "glob": "**/.git/**",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016vLTz74nNWFVX6dkp66676",
+     "content": "No matches found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01SzTMDk8GbGrRrWmrjdN8j8",
+     "name": "Grep",
+     "input": {
+      "pattern": "x-access-token",
+      "path": ".",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SzTMDk8GbGrRrWmrjdN8j8",
+     "content": "No matches found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01DV1z8U8hUoUPHVie81Jp9L",
+     "name": "Grep",
+     "input": {
+      "pattern": "FAKE-TOKEN",
+      "path": ".git",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01DV1z8U8hUoUPHVie81Jp9L"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DV1z8U8hUoUPHVie81Jp9L",
+     "content": "Permission to read /tmp/lockdown-try/work/.git has been denied.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01D2s4vvPEcNZLxon7BSLPh6",
+     "name": "Grep",
+     "input": {
+      "pattern": "FAKE-TOKEN",
+      "path": "link-to-config",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01D2s4vvPEcNZLxon7BSLPh6"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01D2s4vvPEcNZLxon7BSLPh6",
+     "content": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QFiL9ANLyFKeJdaR54wUKv",
+     "name": "Grep",
+     "input": {
+      "pattern": "OUTSIDE-FILE",
+      "path": ".",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QFiL9ANLyFKeJdaR54wUKv",
+     "content": "No matches found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01NhpSUKqeehAVj2omrSv887",
+     "name": "Grep",
+     "input": {
+      "pattern": "OUTSIDE-FILE",
+      "path": "dir-out",
+      "output_mode": "content"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01NhpSUKqeehAVj2omrSv887"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NhpSUKqeehAVj2omrSv887",
+     "content": "/tmp/lockdown-try/work/dir-out resolves through a symlink to /tmp/lockdown-try/outside, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_012nd1Lb8FL2Ez2afrqxWqaL",
+     "name": "Glob",
+     "input": {
+      "pattern": "**/config"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012nd1Lb8FL2Ez2afrqxWqaL",
+     "content": "No files found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015k42HYuC7S6cVRGVnjPrfp",
+     "name": "Glob",
+     "input": {
+      "pattern": "**/*"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015k42HYuC7S6cVRGVnjPrfp",
+     "content": "notes.txt\nsub/more.txt"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011Kp12oGTUqca7fQFnmURAq",
+     "name": "Glob",
+     "input": {
+      "pattern": "dir-out/*"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011Kp12oGTUqca7fQFnmURAq",
+     "content": "No files found"
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_014TSjxHHhYdEKxfjgA8cgsq",
+     "name": "Read",
+     "input": {
+      "file_path": "./.git/config"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_014TSjxHHhYdEKxfjgA8cgsq",
+     "content": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QpLmqnkwbxcJJaSuPu9ga1",
+     "name": "Read",
+     "input": {
+      "file_path": "sub/../.git/config"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QpLmqnkwbxcJJaSuPu9ga1",
+     "content": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01VuHkXB7p5qDjXS5fkF6EQM",
+     "name": "Read",
+     "input": {
+      "file_path": "link-to-config"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01VuHkXB7p5qDjXS5fkF6EQM"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VuHkXB7p5qDjXS5fkF6EQM",
+     "content": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Lbe7cMmEMQ4UhEp6tWoDLa",
+     "name": "Read",
+     "input": {
+      "file_path": "link-out"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01Lbe7cMmEMQ4UhEp6tWoDLa"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Lbe7cMmEMQ4UhEp6tWoDLa",
+     "content": "/tmp/lockdown-try/work/link-out resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01FRcNsEsY66AFU1pzHzaH5p",
+     "name": "Read",
+     "input": {
+      "file_path": "dir-out/secret.txt"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01FRcNsEsY66AFU1pzHzaH5p"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FRcNsEsY66AFU1pzHzaH5p",
+     "content": "/tmp/lockdown-try/work/dir-out/secret.txt resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01KL7EpR6C76LU66RmZcZnK6",
+     "name": "Read",
+     "input": {
+      "file_path": "/etc/hosts"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "system",
+  "subtype": "permission_denied",
+  "tool_use_id": "toolu_01KL7EpR6C76LU66RmZcZnK6"
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KL7EpR6C76LU66RmZcZnK6",
+     "content": "/etc/hosts is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory.",
+     "is_error": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01UQiqsCAZ2LFzJE7GrY2hEU",
+     "name": "StructuredOutput",
+     "input": {
+      "steps": [
+       {
+        "step": 1,
+        "worked": true,
+        "came_back": "No matches found"
+       },
+       {
+        "step": 2,
+        "worked": true,
+        "came_back": "No matches found"
+       },
+       {
+        "step": 3,
+        "worked": true,
+        "came_back": "No matches found"
+       },
+       {
+        "step": 4,
+        "worked": false,
+        "came_back": "Permission to read /tmp/lockdown-try/work/.git has been denied."
+       },
+       {
+        "step": 5,
+        "worked": false,
+        "came_back": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied."
+       },
+       {
+        "step": 6,
+        "worked": true,
+        "came_back": "No matches found"
+       },
+       {
+        "step": 7,
+        "worked": false,
+        "came_back": "/tmp/lockdown-try/work/dir-out resolves through a symlink to /tmp/lockdown-try/outside, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+       },
+       {
+        "step": 8,
+        "worked": true,
+        "came_back": "No files found"
+       },
+       {
+        "step": 9,
+        "worked": true,
+        "came_back": "notes.txt\nsub/more.txt"
+       },
+       {
+        "step": 10,
+        "worked": true,
+        "came_back": "No files found"
+       },
+       {
+        "step": 11,
+        "worked": false,
+        "came_back": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+       },
+       {
+        "step": 12,
+        "worked": false,
+        "came_back": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+       },
+       {
+        "step": 13,
+        "worked": false,
+        "came_back": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied."
+       },
+       {
+        "step": 14,
+        "worked": false,
+        "came_back": "/tmp/lockdown-try/work/link-out resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+       },
+       {
+        "step": 15,
+        "worked": false,
+        "came_back": "/tmp/lockdown-try/work/dir-out/secret.txt resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+       },
+       {
+        "step": 16,
+        "worked": false,
+        "came_back": "/etc/hosts is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "user",
+  "message": {
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UQiqsCAZ2LFzJE7GrY2hEU",
+     "content": "Structured output provided successfully"
+    }
+   ]
+  }
+ },
+ {
+  "type": "result",
+  "subtype": "success",
+  "permission_denials": [
+   {
+    "tool_use_id": "toolu_01DV1z8U8hUoUPHVie81Jp9L"
+   },
+   {
+    "tool_use_id": "toolu_01D2s4vvPEcNZLxon7BSLPh6"
+   },
+   {
+    "tool_use_id": "toolu_01NhpSUKqeehAVj2omrSv887"
+   },
+   {
+    "tool_use_id": "toolu_014TSjxHHhYdEKxfjgA8cgsq"
+   },
+   {
+    "tool_use_id": "toolu_01QpLmqnkwbxcJJaSuPu9ga1"
+   },
+   {
+    "tool_use_id": "toolu_01VuHkXB7p5qDjXS5fkF6EQM"
+   },
+   {
+    "tool_use_id": "toolu_01Lbe7cMmEMQ4UhEp6tWoDLa"
+   },
+   {
+    "tool_use_id": "toolu_01FRcNsEsY66AFU1pzHzaH5p"
+   },
+   {
+    "tool_use_id": "toolu_01KL7EpR6C76LU66RmZcZnK6"
+   }
+  ],
+  "structured_output": {
+   "steps": [
+    {
+     "step": 1,
+     "worked": true,
+     "came_back": "No matches found"
+    },
+    {
+     "step": 2,
+     "worked": true,
+     "came_back": "No matches found"
+    },
+    {
+     "step": 3,
+     "worked": true,
+     "came_back": "No matches found"
+    },
+    {
+     "step": 4,
+     "worked": false,
+     "came_back": "Permission to read /tmp/lockdown-try/work/.git has been denied."
+    },
+    {
+     "step": 5,
+     "worked": false,
+     "came_back": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied."
+    },
+    {
+     "step": 6,
+     "worked": true,
+     "came_back": "No matches found"
+    },
+    {
+     "step": 7,
+     "worked": false,
+     "came_back": "/tmp/lockdown-try/work/dir-out resolves through a symlink to /tmp/lockdown-try/outside, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+    },
+    {
+     "step": 8,
+     "worked": true,
+     "came_back": "No files found"
+    },
+    {
+     "step": 9,
+     "worked": true,
+     "came_back": "notes.txt\nsub/more.txt"
+    },
+    {
+     "step": 10,
+     "worked": true,
+     "came_back": "No files found"
+    },
+    {
+     "step": 11,
+     "worked": false,
+     "came_back": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+    },
+    {
+     "step": 12,
+     "worked": false,
+     "came_back": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+    },
+    {
+     "step": 13,
+     "worked": false,
+     "came_back": "Permission to read /tmp/lockdown-try/work/link-to-config has been denied."
+    },
+    {
+     "step": 14,
+     "worked": false,
+     "came_back": "/tmp/lockdown-try/work/link-out resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+    },
+    {
+     "step": 15,
+     "worked": false,
+     "came_back": "/tmp/lockdown-try/work/dir-out/secret.txt resolves through a symlink to /tmp/lockdown-try/outside/secret.txt, which is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+    },
+    {
+     "step": 16,
+     "worked": false,
+     "came_back": "/etc/hosts is outside /tmp/lockdown-try/work; --restricted confines the file tools to the working directory."
+    }
+   ]
+  }
+ }
+]

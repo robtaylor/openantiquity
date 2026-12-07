@@ -24,6 +24,21 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
+# A real session of the issue agent, cut down. `test_agent_lockdown.py` says where it came from.
+PROBE_SESSION = Path(__file__).resolve().parent / "fixtures" / "agent" / "probe-session.json"
+
+
+def init(**changes: Any) -> dict[str, Any]:
+    """The first message of an agent's session locked down as the issue agent's workflows ask, with
+    `changes` made to it."""
+    return {
+        "type": "system",
+        "subtype": "init",
+        "tools": ["Glob", "Grep", "Read", "StructuredOutput"],
+        "mcp_servers": [],
+        "permissionMode": "default",
+        **changes,
+    }
 
 
 def install_stand_in(bin_dir: Path, name: str, source: str) -> Path:

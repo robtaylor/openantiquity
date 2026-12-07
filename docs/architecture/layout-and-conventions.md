@@ -47,7 +47,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `frontend/` | The interface |
 | `infra/` | The deployment, its scripts and the local database |
 | `docs/` | Design, architecture, decisions, plans, handoffs and the source catalogue |
-| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look` ([Issue agent](issue-agent.md)) |
+| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git` ([Issue agent](issue-agent.md)) |
 | `.github/ISSUE_TEMPLATE/` | The issue forms for a bug and an idea, and `config.yml`, which keeps blank issues open for "Report a problem" |
 | `fly.toml` | The web app on Fly.io. `fly deploy` runs from the root and reads it there |
 | `LICENSE` | The GNU AGPL version 3, which the project's own code is under |
@@ -176,7 +176,7 @@ The packages of `backend/src/fieldclub/`:
 | `fly/snapshot.sh`, `fly/snapshot.toml`, `fly_snapshot.py` | The nightly copy of the live database into the previews' template: the copy, run in the PostGIS image, its settings, and the script that keeps its daily machine and reads the template's age |
 | `fly-secrets.sh` | Sets an app's secrets on Fly without showing them |
 | `refresh_issue.py` | Keeps one GitHub issue open while the nightly refresh is behind |
-| `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it, for `.github/workflows/agent-look.yml` |
+| `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it, for `.github/workflows/agent-look.yml`, and plants and judges the lockdown self-test for `.github/workflows/agent-lockdown-check.yml` |
 | `dns.py`, `dns.toml` | The DNS record sets managed at Gandi, and the tool that applies them |
 | `jobs/` | `mirror_shard.py`, shares of the elevation copy, and `cache_lifecycle.py`, the tile cache's expiry rule, both run inside the image |
 | `terraform/`, `bootstrap.sh`, `add-defra-secrets.sh` | The Google Cloud deployment, held back from the public. Its removal is under [Implementation status](#implementation-status) |

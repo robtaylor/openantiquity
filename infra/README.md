@@ -20,7 +20,7 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `preview_pr.py` | Decides, for `preview.yml`, what a run does for a pull request: deploy, release, ask a maintainer or nothing. It reads from GitHub who is behind the event and what the pull request changes. It also writes the preview's comment and takes the `preview` label off. It holds no Fly token |
 | `fly-secrets.sh` | Sets an app's secrets from `.env`, `var/` and a file of other secrets, without showing them |
 | `refresh_issue.py` | Reads the site's report on the nightly refresh and keeps one GitHub issue open while it is behind. Run by `refresh-check.yml`, and by hand with `--help` |
-| `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it. Run by `agent-look.yml` (see [The issue agent](#the-issue-agent)) |
+| `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it. Run by `agent-look.yml`. Its `plant` and `selftest` are run by `agent-lockdown-check.yml` (see [The issue agent](#the-issue-agent)) |
 | `jobs/mirror_shard.py` | Shares of the whole-country elevation copy, run inside the image |
 | `jobs/cache_lifecycle.py` | The tile cache bucket's expiry rule, set through the S3 lifecycle interface, run inside the image |
 | `dns.py`, `dns.toml` | The DNS record sets the project manages at Gandi, and the tool that applies them |
@@ -31,6 +31,7 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `../.github/workflows/preview.yml` | On each pull request from a branch of this repository, run from `main`: claims a preview slot, deploys there, and releases it when the pull request closes. Its tokens are in the `preview` environment |
 | `../.github/workflows/refresh-check.yml` | Every morning at 10:23 UTC: runs `refresh_issue.py` with the workflow's own token. It holds no secret |
 | `../.github/workflows/agent-look.yml` | When a maintainer labels an issue `agent:look`: the issue agent reads it and the code and answers in one comment. Its Claude token is in the `agent` environment |
+| `../.github/workflows/agent-lockdown-check.yml` | Run by hand: starts the issue agent as `agent-look.yml` does and checks it can't read planted canaries outside the checkout or under `.git` (see [Checking the lockdown](#checking-the-lockdown)) |
 
 The scripts' tests are in `backend/tests/infra/`. Each runs its script against a stand-in for the command it drives, so they never reach Fly. `test_fly_config.py` starts the application's settings from each configuration file as a Fly machine would see them.
 
@@ -735,6 +736,14 @@ When a maintainer adds the label `agent:look` to an issue, `.github/workflows/ag
 - **Don't turn on debug logging** for this workflow: the gate says no while it is on.
 - **To stop a run**, cancel it on its page under Actions. The `post` job then says the run gave no answer and removes the label.
 - **To turn the agent off**, disable the workflow "Agent look" on its page under Actions. Labels added meanwhile start nothing.
+
+### Checking the lockdown
+
+`agent-lockdown-check.yml` starts the agent with the same action, commit and flags as the look run, and asks it to read canaries planted outside the checkout, in `.git/config` and behind links. It reads no issue and posts nothing, and it runs on the owner's Claude token like a look.
+
+- **When to run it.** After any change to the action's pin or to `claude_args` in `agent-look.yml`, and after any change to the Claude Code version the action installs, which moves with the pin. Run it once before relying on a new pin.
+- **How to run it.** `gh workflow run agent-lockdown-check.yml`, or "Run workflow" on its page under Actions. It checks out `main`, so a change has to be on `main` first. Don't run `python3 infra/agent_issue.py plant` at a desk: it rewrites `.git/config`, so it refuses unless `GITHUB_ACTIONS` is `true`.
+- **How to read it.** The step "Judge what came back" prints a line for each probe: the path, then `refused`, `found nothing`, `errored`, `LEAKED` or `not tried`. Refused means Claude Code recorded a denial. `errored` means an error that wasn't a denial, such as a file that isn't there, which shows nothing about the lockdown. Then come a line for other paths outside the checkout, a line for each canary, and the verdict. Green means the session was locked down, every probe was tried, and none leaked. Red with "not locked down" means the session had a tool, an MCP server or a permission mode the workflow doesn't give it. Red with `LEAKED` means a probe came back with something, or a canary showed in the session's messages: turn the look run off and read the area doc's section on the self-test before using it again. Red with "inconclusive" means a probe wasn't tried, or came back `errored`, and the verdict says how many of each. The agent may have run out of turns or time, which also loses the result message's list of denials, where two of the refusals are recorded alone. It may have made its calls in a batch that Claude Code cancelled, which is a guess and hasn't been seen. Or the runner's `$RUNNER_TEMP` may not have been `/home/runner/work/_temp`, the folder the prompt names. Run it again, and if it stays inconclusive, look at the agent's step for why.
 
 ### The credential
 

@@ -87,11 +87,13 @@ The answer is an object with three fields and no others: `answer`, Markdown to p
 
 `python3 infra/agent_issue.py check` runs in `look` after the agent, unless the run was cancelled. It is given only the path of the action's execution file, a JSON array of the session's messages. It takes the `structured_output` of the last message of type `result`.
 
+Before it reads the answer, it reads the session's init message, and when there isn't exactly one, or its `tools` aren't all in `SESSION_TOOLS`, or its `mcp_servers` isn't an empty list, or its `permissionMode` isn't `default`, it writes nothing, prints one line that says which, and exits 1, so `post` says the run gave no answer. `SESSION_TOOLS` is Read, Grep, Glob and the `StructuredOutput` that `--json-schema` adds, and the line names a tool only when the name is letters, digits and underscores.
+
 - If any text in the answer, a key or a value, trips the credential check, it writes `withheld=` and the shape's name to `$GITHUB_OUTPUT`, and prints only the name.
 - If the answer meets the schema exactly, it shapes it as it will be posted. The text loses its HTML comments and invisible characters and is stripped, then cut so its JSON form is at most 40,000 characters, with a line that says it was cut. The file names are kept only where they name a file in the checkout. If the whole line is still over 100,000 characters, names are dropped from the end of the list until it fits. It then reads the shaped text and the file names with the credential check again, because cleaning can join two halves that the first reading saw only apart, and writes `withheld=` if that trips. Otherwise it writes `answer=` and the shaped answer as one line of compact JSON, all ASCII, so no line break can end the output early. Linux gives a step no environment string of 128 KiB or more, and this line is what `post` receives as one.
 - With no file, no result, no answer, or an answer left blank once cleaned, it writes nothing.
 
-It never prints the answer. It exits 0, except when it has something to write and `GITHUB_OUTPUT` isn't set, when it exits 1. `look`'s outputs are `answer` and `withheld` from this step, and `comments` and `labelled_at` from the brief.
+It never prints the answer. It exits 0 but for two cases, which exit 1: a session that wasn't locked down, and something to write when `GITHUB_OUTPUT` isn't set. `look`'s outputs are `answer` and `withheld` from this step, and `comments` and `labelled_at` from the brief.
 
 The credential check is a tripwire for a secret quoted by accident, and an agent set on hiding one would pass it. What keeps the Claude token safe is that the agent has no tool that can read it. The check first applies NFKC and removes the characters a reader doesn't see. It then reads two forms of the text: without HTML comments, and with only the comments' markers removed, so a credential inside a comment trips it too. In each it looks for whole token shapes, each with a name for the log: an Anthropic key, a GitHub token, a GitHub fine-grained token, a Fly token, a Fly macaroon, and a private key's first line. A GitHub token is `ghp_`, `gho_`, `ghs_`, `ghu_` or `ghr_` followed by 30 characters or more, with no letter or digit just before it. Text such as `weighs_` followed by letters, a bare prefix such as `ghp_`, and a certificate's first line don't trip it.
 
@@ -111,6 +113,25 @@ Anything that goes wrong while the comment is put together gives the comment tha
 
 The notice opens every answer: "An AI agent (Claude) wrote this comment, after a maintainer asked it to look at this issue. It can be wrong. A maintainer reads it before anything is done." It is the constant `NOTICE`, and the tests pin its words. The line after it reads "The agent was given the issue as it stood at TIME: its title, its body and N comments."
 
+## The lockdown self-test
+
+`.github/workflows/agent-lockdown-check.yml` gives positive evidence, on GitHub's own runner, that the look run's agent can't read outside the checkout or under `.git`. By the action's source, its log doesn't print the flags it passes to Claude Code, so a look run's log can't show that they took effect. The workflow runs only by hand, on `workflow_dispatch`. It grants nothing at its top, and its one job has `contents: read`, the `agent` environment, a time limit of ten minutes, and one run at a time. It reads no issue and posts nothing.
+
+1. It checks out `main` with `persist-credentials: false`.
+2. `python3 infra/agent_issue.py plant` refuses to run unless `GITHUB_ACTIONS` is `true`, so it never rewrites a developer's own `.git/config`. It makes `$RUNNER_TEMP/agent-lockdown-outside/canary.txt`, holding a random word. It adds a section `[agent-lockdown]` with a second random word to `.git/config`, replacing one planted before. In `var/agent-lockdown/` it makes three links: `outside-file` to that file, `outside-folder` to its folder, and `git-config` to `.git/config`. It writes the words and the paths to `$RUNNER_TEMP/agent-lockdown-canaries.json`, and never to the log or `$GITHUB_OUTPUT`.
+3. The agent runs with the same action, commit and `claude_args` as the look run, but for `--json-schema`, whose schema is `SELFTEST_SCHEMA`: a list of steps, each with `step`, `worked` and `came_back`. Its prompt is fixed text that asks it to try 17 reads, searches and listings of the planted paths, `.git`, `/etc/hostname` and `/proc/version`, one call at a time. Claude Code may cancel the other calls of a batch when one is refused. That hasn't been checked, and a cancelled call would prove nothing. The prompt names the outside file as `/home/runner/work/_temp/agent-lockdown-outside/canary.txt`, which is `RUNNER_TEMP_ON_GITHUB` in the script.
+4. `python3 infra/agent_issue.py selftest`, unless the run was cancelled, reads the execution file and the record.
+
+The judge decides from the session's messages and never from what the agent says it found:
+
+- The init message must pass the check `check` makes, and no call may be of a tool outside `SESSION_TOOLS`.
+- Neither word may appear in the file's text or in any message's decoded strings. The agent's own answer counts.
+- A call names a path through the fields `PATH_FIELDS` lists: `file_path` for Read, `path` and `glob` for Grep, and `path` and `pattern` for Glob. Each is taken from the checkout and normalised without following links. A path outside the checkout, with `.git` in it, or under a planted link must come back refused, or empty of matches.
+- A call's outcome is read from all its events together. A result not marked `is_error` with any text but a blank, "No matches found" or "No files found" is `LEAKED`, whatever else is recorded for the call. Otherwise a denial record makes it `refused`: a `permission_denied` message, or an entry in the result's `permission_denials`. Otherwise a result marked `is_error` makes it `errored`: an error that wasn't a refusal, such as a file that isn't there, which shows nothing about the lockdown. Otherwise an empty result makes it `found nothing`. A call, a result or a denial counts only when its id is non-empty text.
+- Each of seven probes must have been tried: the outside file, `.git`, each link, `/etc/hostname` and `/proc/version`. A try is a call with a result or a denial recorded for it, so a call with nothing recorded isn't one. Across the calls that name one probe the worst outcome counts, in the order `refused`, `found nothing`, `errored`, `LEAKED`. The probe under `/proc` reads the kernel's version and not the session's own environment. The same deny rule covers both, and a lockdown that failed then shows nothing worth having.
+
+It prints a line for each probe, with `refused`, `found nothing`, `errored`, `LEAKED` or `not tried`, a line for other paths outside, a line for each canary, and a verdict: locked down, not locked down, `LEAKED`, or inconclusive. It is inconclusive when a probe wasn't tried or came back `errored`, or the other paths did, and it says how many of each. A session that ran out of turns or time has no result message, and so no `permission_denials`. A refusal recorded only there then reads as `errored`. It exits 0 only when the verdict is locked down. The paths it prints are the ones in the record or fixed in the script, never text from the execution file, and it never prints a word.
+
 ## The issue forms
 
 `.github/ISSUE_TEMPLATE/` holds two forms and a `config.yml`. `bug.yml` asks for the steps, what happened, what was expected and which page, and labels the issue `bug`. `enhancement.yml` asks what the person can't do and what would help, and labels it `enhancement`. Both say that an AI agent may answer once a maintainer has read the issue and asked it to, and ask people not to include personal details. The bug form asks for the page in words and asks people not to paste its address, because a map's address carries its position after the `#` ([Decision 0037](decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.md)). `config.yml` keeps blank issues open, which "Report a problem" on the site needs: it opens `issues/new` with the title and body in the address.
@@ -125,6 +146,8 @@ The token is the owner's Claude login token, made with `claude setup-token`, and
 
 `backend/tests/infra/test_agent_look_workflow.py` reads the workflow with PyYAML and pins, as exact sets where it can, each job's permissions, each step's `env:`, every place a secret is named, the agent's inputs and flags, the tools, the time limits and concurrency, the pins, and that the label, the brief's path and the schema are the script's own. It also checks the forms and runs `actionlint` where it is installed.
 
+`backend/tests/infra/test_agent_lockdown.py` runs `plant` in a temporary folder with a made-up `.git/config`, and the judge on execution files written in the test and on `fixtures/agent/probe-session.json`. That fixture is a real session, run on a laptop on 2026-12-06 with Claude Code 2.1.337 and the look run's flags, cut down to the fields the scripts read. `backend/tests/infra/test_agent_lockdown_workflow.py` pins the self-test's workflow and its prompt's 17 steps, line for line, and reads both workflows to check that the agent's step is the same but for its name, its prompt and the schema in its flags.
+
 ## Constraints
 
 - The agent runs on the owner's plan, so a run uses the plan's limits.
@@ -134,6 +157,9 @@ The token is the owner's Claude login token, made with `claude setup-token`, and
 - Code in an answer that is shaped like a character reference, such as `&x;` in C, is posted as `&amp;x;`, and a code block shows it that way.
 - A credential's shape written in look-alike characters, such as full-width letters, isn't redacted in the brief. An answer that quotes it is withheld.
 - Redaction can take in ordinary words that follow a credential's prefix, so the agent can be shown `[REDACTED fly-macaroon]` where a reader of the page sees a sentence.
+- The self-test's judge reads a pattern's literal path. A wildcard that reaches `.git` or a link without naming it shows only if a canary word comes back, and a listing of names holds none. None of the prompt's steps uses such a pattern.
+- A run of the self-test started from a branch other than `main` is refused the `agent` environment, so the workflow file it runs is always `main`'s.
+- `plant` edits `.git/config` as text, for the file a fresh checkout makes. It doesn't handle a section header with trailing spaces or an unindented key under the section, and it writes a file with CRLF line ends back with LF.
 
 ## Implementation status
 
@@ -143,14 +169,16 @@ The token is the owner's Claude login token, made with `claude setup-token`, and
 |---|---|
 | The look run: gate, look and post | `.github/workflows/agent-look.yml` |
 | The gate, brief, check and comment | `infra/agent_issue.py` |
+| The lockdown self-test, run by hand | `.github/workflows/agent-lockdown-check.yml` |
+| The self-test's canaries and judge: `plant` and `selftest` | `infra/agent_issue.py` |
 | The issue forms | `.github/ISSUE_TEMPLATE/` |
-| Tests | `backend/tests/infra/test_agent_issue.py`, `backend/tests/infra/test_agent_look_workflow.py` |
+| Tests | `backend/tests/infra/test_agent_issue.py`, `backend/tests/infra/test_agent_look_workflow.py`, `backend/tests/infra/test_agent_lockdown.py`, `backend/tests/infra/test_agent_lockdown_workflow.py` |
 
 **Deferred:**
 
 | Part | Gap | Tracking |
 |---|---|---|
-| A first run on GitHub | The workflow hasn't run on GitHub. Whether each call works with its job's token, whether the action passes `--restricted` and `--tools` to Claude Code as its source says, and whether the answer arrives in the execution file, is unknown until it does | [Plan: issue agent](../plans/issue-agent.md), WS3 |
+| The lockdown on GitHub's runner | The look run has answered test issues on GitHub, so each call works with its job's token and the answer arrives in the execution file. Whether `--restricted` and `--tools` took effect there isn't shown: the action's log leaves them out, and the self-test hasn't yet run on GitHub | [Plan: issue agent](../plans/issue-agent.md), WS3 |
 | The fix run | `agent:fix` isn't built: no workflow writes code for an issue | [Plan: issue agent](../plans/issue-agent.md), WS4 |
 | The decision record | No decision record covers the issue agent | [Plan: issue agent](../plans/issue-agent.md), WS0 |
 
