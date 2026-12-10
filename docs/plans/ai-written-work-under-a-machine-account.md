@@ -1,6 +1,6 @@
 # Plan — AI-written work under a machine account: the owner reviews it in GitHub before it lands
 
-**Status:** Proposed. The owner agreed the direction on 2026-12-10. Nothing is built, and the account isn't made.
+**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS1 is built and in pull request 69. The account has no access yet.
 
 ## Goal
 
@@ -16,7 +16,10 @@ No decision record covers this yet. One is written with the issue agent's, once 
 ## Where things stand (2026-12-10)
 
 - The owner said that day that a separate account for the system to use would let them do real code reviews in GitHub, and agreed it should serve both the sessions and the issue agent.
-- WS0 to WS5: not started.
+- The owner made the account that evening, `robtaylor-openantiquity-agent`, with two-factor sign-in and a profile that says it is a machine account and whose. It has no access to the repository. They gave the address its commits carry, which answers choice 4.
+- WS0: the owner's part is done. The outsider's tests wait for the owner's word, since they post in public under the account's name.
+- WS1: built, in pull request 69. Its review found more than the plan had: see "What was checked" and choices 5 and 6.
+- WS2 to WS5: not started.
 
 ## What was checked
 
@@ -29,15 +32,18 @@ Read on 2026-12-10, in GitHub's documentation and in the repository's settings.
 - **The gates count write access.** `MAY_LOOK` in `infra/agent_issue.py` and `MAY_DEPLOY` in `infra/preview_pr.py` are both `admin` and `write`. A collaborator's `agent:fix`, `agent:look` or `preview` label would pass as a maintainer's.
 - **A fine-grained token doesn't reach this.** GitHub lists contributing to a repository as its collaborator among what fine-grained tokens can't do, and says only a classic token writes to a public repository its owner doesn't own. So the account's token is a classic one, which reaches every repository the account can. The account is given this repository alone.
 - **Who makes an event decides whether CI runs.** An event made with a workflow's own token starts no run, except that a pull request opened or pushed to that way gets its runs in a state that waits for approval. The fix run's second push on 2026-12-10 showed that. An event made with a personal token or an app's token runs at once.
+- **Anyone with write access can start a workflow by hand, and run any run again.** GitHub's page on re-runs says a re-run uses the commit and the ref of the first run, for 30 days, and that a job run again alone uses the other jobs' outputs from the attempt before. `deploy.yml` asked only that the ref be `main`. The jobs after `decide` in `preview.yml` asked nothing about a later attempt. Read on 2026-12-10, in the evening, with the next two.
+- **A collaborator can edit and delete anyone's comments and an issue's text**, by GitHub's page on a personal repository's permission levels. They can also cancel a run and approve a fork's waiting CI.
+- **`gh` keeps one active account for the whole Mac.** A plain `gh auth login` as the account made it the active one, and every `gh` and every `git push` over https on the Mac acted as it until the owner switched back. A second config folder doesn't keep two sign-ins apart: gh 2.106.0 keeps every folder's tokens in the same keychain entries (`internal/config/config.go`). `gh auth token --user` gives one stored account's token by name.
 - **CI holds little.** `ci.yml` runs on `pull_request` with `contents: read`. The repository has no secret outside its three environments, and each environment names the branches that may use it.
 
 ## Workstreams
 
 ### WS0 — The account, and the outsider's tests
 
-**Status:** Not started. The owner's to do.
+**Status:** In progress. The owner's part was done on 2026-12-10. The tests wait for the owner's word.
 
-The owner makes the account, turns on two-factor sign-in, and says in its profile that it is a machine account and whose. It is given no access yet. The owner signs `gh` in as it on their Mac, in a config folder of its own, so a session can act as it without touching the owner's own sign-in.
+The owner makes the account, turns on two-factor sign-in, and says in its profile that it is a machine account and whose. It is given no access yet. The owner signs `gh` in as it on their Mac beside their own sign-in, which stays the active one. A session names the account for one command with `gh auth token --user`, and never switches the active account, which every other `gh` on the Mac reads.
 
 While it has no access it is the account without write access that two open exit criteria need. A session drives it through three things: a pull request from a fork, an issue through a form with a comment, and an attempt to add a label.
 
@@ -49,18 +55,23 @@ While it has no access it is the account without write access that two open exit
 
 ### WS1 — A maintainer is the owner
 
-**Status:** Not started. It lands before the account is invited.
+**Status:** Built, in pull request 69. It lands before the account is invited.
 
 Both gates and the previews' rule count the admin role alone, so the machine account's label does what a stranger's would. Tests first. The docs that say "someone with write access" change with it.
+
+A label isn't all a collaborator has. They can start a workflow by hand and run any run again. So a job that is given an environment says in its `if` who may start that attempt: `deploy.yml` and `agent-lockdown-check.yml` run for the owner alone, `template-check.yml` by the clock or for the owner, and the jobs after `decide` in `preview.yml` go on for a later attempt only when the owner started it. A test holds every job with an environment to that.
 
 **Exit criteria:**
 
 - With a collaborator's answer from GitHub, the look run's and the fix run's gate say no, and the previews give `ask`.
 - After WS2, the account's own `agent:fix` label on a test issue starts nothing, on GitHub.
+- After WS2, a run of `deploy.yml` the account starts by hand skips its job, on GitHub.
 
 ### WS2 — The sessions work as the account
 
 **Status:** Not started.
+
+Before the invitation: WS1 is on `main`, the runs made before it are dealt with (choice 5), and the owner has answered choice 6. The runbook's sentence that only a maintainer or an agent's run can push under `claude/` stops being true that day, and changes with it.
 
 The owner invites the account as a collaborator. A session pushes its branch under `claude/`, opens the pull request as the account, and commits as the account with the `Co-developed-by` line. A preview of such a branch waits for the owner's label, as an agent's branch does today. The owner's own sign-in stays on the Mac for what only the owner may do: landing on `main`, settings and deploys.
 
@@ -105,12 +116,16 @@ A decision record, the issue agent's area doc and runbook, and the plan's line t
 1. **CI when the fix run's pull request opens.** Opened with the account's token, the pull request's CI runs at once, on code nobody has read. CI has a read-only token and no secret, but it has the open network, which the agent's sandbox doesn't. Recommended: keep CI waiting for the owner on a fix run's pull request, by a rule in `ci.yml` or an environment that needs the owner's approval. The other answer is to let it run, as a fork's does after its first.
 2. **Whether sessions keep the owner's sign-in.** With both sign-ins on the Mac, the rule that a session lands only after an approval is a rule the session follows, and nothing in GitHub enforces it. Recommended: keep both for now, and say so. The stricter answer gives sessions the account's sign-in alone, and the owner merges and deploys.
 3. **A token or an app for the fix run.** The account's classic token in Actions lasts until it expires and reaches all the account can. An app of the owner's own gives the fix run a token that lasts an hour and can do one thing, but its pull requests would come from a second identity. Recommended: the account's token, kept to one job, since one identity for all AI-written work is what was agreed.
-4. **Who a session's commits are by.** Recommended: the account, with the `Co-developed-by` line, so the owner's name is on what the owner wrote.
+4. **Who a session's commits are by.** Recommended: the account, with the `Co-developed-by` line, so the owner's name is on what the owner wrote. Answered on 2026-12-10: the owner gave the address the account's commits carry, a project alias of their own.
+5. **The runs made before WS1.** Such a run keeps the workflow file of its day, and anyone with write access can run it again for 30 days. An old `deploy.yml` run would put its commit live and run its release command against the live database. An old `agent-look.yml` run from before 2026-12-10, or an old `agent-lockdown-check.yml` run, would spend the owner's Claude login. An old `preview.yml` run could redeploy its commit to a preview. Nothing in the repository's files can refuse them. Recommended: delete the old runs of `deploy.yml`, `agent-look.yml`, `agent-lockdown-check.yml` and `template-check.yml` just before the invitation, a few dozen records whose findings the docs already hold, and let the previews' runs age out. The other answers are to invite the account 30 days after WS1 lands, or to make the owner a required reviewer on `production`, which GitHub then asks for on every deploy, a re-run included.
+6. **A push between the owner's reading and the label.** The `preview` label deploys the head as it is when the label is read. Today only a maintainer or an agent's run can push under `claude/`, and the label waits while a fix run may still write. A collaborator can push at any moment, so a commit the owner hasn't read could be deployed to a preview, which holds a day-old copy of the live data. WS4 closes it. Recommended: WS4's code lands before the invitation, and its exit criterion is seen on the account's first pull request. The other answer is to accept the gap until WS4, with the owner checking the head on the pull request's page before adding the label.
 
 ## Risks
 
 - **A standing credential.** Today nothing long-lived can write to the repository but the owner's own sign-in. The account's token can push under `claude/`, label and open pull requests until it expires. WS1 is what keeps a label of its from counting.
 - **A collaborator's review counts.** The account can't approve its own pull requests, but it can approve the owner's. Nothing here relies on a review of the owner's work.
+- **A collaborator can change what the agent reads.** It can edit an issue's text and anyone's comments before the owner's label, where a stranger can edit only their own. The owner reads the issue before adding a label, as the runbook already asks.
+- **A collaborator can cancel runs,** a deploy part-way included, and approve a fork's waiting CI, which holds no secret.
 - **Upkeep.** An address, two-factor sign-in and a token that expires.
 
 ## Phase exit criteria
