@@ -1,7 +1,17 @@
-import { Grid2x2, Minus, Navigation2, Plus } from "lucide-react";
+import { Grid2x2, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
 import { IconButton } from "../ui/IconButton.js";
+import { toast } from "../ui/toastStore.js";
 import { LIMITS } from "./permalink.js";
 import { useMapStore } from "./store.js";
+
+/** The closest zoom a jump to the person's location needs to come in to. */
+export const LOCATE_MIN_ZOOM = 15;
+
+const LOCATE_FAILURES: Record<number, string> = {
+  1: "Location is switched off for this site. Allow it in your browser's settings to jump to where you are.",
+  2: "Your location isn't available just now.",
+  3: "Finding your location took too long. Try again.",
+};
 
 /**
  * Zoom buttons and a compass, for the column of floating buttons on the map.
@@ -22,6 +32,19 @@ export function CameraControls() {
   const tilted = useMapStore((state) => state.camera.pitch >= 1);
   const requestCamera = useMapStore((state) => state.requestCamera);
   const turned = bearing !== 0;
+  const canLocate = typeof navigator !== "undefined" && "geolocation" in navigator;
+
+  // The position goes to the map and nowhere else.
+  const locate = (): void => {
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const { camera, requestCamera: move } = useMapStore.getState();
+        move({ lng: coords.longitude, lat: coords.latitude, zoom: Math.max(camera.zoom, LOCATE_MIN_ZOOM) });
+      },
+      (error) => toast(LOCATE_FAILURES[error.code] ?? "Your location isn't available just now.", { kind: "error" }),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+    );
+  };
 
   return (
     <>
@@ -31,6 +54,11 @@ export function CameraControls() {
       <IconButton floating label="Zoom out" disabled={zoom <= LIMITS.zoom.min} onClick={() => zoomBy(-1)}>
         <Minus size={20} aria-hidden />
       </IconButton>
+      {canLocate ? (
+        <IconButton floating label="Go to my location" onClick={locate}>
+          <LocateFixed size={18} aria-hidden />
+        </IconButton>
+      ) : null}
       {turned ? (
         <IconButton
           floating

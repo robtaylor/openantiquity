@@ -128,7 +128,7 @@ The raking view is a MapLibre `hillshade` layer on the `dem` source with the `ba
 
 "Tilt into 3D", in the layer panel and as a floating button, sets terrain on the `dem-terrain` source. `setTerrainEnabled(true)` tilts a map flatter than 20° to 60° (`TERRAIN_PITCH`), and switching off levels it to 0. "Height exaggeration" runs from 0.5 to 5 in 0.25 steps. A pane switches terrain on or off at once, and waits 250 ms (`TERRAIN_SETTLE_MS`) after the slider stops before rebuilding it for a new exaggeration. `applyTerrain` always clears terrain before setting a new one, which releases MapLibre's render-to-texture pool at once.
 
-`CameraControls` (`map/CameraControls.tsx`) adds zoom buttons, a compass that shows while the map is turned and turns it north-up without changing the tilt, and "Back to plan view" while the pitch is 1° or more, which looks straight down, north-up.
+`CameraControls` (`map/CameraControls.tsx`) adds zoom buttons, "Go to my location", a compass that shows while the map is turned and turns it north-up without changing the tilt, and "Back to plan view" while the pitch is 1° or more, which looks straight down, north-up. "Go to my location" shows where the browser has geolocation. It asks the browser for a position when pressed, moves the map there at zoom 15 or the current zoom if closer (`LOCATE_MIN_ZOOM`), and sends the position nowhere else. If the browser refuses or can't find it, a toast says why and the map stays.
 
 ## Compare
 
