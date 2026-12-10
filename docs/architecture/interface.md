@@ -2,7 +2,7 @@
 
 *Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under [Implementation status](#implementation-status). Present tense means "true today". If a claim here is stale, the code moved and this doc didn't.*
 
-The interface is a single-page app in `frontend/`: React, React Router, TanStack Query for what the server sends and Zustand for state that stays in the browser. This doc covers the app as a whole: how it starts, the shell and its routes, the conventions for links, requests and state that every feature follows, the UI kit in `src/ui/`, the guide, the about page and its notices, and "Report a problem". The API client, its generated types and the `/meta` parser are in [API](api.md). The map itself, `src/map/`, is in [Map](map.md). The interface's rules and design tokens are fixed in [`docs/UI.md`](../UI.md), which this doc links and doesn't repeat.
+The interface is a single-page app in `frontend/`: React, React Router, TanStack Query for what the server sends and Zustand for state that stays in the browser. This doc covers the app as a whole: how it starts, the shell and its routes, the conventions for links, requests and state that every feature follows, the UI kit in `src/ui/`, the guide, the about page and its notices, and "Report a problem". The API client, its generated types and the parser for what `GET /meta` answers are in [API](api.md). The map itself, `src/map/`, is in [Map](map.md). The interface's rules and design tokens are fixed in [`docs/UI.md`](../UI.md), which this doc links and doesn't repeat.
 
 ## Start-up
 

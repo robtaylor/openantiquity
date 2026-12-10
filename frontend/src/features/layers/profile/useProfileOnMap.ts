@@ -7,9 +7,9 @@ import { useMapCover, visibleOffset } from "../../../map/visibleArea.js";
 import { COLOURS } from "../../../ui/tokens.js";
 import { EMPTY_COLLECTION, type Feature, type FeatureCollection } from "../../records/geojson.js";
 import type { ProfileSample } from "./api.js";
-import { type LngLat, MAX_LINE_POINTS, nearestIndex, profilePath } from "./line.js";
+import { type LngLat, nearestIndex, profilePath } from "./line.js";
 import { useProfileCross, useProfileHover } from "./store.js";
-import { useProfileLine, useProfileQuery } from "./useProfile.js";
+import { useProfileLimits, useProfileLine, useProfileQuery } from "./useProfile.js";
 
 export const PROFILE_TOOL = "profile";
 export const PROFILE_SOURCE = "profile";
@@ -119,8 +119,9 @@ export function useProfileOnMap(main: MapLibreMap | null, compare: MapLibreMap |
   const setTool = useMapTool((state) => state.setTool);
   const navigate = useNavigate();
 
-  const latest = useRef({ points, samples, navigate });
-  latest.current = { points, samples, navigate };
+  const maxPoints = useProfileLimits()?.max_points ?? null;
+  const latest = useRef({ points, samples, navigate, maxPoints });
+  latest.current = { points, samples, navigate, maxPoints };
 
   const hoverSample = hover === null ? null : (samples?.[hover] ?? null);
   const data = useMemo(() => profileFeatures(open ? points : [], hoverSample), [open, points, hoverSample]);
@@ -168,8 +169,8 @@ export function useProfileOnMap(main: MapLibreMap | null, compare: MapLibreMap |
     };
     for (const map of maps) {
       const onClick = (event: MapMouseEvent): void => {
-        const { points: current, navigate: go } = latest.current;
-        if (current.length >= MAX_LINE_POINTS) return;
+        const { points: current, navigate: go, maxPoints: most } = latest.current;
+        if (most !== null && current.length >= most) return;
         go(profilePath([...current, [event.lngLat.lng, event.lngLat.lat]]), { replace: true });
       };
       let frame = 0;

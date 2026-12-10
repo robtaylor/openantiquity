@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { useFakeEventSource } from "../../test/fakeEventSource.js";
 import { meFixture } from "../../test/fixtures/me.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import {
   actionFixture,
   BANNED_ACTIONS,
@@ -253,6 +254,35 @@ describe("photos, members and the log", () => {
     await user.click(dialog.getByRole("button", { name: "Refuse it" }));
     expect(await panel.findByText("No photos are waiting")).toBeInTheDocument();
     expect(routes.callsTo("POST /mod/media/78/reject")[0]?.body).toEqual({ reason: "Shows a house." });
+  });
+
+  it("says the points that make a member eligible as /meta gives them", async () => {
+    const routes = serve(MODERATOR);
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach 50 points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with 50 points or more\./)).toBeInTheDocument();
+  });
+
+  it("says whatever points the server gives", async () => {
+    const routes = serve(MODERATOR);
+    routes.on("GET /meta", () =>
+      json({ ...metaFixture, limits: { ...metaFixture.limits, moderation: { trusted_at_points: 75 } } }),
+    );
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach 75 points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with 75 points or more\./)).toBeInTheDocument();
+  });
+
+  it("says it without a number when an older server gives none", async () => {
+    const { limits: _limits, ...older } = metaFixture;
+    const routes = serve(MODERATOR);
+    routes.on("GET /meta", () => json(older));
+    routes.on("GET /mod/users/eligible", () => json({ items: [], next_cursor: null }));
+    const panel = await openMod("/mod/members");
+    expect(await panel.findByText(/Members who reach enough points show here/)).toBeInTheDocument();
+    expect(panel.getByText(/Members with enough points\./)).toBeInTheDocument();
   });
 
   it("lists who could be trusted with where their points came from, and makes one trusted", async () => {
@@ -549,6 +579,28 @@ describe("photos, members and the log", () => {
     const lookup = within(lookupSection(panel));
     expect(await lookup.findByRole("button", { name: "Ban KeenLynchet7" })).toBeInTheDocument();
     expect(panel.getByRole("heading", { name: "Find a member" })).toHaveFocus();
+  });
+
+  it("writes the log in the server's words for what was done and to what", async () => {
+    const routes = serve(MODERATOR);
+    const { vocab } = metaFixture;
+    routes.on("GET /meta", () =>
+      json({
+        ...metaFixture,
+        vocab: {
+          ...vocab,
+          moderation_actions: [{ id: "hide", label: "zzz-hid" }],
+          moderation_targets: [
+            { id: "comment", label: "Zzz comment", phrase: "a zzz comment", this_phrase: "this zzz comment" },
+          ],
+        },
+      }),
+    );
+    const panel = await openMod("/mod/log");
+    const list = await panel.findByRole("list", { name: "Moderation log" });
+    const entry = within(cardsOf(list)[0] as HTMLElement);
+    expect(entry.getByText("Morag Kerr zzz-hid a zzz comment on “Ring ditch by the long barrow”.")).toBeInTheDocument();
+    expect(entry.getByText("Zzz comment")).toBeInTheDocument();
   });
 
   it("writes the log as sentences, and shows something hidden again from it", async () => {

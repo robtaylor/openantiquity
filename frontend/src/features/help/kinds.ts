@@ -9,10 +9,12 @@
  * through `finding/describe.ts`, whose `isAnswerStep` decides which steps
  * are blind). The server sends the steps grouped by code, counts the
  * evidence step's findings by each strand they lack, and lists one strand's
- * findings (`GET /review/tasks`). `/meta` names the step codes for the work
- * they ask, but not the strands, nor the kinds of people who do each kind
- * of work, such as "Map detectives". Those are written here, a known gap,
- * and a step code with no entry here is shown in `/meta`'s words.
+ * findings (`GET /review/tasks`). What each kind of helper is called, such
+ * as "Map detectives", and what the work is come from `/meta`'s
+ * `vocab.help_kinds`. A server older than the field, or a kind it names no
+ * helper for, is worded by what `/meta` already says of the work: the first
+ * kind of evidence in a strand, or the step's own label and description.
+ * The icons are the interface's own.
  */
 
 import {
@@ -28,7 +30,7 @@ import {
   ScrollText,
 } from "lucide-react";
 import type { Meta } from "../../api/meta.js";
-import { isAnswerStep, stepRule } from "../finding/describe.js";
+import { findById, isAnswerStep, stepRule } from "../finding/describe.js";
 import { findingStepPath } from "../finding/stepLink.js";
 import type { TaskGroup, TaskItem } from "./api.js";
 
@@ -52,54 +54,35 @@ export const SECOND_LOOK_KIND = "second-look";
 
 const EVIDENCE_STEP = "need_strand";
 
-interface Words {
-  name: string;
-  line: string;
-  icon: LucideIcon;
+/** What each kind of help is drawn with, by its address. Any other is drawn with a helping hand. */
+const ICONS: Record<string, LucideIcon> = {
+  [SECOND_LOOK_KIND]: Eye,
+  lidar: Layers,
+  aerial: Plane,
+  historic_map: MapIcon,
+  records: Link2,
+  literature: BookOpen,
+  need_ground: Footprints,
+  need_official: ScrollText,
+};
+
+/** The step codes that are a kind of help of their own, after the strands, in the order offered. */
+const FIELD_CODES = ["need_ground", "need_official"];
+
+/** The step a second look is asked for, which `/meta` words when the server names no helper. */
+const SECOND_LOOK_CODE = "need_observers";
+
+/** The id `vocab.help_kinds` gives second looks. */
+const SECOND_LOOK_HELPER = "second_look";
+
+function iconFor(id: string): LucideIcon {
+  return ICONS[id] ?? HandHelping;
 }
 
-const STRAND_WORDS: Record<string, Words> = {
-  lidar: {
-    name: "Layer lookers",
-    line: "Layer lookers check a finding in another LIDAR view, or with the light from another side.",
-    icon: Layers,
-  },
-  aerial: { name: "Sky checkers", line: "Sky checkers look for cropmarks and shadows in aerial photos.", icon: Plane },
-  historic_map: {
-    name: "Map detectives",
-    line: "Map detectives check old maps for a feature drawn or named there.",
-    icon: MapIcon,
-  },
-  records: {
-    name: "Record matchers",
-    line: "Record matchers link findings to the heritage records that already describe them.",
-    icon: Link2,
-  },
-  literature: { name: "Readers", line: "Readers look for a mention in books, articles and reports.", icon: BookOpen },
-};
-
-const CODE_WORDS: Record<string, Words> = {
-  need_ground: {
-    name: "Field walkers",
-    line: "Field walkers go and look, with the landowner's permission, and say what they found on the ground.",
-    icon: Footprints,
-  },
-  need_official: {
-    name: "Record keepers",
-    line: "Record keepers find it in a Historic Environment Record (the local list of known sites), a designation or a publication.",
-    icon: ScrollText,
-  },
-};
-
-const SECOND_LOOK: HelpKind = {
-  id: SECOND_LOOK_KIND,
-  name: "Second looks",
-  line: "Look at a finding in the view its finder used, and say whether you can see it. You're shown what they thought afterwards, so your eye stays your own.",
-  code: "need_observers",
-  strand: null,
-  blind: true,
-  icon: Eye,
-};
+function helper(meta: Meta, id: string): { name: string; line: string } | undefined {
+  const known = findById(meta.vocab.help_kinds, id);
+  return known ? { name: known.name, line: known.line } : undefined;
+}
 
 /** "need_photo" becomes "Need photo", for a step code even `/meta` has no words for. */
 function codeName(code: string): string {
@@ -107,9 +90,25 @@ function codeName(code: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+function secondLookKind(meta: Meta): HelpKind {
+  const rule = stepRule(meta, SECOND_LOOK_CODE);
+  const words = helper(meta, SECOND_LOOK_HELPER) ?? {
+    name: rule?.label ?? "Second looks",
+    line: rule?.description ?? "",
+  };
+  return {
+    id: SECOND_LOOK_KIND,
+    ...words,
+    code: SECOND_LOOK_CODE,
+    strand: null,
+    blind: true,
+    icon: iconFor(SECOND_LOOK_KIND),
+  };
+}
+
 /** Every kind of help, in the order offered, including kinds that have nothing waiting just now. */
 export function helpKinds(meta: Meta, groups: readonly TaskGroup[]): HelpKind[] {
-  const kinds: HelpKind[] = [SECOND_LOOK];
+  const kinds: HelpKind[] = [secondLookKind(meta)];
   // The strands of the evidence step, in the vocabulary's order.
   const wanted = stepRule(meta, EVIDENCE_STEP)?.evidence_kinds ?? [];
   const strands: string[] = [];
@@ -118,15 +117,10 @@ export function helpKinds(meta: Meta, groups: readonly TaskGroup[]): HelpKind[] 
   }
   for (const strand of strands) {
     const first = meta.vocab.evidence_kinds.find((kind) => kind.strand === strand);
-    const words = STRAND_WORDS[strand] ?? {
-      name: first?.label ?? codeName(strand),
-      line: first?.hint ?? "",
-      icon: HandHelping,
-    };
-    kinds.push({ id: strand, ...words, code: EVIDENCE_STEP, strand, blind: false });
+    const words = helper(meta, strand) ?? { name: first?.label ?? codeName(strand), line: first?.hint ?? "" };
+    kinds.push({ id: strand, ...words, code: EVIDENCE_STEP, strand, blind: false, icon: iconFor(strand) });
   }
-  for (const [code, words] of Object.entries(CODE_WORDS))
-    kinds.push({ id: code, ...words, code, strand: null, blind: false });
+  for (const code of FIELD_CODES) kinds.push(codeKind(meta, code));
   // A step this build has no entry for still gets listed, in /meta's words.
   for (const group of groups) {
     if (isAnswerStep(meta, group.code) || kinds.some((kind) => kind.code === group.code)) continue;
@@ -139,15 +133,18 @@ export function helpKinds(meta: Meta, groups: readonly TaskGroup[]): HelpKind[] 
 const STEP_CODE = /^need_[a-z_]+$/;
 
 /**
- * A kind for a step code this build has no entry for, in `/meta`'s words for
- * it. A page left open across a deploy can meet a code its `/meta` doesn't
- * name either, which is named from the code, with the task's own prompt.
+ * A kind for a step code, in the server's words for the helper where it gives
+ * them, and in `/meta`'s words for the step where it doesn't. A page left
+ * open across a deploy can meet a code its `/meta` doesn't name either,
+ * which is named from the code, with the task's own prompt.
  */
 export function codeKind(meta: Meta, code: string, prompt?: string): HelpKind {
   const rule = stepRule(meta, code);
-  const name = rule?.label ?? codeName(code);
-  const line = rule?.description ?? prompt ?? "Findings that need this next.";
-  return { id: code, name, line, code, strand: null, blind: false, icon: HandHelping };
+  const words = helper(meta, code) ?? {
+    name: rule?.label ?? codeName(code),
+    line: rule?.description ?? prompt ?? "Findings that need this next.",
+  };
+  return { id: code, ...words, code, strand: null, blind: false, icon: iconFor(code) };
 }
 
 /**

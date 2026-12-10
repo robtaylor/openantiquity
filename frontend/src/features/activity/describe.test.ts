@@ -3,7 +3,7 @@ import { parseMeta } from "../../api/meta.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
 import type { ActivityFinding, PublicUser } from "./api.js";
 import { describeEvent, type EventFacts, sentenceText } from "./describe.js";
-import { isActivityKind, KIND_GROUPS, kindsFor } from "./kinds.js";
+import { activityGroups, isActivityKind, kindsFor } from "./kinds.js";
 import { whenWords } from "./time.js";
 
 const meta = parseMeta(metaFixture);
@@ -131,23 +131,53 @@ describe("what happened, in a sentence", () => {
 });
 
 describe("the feed's kinds", () => {
+  const groups = activityGroups(metaFixture);
+
   it("offers every kind the feed lists in exactly one group, and never the invitation", () => {
-    const kinds = KIND_GROUPS.flatMap((group) => group.kinds);
+    const kinds = groups.flatMap((group) => group.kinds);
     expect(new Set(kinds).size).toBe(kinds.length);
     expect(kinds).toContain("observation_added");
     expect(kinds).not.toContain("investigation_invitation");
-    expect(kindsFor(["steps"])).toEqual(["tier_changed", "state_changed"]);
-    // A line drawn further is listed and filtered with the findings marked, which the filter says.
+    expect(kindsFor(groups, ["steps"])).toEqual(["tier_changed", "state_changed"]);
     // A line drawn further, and a marking handed on, are listed and filtered with the findings marked.
-    expect(kindsFor(["findings"])).toEqual(["finding_created", "shape_extended", "keeper_changed"]);
-    expect(KIND_GROUPS.find((group) => group.id === "findings")?.label).toBe(
-      "Findings marked, drawn further or handed on",
-    );
+    expect(kindsFor(groups, ["findings"])).toEqual(["finding_created", "shape_extended", "keeper_changed"]);
     for (const kind of ["keeping_offered", "keeper_gone", "shape_suggested", "suggestion_decided"] as const) {
       expect(kinds).not.toContain(kind);
       expect(isActivityKind(kind)).toBe(true);
     }
-    expect(kindsFor([])).toEqual([]);
+    expect(kindsFor(groups, [])).toEqual([]);
+  });
+
+  it("names the groups as the server does, and asks for the kinds the server puts in each", () => {
+    const served = {
+      ...metaFixture,
+      vocab: {
+        ...metaFixture.vocab,
+        activity_groups: [{ id: "zzz", label: "Zzz kind", kinds: ["comment_added", "mention_added"] }],
+      },
+    };
+    expect(activityGroups(served).map((group) => group.label)).toEqual(["Zzz kind"]);
+    expect(kindsFor(activityGroups(served), ["zzz", "findings"])).toEqual(["comment_added", "mention_added"]);
+  });
+
+  it("offers no groups when an older server names none", () => {
+    const { activity_groups: _groups, ...vocab } = metaFixture.vocab;
+    expect(activityGroups({ ...metaFixture, vocab })).toEqual([]);
+    expect(activityGroups(null)).toEqual([]);
+  });
+
+  it("offers no kind this build doesn't know, and no group left with none", () => {
+    const served = {
+      ...metaFixture,
+      vocab: {
+        ...metaFixture.vocab,
+        activity_groups: [
+          { id: "mixed", label: "Zzz mixed", kinds: ["comment_added", "a_later_kind"] },
+          { id: "later", label: "Zzz later", kinds: ["another_later_kind"] },
+        ],
+      },
+    };
+    expect(activityGroups(served)).toEqual([{ id: "mixed", label: "Zzz mixed", kinds: ["comment_added"] }]);
   });
 });
 

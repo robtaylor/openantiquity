@@ -40,10 +40,15 @@ class RoleInfo:
 # account, so there is no lower weight for anonymous input. Moderators and
 # admins count as trusted.
 ROLES: tuple[RoleInfo, ...] = (
-    RoleInfo(Role.MEMBER, "Member", 1.0, "Someone who has signed in."),
-    RoleInfo(Role.TRUSTED, "Trusted member", 1.5, "A member whose contributions have earned fifty points."),
+    RoleInfo(Role.MEMBER, "Member", 1.0, "Someone who has joined OpenAntiquity."),
+    RoleInfo(
+        Role.TRUSTED,
+        "Trusted member",
+        1.5,
+        "Trusted by a moderator after earning fifty points. Their checks count for more.",
+    ),
     RoleInfo(Role.EXPERT, "Archaeologist", 3.0, "A recognised archaeologist or records officer."),
-    RoleInfo(Role.MODERATOR, "Moderator", 1.5, "Looks after reports and protected locations."),
+    RoleInfo(Role.MODERATOR, "Moderator", 1.5, "Looks after reports and protected places."),
     RoleInfo(Role.ADMIN, "Admin", 1.5, "Runs the service."),
 )
 
@@ -501,6 +506,20 @@ class Stance(StrEnum):
     CONTRADICTS = "contradicts"
 
 
+@dataclass(frozen=True)
+class StanceInfo:
+    id: Stance
+    # How evidence is said to bear on the claim, in a chip: "Supports it".
+    label: str
+
+
+STANCES: tuple[StanceInfo, ...] = (
+    StanceInfo(Stance.SUPPORTS, "Supports it"),
+    StanceInfo(Stance.NEUTRAL, "Neither way"),
+    StanceInfo(Stance.CONTRADICTS, "Counts against it"),
+)
+
+
 class Relation(StrEnum):
     SAME_AS = "same_as"
     PART_OF = "part_of"
@@ -531,6 +550,20 @@ class Outcome(StrEnum):
     SUPPORTS = "supports"
     INCONCLUSIVE = "inconclusive"
     CONTRADICTS = "contradicts"
+
+
+@dataclass(frozen=True)
+class OutcomeInfo:
+    id: Outcome
+    # What a site visit, survey or dig found, in a chip: "Found it".
+    label: str
+
+
+OUTCOMES: tuple[OutcomeInfo, ...] = (
+    OutcomeInfo(Outcome.SUPPORTS, "Found it"),
+    OutcomeInfo(Outcome.INCONCLUSIVE, "Couldn't tell"),
+    OutcomeInfo(Outcome.CONTRADICTS, "Found nothing there"),
+)
 
 
 # --------------------------------------------------------------------------
@@ -792,6 +825,60 @@ NEXT_STEPS: tuple[NextStepInfo, ...] = (
         NextStepCode.LOOK_AT_NEW_PART,
         "Look at the new part",
         "Look at what was added to a line since the last second look and say whether you can see it.",
+    ),
+)
+
+
+@dataclass(frozen=True)
+class HelpKindInfo:
+    """A kind of help on offer in Help wanted, and what the people who do it are called."""
+
+    # `second_look`, a strand of desk evidence, or the step code of the field or official work.
+    id: str
+    # The people who do it: "Map detectives".
+    name: str
+    # What the work is, in a sentence.
+    line: str
+
+
+SECOND_LOOK_HELP = "second_look"
+
+HELP_KINDS: tuple[HelpKindInfo, ...] = (
+    HelpKindInfo(
+        SECOND_LOOK_HELP,
+        "Second looks",
+        "Look at a finding in the view its finder used, and say whether you can see it. "
+        "You're shown what they thought afterwards, so your eye stays your own.",
+    ),
+    HelpKindInfo(
+        Strand.LIDAR,
+        "Layer lookers",
+        "Layer lookers check a finding in another LIDAR view, or with the light from another side.",
+    ),
+    HelpKindInfo(
+        Strand.AERIAL, "Sky checkers", "Sky checkers look for cropmarks and shadows in aerial photos."
+    ),
+    HelpKindInfo(
+        Strand.HISTORIC_MAP,
+        "Map detectives",
+        "Map detectives check old maps for a feature drawn or named there.",
+    ),
+    HelpKindInfo(
+        Strand.RECORDS,
+        "Record matchers",
+        "Record matchers link findings to the heritage records that already describe them.",
+    ),
+    HelpKindInfo(Strand.LITERATURE, "Readers", "Readers look for a mention in books, articles and reports."),
+    HelpKindInfo(
+        NextStepCode.NEED_GROUND,
+        "Field walkers",
+        "Field walkers go and look, with the landowner's permission, and say what they found on the ground.",
+    ),
+    HelpKindInfo(
+        NextStepCode.NEED_OFFICIAL,
+        "Record keepers",
+        "Record keepers find it in a Historic Environment Record (the local list of known sites), "
+        "a designation or a publication.",
     ),
 )
 
@@ -1162,6 +1249,62 @@ class ModerationActionKind(StrEnum):
     REMOVE_MARKING = "remove_marking"
 
 
+@dataclass(frozen=True)
+class ReportTargetInfo:
+    id: ReportTarget
+    # For a heading: "Comment".
+    label: str
+    # For a sentence: "a comment".
+    phrase: str
+    # For a button's name and a dialog's title: "this comment".
+    this_phrase: str
+
+
+REPORT_TARGETS: tuple[ReportTargetInfo, ...] = (
+    ReportTargetInfo(ReportTarget.FINDING, "Finding", "a finding", "this finding"),
+    ReportTargetInfo(ReportTarget.COMMENT, "Comment", "a comment", "this comment"),
+    ReportTargetInfo(ReportTarget.EVIDENCE, "Evidence", "a piece of evidence", "this evidence"),
+    ReportTargetInfo(ReportTarget.MENTION, "Mention", "a mention", "this mention"),
+    ReportTargetInfo(ReportTarget.PHOTO, "Photo", "a photo", "this photo"),
+    ReportTargetInfo(ReportTarget.USER, "Person", "a person", "this person"),
+    ReportTargetInfo(ReportTarget.INVESTIGATION, "Investigation", "an investigation", "this investigation"),
+)
+
+
+@dataclass(frozen=True)
+class ModerationActionInfo:
+    id: ModerationActionKind
+    # What the log says the actor did, to be followed by what it was done to: "hid", "showed again".
+    label: str
+
+
+MODERATION_ACTIONS: tuple[ModerationActionInfo, ...] = (
+    ModerationActionInfo(ModerationActionKind.HIDE, "hid"),
+    ModerationActionInfo(ModerationActionKind.UNHIDE, "showed again"),
+    ModerationActionInfo(ModerationActionKind.RESOLVE_REPORT, "resolved a report on"),
+    ModerationActionInfo(ModerationActionKind.CHANGE_ROLE, "changed the role of"),
+    ModerationActionInfo(ModerationActionKind.BAN, "banned"),
+    ModerationActionInfo(ModerationActionKind.UNBAN, "lifted the ban on"),
+    ModerationActionInfo(ModerationActionKind.CHANGE_SENSITIVITY, "changed the level of"),
+    ModerationActionInfo(ModerationActionKind.APPROVE_PHOTO, "approved"),
+    ModerationActionInfo(ModerationActionKind.REJECT_PHOTO, "refused"),
+    ModerationActionInfo(ModerationActionKind.REMOVE_MARKING, "took back the marking of"),
+)
+
+
+@dataclass(frozen=True)
+class ReportOutcomeInfo:
+    id: ReportStatus
+    # What the log says of a `resolve_report` action that ended this way, to be followed by its target.
+    label: str
+
+
+REPORT_OUTCOMES: tuple[ReportOutcomeInfo, ...] = (
+    ReportOutcomeInfo(ReportStatus.UPHELD, "upheld a report on"),
+    ReportOutcomeInfo(ReportStatus.DISMISSED, "dismissed a report on"),
+)
+
+
 class PointKind(StrEnum):
     """A tapped point of a finding's path. A segment between two corners is straight."""
 
@@ -1212,6 +1355,45 @@ class ActivityKind(StrEnum):
     SHAPE_SUGGESTED = "shape_suggested"
     # A notification only, to the suggester: the keeper accepted or declined their suggestion.
     SUGGESTION_DECIDED = "suggestion_decided"
+
+
+# Notifications to one person only: never an `activity` row, so never in the feed.
+NOTIFICATION_ONLY_KINDS: frozenset[ActivityKind] = frozenset(
+    {
+        ActivityKind.INVESTIGATION_INVITATION,
+        ActivityKind.KEEPING_OFFERED,
+        ActivityKind.KEEPER_GONE,
+        ActivityKind.SHAPE_SUGGESTED,
+        ActivityKind.SUGGESTION_DECIDED,
+    }
+)
+
+
+@dataclass(frozen=True)
+class ActivityGroup:
+    """A group of kinds the feed's "What" filter offers as one choice."""
+
+    id: str
+    label: str
+    kinds: tuple[ActivityKind, ...]
+
+
+# In the order the filter shows them. Every kind the feed lists is in exactly one.
+ACTIVITY_GROUPS: tuple[ActivityGroup, ...] = (
+    ActivityGroup(
+        "findings",
+        "Findings marked, drawn further or handed on",
+        (ActivityKind.FINDING_CREATED, ActivityKind.SHAPE_EXTENDED, ActivityKind.KEEPER_CHANGED),
+    ),
+    ActivityGroup("steps", "Steps and states", (ActivityKind.TIER_CHANGED, ActivityKind.STATE_CHANGED)),
+    ActivityGroup("looks", "Second looks", (ActivityKind.OBSERVATION_ADDED,)),
+    ActivityGroup(
+        "evidence", "Evidence and visits", (ActivityKind.EVIDENCE_ADDED, ActivityKind.FOLLOWUP_LOGGED)
+    ),
+    ActivityGroup("comments", "Comments", (ActivityKind.COMMENT_ADDED,)),
+    ActivityGroup("mentions", "Mentions", (ActivityKind.MENTION_ADDED,)),
+    ActivityGroup("investigations", "Investigations", (ActivityKind.INVESTIGATION_PUBLISHED,)),
+)
 
 
 class StepCause(StrEnum):
@@ -1579,6 +1761,10 @@ def _check_complete() -> None:
         (Sensitivity, SENSITIVITY_LEVELS),
         (LinkVerified, LINK_VERIFIED),
         (ShownStepCause, STEP_CAUSES),
+        (ReportTarget, REPORT_TARGETS),
+        (ModerationActionKind, MODERATION_ACTIONS),
+        (Stance, STANCES),
+        (Outcome, OUTCOMES),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses
@@ -1586,6 +1772,21 @@ def _check_complete() -> None:
     assert set(FIELD_VISIT_NOTICES) == set(Nation), "every nation needs field visit notices"
     assert set(FIND_REPORTING) == set(Nation), "every nation needs a route for reporting a find"
     assert set(AGE_BAND_YOUNGEST) == set(AgeBand), "every age band needs its youngest age"
+    helped = [str(row.id) for row in HELP_KINDS]
+    assert helped == [
+        SECOND_LOOK_HELP,
+        *(strand.value for strand in Strand if strand in DESK_STRANDS),
+        NextStepCode.NEED_GROUND.value,
+        NextStepCode.NEED_OFFICIAL.value,
+    ], "every kind of help needs words, in the order Help wanted offers them"
+    assert [row.id for row in REPORT_OUTCOMES] == [
+        status for status in ReportStatus if status is not ReportStatus.OPEN
+    ], "every way a report ends needs words"
+    grouped = [kind for group in ACTIVITY_GROUPS for kind in group.kinds]
+    assert len(grouped) == len(set(grouped)), "an activity kind is in two groups"
+    assert set(grouped) == set(ActivityKind) - NOTIFICATION_ONLY_KINDS, (
+        "every feed kind needs exactly one group"
+    )
     assert SENSITIVITY_ORDER[0] is Sensitivity.OPEN
     assert [info.base_score for info in TIERS] == sorted(info.base_score for info in TIERS)
 

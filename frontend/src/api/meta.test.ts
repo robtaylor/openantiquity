@@ -24,6 +24,47 @@ describe("parseMeta", () => {
     expect(parseMeta(preview).app.preview_pull_request).toBe(12);
   });
 
+  it("takes an older server's document without words for roles", () => {
+    expect(parseMeta(broken((m) => delete m.vocab.roles)).vocab.roles).toBeUndefined();
+  });
+
+  it("takes an older server's document without words for the feed's groups", () => {
+    expect(parseMeta(broken((m) => delete m.vocab.activity_groups)).vocab.activity_groups).toBeUndefined();
+  });
+
+  it("takes an older server's document without words for moderation", () => {
+    const older = parseMeta(
+      broken((m) => {
+        delete m.vocab.moderation_targets;
+        delete m.vocab.moderation_actions;
+        delete m.vocab.report_outcomes;
+      }),
+    );
+    expect(older.vocab.moderation_targets).toBeUndefined();
+    expect(older.vocab.moderation_actions).toBeUndefined();
+    expect(older.vocab.report_outcomes).toBeUndefined();
+  });
+
+  it("takes an older server's document without words for a stance, an outcome or a credit", () => {
+    const older = parseMeta(
+      broken((m) => {
+        delete m.vocab.stances;
+        delete m.vocab.outcomes;
+        delete m.vocab.credit_kinds;
+      }),
+    );
+    expect(older.vocab.stances).toBeUndefined();
+    expect(older.vocab.outcomes).toBeUndefined();
+    expect(older.vocab.credit_kinds).toBeUndefined();
+    expect(parseMeta(broken((m) => delete m.vocab.point_reasons)).vocab.point_reasons).toBeUndefined();
+    expect(parseMeta(broken((m) => delete m.vocab.help_kinds)).vocab.help_kinds).toBeUndefined();
+  });
+
+  it("takes an older server's document without limits, or with some groups of them", () => {
+    expect(parseMeta(broken((m) => delete m.limits)).limits).toBeUndefined();
+    expect(parseMeta(broken((m) => (m.limits = {}))).limits?.profile).toBeUndefined();
+  });
+
   it("reads the words for what moved a step, and takes an older server's document without them", () => {
     expect(parseMeta(metaFixture).vocab.step_causes?.map((cause) => cause.id)).toContain("second_look");
     const older = broken((m) => {
@@ -153,6 +194,37 @@ describe("parseMeta", () => {
       (m: Breakable) => delete m.vocab.evidence_kinds[5].follow_up,
       'each of "vocab.evidence_kinds" needs an id and whether it is a follow-up',
     ],
+    [
+      "a feed group with no kinds",
+      (m: Breakable) => delete m.vocab.activity_groups[0].kinds,
+      'each of "vocab.activity_groups" needs a list of kinds',
+    ],
+    [
+      "a moderation target with no phrase",
+      (m: Breakable) => delete m.vocab.moderation_targets[0].phrase,
+      'each of "vocab.moderation_targets" needs a phrase and a this_phrase',
+    ],
+    [
+      "a moderation action with no label",
+      (m: Breakable) => delete m.vocab.moderation_actions[0].label,
+      'each of "vocab.moderation_actions" needs an id and a label',
+    ],
+    [
+      "a stance with no label",
+      (m: Breakable) => delete m.vocab.stances[0].label,
+      'each of "vocab.stances" needs an id and a label',
+    ],
+    [
+      "a point reason with no label",
+      (m: Breakable) => delete m.vocab.point_reasons[0].label,
+      'each of "vocab.point_reasons" needs an id and a label',
+    ],
+    [
+      "a kind of help with no line",
+      (m: Breakable) => delete m.vocab.help_kinds[0].line,
+      'each of "vocab.help_kinds" needs an id, a name and a line',
+    ],
+    ["a role with no hint", (m: Breakable) => delete m.vocab.roles[1].hint, 'each of "vocab.roles" needs a hint'],
     ["no report reasons", (m: Breakable) => delete m.vocab.report_reasons, '"vocab.report_reasons" is not a list'],
     ["age bands that aren't a list", (m: Breakable) => (m.auth.age_bands = "16_17"), '"auth.age_bands" is not a list'],
     [
@@ -165,6 +237,26 @@ describe("parseMeta", () => {
       "a line length limit given as text",
       (m: Breakable) => (m.shapes.line_max_length_m = "600000"),
       '"shapes" needs every limit',
+    ],
+    [
+      "the points for trusted given as text",
+      (m: Breakable) => (m.limits.moderation.trusted_at_points = "50"),
+      '"limits.moderation" needs trusted_at_points',
+    ],
+    [
+      "a search limit given as text",
+      (m: Breakable) => (m.limits.records.query_max_chars = "200"),
+      '"limits.records" needs query_max_chars',
+    ],
+    [
+      "scan limits given as text",
+      (m: Breakable) => (m.limits.scan.max_exclude = "100"),
+      '"limits.scan" needs every limit on a scan',
+    ],
+    [
+      "profile limits given as text",
+      (m: Breakable) => (m.limits.profile.max_points = "200"),
+      '"limits.profile" needs max_points and max_samples',
     ],
     ["no terrain facts", (m: Breakable) => delete m.terrain, '"terrain" needs the zoom of the one-metre data'],
     [

@@ -13,11 +13,12 @@ from fieldclub.auth.providers import provider_statuses
 from fieldclub.config import Settings
 from fieldclub.layers import TileVersion, build_layers, default_tile_version
 from fieldclub.schemas import meta as schema
-from fieldclub.services import looked_at, record_tiles, records, sensitivity, shapes
-from fieldclub.services.confidence import STEP_RULES, THRESHOLDS
+from fieldclub.services import looked_at, record_tiles, records, reputation, sensitivity, shapes, squares
+from fieldclub.services.confidence import CREDIT_WORDS, STEP_RULES, THRESHOLDS
 from fieldclub.services.findings import FIELD_KINDS, OFFICIAL_KINDS
+from fieldclub.services.reputation import POINT_REASONS
 from fieldclub.terrain.catalogue import england_catalogue
-from fieldclub.terrain.service import TerrainStatus
+from fieldclub.terrain.service import MAX_PROFILE_SAMPLES, MAX_PROFILE_VERTICES, TerrainStatus
 from fieldclub.terrain.styles import FINE_MINZOOM
 
 
@@ -88,6 +89,27 @@ def build_vocab() -> schema.Vocab:
             for item in vocab.SENSITIVITY_LEVELS
         ],
         step_causes=[schema.StepCauseOut.model_validate(item) for item in vocab.STEP_CAUSES],
+        roles=[schema.RoleOut(id=info.id, label=info.label, hint=info.description) for info in vocab.ROLES],
+        moderation_targets=[schema.ModerationTargetOut.model_validate(item) for item in vocab.REPORT_TARGETS],
+        moderation_actions=[
+            schema.ModerationActionOut.model_validate(item) for item in vocab.MODERATION_ACTIONS
+        ],
+        report_outcomes=[schema.ReportOutcomeOut.model_validate(item) for item in vocab.REPORT_OUTCOMES],
+        stances=[schema.StanceOut.model_validate(item) for item in vocab.STANCES],
+        outcomes=[schema.OutcomeOut.model_validate(item) for item in vocab.OUTCOMES],
+        credit_kinds=[
+            schema.CreditKindOut(id=kind.value, label=words) for kind, words in CREDIT_WORDS.items()
+        ],
+        point_reasons=[schema.PointReasonOut.model_validate(item) for item in POINT_REASONS],
+        help_kinds=[
+            schema.HelpKindOut(id=str(item.id), name=item.name, line=item.line) for item in vocab.HELP_KINDS
+        ],
+        activity_groups=[
+            schema.ActivityGroupOut(
+                id=group.id, label=group.label, kinds=[kind.value for kind in group.kinds]
+            )
+            for group in vocab.ACTIVITY_GROUPS
+        ],
     )
 
 
@@ -221,5 +243,16 @@ def build_meta(
             curve=shapes.CURVE,
             looked_at_max_move_m=looked_at.LOOKED_AT_MAX_MOVE_M,
             looked_at_min_kept=looked_at.LOOKED_AT_MIN_KEPT,
+        ),
+        limits=schema.Limits(
+            profile=schema.ProfileLimits(max_points=MAX_PROFILE_VERTICES, max_samples=MAX_PROFILE_SAMPLES),
+            moderation=schema.ModerationLimits(trusted_at_points=reputation.TRUSTED_AT),
+            records=schema.RecordLimits(query_max_chars=records.MAX_QUERY_CHARS),
+            scan=schema.ScanLimits(
+                max_exclude=squares.MAX_EXCLUDE,
+                max_seconds=squares.MAX_SECONDS,
+                max_findings=squares.MAX_FINDINGS,
+                max_coverage_km2=squares.MAX_COVERAGE_KM2,
+            ),
         ),
     )

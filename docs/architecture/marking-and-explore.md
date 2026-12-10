@@ -39,7 +39,7 @@ The gestures, the bars, the handles, the midpoint dots, the "How to draw" card a
 `MarkForm.tsx` shows the drawing bars, then, once a point is placed:
 
 - **Where**, the 8-figure grid reference of a spot.
-- **What does it look like?**, the classes from `/meta` with their pictograms, and the chosen class's hint. A class whose level in `/meta` is above the lowest gets a sentence saying it starts at that level and who will see its exact place, in `/meta`'s words (`sensitivityNotice` in `notices.ts`).
+- **What does it look like?**, the classes from the API's [`GET /meta`](api.md#the-meta-document) with their pictograms, and the chosen class's hint. A class whose level in `/meta` is above the lowest gets a sentence saying it starts at that level and who will see its exact place, in `/meta`'s words (`sensitivityNotice` in `notices.ts`).
 - **A line invited.** A spot whose class is in `LINEAR_CLASSES` (`linear`, `trackway`, `road`) is told the feature runs along the ground, with "Draw it as a line", which carries on from the point. `/meta` doesn't say which classes these are, so the list is the interface's own.
 - **Period**, from `/meta`, "not known" (`unknown`) to start with.
 - **Title**, up to 120 characters. Its placeholder is the interface's guess at the name the server will give (`suggestTitle` in `describe.ts`), such as "Enclosure in SU 10 69". For a line or shape the guess uses `anchorOf` in `path.ts`, the point half way along or a point inside, and can name another square than the server's anchor does. Until the server has named it, a marking without a title is called by its class (`unsavedName`).

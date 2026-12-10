@@ -28,7 +28,7 @@ import {
 } from "./api.js";
 import { contributionWords, joinedWords, pointsWords, pointWords } from "./describe.js";
 import { peopleKeys } from "./keys.js";
-import { roleWords } from "./roles.js";
+import { roleWords, useRoles } from "./roles.js";
 import "./people.css";
 
 export const PROFILE_ROUTE = "/u/:handle";
@@ -274,7 +274,7 @@ function Points({ meta, profile }: { meta: Meta; profile: Profile }) {
 }
 
 function Head({ profile }: { profile: Profile }) {
-  const role = roleWords(profile.role);
+  const role = roleWords(useRoles(), profile.role);
   return (
     <div className="fc-profile__head">
       <Avatar name={profile.display_name} handle={profile.handle} size={56} />

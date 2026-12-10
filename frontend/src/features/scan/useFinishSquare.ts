@@ -1,13 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { ApiError, isTransient } from "../../api/client.js";
+import type { ScanLimits } from "../../api/meta.js";
 import { clamp } from "../../ui/math.js";
 import { toast } from "../../ui/toastStore.js";
 import { useSession } from "../account/session.js";
 import { DraftBusyError, DraftTooLargeError, listDrafts } from "../drafts/store.js";
 import { reasonOf } from "../finding/feedback.js";
 import { squareWords } from "../findings/square.js";
-import { MAX_FINDINGS, MAX_SECONDS, putSurvey, type Square, type SurveyIn } from "./api.js";
+import { putSurvey, type Square, type SurveyIn, scanLimits } from "./api.js";
 import { scanKeys } from "./keys.js";
 import { type DoneSquare, useScanStore } from "./scanStore.js";
 import { type SquareDraftData, squareDrafts } from "./squareDrafts.js";
@@ -15,13 +16,25 @@ import { askForSquare } from "./useNextSquare.js";
 
 export type Ending = "nothing" | "marked" | "skipped";
 
-/** The body for `PUT /squares/{ref}`: the result, the findings marked, and the whole seconds spent. */
-export function surveyBody(result: Ending, marked: number, startedAt: number | null, now = Date.now()): SurveyIn {
+/**
+ * The body for `PUT /squares/{ref}`: the result, the findings marked, and the
+ * whole seconds spent, each held to the server's limit. A server that hasn't
+ * said what its limits are is sent the numbers as they are.
+ */
+export function surveyBody(
+  result: Ending,
+  marked: number,
+  startedAt: number | null,
+  now = Date.now(),
+  limits: ScanLimits | undefined = scanLimits(),
+): SurveyIn {
   const body: SurveyIn = {
     result,
-    findings_count: result === "marked" ? clamp(marked, 1, MAX_FINDINGS) : 0,
+    findings_count: result === "marked" ? clamp(marked, 1, limits?.max_findings ?? Number.POSITIVE_INFINITY) : 0,
   };
-  if (startedAt !== null) body.seconds = clamp(Math.round((now - startedAt) / 1000), 0, MAX_SECONDS);
+  if (startedAt !== null) {
+    body.seconds = clamp(Math.round((now - startedAt) / 1000), 0, limits?.max_seconds ?? Number.POSITIVE_INFINITY);
+  }
   return body;
 }
 

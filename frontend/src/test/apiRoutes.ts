@@ -66,9 +66,16 @@ export function apiError(
   status: number,
   code: string,
   message = code,
-  { details, headers = {} }: { details?: Record<string, unknown>; headers?: Record<string, string> } = {},
+  {
+    details,
+    note,
+    headers = {},
+  }: { details?: Record<string, unknown>; note?: string; headers?: Record<string, string> } = {},
 ): Response {
-  const response = json({ error: { code, message, ...(details ? { details } : {}) } }, status);
+  const response = json(
+    { error: { code, message, ...(details ? { details } : {}), ...(note ? { note } : {}) } },
+    status,
+  );
   for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
   return response;
 }

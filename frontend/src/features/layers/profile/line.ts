@@ -11,20 +11,6 @@ export type LngLat = [number, number];
 export const PROFILE_PATH = "/profile";
 export const LINE_PARAM = "line";
 
-/**
- * The most points a line may have. The backend refuses more
- * (`MAX_PROFILE_VERTICES` in terrain/service.py); the schema does not carry
- * the limit, so it is repeated here.
- */
-export const MAX_LINE_POINTS = 200;
-
-/**
- * The most samples one profile may ask for (`MAX_PROFILE_SAMPLES`). The
- * backend reads its finest, 1 m, grid only when samples are at most a metre
- * apart, so a line asks for one a metre up to this.
- */
-export const MAX_SAMPLES = 1000;
-
 /** Five decimal places, about a metre. */
 function fixed(value: number): string {
   return Number(value.toFixed(5)).toString();
@@ -39,9 +25,11 @@ export function profilePath(points: readonly LngLat[]): string {
 /**
  * The points written in the address, as `lng,lat,lng,lat,...`. Anything that
  * isn't a run of valid pairs gives an empty line, so a damaged link opens an
- * empty profile rather than a wrong one.
+ * empty profile rather than a wrong one. At most `maxPoints` are kept, the
+ * server's limit from `/meta`; a server that hasn't said keeps them all, and
+ * refuses a line it can't take.
  */
-export function parseLine(value: string | null): LngLat[] {
+export function parseLine(value: string | null, maxPoints: number | null): LngLat[] {
   if (value === null || value.trim() === "") return [];
   const numbers = value.split(",").map((part) => (part.trim() === "" ? Number.NaN : Number(part)));
   if (numbers.length % 2 !== 0 || numbers.some((n) => !Number.isFinite(n))) return [];
@@ -52,16 +40,22 @@ export function parseLine(value: string | null): LngLat[] {
     if (Math.abs(lng) > 180 || Math.abs(lat) > 90) return [];
     points.push([lng, lat]);
   }
-  return points.slice(0, MAX_LINE_POINTS);
+  return maxPoints === null ? points : points.slice(0, maxPoints);
 }
 
 /** Great-circle distance in metres. Near enough to the backend's grid distance for choosing a sample count. */
 export { groundDistanceM as distanceM, lineLengthM };
 
-/** How many samples to ask for: about one a metre, so short lines are read from the 1 m grid. */
-export function sampleCount(lengthM: number): number {
+/**
+ * How many samples to ask for: about one a metre, so short lines are read
+ * from the 1 m grid, and no more than `maxSamples`, the server's limit from
+ * `/meta`. Null when the server hasn't said: the caller then leaves the
+ * number out and the server uses its own.
+ */
+export function sampleCount(lengthM: number, maxSamples: number | null): number | null {
+  if (maxSamples === null) return null;
   if (!Number.isFinite(lengthM) || lengthM <= 0) return 2;
-  return Math.min(MAX_SAMPLES, Math.max(2, Math.ceil(lengthM) + 1));
+  return Math.min(maxSamples, Math.max(2, Math.ceil(lengthM) + 1));
 }
 
 /**

@@ -202,7 +202,7 @@ A result is `nothing`, `marked` or `skipped`, with `findings_count` and `seconds
 
 ## Scan coverage
 
-The scan coverage overlay is the `coverage` overlay that `/meta` lists, "Scan coverage" (`layers.py`), filled from `GET /squares/coverage`. How the map asks for it and draws it, and what a failed request does, is in [Map](map.md). The scan panel offers the overlay's switch with its status line (`ScanCoverageStatus.tsx`), and a result saved, at once or from a draft after sign-in, asks for coverage again.
+The scan coverage overlay is the `coverage` overlay that the API's [`GET /meta`](api.md#the-meta-document) lists, "Scan coverage" (`layers.py`), filled from `GET /squares/coverage`. How the map asks for it and draws it, and what a failed request does, is in [Map](map.md). The scan panel offers the overlay's switch with its status line (`ScanCoverageStatus.tsx`), and a result saved, at once or from a draft after sign-in, asks for coverage again.
 
 Coverage counts each person's result as given, without skips. A square someone marked stays marked after the finding marked there is hidden, withdrawn or deleted, and the answer shows no more than that somebody marked something in a 1 km square.
 
@@ -216,7 +216,7 @@ The backend's tests are in `backend/tests/investigations/`, which covers the ser
 - A private investigation has one member, its owner, and the database enforces it.
 - An area is a `Polygon` or `MultiPolygon` of at most 2,000 points in the British Isles.
 - Only squares with a catalogued tile and a centre in England are offered or recorded. A coastal square whose centre is just offshore is never offered, and one whose centre is just inland may be mostly sea.
-- A coverage request covers at most 2,500 km².
+- A coverage request covers at most 2,500 km² (`MAX_COVERAGE_KM2`). `/meta`'s `limits.scan` gives this and the other scan limits, `MAX_EXCLUDE`, `MAX_SECONDS` and `MAX_FINDINGS`, and the interface holds no copy of them (`scanLimits()` in `features/scan/api.ts`). Without them, a result and an `exclude` are sent as they are, and no coverage is asked for.
 - The server takes at most 100 squares in `exclude`, so a browser that has done more relies on passing over repeats, up to three times.
 - Dates in the notebook are formatted in the browser's own time zone (`dateText` in `describe.ts`). [Interface](interface.md) holds the gap across the interface.
 
@@ -240,7 +240,7 @@ The backend's tests are in `backend/tests/investigations/`, which covers the ser
 | Notes on the notebook's page | Markup that joins figures into a grid reference is drawn joined on the page. Held by [Sensitivity](sensitivity.md) | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | An unavailable finding item's text | For a hidden, withdrawn or gone finding item, the API sends the item's own title and note with positions removed, and the printable report prints the title, while the notebook's page shows neither | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | Dates | The notebook formats dates in the browser's time zone, not one fixed zone. [Interface](interface.md) holds the gap across the interface | [Plan: interface leftovers](../plans/interface-leftovers.md) |
-| The scan limits | No route serves `MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` or `MAX_COVERAGE_KM2`, so `features/scan/api.ts` holds copies. The notebook's text limits are copied the same way in `LIMITS` in `features/investigations/api.ts` | [Plan: interface leftovers](../plans/interface-leftovers.md) |
+| The notebook's text limits | `LIMITS` in `features/investigations/api.ts` holds copies of the notebook's text limits, which no route serves | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

@@ -1,11 +1,12 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useMeta } from "../../api/useMeta.js";
 import { Button } from "../../ui/Button.js";
 import { useSession } from "../account/session.js";
 import { toastFailure } from "../finding/feedback.js";
 import { isModerator } from "./access.js";
 import { setHidden, type TargetKind } from "./api.js";
-import { KIND_WORDS } from "./describe.js";
+import { targetWords } from "./describe.js";
 import { ReasonDialog } from "./ReasonDialog.js";
 
 /** What hiding each kind of thing does, from the next request on (docs/architecture/moderation.md, "Hiding"). */
@@ -41,9 +42,10 @@ export interface HideButtonProps {
  */
 export function HideButton({ kind, targetRef, ownerHandle, hidden, onChange, onDone }: HideButtonProps) {
   const session = useSession();
+  const meta = useMeta().data;
   const [asking, setAsking] = useState(false);
   if (!isModerator(session.role) || !session.ready || ownerHandle === session.me?.handle) return null;
-  const what = KIND_WORDS[kind].replace(/^an? /, "");
+  const what = targetWords(meta, kind).noun;
 
   async function apply(reason: string): Promise<void> {
     onChange(!hidden);

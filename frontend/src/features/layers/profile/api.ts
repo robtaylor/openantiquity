@@ -1,39 +1,63 @@
 import { ApiError, apiFetch } from "../../../api/client.js";
 import type { components, operations } from "../../../api/schema.js";
 import { MAX_WAIT_MS } from "../../../map/patientTiles.js";
+import type { ItemIn } from "../../investigations/api.js";
 import { type LngLat, lineLengthM, sampleCount } from "./line.js";
 
 /** `POST /terrain/profile`, as the generated schema has it. */
 export type ProfileOut = operations["terrain_profile"]["responses"][200]["content"]["application/json"];
 export type ProfileSample = components["schemas"]["ProfileSample"];
-type ProfileRequest = components["schemas"]["ProfileRequest"];
+/** The request, with `samples` optional as the route has it: it defaults when left out. */
+type ProfileRequest = Omit<components["schemas"]["ProfileRequest"], "samples"> & { samples?: number };
 
-export function fetchProfile(points: readonly LngLat[], signal?: AbortSignal): Promise<ProfileOut> {
+/**
+ * The samples a profile asks for, `ProfileData` for an investigation as well as the request. With no limit
+ * from the server, none is named and the server's own number is used, as the schema's default says.
+ */
+export function profileSamples(points: readonly LngLat[], maxSamples: number | null): { samples?: number } {
+  const samples = sampleCount(lineLengthM(points), maxSamples);
+  return samples === null ? {} : { samples };
+}
+
+/**
+ * The notebook item for a profile. The generated type marks `samples`
+ * required because the route gives it a default, which is the one reason
+ * for the cast: the route accepts the item with it left out.
+ */
+export function profileItem(points: readonly LngLat[], maxSamples: number | null): ItemIn {
+  const line = { type: "LineString" as const, coordinates: points.map(([lng, lat]): [number, number] => [lng, lat]) };
+  return { kind: "profile", profile: { line, ...profileSamples(points, maxSamples) } } as ItemIn;
+}
+
+export function fetchProfile(
+  points: readonly LngLat[],
+  maxSamples: number | null,
+  signal?: AbortSignal,
+): Promise<ProfileOut> {
   if (points.length < 2) throw new Error("A profile needs at least two points");
   const body: ProfileRequest = {
     line: { type: "LineString", coordinates: points.map(([lng, lat]): [number, number] => [lng, lat]) },
-    samples: sampleCount(lineLengthM(points)),
+    ...profileSamples(points, maxSamples),
   };
   return apiFetch<ProfileOut>("/terrain/profile", { method: "POST", body, signal });
 }
 
 /**
- * What a refusal that names a wait means, by its code: the server limits how
+ * The refusals a profile is asked for again after: the server limits how
  * many profiles one person asks for, can't read the elevation just now, or
- * in development is still adding it. A profile refused so is asked for once
- * more after the wait (`profileWait`).
+ * in development is still adding it (`profileWait`). Which of them it was is
+ * said in the words the server sent with it.
  */
-const PUT_OFF: Readonly<Record<string, string>> = {
-  rate_limited: "Too many height profiles have been asked for just now.",
-  elevation_unavailable: "The heights along this line can't be read just now.",
-  elevation_preparing: "The heights along this line are being added now.",
-};
+const PUT_OFF: ReadonlySet<string> = new Set(["rate_limited", "elevation_unavailable", "elevation_preparing"]);
 
-/** Why the server put a profile off, in a sentence, and the wait it named, or null for any other failure. */
-export function profileRefusal(error: unknown): { words: string; wait: number | null } | null {
-  if (!(error instanceof ApiError) || !Object.hasOwn(PUT_OFF, error.code)) return null;
-  const words = PUT_OFF[error.code];
-  return words === undefined ? null : { words, wait: error.retryAfterMs };
+/**
+ * Why the server put a profile off, in its words, or null when it gave none
+ * (as a server older than its notes gives none), and the wait it named; or
+ * null for any other failure.
+ */
+export function profileRefusal(error: unknown): { words: string | null; wait: number | null } | null {
+  if (!(error instanceof ApiError) || !PUT_OFF.has(error.code)) return null;
+  return { words: error.note, wait: error.retryAfterMs };
 }
 
 /**

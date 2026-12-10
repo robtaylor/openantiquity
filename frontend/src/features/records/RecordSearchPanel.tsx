@@ -12,7 +12,7 @@ import { Field } from "../../ui/Field.js";
 import { Skeleton } from "../../ui/Skeleton.js";
 import { useDebounced } from "../../ui/useDebounced.js";
 import { useDocumentTitle } from "../placeholders.js";
-import { isSearchRefused, isSearchTimeout, MAX_QUERY_CHARS } from "../search/api.js";
+import { isSearchRefused, isSearchTimeout, queryMaxChars } from "../search/api.js";
 import { PanelFrame } from "../shell/PanelFrame.js";
 import {
   type Bbox,
@@ -85,7 +85,7 @@ function SearchForm({ meta, onCommit }: { meta: Meta; onCommit: () => void }) {
             value={q}
             autoComplete="off"
             spellCheck={false}
-            maxLength={MAX_QUERY_CHARS}
+            maxLength={queryMaxChars(meta)}
             enterKeyHint="search"
             onChange={(event) => set({ q: event.currentTarget.value })}
           />

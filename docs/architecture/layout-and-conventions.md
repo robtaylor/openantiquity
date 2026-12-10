@@ -84,7 +84,7 @@ The top-level modules of `backend/src/fieldclub/`:
 | `redirects.py` | The site's other names, answered 308 to `FIELDCLUB_PUBLIC_URL` |
 | `ratelimit.py` | In-memory token buckets as FastAPI dependencies |
 | `storage.py` | The `Storage` protocol, local disk and S3, and the process's one S3 client |
-| `layers.py` | The map layer catalogue served by `/meta` |
+| `layers.py` | The map layer catalogue the API serves in [`GET /meta`](api.md#the-meta-document) |
 | `credits.py` | Each source's short licence name and the credit line shown beside the map |
 | `gridref.py` | British and Irish grid references, to and from WGS84 |
 

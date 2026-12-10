@@ -16,6 +16,7 @@ import {
   suggestionsFixture,
 } from "../../test/fixtures/findingPage.js";
 import { meFixture } from "../../test/fixtures/me.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
 import { json, mapReady, renderShell, setUpShellTests, signedOutResponse } from "../../test/shellHarness.js";
 import { useToastStore } from "../../ui/toastStore.js";
 import type { Me } from "../account/api.js";
@@ -183,6 +184,42 @@ describe("moderating on a finding's page", () => {
     expect(await comment.findByText(/A moderator hid this comment/)).toBeInTheDocument();
     expect(routes.callsTo("POST /mod/comments/501/hide")[0]?.body).toEqual({ reason: "Names a landowner." });
     expect(comment.getByRole("button", { name: "Show this comment again" })).toBeInTheDocument();
+  });
+
+  it("names what it reports and hides as the server does", async () => {
+    const user = userEvent.setup();
+    const { vocab } = metaFixture;
+    const zzz = vocab.moderation_targets?.map((target) =>
+      target.id === "comment"
+        ? { id: "comment", label: "Zzz comment", phrase: "a zzz comment", this_phrase: "this zzz comment" }
+        : target,
+    );
+    const routes = serve(seenFixture(), MODERATOR);
+    routes.on("GET /meta", () => json({ ...metaFixture, vocab: { ...vocab, moderation_targets: zzz } }));
+    const { panel } = await open(seenFixture(), MODERATOR, routes);
+    await panel.findByText(COMMENT.body ?? "");
+    expect(panel.getByRole("button", { name: "Report this zzz comment" })).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Hide this zzz comment" }));
+    expect(await screen.findByRole("dialog", { name: "Hide this zzz comment?" })).toBeInTheDocument();
+  });
+
+  it("reads as English on a page from an older server that gives no words for targets", async () => {
+    const user = userEvent.setup();
+    const { moderation_targets: _targets, ...vocab } = metaFixture.vocab;
+    const routes = serve(seenFixture(), MODERATOR);
+    routes.on("GET /meta", () => json({ ...metaFixture, vocab }));
+    routes.on("POST /mod/comments/501/hide", () => apiError(403, "own_content", "That's your own."));
+    const { panel } = await open(seenFixture(), MODERATOR, routes);
+    await panel.findByText(COMMENT.body ?? "");
+    await user.click(panel.getByRole("button", { name: "Hide this comment" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Hide this comment?" }));
+    await user.type(dialog.getByLabelText("Why"), "Spam.");
+    await user.click(dialog.getByRole("button", { name: "Hide it" }));
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((toast) => toast.message)).toContain(
+        "The comment couldn't be hidden. That's your own.",
+      ),
+    );
   });
 
   it("puts a hidden comment back, with a toast, when the server refuses", async () => {

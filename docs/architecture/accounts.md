@@ -21,7 +21,7 @@ The caller's address comes from `client_ip`, described in [API](api.md).
 
 ## Signing in with a provider
 
-Sign-in is by provider, with no passwords. Google, Apple, Microsoft, Facebook and OpenStreetMap are offered, and an emailed one-time link is the fallback. A provider is offered only when every setting it needs is present (`OAuthProvider.is_configured`), and `/meta` lists every provider with `enabled` (`auth/providers.py`, `provider_statuses`). Every provider runs a server-side authorisation-code flow with `state` and PKCE S256 (Decision 0002).
+Sign-in is by provider, with no passwords. Google, Apple, Microsoft, Facebook and OpenStreetMap are offered, and an emailed one-time link is the fallback. A provider is offered only when every setting it needs is present (`OAuthProvider.is_configured`), and the API's [`GET /meta`](api.md#the-meta-document) lists every provider with `enabled` (`auth/providers.py`, `provider_statuses`). Every provider runs a server-side authorisation-code flow with `state` and PKCE S256 (Decision 0002).
 
 ### The flow
 
@@ -205,7 +205,7 @@ What a page counts and lists follows the viewer. Findings that are withdrawn or 
 
 Two tabs, "Found" and "Helped", list what they found and what they helped with, 20 at a time with "Show more" (`PEOPLE_PAGE_SIZE`). The person's own page adds "Second looks", which never says how they answered, and "Points", with the total and where each point came from. Neither is asked for on anyone else's page. Someone else's page says that OpenAntiquity has no private messages and offers only a report button, and to a moderator or admin a "Moderate" link to that person in `/mod/members`. An unknown, deleted or banned handle reads "There's nobody here".
 
-The words for roles are in `people/roles.ts` and the words for point reasons in `people/describe.ts`, because no route gives either. There is no leaderboard.
+The words for roles come from the API, as `vocab.roles` in what [`GET /meta`](api.md#the-meta-document) answers (`roleWords(roles, role)` in `people/roles.ts`, given the vocabulary by its caller through `useRoles()`, which says only the role's id, with no hint, for a server that gives none), and the words for point reasons from `vocab.point_reasons` in the same answer (`pointWords` in `people/describe.ts`, which takes the sentence to the member or about them to a moderator; for a server that gives none it names a tier from `vocab.tiers` and says any other reason by its code, spelt out, with no id). There is no leaderboard.
 
 ## The interface's session
 
@@ -304,8 +304,6 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Role names | The words for each role and their sentences are written in `features/people/roles.ts`. No route gives them, though the backend holds them in `vocab.ROLES` | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
-| Point reasons | The words for each reputation reason are written in `features/people/describe.ts`, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md), WS1 |
 | Provider sign-in over its rate limit | The start and the callback answer a JSON 429 in the browser's window instead of redirecting with `signin_error`, and the callback leaves the flow cookie | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this

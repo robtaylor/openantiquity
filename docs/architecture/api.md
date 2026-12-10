@@ -54,7 +54,7 @@ Every error leaves the app as one envelope (`errors.py`):
 {"error": {"code": "finding_not_found", "message": "There's no finding with that id.", "request_id": "3f2a9c01b7de4410"}}
 ```
 
-`details` is present only when the error has some, and `request_id` whenever the error is raised while a request is handled.
+`details` is present only when the error has some, and `request_id` whenever the error is raised while a request is handled. `note` is present only where the route that refused knows better than `message` what to tell the person who met it: the terrain routes give one ([Terrain](terrain.md#refusals)). A client reads it as optional.
 
 - Every error raised on purpose is a subclass of `AppError` with a stable `code`, a status and a default `message`. The interface may show `message` and decides what to do by `code`.
 - A request that fails validation is 422 `validation_error`, with `details` a list of `{field, message}`, `field` being the path to it, such as `body.title`.
@@ -303,7 +303,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
 
 ## The meta document
 
-`GET /meta` is the one place the interface learns vocabularies, layers, sign-in providers, sources, notices, the terrain's state, the ladder's numbers and the limits on shapes (`api/meta.py`, `services/meta.build_meta`, `schemas/meta.py`). It needs no session and no client header. It is the same for everyone and is sent `public, max-age=300`. Its top-level keys come in this order: `app`, `auth`, `vocab`, `layers`, `sources`, `notices`, `terrain`, `ladder`, `shapes`.
+`GET /meta` is the one place the interface learns vocabularies, layers, sign-in providers, sources, notices, the terrain's state, the ladder's numbers and the limits on shapes (`api/meta.py`, `services/meta.build_meta`, `schemas/meta.py`). It needs no session and no client header. It is the same for everyone and is sent `public, max-age=300`. Its top-level keys come in this order: `app`, `auth`, `vocab`, `layers`, `sources`, `notices`, `terrain`, `ladder`, `shapes`, `limits`.
 
 ```json
 {
@@ -402,6 +402,15 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 | `link_shows`, `link_coverages`, `link_verified` | The words for the `shows`, `coverage` and `verified` values of `GET /context/links` | [Records](records.md) |
 | `sensitivity_levels` | `id`, `label`, `who_sees`, `square_sentence`, which is null for open, `downloads`, which is null where a download gives the same as the page, and `exact_for`, the viewers who see the exact place, in `vocab.SensitivityViewer` order | [Sensitivity](sensitivity.md) |
 | `step_causes` | `id`, `label`: what may move a finding a step on the ladder, as a finding's `steps` name it (`vocab.ShownStepCause`), with the sentence the timeline shows (`vocab.STEP_CAUSES`) | [Evidence and discussion](evidence-and-discussion.md#the-follow-up-timeline) |
+| `roles` | `id`, `label`, `hint`: what each role is called and means, weakest first (`vocab.ROLES`) | [Accounts and drafts](accounts.md) |
+| `moderation_targets` | `id`, `label`, `phrase`, `this_phrase`: what a report or a moderator's action can be about, as a heading ("Comment"), in a sentence ("a comment") and on a button ("this comment"), in `vocab.ReportTarget` order (`vocab.REPORT_TARGETS`) | [Moderation](moderation.md) |
+| `moderation_actions` | `id`, `label`: what the moderation log says each kind of action did, to be followed by what it was done to ("hid", "lifted the ban on"), in `vocab.ModerationActionKind` order (`vocab.MODERATION_ACTIONS`) | [Moderation](moderation.md) |
+| `report_outcomes` | `id`, `label`: what the log says of a `resolve_report` action that ended as `upheld` or `dismissed` ("upheld a report on", `vocab.REPORT_OUTCOMES`) | [Moderation](moderation.md) |
+| `stances`, `outcomes` | `id`, `label`: how evidence bears on the claim ("Supports it") and what a site visit, survey or dig found ("Found it"), most helpful first, in `vocab.Stance` and `vocab.Outcome` order (`vocab.STANCES`, `vocab.OUTCOMES`) | [Evidence and discussion](evidence-and-discussion.md) |
+| `credit_kinds` | `id`, `label`: what a finding's credits say each person did, to follow their name ("spotted it"), in `CreditKind` order (`confidence.CREDIT_WORDS`) | [Evidence and discussion](evidence-and-discussion.md) |
+| `point_reasons` | `id`, `label`: where a member's points came from, `label` said to the person who got them and `about` to a moderator reading about them, by the reason each award is written with (`reputation.POINT_REASONS`). A tier reason is `tier_<tier>`, with the tier's label in the sentence, and `evidence_endorsed` stands for each `evidence_endorsed_<id>`. `second_looks` is the one source a moderator's list of members sums | [Accounts and drafts](accounts.md) |
+| `help_kinds` | `id`, `name`, `line`: each kind of help in Help wanted, by `second_look`, a desk strand's id or a step code (`need_ground`, `need_official`), with what the people who do it are called ("Map detectives") and what the work is, in the order Help wanted offers them (`vocab.HELP_KINDS`) | [Confidence and second looks](confidence.md) |
+| `activity_groups` | `id`, `label`, `kinds`: the groups of activity kinds the feed's "What" filter offers, in its order (`vocab.ACTIVITY_GROUPS`). Every kind the feed lists is in exactly one group, and the five kinds that are only notifications (`vocab.NOTIFICATION_ONLY_KINDS`) are in none | [Activity](activity.md#the-activity-feed-in-the-interface) |
 
 ### `layers`
 
@@ -456,6 +465,17 @@ The confidence engine's `Thresholds`, every field once, and the role weights, re
 
 What each number decides is [Confidence](confidence.md)'s. The ratios are sent as floats: `disputed.ratio_low` and `ruled_out.ratio` are 0.33 in the engine itself, and the others are `2 / 3` as a float.
 
+### `limits`
+
+Numbers the interface used to copy from the server, each read from the constant the server checks, in groups. A client reads the key and each group as optional, because a server older than it sends none, and says in its own code what it does without one.
+
+| Group | Fields | Read from |
+|---|---|---|
+| `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
+| `moderation` | `trusted_at_points` | `services.reputation.TRUSTED_AT` |
+| `records` | `query_max_chars` | `services.records.MAX_QUERY_CHARS` |
+| `scan` | `max_exclude`, `max_seconds`, `max_findings`, `max_coverage_km2` | `services.squares.MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` and `MAX_COVERAGE_KM2` |
+
 ### `shapes`
 
 The limits on a finding's line or shape and the curve's name, from `services.shapes` and `services.looked_at`. They are described in [Findings](findings.md#limits).
@@ -465,7 +485,7 @@ The limits on a finding's line or shape and the curve's name, from `services.sha
 `frontend/src/api/client.ts` is the one place the interface talks to the API.
 
 - `apiFetch(path, request)` asks `/api/v1` + `path`, with the session cookie (`credentials: "include"`) and `Accept: application/json`. Every method but GET and HEAD carries `X-OpenAntiquity-Client: web`. A list in `query` is sent as a repeated parameter. A body is sent as JSON, or a `file` as itself with its own type. `cache` passes through to `fetch`.
-- A failed answer becomes an `ApiError` with `status`, `code` and `message` from the envelope, `details` when it is an object, `fields` when `details` is a list of `{field, message}`, `requestId` from the envelope or `X-Request-ID`, and `retryAfterMs` from `Retry-After`. An answer without the envelope gets the code `http_<status>`, and a 502, 503 or 504 a message saying the server may be restarting. A dropped connection is status 0, `network_error`, and a reply that isn't JSON is `bad_response`.
+- A failed answer becomes an `ApiError` with `status`, `code` and `message` from the envelope, `details` when it is an object, `fields` when `details` is a list of `{field, message}`, `requestId` from the envelope or `X-Request-ID`, `retryAfterMs` from `Retry-After`, and `note` from the envelope (null when it has none). An answer without the envelope gets the code `http_<status>`, and a 502, 503 or 504 a message saying the server may be restarting. A dropped connection is status 0, `network_error`, and a reply that isn't JSON is `bad_response`.
 - Every 401 is told to `onUnauthorised` listeners and every 403 to `onForbidden` listeners, which is how the session learns someone was signed out or still owes the welcome step.
 - `isTransient` is true for status 0 or a 5xx. `isEndpointMissing` is true for 404, 405 or 501, and `useOptionalEndpointQuery` stops asking an endpoint the server answered that way.
 - `apiUpload` posts a file through `XMLHttpRequest` so it can report progress, with the same errors and listeners.
@@ -484,8 +504,8 @@ The limits on a finding's line or shape and the curve's name, from `services.sha
 
 - `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, and `app.preview_pull_request` a whole number above 0 when present;
 - `auth.providers`, each with `id`, `label` and `enabled`, and `auth.age_bands`, a list of text when present;
-- every `vocab` list but `step_causes`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
-- `vocab.step_causes`, when present, a list whose items each have an `id` and a `label`. A server older than the field leaves it out;
+- every `vocab` list but `step_causes`, `roles`, `activity_groups`, `moderation_targets`, `moderation_actions`, `report_outcomes`, `stances`, `outcomes`, `credit_kinds`, `point_reasons` and `help_kinds`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
+- `vocab.step_causes`, `vocab.roles`, `vocab.activity_groups`, `vocab.moderation_targets`, `vocab.moderation_actions`, `vocab.report_outcomes`, `vocab.stances`, `vocab.outcomes`, `vocab.credit_kinds` and `vocab.point_reasons`, when present, lists whose items each have an `id` and a `label`, and `vocab.help_kinds`, when present, a list whose items each have an `id`, a `name` and a `line`, each role a `hint`, each point reason an `about`, each group a list of `kinds` and each moderation target a `phrase` and a `this_phrase`. A server older than the field leaves it out;
 - `sources` a list, and `notices.field_visit_16_17` and `notices.find_reporting`;
 - every number in `shapes` and its `curve`, and every number in each part of `ladder` (`LADDER_FIELDS`);
 - `terrain.fine_minzoom` and `terrain.overview.built`;
@@ -532,16 +552,11 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 |---|---|---|
 | Why outbound HTTP has more than one client | Decision 0001, point 3, says one shared client. `safe_fetch` keeps a guarded client of its own for addresses others chose, and the GB1900 gazetteer connector builds one for its certificate. Both are deliberate, and no decision record holds why | [Decisions to write](../plans/decisions-to-write.md), WS2 |
 | The disputed share | `ladder.disputed.ratio_low` and `ladder.ruled_out.ratio` are 0.33, not an exact fraction | [Interface leftovers](../plans/interface-leftovers.md) |
-| The points needed for trusted | No route gives it. The interface holds 50 as `TRUSTED_AT` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | Which parts of moderation a role opens | Copied from the server's checks into `isModerator`, `isAdmin` and `mayApprovePhotos` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |
 | The zoom from which records are drawn one by one | `RECORD_FEATURES_FROM_ZOOM = 12` in `map/overlayLayers.ts`, a copy of `record_tiles.FEATURES_FROM_ZOOM` | [Interface leftovers](../plans/interface-leftovers.md) |
 | A profile's caps | `MAX_DISPLAY_NAME`, `MAX_BIO` (`features/account/AccountPage.tsx`) and `HANDLE_MAX_LENGTH` (`features/account/handles.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
-| The scan limits | `MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS`, `MAX_COVERAGE_KM2` in `features/scan/api.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
 | The repository's address | `SOURCE_URL` in `features/problem/repository.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
-| Help wanted's words | The kinds of helper and each strand's name, `STRAND_WORDS` in `features/help/kinds.ts`. `vocab.evidence_kinds` gives a strand's id and no name | [Interface leftovers](../plans/interface-leftovers.md) |
-| Names of roles, moderation actions and their targets | `ROLE_WORDS` (`features/people/roles.ts`), `VERBS` and `KIND_WORDS` (`features/moderation/describe.ts`), `TARGET_WORDS` (`features/reports/words.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
-| Words for a stance, an outcome and a kind of credit | `STANCE_WORDS`, `OUTCOME_WORDS` and `CREDIT_WORDS` in `features/finding/describe.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

@@ -1,12 +1,12 @@
 /**
  * A person's page in words: what each contribution was, where each point
  * came from, and how long they have been a member. Built only from what the
- * server sent, with steps and evidence kinds taken from `/meta`. `/meta` has
- * no words for point reasons, so they are written here.
+ * server sent, with steps, evidence kinds and point reasons taken from
+ * `/meta`.
  */
 
 import type { Meta } from "../../api/meta.js";
-import { labelOf, lowerFirst } from "../finding/describe.js";
+import { findById, labelOf, lowerFirst } from "../finding/describe.js";
 import type { Contribution } from "./api.js";
 
 /** "You added an aerial photo", "Commented", for the line under a finding. */
@@ -27,26 +27,27 @@ export function contributionWords(meta: Meta, item: Contribution, mine: boolean)
   }
 }
 
-const TIER_REASON = /^tier_(.+)$/;
-const ENDORSED_REASON = /^evidence_endorsed_\d+$/;
+/** One entry of `vocab.point_reasons` stands for every `evidence_endorsed_<id>`, as the server names them. */
+const ENDORSED_REASON = /^(evidence_endorsed)_\d+$/;
 
-/** Where a point came from, in a sentence, from its `reason` (`services/reputation.py`). */
-export function pointWords(meta: Meta, reason: string): string {
+const TIER_REASON = /^tier_(.+)$/;
+
+/**
+ * Where a point came from, in a sentence, from its `reason`
+ * (`services/reputation.py`): said to the person who got it, or for `"them"`
+ * to a moderator reading about them. The server gives both in
+ * `vocab.point_reasons`. Without them, as an older server gives none, a
+ * tier is named from `vocab.tiers` and any other reason is its code spelt
+ * out, with no id after it.
+ */
+export function pointWords(meta: Meta, reason: string, voice: "you" | "them" = "you"): string {
+  const key = ENDORSED_REASON.exec(reason)?.[1] ?? reason;
+  const known = findById(meta.vocab.point_reasons, key);
+  if (known) return voice === "you" ? known.label : known.about;
   const tier = TIER_REASON.exec(reason)?.[1];
-  if (tier !== undefined) return `Your finding reached ${labelOf(meta.vocab.tiers, tier)}`;
-  if (ENDORSED_REASON.test(reason)) return "Two people endorsed evidence you added";
-  switch (reason) {
-    case "known_record":
-      return "Your finding matched a known record";
-    case "observation_corroborated":
-      return "Your second look agreed with how it turned out";
-    case "observation_ruled_out":
-      return "Your second look agreed that it was explained";
-    case "second_looks":
-      return "Your second looks agreed with how findings turned out";
-    default:
-      return reason.replaceAll("_", " ");
-  }
+  if (tier !== undefined)
+    return `${voice === "you" ? "Your" : "Their"} finding reached ${labelOf(meta.vocab.tiers, tier)}`;
+  return key.replaceAll("_", " ");
 }
 
 /** "1 point", "2.5 points". */

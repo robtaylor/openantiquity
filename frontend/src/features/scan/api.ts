@@ -5,7 +5,9 @@
  */
 
 import { apiFetch } from "../../api/client.js";
+import type { ScanLimits } from "../../api/meta.js";
 import type { components } from "../../api/schema.js";
+import { useMapStore } from "../../map/store.js";
 import { FINDINGS_PATH } from "../findings/api.js";
 import { type FindingPage, parseFindingPage } from "../findings/types.js";
 
@@ -19,14 +21,16 @@ export type CoverageCollection = Schemas["CoverageCollection"];
 
 export const SCAN_PATH = "/scan";
 
-/** The most squares the server takes in `exclude` (`MAX_EXCLUDE` in services/squares.py). */
-export const MAX_EXCLUDE = 100;
-/** The longest time a result may say was spent on a square (`MAX_SECONDS`). */
-export const MAX_SECONDS = 24 * 3600;
-/** The most findings a result may count (`MAX_FINDINGS`). */
-export const MAX_FINDINGS = 100;
-/** The largest box `GET /squares/coverage` answers for (`MAX_COVERAGE_KM2`). */
-export const MAX_COVERAGE_KM2 = 2500;
+/**
+ * The server's limits on scanning, from `/meta`, or undefined from a server
+ * older than them. Each caller says what it does without them.
+ */
+export function scanLimits(): ScanLimits | undefined {
+  return useMapStore.getState().meta?.limits?.scan;
+}
+
+/** The most findings one page of `GET /findings` is asked for here: this client's choice, within what the route takes. */
+const OWN_FINDINGS_PAGE = 100;
 
 export interface NextSquareRequest {
   /** Where the map is, so the square is near it. */
@@ -37,12 +41,14 @@ export interface NextSquareRequest {
 
 /** `GET /squares/next`: a square few people have looked over, near `near`, never one in `exclude`. */
 export function fetchNextSquare({ near, exclude }: NextSquareRequest, signal?: AbortSignal): Promise<Square> {
+  const maxExclude = scanLimits()?.max_exclude;
   return apiFetch<Square>("/squares/next", {
     query: {
       lon: near?.[0],
       lat: near?.[1],
-      // The newest are the likeliest to be near, and the server takes no more than this.
-      exclude: exclude.slice(-MAX_EXCLUDE),
+      // The newest are the likeliest to be near, and the server takes no more than its limit. A server that
+      // hasn't said what it is gets them all, and refuses if there are too many.
+      exclude: maxExclude === undefined ? exclude : exclude.slice(-maxExclude),
     },
     signal,
   });
@@ -58,14 +64,14 @@ export function fetchScanCoverage(bbox: readonly number[], signal?: AbortSignal)
   return apiFetch<CoverageCollection>("/squares/coverage", { query: { bbox: bbox.join(",") }, signal });
 }
 
-/** `GET /findings?bbox=&author=`: the person's own findings in a box, newest first, up to `MAX_FINDINGS`. */
+/** `GET /findings?bbox=&author=`: the person's own findings in a box, newest first, up to a page. */
 export async function fetchOwnFindingsIn(
   bbox: readonly number[],
   handle: string,
   signal?: AbortSignal,
 ): Promise<FindingPage> {
   const body = await apiFetch<unknown>(FINDINGS_PATH, {
-    query: { bbox: bbox.join(","), author: handle, limit: MAX_FINDINGS },
+    query: { bbox: bbox.join(","), author: handle, limit: OWN_FINDINGS_PAGE },
     signal,
   });
   return parseFindingPage(body);
