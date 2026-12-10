@@ -67,7 +67,7 @@ Each step gets the buttons `stepActions` in `describe.ts` works out for this vie
 
 - A step `/meta`'s `vocab.next_steps` says a second look meets (`isAnswerStep`) offers "Give a second look" to someone who may answer, and "Copy a link to ask others" to the finder.
 - Any other step offers "See it" or "See them" for the evidence it is waiting on (`pending_evidence`) to anyone but the finder, and, where evidence may be added, a form for each evidence kind the step's rule names. A step that names its missing strands offers only their kinds.
-- A step code `/meta` doesn't name is shown by its prompt, with no button.
+- A step the page's `/meta` doesn't name is one a deploy added after the page was opened. `useStepsMeta` in `FindingPanel.tsx` takes the step's rule from the page's newer copy of `/meta`, which [API](api.md#reading-meta) describes, and adds it to the page's own copy with `withLaterSteps` in `describe.ts`. When the newer copy doesn't name the step either, it asks for `/meta` once more. The whole of a finding's page reads the copy with those rules added, so the buttons come from that rule and the evidence kinds the page already knows. While that ask is out, a link from help wanted that names a step waits, for ten seconds at most, before it opens what the step offers. Until a copy names the step, and when none does, it is shown by its prompt, with no button.
 
 A withdrawn finding says nothing more is asked for, a ruled-out one that nothing would move it up unless new evidence counts against the explanation, and one with no steps that nothing is waiting. Someone sent the square is told only people who see the exact place can help.
 
@@ -295,7 +295,6 @@ Every date on the page is written by `formatDate` in `describe.ts`, in UTC. The 
 | Part | Gap | Tracking |
 |---|---|---|
 | A finding's steps on the ladder | No list of steps comes with the finding. The timeline asks `GET /activity?finding=…&kind=tier_changed&limit=100` for every page, and again whenever the finding's key is invalidated, and each entry carries its finding's summary. A step with no item can't say why it happened | [Interface leftovers](../plans/interface-leftovers.md) |
-| A step code `/meta` doesn't name | `NextSteps.tsx` shows it by its prompt, with no button | [Interface leftovers](../plans/interface-leftovers.md) |
 | Words for a stance, an outcome and a kind of credit | `STANCE_WORDS`, `OUTCOME_WORDS` and `CREDIT_WORDS` in `describe.ts` are the interface's own, and no route gives them. So are a record link's relations (`RELATION_WORDS` in `RecordLinkForm.tsx`) | [Interface leftovers](../plans/interface-leftovers.md) |
 | What each evidence form asks for | `evidenceForms.ts` asks for more than `check_evidence_fields` requires, and `/meta` doesn't describe the fields | [Interface leftovers](../plans/interface-leftovers.md) |
 | An aerial photo's upload | The aerial-photo form demands a link and offers no upload, though the server takes either | [Interface leftovers](../plans/interface-leftovers.md) |

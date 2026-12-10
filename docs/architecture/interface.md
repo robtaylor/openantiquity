@@ -118,7 +118,7 @@ People are shown by their name and initials on a colour of their own (`ui/Avatar
 
 ### Query keys
 
-Every request for server data goes through TanStack Query, with the client in [API](api.md). Each feature keeps its query keys in one object, `<feature>Keys`, in its `keys.ts`, or in its `api.ts` for records, search and the account. Most objects have an `all` key that every other key in it starts with, so invalidating `<feature>Keys.all` refreshes them all. `findingPageKeys`, `mentionKeys`, `searchKeys` and `accountKeys` have no `all`. A finding page's own keys and `mentionKeys.forFinding` sit under `findingKeys.detail(id)`, and `scanKeys.ownFindings` sits under `findingKeys.all`. The map keeps two keys of its own in `src/map/`: `["geo", "point", …]` and `TILE_CHECK_KEY`, `["meta", "tiles"]`.
+Every request for server data goes through TanStack Query, with the client in [API](api.md). Each feature keeps its query keys in one object, `<feature>Keys`, in its `keys.ts`, or in its `api.ts` for records, search and the account. Most objects have an `all` key that every other key in it starts with, so invalidating `<feature>Keys.all` refreshes them all. `findingPageKeys`, `mentionKeys`, `searchKeys` and `accountKeys` have no `all`. A finding page's own keys and `mentionKeys.forFinding` sit under `findingKeys.detail(id)`, and `scanKeys.ownFindings` sits under `findingKeys.all`. The map keeps one key of its own in `src/map/`, `["geo", "point", …]`. The newer copy of `/meta` is under `["meta", "newer"]` (`newerMetaQuery` in `src/api/useMeta.ts`).
 
 | Object | Head | File |
 |---|---|---|

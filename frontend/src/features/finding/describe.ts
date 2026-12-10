@@ -203,6 +203,18 @@ export function stepRule(meta: Meta, code: string): NextStepRule | undefined {
   return meta.vocab.next_steps.find((rule) => rule.id === code);
 }
 
+/**
+ * The page's `/meta` with the rule of each next step that only a newer copy
+ * names, after its own. Everything else stays the page's, so a step added
+ * since the page opened is offered through the kinds of evidence this page
+ * can show. It is the page's copy itself when the newer one names no more.
+ */
+export function withLaterSteps(meta: Meta, newer: Meta): Meta {
+  const later = newer.vocab.next_steps.filter((rule) => stepRule(meta, rule.id) === undefined);
+  if (later.length === 0) return meta;
+  return { ...meta, vocab: { ...meta.vocab, next_steps: [...meta.vocab.next_steps, ...later] } };
+}
+
 /** True for a step that a second look meets, and so is offered only blind (Decision 0008). */
 export function isAnswerStep(meta: Meta, code: string): boolean {
   return stepRule(meta, code)?.met_by === "second_look";

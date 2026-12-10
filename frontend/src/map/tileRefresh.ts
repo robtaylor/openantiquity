@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect } from "react";
 import type { Meta } from "../api/meta.js";
-import { fetchMeta } from "../api/useMeta.js";
+import { useNewerMeta } from "../api/useMeta.js";
 import { isMapLive } from "./MapPane.js";
 import { recordsCountsSourceId } from "./overlayLayers.js";
 import { DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, tileUrl, viewSourceId } from "./style.js";
@@ -11,14 +10,11 @@ import { DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, tileUrl, viewSourceId 
  * Terrain and record tile addresses carry a version token (`?v=`) that
  * changes when the rendering or the data does, so a tile asked for with the current token can
  * be cached for good. A page left open across such a change would go on
- * asking for the old token. Every so often, and when the page comes back into
- * view, the catalogue is asked for again, and any source whose addresses have
- * changed is given the new ones, which reloads it.
+ * asking for the old token. The page's newer copy of the catalogue
+ * (`useNewerMeta`) is asked for again every so often, and when the page comes
+ * back into view, and any source whose addresses have changed in it is given
+ * the new ones, which reloads it.
  */
-
-/** How often the catalogue is checked for new tile addresses while the page is open. */
-export const TILE_CHECK_MS = 30 * 60_000;
-export const TILE_CHECK_KEY = ["meta", "tiles"] as const;
 
 /** The tile addresses of every tiled source the map builds from a catalogue, by source id. */
 export function tileAddresses(meta: Meta): Map<string, readonly string[]> {
@@ -78,18 +74,7 @@ export function applyTileChanges(
  * catalogue the panes were built from; the panes are not rebuilt.
  */
 export function useTileRefresh(meta: Meta, maps: ReadonlyArray<MapLibreMap | null>): void {
-  const fresh = useQuery({
-    queryKey: TILE_CHECK_KEY,
-    queryFn: ({ signal }) => fetchMeta(signal),
-    // The catalogue on hand is current when the page opens. Checking starts later.
-    initialData: meta,
-    initialDataUpdatedAt: Date.now(),
-    staleTime: TILE_CHECK_MS,
-    refetchInterval: TILE_CHECK_MS,
-    refetchOnWindowFocus: true,
-    retry: false,
-  });
-  const latest = fresh.data;
+  const latest = useNewerMeta(meta);
   const [first, second] = maps;
 
   useEffect(() => {

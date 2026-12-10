@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "../../api/client.js";
 import { useMapStore } from "../../map/store.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
+import { FakeMap } from "../../test/fakeMapLibre.js";
 import { fakeUploads } from "../../test/fakeUpload.js";
 import {
   commentFixture,
@@ -41,7 +43,9 @@ import { DRAFTS_STORAGE_KEY, resetDraftsForTests } from "../drafts/store.js";
 import { useSelectedFinding } from "../findings/selection.js";
 import { useSavedDrafts } from "../mark/findingDrafts.js";
 import { recordPath } from "../records/paths.js";
+import { stepRule } from "./describe.js";
 import { useSavedAnswers } from "./secondLook/answerDrafts.js";
+import { findingStepPath } from "./stepLink.js";
 import type { FindingDetail, Observation } from "./types.js";
 
 vi.mock("maplibre-gl", async () => {
@@ -73,6 +77,14 @@ function serve(finding: FindingDetail, me: Me | null = MEMBER): ApiRoutes {
     [`GET ${path}/observations`]: () => json({ items: [observationFixture()], next_cursor: null }),
   });
 }
+
+/** Shows the address with its query, where a link to a step names the step. Pass it to `renderShell`. */
+function Address() {
+  const location = useLocation();
+  return <output data-testid="address">{`${location.pathname}${location.search}`}</output>;
+}
+
+const address = () => screen.getByTestId("address").textContent;
 
 async function open(finding: FindingDetail, me: Me | null = MEMBER, routes = serve(finding, me)) {
   renderShell(`/f/${finding.public_id}`);
@@ -1008,6 +1020,112 @@ describe("states of the page", () => {
       "/api/v1/findings/f-ring/export?format=csv",
     );
     expect(panel.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+  });
+});
+
+describe("a next step a later version of the server added", () => {
+  // This page's `/meta` was loaded before the deploy, so it has no rule for the step.
+  const LATER = "need_survey" as FindingDetail["assessment"]["next_steps"][number]["code"];
+  const strandRule = stepRule(metaFixture, "need_strand");
+  if (!strandRule) throw new Error("fixture rule missing");
+  const newer = {
+    ...metaFixture,
+    vocab: {
+      ...metaFixture.vocab,
+      next_steps: [...metaFixture.vocab.next_steps, { ...strandRule, id: LATER, evidence_kinds: ["historic_map"] }],
+    },
+  };
+  const finding = () =>
+    seenFixture({
+      assessment: {
+        ...seenFixture().assessment,
+        next_steps: [{ code: LATER, prompt: "It needs a survey of the ground around it." }],
+      },
+    });
+  /** Answer the page's first request for `/meta` with the copy from before the deploy, and any after it with `later`. */
+  const serveMetaThen = (later: () => Response | Promise<Response>) => {
+    const routes = serve(finding());
+    routes.on("GET /meta", () => (routes.callsTo("GET /meta").length === 1 ? metaResponse() : later()));
+    return routes;
+  };
+  /** Let whatever a landed answer sets off run, so a second ask that shouldn't be made would show. */
+  const settle = () => act(async () => await new Promise((resolve) => setTimeout(resolve, 0)));
+
+  it("asks for /meta again past the browser's cache, and offers the step's button from the fresh copy", async () => {
+    const user = userEvent.setup();
+    const routes = serveMetaThen(() => metaResponse(newer));
+    const { panel } = await open(finding(), MEMBER, routes);
+    expect(panel.getByText("It needs a survey of the ground around it.")).toBeInTheDocument();
+    await user.click(await panel.findByRole("button", { name: "Add old map" }));
+    expect(await panel.findByRole("form", { name: "Add old map" })).toBeInTheDocument();
+    expect(routes.callsTo("GET /meta").map((call) => call.cache)).toEqual([undefined, "reload"]);
+  });
+
+  it("asks for /meta once only on a page whose steps it can all name", async () => {
+    const { routes } = await open(seenFixture());
+    await settle();
+    expect(routes.callsTo("GET /meta")).toHaveLength(1);
+  });
+
+  it("opens the step's form from a link to it, once the fresh copy names the step", async () => {
+    // The fresh copy is held back until the page is up and the session known, when a link that didn't wait would have gone.
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    serveMetaThen(() => held.then(() => metaResponse(newer)));
+    renderShell(findingStepPath(finding().public_id, LATER), <Address />);
+    await mapReady();
+    await screen.findByText("It needs a survey of the ground around it.");
+    await settle();
+    expect(screen.queryByRole("form", { name: "Add old map" })).toBeNull();
+    expect(address()).toBe(findingStepPath(finding().public_id, LATER));
+
+    release();
+    expect(await screen.findByRole("form", { name: "Add old map" })).toBeInTheDocument();
+    // The form and the address change in renders of their own, in either order.
+    await waitFor(() => expect(address()).toBe(`/f/${finding().public_id}`));
+  });
+
+  it("takes a link to the step out of the address, with no form, when asking again fails", async () => {
+    serveMetaThen(() => apiError(503, "unavailable", "Not now."));
+    renderShell(findingStepPath(finding().public_id, LATER), <Address />);
+    await mapReady();
+    await screen.findByText("It needs a survey of the ground around it.");
+    await waitFor(() => expect(address()).toBe(`/f/${finding().public_id}`));
+    expect(screen.queryByRole("form")).toBeNull();
+  });
+
+  it("keeps the map it has while the fresh copy comes in", async () => {
+    serveMetaThen(() => metaResponse(newer));
+    renderShell(`/f/${finding().public_id}`);
+    const map = await mapReady();
+    await screen.findByRole("button", { name: "Add old map" });
+    await settle();
+    expect(FakeMap.instances).toEqual([map]);
+    expect(map.removed).toBe(false);
+  });
+
+  it("asks once, and shows the step by its sentence alone, when the fresh copy doesn't name it either", async () => {
+    const { panel, routes } = await open(finding());
+    await waitFor(() => expect(routes.callsTo("GET /meta")).toHaveLength(2));
+    await settle();
+    expect(routes.callsTo("GET /meta")).toHaveLength(2);
+    const step = panel.getByText("It needs a survey of the ground around it.").closest("li") as HTMLElement;
+    expect(within(step).queryByRole("button")).toBeNull();
+  });
+
+  it.each([
+    ["fails", () => apiError(503, "unavailable", "Not now.")],
+    ["brings a copy that can't be read", () => json({})],
+  ])("leaves the page as it was when asking again %s", async (_how, answer) => {
+    const routes = serveMetaThen(answer);
+    const { panel } = await open(finding(), MEMBER, routes);
+    await waitFor(() => expect(routes.callsTo("GET /meta")).toHaveLength(2));
+    await settle();
+    expect(routes.callsTo("GET /meta")).toHaveLength(2);
+    expect(panel.getByText("It needs a survey of the ground around it.")).toBeInTheDocument();
+    expect(panel.getByRole("heading", { name: finding().title })).toBeInTheDocument();
   });
 });
 

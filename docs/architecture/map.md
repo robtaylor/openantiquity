@@ -167,7 +167,7 @@ Attribution strings may hold HTML. `parseAttribution` keeps only text and links,
 
 ## Keeping tile addresses current
 
-Terrain and record tile addresses carry a `?v=` token that changes when the rendering or the data does. `useTileRefresh` (`map/tileRefresh.ts`) asks for `/meta` again every 30 minutes (`TILE_CHECK_MS`), and when the window regains focus if the last answer is older than that. `changedTiles` compares each tiled source's addresses with those the panes were built from, and `applyTileChanges` gives a changed source its new ones with `setTiles`, which reloads it without rebuilding the map. A source the fresh catalogue lacks is left alone.
+Terrain and record tile addresses carry a `?v=` token that changes when the rendering or the data does. `useTileRefresh` (`map/tileRefresh.ts`) reads the page's newer copy of `/meta` (`useNewerMeta`, [API](api.md#reading-meta)), which is asked for again every 30 minutes, and when the window regains focus if the last answer is older than that. `changedTiles` compares each tiled source's addresses with those the panes were built from, and `applyTileChanges` gives a changed source its new ones with `setTiles`, which reloads it without rebuilding the map. A source the fresh catalogue lacks is left alone.
 
 ## When a layer doesn't load
 

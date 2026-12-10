@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { MapPinned, Unplug } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { Meta } from "../../api/meta.js";
+import { useAskingMetaAgain, useNewerMeta } from "../../api/useMeta.js";
 import { Button } from "../../ui/Button.js";
 import { EmptyState } from "../../ui/EmptyState.js";
 import { scrollBehaviour } from "../../ui/motion.js";
@@ -14,7 +15,7 @@ import { useDocumentTitle } from "../placeholders.js";
 import { PanelFrame } from "../shell/PanelFrame.js";
 import { usePanelEnvironment } from "../shell/panelContext.js";
 import { Discussion } from "./Discussion.js";
-import { changeMessage, positionOf, type StepAction, type Viewer } from "./describe.js";
+import { changeMessage, positionOf, type StepAction, stepRule, type Viewer, withLaterSteps } from "./describe.js";
 import { EvidenceSection, type OpenForm, openForm } from "./evidence/EvidenceSection.js";
 import { RecordSuggestions } from "./evidence/RecordSuggestions.js";
 import { FindingHead } from "./FindingHead.js";
@@ -88,7 +89,24 @@ function useChangeMessage(meta: Meta, finding: FindingDetail): string | null {
   return message;
 }
 
-function FindingPage({ meta, finding }: { meta: Meta; finding: FindingDetail }) {
+/**
+ * `/meta` for a finding's page: the page's copy, with the rule of any next
+ * step that only its newer copy names. A step neither copy names, as on a
+ * page opened before the deploy that added it, has `/meta` asked for again,
+ * and `asking` is true until that is answered. The step's buttons come when
+ * the answer names it. Until then, and when it doesn't, the step is shown by
+ * its sentence alone.
+ */
+function useStepsMeta(meta: Meta, finding: FindingDetail): { meta: Meta; asking: boolean } {
+  const newer = useNewerMeta(meta);
+  const merged = useMemo(() => withLaterSteps(meta, newer), [meta, newer]);
+  const unnamed = finding.assessment.next_steps.find((step) => stepRule(merged, step.code) === undefined);
+  const asking = useAskingMetaAgain(unnamed?.code ?? null);
+  return { meta: merged, asking };
+}
+
+function FindingPage({ meta: pageMeta, finding }: { meta: Meta; finding: FindingDetail }) {
+  const { meta, asking } = useStepsMeta(pageMeta, finding);
   const session = useSession();
   const client = useQueryClient();
   const apply = useApplyFinding();
@@ -151,13 +169,14 @@ function FindingPage({ meta, finding }: { meta: Meta; finding: FindingDetail }) 
   }
 
   // A link from help wanted names a next step: open its form once, then take it out of the address.
+  // While `/meta` is being asked again about a step, the link waits, as the step may be the one it names.
   const [searchParams, setSearchParams] = useSearchParams();
   const stepAsked = useRef(false);
   const sessionKnown = session.status !== "loading";
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the finding and the session are known
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the finding, the session and the steps' rules are known
   useEffect(() => {
     const request = stepFromAddress(searchParams);
-    if (stepAsked.current || request === null || !sessionKnown) return;
+    if (stepAsked.current || request === null || !sessionKnown || asking) return;
     stepAsked.current = true;
     setSearchParams(
       (params) => {
@@ -169,7 +188,7 @@ function FindingPage({ meta, finding }: { meta: Meta; finding: FindingDetail }) 
     );
     const action = actionForStep(finding, meta, position, request);
     if (action) act(action);
-  }, [searchParams, sessionKnown]);
+  }, [searchParams, sessionKnown, asking]);
 
   const linked = finding.evidence.some((item) => item.kind === "record_link");
   const displayName = session.me?.display_name ?? "You";
