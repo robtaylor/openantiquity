@@ -109,6 +109,7 @@ Services flush and never commit.
 from __future__ import annotations
 
 import logging
+import math
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
@@ -156,6 +157,7 @@ from fieldclub.vocab import (
     ReportTarget,
     Role,
     Sensitivity,
+    StepCause,
 )
 
 logger = logging.getLogger(__name__)
@@ -252,6 +254,16 @@ class RoleChangeForbiddenError(ForbiddenError):
 class NotEligibleError(ConflictError):
     code = "not_eligible"
     message = f"A member can be made trusted once they have {TRUSTED_AT:.0f} points."
+
+
+def _short_of_points(points: float) -> str:
+    """Why a member can't be made trusted yet, with the points they have, to a tenth."""
+    # Rounded down, so nobody below the bar is said to have reached it.
+    rounded = math.floor(points * 10) / 10
+    return (
+        f"A member needs {TRUSTED_AT:.0f} points to be made trusted, "
+        f"and they have {rounded:g} {'point' if rounded == 1 else 'points'}."
+    )
 
 
 class UserBannedError(ConflictError):
@@ -914,7 +926,7 @@ def set_hidden(
         _recount(db, finding.id)
     elif isinstance(row, Evidence):
         assert finding is not None
-        findings.reassess(db, finding, None)
+        findings.reassess(db, finding, None, cause=StepCause.MODERATION)
     log_action(
         db,
         moderator,
@@ -1060,7 +1072,7 @@ def reassess_standing(db: Session, user: User) -> None:
     for finding_id in standing_findings(db, user):
         finding = db.get(Finding, finding_id)
         assert finding is not None
-        findings.reassess(db, findings.lock(db, finding), None)
+        findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
 
 
 def check_role_change(actor: User, target: User, new_role: Role) -> None:
@@ -1077,7 +1089,7 @@ def check_role_change(actor: User, target: User, new_role: Role) -> None:
     if target.is_banned:
         raise UserBannedError()
     if current is Role.MEMBER and new_role is Role.TRUSTED and target.reputation < TRUSTED_AT:
-        raise NotEligibleError()
+        raise NotEligibleError(_short_of_points(target.reputation))
 
 
 def change_role(db: Session, handle: str, actor: User, new_role: Role, reason: str) -> User:

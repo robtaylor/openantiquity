@@ -1,8 +1,8 @@
 /**
  * The follow-up timeline: what happened on the ground and on record, drawn
  * from the evidence the finding's page already has, and the steps the
- * finding took on the ladder, from its `tier_changed` events. It is a second
- * view of that evidence and those events, not a store of its own.
+ * finding took on the ladder, which the page lists with their causes. It is a
+ * second view of the page, not a store of its own.
  *
  * Which kinds are follow-ups is `/meta`'s to say: an evidence kind's
  * `follow_up` is `field` or `official` for the kinds the backend logs as
@@ -13,8 +13,7 @@ import type { EvidenceKind, Meta } from "../../../api/meta.js";
 import type { components } from "../../../api/schema.js";
 import type { Evidence } from "../types.js";
 
-export type ActivityEvent = components["schemas"]["ActivityOut"];
-export type ActivityPage = components["schemas"]["Page_ActivityOut_"];
+export type LadderStepOut = components["schemas"]["LadderStepOut"];
 
 /** The kinds of evidence that are follow-ups, in the vocabulary's order. A value this build doesn't know isn't one. */
 export function followUpKinds(meta: Meta): EvidenceKind[] {
@@ -49,6 +48,8 @@ export interface LadderStep {
    * shape, moderation, creation or withdrawal. The item may since have gone.
    */
   evidenceId: number | null;
+  /** What moved it, one of `/meta`'s `step_causes`, or null when the server doesn't say. */
+  cause: string | null;
 }
 
 /**
@@ -63,16 +64,21 @@ export function stepDirection(meta: Meta, from: string | null | undefined, to: s
   return after > before ? "up" : "down";
 }
 
-/** The finding's steps on the ladder, oldest first, from its `tier_changed` events. */
-export function ladderSteps(meta: Meta, events: readonly ActivityEvent[]): LadderStep[] {
-  const steps: LadderStep[] = [];
-  for (const event of [...events].sort((a, b) => a.id - b.id)) {
-    const { tier_from: from, tier_to: to, evidence_id: evidenceId } = event.details;
-    if (event.kind !== "tier_changed" || !from || !to) continue;
-    const direction = stepDirection(meta, from, to);
-    steps.push({ id: event.id, at: event.created_at, to, direction, evidenceId: evidenceId ?? null });
-  }
-  return steps;
+/** The finding's steps on the ladder, oldest first, as its page lists them. */
+export function ladderSteps(meta: Meta, steps: readonly LadderStepOut[]): LadderStep[] {
+  return steps.map((step) => ({
+    id: step.id,
+    at: step.at,
+    to: step.tier_to,
+    direction: stepDirection(meta, step.tier_from, step.tier_to),
+    evidenceId: step.evidence_id,
+    cause: step.cause,
+  }));
+}
+
+/** Why a step happened, in `/meta`'s words, or null for a cause it has no words for or a step with none. */
+export function causeWords(meta: Meta, step: Pick<LadderStep, "cause">): string | null {
+  return meta.vocab.step_causes?.find((cause) => cause.id === step.cause)?.label ?? null;
 }
 
 /**

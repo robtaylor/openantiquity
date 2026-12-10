@@ -841,11 +841,13 @@ class SensitivityViewer(StrEnum):
 class SensitivityInfo:
     id: Sensitivity
     label: str
-    # Who sees the exact place, and who sees the square, in one or two sentences, and a third
-    # when a download gives the exact place to fewer people than the page does.
+    # Who sees the exact place, and who sees the square, in one sentence.
     who_sees: str
     # What someone shown only the square is told: why, and what would change it. None for open.
     square_sentence: str | None
+    # Who a download gives the exact place to, when that is fewer people than the page shows it to.
+    # None when a download gives the same as the page.
+    downloads: str | None
     # The viewers who see the exact place. `tests/services/test_sensitivity_words.py`
     # holds each to `services.sensitivity.sees_exact`.
     exact_for: frozenset[SensitivityViewer]
@@ -859,15 +861,15 @@ _FEW_DOWNLOAD_IT = (
 
 SENSITIVITY_LEVELS: tuple[SensitivityInfo, ...] = (
     SensitivityInfo(
-        Sensitivity.OPEN, "Open", "Everyone sees its exact place.", None, frozenset(SensitivityViewer)
+        Sensitivity.OPEN, "Open", "Everyone sees its exact place.", None, None, frozenset(SensitivityViewer)
     ),
     SensitivityInfo(
         Sensitivity.PROTECTED,
         "Protected",
-        "Only people who have signed in see its exact place. Everyone else sees its one-kilometre square. "
-        + _FEW_DOWNLOAD_IT,
+        "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
         "Sites like this can attract illegal metal detecting, so its exact place is kept back. "
         "Sign in to see it.",
+        _FEW_DOWNLOAD_IT,
         frozenset(SensitivityViewer) - {SensitivityViewer.SIGNED_OUT},
     ),
 )
@@ -1212,6 +1214,78 @@ class ActivityKind(StrEnum):
     SUGGESTION_DECIDED = "suggestion_decided"
 
 
+class StepCause(StrEnum):
+    """What moved a finding a step on the ladder, kept on its `tier_changed` row as `cause`.
+
+    The row keeps what happened. A finding's page serves `ShownStepCause`
+    instead, through `shown_step_cause`, which says less. A cause names no
+    person, and `evidence` is the only one that names an item.
+    """
+
+    CREATED = "created"
+    EVIDENCE = "evidence"
+    VOTE = "vote"
+    SECOND_LOOK = "second_look"
+    SECOND_LOOK_WITHDRAWN = "second_look_withdrawn"
+    # A change of class or of shape, told apart by nobody: a change of shape would
+    # say, to someone who sees only the square, that the finding has a shape.
+    EDITED = "edited"
+    # A moderator hid evidence or showed it again, or changed the role or standing of someone
+    # who took part, a ban and its lifting included.
+    MODERATION = "moderation"
+    WITHDRAWN = "withdrawn"
+
+
+class ShownStepCause(StrEnum):
+    """A step's cause as a finding's page serves it, in `/meta`'s `step_causes`.
+
+    `counts_changed` stands for every step that came from a change to what
+    counts, up or down: a second look taken back, a moderator hiding or
+    showing evidence again, and a change to someone's role or standing, a
+    ban and its lifting included. Before causes were served, a reader
+    couldn't tell these apart, and shouldn't now: a look taken back records
+    no event of its own, and a ban gives a step to every finding the person
+    added to at once.
+    """
+
+    CREATED = "created"
+    EVIDENCE = "evidence"
+    VOTE = "vote"
+    SECOND_LOOK = "second_look"
+    EDITED = "edited"
+    COUNTS_CHANGED = "counts_changed"
+    WITHDRAWN = "withdrawn"
+
+
+_SHOWN_AS: dict[StepCause, ShownStepCause] = {
+    StepCause.SECOND_LOOK_WITHDRAWN: ShownStepCause.COUNTS_CHANGED,
+    StepCause.MODERATION: ShownStepCause.COUNTS_CHANGED,
+}
+
+
+def shown_step_cause(cause: StepCause) -> ShownStepCause:
+    """The cause a finding's page serves for a stored one. The one place the two meet."""
+    return _SHOWN_AS.get(cause) or ShownStepCause(cause.value)
+
+
+@dataclass(frozen=True)
+class StepCauseInfo:
+    id: ShownStepCause
+    # A sentence the timeline shows under a step that no item on the page explains.
+    label: str
+
+
+STEP_CAUSES: tuple[StepCauseInfo, ...] = (
+    StepCauseInfo(ShownStepCause.CREATED, "It was marked on the map."),
+    StepCauseInfo(ShownStepCause.EVIDENCE, "Evidence was added, removed or verified."),
+    StepCauseInfo(ShownStepCause.VOTE, "Someone voted on its evidence."),
+    StepCauseInfo(ShownStepCause.SECOND_LOOK, "Someone took a second look."),
+    StepCauseInfo(ShownStepCause.EDITED, "Its class or its shape was changed."),
+    StepCauseInfo(ShownStepCause.COUNTS_CHANGED, "What counts towards it changed."),
+    StepCauseInfo(ShownStepCause.WITHDRAWN, "It was withdrawn."),
+)
+
+
 class SuggestionState(StrEnum):
     """Where a suggested change to a marking's shape stands (`services.suggestions`)."""
 
@@ -1504,6 +1578,7 @@ def _check_complete() -> None:
         (LinkCoverage, LINK_COVERAGES),
         (Sensitivity, SENSITIVITY_LEVELS),
         (LinkVerified, LINK_VERIFIED),
+        (ShownStepCause, STEP_CAUSES),
     )
     for enum_cls, rows in tables:
         ids = [getattr(row, "id") for row in rows]  # noqa: B009 - rows are heterogeneous dataclasses
@@ -1516,3 +1591,4 @@ def _check_complete() -> None:
 
 
 _check_complete()
+assert all(shown_step_cause(cause) for cause in StepCause), "every stored cause is shown as one"

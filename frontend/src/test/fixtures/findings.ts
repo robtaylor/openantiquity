@@ -153,6 +153,8 @@ export const MEMBER_ACTIONS: FindingDetail["actions"] = {
   remove_marking: { allowed: false, reason: "admins_only" },
   suggest: { allowed: true, reason: null },
   decide_suggestions: { allowed: false, reason: "not_keeper" },
+  hide: { allowed: false, reason: "moderators_only" },
+  show: { allowed: false, reason: "moderators_only" },
 };
 
 /** The shape facts of a finding with no line or shape, as its page carries them. */
@@ -190,6 +192,7 @@ export function findingDetail(summary: FindingSummary, overrides: Partial<Findin
     keeper: summary.author,
     keeping: null,
     actions: MEMBER_ACTIONS,
+    steps: [],
     ...overrides,
   };
 }

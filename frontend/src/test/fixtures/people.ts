@@ -136,6 +136,8 @@ export function reportFixture(overrides: Partial<Report> = {}): Report {
     due_at: null,
     resolved_by: null,
     resolved_at: null,
+    // Null for anything but a reported person.
+    person_actions: null,
     ...overrides,
   };
 }
@@ -185,8 +187,14 @@ export function actionFixture(overrides: Partial<Action> = {}): Action {
   };
 }
 
-const allowed = { allowed: true, reason: null };
-const refused = (reason: string) => ({ allowed: false, reason });
+const allowed = { allowed: true, reason: null, message: null };
+/** Refused, with the code and the words the route answers with (`services.actions.person_actions`). */
+const refused = (reason: string, message: string) => ({ allowed: false, reason, message });
+
+const ONLY_AN_ADMIN = "Only an admin makes or unmakes a moderator.";
+const ADMINS_OUTSIDE = "Admins are made and unmade outside OpenAntiquity.";
+const DELETED = "Their account is deleted, so nothing can be changed.";
+const BANNED_ROLE = "This account is banned. Lift the ban first.";
 
 /**
  * What a moderator may do to a member with twelve points, as the backend's
@@ -196,52 +204,52 @@ const refused = (reason: string) => ({ allowed: false, reason });
  */
 export const MEMBER_ACTIONS: PersonActions = {
   ban: allowed,
-  unban: refused("not_banned"),
+  unban: refused("not_banned", "This account isn't banned."),
   roles: {
-    member: refused("current_role"),
-    trusted: refused("not_eligible"),
+    member: refused("current_role", "This is the role they have now."),
+    trusted: refused("not_eligible", "A member needs 50 points to be made trusted, and they have 12 points."),
     expert: allowed,
-    moderator: refused("role_change_forbidden"),
-    admin: refused("role_change_forbidden"),
+    moderator: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    admin: refused("role_change_forbidden", ADMINS_OUTSIDE),
   },
 };
 
 /** A banned member, as a moderator is told: the ban can be lifted, and no role changed meanwhile. */
 export const BANNED_ACTIONS: PersonActions = {
-  ban: refused("already_banned"),
+  ban: refused("already_banned", "This account is already banned."),
   unban: allowed,
   roles: {
-    member: refused("user_banned"),
-    trusted: refused("user_banned"),
-    expert: refused("user_banned"),
-    moderator: refused("role_change_forbidden"),
-    admin: refused("role_change_forbidden"),
+    member: refused("user_banned", BANNED_ROLE),
+    trusted: refused("user_banned", BANNED_ROLE),
+    expert: refused("user_banned", BANNED_ROLE),
+    moderator: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    admin: refused("role_change_forbidden", ADMINS_OUTSIDE),
   },
 };
 
 /** A deleted account: nothing can be done to it. */
 export const DELETED_ACTIONS: PersonActions = {
-  ban: refused("user_not_found"),
-  unban: refused("user_not_found"),
+  ban: refused("user_not_found", DELETED),
+  unban: refused("user_not_found", DELETED),
   roles: {
-    member: refused("user_not_found"),
-    trusted: refused("user_not_found"),
-    expert: refused("user_not_found"),
-    moderator: refused("user_not_found"),
-    admin: refused("user_not_found"),
+    member: refused("user_not_found", DELETED),
+    trusted: refused("user_not_found", DELETED),
+    expert: refused("user_not_found", DELETED),
+    moderator: refused("user_not_found", DELETED),
+    admin: refused("user_not_found", DELETED),
   },
 };
 
 /** Another moderator, or an admin, as a moderator is told: nothing they may do. */
 export const OUT_OF_REACH_ACTIONS: PersonActions = {
-  ban: refused("ban_forbidden"),
-  unban: refused("ban_forbidden"),
+  ban: refused("ban_forbidden", "Only an admin can ban or unban a moderator."),
+  unban: refused("ban_forbidden", "Only an admin can ban or unban a moderator."),
   roles: {
-    member: refused("role_change_forbidden"),
-    trusted: refused("role_change_forbidden"),
-    expert: refused("role_change_forbidden"),
-    moderator: refused("role_change_forbidden"),
-    admin: refused("role_change_forbidden"),
+    member: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    trusted: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    expert: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    moderator: refused("role_change_forbidden", ONLY_AN_ADMIN),
+    admin: refused("role_change_forbidden", ADMINS_OUTSIDE),
   },
 };
 

@@ -56,7 +56,7 @@ test("a second account answers a finding through the queue, signing in on the wa
     await sheet.getByLabel("Development sign-in").fill(`Reviewer${tag}`);
     await sheet.getByRole("button", { name: "Sign in", exact: true }).click();
     const welcome = page.getByRole("dialog", { name: "Welcome to OpenAntiquity" });
-    await welcome.getByRole("radio", { name: "18 or over" }).click();
+    await welcome.getByRole("radio", { name: "18 and over" }).click();
     await welcome.getByRole("checkbox", { name: "I accept the contributor terms" }).check();
     await welcome.getByRole("button", { name: "Join OpenAntiquity" }).click();
 

@@ -1,10 +1,11 @@
 """The words `/meta` gives for each location level are true of `services.sensitivity` (Decision 0005).
 
-Each level states who sees the exact place (`exact_for`), and two sentences
-say it in words. The audience is held to `sensitivity.sees_exact` for every
-kind of viewer, and each sentence to the audience, so neither can drift from
-the code's own rule. Where downloads are stricter (`sensitivity.downloads_exact`),
-a third sentence says so.
+Each level states who sees the exact place (`exact_for`), and `who_sees`
+says it in one sentence, short enough for the marking form on a phone. The
+audience is held to `sensitivity.sees_exact` for every kind of viewer, and
+the sentence to the audience, so neither can drift from the code's own rule.
+Where downloads are stricter (`sensitivity.downloads_exact`), `downloads`
+says so in a sentence of its own, and is null where they aren't.
 """
 
 from __future__ import annotations
@@ -65,9 +66,10 @@ def test_each_level_s_sentences_say_what_its_audience_is() -> None:
             # Nobody is shown the square, so nobody is told why.
             assert level.square_sentence is None
             continue
-        assert "Everyone else sees its one-kilometre square." in level.who_sees
+        assert level.who_sees == (
+            "Only people who have signed in see its exact place, and everyone else its one-kilometre square."
+        )
         assert level.square_sentence is not None
-        assert level.who_sees.startswith("Only people who have signed in see its exact place.")
         # Only the signed out see the square, and signing in shows them the place.
         assert level.square_sentence.endswith("Sign in to see it.")
 
@@ -89,11 +91,14 @@ def test_a_level_whose_downloads_are_stricter_than_its_page_says_so(
             if all(sensitivity.downloads_exact(finding, viewer) for viewer in people)
         }
         assert downloads_for <= level.exact_for, level.id
+        # One sentence for who sees the place, and never a word about downloads in it.
+        assert level.who_sees.count(".") == 1, level.id
+        assert "Downloads" not in level.who_sees, level.id
         if downloads_for == level.exact_for:
-            assert "Downloads" not in level.who_sees, level.id
+            assert level.downloads is None, level.id
         else:
             assert downloads_for == FEW, level.id
-            assert level.who_sees.endswith(download_words), level.id
+            assert level.downloads == download_words, level.id
 
 
 def test_meta_serves_the_words(client: TestClient) -> None:
@@ -104,6 +109,7 @@ def test_meta_serves_the_words(client: TestClient) -> None:
             "label": level.label,
             "who_sees": level.who_sees,
             "square_sentence": level.square_sentence,
+            "downloads": level.downloads,
             "exact_for": [kind.value for kind in SensitivityViewer if kind in level.exact_for],
         }
         for level in SENSITIVITY_LEVELS

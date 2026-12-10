@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from fieldclub.models import Activity, Finding, ReputationEvent, UserSession
 from fieldclub.services import findings, reputation
-from fieldclub.vocab import EvidenceKind, Role, Tier
+from fieldclub.vocab import EvidenceKind, Role, StepCause, Tier
 from tests.findings.support import add_desk_evidence, answer, create
 from tests.helpers import ClientAs, MakeUser, count, error_code
 from tests.moderation.support import API, REASON, log_entries
@@ -124,7 +124,7 @@ def test_a_vote_keeps_the_weight_it_was_given_with_when_the_finding_is_reassesse
         assert set_role(moderator, "Voter", change).status_code == 200
     db.expire_all()
     finding = findings.get_finding(db, finding.public_id, None)
-    findings.reassess(db, findings.lock(db, finding), None)
+    findings.reassess(db, findings.lock(db, finding), None, cause=StepCause.MODERATION)
     db.commit()
     db.expire_all()
     assert findings.get_finding(db, finding.public_id, None).assessment == given

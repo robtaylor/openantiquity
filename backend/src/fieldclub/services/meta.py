@@ -82,10 +82,12 @@ def build_vocab() -> schema.Vocab:
                 label=item.label,
                 who_sees=item.who_sees,
                 square_sentence=item.square_sentence,
+                downloads=item.downloads,
                 exact_for=[viewer for viewer in vocab.SensitivityViewer if viewer in item.exact_for],
             )
             for item in vocab.SENSITIVITY_LEVELS
         ],
+        step_causes=[schema.StepCauseOut.model_validate(item) for item in vocab.STEP_CAUSES],
     )
 
 
@@ -94,11 +96,7 @@ def build_ladder() -> schema.Ladder:
     t = THRESHOLDS
     weight = vocab.role_weight
     return schema.Ladder(
-        weights=schema.LadderWeights(
-            member=weight(vocab.Role.MEMBER),
-            trusted=weight(vocab.Role.TRUSTED),
-            expert=weight(vocab.Role.EXPERT),
-        ),
+        weights=schema.LadderWeights(**{role.value: weight(role) for role in vocab.Role}),
         seen=schema.SeenRule(weight=t.seen_weight, observers=t.seen_observers, ratio=t.seen_ratio),
         corroborated=schema.CorroboratedRule(
             strands=t.corroborating_strands,

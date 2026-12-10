@@ -21,6 +21,7 @@ import {
   formatDate,
   groupEvidence,
   isAnswerStep,
+  levelDownloads,
   levelLabel,
   levelNow,
   lowerFirst,
@@ -125,6 +126,22 @@ describe("words", () => {
     expect(levelNow(meta, "open")).toBe("It's open now. Everyone sees its exact place.");
     expect(levelNow(meta, "protected")).toMatch(/^It's protected now\. Only people who have signed in/);
     expect(sensitivityLevel(meta, "protected")?.square_sentence).toMatch(/Sign in to see it\.$/);
+  });
+
+  it("says who a download gives the place to only where it is fewer than the page shows it to", () => {
+    expect(levelDownloads(meta, "protected")).toBe(
+      "Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
+    );
+    expect(levelDownloads(meta, "open")).toBeNull();
+    // A server older than the field puts the sentence in `who_sees` and sends no `downloads`.
+    const older = {
+      ...meta,
+      vocab: {
+        ...meta.vocab,
+        sensitivity_levels: meta.vocab.sensitivity_levels.map(({ downloads: _gone, ...level }) => level),
+      },
+    };
+    expect(levelDownloads(older, "protected")).toBeNull();
   });
 
   it("names a level this build has no entry for by the server's label, or else by its code", () => {

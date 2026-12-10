@@ -2,9 +2,9 @@
 
 The page is for an account the public profile may not show: a banned one,
 or one its owner deleted. Its `actions` say, for ban, unban and each role,
-whether the moderator may do it, with the code the route would refuse with
-when not, so the interface needs no copy of the rules. Each answer is held
-to what the route actually does.
+whether the moderator may do it, with the code and the message the route
+would refuse with when not, so the interface needs no copy of the rules or
+of their words. Each answer is held to what the route actually does.
 """
 
 from __future__ import annotations
@@ -42,8 +42,12 @@ def test_a_moderator_sees_a_banned_account_the_public_profile_hides(
     assert seen["banned"] is True
     assert seen["banned_at"] == "2026-11-01T09:30:00Z"
     assert seen["deleted"] is False
-    assert seen["actions"]["ban"] == {"allowed": False, "reason": "already_banned"}
-    assert seen["actions"]["unban"] == {"allowed": True, "reason": None}
+    assert seen["actions"]["ban"] == {
+        "allowed": False,
+        "reason": "already_banned",
+        "message": "This account is already banned.",
+    }
+    assert seen["actions"]["unban"] == {"allowed": True, "reason": None, "message": None}
     # A banned account's role can't change until the ban is lifted.
     assert {role: action["reason"] for role, action in seen["actions"]["roles"].items()} == {
         "member": "user_banned",
@@ -64,7 +68,11 @@ def test_a_moderator_sees_a_deleted_account_and_may_do_nothing_to_it(
     assert seen["deleted"] is True
     assert seen["handle"] == gone.handle != "Leaving"
     for action in (seen["actions"]["ban"], seen["actions"]["unban"], *seen["actions"]["roles"].values()):
-        assert action == {"allowed": False, "reason": "user_not_found"}
+        assert action == {
+            "allowed": False,
+            "reason": "user_not_found",
+            "message": "Their account is deleted, so nothing can be changed.",
+        }
 
 
 def test_an_unknown_handle_is_not_found(make_user: MakeUser, client_as: ClientAs) -> None:
@@ -124,7 +132,8 @@ def test_each_answer_is_what_the_route_does(
     # The role they have now, unless the route would refuse to touch their role at all.
     untouchable = not EXPECTED_ROLES[actor_role, target_role]
     current = "role_change_forbidden" if untouchable else "current_role"
-    assert actions["roles"][target_role] == {"allowed": False, "reason": current}
+    assert actions["roles"][target_role]["reason"] == current
+    assert not actions["roles"][target_role]["allowed"]
     for role, action in actions["roles"].items():
         if role == target_role:
             continue
@@ -138,6 +147,8 @@ def test_each_answer_is_what_the_route_does(
             db.commit()
         else:
             assert error_code(response) == action["reason"], role
+            # In the route's own words, so the interface writes none of its own.
+            assert response.json()["error"]["message"] == action["message"], role
     for verb in ("ban", "unban"):
         action = person(client, "Target")["actions"][verb]
         response = client.post(f"{API}/mod/users/Target/{verb}", json=REASON)
@@ -145,6 +156,7 @@ def test_each_answer_is_what_the_route_does(
             assert response.status_code == 200, (verb, response.text)
         else:
             assert error_code(response) == action["reason"], verb
+            assert response.json()["error"]["message"] == action["message"], verb
     db.refresh(target)
     assert target.role == target_role
 
@@ -152,8 +164,12 @@ def test_each_answer_is_what_the_route_does(
 def test_nobody_acts_on_themselves(make_user: MakeUser, client_as: ClientAs) -> None:
     admin = make_user(Role.ADMIN, handle="Self")
     actions = person(client_as(admin), "Self")["actions"]
-    assert actions["ban"] == {"allowed": False, "reason": "ban_forbidden"}
-    assert actions["unban"] == {"allowed": False, "reason": "ban_forbidden"}
+    assert actions["ban"] == {
+        "allowed": False,
+        "reason": "ban_forbidden",
+        "message": "You can't ban or unban yourself.",
+    }
+    assert actions["unban"] == actions["ban"]
     assert all(not action["allowed"] for action in actions["roles"].values())
 
 
@@ -170,3 +186,31 @@ def test_the_shape_names_every_role(make_user: MakeUser, client_as: ClientAs) ->
     actions = person(client_as(make_user(Role.MODERATOR)), "Target")["actions"]
     assert list(actions) == ["ban", "unban", "roles"]
     assert list(actions["roles"]) == [role.value for role in Role]
+
+
+def test_the_role_they_have_says_so(make_user: MakeUser, client_as: ClientAs) -> None:
+    make_user(handle="Target")
+    actions = person(client_as(make_user(Role.MODERATOR)), "Target")["actions"]
+    assert actions["roles"]["member"] == {
+        "allowed": False,
+        "reason": "current_role",
+        "message": "This is the role they have now.",
+    }
+
+
+def test_a_member_short_of_the_points_is_told_how_many_they_have(
+    make_user: MakeUser, client_as: ClientAs
+) -> None:
+    make_user(handle="Target", reputation=12)
+    client = client_as(make_user(Role.MODERATOR))
+    trusted = person(client, "Target")["actions"]["roles"]["trusted"]
+    message = "A member needs 50 points to be made trusted, and they have 12 points."
+    assert trusted == {"allowed": False, "reason": "not_eligible", "message": message}
+    response = client.put(f"{API}/mod/users/Target/role", json={"role": "trusted", **REASON})
+    assert (error_code(response), response.json()["error"]["message"]) == ("not_eligible", message)
+
+
+def test_points_just_short_of_the_bar_never_read_as_the_bar(make_user: MakeUser, client_as: ClientAs) -> None:
+    make_user(handle="Target", reputation=49.96)
+    trusted = person(client_as(make_user(Role.MODERATOR)), "Target")["actions"]["roles"]["trusted"]
+    assert trusted["message"] == "A member needs 50 points to be made trusted, and they have 49.9 points."

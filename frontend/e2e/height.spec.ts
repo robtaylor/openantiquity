@@ -13,14 +13,25 @@ import { apiRoute, STUB_GRID_REF } from "./support/network.js";
 const AVEBURY = "#m=16/51.4286/-1.851/0/0&v=composite";
 
 /** Answer every `/geo/point` with this height and status, and count the asks. */
-async function answerPoint(page: Page, elevation: number | null, status: string): Promise<{ asked: number }> {
+async function answerPoint(
+  page: Page,
+  elevation: number | null,
+  status: string,
+  note: string | null = null,
+): Promise<{ asked: number }> {
   const log = { asked: 0 };
   await page.route(apiRoute("/geo/point"), (route) => {
     log.asked += 1;
     return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ grid_ref: STUB_GRID_REF, nation: "england", elevation, elevation_status: status }),
+      body: JSON.stringify({
+        grid_ref: STUB_GRID_REF,
+        nation: "england",
+        elevation,
+        elevation_status: status,
+        elevation_note: note,
+      }),
     });
   });
   return log;
@@ -53,12 +64,13 @@ test.describe("on a computer", () => {
     ["not_mirrored", "The one-metre LIDAR here exists, but this site hasn't fetched it yet."],
     ["preparing", "The one-metre LIDAR here is being fetched now."],
     ["failed", "The one-metre LIDAR here couldn't be read the last time it was tried."],
+    ["not_fetched", "The one-metre LIDAR here exists, but this copy of the site doesn't fetch it."],
     ["none", "There is no one-metre LIDAR here at all."],
   ] as const) {
     test(`shows a height that isn't from the one-metre LIDAR as approximate, and why, when it is ${status}`, async ({
       page,
     }) => {
-      await answerPoint(page, 160.6, status);
+      await answerPoint(page, 160.6, status, why);
       await openMap(page, `${BARE_MAP}${AVEBURY}`);
       await restPointer(page);
       const height = page.getByTestId("status-height");
@@ -71,7 +83,7 @@ test.describe("on a computer", () => {
   }
 
   test("shows a dash, and why, where nothing has a height", async ({ page }) => {
-    await answerPoint(page, null, "none");
+    await answerPoint(page, null, "none", "There is no one-metre LIDAR here at all.");
     await openMap(page, `${BARE_MAP}${AVEBURY}`);
     await restPointer(page);
     const height = page.getByTestId("status-height");

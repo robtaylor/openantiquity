@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
 import { memo, useId, useMemo, useRef, useState } from "react";
-import { type GeoPoint, isFromFineData, type KnownElevationStatus } from "../api/geo.js";
+import { type GeoPoint, isFromFineData } from "../api/geo.js";
 import type { Meta } from "../api/meta.js";
 import { USE_FIXTURES } from "../api/useMeta.js";
 import { copyWithToast } from "../ui/clipboard.js";
@@ -41,22 +41,6 @@ export function approximateHeightText(metres: number): string {
 }
 
 /**
- * Why a height isn't from the one-metre LIDAR, for each `elevation_status`
- * but `ready`. A status a later server adds has no sentence, and its height
- * is still shown as approximate.
- */
-const WHY_NOT_FINE: Readonly<Record<Exclude<KnownElevationStatus, "ready">, string>> = {
-  none: "There is no one-metre LIDAR here at all.",
-  not_mirrored: "The one-metre LIDAR here exists, but this site hasn't fetched it yet.",
-  preparing: "The one-metre LIDAR here is being fetched now.",
-  failed: "The one-metre LIDAR here couldn't be read the last time it was tried.",
-};
-
-function whyNotFine(status: string): string | undefined {
-  return Object.hasOwn(WHY_NOT_FINE, status) ? WHY_NOT_FINE[status as keyof typeof WHY_NOT_FINE] : undefined;
-}
-
-/**
  * The readout's height and its title, which says where the height came
  * from. `caveat` is true when the height is approximate or missing, and the
  * title is then the reason, which the readout also puts in the page.
@@ -75,7 +59,8 @@ export function heightReadout(
       caveat: false,
     };
   }
-  const why = whyNotFine(detail.elevation_status);
+  // The server says why, in `elevation_note`. An older server gives no reason, and the height is still approximate.
+  const why = detail.elevation_note;
   const title = (lead: string) => (why ? `${lead} ${why}` : lead);
   if (detail.elevation === null) return { text: heightText(null), title: title(`No height ${where}.`), caveat: true };
   return {

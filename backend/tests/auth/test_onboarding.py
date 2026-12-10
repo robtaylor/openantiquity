@@ -48,6 +48,12 @@ def test_a_band_is_offered_only_when_all_of_it_is_old_enough(
     assert allowed_age_bands(settings(min_age=min_age)) == bands
 
 
+@pytest.mark.parametrize("min_age", [16, 17, 18])
+def test_every_minimum_age_the_settings_take_leaves_the_adult_band_offered(min_age: int) -> None:
+    """So `/meta`'s `auth.age_bands` is never empty, and the welcome sheet always has a band to offer."""
+    assert AgeBand.AGE_18_PLUS in allowed_age_bands(settings(min_age=min_age))
+
+
 @pytest.mark.parametrize("min_age", [13, 15, 19])
 def test_the_minimum_age_must_be_one_the_bands_can_express(min_age: int) -> None:
     with pytest.raises(ValueError, match="min_age"):

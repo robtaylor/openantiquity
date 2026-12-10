@@ -761,24 +761,35 @@ const vocab: Vocab = {
     },
     { id: "other", label: "Something else", hint: "Tell the moderators what is wrong in the note.", due_hours: null },
   ],
-  // `vocab.SENSITIVITY_LEVELS`, word for word as `/meta` served it on 29 November 2026.
+  // `vocab.SENSITIVITY_LEVELS`, word for word.
   sensitivity_levels: [
     {
       id: "open",
       label: "Open",
       who_sees: "Everyone sees its exact place.",
       square_sentence: null,
+      downloads: null,
       exact_for: ["signed_out", "member", "finder", "trusted", "expert", "moderator"],
     },
     {
       id: "protected",
       label: "Protected",
-      who_sees:
-        "Only people who have signed in see its exact place. Everyone else sees its one-kilometre square. Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
+      who_sees: "Only people who have signed in see its exact place, and everyone else its one-kilometre square.",
       square_sentence:
         "Sites like this can attract illegal metal detecting, so its exact place is kept back. Sign in to see it.",
+      downloads: "Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.",
       exact_for: ["member", "finder", "trusted", "expert", "moderator"],
     },
+  ],
+  // `vocab.STEP_CAUSES`, word for word.
+  step_causes: [
+    { id: "created", label: "It was marked on the map." },
+    { id: "evidence", label: "Evidence was added, removed or verified." },
+    { id: "vote", label: "Someone voted on its evidence." },
+    { id: "second_look", label: "Someone took a second look." },
+    { id: "edited", label: "Its class or its shape was changed." },
+    { id: "counts_changed", label: "What counts towards it changed." },
+    { id: "withdrawn", label: "It was withdrawn." },
   ],
 };
 
@@ -1068,7 +1079,7 @@ export const metaFixture: Meta = {
   },
   // As the backend sends it: 2 / 3 is the 0.6666666666666666 of its JSON.
   ladder: {
-    weights: { member: 1, trusted: 1.5, expert: 3 },
+    weights: { member: 1, trusted: 1.5, expert: 3, moderator: 1.5, admin: 1.5 },
     seen: { weight: 2, observers: 2, ratio: 2 / 3 },
     corroborated: { strands: 2, class_agreement: 2 / 3, class_people: 2, class_support: 2 },
     probable: { check_weight: 2, check_margin: 2, seen_without_reviewer: 7 },

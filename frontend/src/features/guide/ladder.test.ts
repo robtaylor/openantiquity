@@ -58,14 +58,43 @@ describe("numbers in words", () => {
 
   it("says what each kind of person counts for, from /meta", () => {
     expect(weightWords(metaFixture)).toBe(
-      "A member's answer counts for 1, a trusted member's for 1.5 and an archaeologist's for 3.",
+      "A member's answer counts for 1, a trusted member's, a moderator's or an admin's for 1.5 and an archaeologist's for 3.",
     );
     const heavier = withLadder((ladder) => {
-      ladder.weights.trusted = 2;
-      ladder.weights.expert = 4;
+      Object.assign(ladder.weights, { trusted: 2, expert: 4, moderator: undefined, admin: undefined });
     });
     expect(weightWords(heavier)).toBe(
       "A member's answer counts for 1, a trusted member's for 2 and an archaeologist's for 4.",
+    );
+  });
+
+  it("names moderators and admins beside the role they weigh as, when /meta gives their weights", () => {
+    const named = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 1.5, admin: 1.5 });
+    });
+    expect(weightWords(named)).toBe(
+      "A member's answer counts for 1, a trusted member's, a moderator's or an admin's for 1.5 and an archaeologist's for 3.",
+    );
+    const heavy = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 3, admin: 1.5 });
+    });
+    expect(weightWords(heavy)).toBe(
+      "A member's answer counts for 1, a trusted member's or an admin's for 1.5 and an archaeologist's or a moderator's for 3.",
+    );
+  });
+
+  it("names every role /meta weighs, beside a member or with a weight of its own", () => {
+    const asMember = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 1, admin: 1.5 });
+    });
+    expect(weightWords(asMember)).toBe(
+      "A member's or a moderator's answer counts for 1, a trusted member's or an admin's for 1.5 and an archaeologist's for 3.",
+    );
+    const alone = withLadder((ladder) => {
+      Object.assign(ladder.weights, { moderator: 2, admin: 2 });
+    });
+    expect(weightWords(alone)).toBe(
+      "A member's answer counts for 1, a trusted member's for 1.5, an archaeologist's for 3 and a moderator's or an admin's for 2.",
     );
   });
 });
