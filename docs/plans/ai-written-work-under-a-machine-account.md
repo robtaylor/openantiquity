@@ -1,6 +1,6 @@
 # Plan — AI-written work under a machine account: the owner reviews it in GitHub before it lands
 
-**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS0 and WS1 were done the same night: the gates' change is on `main` as `607d51b`, and the outsider's tests were run. The account has no access yet, and choices 5 and 6 come before it is given any.
+**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS0 and WS1 were done the same night: the gates' change is on `main` as `607d51b`, and the outsider's tests were run. The account has no access yet. Choice 5 is answered and done, and choice 6 comes before the account is given any.
 
 ## Goal
 
@@ -19,6 +19,7 @@ No decision record covers this yet. One is written with the issue agent's, once 
 - The owner made the account that evening, `robtaylor-openantiquity-agent`, with two-factor sign-in and a profile that says it is a machine account and whose. It has no access to the repository. They gave the address its commits carry, which answers choice 4.
 - WS0: done. With the owner's word, the account opened pull request 70 from a fork and issue 71, and tried three labels. Each came out as intended, and both were closed.
 - WS1: done, on `main` as `607d51b` through pull request 69. Its review found more than the plan had: see "What was checked" and choices 5 and 6. The owner's own run of `template-check.yml` by hand ran its job under the new condition.
+- Choice 5: the owner chose to remove the runs, and the nineteen that could do harm were deleted that night. The runbook, under "What can only be checked on the real platform", lists them and what is left.
 - WS2 to WS5: not started.
 
 ## What was checked
@@ -74,7 +75,7 @@ A label isn't all a collaborator has. They can start a workflow by hand and run 
 
 **Status:** Not started.
 
-Before the invitation: WS1 is on `main`, the runs made before it are dealt with (choice 5), and the owner has answered choice 6. The runbook's sentence that only a maintainer or an agent's run can push under `claude/` stops being true that day, and changes with it.
+Before the invitation: WS1 is on `main`, the runs made before it are dealt with (choice 5, done on 2026-12-10), and the owner has answered choice 6. The runbook's sentence that only a maintainer or an agent's run can push under `claude/` stops being true that day, and changes with it.
 
 The owner invites the account as a collaborator. A session pushes its branch under `claude/`, opens the pull request as the account, and commits as the account with the `Co-developed-by` line. A preview of such a branch waits for the owner's label, as an agent's branch does today. The owner's own sign-in stays on the Mac for what only the owner may do: landing on `main`, settings and deploys.
 
@@ -120,7 +121,7 @@ A decision record, the issue agent's area doc and runbook, and the plan's line t
 2. **Whether sessions keep the owner's sign-in.** With both sign-ins on the Mac, the rule that a session lands only after an approval is a rule the session follows, and nothing in GitHub enforces it. Recommended: keep both for now, and say so. The stricter answer gives sessions the account's sign-in alone, and the owner merges and deploys.
 3. **A token or an app for the fix run.** The account's classic token in Actions lasts until it expires and reaches all the account can. An app of the owner's own gives the fix run a token that lasts an hour and can do one thing, but its pull requests would come from a second identity. Recommended: the account's token, kept to one job, since one identity for all AI-written work is what was agreed.
 4. **Who a session's commits are by.** Recommended: the account, with the `Co-developed-by` line, so the owner's name is on what the owner wrote. Answered on 2026-12-10: the owner gave the address the account's commits carry, a project alias of their own.
-5. **The runs made before WS1.** Such a run keeps the workflow file of its day, and anyone with write access can run it again for 30 days. An old `deploy.yml` run would put its commit live and run its release command against the live database. An old `agent-look.yml` run from before 2026-12-10, or an old `agent-lockdown-check.yml` run, would spend the owner's Claude login. An old `preview.yml` run could redeploy its commit to a preview. Nothing in the repository's files can refuse them. Recommended: delete the old runs of `deploy.yml`, `agent-look.yml`, `agent-lockdown-check.yml` and `template-check.yml` just before the invitation, a few dozen records whose findings the docs already hold, and let the previews' runs age out. The other answers are to invite the account 30 days after WS1 lands, or to make the owner a required reviewer on `production`, which GitHub then asks for on every deploy, a re-run included.
+5. **The runs made before WS1.** Such a run keeps the workflow file of its day, and anyone with write access can run it again for 30 days. An old `deploy.yml` run would have put its commit live and run its release command against the live database. Answered on 2026-12-10: remove the runs. Nineteen were deleted that night, as the owner: all seven `deploy.yml` runs, the seven `template-check.yml` runs and the one `agent-lockdown-check.yml` run on `main`, and the four `agent-look.yml` runs from before commit `d77357b`. Each of the others was read for what a re-run could do. The agent's other runs refuse a later attempt or skipped every job. A run from a branch is refused its environment when run again, seen on the owner's re-run of a template check from a branch. The previews' 45 older runs on `pull_request_target` stay until 2027-01-09. One of them could put back on a preview a commit a maintainer had deployed there, and no other. Deleting them too is open to the owner.
 6. **A push between the owner's reading and the label.** The `preview` label deploys the head as it is when the label is read. Today only a maintainer or an agent's run can push under `claude/`, and the label waits while a fix run may still write. A collaborator can push at any moment, so a commit the owner hasn't read could be deployed to a preview, which holds a day-old copy of the live data. WS4 closes it. Recommended: WS4's code lands before the invitation, and its exit criterion is seen on the account's first pull request. The other answer is to accept the gap until WS4, with the owner checking the head on the pull request's page before adding the label.
 
 ## Risks
