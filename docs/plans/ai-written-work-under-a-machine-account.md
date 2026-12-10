@@ -1,6 +1,6 @@
 # Plan — AI-written work under a machine account: the owner reviews it in GitHub before it lands
 
-**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS1 is built and in pull request 69. The account has no access yet.
+**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS0 and WS1 were done the same night: the gates' change is on `main` as `607d51b`, and the outsider's tests were run. The account has no access yet, and choices 5 and 6 come before it is given any.
 
 ## Goal
 
@@ -17,8 +17,8 @@ No decision record covers this yet. One is written with the issue agent's, once 
 
 - The owner said that day that a separate account for the system to use would let them do real code reviews in GitHub, and agreed it should serve both the sessions and the issue agent.
 - The owner made the account that evening, `robtaylor-openantiquity-agent`, with two-factor sign-in and a profile that says it is a machine account and whose. It has no access to the repository. They gave the address its commits carry, which answers choice 4.
-- WS0: the owner's part is done. The outsider's tests wait for the owner's word, since they post in public under the account's name.
-- WS1: built, in pull request 69. Its review found more than the plan had: see "What was checked" and choices 5 and 6.
+- WS0: done. With the owner's word, the account opened pull request 70 from a fork and issue 71, and tried three labels. Each came out as intended, and both were closed.
+- WS1: done, on `main` as `607d51b` through pull request 69. Its review found more than the plan had: see "What was checked" and choices 5 and 6. The owner's own run of `template-check.yml` by hand ran its job under the new condition.
 - WS2 to WS5: not started.
 
 ## What was checked
@@ -41,7 +41,7 @@ Read on 2026-12-10, in GitHub's documentation and in the repository's settings.
 
 ### WS0 — The account, and the outsider's tests
 
-**Status:** In progress. The owner's part was done on 2026-12-10. The tests wait for the owner's word.
+**Status:** Done on 2026-12-10.
 
 The owner makes the account, turns on two-factor sign-in, and says in its profile that it is a machine account and whose. It is given no access yet. The owner signs `gh` in as it on their Mac beside their own sign-in, which stays the active one. A session names the account for one command with `gh auth token --user`, and never switches the active account, which every other `gh` on the Mac reads.
 
@@ -49,13 +49,15 @@ While it has no access it is the account without write access that two open exit
 
 **Exit criteria:**
 
-- The fork's pull request gets no preview and a comment that asks for a maintainer, and its CI waits for approval.
-- The issue's form label starts only runs that skip every job.
-- GitHub refuses the label, or offers no way to add one.
+- The fork's pull request gets no preview, and its CI waits for approval. Seen on pull request 70: the previews' run skipped every job, nothing was deployed, and CI stopped at `action_required`. It got no comment either. This plan had expected one that asks for a maintainer, which is what a branch of the repository gets. A fork's pull request is skipped by the first job's condition.
+- The issue's form label starts only runs that skip every job. Seen on issue 71: the form's `bug` label went on in the account's name and started a look run and a fix run, and each skipped every job. The account's comment started no run. The issue was opened through GraphQL's `createIssue` with `issueTemplate`, which adds a form's label as the web page does. The REST interface drops a label from an account without access.
+- GitHub refuses the label, or offers no way to add one. Seen: `agent:look` and `agent:fix` on the issue and `preview` on the pull request were each answered 403 by the REST interface, and `agent:fix` was answered `FORBIDDEN` by GraphQL.
+
+The fork `robtaylor-openantiquity-agent/openantiquity` is left in place, with the test's branch.
 
 ### WS1 — A maintainer is the owner
 
-**Status:** Built, in pull request 69. It lands before the account is invited.
+**Status:** Done but for the two exit criteria that need the invitation. It landed on `main` on 2026-12-10 as `607d51b`, through pull request 69.
 
 Both gates and the previews' rule count the admin role alone, so the machine account's label does what a stranger's would. Tests first. The docs that say "someone with write access" change with it.
 
@@ -63,7 +65,8 @@ A label isn't all a collaborator has. They can start a workflow by hand and run 
 
 **Exit criteria:**
 
-- With a collaborator's answer from GitHub, the look run's and the fix run's gate say no, and the previews give `ask`.
+- With a collaborator's answer from GitHub, the look run's and the fix run's gate say no, and the previews give `ask`. Met in the tests.
+- The owner can still start an owner-only job. Seen on 2026-12-10: the owner's run of `template-check.yml` by hand ran its job.
 - After WS2, the account's own `agent:fix` label on a test issue starts nothing, on GitHub.
 - After WS2, a run of `deploy.yml` the account starts by hand skips its job, on GitHub.
 
