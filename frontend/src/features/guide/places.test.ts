@@ -32,9 +32,21 @@ describe("the guide's catalogue", () => {
     expect(listed.map(({ view }) => view.id)).toEqual(
       metaFixture.layers.views.filter((view) => view.group === "lidar").map((view) => view.id),
     );
-    // The guide has a note for each view OpenAntiquity draws. Other publishers' hillshades have none yet.
+    // The guide has a note for each view, other publishers' hillshades included.
     const unnoted = listed.filter(({ note }) => note === undefined).map(({ view }) => view.id);
-    expect(unnoted).toEqual(["ea_hillshade", "nls_hillshade"]);
+    expect(unnoted).toEqual([]);
+  });
+
+  it("names the publisher of each other publisher's hillshade, and has no picture of it", () => {
+    const publishers = { ea_hillshade: "Environment Agency", nls_hillshade: "National Library of Scotland" };
+    for (const [view, publisher] of Object.entries(publishers)) {
+      const note = VIEW_NOTES.find((entry) => entry.view === view);
+      expect(note?.sentences[0], view).toContain(publisher);
+      // Every picture in the guide is drawn from OpenAntiquity's own tiles.
+      expect(note?.picture, view).toBeUndefined();
+    }
+    // The bearings as docs/sources/map-layers.md gives them, not rounded to points of the compass.
+    expect(VIEW_NOTES.find((entry) => entry.view === "nls_hillshade")?.sentences[1]).toContain("315°, 15° and 75°");
   });
 
   it("leaves out a view /meta doesn't list, and shows one it doesn't know with no note", () => {

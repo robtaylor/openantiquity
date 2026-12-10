@@ -70,6 +70,33 @@ test.describe("on a computer", () => {
     });
   }
 
+  test("says why a height is approximate to someone who presses it with the keyboard, above the bar", async ({
+    page,
+  }) => {
+    await answerPoint(page, 160.6, "not_mirrored");
+    await openMap(page, `${BARE_MAP}${AVEBURY}`);
+    const height = page.getByRole("button", { name: "≈161 m" });
+    await expect(height).toBeVisible();
+    await height.focus();
+    await page.keyboard.press("Enter");
+    const reason = page.getByText(
+      "Approximate ground height at the centre of the map, from the coarser national overview. The one-metre LIDAR here exists, but this site hasn't fetched it yet.",
+    );
+    await expect(reason).not.toHaveClass(/fc-visually-hidden/);
+    await expect(reason).toBeVisible();
+    // Whole, and above the status bar, where the map would be.
+    const box = await reason.boundingBox();
+    const bar = await page.locator(".fc-status").boundingBox();
+    const viewport = page.viewportSize();
+    if (!box || !bar || !viewport) throw new Error("Nothing to measure");
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    await page.keyboard.press("Escape");
+    await expect(height).toHaveAttribute("aria-expanded", "false");
+    await expect(reason).toHaveClass(/fc-visually-hidden/);
+  });
+
   test("shows a dash, and why, where nothing has a height", async ({ page }) => {
     await answerPoint(page, null, "none");
     await openMap(page, `${BARE_MAP}${AVEBURY}`);

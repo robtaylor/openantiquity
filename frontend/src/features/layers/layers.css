@@ -64,6 +64,12 @@
   transform: translateX(-50%);
   width: max-content;
   max-width: min(440px, calc(100% - var(--gap) * 4 - var(--control-height) * 2));
+}
+
+/* The notices let the pointer through, so a drag that starts on one moves the map. The stage gives each
+   of its children the pointer with `.fc-stage > *`, in a stylesheet loaded after this one, and this is
+   the more specific. */
+.fc-stage > .fc-stage__notice {
   pointer-events: none;
 }
 
@@ -77,6 +83,13 @@
   font-size: 13px;
   line-height: 1.4;
   text-align: center;
+}
+
+/* A button in a notice has a line of its own under the words, and takes the pointer the notice lets through. */
+.fc-map-notice__action {
+  display: flex;
+  margin: 6px auto 0;
+  pointer-events: auto;
 }
 
 /* Each notice's live region is always there, empty or not, so the gap goes only between notices that show. */

@@ -31,7 +31,9 @@ import {
   shownClass,
   stateReason,
   stepActions,
+  stepRule,
   type Viewer,
+  withLaterSteps,
 } from "./describe.js";
 
 const SIGNED_OUT: Viewer = { ready: false, signedIn: false, handle: null, role: null };
@@ -244,6 +246,45 @@ describe("stepActions", () => {
   it("offers nothing on a withdrawn finding", () => {
     const withdrawn = pageFixture({ assessment: { ...pageFixture().assessment, state: "withdrawn" } });
     expect(stepActions(strandStep, meta, positionOf(withdrawn, MEMBER))).toEqual([]);
+  });
+});
+
+describe("withLaterSteps", () => {
+  const strandRule = stepRule(meta, "need_strand");
+  if (!strandRule) throw new Error("fixture rule missing");
+  /** A step a later version of the server added, met by a kind of evidence this page knows and one it doesn't. */
+  const laterRule = { ...strandRule, id: "need_survey", evidence_kinds: ["historic_map", "drone_survey"] };
+  const laterKind = { ...meta.vocab.evidence_kinds[0], id: "drone_survey", label: "Drone survey" };
+  const newer = {
+    ...meta,
+    vocab: {
+      ...meta.vocab,
+      next_steps: [{ ...strandRule, label: "Said differently since" }, laterRule],
+      evidence_kinds: [...meta.vocab.evidence_kinds, laterKind],
+    },
+  } as typeof meta;
+
+  it("is the page's own copy when a newer one names no more steps", () => {
+    expect(withLaterSteps(meta, meta)).toBe(meta);
+    expect(withLaterSteps(meta, structuredClone(meta))).toBe(meta);
+  });
+
+  it("adds the rule of a step only the newer copy names, after the page's own", () => {
+    const merged = withLaterSteps(meta, newer);
+    expect(merged.vocab.next_steps).toEqual([...meta.vocab.next_steps, laterRule]);
+    expect(stepRule(merged, "need_strand")).toBe(strandRule);
+  });
+
+  it("leaves everything else as the page has it, so a kind of evidence the page can't show isn't offered", () => {
+    const merged = withLaterSteps(meta, newer);
+    expect(merged.vocab.evidence_kinds).toBe(meta.vocab.evidence_kinds);
+    expect(merged.layers).toBe(meta.layers);
+    const actions = stepActions(
+      { code: "need_survey" as "need_strand", prompt: "It needs a survey." },
+      merged,
+      positionOf(seenFixture(), MEMBER),
+    );
+    expect(actions).toEqual([{ kind: "evidence", evidenceKind: "historic_map", label: "Add old map" }]);
   });
 });
 

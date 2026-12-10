@@ -118,7 +118,7 @@ People are shown by their name and initials on a colour of their own (`ui/Avatar
 
 ### Query keys
 
-Every request for server data goes through TanStack Query, with the client in [API](api.md). Each feature keeps its query keys in one object, `<feature>Keys`, in its `keys.ts`, or in its `api.ts` for records, search and the account. Most objects have an `all` key that every other key in it starts with, so invalidating `<feature>Keys.all` refreshes them all. `findingPageKeys`, `mentionKeys`, `searchKeys` and `accountKeys` have no `all`. A finding page's own keys and `mentionKeys.forFinding` sit under `findingKeys.detail(id)`, and `scanKeys.ownFindings` sits under `findingKeys.all`. The map keeps two keys of its own in `src/map/`: `["geo", "point", …]` and `TILE_CHECK_KEY`, `["meta", "tiles"]`.
+Every request for server data goes through TanStack Query, with the client in [API](api.md). Each feature keeps its query keys in one object, `<feature>Keys`, in its `keys.ts`, or in its `api.ts` for records, search and the account. Most objects have an `all` key that every other key in it starts with, so invalidating `<feature>Keys.all` refreshes them all. `findingPageKeys`, `mentionKeys`, `searchKeys` and `accountKeys` have no `all`. A finding page's own keys and `mentionKeys.forFinding` sit under `findingKeys.detail(id)`, and `scanKeys.ownFindings` sits under `findingKeys.all`. The map keeps one key of its own in `src/map/`, `["geo", "point", …]`. The newer copy of `/meta` is under `["meta", "newer"]` (`newerMetaQuery` in `src/api/useMeta.ts`).
 
 | Object | Head | File |
 |---|---|---|
@@ -153,17 +153,13 @@ State the server doesn't hold lives in Zustand stores made with `create`, one or
 
 ### Dates
 
-Dates are formatted by several `Intl.DateTimeFormat` instances in `en-GB`, and they don't agree on the time zone:
+A date shown as a day is the day in Britain, whatever the reader's own time zone. `dayText` in `ui/dates.ts` formats it in `en-GB` in `Europe/London` (`BRITISH_TIME`), and every day on a page goes through it: `formatDate` in `features/finding/describe.ts` for a finding's page, its byline, evidence, comments, timeline, shape changes, suggestions and keeping, mention cards, a person's page, the photo queue, the moderation screens and `whenWords` in `features/activity/time.ts` for anything over a week old; `dateText` in `features/investigations/describe.ts` for an investigation's start, its items and the list's "changed"; and a record's "copied" and "changed" dates (`ingested_at`, `source_updated_at`) on its page. `JOINED` in `features/people/describe.ts` gives the month a person joined in the same zone.
 
-| Formatter | Time zone | Used for |
-|---|---|---|
-| `formatDate` in `features/finding/describe.ts` | UTC | A finding's page: its byline, evidence, comments, timeline, shape changes, suggestions and keeping. Also mention cards, a person's page, the photo queue, the moderation screens, and `whenWords` in `features/activity/time.ts` for anything over a week old |
-| `JOINED` in `features/people/describe.ts` | UTC | When a person joined |
-| `dateText` in `features/records/RecordPage.tsx` | The browser's | A record's "copied" and "changed" dates (`ingested_at`, `source_updated_at`) |
-| `dateText` in `features/investigations/describe.ts` | The browser's | An investigation's start, its items and the list's "changed" |
-| `FULL` in `features/activity/time.ts`, `DUE` in `features/moderation/describe.ts` | The browser's | Exact times with the hour |
+A source that gives a date with no time is stored as midnight UTC: `he_turning_the_plough_2.record_date` does this for `source_updated_at`. Midnight UTC falls on the same day in Britain in summer and in winter, so the day shown is the day the source wrote. A time between midnight and one in the morning in British Summer Time shows as the British day, not the UTC one.
 
-A source that gives a date with no time is stored as midnight UTC: `he_turning_the_plough_2.record_date` does this for `source_updated_at`. A record's page formats it in local time, so west of Greenwich it shows the day before. On a finding's page a time between midnight and one in the morning in British Summer Time shows as the day before.
+The printable report and the downloads of an investigation follow the same rule (`british_day` and `day_text` in `services/investigation_exports.py`, [Investigations](investigations.md)).
+
+Exact times with the hour, `FULL` in `features/activity/time.ts` and `DUE` in `features/moderation/describe.ts`, are in the browser's own zone.
 
 ## The UI kit
 
@@ -181,7 +177,7 @@ The gallery, `ui/Gallery.tsx`, shows every component fed from the live `/meta` a
 
 The guide, at `/guide`, is `features/guide/GuidePanel.tsx`. It has four sections, each reached from a list of jumps at the top that scrolls to the section and puts focus on its heading:
 
-1. **The views.** A card for each view in `/meta`'s `layers.views` whose `group` is `lidar` (`viewNotesFor` in `places.ts`). A view with an entry in `VIEW_NOTES` gets its two sentences and a picture. Any other gets `/meta`'s description and no picture. Every card has "Show *view* on the map". The view pictures show the same piece of Fyfield Down, and the raking-light one Silbury Hill.
+1. **The views.** A card for each view in `/meta`'s `layers.views` whose `group` is `lidar` (`viewNotesFor` in `places.ts`). A view with an entry in `VIEW_NOTES` gets its two sentences, and a picture when the entry has one. Every view OpenAntiquity draws has a picture. The two hillshades other publishers serve, `ea_hillshade` and `nls_hillshade`, have sentences taken from what `docs/sources/` records of each and no picture. A view with no entry gets `/meta`'s description and no picture. Every card has "Show *view* on the map". The view pictures show the same piece of Fyfield Down, and the raking-light one Silbury Hill.
 2. **Real or not?** `PAIRS` in `places.ts`: a real earthwork beside the thing most often mistaken for it, with "Telling them apart". Each example names the heritage records that say what it is, with a link to the entry through `safeHref`. Examples no record names are marked `judgement`, and their cards say it is the guide's own judgement. Two of those, the pipeline and the stripes left where two LIDAR strips meet, have no picture, and their cards say why (`noPicture`). One pair is two kinds of earthwork: an example with a feature class in place of an explanation is tagged as an earthwork. A picture whose contrast was stretched says so on its card.
 3. **How a finding climbs.** The ladder from `/meta`'s tiers and states, with the weight of each role's answer from `ladder.weights` and each step's rule in the numbers of `/meta`'s `ladder` (`features/guide/ladder.ts`). A share is written as a fraction only when it is one exactly, and otherwise as a percentage (`shareWords`). Two shares in one sentence are written alike (`shareRangeWords`). A count under ten is a word (`smallCountWords`), and a margin of two is "twice" (`timesWords`). A step or state `ladder.ts` has no words for gets its description alone. The ladder itself is in [Confidence](confidence.md).
 4. **On the ground.** What to do and not do on a visit, then each nation's rules from `notices.field_visit`, with a link to its scheme from `notices.find_reporting`, and the extra line for members aged 16 or 17 when the minimum age allows them. Nation names are made from their ids (`nations.ts`).
@@ -304,9 +300,7 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Dates | A record's page and investigations format dates in local time, a finding's page in UTC. A date-only value from a source, such as Turning the Plough's survey date, is stored as midnight UTC and shows the day before west of Greenwich | [Interface leftovers](../plans/interface-leftovers.md) |
 | The notices | Their words are drafts, not yet settled with legal advice | [Owner actions](../plans/owner-actions.md), WS16 |
-| The guide's views | `ea_hillshade` and `nls_hillshade` have no entry in `VIEW_NOTES`, so their cards show `/meta`'s description and no picture | [Interface leftovers](../plans/interface-leftovers.md) |
 | The repository's address | No route or `/meta` field gives it, so the interface holds its own copy in `SOURCE_URL` | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this

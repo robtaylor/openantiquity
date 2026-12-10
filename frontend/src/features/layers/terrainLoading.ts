@@ -28,36 +28,45 @@ export interface TerrainRefusal {
   retrying: boolean;
 }
 
+/** The two panes a terrain view can be in: the map, and the comparison laid over it. */
+export type TerrainPane = "main" | "compare";
+
 interface TerrainLoadingState {
   /** True while the terrain in view has been loading for longer than `PREPARING_AFTER_MS`. */
   preparing: boolean;
   /**
-   * The latest refusal of a tile of the terrain in view. One being asked for
-   * again is forgotten once the terrain is in, or the map moves. One given
-   * up leaves its part of the map blank, so it is kept until another view is
-   * chosen, or the map comes to rest having drawn a tile of the terrain and
-   * had none refused since it last rested. A refusal being asked for again
-   * never replaces one given up.
+   * The latest refusal of a tile of the terrain in each pane. One being asked
+   * for again is forgotten once the terrain is in, or the map moves. One
+   * given up leaves its part of the pane blank, so it is kept until another
+   * view is chosen for that pane, or the pane comes to rest having drawn a
+   * tile of its terrain and had none refused since it last rested. A refusal
+   * being asked for again never replaces one given up.
    */
-  refusal: TerrainRefusal | null;
+  refusals: Record<TerrainPane, TerrainRefusal | null>;
   setPreparing: (preparing: boolean) => void;
-  setRefusal: (refusal: TerrainRefusal | null) => void;
+  setRefusal: (pane: TerrainPane, refusal: TerrainRefusal | null) => void;
 }
 
 export const useTerrainLoading = create<TerrainLoadingState>()((set, get) => ({
   preparing: false,
-  refusal: null,
+  refusals: { main: null, compare: null },
   setPreparing: (preparing) => {
     if (get().preparing !== preparing) set({ preparing });
   },
-  setRefusal: (refusal) => {
-    const current = get().refusal;
+  setRefusal: (pane, refusal) => {
+    const { refusals } = get();
+    const current = refusals[pane];
     // A tile given up leaves its part blank however the others fare, so one asked for again never replaces it.
     if (refusal?.retrying && current !== null && !current.retrying) return;
     const same = current?.code === refusal?.code && current?.retrying === refusal?.retrying;
-    if (!same) set({ refusal });
+    if (!same) set({ refusals: { ...refusals, [pane]: refusal } });
   },
 }));
+
+/** The refusal the map notice speaks of: the main pane's, or else the comparison pane's. */
+export function shownRefusal(state: Pick<TerrainLoadingState, "refusals">): TerrainRefusal | null {
+  return state.refusals.main ?? state.refusals.compare;
+}
 
 /** The map source that holds the pixels of a terrain view, or null for a view that isn't terrain. */
 export function terrainSourceOf(meta: Meta, viewId: string): string | null {
@@ -81,39 +90,46 @@ export function terrainTilePrefix(meta: Meta, viewId: string, origin: string): s
 }
 
 /**
- * Watches the main map's terrain source. Once it has been loading for a
- * while, `useTerrainLoading` says so; when its tiles are in, or the map is
- * idle, it stops saying so. A refusal of one of its tiles is noted at once,
- * with its code, whether the tile is being asked for again or was given up.
+ * Watches one pane's terrain source. For the main pane, once it has been
+ * loading for a while, `useTerrainLoading` says so; when its tiles are in, or
+ * the map is idle, it stops saying so. For either pane, a refusal of one of
+ * its tiles is noted at once, with its code, whether the tile is being asked
+ * for again or was given up.
  *
  * A move doesn't mend a tile given up: MapLibre keeps a failed tile that is
  * still in view and doesn't ask for it again. So the refusal is forgotten
- * only once the map is idle having drawn a tile of the terrain, and had none
+ * only once the pane is idle having drawn a tile of the terrain, and had none
  * refused, since it was last idle. That is so after a move to ground that
  * draws, and after another attempt at the source that succeeds, which loads
  * its tiles again with no move at all. A move that brought no tiles leaves
- * it said.
+ * it said. A pane that closes takes its refusal with it.
  */
-export function useTerrainLoadingOnMap(meta: Meta, main: MapLibreMap | null): void {
+export function useTerrainLoadingOnMap(meta: Meta, map: MapLibreMap | null, pane: TerrainPane): void {
   useEffect(() => {
-    if (!main || !isMapLive(main)) return;
-    const { setPreparing, setRefusal } = useTerrainLoading.getState();
+    if (!map || !isMapLive(map)) return;
+    const { setPreparing } = useTerrainLoading.getState();
+    const setRefusal = (refusal: TerrainRefusal | null): void => useTerrainLoading.getState().setRefusal(pane, refusal);
+    const refusal = (): TerrainRefusal | null => useTerrainLoading.getState().refusals[pane];
+    const paneView = (state: { mainView: string; compareView: string | null }): string | null =>
+      pane === "main" ? state.mainView : state.compareView;
     let timer: ReturnType<typeof setTimeout> | null = null;
     /** Since the map was last idle: whether a tile of the terrain was drawn, and whether one was refused. */
     let drawn = false;
     let refused = false;
-    const watched = (event: MapDataEvent): boolean =>
-      event.dataType === "source" && event.sourceId === terrainSourceOf(meta, useMapStore.getState().mainView);
+    const watched = (event: MapDataEvent): boolean => {
+      const view = paneView(useMapStore.getState());
+      return event.dataType === "source" && view !== null && event.sourceId === terrainSourceOf(meta, view);
+    };
     const settle = (): void => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
-      setPreparing(false);
+      if (pane === "main") setPreparing(false);
       // A tile that was asked for again is in now. One given up still leaves its part blank.
-      if (useTerrainLoading.getState().refusal?.retrying) setRefusal(null);
+      if (refusal()?.retrying) setRefusal(null);
     };
     const onMoveStart = (): void => {
       // The move drops the tiles that were waiting, so nothing is being asked for again.
-      if (useTerrainLoading.getState().refusal?.retrying) setRefusal(null);
+      if (refusal()?.retrying) setRefusal(null);
     };
     const onIdle = (): void => {
       settle();
@@ -122,7 +138,8 @@ export function useTerrainLoadingOnMap(meta: Meta, main: MapLibreMap | null): vo
       refused = false;
     };
     const onLoading = (event: MapDataEvent): void => {
-      if (!watched(event) || timer !== null || useTerrainLoading.getState().preparing) return;
+      // Only the main pane says the terrain is being prepared.
+      if (pane !== "main" || !watched(event) || timer !== null || useTerrainLoading.getState().preparing) return;
       timer = setTimeout(() => {
         timer = null;
         setPreparing(true);
@@ -134,28 +151,29 @@ export function useTerrainLoadingOnMap(meta: Meta, main: MapLibreMap | null): vo
       if (event.isSourceLoaded) settle();
     };
     const onRefused = ({ url, code, retrying }: TileRefusal): void => {
-      const prefix = terrainTilePrefix(meta, useMapStore.getState().mainView, window.location.origin);
+      const view = paneView(useMapStore.getState());
+      const prefix = view === null ? null : terrainTilePrefix(meta, view, window.location.origin);
       if (prefix === null || !url.startsWith(prefix)) return;
       refused = true;
       setRefusal({ code, retrying });
     };
     const stopListening = onTileRefused(onRefused);
     const unsubscribe = useMapStore.subscribe((next, previous) => {
-      if (next.mainView !== previous.mainView) setRefusal(null);
+      if (paneView(next) !== paneView(previous)) setRefusal(null);
     });
-    main.on("dataloading", onLoading);
-    main.on("sourcedata", onData);
-    main.on("idle", onIdle);
-    main.on("movestart", onMoveStart);
+    map.on("dataloading", onLoading);
+    map.on("sourcedata", onData);
+    map.on("idle", onIdle);
+    map.on("movestart", onMoveStart);
     return () => {
       stopListening();
       unsubscribe();
-      main.off("dataloading", onLoading);
-      main.off("sourcedata", onData);
-      main.off("idle", onIdle);
-      main.off("movestart", onMoveStart);
+      map.off("dataloading", onLoading);
+      map.off("sourcedata", onData);
+      map.off("idle", onIdle);
+      map.off("movestart", onMoveStart);
       settle();
       setRefusal(null);
     };
-  }, [meta, main]);
+  }, [meta, map, pane]);
 }

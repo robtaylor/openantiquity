@@ -11,7 +11,7 @@ import { useMapCover, visibleCentre } from "../../map/visibleArea.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
 import { BORDER_COVERAGE } from "../../test/fixtures/coverage.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
-import { json, mapReady, metaResponse, renderShell, setUpShellTests } from "../../test/shellHarness.js";
+import { json, liveMaps, mapReady, metaResponse, renderShell, setUpShellTests } from "../../test/shellHarness.js";
 import { useToastStore } from "../../ui/toastStore.js";
 import { useCoverageStore } from "./coverage/store.js";
 import { COVERAGE_LAYERS } from "./coverage/useCoverageOnMap.js";
@@ -620,6 +620,66 @@ describe("coverage", () => {
       },
     );
 
+    describe("with the map drawn over the terrain switched off", () => {
+      const STREETS_OFF = "/#m=15/51.4286/-1.8542/0/0&v=composite&o=osm:80:h";
+      const offer = () => within(screen.getByTestId("coverage-notice")).queryByRole("button");
+
+      it.each([
+        ["given up", "elevation_unavailable", "600", "Those parts are blank for now."],
+        ["this copy of the site can't fetch", "elevation_supply_refused", "1", "these parts stay blank."],
+      ])("offers the streets under a tile %s, and no longer once they are on", async (_why, code, wait, words) => {
+        const user = userEvent.setup();
+        open(STREETS_OFF);
+        await mapReady();
+        expect(useMapStore.getState().overlays.osm?.visible).toBe(false);
+        await ask(tile(), apiError(503, code, "Not now.", { headers: { "Retry-After": wait } })).done;
+        const notice = await screen.findByTestId("coverage-notice");
+        await user.click(within(notice).getByRole("button", { name: "Show the streets" }));
+        expect(useMapStore.getState().overlays.osm?.visible).toBe(true);
+        // The terrain is as blank as it was, so the words stay, with nothing left to offer.
+        expect(screen.getByTestId("coverage-notice")).toHaveTextContent(words);
+        expect(offer()).toBeNull();
+      });
+
+      it("doesn't offer them while the tile is being asked for again", async () => {
+        open(STREETS_OFF);
+        const map = await mapReady();
+        act(() => map.fire("dataloading", { dataType: "source", sourceId: "view-composite" }));
+        const asked = ask(tile(), apiError(503, "tiles_busy", "Not now.", { headers: { "Retry-After": "1" } }));
+        expect(await screen.findByTestId("coverage-notice")).toHaveTextContent("Asking again in a moment.");
+        expect(offer()).toBeNull();
+        asked.release();
+        await asked.done;
+      });
+
+      it("has nothing to offer from a catalogue with no such map", async () => {
+        const noStreets = {
+          ...ownTerrain,
+          layers: {
+            ...ownTerrain.layers,
+            overlays: ownTerrain.layers.overlays.filter((overlay) => overlay.type !== "openmaptiles"),
+          },
+        };
+        api.on("GET /meta", () => json(noStreets));
+        open("/#m=15/51.4286/-1.8542/0/0&v=composite");
+        await mapReady();
+        await ask(tile(), apiError(503, "elevation_unavailable", "Not now.", { headers: { "Retry-After": "600" } }))
+          .done;
+        expect(await screen.findByTestId("coverage-notice")).toHaveTextContent("Those parts are blank for now.");
+        expect(offer()).toBeNull();
+      });
+    });
+
+    it("doesn't offer the streets under a tile given up while they are on", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=composite");
+      await mapReady();
+      expect(useMapStore.getState().overlays.osm?.visible).toBe(true);
+      await ask(tile(), apiError(503, "elevation_unavailable", "Not now.", { headers: { "Retry-After": "600" } })).done;
+      const notice = await screen.findByTestId("coverage-notice");
+      expect(notice).toHaveTextContent("Those parts are blank for now.");
+      expect(within(notice).queryByRole("button")).toBeNull();
+    });
+
     it("says nothing about a refused tile of another layer, or a refusal with no code it knows", async () => {
       open("/#m=15/51.4286/-1.8542/0/0&v=composite");
       await mapReady();
@@ -643,6 +703,39 @@ describe("coverage", () => {
       const notice = await screen.findByTestId("coverage-notice");
       expect(regions.some((region) => region.contains(notice))).toBe(true);
       expect(regions.every((region) => region.isConnected)).toBe(true);
+    });
+
+    it("says why a tile of the terrain in the comparison pane was refused, and forgets it once that pane draws", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=osm_standard&c=composite");
+      await mapReady();
+      await waitFor(() => expect(liveMaps()).toHaveLength(2));
+      const [main, compare] = liveMaps();
+      if (!main || !compare) throw new Error("no comparison pane");
+      await ask(tile(), apiError(503, "elevation_unavailable", "Not now.")).done;
+      expect(await screen.findByTestId("coverage-notice")).toHaveTextContent(
+        /^Some of the terrain here can't be read just now\. Those parts are blank for now\.$/,
+      );
+      // The main pane coming to rest says nothing about the comparison pane's tiles.
+      act(() => main.fire("sourcedata", { dataType: "source", sourceId: "view-composite", tile: {} }));
+      act(() => main.fire("idle"));
+      expect(screen.getByText(/Those parts are blank for now/)).toBeInTheDocument();
+      // Nor does the comparison pane coming to rest with the tile still blank.
+      act(() => compare.fire("idle"));
+      expect(screen.getByText(/Those parts are blank for now/)).toBeInTheDocument();
+      // Drawn there with nothing refused, there is nothing left to say.
+      act(() => compare.fire("sourcedata", { dataType: "source", sourceId: "view-composite", tile: {} }));
+      act(() => compare.fire("idle"));
+      expect(screen.queryByText(/Those parts are blank for now/)).toBeNull();
+    });
+
+    it("forgets a refusal in the comparison pane when the comparison is closed", async () => {
+      open("/#m=15/51.4286/-1.8542/0/0&v=osm_standard&c=composite");
+      await mapReady();
+      await waitFor(() => expect(liveMaps()).toHaveLength(2));
+      await ask(tile(), apiError(503, "elevation_unavailable", "Not now.")).done;
+      expect(await screen.findByText(/can't be read just now/)).toBeInTheDocument();
+      act(() => useMapStore.getState().setCompareView(null));
+      expect(screen.queryByText(/can't be read just now/)).toBeNull();
     });
 
     it("forgets a refusal when another view is chosen", async () => {
@@ -680,7 +773,30 @@ describe("coverage", () => {
     api.on("GET /terrain/coverage", () => json({ type: "FeatureCollection", features: [] }));
     open("/#m=12/52.4/-3.9/0/0&v=composite");
     await mapReady();
-    expect(await screen.findByTestId("coverage-notice")).toHaveTextContent("No one-metre LIDAR here.");
+    const notice = await screen.findByTestId("coverage-notice");
+    expect(notice).toHaveTextContent("No one-metre LIDAR here.");
+    // The streets are on, so the map isn't empty and there is nothing to offer.
+    expect(within(notice).queryByRole("button")).toBeNull();
+  });
+
+  it("offers the streets where the whole view has no data and they are off", async () => {
+    const user = userEvent.setup();
+    api.on("GET /terrain/coverage", () => json({ type: "FeatureCollection", features: [] }));
+    open("/#m=12/52.4/-3.9/0/0&v=composite&o=osm:80:h");
+    await mapReady();
+    const notice = await screen.findByTestId("coverage-notice");
+    expect(notice).toHaveTextContent("No one-metre LIDAR here.");
+    await user.click(within(notice).getByRole("button", { name: "Show the streets" }));
+    expect(useMapStore.getState().overlays.osm?.visible).toBe(true);
+    expect(within(screen.getByTestId("coverage-notice")).queryByRole("button")).toBeNull();
+  });
+
+  it("doesn't offer them where only some squares have no data, as the rest of the terrain is drawn", async () => {
+    open("/#m=11/51.65/-2.675/0/0&v=composite&o=osm:80:h");
+    await mapReady();
+    const notice = await screen.findByTestId("coverage-notice");
+    expect(notice).toHaveTextContent("Shaded squares have no one-metre LIDAR");
+    expect(within(notice).queryByRole("button")).toBeNull();
   });
 });
 

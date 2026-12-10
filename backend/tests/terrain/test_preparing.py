@@ -14,13 +14,15 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from fieldclub.config import DefraSftpSettings
 from fieldclub.terrain.catalogue import SourceTile
-from fieldclub.terrain.errors import SupplyRefusedError
+from fieldclub.terrain.errors import CredentialsMissingError, SupplyRefusedError
 from fieldclub.terrain.grid import tile_at
-from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher
+from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher, SftpFetcher
 from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.render import RenderedTile
 from fieldclub.terrain.service import Terrain, close_terrain, get_terrain, get_tile_workers
+from fieldclub.terrain.sftp import defra_connector
 from fieldclub.terrain.workers import TileWorkers
 from tests.helpers import BASE_URL, WEB, error_code
 from tests.terrain.fakes import TO_LONLAT, local_mirror, local_terrain, write_source_tile
@@ -362,6 +364,49 @@ def test_a_refused_supply_is_remembered_under_its_own_code_and_status(tmp_path: 
     assert 1 <= int((error.headers or {})["Retry-After"]) <= 60
 
 
+NO_CREDENTIALS = DefraSftpSettings(defra_sftp_host=None, defra_sftp_user=None, defra_sftp_password=None)
+
+
+@pytest.fixture
+def unconfigured(sources: Path, tmp_path: Path) -> Iterator[Terrain]:
+    """A clone's terrain: source files on disk for SU16nw, and no login for the supply that has the rest."""
+    supply = SftpFetcher(lambda: defra_connector(NO_CREDENTIALS))
+    mirror = local_mirror(
+        tmp_path, sources=sources, extra=["SU16ne"], fetchers=[LocalSourceFetcher(sources), supply]
+    )
+    prefetch = Prefetcher(mirror, 1)
+    yield local_terrain(mirror, tmp_path / "tiles", prefetch=prefetch)
+    prefetch.wait(timeout=60)
+    prefetch.close()
+
+
+def test_a_tile_only_the_supply_has_says_at_once_that_its_login_isnt_set(
+    app: FastAPI, client: TestClient, unconfigured: Terrain
+) -> None:
+    app.dependency_overrides[get_terrain] = lambda: unconfigured
+    # SU16ne is in the catalogue and not on disk, so only the supply could provide it.
+    lon, lat = TO_LONLAT.transform(417_500, 167_500)
+    x, y = tile_at(lon, lat, 15)
+    for path in (f"/tiles/lidar/composite/15/{x}/{y}.png", f"/tiles/dem/15/{x}/{y}.png"):
+        response = client.get(path)
+        assert response.status_code == 503
+        assert error_code(response) == "elevation_credentials_missing"
+        assert "no-cache" in response.headers["cache-control"]
+        # Asking again won't help, so the map isn't told when to.
+        assert "retry-after" not in response.headers
+    assert prefetch_of(unconfigured).pending() == frozenset()
+    assert prefetch_of(unconfigured).failed() == frozenset()
+
+
+def test_a_tile_on_disk_is_still_prepared_without_the_supplys_login(
+    app: FastAPI, client: TestClient, unconfigured: Terrain
+) -> None:
+    app.dependency_overrides[get_terrain] = lambda: unconfigured
+    assert error_code(client.get(tile_path())) == "elevation_preparing"
+    prefetch_of(unconfigured).wait(timeout=60)
+    assert client.get(tile_path()).status_code == 200
+
+
 def test_shutting_down_stops_the_background_threads_and_forgets_them(monkeypatch: pytest.MonkeyPatch) -> None:
     closed: list[str] = []
     monkeypatch.setattr(Prefetcher, "close", lambda self: closed.append("prefetch"))
@@ -378,3 +423,22 @@ def test_shutting_down_stops_the_background_threads_and_forgets_them(monkeypatch
     assert sorted(closed) == ["prefetch", "workers"]
     assert get_tile_workers() is not first
     close_terrain()
+
+
+def test_a_tile_on_disk_is_started_even_when_a_tile_only_the_supply_has_is_refused(
+    sources: Path, tmp_path: Path
+) -> None:
+    supply = SftpFetcher(lambda: defra_connector(NO_CREDENTIALS))
+    mirror = local_mirror(
+        tmp_path, sources=sources, extra=["SU16ne"], fetchers=[LocalSourceFetcher(sources), supply]
+    )
+    prefetch = Prefetcher(mirror, 1)
+    try:
+        # A read across both 5 km tiles, the supply's first.
+        with pytest.raises(CredentialsMissingError):
+            prefetch.request(["SU16ne", "SU16nw"])
+        prefetch.wait(timeout=60)
+    finally:
+        prefetch.close()
+    assert mirror.has("SU16nw")
+    assert not mirror.has("SU16ne")

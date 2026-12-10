@@ -6,6 +6,7 @@
  */
 
 import type { EvidenceKind, Meta, NextStepRule, SensitivityLevel } from "../../api/meta.js";
+import { dayText } from "../../ui/dates.js";
 import type { ActionOut, CreditKind, Evidence, FindingDetail, NextStep } from "./types.js";
 
 export function labelOf(list: ReadonlyArray<{ id: string; label: string }>, id: string): string {
@@ -36,12 +37,9 @@ export function lowerFirst(text: string): string {
   return second === second.toUpperCase() && /\p{L}/u.test(second) ? text : first.toLowerCase() + text.slice(1);
 }
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "1 November 2026". */
+/** "1 November 2026", the day in Britain (`ui/dates.ts`). */
 export function formatDate(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : DATE.format(date);
+  return dayText(iso) ?? iso;
 }
 
 /** "48 m away", "1.2 km away". */
@@ -203,6 +201,18 @@ export type StepAction =
 /** What meets a step, from `/meta`, or undefined for a code this server's rules don't name. */
 export function stepRule(meta: Meta, code: string): NextStepRule | undefined {
   return meta.vocab.next_steps.find((rule) => rule.id === code);
+}
+
+/**
+ * The page's `/meta` with the rule of each next step that only a newer copy
+ * names, after its own. Everything else stays the page's, so a step added
+ * since the page opened is offered through the kinds of evidence this page
+ * can show. It is the page's copy itself when the newer one names no more.
+ */
+export function withLaterSteps(meta: Meta, newer: Meta): Meta {
+  const later = newer.vocab.next_steps.filter((rule) => stepRule(meta, rule.id) === undefined);
+  if (later.length === 0) return meta;
+  return { ...meta, vocab: { ...meta.vocab, next_steps: [...meta.vocab.next_steps, ...later] } };
 }
 
 /** True for a step that a second look meets, and so is offered only blind (Decision 0008). */

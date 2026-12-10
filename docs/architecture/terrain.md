@@ -163,7 +163,7 @@ Each refusal is in the error envelope that [API](api.md) describes. Errors carry
 | 503 `elevation_preparing` | From zoom 13, a 5 km tile the tile needs isn't mirrored, and it has been started in the background. `details.tiles` names the missing tiles | 20 s (`PREPARING_RETRY_S`) |
 | 502 `elevation_fetch_failed` | That tile's background download failed in the last minute | The seconds left of that minute |
 | 503 `elevation_supply_refused` | The supply refused the login or showed the wrong host key in the last minute | The same |
-| 503 `elevation_credentials_missing` | The supply's credentials aren't set, and the tile's background attempt in the last minute found so | The same |
+| 503 `elevation_credentials_missing` | The supply's credentials aren't set and no source file on disk has the tile. Answered at once, and nothing is started (`Mirror.refuse_if_not_set_up`) | |
 | 503 `elevation_busy` | On a bucket mirror, the background attempt waited longer than `FIELDCLUB_TERRAIN_LOCK_WAIT_S` for another server's fetch in the last minute | The same |
 | 503 `elevation_unavailable` | The background attempt failed some other way in the last minute, or this server adds nothing; or, past that minute, the mirror still remembers the tile's failure | The seconds left of the minute; none from the mirror's own memory |
 | 500 `data_integrity_error` | Every copy of the tile was unreadable, in the last minute. For six hours after, `elevation_unavailable` | The seconds left of the minute |
@@ -180,7 +180,7 @@ No request waits for a tile to be added to the mirror ([Decision 0016](decisions
 2. asks the mirror's own longer memory of failures (`Mirror.refuse_if_failed`), which other servers sharing a bucket write too;
 3. starts adding the tile on a pool of `FIELDCLUB_TERRAIN_FETCH_CONCURRENCY` threads of its own, unless it is already being added.
 
-It returns the tiles still missing, and the read raises `elevation_preparing` naming them. A background attempt that raises something other than an `AppError` is remembered as `elevation_unavailable`. A background failure that is an `AppError` is logged as a warning when it happens, and any other at ERROR with its traceback. Answering it again is logged at INFO without a traceback, as every expected 5xx is.
+A tile refused by any of these, or by `Mirror.refuse_if_not_set_up` ([A backend without the supply's login](#a-backend-without-the-supplys-login)), starts nothing, but the request goes on to start the other tiles before it raises the first refusal. Otherwise it returns the tiles still missing, and the read raises `elevation_preparing` naming them. A background attempt that raises something other than an `AppError` is remembered as `elevation_unavailable`. A background failure that is an `AppError` is logged as a warning when it happens, and any other at ERROR with its traceback. Answering it again is logged at INFO without a traceback, as every expected 5xx is.
 
 `Terrain.close()` stops the prefetcher's pool. On shutdown the API's lifespan calls `terrain.service.close_terrain()`, which cancels queued fetches and tile draws. A fetch already running isn't waited for, and the next request for its tile starts it again.
 
@@ -200,9 +200,9 @@ Such a server lists the mirror when it starts, on a thread of its own so a slow 
 
 ### A backend without the supply's login
 
-A backend with `FIELDCLUB_TERRAIN_API_FETCH` true and no `DEFRA_SFTP_*` credentials draws what its mirror folder holds, and what it can convert from source files in `FIELDCLUB_TERRAIN_SOURCE_DIR`. For any other tile from zoom 13, the first request is answered `elevation_preparing`. The background attempt reaches `SftpFetcher`, whose connector raises `elevation_credentials_missing` before any connection, and for the next minute the tile is answered 503 `elevation_credentials_missing` with a `Retry-After`. The mirror doesn't record that failure, so after the minute the cycle starts again. Point heights over such tiles say `failed` while the failure is remembered and `not_mirrored` otherwise.
+A backend with `FIELDCLUB_TERRAIN_API_FETCH` true and no `DEFRA_SFTP_*` credentials draws what its mirror folder holds, and what it can convert from source files in `FIELDCLUB_TERRAIN_SOURCE_DIR`. For any other tile from zoom 13, every request is answered 503 `elevation_credentials_missing` at once, with no `Retry-After`, and nothing is started. Before it starts a background attempt, `Prefetcher.request` asks `Mirror.refuse_if_not_set_up`, which goes through the fetchers in order as a fetch would: a `LocalSourceFetcher` with no file of the tile's name is passed over, and `SftpFetcher.refuse_if_not_set_up` calls the connector, which raises `elevation_credentials_missing` before any connection. Any other fetcher, or a source file on disk, leaves the tile to be prepared as usual. Point heights over such tiles say `not_mirrored`.
 
-The mirror and source folders sit under `var/`, which git ignores, so a fresh clone holds no tiles. A contributor without the supply's login sees every 1 m tile refused. Low-zoom style tiles are transparent, and low-zoom Terrarium tiles flat at 0 m, until an overview is built from tiles someone supplied.
+The mirror and source folders sit under `var/`, which git ignores, so a fresh clone holds no tiles. A contributor without the supply's login sees every 1 m tile refused, and the map draws those tiles blank with the notice that this copy of the site can't fetch more ([Map](map.md)). Low-zoom style tiles are transparent, and low-zoom Terrarium tiles flat at 0 m, until an overview is built from tiles someone supplied.
 
 ## Point heights: `GET /geo/point`
 
@@ -354,7 +354,6 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 |---|---|---|
 | Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
 | The North York Moors | 351 km² with no data, drawn at sea level by the DEM, until Defra's post-2022 tiles fill it | [Plan: v1 England](../plans/v1-england.md), WS2 |
-| A contributor without the supply's login | A backend without `DEFRA_SFTP_*` draws only what its mirror and source folders hold, which in a fresh clone is nothing. Every other 1 m tile is answered `elevation_preparing` once a minute and `elevation_credentials_missing` for the rest of it | [Interface leftovers](../plans/interface-leftovers.md) |
 | Words for elevation answers | The server sends no sentence for each `elevation_status`. Its refusal messages are in the error envelope, but the interface words each terrain refusal code itself | [Interface leftovers](../plans/interface-leftovers.md) |
 | "Not set up to fetch" | No `elevation_status` tells a server that adds nothing from an attempt that failed. Both say `failed` or `not_mirrored` | [Interface leftovers](../plans/interface-leftovers.md) |
 | A profile's limits | No route serves `MAX_PROFILE_VERTICES`, `MAX_PROFILE_SAMPLES` or `MAX_PROFILE_M`, so the interface holds copies of the first two | [Interface leftovers](../plans/interface-leftovers.md) |

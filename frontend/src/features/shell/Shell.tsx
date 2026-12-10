@@ -15,6 +15,7 @@ import type { Meta } from "../../api/meta.js";
 import { useMeta } from "../../api/useMeta.js";
 import { CameraControls } from "../../map/CameraControls.js";
 import { LayerPanel } from "../../map/LayerPanel.js";
+import { MAIN_MAP_CANVAS } from "../../map/MapPane.js";
 import { type MapInsets, MapView } from "../../map/MapView.js";
 import { decodePermalink } from "../../map/permalink.js";
 import { RakingControl } from "../../map/RakingControl.js";
@@ -252,7 +253,7 @@ function ReadyShell({ meta }: { meta: Meta }) {
       setStop: setSheetStop,
       shouldTakeFocus,
       // A panel opened by a link that has since gone hands focus to the map.
-      fallbackFocus: () => document.querySelector<HTMLElement>(".fc-map__pane--main canvas"),
+      fallbackFocus: () => document.querySelector<HTMLElement>(MAIN_MAP_CANVAS),
     }),
     [isPhone, sheetHeight, sheetStop, setSheetStop, shouldTakeFocus],
   );

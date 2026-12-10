@@ -32,8 +32,9 @@ from __future__ import annotations
 import html
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
@@ -232,6 +233,23 @@ def to_geojson(export: InvestigationExport) -> dict[str, Any]:
 # --------------------------------------------------------------------------
 
 
+# Every day the report gives is the day in Britain, as the interface gives it (`ui/dates.ts`). A source's
+# date with no time is stored as midnight UTC, which is that same day in Britain in summer and winter.
+BRITISH_TIME = ZoneInfo("Europe/London")
+
+
+def british_day(when: datetime) -> date:
+    """The day `when` falls on in Britain."""
+    assert when.tzinfo is not None, "a stored time always carries its zone"
+    return when.astimezone(BRITISH_TIME).date()
+
+
+def day_text(when: datetime) -> str:
+    """The day in Britain, with no leading zero, such as "5 December 2026"."""
+    day = british_day(when)
+    return f"{day.day} {day:%B %Y}"
+
+
 def _record_row(result: RecordResult) -> dict[str, Any]:
     record, source = result.record, result.source
     precision = record.precision_m
@@ -253,7 +271,7 @@ def _record_row(result: RecordResult) -> dict[str, Any]:
         "description": record.summary or "",
         "evidence_summary": "",
         "compiler": source.publisher,
-        "date": when.date().isoformat(),
+        "date": british_day(when).isoformat(),
         "licence": source.licence,
         "openantiquity_id": f"{record.source_key}:{record.external_id}",
         "url": record.url or "",
@@ -514,7 +532,7 @@ def to_html(export: InvestigationExport, *, preview: int | None = None) -> str:
         '<header><p class="kicker">OpenAntiquity investigation</p>'
         f"<h1>{_e(export.title)}</h1>{summary}"
         f'<p class="meta">By {_e(people)}. {_e(visibility)}. '
-        f"Exported {_e(export.exported_at.strftime('%d %B %Y'))} from {_link(export.url)}.</p></header>"
+        f"Exported {_e(day_text(export.exported_at))} from {_link(export.url)}.</p></header>"
         f"{notes}{items_html}{_licences_html(export)}"
         "</body></html>"
     )
