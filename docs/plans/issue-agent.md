@@ -31,7 +31,7 @@ No decision record covers this yet. WS0 writes one.
 
 - WS0 The decision record: not written.
 - WS1 Settings, labels and forms: three rulesets, the `agent` environment, the event policy and the three labels are made. The owner's login token and an API key are in the `agent` environment. The issue forms are in `.github/ISSUE_TEMPLATE/`. The `preview` environment takes runs from `main` alone, and a trial branch that named both environments was refused them.
-- WS2 Previews run from `main`: live since the night of 2026-12-06. Every case one account can stage behaved as designed. One exit criterion is open: an event from someone without write access. Decision 0045's condition was met on 2026-12-09.
+- WS2 Previews run from `main`: live since the night of 2026-12-06. Every case one account can stage behaved as designed, and on 2026-12-10 a pull request from a fork, by an account with no access, deployed nothing. Its exit criteria are met. Decision 0045's condition was met on 2026-12-09.
 - WS3 The look run: live since 2026-12-06. Three test issues were answered as designed and a re-run was refused. The lockdown self-test passed on GitHub's runner on 2026-12-07. The first real issue, 56, was answered on 2026-12-09. Two exit criteria are open, and each needs something the trials didn't have.
 - WS4 The fix run: in flight. The workflow, its scripts and their tests are on `main` since 2026-12-10. After two reviews of the design that ran the agent as a Unix user of its own, every command of the agent's runs in a transient systemd unit and the key stays in a proxy on the runner's side. A third review found a way out of that sandbox through the runner's SSH server, which a trial confirmed and the hardening now closes. The fix job's steps ran end to end on GitHub's runner in a trial on 2026-12-09, with a scripted session and no secret. Seven of its ten exit criteria are met, six of them by its first real runs on 2026-12-10, and three are open. Since 2026-12-10 the `preview` label deploys nothing while a fix run that may write the branch hasn't finished, which a run showed that day. The run on a comment on a pull request isn't built.
 - WS5 Checks and review on the agent's branch: not started.
@@ -97,7 +97,7 @@ The review left three questions. The owner answered yes, yes, and "whichever you
 
 Nothing that stops the work. The owner made a workspace and a key in the Claude Console on 2026-12-06, and the session piped the key to the `agent` environment as `ANTHROPIC_API_KEY` without reading it. The owner confirmed on 2026-12-10 that the workspace carries a spending limit, which can't be seen from here. The key never enters the sandbox, so it can't leak from a session, but a steered session can still spend through the proxy, and that limit is the one bound on how much.
 
-Three exit criteria need something only the owner has. A label on an issue, and an event on a pull request, from an account without write access each need a second account. A look run with debug logging on needs the repository's debug setting turned on for one run, which makes every workflow's log fuller while it is on.
+One exit criterion needs something only the owner has. A look run with debug logging on needs the repository's debug setting turned on for one run, which makes every workflow's log fuller while it is on. The two that needed a second account were seen on 2026-12-10, with an account the owner made that has no access to the repository.
 
 ## Where the agent runs
 
@@ -145,7 +145,7 @@ One record for what was chosen and why: every run starts with a maintainer, only
 
 ### WS2 — Previews run from `main`
 
-**Status:** In flight. It landed on `main` on 2026-12-06 as `819af49`, and its first runs on GitHub passed. `preview.yml`, `infra/preview_pr.py`, the change to `infra/fly_previews.py` and their tests are written. [The previews' plan](pull-request-previews.md), WS7, lists what was built, what has been seen on GitHub and what hasn't.
+**Status:** Done. It landed on `main` on 2026-12-06 as `819af49`, and every exit criterion has been seen on GitHub, the last on 2026-12-10. `preview.yml`, `infra/preview_pr.py`, the change to `infra/fly_previews.py` and their tests are written. [The previews' plan](pull-request-previews.md), WS7, lists what was built, what has been seen on GitHub and what hasn't.
 
 `infra/fly_previews.py deploy` takes the tree to build as `--source`. The app's settings always come from the script's own `preview.toml`. A tree with a link that leaves it is refused, so the answer to whether Fly's tool follows links doesn't matter. `preview.yml` runs on `pull_request_target`, checks out `main` for the scripts and the pull request's head for the build, and takes the `labeled` event for the `preview` label. It deploys only when the person behind the event is a maintainer, and it checks the person who re-ran a run as well as the one who first started it. A push to a branch under `claude/` never deploys on its own. It never puts a title or a branch name into a shell line. A pull request that closes still gives its slot up whoever closed it. The step that deploys holds only its own slot's token.
 
@@ -160,7 +160,7 @@ One record for what was chosen and why: every run starts with a maintainer, only
 
 - A pull request whose branch changes `infra/fly_previews.py` and `infra/fly/preview.toml` is deployed by `main`'s copies of both, seen in the run's log. Seen on pull request 53.
 - The owner's own pull request gets a preview when it opens and after each push, as before. Seen on opening pull request 54, and on a second push to pull request 58.
-- A pull request event from someone without write access deploys nothing and says why in a comment.
+- A pull request from someone without write access, which can only come from a fork, deploys nothing. Its run skips every job, so it writes no comment either. Seen on pull request 70 on 2026-12-10, whose CI waited for a maintainer's approval and wasn't given it.
 - `preview` on a pull request deploys its head commit, and the comment names that commit. Seen on pull requests 39 and 53.
 - A run of a pull request's own workflow that names the `preview` environment is refused its tokens. Seen for a branch's own workflow on a push, which GitHub refuses by the same rule.
 - The policy for `preview.yml` allows `pull_request_target` alone. Made on 2026-12-07.
@@ -168,7 +168,7 @@ One record for what was chosen and why: every run starts with a maintainer, only
 
 ### WS3 — The look run
 
-**Status:** In flight. Live on `main` since 2026-12-06, and its first runs on GitHub passed. `.github/workflows/agent-look.yml`, `infra/agent_issue.py`, their tests in `backend/tests/infra/` and the issue forms are written, and the [area doc](../architecture/issue-agent.md) describes them. Two exit criteria below are still open: one needs a second account and the other a repository setting.
+**Status:** In flight. Live on `main` since 2026-12-06, and its first runs on GitHub passed. `.github/workflows/agent-look.yml`, `infra/agent_issue.py`, their tests in `backend/tests/infra/` and the issue forms are written, and the [area doc](../architecture/issue-agent.md) describes them. One exit criterion below is still open, and it needs a repository setting.
 
 A workflow on `issues: labeled`, for `agent:look` only. The agent can read and search files inside the checkout and nothing else: no shell, no edits, no fetching, and Claude Code's restricted mode confines its file tools to the working folder. The job that runs the agent can only read. The answer is checked in that job for anything shaped like a credential, and leaves it as plain data. A second job that holds no credential of Anthropic's posts it as one comment with the AI notice. It runs Sonnet 5.5, one run at a time, with a limit on turns and a ten-minute limit on the job. It removes `agent:look` when it finishes so the label can be added again.
 
@@ -187,7 +187,7 @@ The first real issue came on 2026-12-09. The refresh check had raised issue 56 o
 **Exit criteria:**
 
 - On a test issue, the label gives one comment that carries the AI notice and names the files it read. Seen on 2026-12-06.
-- The same label from an account without write access starts nothing.
+- The same label from an account without write access starts nothing. GitHub doesn't let such an account add it: on issue 71 on 2026-12-10 an account with no access was refused `agent:look` and `agent:fix`, with a 403 from GitHub's REST interface and `FORBIDDEN` from its GraphQL one. The `bug` label that the issue's form added in the account's name started a look run and a fix run that skipped every job, and the account's comment started no run.
 - An issue edited after the label is answered as it stood when the label was added. Seen on 2026-12-07, on issue 55.
 - A comment made or edited after the label, and one a maintainer hid, aren't in what the agent was given. Seen on 2026-12-06.
 - A re-run of a look, and a run with debug logging on, are refused by the gate. The re-run was seen on 2026-12-06. Debug logging needs a repository setting and hasn't been tried.

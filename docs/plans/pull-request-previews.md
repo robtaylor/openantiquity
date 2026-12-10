@@ -27,7 +27,7 @@ A pull request from a branch of the repository gets a preview of the whole site 
 
 - WS1 The rest of the trial: done, except one check. Terrain and sign-in were each seen on a preview on 2026-12-06, and the spike is resolved. No OpenStreetMap sign-in has yet opened an account that was already on the live site. One thing wasn't measured: what the template's turned-down write-ahead logging saves on the restore.
 - WS2 The template and the nightly copy: built, landed and scheduled. Three whole copies ran on 2026-12-05 and 2026-12-06, two started by hand and one by `schedule`, and the daily machine `copy` exists. The morning check ran on its own schedule for the first time on 2026-12-06 and found the template 6.5 hours old. The copy it found was the one `schedule` started at 01:20 UTC when it made the machine: Fly had not then started `copy` by itself. It has since, on three nights running. The morning checks of 2026-12-07, 2026-12-08 and 2026-12-09 each found a template copied at 01:20 UTC that day, and the machine's events show the last two starts, each ending about 19 minutes later.
-- WS3 The previews script and the workflow: built, landed and running. Three of its four exit criteria are met. No pull request from a fork has tried the fourth. One fault found on 2026-12-06 was fixed the same day: a claim made while the nightly copy ran forked the template in the middle of a restore, and its database then needed hours to replay the log. A claim now waits for the template to stop. The workflow now runs from `main` and treats the pull request's tree as data, and hasn't run on GitHub in that form yet (WS7).
+- WS3 The previews script and the workflow: built, landed and running. Its four exit criteria are met, the fourth on 2026-12-10 by pull request 70, from a fork. One fault found on 2026-12-06 was fixed the same day: a claim made while the nightly copy ran forked the template in the middle of a restore, and its database then needed hours to replay the log. A claim now waits for the template to stop. The workflow has run from `main` since the night of 2026-12-06, and treats the pull request's tree as data (WS7).
 - WS4 A preview says that it is one: done. It landed as pull request 35 and has been live since 2026-12-06.
 - WS5 Set-up: done. On 2026-12-06 the owner confirmed the three grants, gave the storage key its role on the elevation bucket and made the two sign-in clients, whose values went on the ten apps the same day.
 - WS6 Documents: done.
@@ -78,7 +78,7 @@ Each answer goes in the spike's Findings as it is found. Decision 0045 has been 
 
 ### WS3 — The previews script and the workflow
 
-**Status:** Built and running since 2026-12-06. `infra/fly_previews.py`, `infra/fly/preview-slots.toml`, `infra/fly/preview.toml` and `.github/workflows/preview.yml`, with `backend/tests/infra/test_fly_previews.py`. Pull request 36 got its address in a comment and answered there with its own build and the template's data. A second run for pull request 39 kept a database made on its preview. Closing pull requests 36 and 38 left ten apps and nothing of theirs. Pull requests 38 and 39 held two slots at once. The fourth criterion rests on the job's condition, that the head branch is in this repository: no pull request from a fork has tried it.
+**Status:** Built and running since 2026-12-06. `infra/fly_previews.py`, `infra/fly/preview-slots.toml`, `infra/fly/preview.toml` and `.github/workflows/preview.yml`, with `backend/tests/infra/test_fly_previews.py`. Pull request 36 got its address in a comment and answered there with its own build and the template's data. A second run for pull request 39 kept a database made on its preview. Closing pull requests 36 and 38 left ten apps and nothing of theirs. Pull requests 38 and 39 held two slots at once. Pull request 70, opened on 2026-12-10 from a fork by an account with no access, got nothing: its run skipped every job by the first job's condition, that the head branch is in this repository.
 
 **Deliverables:**
 
@@ -99,7 +99,7 @@ Each answer goes in the spike's Findings as it is found. Decision 0045 has been 
 - A pull request from a branch gets its address in a comment, and the site answers there with the pull request's build and the template's data.
 - A push to it redeploys with what was made on the preview still there.
 - Closing it leaves ten apps and no machine or volume of its own.
-- A pull request from a fork gets nothing, and reads no secret.
+- A pull request from a fork gets nothing, and reads no secret. Seen on pull request 70: no job ran, so none was given an environment, nothing was deployed and no comment was written. Its CI waited for a maintainer's approval, which wasn't given.
 
 ### WS4 — A preview says that it is one
 
