@@ -10,6 +10,8 @@ export interface ApiCall {
   /** The JSON body, if one was sent. */
   body: unknown;
   headers: Headers;
+  /** How the request said to use the browser's cache, if it said. */
+  cache?: RequestCache | undefined;
 }
 
 export type ApiHandler = (call: ApiCall) => Response | Promise<Response>;
@@ -26,6 +28,7 @@ function callFrom(input: unknown, init?: RequestInit): ApiCall {
     url,
     body,
     headers: new Headers(init?.headers),
+    cache: init?.cache,
   };
 }
 
