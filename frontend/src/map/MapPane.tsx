@@ -41,6 +41,9 @@ export interface MapPaneProps {
 }
 
 const EASE_MS = 600;
+/** The main pane's map, where focus goes when the control that held it has gone. */
+export const MAIN_MAP_CANVAS = ".fc-map__pane--main canvas";
+
 /** How long after a touch a mouse event is taken to be the browser's echo of it. */
 const GHOST_MOUSE_MS = 1000;
 /**
