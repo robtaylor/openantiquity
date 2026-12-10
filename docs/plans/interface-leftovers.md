@@ -25,7 +25,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 ## Where things stand (2026-11-30)
 
 - WS1 Routes for what the interface still holds: not started.
-- WS2 Small faults in the interface: not started.
+- WS2 Small faults in the interface: in progress. Every fault but one is fixed, the last three on 2026-12-10. Left: a phone shows no height.
 - WS3 The LERC abort, reported upstream: not started.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
 - Three choices wait for the owner. They are listed under "Choices for the owner".
@@ -68,17 +68,19 @@ The interface decides or words each of these itself because no route gives it. T
 
 ### WS2 — Small faults in the interface
 
-**Status:** Not started. Hours.
+**Status:** Active. One fault is left, the height on a phone. Hours.
 
 **Deliverables:**
 
 - Dates are formatted in local time on a record's page and in investigations, and in UTC on a finding's page. West of Greenwich a date with no time can show a day early. One rule for all three. See [The interface](../architecture/interface.md). Done on 2026-12-05: every day shown is the day in Britain (`ui/dates.ts`).
-- With every terrain tile in view refused and the street overlay off, the map is black apart from the notice. The default layers include the streets. See [The map](../architecture/map.md).
+- With every terrain tile in view refused and the street overlay off, the map is black apart from the notice. The default layers include the streets. See [The map](../architecture/map.md). Done on 2026-12-10: while the notice says the terrain is blank and staying so and the street map is off, it offers "Show the streets". A view with no one-metre LIDAR anywhere in it counts as blank. The owner chose that over turning the streets on without asking, and over always drawing a map under the terrain.
 - A backend without the elevation supply's login answers each 1 m tile the mirror lacks `elevation_preparing` on the first request each minute and `elevation_credentials_missing` after it, so a contributor's clone draws no terrain. See [Terrain](../architecture/terrain.md). Done on 2026-12-05: such a tile is answered `elevation_credentials_missing` at once and nothing is started. What a clone fetches is unchanged.
 - The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer's toast and no reason. Done on 2026-12-05: the notice watches both panes.
 - The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn't meet it. Done on 2026-12-05: an approximate height is a button that shows why. A phone still shows no height.
+- The compact status bar a phone gets shows no height, so a phone has neither the height nor the reason it is approximate. See [The map](../architecture/map.md).
 - The guide has no notes for the two hillshade layers other publishers serve, `ea_hillshade` and `nls_hillshade`. Done on 2026-12-05: each has two sentences from `docs/sources/`, and no picture.
 - `finding/NextSteps.tsx` shows a step code `/meta` doesn't name by its prompt, with no button. It could use the step's label. Done on 2026-12-10 another way, which the owner chose. A step in an assessment carries no label to use, and a page meets such a step only when it was opened before the deploy that added it. The page asks for `/meta` once more, past the browser's cache, and the step's buttons come from that copy. A link from help wanted to the step waits for the answer, ten seconds at most. The copy the page started with is left as it is, because the map is built from it and a changed one would build the map again.
+- A map notice takes the pointer. `.fc-stage__notice` sets `pointer-events: none` in `layers.css`, and `.fc-stage > *` in `shell.css`, loaded after it, sets it back to `auto`, so a drag that starts on a notice doesn't move the map. Found on 2026-12-10 while the button above was built. See [The map](../architecture/map.md). Done on 2026-12-10: a more specific rule lets the pointer through to the map, and the button takes its own presses.
 - The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md). Done on 2026-12-05: the list kept the last tab's investigations as placeholder data while Invitations loaded, so the person's own two showed with Accept beside each. A list now keeps only its own.
 - Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly. Done on 2026-12-05: the page's own smooth scroll on opening a form raced the spec's. The shots now ask for reduced motion and scroll after the page has, and three runs differ by at most one level of grey in a pixel.
 

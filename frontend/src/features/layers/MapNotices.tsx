@@ -1,10 +1,13 @@
 import { Plus } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import type { Meta } from "../../api/meta.js";
+import { findOverlay, type Meta } from "../../api/meta.js";
+import { MAIN_MAP_CANVAS } from "../../map/MapPane.js";
 import { isSupplyNotSetUp } from "../../map/patientTiles.js";
 import { useMapStore, useViewAreaStore } from "../../map/store.js";
 import { useDrawnFindings } from "../../map/useFindingsOverlay.js";
 import { useMapCover, visibleOffset } from "../../map/visibleArea.js";
+import { Button } from "../../ui/Button.js";
+import { focusAfter } from "../mark/focus.js";
 import { type CoverageSummary, useCoverageStore } from "./coverage/store.js";
 import { isTerrainView } from "./coverage/useCoverageOnMap.js";
 import { useProfileLine } from "./profile/useProfile.js";
@@ -49,6 +52,34 @@ export function refusalWords(refusal: TerrainRefusal): ReactNode {
 }
 
 /**
+ * "Show the streets", after words that say the terrain is blank and staying
+ * so. With the map drawn over the terrain switched off, blank terrain leaves
+ * nothing on screen but the dark background, and this puts that map back in
+ * one press. Nothing while that map is on, or for a catalogue that has none.
+ */
+function StreetsOffer({ meta }: { meta: Meta }) {
+  const streets = findOverlay(meta, "openmaptiles");
+  const hidden = useMapStore((state) => streets !== undefined && state.overlays[streets.id]?.visible === false);
+  const setOverlayVisible = useMapStore((state) => state.setOverlayVisible);
+  if (streets === undefined || !hidden) return null;
+  return (
+    <>
+      {/* A space, so that the notice read as text has one between its words and the button's. */}{" "}
+      <Button
+        size="sm"
+        className="fc-map-notice__action"
+        onClick={(event) => {
+          setOverlayVisible(streets.id, true);
+          focusAfter(event.currentTarget, MAIN_MAP_CANVAS);
+        }}
+      >
+        Show the streets
+      </Button>
+    </>
+  );
+}
+
+/**
  * A live region that is always on the page, so a screen reader hears the
  * words it is given. Many ignore a region that arrives already holding them.
  */
@@ -78,11 +109,25 @@ export function CoverageNotice({ meta }: { meta: Meta }) {
   const preparing = useTerrainLoading((state) => state.preparing);
   const refusal = useTerrainLoading(shownRefusal);
   const zoomedOut = useViewAreaStore((state) => state.bounds !== null && state.zoom < meta.terrain.fine_minzoom);
-  const words = terrain ? terrainWords(meta, { summary, preparing, refusal, zoomedOut }) : null;
-  return <LiveNotice testId="coverage-notice">{words}</LiveNotice>;
+  const said = terrain ? terrainWords(meta, { summary, preparing, refusal, zoomedOut }) : null;
+  return (
+    <LiveNotice testId="coverage-notice">
+      {said === null ? null : (
+        <>
+          {said.words}
+          {said.staysBlank ? <StreetsOffer meta={meta} /> : null}
+        </>
+      )}
+    </LiveNotice>
+  );
 }
 
-/** What the coverage notice says about a terrain view on screen, most pressing first, or null for nothing. */
+/**
+ * What the coverage notice says about a terrain view on screen, most
+ * pressing first, or null for nothing. `staysBlank` is true when the words
+ * say the terrain is blank and staying so: a tile given up, or no one-metre
+ * elevation anywhere in view.
+ */
 function terrainWords(
   meta: Meta,
   state: {
@@ -91,30 +136,40 @@ function terrainWords(
     refusal: TerrainRefusal | null;
     zoomedOut: boolean;
   },
-): ReactNode {
+): { words: ReactNode; staysBlank: boolean } | null {
   const { summary, preparing, refusal, zoomedOut } = state;
-  const refused = refusal === null ? null : refusalWords(refusal);
-  if (refused !== null) return refused;
+  if (refusal !== null) {
+    const words = refusalWords(refusal);
+    if (words !== null) return { words, staysBlank: !refusal.retrying };
+  }
   if (preparing) {
-    return (
-      <>
-        <strong>{PREPARING}</strong> The first look at a place can take a few seconds.
-      </>
-    );
+    return {
+      words: (
+        <>
+          <strong>{PREPARING}</strong> The first look at a place can take a few seconds.
+        </>
+      ),
+      staysBlank: false,
+    };
   }
   if (summary.status === "ready" && summary.gaps > 0) {
-    return summary.gaps === summary.cells ? (
-      <>
-        <strong>No one-metre LIDAR here.</strong> The terrain views have nothing to show in this area yet.
-      </>
-    ) : (
-      "Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground."
-    );
+    return summary.gaps === summary.cells
+      ? {
+          words: (
+            <>
+              <strong>No one-metre LIDAR here.</strong> The terrain views have nothing to show in this area yet.
+            </>
+          ),
+          staysBlank: true,
+        }
+      : { words: "Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground.", staysBlank: false };
   }
   if (zoomedOut) {
-    return meta.terrain.overview.built === true
-      ? "Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail."
-      : "Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest.";
+    const words =
+      meta.terrain.overview.built === true
+        ? "Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail."
+        : "Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest.";
+    return { words, staysBlank: false };
   }
   return null;
 }

@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { AVEBURY, openMap, panelTitled } from "./support/app.js";
+import { AVEBURY, drag, openMap, panelTitled } from "./support/app.js";
 import { expect, test } from "./support/fixtures.js";
 import { apiRoute } from "./support/network.js";
 import { answerCompositeTiles, drawCompositeHere, repeated, serveProfile } from "./support/terrain.js";
@@ -57,7 +57,7 @@ test.describe("a refused terrain tile", () => {
     }));
     await openMap(page, `/?panel=none${AVEBURY}`);
     await expect(notice(page)).toHaveText(
-      "Some of the terrain here can't be read just now. Those parts are blank for now.",
+      "Some of the terrain here can't be read just now. Those parts are blank for now. Show the streets",
     );
     // The server said a minute, which is past what a tile waits, so the loader gives each tile up at its first
     // answer and asks for none again. Only the map's tile tracker does, once, a few seconds after the failures.
@@ -71,7 +71,40 @@ test.describe("a refused terrain tile", () => {
     await expect(toast.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(log.finished.length).toBeGreaterThan(firstLook);
     expect(repeated(log.finished).filter(([, count]) => count > 2)).toEqual([]);
-    await expect(notice(page)).toHaveText(/Those parts are blank for now\.$/);
+    await expect(notice(page)).toHaveText(/Those parts are blank for now\. Show the streets$/);
+  });
+
+  test("puts the streets back in one press where blank terrain has left the map empty", async ({ page }) => {
+    await drawCompositeHere(page);
+    await answerCompositeTiles(page, () => ({ status: 503, code: "elevation_unavailable", retryAfter: 60 }));
+    // This address has the streets, the records and the findings off, so nothing is drawn but the terrain.
+    await openMap(page, `/?panel=none${AVEBURY}`);
+    const streets = notice(page).getByRole("button", { name: "Show the streets" });
+    // Pressed with the pointer: the notice lets drags through to the map, and the button takes the pointer itself.
+    await streets.click();
+    await expect(streets).toHaveCount(0);
+    await expect(page).toHaveURL(/o=osm:80,/);
+    // The terrain is as blank as it was, and focus went to the map and wasn't lost with the button.
+    await expect(notice(page)).toHaveText(
+      "Some of the terrain here can't be read just now. Those parts are blank for now.",
+    );
+    await expect(page.locator(".fc-map__pane--main canvas")).toBeFocused();
+  });
+
+  test("lets a drag that starts on the notice move the map under it", async ({ page }) => {
+    await drawCompositeHere(page);
+    await answerCompositeTiles(page, () => ({ status: 503, code: "elevation_unavailable", retryAfter: 60 }));
+    await openMap(page, `/?panel=none${AVEBURY}`);
+    await expect(notice(page)).toBeVisible();
+    const place = () => /m=([^&]*)/.exec(page.url())?.[1];
+    const before = place();
+    expect(before).toBeDefined();
+    const box = await notice(page).boundingBox();
+    if (box === null) throw new Error("The notice has no box.");
+    // On the words, clear of the button under them. A finger on the phone, the mouse on the desktop.
+    const start = { x: box.x + box.width / 2, y: box.y + 14 };
+    await drag(page, start, { x: start.x, y: start.y + 120 });
+    await expect.poll(place).not.toBe(before);
   });
 });
 
@@ -86,7 +119,7 @@ test.describe("terrain the server can't fetch", () => {
     }));
     await openMap(page, `/?panel=none${AVEBURY}`);
     await expect(notice(page)).toHaveText(
-      "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank.",
+      "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank. Show the streets",
     );
     // Long past the map's own second attempt at a failing layer, with the map left where it is.
     await page.waitForTimeout(15_000);
