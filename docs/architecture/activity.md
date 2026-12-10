@@ -193,7 +193,7 @@ Settings refuse to load when the per-address cap is more than a quarter of the p
 
 The feed is the panel at `/activity` (`ActivityPanel.tsx`). It asks `GET /activity` for 30 items at a time (`ACTIVITY_PAGE_SIZE`), newest first, with "Show more" (`useActivityFeed.ts`). A page is used for 30 seconds before it is asked for again, live events aside (`FEED_STALE_MS`).
 
-The filters are "Where" and "What", kept in a zustand store outside the panel (`useFeedFilters`), so the layer panel can open over the feed without losing them. "In the map's view" sends the box the map's markers ask for: `snapBbox` widens the view by half a grid square, because the server matches each event by the centre of its finding's square, and the box is taken 300 ms after the map holds still. "What" offers the kinds in groups, as `/meta`'s `vocab.activity_groups` names them (`vocab.ACTIVITY_GROUPS`, which `vocab._check_complete` holds to every kind the feed lists in exactly one group):
+The filters are "Where" and "What", kept in a zustand store outside the panel (`useFeedFilters`), so the layer panel can open over the feed without losing them. "In the map's view" sends the box the map's markers ask for: `snapBbox` widens the view by half a grid square, because the server matches each event by the centre of its finding's square, and the box is taken 300 ms after the map holds still. "What" offers the kinds in groups, as `vocab.activity_groups` in the API's [`GET /meta`](api.md#the-meta-document) names them (`vocab.ACTIVITY_GROUPS`, which `vocab._check_complete` holds to every kind the feed lists in exactly one group):
 
 | Group | Kinds |
 |---|---|

@@ -52,7 +52,7 @@ The queue and the log describe each target as it is now (`moderation.summarise`,
 
 `POST /reports` takes `{target_kind, target_id, reason, note}` (`moderation.create_report`).
 
-- `reason` is one of `vocab.REPORT_REASONS`, which `/meta` serves as `vocab.report_reasons` with each one's label, hint and `due_hours`.
+- `reason` is one of `vocab.REPORT_REASONS`, which the API's [`GET /meta`](api.md#the-meta-document) serves as `vocab.report_reasons` with each one's label, hint and `due_hours`.
 - `note` is optional and read only by moderators.
 - Something the reporter can't see is 404 `target_not_found`. Reporting one's own account is 422 `cannot_report_self`. The server doesn't refuse a report on one's own work.
 - One open report per reporter and target: a second is 409 `already_reported`, held by the partial unique index `uq_reports_open_per_reporter`. Other people may report the same target.
@@ -254,7 +254,7 @@ A moderator gets Hide on other people's comments and evidence (`HideButton.tsx`,
 
 These rules and words are held by the interface, because no route gives them:
 
-- The number 50 is written as "fifty" by hand in the trusted role's hint in `vocab.ROLES` (served as `vocab.roles`) and in the prose of `people/ProfilePanel.tsx`. A backend test fails if `TRUSTED_AT` stops being 50. The "Could be trusted" list gets the number from `/meta`'s `limits.moderation.trusted_at_points` (`Members.tsx`), and says "enough points" when a server doesn't give it.
+- The number 50 is written as "fifty" by hand in the trusted role's hint in `vocab.ROLES` (served as `vocab.roles`) and in the note above a member's own points, "At fifty, a moderator can make you a trusted member" (`people/ProfilePanel.tsx`). A backend test fails if `TRUSTED_AT` stops being 50. The "Could be trusted" list gets the number from `/meta`'s `limits.moderation.trusted_at_points` (`Members.tsx`), and says "enough points" when a server doesn't give it.
 - Which parts of moderation a role opens: `isModerator`, `isAdmin` and `mayApprovePhotos` in `access.ts`. `isAdmin` decides only whether "No keeper" is offered. What an admin may do to one marking is the finding's `actions.hand_on` and `actions.remove_marking`.
 - When `HideButton` shows itself on a comment or an evidence item: to a moderator through the welcome step who didn't post the thing. Neither carries `actions` for hiding.
 - When upholding offers to hide the target (`mayHide` in `ReportQueue.tsx`).
@@ -292,7 +292,7 @@ The backend's tests are in `backend/tests/moderation/`: who may call each route 
 |---|---|---|
 | Banning from a report or the eligible list | A reported person's card and each "Could be trusted" card link to the lookup, and carry no Ban button of their own. The report queue's answer carries `person_actions` for each reported person, and the interface doesn't read it: where a ban is given waits on the owner. The eligible list carries no `actions` | [Interface leftovers](../plans/interface-leftovers.md) |
 | Hiding a comment or an evidence item | `HideButton.tsx` decides by a rule of its own when to show, because a comment's and an evidence item's `actions` don't say whether hiding is allowed | [Interface leftovers](../plans/interface-leftovers.md) |
-| Roles and words from the server | The prose "fifty" in `people/ProfilePanel.tsx`, which parts of moderation a role opens, and the names of moderation actions and of what they act on are held by the interface, with no route giving them | [Interface leftovers](../plans/interface-leftovers.md) |
+| Roles and words from the server | Two things are still the interface's own. The note above a member's own points says "At fifty, a moderator can make you a trusted member", with the number written into the sentence (`people/ProfilePanel.tsx`) where `/meta`'s `limits.moderation.trusted_at_points` gives it. And which parts of moderation a role opens is decided in `access.ts`, with no route giving it | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 
