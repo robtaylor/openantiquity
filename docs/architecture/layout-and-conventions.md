@@ -494,3 +494,6 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
+- [Decision 0046 — The schema is built on the live database at each deploy, with no migration history](decisions/0046-the-schema-is-built-on-the-live-database-at-each-deploy-with-no-migration-history.md) (Proposed)
+- [Decision 0047 — Ingest fails a run rather than store rows it doubts](decisions/0047-ingest-fails-a-run-rather-than-store-rows-it-doubts.md) (Proposed)
+- [Decision 0071 — The schema step waits at most five seconds for a lock and validates checks outside the locking transaction](decisions/0071-the-schema-step-waits-at-most-five-seconds-for-a-lock-and-validates-checks-outside-the-locking-transaction.md) (Proposed)

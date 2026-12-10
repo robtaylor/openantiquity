@@ -297,3 +297,5 @@ The backend's tests are in `backend/tests/activity/`: the feed and its filters (
 - [Decision 0009 — Contributors are 16 or over and there is no private messaging](decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)
 - [Decision 0019 — Answers and votes keep the weight they were given with](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
+- [Decision 0058 — A step a vote caused names no evidence item](decisions/0058-a-step-a-vote-caused-names-no-evidence-item.md) (Proposed)
+- [Decision 0064 — A live event carries ids alone, is announced only when the signed-out feed lists it, and one address holds few streams](decisions/0064-a-live-event-carries-ids-alone-is-announced-only-when-the-signed-out-feed-lists-it-and-one-address-holds-few-streams.md) (Proposed)
