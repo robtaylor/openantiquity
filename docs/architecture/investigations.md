@@ -202,7 +202,7 @@ A result is `nothing`, `marked` or `skipped`, with `findings_count` and `seconds
 
 ## Scan coverage
 
-The scan coverage overlay is the `coverage` overlay that `/meta` lists, "Scan coverage" (`layers.py`), filled from `GET /squares/coverage`. How the map asks for it and draws it, and what a failed request does, is in [Map](map.md). The scan panel offers the overlay's switch with its status line (`ScanCoverageStatus.tsx`), and a result saved, at once or from a draft after sign-in, asks for coverage again.
+The scan coverage overlay is the `coverage` overlay that the API's [`GET /meta`](api.md#the-meta-document) lists, "Scan coverage" (`layers.py`), filled from `GET /squares/coverage`. How the map asks for it and draws it, and what a failed request does, is in [Map](map.md). The scan panel offers the overlay's switch with its status line (`ScanCoverageStatus.tsx`), and a result saved, at once or from a draft after sign-in, asks for coverage again.
 
 Coverage counts each person's result as given, without skips. A square someone marked stays marked after the finding marked there is hidden, withdrawn or deleted, and the answer shows no more than that somebody marked something in a 1 km square.
 
