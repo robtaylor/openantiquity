@@ -1,6 +1,6 @@
 # Plan — AI-written work under a machine account: the owner reviews it in GitHub before it lands
 
-**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS0 and WS1 were done the same night: the gates' change is on `main` as `607d51b`, and the outsider's tests were run. The account has no access yet. Choice 5 is answered and done, and choice 6 comes before the account is given any.
+**Status:** Active. The owner agreed the direction on 2026-12-10 and made the account that evening. WS0 and WS1 were done the same night: the gates' change is on `main` as `607d51b`, and the outsider's tests were run. The account has no access yet. Choice 5 is answered and done. Choice 6 was answered on 2026-12-11: WS4 is built before the account is given any.
 
 ## Goal
 
@@ -20,6 +20,7 @@ No decision record covers this yet. One is written with the issue agent's, once 
 - WS0: done. With the owner's word, the account opened pull request 70 from a fork and issue 71, and tried three labels. Each came out as intended, and both were closed.
 - WS1: done, on `main` as `607d51b` through pull request 69. Its review found more than the plan had: see "What was checked" and choices 5 and 6. The owner's own run of `template-check.yml` by hand ran its job under the new condition.
 - Choice 5: the owner chose to remove the runs, and the nineteen that could do harm were deleted that night. The runbook, under "What can only be checked on the real platform", lists them and what is left.
+- Choice 6: on 2026-12-11 the owner chose to build WS4 first, in the words "we should only build the last review by a maintainer".
 - WS2 to WS5: not started.
 
 ## What was checked
@@ -101,13 +102,25 @@ The job that already checks the agent's work and pushes it opens the pull reques
 
 ### WS4 — An approval names the commit
 
-**Status:** Not started. It takes up the follow-up in the issue agent's plan, "A preview of the commit a maintainer read".
+**Status:** Not started. The owner chose on 2026-12-11 to build it before the invitation.
 
-A preview of an AI-written branch deploys the commit the owner's approving review names, in place of whatever the head is when a label is read.
+A preview of an AI-written branch deploys the commit the owner's approving review names, in place of whatever the head is when a label is read. A push after the review changes the head, so nothing is built until the owner reviews the new commit.
+
+The rule as put to the owner, who has not yet confirmed its details:
+
+- It applies to a pull request from a branch under `claude/` that a maintainer didn't open. `plan` gives `deploy` only when the maintainer's latest review that approves or asks for changes is an approval, hasn't been dismissed, and names the head commit. A plain comment builds nothing.
+- The `preview` label still starts the run. GitHub runs a review's event in the pull request's own context, which the `preview` environment refuses. The owner approves and then adds the label.
+- A maintainer's own branches build as now.
+
+To settle first, on GitHub: that a review submitted from a page opened before a push names the commit the page showed, and not the newer one. If it names the newer one, a review closes no more than the label does.
+
+It leans on WS3. GitHub doesn't let an author approve their own pull request, and the fix run opens its pull requests under the owner's login until WS3. Those keep the label, and the gap, until the fix run opens them as the account.
 
 **Exit criteria:**
 
+- A review submitted from a page opened before a push names the older commit. Seen on GitHub.
 - A push after the approval gets no preview until the owner approves the new head.
+- The label on an account's pull request with no approval of its head deploys nothing, and the comment says what is missing.
 
 ### WS5 — The record
 
@@ -122,7 +135,7 @@ A decision record, the issue agent's area doc and runbook, and the plan's line t
 3. **A token or an app for the fix run.** The account's classic token in Actions lasts until it expires and reaches all the account can. An app of the owner's own gives the fix run a token that lasts an hour and can do one thing, but its pull requests would come from a second identity. Recommended: the account's token, kept to one job, since one identity for all AI-written work is what was agreed.
 4. **Who a session's commits are by.** Recommended: the account, with the `Co-developed-by` line, so the owner's name is on what the owner wrote. Answered on 2026-12-10: the owner gave the address the account's commits carry, a project alias of their own.
 5. **The runs made before WS1.** Such a run keeps the workflow file of its day, and anyone with write access can run it again for 30 days. An old `deploy.yml` run would have put its commit live and run its release command against the live database. Answered on 2026-12-10: remove the runs. Nineteen were deleted that night, as the owner: all seven `deploy.yml` runs, the seven `template-check.yml` runs and the one `agent-lockdown-check.yml` run on `main`, and the four `agent-look.yml` runs from before commit `d77357b`. Each of the others was read for what a re-run could do. The agent's other runs refuse a later attempt or skipped every job. A run from a branch is refused its environment when run again, seen on the owner's re-run of a template check from a branch. The previews' 45 older runs on `pull_request_target` stay until 2027-01-09. One of them could put back on a preview a commit a maintainer had deployed there, and no other. Deleting them too is open to the owner.
-6. **A push between the owner's reading and the label.** The `preview` label deploys the head as it is when the label is read. Today only a maintainer or an agent's run can push under `claude/`, and the label waits while a fix run may still write. A collaborator can push at any moment, so a commit the owner hasn't read could be deployed to a preview, which holds a day-old copy of the live data. WS4 closes it. Recommended: WS4's code lands before the invitation, and its exit criterion is seen on the account's first pull request. The other answer is to accept the gap until WS4, with the owner checking the head on the pull request's page before adding the label.
+6. **A push between the owner's reading and the label.** The `preview` label deploys the head as it is when the label is read. Today only a maintainer or an agent's run can push under `claude/`, and the label waits while a fix run may still write. A collaborator can push at any moment, so a commit the owner hasn't read could be deployed to a preview, which holds a day-old copy of the live data. Answered on 2026-12-11: WS4 is built before the invitation.
 
 ## Risks
 
