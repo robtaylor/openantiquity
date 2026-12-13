@@ -404,6 +404,7 @@ The tests of `agent_runner.py` are four files, `backend/tests/infra/test_agent_r
 | The key proxy and the scripted stand-in for the API | `infra/agent_api.py` |
 | The probe the check runs in the sandbox | `infra/agent_probe.py` |
 | No preview of a branch while a fix run may write it | `infra/preview_pr.py` |
+| No preview of an agent's branch that someone other than a maintainer opened a pull request from, but at a commit a maintainer approved | `infra/preview_pr.py` |
 | No cache in a job that holds a secret or may write, in every workflow | `backend/tests/infra/test_workflow_caches.py` |
 | The self-test's canaries and judge: `plant` and `selftest` | `infra/agent_issue.py` |
 | The issue forms | `.github/ISSUE_TEMPLATE/` |

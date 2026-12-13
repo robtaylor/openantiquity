@@ -9,8 +9,8 @@
 #
 #   decide   no environment and no secret. Reads from GitHub who is behind
 #            the event, what the pull request changes and which fix runs
-#            haven't finished, and gives a plan: deploy, release, ask, wait
-#            or none
+#            haven't finished, and gives a plan: deploy, release, ask,
+#            review, wait or none
 #   slots    the `preview` environment, and the eleven tokens in the two
 #            steps that release or claim a slot. Never checks out the pull
 #            request
@@ -32,6 +32,11 @@
 # the label on that branch deploys nothing, and is added again afterwards.
 # The list of a workflow's runs is public, so `decide` needs no permission
 # to read it.
+# A collaborator can push to a branch under `claude/` at any moment. So when
+# someone other than a maintainer opened the pull request from such a
+# branch, the label deploys the head only if the last review a maintainer
+# sent is an approval that names it (Decision 0046). `decide` reads the
+# reviews with the permission it has to read pull requests.
 # Closing releases the slot whoever closes it, and so does a run that finds
 # the pull request closed or its base moved off `main`. A pull request that
 # changes only documents gets no preview and gives up the one it had. A run

@@ -173,6 +173,8 @@ DOCS = files("docs/DESIGN.md")
 FIX_RUNS = f"repos/{REPO}/actions/workflows/agent-fix.yml/runs"
 # Every status GitHub gives a run that hasn't finished.
 UNFINISHED = ["requested", "waiting", "pending", "queued", "in_progress"]
+REVIEW_PAGES = load_script(SCRIPT).REVIEW_PAGES
+REVIEWERS_ASKED = load_script(SCRIPT).REVIEWERS_ASKED
 
 
 def fix_run(issue: int = 12, **given: Any) -> dict[str, Any]:
@@ -191,14 +193,39 @@ def fix_runs(gh: Gh, **listed: list[Any] | str) -> None:
     gh.answer("GET", FIX_RUNS, runs=listed)
 
 
+REVIEWS = f"repos/{REPO}/pulls/7/reviews"
+EARLIER = "2026-12-01T10:00:00Z"
+LATER = "2026-12-01T11:00:00Z"
+
+
+def review(
+    login: str | None, state: str = "APPROVED", commit: str | None = HEAD, at: Any = EARLIER
+) -> dict[str, Any]:
+    """A review as GitHub lists it. No login is an account that has since been deleted."""
+    user = {"login": login, "type": "User"} if login is not None else None
+    return {"id": 1, "user": user, "state": state, "commit_id": commit, "submitted_at": at}
+
+
+def paged(every: list[Any]) -> list[list[Any]]:
+    """A list as GitHub pages it, a hundred to a page. One that fills its last page ends with an empty
+    page, as GitHub's does."""
+    return [every[i : i + 100] for i in range(0, len(every) + 1, 100)]
+
+
+def reviews(gh: Gh, *listed: Any) -> None:
+    """The pull request's reviews as GitHub lists them."""
+    gh.answer("GET", REVIEWS, pages=paged(list(listed)))
+
+
 def ready(gh: Gh, *maintainers: str, changes: list[dict[str, Any]] = CODE) -> None:
     """An open pull request at HEAD, changing `changes`, with each of `maintainers` given the admin role.
 
-    No fix run is unfinished.
+    No fix run is unfinished, and nobody has reviewed it.
     """
     pull(gh)
     changed(gh, changes)
     fix_runs(gh)
+    reviews(gh)
     for login in maintainers:
         permission(gh, login, "admin")
 
@@ -327,13 +354,18 @@ def test_the_branch_s_name_is_never_printed(gh: Gh) -> None:
 # plan: the label
 
 
-def test_the_label_deploys_whatever_the_branch_and_author(gh: Gh) -> None:
+@pytest.mark.parametrize("author", ["an-agent[bot]", "x", "carol"])
+def test_the_label_deploys_a_branch_outside_claude_whoever_opened_the_pull_request(
+    gh: Gh, author: str
+) -> None:
+    """Only the owner can push there, so every commit on it is a maintainer's and no review is read."""
     ready(gh, "carol")
 
-    result = labelled(gh, sender="carol", actor="carol", author="an-agent[bot]", head_ref="claude/x")
+    result = labelled(gh, sender="carol", actor="carol", author=author, head_ref="feature")
 
     assert result.returncode == 0, result.stderr
     assert outputs(result) == {"plan": "deploy"}
+    assert gh.asked(REVIEWS) == 0
 
 
 def test_the_label_on_a_change_to_documents_alone_releases(gh: Gh) -> None:
@@ -354,11 +386,390 @@ def test_the_label_needs_a_maintainer_to_have_added_it_and_run_it(gh: Gh, who: s
     assert outputs(labelled(gh, **given)) == {"plan": "ask"}
 
 
+# plan: a maintainer's approval names the commit
+
+
+def collaborators(gh: Gh) -> None:
+    """Carol is a maintainer. The robot and Bob are collaborators, as a machine account is: each has
+    write access. The robot opened the pull request from a branch under `claude/`."""
+    ready(gh, "carol")
+    permission(gh, "robot", "write")
+    permission(gh, "bob", "write")
+
+
+def label_on_the_robot_s(gh: Gh, **given: str) -> subprocess.CompletedProcess[str]:
+    """Carol's label on the robot's pull request, unless told otherwise."""
+    values = {"sender": "carol", "actor": "carol", "author": "robot", "head_ref": "claude/x"} | given
+    return labelled(gh, **values)
+
+
+@pytest.mark.parametrize("head_ref", ["claude/x", "Claude/x", "claude/issue-12"])
+def test_the_label_deploys_a_collaborator_s_branch_at_the_commit_a_maintainer_approved(
+    gh: Gh, head_ref: str
+) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"))
+
+    result = label_on_the_robot_s(gh, head_ref=head_ref)
+
+    assert result.returncode == 0, result.stderr
+    assert outputs(result) == {"plan": "deploy"}
+
+
+@pytest.mark.parametrize("head_ref", ["claude/x", "Claude/x", "CLAUDE/issue-12"])
+def test_the_label_alone_deploys_nothing_of_a_collaborator_s_branch(gh: Gh, head_ref: str) -> None:
+    """A collaborator can push to the branch at any moment, so the label says too little about which
+    commit the maintainer read. That holds in any case of the branch's name."""
+    collaborators(gh)
+
+    result = label_on_the_robot_s(gh, head_ref=head_ref)
+
+    assert result.returncode == 0, result.stderr
+    assert outputs(result) == {"plan": "review"}
+
+
+def test_an_approval_of_an_earlier_commit_deploys_nothing(gh: Gh) -> None:
+    """A push after the approval: the head is no longer the commit the maintainer approved."""
+    collaborators(gh)
+    reviews(gh, review("carol", commit=OTHER))
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": "review"}
+    assert "another commit" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "approval",
+    [
+        review("carol", commit=None),
+        {key: value for key, value in review("carol").items() if key != "commit_id"},
+    ],
+    ids=["none", "no-such-key"],
+)
+def test_an_approval_that_names_no_commit_deploys_nothing(gh: Gh, approval: dict[str, Any]) -> None:
+    """GitHub's reference for its API says it gives none once the commit is gone from the repository."""
+    collaborators(gh)
+    reviews(gh, approval)
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "review"}
+
+
+@pytest.mark.parametrize("state", ["CHANGES_REQUESTED", "DISMISSED", "SOMETHING_NEW"])
+def test_a_maintainer_s_later_review_that_isnt_an_approval_withdraws_theirs(gh: Gh, state: str) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"), review("carol", state=state, at=LATER))
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": "review"}
+    assert "isn't an approval" in result.stderr
+
+
+def test_the_last_review_is_the_one_sent_last_wherever_it_is_listed(gh: Gh) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol", state="CHANGES_REQUESTED", at=LATER), review("carol"))
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "review"}
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        review("carol", state="COMMENTED", commit=OTHER, at=LATER),
+        review("carol", state="PENDING", commit=OTHER, at=None),
+        review("bob", state="CHANGES_REQUESTED", at=LATER),
+        review("a-reviewer[bot]", state="CHANGES_REQUESTED", at=LATER),
+        review(None, state="CHANGES_REQUESTED", at=LATER),
+    ],
+    ids=[
+        "a-plain-comment",
+        "a-draft-nobody-sent",
+        "a-collaborator-s-objection",
+        "a-bot-s-objection",
+        "a-deleted-account-s-objection",
+    ],
+)
+def test_a_later_review_that_is_no_maintainer_s_verdict_leaves_the_approval_standing(
+    gh: Gh, later: dict[str, Any]
+) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"), later)
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "deploy"}
+    # A bot's login is nobody's, so GitHub isn't asked about it.
+    assert gh.asked(f"repos/{REPO}/collaborators/a-reviewer[bot]/permission") == 0
+
+
+@pytest.mark.parametrize("login", ["bob", "a-reviewer[bot]", "robot"])
+def test_an_approval_by_anyone_but_a_maintainer_counts_for_nothing(gh: Gh, login: str) -> None:
+    """A collaborator's, a bot's, or the author's own, should GitHub ever list one."""
+    collaborators(gh)
+    reviews(gh, review(login))
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": "review"}
+    assert login in result.stderr
+
+
+def test_another_maintainer_s_approval_serves_the_one_who_adds_the_label(gh: Gh) -> None:
+    collaborators(gh)
+    permission(gh, "dave", "admin")
+    reviews(gh, review("dave"))
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "deploy"}
+
+
+def test_another_maintainer_s_later_objection_withdraws_the_approval(gh: Gh) -> None:
+    collaborators(gh)
+    permission(gh, "dave", "admin")
+    reviews(gh, review("carol"), review("dave", state="CHANGES_REQUESTED", at=LATER))
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "review"}
+
+
+@pytest.mark.parametrize(
+    "against", [{"state": "CHANGES_REQUESTED"}, {"commit": OTHER}], ids=["an-objection", "another-commit"]
+)
+@pytest.mark.parametrize(("approver", "objector"), [("carol", "dave"), ("dave", "carol")])
+@pytest.mark.parametrize("approval_listed_first", [True, False])
+def test_of_two_maintainers_reviews_sent_in_one_second_the_one_against_counts(
+    gh: Gh, against: dict[str, Any], approver: str, objector: str, approval_listed_first: bool
+) -> None:
+    """Whichever is listed first, and whichever of their names sorts first."""
+    collaborators(gh)
+    permission(gh, "dave", "admin")
+    both = [review(approver), review(objector, **against)]
+    reviews(gh, *(both if approval_listed_first else reversed(both)))
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "review"}
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [{"fail": "gh: boom (HTTP 500)"}, {"text": "not json"}, {"pages": [{"not": "a list"}]}],
+    ids=["failing", "not-json", "not-a-list"],
+)
+def test_a_list_of_reviews_github_doesnt_give_approves_nothing(gh: Gh, answer: dict[str, Any]) -> None:
+    """Any doubt is a no, and the run still says what it waits for."""
+    collaborators(gh)
+    gh.answer("GET", REVIEWS, **answer)
+
+    result = label_on_the_robot_s(gh)
+
+    assert result.returncode == 0, result.stderr
+    assert outputs(result) == {"plan": "review"}
+    assert "didn't list" in result.stderr
+    assert_no_runner_commands(result.stderr)
+
+
+@pytest.mark.parametrize(
+    "unreadable",
+    [
+        "a review",
+        {key: value for key, value in review("carol").items() if key != "state"},
+        review("carol") | {"state": 7},
+        review("carol", at=None),
+        review("carol", at="yesterday"),
+        review("carol", at=20261201),
+        review("carol", at=f"{EARLIER} or so"),
+    ],
+    ids=[
+        "not-a-review",
+        "no-state",
+        "a-state-in-digits",
+        "no-time",
+        "a-time-in-words",
+        "a-time-in-digits",
+        "a-time-with-more-after-it",
+    ],
+)
+def test_a_review_that_cant_be_read_approves_nothing(gh: Gh, unreadable: Any) -> None:
+    """Even beside an approval of the head that can be read."""
+    collaborators(gh)
+    reviews(gh, review("carol"), unreadable)
+
+    result = label_on_the_robot_s(gh)
+
+    assert result.returncode == 0, result.stderr
+    assert outputs(result) == {"plan": "review"}
+    assert "can't be read" in result.stderr
+    assert_no_runner_commands(result.stderr)
+
+
+@pytest.mark.parametrize("user", [{}, {"login": 7}, {"login": None}, "carol", 7])
+def test_a_review_whose_sender_cant_be_read_approves_nothing(gh: Gh, user: Any) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"), review("x", state="COMMENTED") | {"user": user})
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "review"}
+
+
+@pytest.mark.parametrize(
+    "behind", [[], [review("carol", state="CHANGES_REQUESTED", at=LATER)]], ids=["nothing", "an-objection"]
+)
+def test_reviews_that_fill_every_page_read_approve_nothing(gh: Gh, behind: list[Any]) -> None:
+    """What is read holds an approval of the head. A full last page may have a maintainer's later
+    objection behind it, and nothing says whether it does."""
+    collaborators(gh)
+    full = [review("carol", state="COMMENTED")] * 100
+    read = [[review("carol"), *full[1:]], *[full] * (REVIEW_PAGES - 1)]
+    gh.answer("GET", REVIEWS, pages=[*read, behind])
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": "review"}
+    assert gh.asked(REVIEWS) == REVIEW_PAGES
+
+
+def test_a_last_page_short_of_full_is_the_end_of_the_reviews(gh: Gh) -> None:
+    collaborators(gh)
+    full = [review("carol", state="COMMENTED")] * 100
+    gh.answer("GET", REVIEWS, pages=[*[full] * (REVIEW_PAGES - 1), [*full[2:], review("carol")]])
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "deploy"}
+
+
+@pytest.mark.parametrize(
+    ("others", "expected"),
+    [(REVIEWERS_ASKED - 1, "deploy"), (REVIEWERS_ASKED, "review"), (REVIEWERS_ASKED + 1, "review")],
+    ids=["one-fewer", "as-many", "one-more"],
+)
+def test_an_approval_behind_as_many_other_reviewers_as_are_asked_about_approves_nothing(
+    gh: Gh, others: int, expected: str
+) -> None:
+    """Anyone may review a public pull request, and each reviewer costs GitHub a question."""
+    collaborators(gh)
+    strangers = [f"stranger-{n}" for n in range(others)]
+    reviews(gh, review("carol"), *(review(login, at=LATER) for login in strangers))
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": expected}
+    asked = sum(gh.asked(f"repos/{REPO}/collaborators/{login}/permission") for login in strangers)
+    assert asked <= REVIEWERS_ASKED
+
+
+def test_a_reviewer_counts_once_and_is_asked_about_once_however_often_they_reviewed(gh: Gh) -> None:
+    collaborators(gh)
+    often = [review("bob", state="CHANGES_REQUESTED", at=LATER)] * (REVIEWERS_ASKED + 1)
+    reviews(gh, review("carol"), *often)
+
+    assert outputs(label_on_the_robot_s(gh)) == {"plan": "deploy"}
+    assert gh.asked(f"repos/{REPO}/collaborators/bob/permission") == 1
+    assert gh.asked(f"repos/{REPO}/collaborators/carol/permission") == 1
+
+
+def test_the_label_on_a_maintainer_s_own_agent_branch_needs_no_review(gh: Gh) -> None:
+    """GitHub lets nobody approve their own pull request, so it deploys on the label as before. A
+    maintainer opens the pull request for a fix run's branch."""
+    ready(gh, "carol")
+
+    result = labelled(gh, sender="carol", actor="carol", author="carol", head_ref="claude/x")
+
+    assert result.returncode == 0, result.stderr
+    assert outputs(result) == {"plan": "deploy"}
+    assert gh.asked(REVIEWS) == 0
+
+
+def test_a_maintainer_s_agent_branch_needs_the_approval_when_github_wont_say_who_they_are(gh: Gh) -> None:
+    """Any doubt is a no. Dave is a maintainer, but the question about him fails, so Carol approves his
+    pull request before her label deploys it."""
+    ready(gh, "carol")
+    gh.answer("GET", f"repos/{REPO}/collaborators/dave/permission", fail="gh: boom (HTTP 500)")
+
+    assert outputs(label_on_the_robot_s(gh, author="dave")) == {"plan": "review"}
+
+    reviews(gh, review("carol"))
+
+    assert outputs(label_on_the_robot_s(gh, author="dave")) == {"plan": "deploy"}
+
+
+@pytest.mark.parametrize("author", ["an-agent[bot]", "nobody-github-knows"])
+def test_an_agent_s_branch_opened_by_a_bot_or_a_stranger_needs_the_approval_too(gh: Gh, author: str) -> None:
+    ready(gh, "carol")
+
+    assert outputs(label_on_the_robot_s(gh, author=author)) == {"plan": "review"}
+
+    reviews(gh, review("carol"))
+
+    assert outputs(label_on_the_robot_s(gh, author=author)) == {"plan": "deploy"}
+
+
+@pytest.mark.parametrize("action", ["opened", "reopened", "synchronize"])
+def test_a_push_to_a_collaborator_s_agent_branch_asks_for_a_review_and_reads_none(
+    gh: Gh, action: str
+) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"))
+
+    result = plan(gh, action=action, sender="robot", actor="robot", author="robot", head_ref="claude/x")
+
+    assert outputs(result) == {"plan": "review"}
+    assert gh.asked(REVIEWS) == 0
+
+
+def test_a_collaborator_s_push_to_an_agent_branch_a_maintainer_opened_asks_for_the_label(gh: Gh) -> None:
+    """As a push to a fix run's pull request would be. The comment mustn't ask the maintainer to approve
+    their own pull request, which GitHub refuses."""
+    collaborators(gh)
+
+    result = plan(gh, sender="robot", actor="robot", author="carol", head_ref="claude/x")
+
+    assert outputs(result) == {"plan": "ask"}
+    assert gh.asked(REVIEWS) == 0
+
+
+@pytest.mark.parametrize("who", [("sender",), ("actor",), ("sender", "actor")], ids="-".join)
+def test_an_approved_head_still_needs_a_maintainer_to_have_added_the_label_and_run_it(
+    gh: Gh, who: tuple[str, ...]
+) -> None:
+    """A collaborator's label deploys nothing. Nor does a maintainer's, in a run a collaborator ran again
+    in full. Neither reads the reviews or the fix runs."""
+    collaborators(gh)
+    reviews(gh, review("carol"))
+    fix_runs(gh, in_progress=[fix_run(12)])
+
+    result = label_on_the_robot_s(gh, head_ref="claude/issue-12", **dict.fromkeys(who, "robot"))
+
+    assert outputs(result) == {"plan": "review"}
+    assert gh.asked(REVIEWS) == 0
+    assert gh.asked(FIX_RUNS) == 0
+
+
+def test_a_fix_run_holds_a_collaborator_s_branch_before_any_review_is_read(gh: Gh) -> None:
+    collaborators(gh)
+    reviews(gh, review("carol"))
+    fix_runs(gh, in_progress=[fix_run(12)])
+
+    result = label_on_the_robot_s(gh, head_ref="claude/issue-12")
+
+    assert outputs(result) == {"plan": "wait"}
+    assert gh.asked(REVIEWS) == 0
+
+
+def test_what_a_review_says_is_never_printed(gh: Gh) -> None:
+    """Anyone may send a review, and its body is theirs. The script reads no body today."""
+    collaborators(gh)
+    reviews(
+        gh,
+        review("carol") | {"body": "::error::boom"},
+        review("x", at=LATER) | {"body": "##[error]boom"},
+    )
+
+    result = label_on_the_robot_s(gh)
+
+    assert outputs(result) == {"plan": "deploy"}
+    assert "boom" not in result.stdout + result.stderr
+
+
 # plan: a branch a fix run is writing
 
 
 def label_by_carol(gh: Gh, head_ref: str = "claude/issue-12") -> subprocess.CompletedProcess[str]:
-    return labelled(gh, sender="carol", actor="carol", author="an-agent[bot]", head_ref=head_ref)
+    """Carol's label on the pull request she opened from the branch, as a maintainer does for a fix run's."""
+    return labelled(gh, sender="carol", actor="carol", author="carol", head_ref=head_ref)
 
 
 @pytest.mark.parametrize("status", UNFINISHED)
@@ -603,7 +1014,7 @@ def test_a_label_from_someone_who_may_not_deploy_asks_whatever_the_runs(gh: Gh) 
     permission(gh, "bob", "triage")
     fix_runs(gh, in_progress=[fix_run(12)])
 
-    result = labelled(gh, sender="bob", actor="bob", author="x", head_ref="claude/issue-12")
+    result = labelled(gh, sender="bob", actor="bob", author="carol", head_ref="claude/issue-12")
 
     assert outputs(result) == {"plan": "ask"}
     assert gh.asked(FIX_RUNS) == 0
@@ -972,12 +1383,7 @@ def comments(
     """The pull request as it is now, and its comments: `before` of other people's, then `existing`."""
     pull(gh, state=state, head=head, base=base)
     others = [{"id": 1000 + n, "user": {"login": "someone"}, "body": "hello"} for n in range(before)]
-    every = [*others, *existing]
-    gh.answer(
-        "GET",
-        f"repos/{REPO}/issues/7/comments",
-        pages=[every[i : i + 100] for i in range(0, len(every) + 1, 100)],
-    )
+    gh.answer("GET", f"repos/{REPO}/issues/7/comments", pages=paged([*others, *existing]))
     gh.answer("POST", f"repos/{REPO}/issues/7/comments", json={})
     for found in existing:
         gh.answer("PATCH", f"repos/{REPO}/issues/comments/{found['id']}", json={})
@@ -1049,6 +1455,31 @@ def test_a_run_that_may_not_deploy_asks_for_a_maintainer_s_reading_and_the_label
 
 
 WAIT = {"action": "labeled", "plan": "wait", "slots_result": "skipped", "deploy_result": "skipped", "url": ""}
+REVIEW = WAIT | {"plan": "review"}
+
+
+def test_a_run_that_waits_for_a_review_says_what_a_maintainer_does(gh: Gh) -> None:
+    comments(gh)
+
+    result = comment(gh, **REVIEW)
+
+    assert result.returncode == 0, result.stderr
+    body = written(gh)
+    assert COMMIT_LINK in body
+    assert "waits for a maintainer" in body
+    assert "approves that commit" in body
+    assert "`preview` label" in body
+    # A review is recorded against the newest commit, whatever the page showed.
+    assert "reload" in body
+
+
+def test_a_wait_for_a_review_of_a_pull_request_closed_since_writes_nothing(gh: Gh) -> None:
+    comments(gh, ours(9), state="closed")
+
+    result = comment(gh, **REVIEW)
+
+    assert result.returncode == 0, result.stderr
+    assert gh.writes() == []
 
 
 def test_a_label_added_while_a_fix_run_writes_the_branch_is_told_why_there_is_no_preview(gh: Gh) -> None:
@@ -1064,6 +1495,8 @@ def test_a_label_added_while_a_fix_run_writes_the_branch_is_told_why_there_is_no
     assert "fix run" in body
     assert "has finished" in body
     assert "`preview` label" in body
+    # A pull request someone else opened needs the approval before the label is added again.
+    assert "a maintainer approves that commit" in body
     assert "fly.dev" not in body
 
 
@@ -1209,6 +1642,17 @@ def test_a_run_that_couldnt_decide_says_so_with_the_run(gh: Gh, plan_given: str)
     assert COMMIT_LINK in body
     assert RUN_URL in body
     assert "label" not in body
+
+
+def test_a_run_that_couldnt_decide_says_so_even_of_a_closed_pull_request(gh: Gh) -> None:
+    """A run that failed before it could release may have left the slot held."""
+    comments(gh, ours(9), state="closed")
+
+    comment(gh, plan="", slots_result="skipped", deploy_result="skipped", url="")
+
+    (patch,) = gh.writes()
+    assert patch[2] == "PATCH"
+    assert "couldn't decide" in written(gh)
 
 
 @pytest.mark.parametrize("now", [{"head": OTHER}, {"state": "closed"}], ids=["moved-on", "closed"])

@@ -172,7 +172,7 @@ The packages of `backend/src/fieldclub/`:
 | `fly/preview.toml` | The web app's configuration for a pull request's preview, deployed by `fly_previews.py` |
 | `fly/preview-slots.toml` | The ten preview slots and their database machines, read by `fly_previews.py`. It isn't a `fly.toml` |
 | `fly_previews.py` | Gives a pull request one of ten preview slots, deploys it there and gives the slot up, for `.github/workflows/preview.yml` and by hand. The workflow runs `main`'s copy and hands it the pull request's checkout as a folder to build |
-| `preview_pr.py` | Decides, for `.github/workflows/preview.yml`, whether a run deploys, releases, asks a maintainer, waits for a fix run or does nothing, and writes the preview's comment |
+| `preview_pr.py` | Decides, for `.github/workflows/preview.yml`, whether a run deploys, releases, asks a maintainer, asks for a maintainer's approval, waits for a fix run or does nothing, and writes the preview's comment |
 | `fly/snapshot.sh`, `fly/snapshot.toml`, `fly_snapshot.py` | The nightly copy of the live database into the previews' template: the copy, run in the PostGIS image, its settings, and the script that keeps its daily machine and reads the template's age |
 | `fly-secrets.sh` | Sets an app's secrets on Fly without showing them |
 | `refresh_issue.py` | Keeps one GitHub issue open while the nightly refresh is behind |
@@ -491,6 +491,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 - [Decision 0018 — Hosting moves to Fly.io with Managed Postgres and Tigris](decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.md)
 - [Decision 0025 — Spend on Fly is watched by hand each week and bounded by limits](decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.md)
 - [Decision 0045 — A maintainer's pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one](decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)
+- [Decision 0046 — A preview of an agent's branch that someone other than a maintainer opened needs a maintainer's approval naming its head](decisions/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md), which `infra/preview_pr.py` follows when the `preview` label is added.
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
