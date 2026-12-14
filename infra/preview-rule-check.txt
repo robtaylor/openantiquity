@@ -1,1 +1,1 @@
-A line for the first commit of a test of the previews' approval rule.
+A line for the second commit, pushed after the first was approved.
