@@ -527,6 +527,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | A contact mailbox on the site's own domain | `FIELDCLUB_CONTACT` is still `fieldclub@shape.build` | [Owner actions](../plans/owner-actions.md) |
 | The copyright holder | The copyright line names the contributors until an operating entity is chosen | [Owner actions](../plans/owner-actions.md), WS14 |
 | Publishing the docs site | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py` | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) |
+| mdBook in CI | Not built. CI installs no mdBook, so the tests that build a site skip there. A pinned mdBook, checked by its hash, is designed for CI's Docs job | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md), WS4 |
 
 ## Decisions behind this
 
