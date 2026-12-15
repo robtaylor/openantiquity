@@ -208,14 +208,14 @@ Follow-ups, not part of this workstream and not built:
 
 ### WS8 — A maintainer's go-ahead review in place of the label
 
-**Status:** In flight. Built and tested against stand-ins on 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)), not yet on `main`. A maintainer's review naming the head, an approval or an unedited comment whose first line is `/preview`, starts CI and the preview, and reaches the previews' workflow through CI's run for it on `workflow_run`.
+**Status:** In flight. Built and tested against stand-ins on 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)), on `main` since that night as `945c891`, and first seen on GitHub then, on the owner's own pull request 98. A maintainer's review naming the head, an approval or an unedited comment whose first line is `/preview`, starts CI and the preview, and reaches the previews' workflow through CI's run for it on `workflow_run`.
 
 **Steps, in order:**
 
-1. The owner decides whether the Actions policy "Previews may run on pull_request_target" is widened for `workflow_run`. GitHub's documentation calls its list of events an allow-list, so the review path doesn't run until then, and the change isn't landed before it.
-2. Land it on `main`.
-3. Delete the label `preview` from the repository: it starts nothing once this is on `main`.
-4. See on GitHub what [`infra/README.md`](../../infra/README.md), "What can only be checked on the real platform", lists for the go-ahead.
+1. The owner decides whether the Actions policy "Previews may run on pull_request_target" is widened for `workflow_run`. GitHub's documentation calls its list of events an allow-list, so the review path doesn't run until then. Done on 2026-12-15: the owner agreed, and the policy lists both events.
+2. Land it on `main`. Done on 2026-12-15, as `945c891`, through pull request 95.
+3. Delete the label `preview` from the repository: it starts nothing once this is on `main`. Done the same night.
+4. See on GitHub what [`infra/README.md`](../../infra/README.md), "What can only be checked on the real platform", lists for the go-ahead. Begun on 2026-12-15: a `/preview` review on pull request 98 reached the previews' workflow, which kept the preview that already served the head. That list says what is still to see, and none of the exit criteria below is met yet.
 
 **Exit criteria:** a `/preview` review on an agent's pull request deploys its head and runs CI; an approval does too; a review by anyone but the owner runs no job of the previews' workflow; a review of a closed pull request releases nothing it doesn't hold.
 

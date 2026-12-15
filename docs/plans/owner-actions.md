@@ -1105,7 +1105,7 @@ Done on 2026-12-06:
 
 - **Three rulesets.** Only a repository admin updates or deletes `main`, creates, updates or deletes a branch outside `claude/`, or touches a tag.
 - **An environment `agent`**, which only runs from `main` can use.
-- **A policy** that allows the previews' workflow, and no other, to run on `pull_request_target`.
+- **A policy** that allows the previews' workflow, and no other, to run on `pull_request_target`. Since 2026-12-15, on the owner's yes, it allows `workflow_run` for that workflow too.
 - **The login token.** The owner ran `claude setup-token` and put the value in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`. It was piped to the `agent` environment unread. The run that only reads an issue uses it.
 - **An API key for the run that writes code.** The owner made a workspace for the agent in the [Claude Console](https://console.anthropic.com/) and a key in it, and put the key in `.env` as `ANTHROPIC_API_KEY`. It was piped to the `agent` environment unread. No workflow reads it yet. A run that writes code costs roughly a dollar on Sonnet 5.5, so a monthly spending limit of a few tens of dollars on the workspace covers ordinary use and caps what a leaked key could cost. Whether the workspace has one can't be seen from the repository.
 
