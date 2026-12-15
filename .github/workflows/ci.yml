@@ -338,12 +338,39 @@ jobs:
       # Every page has its place in the docs site's sidebar, docs/nav.toml.
       # This doesn't build the site, so it needs no mdbook.
       - run: uv run docs/scripts/build-book.py --check
+      # The tests that build a site need mdBook, which GitHub's runners lack.
+      # This is one release archive, checked against the hash that GitHub's
+      # release page gave for it before anything is unpacked. The one program
+      # goes into a folder of its own outside the checkout, and that folder
+      # goes on the path only once the program has run. Nothing is cached.
+      # A new mdBook is a new version and hash here.
+      - name: Install mdBook
+        shell: bash
+        env:
+          MDBOOK_VERSION: "0.5.4"
+          MDBOOK_SHA256: "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7"
+        run: |
+          mkdir "$RUNNER_TEMP/mdbook-bin"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-time 60 --retry 2 --retry-delay 5 --max-filesize 20000000 \
+            --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+            --output "$RUNNER_TEMP/mdbook.tar.gz" \
+            "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${MDBOOK_SHA256}  ${RUNNER_TEMP}/mdbook.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
+          "$RUNNER_TEMP/mdbook-bin/mdbook" --version
+          echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
       # The backend's tests that read documents, which run here on every
       # change, a change to documents alone included. They need no database.
+      # With DOCS_REQUIRE_MDBOOK a test that builds a site fails here, where
+      # elsewhere it skips, when mdBook is missing.
       - run: uv sync --locked
         working-directory: backend
       - run: uv run pytest tests/docs
         working-directory: backend
+        env:
+          DOCS_REQUIRE_MDBOOK: "1"
 
   infra:
     name: Deployment code

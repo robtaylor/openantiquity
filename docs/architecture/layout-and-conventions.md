@@ -455,7 +455,7 @@ The deploys and the issue agent run on tokens kept as secrets in GitHub's enviro
 
 ## The docs as a site
 
-`uv run docs/scripts/build-book.py` builds the docs as a site with [mdBook](https://rust-lang.github.io/mdBook/). It copies `docs/` and the root documents into `.book/src`, laid out as they are in the repository, writes the sidebar there as `SUMMARY.md`, and has mdBook write the site to `.book/html`. The root documents are those `doctool.py` names in `ROOT_DOCS`, and `SECURITY.md`, which that list lacks (`SITE_ROOT_DOCS`). Git ignores `.book/`. A build needs `mdbook` on the `PATH`, and has been run with mdBook 0.5.2. `mdbook serve` works once a build has run. A Rust code block gets no Run button.
+`uv run docs/scripts/build-book.py` builds the docs as a site with [mdBook](https://rust-lang.github.io/mdBook/). It copies `docs/` and the root documents into `.book/src`, laid out as they are in the repository, writes the sidebar there as `SUMMARY.md`, and has mdBook write the site to `.book/html`. The root documents are those `doctool.py` names in `ROOT_DOCS`, and `SECURITY.md`, which that list lacks (`SITE_ROOT_DOCS`). Git ignores `.book/`. A build needs `mdbook` on the `PATH`. It has been run with mdBook 0.5.2 on a laptop, and CI's Docs job installs mdBook 0.5.4 for the tests that build a site ([Testing](testing.md#ci)). `mdbook serve` works once a build has run. A Rust code block gets no Run button.
 
 - **`docs/nav.toml` is the sidebar: a reading order, not the directory tree.** A directory named there brings every page in it, so a new decision, spike, plan, handoff or source page needs no entry. A new page anywhere else does. A title in the sidebar is cut to 72 characters, at a space, with an ellipsis.
 - **A link out of the site still leads somewhere.** A link to a folder goes to that folder's `README.md` when the site has one. A link to anything else the site doesn't hold goes to GitHub at `--ref`: code, `LICENSE`, `infra/README.md`, `curve-vectors.json` and the JSON work-lists in `docs/sources/worklists/`. The site holds the markdown pages and raster images under `docs/`. Templates, hidden files such as `.gitkeep`, and `docs/scripts/` are left out.
@@ -476,15 +476,15 @@ The deploys and the issue agent run on tokens kept as secrets in GitHub's enviro
 
 Every ASCII punctuation character in a sidebar title is escaped. A file the site carries is read only if it has one name, so an image with another hard link fails the build when it is read.
 
-After mdBook has run, a build also fails, and removes the site it wrote, on a page that wasn't rendered, on a relative link that leads to no file in the site, and on any `href`, `src`, `srcset`, `action`, `formaction`, `xlink:href` or `poster` in a built page that a browser would read as anything but a relative path, a fragment or an `http`, `https` or `mailto` address. That check of the built pages is the guarantee for links. Only a full build makes it, and `--check` doesn't, so CI, which has no mdBook, doesn't make it yet.
+After mdBook has run, a build also fails, and removes the site it wrote, on a page that wasn't rendered, on a relative link that leads to no file in the site, and on any `href`, `src`, `srcset`, `action`, `formaction`, `xlink:href` or `poster` in a built page that a browser would read as anything but a relative path, a fragment or an `http`, `https` or `mailto` address. That check of the built pages is the guarantee for links. Only a full build makes it, and `--check` doesn't. CI's Docs job runs the tests that build small sites with mdBook, but doesn't build the docs themselves, so it doesn't make that check of the real pages yet.
 
 `infra/preview_pr.py`'s `is_document` answers a different question: whether a changed file can change the app's image. It isn't this list.
 
 ### What the build doesn't guard against
 
-The raw HTML check is for authors. It reads a page through `doctool.py`'s mask of code, which isn't mdBook's parser, so a page can be written that passes it and still puts HTML and script in the site, in a `<script>` element or an event attribute that no address check sees. mdBook passes raw HTML through. Links are checked in the built pages, but only by a full build, which CI doesn't run. The build is safe to run over a stranger's documents, but its output isn't yet safe to publish from one. [Publish the docs site and a preview for each pull request](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) holds that boundary and the other open points.
+The raw HTML check is for authors. It reads a page through `doctool.py`'s mask of code, which isn't mdBook's parser, so a page can be written that passes it and still puts HTML and script in the site, in a `<script>` element or an event attribute that no address check sees. mdBook passes raw HTML through. Links are checked in the built pages, but only by a full build, and CI doesn't build the docs themselves. The build is safe to run over a stranger's documents, but its output isn't yet safe to publish from one. [Publish the docs site and a preview for each pull request](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) holds that boundary and the other open points.
 
-The comments in `book.toml` and `docs/nav.toml` and the script's docstring say how each step works. `backend/tests/docs/test_build_book.py` tests the script. Its tests that build a site skip where mdBook isn't installed, as it isn't in CI.
+The comments in `book.toml` and `docs/nav.toml` and the script's docstring say how each step works. `backend/tests/docs/test_build_book.py` tests the script. Its tests that build a site skip where mdBook isn't installed. CI's Docs job installs it and sets `DOCS_REQUIRE_MDBOOK=1`, so there they run, and fail if mdBook is missing.
 
 ## Tests
 
@@ -527,7 +527,6 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | A contact mailbox on the site's own domain | `FIELDCLUB_CONTACT` is still `fieldclub@shape.build` | [Owner actions](../plans/owner-actions.md) |
 | The copyright holder | The copyright line names the contributors until an operating entity is chosen | [Owner actions](../plans/owner-actions.md), WS14 |
 | Publishing the docs site | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py` | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) |
-| mdBook in CI | Not built. CI installs no mdBook, so the tests that build a site skip there. A pinned mdBook, checked by its hash, is designed for CI's Docs job | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md), WS4 |
 
 ## Decisions behind this
 

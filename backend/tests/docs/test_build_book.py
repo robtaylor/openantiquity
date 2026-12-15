@@ -2,9 +2,11 @@
 
 Most of these run `main` over a small tree made in a temporary folder with
 `--check`, which needs no mdBook. The ones that build a site skip where mdBook
-isn't installed, as CI has none. The publishing step will run `main`'s copy of
-the script over a pull request's documents, so the tests of `--source` treat
-that tree as a stranger's: nothing in it is followed, run or trusted.
+isn't installed. CI's Docs job installs it and sets `DOCS_REQUIRE_MDBOOK=1`,
+so there they run, and fail if it is missing. The publishing step will run
+`main`'s copy of the script over a pull request's documents, so the tests of
+`--source` treat that tree as a stranger's: nothing in it is followed, run or
+trusted.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from typing import Any
 
 import pytest
 
-from tests.infra.support import REPO_ROOT, load_script, run_main
+from tests.infra.support import REPO_ROOT, install_stand_in, load_script, run_main
 
 SCRIPTS = REPO_ROOT / "docs" / "scripts"
 SCRIPT = SCRIPTS / "build-book.py"
@@ -32,10 +34,76 @@ book: Any = load_script(SCRIPT)
 doctool: Any = load_script(SCRIPTS / "doctool.py")
 
 REPO_URL = tomllib.loads((REPO_ROOT / "book.toml").read_text())["output"]["html"]["git-repository-url"]
-needs_mdbook = pytest.mark.skipif(
-    shutil.which("mdbook") is None,
-    reason="mdbook isn't installed here, nor in CI, so the checks only a full build makes go untested",
+REQUIRE_MDBOOK = "DOCS_REQUIRE_MDBOOK"
+
+
+@pytest.fixture
+def mdbook_installed() -> None:
+    """Skips the test where mdBook isn't installed, and fails it where the run says it must be.
+
+    Both are read as the test starts, not when this file is loaded. CI's Docs job installs mdBook and
+    sets the variable to `1`, so a missing mdBook fails that job. No other value counts.
+    """
+    if shutil.which("mdbook") is not None:
+        return
+    if os.environ.get(REQUIRE_MDBOOK) == "1":
+        pytest.fail(f"mdbook isn't on the PATH, and {REQUIRE_MDBOOK}=1 says this run must have it")
+    pytest.skip("mdbook isn't installed here, so the checks only a full build makes go untested")
+
+
+needs_mdbook = pytest.mark.usefixtures("mdbook_installed")
+
+
+@pytest.mark.parametrize(
+    ("found", "require", "outcome"),
+    [
+        (True, None, "runs"),
+        (True, "1", "runs"),
+        (False, None, "skipped: mdbook isn't installed here"),
+        # Only the value `1` requires it.
+        (False, "0", "skipped: mdbook isn't installed here"),
+        (False, "true", "skipped: mdbook isn't installed here"),
+        (False, " 1", "skipped: mdbook isn't installed here"),
+        # CI's Docs job, should its install step stop putting mdBook on the path.
+        (False, "1", "failed: mdbook isn't on the PATH, and DOCS_REQUIRE_MDBOOK=1 says"),
+    ],
 )
+def test_a_test_that_needs_mdbook_runs_skips_or_fails_by_where_it_is(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    found: bool,
+    require: str | None,
+    outcome: str,
+) -> None:
+    """What the mark does to a test, with or without `mdbook` on the path and the variable.
+
+    A skip and a failure are both caught here and named, so a mark that skipped where it should fail
+    can't show as a skip of this test.
+    """
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    if found:
+        install_stand_in(folder, "mdbook", "#!/bin/sh\n")
+    monkeypatch.setenv("PATH", str(folder))
+    if require is None:
+        monkeypatch.delenv(REQUIRE_MDBOOK, raising=False)
+    else:
+        monkeypatch.setenv(REQUIRE_MDBOOK, require)
+    assert needs_mdbook.mark.name == "usefixtures"
+    (named,) = needs_mdbook.mark.args
+
+    try:
+        request.getfixturevalue(named)
+    except pytest.skip.Exception as skipped:
+        did = f"skipped: {skipped.msg}"
+    except pytest.fail.Exception as failed:
+        did = f"failed: {failed.msg}"
+    else:
+        did = "runs"
+
+    assert did.startswith(outcome), did
+
 
 NAV = """\
 front = "README.md"
@@ -966,7 +1034,7 @@ def test_a_link_mdbooks_parser_reads_past_the_markdown_check_fails_the_build(
 ) -> None:
     """The Markdown check is an early warning that mdBook's parser can read past: these pass it.
 
-    CI has no mdBook, so there this skips, and the guarantee rests on a full build.
+    This skips where mdBook isn't installed, and the guarantee rests on a full build.
     """
     source = make_tree(tmp_path / "repo", {"docs/guide.md": f"# Guide\n\n{body}\n"})
     assert check(source)[0] == 0
@@ -1055,10 +1123,7 @@ def test_writing_the_marker_never_follows_a_link(tmp_path: Path) -> None:
 
 @needs_mdbook
 def test_an_include_reads_nothing_because_the_default_preprocessors_are_off(tmp_path: Path) -> None:
-    """book.toml turns them off; with them on, {{#include}} reads any file the build can.
-
-    CI has no mdBook, so there this skips.
-    """
+    """book.toml turns them off; with them on, {{#include}} reads any file the build can."""
     (tmp_path / "secret.txt").write_text("SECRET-OUTSIDE\n")
     source = make_tree(tmp_path / "repo", {"docs/guide.md": "# Guide\n\n{{#include ../../../secret.txt}}\n"})
     out = tmp_path / "out"

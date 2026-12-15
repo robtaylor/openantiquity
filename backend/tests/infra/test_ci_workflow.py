@@ -15,9 +15,15 @@ there. Its own tests are at the end.
 from __future__ import annotations
 
 import functools
+import hashlib
+import io
 import math
 import re
-from typing import Any
+import shutil
+import subprocess
+import tarfile
+from pathlib import Path
+from typing import Any, NamedTuple
 
 import pytest
 
@@ -27,9 +33,13 @@ from tests.infra.support import (
     REPO_ROOT,
     WORKFLOWS_DIR,
     event_only_gate,
+    install_stand_in,
     jobs,
     load_script,
     load_workflow,
+    script_env,
+    steps,
+    strings,
     triggers,
 )
 
@@ -593,6 +603,240 @@ def test_the_docs_job_runs_the_tests_that_read_documents() -> None:
     assert ("uv sync --locked", "backend") in runs
     assert ("uv run pytest tests/docs", "backend") in runs
     assert "services" not in docs, "the tests that read documents need no database"
+
+
+# --- the Docs job's mdBook ------------------------------------------------------------------------
+#
+# The Docs job installs a pinned mdBook, checked by its hash, so the tests that build a site run there
+# (the plan for the docs site, WS4). The step's lines are held exactly, and are run below as GitHub runs
+# them, against a stand-in for `curl`.
+
+INSTALL_MDBOOK = r"""mkdir "$RUNNER_TEMP/mdbook-bin"
+curl --fail --silent --show-error --location \
+  --proto '=https' --proto-redir '=https' --max-redirs 5 \
+  --max-time 60 --retry 2 --retry-delay 5 --max-filesize 20000000 \
+  --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+  --output "$RUNNER_TEMP/mdbook.tar.gz" \
+  "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+echo "${MDBOOK_SHA256}  ${RUNNER_TEMP}/mdbook.tar.gz" | sha256sum --check --strict -
+tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
+"$RUNNER_TEMP/mdbook-bin/mdbook" --version
+echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
+"""
+DOCS_TESTS = {
+    "run": "uv run pytest tests/docs",
+    "working-directory": "backend",
+    "env": {"DOCS_REQUIRE_MDBOOK": "1"},
+}
+
+
+def docs_step(named: str) -> tuple[int, dict[str, Any]]:
+    """Where the Docs job's one step with this name or this `run` is, and the step."""
+    found = [
+        (at, step)
+        for at, step in enumerate(steps(workflow(), "docs"))
+        if named in (step.get("name"), step.get("run"))
+    ]
+    assert len(found) == 1, named
+    return found[0]
+
+
+def names_mdbook(value: Any) -> bool:
+    return any("mdbook" in text.lower() for text in strings(value))
+
+
+def test_the_docs_job_installs_a_pinned_mdbook_before_the_tests_that_read_documents() -> None:
+    at, step = docs_step("Install mdBook")
+    # No `if` and no `continue-on-error`: it always runs, and a failure of it fails the job.
+    assert step.keys() == {"name", "shell", "env", "run"}
+    # With `shell: bash` GitHub stops the step at a failure inside a pipeline too.
+    assert step["shell"] == "bash"
+    assert step["run"] == INSTALL_MDBOOK
+    assert step["env"].keys() == {"MDBOOK_VERSION", "MDBOOK_SHA256"}
+    assert re.fullmatch(r"\d+\.\d+\.\d+", step["env"]["MDBOOK_VERSION"])
+    assert re.fullmatch(r"[0-9a-f]{64}", step["env"]["MDBOOK_SHA256"])
+    assert at < docs_step(DOCS_TESTS["run"])[0]
+
+
+def test_the_docs_job_s_tests_must_have_mdbook() -> None:
+    """With the variable, a test that builds a site fails there, not skips, when mdBook is missing. The
+    step has no `if` and no `continue-on-error` either."""
+    assert docs_step(DOCS_TESTS["run"])[1] == DOCS_TESTS
+
+
+def test_nothing_else_in_ci_installs_mdbook_or_requires_it() -> None:
+    """No other step does, and neither do a job's or the workflow's own settings, which reach every
+    step under them."""
+    ours = {docs_step("Install mdBook")[0], docs_step(DOCS_TESTS["run"])[0]}
+    assert not names_mdbook({key: value for key, value in workflow().items() if key != "jobs"})
+    for name, job in jobs(workflow()).items():
+        assert not names_mdbook({key: value for key, value in job.items() if key != "steps"}), name
+        for at, step in enumerate(steps(workflow(), name)):
+            if name == "docs" and at in ours:
+                continue
+            assert not names_mdbook(step), (name, at)
+
+
+def test_the_docs_job_caches_no_mdbook() -> None:
+    uses = [str(step.get("uses", "")) for step in steps(workflow(), "docs")]
+    assert not any(used.startswith("actions/cache") for used in uses)
+
+
+def test_no_job_is_given_more_than_reading_the_repository() -> None:
+    """A pull request's own scripts and tests run in these jobs."""
+    reading = {"contents": "read"}
+    assert workflow()["permissions"] == reading
+    for name, job in jobs(workflow()).items():
+        assert job.get("permissions", reading) == reading, name
+        assert "environment" not in job, name
+
+
+# Stands in for `curl`: notes each word it was given on a line of its own, copies the archive it is
+# handed to the path after `--output`, and ends as it is told.
+CURL = """#!/bin/sh
+printf '%s\\n' "$@" > "$CURL_LOG"
+out=
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--output" ]; then out="$2"; fi
+  shift
+done
+if [ -n "$CURL_ARCHIVE" ]; then cp "$CURL_ARCHIVE" "$out"; fi
+exit "${CURL_STATUS:-0}"
+"""
+STAND_IN_MDBOOK = "#!/bin/sh\necho 'mdbook v1.2.3 (a stand-in)'\n"
+BROKEN_MDBOOK = "#!/bin/sh\nexit 1\n"
+
+
+def archive(members: dict[str, str]) -> bytes:
+    """A `.tar.gz` of these programs."""
+    held = io.BytesIO()
+    with tarfile.open(fileobj=held, mode="w:gz") as tar:
+        for name, source in members.items():
+            member = tarfile.TarInfo(name)
+            member.size = len(source.encode())
+            member.mode = 0o755
+            tar.addfile(member, io.BytesIO(source.encode()))
+    return held.getvalue()
+
+
+GOOD_ARCHIVE = archive({"mdbook": STAND_IN_MDBOOK})
+
+
+class Ran(NamedTuple):
+    """What a run of the step left."""
+
+    done: subprocess.CompletedProcess[str]
+    temp: Path
+    # The words `curl` was given, or None when it was never run.
+    asked: list[str] | None
+    # The names in the folder for mdBook, or None when there is no folder.
+    holds: list[str] | None
+    path_lines: str
+
+
+def run_install_step(
+    tmp_path: Path, served: bytes | None, *, sha256: str | None = None, curl_status: int = 0
+) -> Ran:
+    """Run the step's own text as GitHub runs a step whose shell is `bash`, with a stand-in `curl` that
+    hands over `served`. The pin is `sha256`, or the hash of `served` when none is given."""
+    if shutil.which("sha256sum") is None:
+        pytest.skip("sha256sum isn't installed here; GitHub's runners have it")
+    bin_dir = tmp_path / "bin"
+    install_stand_in(bin_dir, "curl", CURL)
+    # A space in the path, which the step's quoting has to carry.
+    temp = tmp_path / "runner temp"
+    temp.mkdir(exist_ok=True)
+    log = tmp_path / "curl-asked"
+    handed = tmp_path / "served.tar.gz"
+    if served is not None:
+        handed.write_bytes(served)
+    if sha256 is None:
+        sha256 = hashlib.sha256(served or b"").hexdigest()
+    github_path = tmp_path / "github-path"
+    script = tmp_path / "step.sh"
+    script.write_text(docs_step("Install mdBook")[1]["run"])
+    done = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", str(script)],
+        env=script_env(
+            bin_dir,
+            RUNNER_TEMP=str(temp),
+            GITHUB_PATH=str(github_path),
+            MDBOOK_VERSION="1.2.3",
+            MDBOOK_SHA256=sha256,
+            CURL_LOG=str(log),
+            CURL_ARCHIVE=str(handed) if served is not None else "",
+            CURL_STATUS=str(curl_status),
+        ),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    folder = temp / "mdbook-bin"
+    return Ran(
+        done=done,
+        temp=temp,
+        asked=log.read_text().splitlines() if log.exists() else None,
+        holds=sorted(entry.name for entry in folder.iterdir()) if folder.is_dir() else None,
+        path_lines=github_path.read_text() if github_path.exists() else "",
+    )
+
+
+def test_the_step_puts_the_one_program_in_a_folder_of_its_own_and_that_folder_on_the_path(
+    tmp_path: Path,
+) -> None:
+    """Whatever else the archive holds stays in it."""
+    step = run_install_step(
+        tmp_path, archive({"extra": STAND_IN_MDBOOK, "mdbook": STAND_IN_MDBOOK, "zz/more": STAND_IN_MDBOOK})
+    )
+
+    assert step.done.returncode == 0, step.done
+    assert step.holds == ["mdbook"]
+    assert step.path_lines == f"{step.temp}/mdbook-bin\n"
+    assert "mdbook v1.2.3 (a stand-in)" in step.done.stdout, "the log records the version that runs"
+    # The flags are held with the step's lines. A run shows the version reaches the address, and
+    # that the path with a space in it stays one word.
+    assert step.asked is not None
+    assert step.asked[-1] == (
+        "https://github.com/rust-lang/mdBook/releases/download/v1.2.3/mdbook-v1.2.3-x86_64-unknown-linux-gnu.tar.gz"
+    )
+    assert step.asked[step.asked.index("--output") + 1] == f"{step.temp}/mdbook.tar.gz"
+
+
+@pytest.mark.parametrize(
+    ("served", "sha256", "curl_status", "holds"),
+    [
+        pytest.param(GOOD_ARCHIVE, "0" * 64, 0, [], id="another hash: nothing is unpacked"),
+        pytest.param(None, None, 22, [], id="curl fails and gives nothing"),
+        # The right bytes are on the disk, and only the shell's stop at a failure ends the step.
+        pytest.param(GOOD_ARCHIVE, None, 18, [], id="curl fails after the whole archive arrived"),
+        pytest.param(archive({"other": STAND_IN_MDBOOK}), None, 0, [], id="the archive holds no mdbook"),
+        pytest.param(archive({"mdbook": BROKEN_MDBOOK}), None, 0, ["mdbook"], id="a program that can't run"),
+    ],
+)
+def test_the_step_fails_and_puts_nothing_on_the_path(
+    tmp_path: Path, served: bytes | None, sha256: str | None, curl_status: int, holds: list[str]
+) -> None:
+    step = run_install_step(tmp_path, served, sha256=sha256, curl_status=curl_status)
+
+    assert step.done.returncode != 0, step.done
+    assert step.path_lines == ""
+    assert step.holds == holds
+    assert step.asked is not None, "it got as far as the download"
+
+
+def test_the_step_refuses_a_folder_that_is_already_there(tmp_path: Path) -> None:
+    """Whatever is in the folder would be on the path beside mdBook."""
+    planted = tmp_path / "runner temp" / "mdbook-bin" / "git"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("#!/bin/sh\n")
+
+    step = run_install_step(tmp_path, GOOD_ARCHIVE)
+
+    assert step.done.returncode != 0, step.done
+    assert step.path_lines == ""
+    assert step.asked is None, "nothing was downloaded"
+    assert step.holds == ["git"]
 
 
 def test_every_checkout_takes_the_reviewed_commit_on_a_review() -> None:

@@ -27,7 +27,7 @@ so links to and from it are repointed.
 
 - The build and its checks run locally. CI runs `build-book.py --check`, which needs no mdBook.
 - Nothing publishes the site, and no pull request gets a preview.
-- The tests that need mdBook skip in CI until WS4 installs it. Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes.
+- The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes, and CI doesn't build the docs themselves yet.
 
 ## Where the site is served, and why that comes first
 
@@ -91,11 +91,11 @@ Whether a pull request changes the site should come from the script's own list o
 
 ### WS4 — mdBook in CI
 
-**Status:** In progress. Designed here, not built. It lands on its own, ahead of WS1.
+**Status:** Built, ahead of WS1. What its first runs on GitHub showed is still to be recorded here.
 
 Install a pinned mdBook in CI, checked by its hash, so the tests that build a site stop skipping there. Those tests build small sites of their own. The Docs job still doesn't build the real docs, so the checks a build makes after mdBook has run aren't made on the real pages until a workflow builds them (WS1 and WS2).
 
-What gets built:
+What was built:
 
 - **One step in the Docs job of `ci.yml`, before `uv run pytest tests/docs`.** It is a few lines of shell and no script of the repository's. The pin is in its `env`: the version, and the SHA-256 that GitHub's release page gave on 2026-12-15 for `mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz`. The owner's tortok repository pins the same version and hash, as its `docs-site.yml` read on that day shows. The step is this, and a test compares its lines exactly:
 
@@ -124,9 +124,9 @@ What gets built:
 - **The hash is the guard.** Once the archive matches the pinned hash its bytes are known, so nothing after the check looks inside it. The folder is outside the checkout and holds one program. The hash guards the download. It doesn't guard the job against a pull request, whose own scripts the job has already run by then, and whose own copy of the step this is. The step has no `if` and no `continue-on-error`, and the job's permissions don't change.
 - **A second workflow.** When another workflow needs mdBook, as the one that publishes the site will (WS1), the step moves into a composite action under `.github/actions/`, so the pin stays in one place.
 - **Nothing is cached.** Each run of the job downloads the archive once. It is one 4.8 MB file from GitHub's release host, which GitHub serves for this use, and a cache would add a step whose only guard is the same hash check.
-- **The tests that build a site.** `needs_mdbook` in `backend/tests/docs/test_build_book.py` skips a test where mdBook isn't installed. The Docs job sets `DOCS_REQUIRE_MDBOOK=1` on its pytest step. Only the value `1` counts. With it, a test the mark covers fails in its set-up, which pytest reports as an error, when `mdbook` isn't on the `PATH`, and the message names `DOCS_REQUIRE_MDBOOK`. Without it, the mark skips as now. The backend job sets nothing, so the same tests skip there, and the Docs job is where they count.
+- **The tests that build a site.** `needs_mdbook` in `backend/tests/docs/test_build_book.py` skips a test where mdBook isn't installed. The Docs job sets `DOCS_REQUIRE_MDBOOK=1` on its pytest step. Only the value `1` counts. With it, a test the mark covers fails in its set-up, which pytest reports as an error, when `mdbook` isn't on the `PATH`, and the message names `DOCS_REQUIRE_MDBOOK`. Without it, the mark skips. The backend job sets nothing, so the same tests skip there, and the Docs job is where they count.
 - **Tests.** `backend/tests/infra/test_ci_workflow.py` holds the Docs job to the step: its lines exactly, its place before the pytest step, a pin that is a version and 64 hexadecimal digits, `DOCS_REQUIRE_MDBOOK` on the pytest step, neither step with an `if` or a `continue-on-error`, and no other job that installs or requires mdBook. A second test there runs the step's own text under `bash -eo pipefail`, with a stand-in for `curl` first on the `PATH` that hands over an archive made in the test, and `RUNNER_TEMP` and `GITHUB_PATH` in a temporary folder. With the archive's hash as the pin, the step writes `mdbook` and the path line. With another hash, with an archive that holds no `mdbook`, or when `curl` fails, it ends without the path line. The test skips where `sha256sum` is missing. Tests beside `needs_mdbook` hold the mark's three outcomes, and a mark that skipped where it should fail fails them. No test reaches the network: the Docs job of this change's own pull request is the step's first real download.
-- **Docs.** `docs/architecture/testing.md` and "The docs as a site" in `layout-and-conventions.md` stop saying CI has no mdBook, and the Implementation status row for it is removed. `needs_mdbook`'s reason stops saying "nor in CI".
+- **Docs.** `docs/architecture/testing.md` and "The docs as a site" in `layout-and-conventions.md` say what the Docs job does with mdBook.
 
 On a pull request CI runs the pull request's own copy of the step, as it runs its own tests. The Docs job can only read the repository, and holds no secret but its own read-only token.
 
