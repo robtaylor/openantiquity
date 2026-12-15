@@ -266,7 +266,9 @@ export function FindingPanel({ meta }: { meta: Meta }) {
   if (query.data) {
     return (
       <PanelFrame panelKey={panelKey} title={query.data.title}>
-        <FindingPage meta={meta} finding={query.data} />
+        {/* One finding's page is never another's: a move to another finding already loaded would
+            otherwise keep this one's open forms and dialogs, and what was typed in them. */}
+        <FindingPage key={query.data.public_id} meta={meta} finding={query.data} />
       </PanelFrame>
     );
   }

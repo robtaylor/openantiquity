@@ -396,7 +396,8 @@ export function ProfilePanel({ meta }: { meta: Meta }) {
         title={profile.display_name}
         subtitle={profile.display_name === profile.handle ? undefined : `@${profile.handle}`}
       >
-        <ProfilePage meta={meta} profile={profile} />
+        {/* One person's page is never another's: a report begun on one would otherwise be sent about the other. */}
+        <ProfilePage key={profile.handle} meta={meta} profile={profile} />
       </PanelFrame>
     );
   }

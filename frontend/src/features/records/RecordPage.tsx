@@ -198,7 +198,8 @@ export function RecordPage() {
       </div>
     );
   } else {
-    body = <RecordBody record={record} meta={meta} />;
+    // One record's page is never another's: a dialog begun on one would otherwise stay open on the other.
+    body = <RecordBody key={record.id} record={record} meta={meta} />;
   }
 
   return (

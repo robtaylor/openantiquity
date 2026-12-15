@@ -15,7 +15,7 @@ import {
   MARY,
 } from "../../test/fixtures/investigations.js";
 import { meFixture } from "../../test/fixtures/me.js";
-import { json, mapReady, renderShell, setUpShellTests } from "../../test/shellHarness.js";
+import { go, json, mapReady, Navigator, renderShell, setUpShellTests } from "../../test/shellHarness.js";
 import { useInvestigationArea } from "./area.js";
 import { AREA_SOURCE } from "./useAreaOnMap.js";
 
@@ -769,5 +769,116 @@ describe("a save answered after its dialog was closed", () => {
     expect(
       within(screen.getByRole("dialog", { name: "Edit the investigation" })).getByLabelText(/^Summary/),
     ).toHaveValue("typed");
+  });
+});
+
+describe("a refusal followed by a problem of the dialog's own", () => {
+  const REFUSED = {
+    status: 422,
+    body: { error: { code: "validation_error", message: "The notes are too long to keep." } },
+  };
+
+  it("says only that the note is empty, once the refused note is emptied", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await within(page).findAllByText("Nothing in it yet");
+    await user.click(within(page).getByRole("button", { name: "Add a note" }));
+    const dialog = screen.getByRole("dialog", { name: "Add a note" });
+    await user.type(within(dialog).getByLabelText("Note"), "Look at the hedge line");
+    fake.failNext("POST", /\/items$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Add the note" }));
+    await within(dialog).findByText("The notes are too long to keep.");
+    await user.clear(within(dialog).getByLabelText("Note"));
+    await user.click(within(dialog).getByRole("button", { name: "Add the note" }));
+    expect(
+      within(dialog)
+        .getAllByRole("alert")
+        .map((alert) => alert.textContent),
+    ).toEqual(["Write the note first."]);
+  });
+
+  it("says only that it needs a title, once the refused edit's title is emptied", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA, notes: "Start at the bank." });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await user.click(await within(page).findByRole("button", { name: "Edit the title, summary and notes" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit the investigation" });
+    await user.type(within(dialog).getByLabelText(/^Notes/), " More.");
+    fake.failNext("PATCH", /\/investigations\/[^/]+$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await within(dialog).findByText("The notes are too long to keep.");
+    await user.clear(within(dialog).getByLabelText("Title"));
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(
+      within(dialog)
+        .getAllByRole("alert")
+        .map((alert) => alert.textContent),
+    ).toEqual(["It needs a title."]);
+  });
+});
+
+describe("a move to another record already loaded", () => {
+  function serveRecord(id: number, name: string): void {
+    const record = {
+      ...itemRecord(),
+      id,
+      name,
+      external_id: String(id),
+      summary: null,
+      monument_types: [],
+      periods: [],
+      geometry: null,
+      source_updated_at: null,
+      ingested_at: "2026-11-10T00:00:00Z",
+    };
+    api.on(`GET /records/${id}`, () => json(record));
+    api.on(`GET /records/${id}/findings`, () => json({ items: [], next_cursor: null }));
+  }
+
+  it("closes the chooser begun on one record, which would have stayed open over the other's page", async () => {
+    signIn(ADA);
+    const mine = fake.seed({ title: "Mine", owner: ADA });
+    serveRecord(101, "West Kennet Avenue");
+    serveRecord(102, "Beckhampton Avenue");
+    const user = userEvent.setup();
+    renderShell("/r/102", <Navigator />);
+    await panel("Beckhampton Avenue");
+    await go("/r/101");
+    const page = await panel("West Kennet Avenue");
+    await user.click(await within(page).findByRole("button", { name: "Add to an investigation" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add to an investigation" });
+    await within(dialog).findByRole("radio", { name: /^Mine/ });
+    // Back to the other record, which the cache still holds, so its page is drawn at once.
+    await go(-1);
+    await panel("Beckhampton Avenue");
+    expect(screen.queryByRole("dialog", { name: "Add to an investigation" })).toBeNull();
+    expect(fake.store.get(mine)?.items).toEqual([]);
+  });
+});
+
+describe("a move to another notebook already loaded", () => {
+  it("closes the edit dialog, so nothing typed for one notebook is saved to the other", async () => {
+    signIn(ADA);
+    const alpha = fake.seed({ title: "Alpha book", owner: ADA, notes: "A notes" });
+    const bravo = fake.seed({ title: "Bravo book", owner: ADA, notes: "B notes" });
+    const user = userEvent.setup();
+    renderShell(`/i/${bravo}`, <Navigator />);
+    await panel("Bravo book");
+    await go(`/i/${alpha}`);
+    const page = await panel("Alpha book");
+    await user.click(await within(page).findByRole("button", { name: "Edit the title, summary and notes" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit the investigation" });
+    await user.clear(within(dialog).getByLabelText("Title"));
+    await user.type(within(dialog).getByLabelText("Title"), "Typed for Alpha");
+    // Back to Bravo, which the cache still holds, so its page is drawn at once.
+    await go(-1);
+    await panel("Bravo book");
+    // With the dialog gone there is no Save to press, so nothing typed for Alpha can reach Bravo.
+    expect(screen.queryByRole("dialog", { name: "Edit the investigation" })).toBeNull();
   });
 });

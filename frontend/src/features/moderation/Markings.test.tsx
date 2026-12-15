@@ -10,7 +10,16 @@ import { lineFixture, MODERATOR_ACTIONS, OTHER, suggestionsFixture } from "../..
 import { findingSummary, offset } from "../../test/fixtures/findings.js";
 import { meFixture } from "../../test/fixtures/me.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
-import { Address, address, json, mapReady, renderShell, setUpShellTests } from "../../test/shellHarness.js";
+import {
+  Address,
+  address,
+  go,
+  json,
+  mapReady,
+  Navigator,
+  renderShell,
+  setUpShellTests,
+} from "../../test/shellHarness.js";
 import type { Me } from "../account/api.js";
 import { useAccountUi } from "../account/requireAccount.js";
 import { EventRow } from "../activity/EventRow.js";
@@ -332,5 +341,32 @@ describe("lists that change with an admin's acts", () => {
     await user.type(dialog.getByLabelText("Their handle"), OTHER.handle);
     await user.click(dialog.getByRole("button", { name: "Offer it" }));
     await waitFor(() => expect(stale(moderationKeys.orphaned)).toBe(true));
+  });
+});
+
+describe("a move to another marking already loaded", () => {
+  it("forgets the choice and the reason given for one, so the other isn't put back by them", async () => {
+    const user = userEvent.setup();
+    const bank = orphanedLine({ public_id: "f-bank", title: "Long bank" });
+    const routes = serve(ADMIN);
+    routes.on("GET /findings/f-bank", () => json(bank));
+    routes.on("GET /mod/findings/f-bank/shapes", () => json({ items: EARLIER, next_cursor: null }));
+    renderShell("/mod/markings/f-bank", <Navigator />);
+    await mapReady();
+    await screen.findByRole("complementary", { name: "Remove the marking" });
+    await screen.findByRole("radio", { name: /No line or shape/ });
+    await go("/mod/markings/f-ring");
+    const panel = within(await screen.findByRole("complementary", { name: "Remove the marking" }));
+    await waitFor(() => expect(routes.callsTo("GET /mod/findings/f-ring/shapes")).toHaveLength(1));
+    await user.click(await panel.findByRole("radio", { name: /No line or shape/ }));
+    await user.type(panel.getByLabelText("Why"), "Spam drawn over the whole down.");
+    // Back to the bank, which the cache still holds, so its page is drawn at once.
+    await go(-1);
+    const again = within(await screen.findByRole("complementary", { name: "Remove the marking" }));
+    await waitFor(() => expect(again.getByText("Long bank")).toBeInTheDocument());
+    expect(again.getByLabelText("Why")).toHaveValue("");
+    expect(again.getByRole("radio", { name: /No line or shape/ })).not.toBeChecked();
+    await user.click(again.getByRole("button", { name: /Remove the marking|Put this shape back/ }));
+    expect(routes.callsTo("PUT /mod/findings/f-bank/marking")).toHaveLength(0);
   });
 });

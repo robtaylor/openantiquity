@@ -30,9 +30,11 @@ import { meFixture } from "../../test/fixtures/me.js";
 import { metaFixture } from "../../test/fixtures/meta.js";
 import { AVENUE_RECORD } from "../../test/fixtures/records.js";
 import {
+  go,
   json,
   mapReady,
   metaResponse,
+  Navigator,
   renderShell,
   setUpShellTests,
   signedOutResponse,
@@ -1246,5 +1248,31 @@ describe("a class a later version of the server added", () => {
     await waitFor(() => expect(routes.callsTo("PATCH /findings/f-ring")).toHaveLength(1));
     expect(routes.callsTo("PATCH /findings/f-ring")[0]?.body).toEqual({ feature_class: "moat" });
     expect(await screen.findByRole("complementary", { name: "Moat in SU 10 69" })).toBeInTheDocument();
+  });
+});
+
+describe("a move to another finding already loaded", () => {
+  it("closes the edit dialog, so nothing typed for one finding is saved to the other", async () => {
+    const user = userEvent.setup();
+    const ring = finderView({ title: "Ring ditch" });
+    const bank = finderView({ public_id: "f-bank", title: "Long bank" });
+    const routes = serve(ring, THE_FINDER);
+    routes.on("GET /findings/f-bank", () => json(bank));
+    routes.on("GET /findings/f-bank/comments", () => json({ items: [], next_cursor: null }));
+    routes.on("GET /findings/f-bank/suggested-records", () => json(suggestionsFixture([])));
+    routes.on("GET /findings/f-bank/observations", () => json({ items: [], next_cursor: null }));
+    renderShell("/f/f-bank", <Navigator />);
+    await mapReady();
+    await screen.findByRole("complementary", { name: "Long bank" });
+    await go("/f/f-ring");
+    const panel = within(await screen.findByRole("complementary", { name: "Ring ditch" }));
+    await user.click(panel.getByRole("button", { name: "Edit" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Edit your finding" }));
+    await user.clear(dialog.getByLabelText("Title"));
+    await user.type(dialog.getByLabelText("Title"), "Typed for the ring");
+    // Back to the bank, which the cache still holds, so its page is drawn at once.
+    await go(-1);
+    await screen.findByRole("complementary", { name: "Long bank" });
+    expect(screen.queryByRole("dialog", { name: "Edit your finding" })).toBeNull();
   });
 });

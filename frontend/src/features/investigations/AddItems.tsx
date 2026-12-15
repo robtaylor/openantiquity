@@ -98,12 +98,13 @@ function NoteDialog({ onClose, onAdd }: { onClose: () => void; onAdd: AddItem })
             aria-disabled={saving || undefined}
             onClick={() => {
               if (saving) return;
+              // A refusal is about the last press: this one starts again.
+              setRefusal(null);
               if (!note.trim()) {
                 setProblem("Write the note first.");
                 return;
               }
               setProblem(null);
-              setRefusal(null);
               void save((refused) => onAdd({ kind: "note", note: note.trim(), title: title.trim() || null }, refused));
             }}
           >

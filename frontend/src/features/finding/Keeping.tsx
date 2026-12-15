@@ -38,7 +38,14 @@ function useRefresh(publicId: string): () => void {
   return () => void client.invalidateQueries({ queryKey: findingPageKeys.detail(publicId) });
 }
 
-/** "Hand it on", or "Offer it to someone" for an admin: whom to offer it to, by handle. */
+/**
+ * "Hand it on", or "Offer it to someone" for an admin: whom to offer it to, by handle.
+ *
+ * It must be mounted only while it is open, as `Tools.tsx` renders it: the
+ * check that a late answer closes nothing rests on that. `open` is passed
+ * through to the dialog, and a parent that kept this mounted and hid it with
+ * `open` would break the check.
+ */
 export function OfferDialog({
   finding,
   title,

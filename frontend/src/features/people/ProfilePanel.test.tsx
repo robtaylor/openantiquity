@@ -14,7 +14,7 @@ import {
   profileFixture,
   youngProfileFixture,
 } from "../../test/fixtures/people.js";
-import { json, mapReady, renderShell, setUpShellTests } from "../../test/shellHarness.js";
+import { go, json, mapReady, Navigator, renderShell, setUpShellTests } from "../../test/shellHarness.js";
 import type { Me } from "../account/api.js";
 import { useAccountUi } from "../account/requireAccount.js";
 import type { Profile } from "./api.js";
@@ -179,6 +179,36 @@ describe("a person's page", () => {
     const panel = await openProfile("/u/KeenLynchet7", "Mary Anning");
     await user.click(panel.getByRole("button", { name: "Report this person" }));
     await waitFor(() => expect(useAccountUi.getState().sheet).toBe("signin"));
+    expect(screen.queryByRole("dialog", { name: "Report this person" })).toBeNull();
+  });
+});
+
+describe("a move to another person already loaded", () => {
+  it("closes a report on one person, so it is never sent about the other", async () => {
+    const user = userEvent.setup();
+    const mary = profileFixture();
+    const gideon = profileFixture({ handle: "SilentHollow3", display_name: "Gideon Mantell" });
+    const routes = serve(mary, meFixture());
+    routes.on("GET /users/SilentHollow3", () => json(gideon));
+    routes.on("GET /users/SilentHollow3/findings", () => json({ items: [], next_cursor: null }));
+    renderShell("/u/SilentHollow3", <Navigator />);
+    await mapReady();
+    await screen.findByRole("complementary", { name: "Gideon Mantell" });
+    await go("/u/KeenLynchet7");
+    await screen.findByRole("complementary", { name: "Mary Anning" });
+    // Once the session is known both pages are in the cache, whichever way the person moves.
+    await waitFor(() => expect(routes.callsTo("GET /auth/me").length).toBeGreaterThan(0));
+    await go(-1);
+    await screen.findByRole("complementary", { name: "Gideon Mantell" });
+    await go(1);
+    const panel = within(await screen.findByRole("complementary", { name: "Mary Anning" }));
+    await user.click(panel.getByRole("button", { name: "Report this person" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Report this person" }));
+    await user.type(dialog.getByLabelText(/Anything the moderators should know/), "About Mary");
+    // Back to Gideon, whose page the cache still holds, so it is drawn at once.
+    await go(-1);
+    await screen.findByRole("complementary", { name: "Gideon Mantell" });
+    // With the dialog gone there is no Send to press, so the note about Mary can't go with Gideon's name.
     expect(screen.queryByRole("dialog", { name: "Report this person" })).toBeNull();
   });
 });

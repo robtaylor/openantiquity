@@ -50,6 +50,8 @@ The sheet's stops, the room left for the stage and every framing of the map take
 
 Every route's page renders `PanelFrame` (`features/shell/PanelFrame.tsx`), which puts its content in the side panel on a desktop and the sheet on a phone. Its close button goes to the bare map, `/?panel=none` (`BARE_MAP_PATH`), unless the page gives its own `onClose`. `usePanelEnvironment` gives a page the layout, the sheet's height and stop, and the shell's focus rules. It throws when a panel is rendered outside the shell.
 
+A route with an id in it, such as `/f/:id`, keeps its page component across a move to another id, and React would keep the state below it too. So each page draws what belongs to one thing under a `key` of that thing's id: `FindingPage` (`/f/:id`), `NotebookBody` (`/i/:id`), `RecordBody` (`/r/:id`), `ProfilePage` (`/u/:handle`) and the admin's `Removal` (`/mod/markings/:publicId`). A move to another one already in the cache, as Back and Forward make, then draws it afresh: an open dialog or form closes, and what was typed in it goes, rather than being saved to the other. Anything else a page holds in its own state goes too, such as the tab a person's page is on. What should outlive a page, such as a finding draft or a second look's answer, is kept in a store or in the browser's storage, not in a page's state. The member lookup keys `PersonCard` by the handle for the same reason. Marking, changing a shape and suggesting a change keep their work in `useMarkStore`, which names the finding or draft it belongs to.
+
 A panel that opens takes keyboard focus on its title, and closing one hands focus back to the control that opened it, or to the map's canvas when that control has gone. Two cases leave focus alone: a panel already on screen when the page loads, and a page showing again only because the layer panel over it closed, where focus stays on the Layers button.
 
 ### The layer panel and arrivals
@@ -276,6 +278,7 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 - A new route has to be added to `PAGE_PATTERNS` in `features/problem/report.ts`, or `report.test.ts` fails. It offers a report the map's square only once it is added to `offersPosition`'s list too.
 - A query whose answer doesn't depend on the viewer is still reset when the person changes, unless it is named in `viewerIndependent` in `features/account/session.ts`.
 - An `href` taken from data must go through `safeHref`, `safeLinkHref` or `mentionHref`, or `linkSinks.test.ts` fails.
+- A page that shows one thing by an id in its route draws it under a `key` of that id, so nothing begun on one is kept for another.
 - At most ten failures are kept for a report, each error message at most 200 characters. A report's address is under 6,000 characters, and its description under 2,000.
 - A fork that runs its own copy sets `FIELDCLUB_SOURCE_URL`. The issues link and the source link's words ("on GitHub") are still the interface's own.
 - The notices are drafts, and each says so at its top (`DraftBanner`).

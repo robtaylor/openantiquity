@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { type RenderResult, render, screen, waitFor } from "@testing-library/react";
+import { act, type RenderResult, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter, type NavigateFunction, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, expect, type Mock, vi } from "vitest";
 import { signedOut } from "../features/account/session.js";
 import { BARE_MAP_PATH } from "../features/shell/navigation.js";
@@ -86,6 +86,24 @@ export function Address() {
   return <output data-testid="address">{location.pathname}</output>;
 }
 
+let navigateForTest: NavigateFunction | null = null;
+
+/** Hands `go` the router's own navigation. Pass it to `renderShell` as `extra`. */
+export function Navigator() {
+  navigateForTest = useNavigate();
+  return null;
+}
+
+/** Moves as a person does, to a path or back and forward in history, through `Navigator`. */
+export async function go(to: string | number): Promise<void> {
+  const navigate = navigateForTest;
+  if (navigate === null) throw new Error("go needs a Navigator rendered in the shell");
+  await act(async () => {
+    if (typeof to === "number") await navigate(to);
+    else await navigate(to);
+  });
+}
+
 /** The path `Address` shows. */
 export function address(): string {
   return screen.getByTestId("address").textContent ?? "";
@@ -159,6 +177,8 @@ export function setUpShellTests(): ShellHarness {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    // So `go` in a later test can't move an earlier test's router.
+    navigateForTest = null;
   });
 
   return {

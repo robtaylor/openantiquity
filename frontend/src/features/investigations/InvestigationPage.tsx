@@ -51,6 +51,8 @@ function EditDialog({
 
   function save(): void {
     if (saving) return;
+    // A refusal is about the last press: this one starts again.
+    setRefusal(null);
     if (!title.trim()) {
       setProblem("It needs a title.");
       return;
@@ -64,7 +66,6 @@ function EditDialog({
       return;
     }
     setProblem(null);
-    setRefusal(null);
     void send((refused) => notebook.update(changes, "Your changes couldn't be saved.", refused));
   }
 
@@ -285,7 +286,9 @@ export function InvestigationPage({ meta }: { meta: Meta }) {
 
   let body: ReactNode;
   if (detail) {
-    body = <NotebookBody meta={meta} detail={detail} />;
+    // One notebook's page is never another's: a move to another notebook already loaded would
+    // otherwise keep this one's open dialogs, and what was typed in them, and save it there.
+    body = <NotebookBody key={detail.public_id} meta={meta} detail={detail} />;
   } else if (query.isError && isNotFound(query.error)) {
     body = (
       <EmptyState

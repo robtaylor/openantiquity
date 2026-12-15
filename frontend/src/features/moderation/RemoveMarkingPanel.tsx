@@ -298,7 +298,8 @@ export function RemoveMarkingPanel() {
     >
       {finding ? (
         finding.actions.remove_marking.allowed ? (
-          <Removal finding={finding} />
+          // One marking's choice and reason are never another's: they would put the wrong shape back.
+          <Removal key={finding.public_id} finding={finding} />
         ) : (
           <NotYours finding={finding} />
         )
