@@ -148,7 +148,7 @@ Both need a session and nothing more: a signed-in person who hasn't finished joi
 
 ## The live stream
 
-`GET /events/stream` sends server-sent events. It is the one `async` endpoint ([Decision 0001](decisions/0001-synchronous-endpoints.md)) and asks for no database session, because one would stay open as long as the stream.
+`GET /events/stream` sends server-sent events. It is one of three `async` endpoints, with the two terrain tile routes in `api/tiles.py`; every other endpoint is a plain `def` ([Decision 0001](decisions/0001-synchronous-endpoints.md), [API](api.md)). It asks for no database session, because one would stay open as long as the stream.
 
 On the wire:
 
@@ -181,13 +181,13 @@ The listener reconnects after any failure, waiting 0.25, 1, 2, 5 and then 10 sec
 | Limit | Value | Setting or constant | Refused with |
 |---|---|---|---|
 | Events a client may fall behind | 64, 1 to 10,000 | `FIELDCLUB_EVENTS_QUEUE_SIZE` | `dropped` |
-| Streams from one address | 8, and never more than a quarter of the process's cap | `FIELDCLUB_EVENTS_MAX_PER_ADDRESS` | 429 `too_many_streams` |
-| Streams in one process | 1,000 | `FIELDCLUB_EVENTS_MAX_STREAMS` | 429 `too_many_streams` |
+| Streams from one address | 8 by default, 6 in production, and never more than a quarter of the process's cap | `FIELDCLUB_EVENTS_MAX_PER_ADDRESS` | 429 `too_many_streams` |
+| Streams in one process | 1,000 by default, 26 in production | `FIELDCLUB_EVENTS_MAX_STREAMS` | 429 `too_many_streams` |
 | Streams opened from one address | 240 an hour | `event_stream_opens` limiter | 429 `rate_limited` |
 | Seconds between pings | 15 | `FIELDCLUB_EVENTS_HEARTBEAT_S` | |
-| Longest stream | 1,800 s | `FIELDCLUB_EVENTS_MAX_STREAM_S` | |
+| Longest stream | 1,800 s by default, 540 s in production | `FIELDCLUB_EVENTS_MAX_STREAM_S` | |
 
-Settings refuse to load when the per-address cap is more than a quarter of the process's (`Settings._check_consistency`).
+Settings refuse to load when the per-address cap is more than a quarter of the process's (`Settings._check_consistency`). Production's values are in `fly.toml`, and the previews have the same in `infra/fly/preview.toml`: 26 streams leave four of a machine's 30 requests (the service's `hard_limit`) for tiles and JSON, and 540 s is inside the 600 s a spike held one stream open through Fly's proxy.
 
 ## The activity feed in the interface
 

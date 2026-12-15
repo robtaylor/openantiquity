@@ -81,7 +81,7 @@ function LiveNotice({ testId, children }: { testId: string; children: ReactNode 
 /**
  * Says so on the map when a terrain view has nothing to draw, so a blank or
  * black area isn't read as flat ground: when the server refused a tile of
- * it, by what the refusal's code says; while the terrain is still loading;
+ * it, in the words of the server's note; while the terrain is still loading;
  * where the whole view or some squares in it have no one-metre elevation;
  * and when zoomed out below the zoom `/meta` gives for the one-metre data,
  * where the words depend on whether the national overview is built.

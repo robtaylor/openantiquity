@@ -16,8 +16,9 @@ import { tileAddresses } from "../../map/tileRefresh.js";
  * being prepared. A cached tile arrives well within this. A first look at an
  * area waits for a source tile to be fetched and rendered, which takes 8 to
  * 18 seconds (Decision 0006, Consequences), and without a word that looks
- * like a black map. A tile the server refuses says why at once, by its code
- * (`refusal` below); this is for a slow tile that was not refused.
+ * like a black map. A tile the server refuses says why at once, in the
+ * server's note (`refusals` below); this is for a slow tile that was not
+ * refused.
  */
 export const PREPARING_AFTER_MS = 1500;
 
@@ -102,8 +103,8 @@ export function terrainTilePrefix(meta: Meta, viewId: string, origin: string): s
  * Watches one pane's terrain source. For the main pane, once it has been
  * loading for a while, `useTerrainLoading` says so; when its tiles are in, or
  * the map is idle, it stops saying so. For either pane, a refusal of one of
- * its tiles is noted at once, with its code, whether the tile is being asked
- * for again or was given up.
+ * its tiles is noted at once, with its code and note, whether the tile is
+ * being asked for again or was given up.
  *
  * A move doesn't mend a tile given up: MapLibre keeps a failed tile that is
  * still in view and doesn't ask for it again. So the refusal is forgotten

@@ -200,7 +200,7 @@ The server draws a few terrain tiles at a time and refuses the rest at once with
 - `elevation_credentials_missing` and `elevation_supply_refused` say the elevation supply isn't set up (`isSupplyNotSetUp`). Such a tile is answered as an empty tile: it is drawn blank, raises no error and isn't asked for again, and no parent tile stands in for it.
 - Anything else fails the tile as MapLibre would have.
 
-Each refusal is told to `onTileRefused` listeners, with its code and whether the tile is being asked for again.
+Each refusal is told to `onTileRefused` listeners, with the tile's address, the status, its code, the server's `note` or null when it sent none, and whether the tile is being asked for again (`TileRefusal`).
 
 ## The terrain notice
 
