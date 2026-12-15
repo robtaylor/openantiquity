@@ -324,6 +324,55 @@ describe("handing a marking on", () => {
     await waitFor(() => expect(panel.queryByText(/Offered to/)).toBeNull());
   });
 
+  it("leaves the edit dialog opened since alone when a cancelled offer is taken", async () => {
+    const user = userEvent.setup();
+    const { panel, routes } = await openPage(finderView(), THE_FINDER);
+    let answer: (response: Response) => void = () => {};
+    routes.on(
+      `PUT ${OFFER_PATH}`,
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await user.click(panel.getByRole("button", { name: "Hand it on" }));
+    const offer = within(await screen.findByRole("dialog", { name: "Hand it on" }));
+    await user.type(offer.getByLabelText("Their handle"), "KeenLynchet7");
+    await user.click(offer.getByRole("button", { name: "Offer it" }));
+    await user.click(offer.getByRole("button", { name: "Cancel" }));
+    await user.click(panel.getByRole("button", { name: "Edit" }));
+    const edit = within(screen.getByRole("dialog", { name: "Edit your finding" }));
+    const title = edit.getByLabelText("Title");
+    await user.clear(title);
+    await user.type(title, "Half typed");
+    answer(json(finderView({ keeping: OFFERED })));
+    await waitFor(() => expect(routes.callsTo(`PUT ${OFFER_PATH}`)).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(within(screen.getByRole("dialog", { name: "Edit your finding" })).getByLabelText("Title")).toHaveValue(
+      "Half typed",
+    );
+  });
+
+  it("says in a toast why an offer whose dialog was cancelled was refused", async () => {
+    const user = userEvent.setup();
+    const { panel, routes } = await openPage(finderView(), THE_FINDER);
+    let answer: (response: Response) => void = () => {};
+    routes.on(
+      `PUT ${OFFER_PATH}`,
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await user.click(panel.getByRole("button", { name: "Hand it on" }));
+    const offer = within(await screen.findByRole("dialog", { name: "Hand it on" }));
+    await user.type(offer.getByLabelText("Their handle"), "KeenLynchet7");
+    await user.click(offer.getByRole("button", { name: "Offer it" }));
+    await user.click(offer.getByRole("button", { name: "Cancel" }));
+    answer(apiError(503, "unavailable", "The server is busy."));
+    expect(await screen.findByText("It couldn't be offered. The server is busy.")).toBeInTheDocument();
+  });
+
   it("says one thing for every handle that can't be offered it, whatever the server's reason", async () => {
     const user = userEvent.setup();
     const { panel, routes } = await openPage(finderView(), THE_FINDER);

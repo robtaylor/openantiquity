@@ -14,7 +14,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Handshake, Undo2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../api/client.js";
 import { Button } from "../../ui/Button.js";
@@ -56,6 +56,15 @@ export function OfferDialog({
   const [handle, setHandle] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The dialog is mounted only while open. One closed while its offer was out is gone when the
+  // answer comes, and must close nothing then: the dialog open by that time is another one.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function offer(): Promise<void> {
     if (saving) return;
@@ -70,11 +79,16 @@ export function OfferDialog({
       // An admin's offer of a marking without a keeper changes the admins' list.
       refreshAfterMarking(client, { orphaned: true });
       toast("It's offered. It passes to them once they take it on.", { kind: "success" });
-      onClose();
+      if (mounted.current) onClose();
     } catch (error) {
+      if (!mounted.current) {
+        // Nobody sees the dialog's reason now, so it goes in a toast.
+        toastFailure("It couldn't be offered.", error);
+        return;
+      }
       setProblem(error instanceof ApiError && error.code === "user_not_found" ? CANT_BE_OFFERED : reasonOf(error));
     } finally {
-      setSaving(false);
+      if (mounted.current) setSaving(false);
     }
   }
 
