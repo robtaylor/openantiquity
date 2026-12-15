@@ -18,7 +18,11 @@ The four jobs split the work by what each may hold:
 from __future__ import annotations
 
 import re
+import subprocess
+from pathlib import Path
 from typing import Any
+
+import pytest
 
 from tests.infra.support import (
     REPO_ROOT,
@@ -64,7 +68,7 @@ CHECK_OUT_THE_PULL_REQUEST = {
     "persist-credentials": False,
     "fetch-depth": 1,
 }
-# The two `run:` blocks that aren't one line running a script of `main`'s.
+# The `run:` blocks that aren't one line running a script of `main`'s.
 LINK_FLY = (
     "if ! command -v fly >/dev/null; then\n"
     '  mkdir -p "$RUNNER_TEMP/bin"\n'
@@ -75,6 +79,27 @@ LINK_FLY = (
 WAKE = (
     "curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5 "
     '--output /dev/null "$URL/healthz"'
+)
+# Keeps the preview, by giving `kept`, only when it answers. One that doesn't is built again, so the step
+# never fails.
+KEEP = (
+    "if curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5 "
+    '--output /dev/null "$URL/healthz"; then\n'
+    '  echo "kept=$SERVES" >> "$GITHUB_OUTPUT"\n'
+    "else\n"
+    '  echo "The preview didn\'t answer, so it is built again."\n'
+    "fi\n"
+)
+# Asks `same-build` for two minutes at most, and writes one of two fixed lines itself, so nothing the
+# script prints reaches `$GITHUB_OUTPUT`. A usage error, a crash, a hang or any other answer builds, and
+# the step can't fail. `timeout` is in coreutils on GitHub's Ubuntu runners.
+SAME = (
+    'if answer="$(timeout -k 10 120 python3 trusted/infra/preview_pr.py same-build --pr "$PR" '
+    '--serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION")" && [ "$answer" = "build=no" ]; then\n'
+    '  echo "build=no" >> "$GITHUB_OUTPUT"\n'
+    "else\n"
+    '  echo "build=yes" >> "$GITHUB_OUTPUT"\n'
+    "fi\n"
 )
 SLOT_TOKEN = "secrets[format('FLY_TOKEN_PREVIEW_{0}', needs.slots.outputs.slot)]"
 STEP_KEYS = {"name", "id", "if", "uses", "with", "env", "run"}
@@ -94,6 +119,8 @@ STEP_ENV_NAMES = {
     "DEPLOY_RESULT",
     "FULL",
     "FLY_SLOT_TOKEN",
+    "SERVES",
+    "KEPT",
 }
 CONCURRENCY_GROUP = (
     "preview-${{ github.event.pull_request.number }}"
@@ -127,11 +154,13 @@ EXPECTED_JOBS: dict[str, dict[str, Any]] = {
             "slot": "${{ steps.claim.outputs.slot }}",
             "url": "${{ steps.claim.outputs.url }}",
             "full": "${{ steps.claim.outputs.full }}",
+            "kept": "${{ steps.keep.outputs.kept }}",
         },
     },
     "deploy": {
         "needs": ["decide", "slots"],
-        "if": f"needs.slots.outputs.slot != '' && {OWNERS_RE_RUN}",
+        # Not when `slots` kept the preview: GitHub would record a deployment for a build that didn't happen.
+        "if": f"needs.slots.outputs.slot != '' && needs.slots.outputs.kept == '' && {OWNERS_RE_RUN}",
         "environment": {"name": "preview", "url": "${{ needs.slots.outputs.url }}"},
         "permissions": {"contents": "read"},
         "env": {"PR": PR, "HEAD_SHA": HEAD_SHA, "SLOT": "${{ needs.slots.outputs.slot }}"},
@@ -291,13 +320,13 @@ def test_flyctl_is_the_pinned_version() -> None:
     assert all(step["with"] == {"version": "0.5.8"} for step in installs)
 
 
-def test_every_run_is_a_script_of_main_s_or_one_of_two_fixed_blocks() -> None:
+def test_every_run_is_a_script_of_main_s_or_one_of_four_fixed_blocks() -> None:
     # A flag's value is a variable the step's `env` sets, or the one folder `deploy` builds.
     value = r'(="\$[A-Z_]+"| "\$[A-Z_]+"| "\$GITHUB_WORKSPACE/pr")'
-    one_line = re.compile(rf"python3 trusted/infra/[a-z_]+\.py [a-z]+( --[a-z-]+{value}?)*")
+    one_line = re.compile(rf"python3 trusted/infra/[a-z_]+\.py [a-z][a-z-]*( --[a-z-]+{value}?)*")
     for job, step in every_step():
         run = step.get("run")
-        if run is None or run in (LINK_FLY, WAKE):
+        if run is None or run in (LINK_FLY, WAKE, KEEP, SAME):
             continue
         assert one_line.fullmatch(run.removesuffix(' >> "$GITHUB_OUTPUT"')), (job, step["name"])
 
@@ -305,8 +334,11 @@ def test_every_run_is_a_script_of_main_s_or_one_of_two_fixed_blocks() -> None:
 def test_the_fixed_blocks_are_where_they_belong() -> None:
     links = [job for job, step in every_step() if step.get("run") == LINK_FLY]
     wakes = [job for job, step in every_step() if step.get("run") == WAKE]
+    keeps = [job for job, step in every_step() if step.get("run") == KEEP]
     assert links == ["slots", "deploy"]
     assert wakes == ["deploy"]
+    assert keeps == ["slots"]
+    assert [job for job, step in every_step() if step.get("run") == SAME] == ["slots"]
 
 
 def test_every_step_env_sets_a_known_name_to_one_expression() -> None:
@@ -472,3 +504,140 @@ def test_every_address_a_claim_can_give_is_one_the_comment_accepts() -> None:
     settings = FLY_PREVIEWS.Settings.read()
     for slot in settings.names():
         assert PREVIEW_PR.PREVIEW_URL.fullmatch(f"https://{settings.app(slot)}.fly.dev"), slot
+
+
+# A push of documents alone keeps the preview
+
+
+SAME_BUILD = {
+    "name": "Ask whether the push leaves the build as it was",
+    "id": "same",
+    "if": "steps.claim.outputs.serves != ''",
+    "env": {
+        "GH_TOKEN": "${{ github.token }}",
+        "SERVES": "${{ steps.claim.outputs.serves }}",
+        "HEAD_SHA": HEAD_SHA,
+        "ACTION": "${{ github.event.action }}",
+    },
+    "run": SAME,
+}
+KEEP_STEP = {
+    "name": "Keep the preview if it answers",
+    "id": "keep",
+    # A skipped `same` gives no output, and `same` writes `build=no` only as its last act.
+    "if": "steps.same.outputs.build == 'no'",
+    "env": {"URL": "${{ steps.claim.outputs.url }}", "SERVES": "${{ steps.claim.outputs.serves }}"},
+    "run": KEEP,
+}
+
+
+def test_the_slots_job_asks_whether_to_build_and_keeps_a_preview_that_answers_after_the_claim() -> None:
+    """Only when the claim said what the slot serves. The comparison is with that, never the push's
+    `before`, which a run that did nothing or failed leaves behind what is served."""
+    names = [step["name"] for step in steps(WORKFLOW, "slots")]
+    assert names[names.index("Claim a slot") :] == ["Claim a slot", SAME_BUILD["name"], KEEP_STEP["name"]]
+    assert the_step("slots", SAME_BUILD["name"]) == SAME_BUILD
+    assert the_step("slots", KEEP_STEP["name"]) == KEEP_STEP
+
+
+def test_the_slots_job_is_given_nothing_new_but_the_workflow_s_own_token() -> None:
+    """Its permissions and outputs are pinned in `EXPECTED_JOBS`. The workflow's token is in the one step
+    that asks GitHub, and no step but the claim and the release holds a Fly token."""
+    holders = [(job, step["name"]) for job, step in every_step() if "GH_TOKEN" in step.get("env", {})]
+    assert holders == [
+        ("decide", "Decide what the run does"),
+        ("slots", SAME_BUILD["name"]),
+        ("report", "Take the preview label off"),
+        ("report", "Write the comment"),
+    ]
+    assert all(
+        step["env"]["GH_TOKEN"] == "${{ github.token }}"
+        for _, step in every_step()
+        if "GH_TOKEN" in step.get("env", {})
+    )
+    assert JOBS["slots"]["permissions"] == {"contents": "read"}
+    assert "environment" not in JOBS["decide"]
+    assert secrets_named(JOBS["decide"]) == []
+
+
+def test_a_kept_preview_records_no_deployment_and_is_reported() -> None:
+    assert "needs.slots.outputs.kept == ''" in JOBS["deploy"]["if"]
+    write = the_step("report", "Write the comment")
+    assert write["env"]["KEPT"] == "${{ needs.slots.outputs.kept }}"
+    assert write["run"].endswith('--full="$FULL" --url="$URL" --kept="$KEPT"')
+
+
+def test_what_the_slot_serves_is_only_ever_compared_or_handed_on() -> None:
+    """`serves` is a whole commit id `claim` checked. It goes to `same-build`, and to the step that keeps
+    the preview, which gives it as `kept`."""
+    holders = sorted(text for text in strings(WORKFLOW) if "outputs.serves" in text)
+    assert holders == sorted(
+        [
+            SAME_BUILD["if"],
+            SAME_BUILD["env"]["SERVES"],
+            KEEP_STEP["env"]["SERVES"],
+        ]
+    )
+    assert FLY_PREVIEWS.COMMIT.pattern == PREVIEW_PR.COMMIT.pattern
+
+
+def test_the_same_step_writes_nothing_to_the_output_but_one_of_two_fixed_lines() -> None:
+    lines = [line.strip() for line in SAME.splitlines() if "GITHUB_OUTPUT" in line]
+    assert lines == ['echo "build=no" >> "$GITHUB_OUTPUT"', 'echo "build=yes" >> "$GITHUB_OUTPUT"']
+    assert SAME.count("GITHUB_OUTPUT") == 2
+
+
+# What the script prints and its status, and what the step then writes.
+ANSWERS = [
+    ("print('build=no')", 0, "build=no"),
+    ("print('build=yes')", 0, "build=yes"),
+    ("print('build=no'); raise SystemExit(1)", 1, "build=yes"),
+    ("raise SystemExit(2)", 2, "build=yes"),
+    ("raise RuntimeError('crash')", 1, "build=yes"),
+    ("print('build=no'); print('kept=x')", 0, "build=yes"),
+    ("print('kept=x\\nbuild=no')", 0, "build=yes"),
+    ("print(' build=no')", 0, "build=yes"),
+    ("pass", 0, "build=yes"),
+    # Cut off at the limit after it had answered: `timeout` gives 124, and what was printed isn't trusted.
+    ("print('build=no')", 124, "build=yes"),
+]
+
+
+@pytest.mark.parametrize(("program", "status", "written"), ANSWERS)
+def test_the_same_step_builds_on_any_answer_but_a_plain_no_and_never_fails(
+    tmp_path: Path, program: str, status: int, written: str
+) -> None:
+    """Run as GitHub runs a step, `bash -e`, with a stand-in for the script and one for `timeout`
+    that runs its command, since macOS may have none. Told to, the stand-in ends with 124 afterwards,
+    as `timeout` does for a command it cut off."""
+    script = tmp_path / "work" / "trusted" / "infra" / "preview_pr.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(f"import sys\nassert sys.argv[1] == 'same-build', sys.argv\n{program}\n")
+    (tmp_path / "bin").mkdir()
+    stand_in = tmp_path / "bin" / "timeout"
+    # Called as `timeout -k 10 120 python3 ...`: the options and the limit are dropped.
+    stand_in.write_text('#!/bin/bash\nshift 3\n"$@"\nstatus=$?\nexit "${CUT_OFF:-$status}"\n')
+    stand_in.chmod(0o755)
+    output = tmp_path / "output"
+    environ = {
+        "PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin",
+        "GITHUB_OUTPUT": str(output),
+        "PR": "7",
+        "SERVES": "5" * 40,
+        "HEAD_SHA": "6" * 40,
+        "ACTION": "synchronize",
+    }
+    if status == 124:
+        environ["CUT_OFF"] = "124"
+
+    done = subprocess.run(
+        ["bash", "-e", "-c", SAME],
+        cwd=script.parents[2],
+        env=environ,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert done.returncode == 0, (status, done.stderr)
+    assert output.read_text() == f"{written}\n"

@@ -1328,7 +1328,15 @@ def test_a_failing_list_fails_and_says_nothing(gh: Gh) -> None:
     assert result.stdout == ""
 
 
-@pytest.mark.parametrize("page", [{"not": "a list"}, [{"filename": 3}], ["docs/a.md"]])
+@pytest.mark.parametrize(
+    "page",
+    [
+        {"not": "a list"},
+        [{"filename": 3}],
+        ["docs/a.md"],
+        [{"filename": "docs/a.md", "previous_filename": 7}],
+    ],
+)
 def test_a_list_that_cant_be_read_fails(gh: Gh, page: Any) -> None:
     ready(gh, "alice")
     gh.answer("GET", f"repos/{REPO}/pulls/7/files", pages=[page])
@@ -1349,6 +1357,293 @@ def test_the_script_runs_as_a_program_as_the_workflow_runs_it(gh: Gh) -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stdout == "plan=deploy\n"
+
+
+# same-build
+
+# The commit the slot's app serves, as `claim` read it from Fly.
+SERVED = "5e" * 20
+COMPARE = f"repos/{REPO}/compare/{SERVED}...{HEAD}"
+
+
+def compared(gh: Gh, *names: str | tuple[str, str], status: str = "ahead") -> None:
+    """What GitHub's comparison of the served commit with the head says."""
+    gh.answer("GET", COMPARE, json={"status": status, "ahead_by": 1, "files": files(*names)})
+
+
+PR_FILES = f"repos/{REPO}/pulls/7/files"
+
+
+def same_build(
+    gh: Gh, action: str = "synchronize", serves: str = SERVED, head: str = HEAD, pr: str = "7", **extra: str
+) -> subprocess.CompletedProcess[str]:
+    """Run `same-build` for pull request 7, which changes code and documents and leaves the Dockerfile
+    alone, unless the test said otherwise."""
+    if f"GET {PR_FILES}" not in gh.answers:
+        changed(gh, files("backend/src/fieldclub/main.py", "docs/DESIGN.md"))
+    return run(
+        gh, "same-build", f"--pr={pr}", f"--serves={serves}", f"--head={head}", f"--action={action}", **extra
+    )
+
+
+def builds(result: subprocess.CompletedProcess[str]) -> str:
+    """What `same-build` printed for `$GITHUB_OUTPUT`, having passed and printed that one line."""
+    assert result.returncode == 0, result.stderr
+    assert len(result.stdout.splitlines()) == 1, result.stdout
+    assert_no_runner_commands(result.stdout + result.stderr)
+    return outputs(result)["build"]
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["docs/DESIGN.md"],
+        ["README.md", "backend/NOTES.md", ".github/workflows/ci.yml"],
+        [("docs/old.md", "docs/new.md")],
+    ],
+)
+def test_a_push_of_documents_alone_since_the_served_commit_builds_nothing(gh: Gh, names: list[Any]) -> None:
+    compared(gh, *names)
+
+    assert builds(same_build(gh)) == "no"
+    assert gh.asked(COMPARE) == 1
+
+
+@pytest.mark.parametrize("action", ["opened", "reopened", "labeled", "closed", "edited", ""])
+def test_any_action_but_a_push_builds_and_asks_github_nothing(gh: Gh, action: str) -> None:
+    """A maintainer who adds the label is asking for a deploy, and opening or reopening is a first build."""
+    compared(gh, "docs/DESIGN.md")
+
+    assert builds(same_build(gh, action)) == "yes"
+    assert gh.calls() == []
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["docs/DESIGN.md", "backend/src/fieldclub/main.py"],
+        ["frontend/src/content/guide.md"],
+        ["infra/Dockerfile", "README.md"],
+        # A file moved from the code into docs/ left the code, and one moved out of docs/ joined it.
+        [("backend/src/fieldclub/old.py", "docs/old.py")],
+        [("docs/new.py", "backend/src/fieldclub/new.py")],
+    ],
+)
+def test_a_push_with_more_than_documents_since_the_served_commit_builds(gh: Gh, names: list[Any]) -> None:
+    compared(gh, *names)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+@pytest.mark.parametrize("status", ["diverged", "behind", "identical", "", "AHEAD"])
+def test_a_served_commit_the_head_isnt_simply_ahead_of_builds(gh: Gh, status: str) -> None:
+    """After a force-push the comparison leaves out what the served commit had and the head dropped."""
+    compared(gh, "docs/DESIGN.md", status=status)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+def test_as_many_files_as_github_lists_builds(gh: Gh) -> None:
+    """GitHub's comparison lists 300 files at most. What it leaves out could be anything."""
+    compared(gh, *(f"docs/page-{n}.md" for n in range(300)))
+
+    assert builds(same_build(gh)) == "yes"
+
+
+def test_one_short_of_github_s_limit_is_read_whole(gh: Gh) -> None:
+    compared(gh, *(f"docs/page-{n}.md" for n in range(299)))
+
+    assert builds(same_build(gh)) == "no"
+
+
+def test_a_comparison_with_no_files_builds(gh: Gh) -> None:
+    compared(gh)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"text": "not json"},
+        {"json": []},
+        {"json": {"status": "ahead"}},
+        {"json": {"status": "ahead", "files": "docs/a.md"}},
+        {"json": {"status": "ahead", "files": ["docs/a.md"]}},
+        {"json": {"status": "ahead", "files": [{"filename": 3}]}},
+        {"json": {"status": "ahead", "files": [{"status": "modified"}]}},
+        {"json": {"status": "ahead", "files": [{"filename": "docs/a.md", "previous_filename": 7}]}},
+        {"json": {"files": [{"filename": "docs/a.md"}]}},
+        {"fail": "gh: Server Error (HTTP 502)"},
+        {"fail": "gh: boom\n::set-output name=build::no\nnow ##[set-output name=build]no"},
+    ],
+)
+def test_an_answer_that_cant_be_read_or_a_failed_call_builds(gh: Gh, answer: dict[str, Any]) -> None:
+    gh.answer("GET", COMPARE, **answer)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "infra/Dockerfile",
+        "Dockerfile",
+        "frontend/Dockerfile.dev",
+        "infra/dockerfile",
+        ".dockerignore",
+        "infra/Dockerfile.dockerignore",
+        ("infra/Dockerfile", "infra/old/build-file"),
+        ("docs/notes.txt", "infra/.dockerignore"),
+    ],
+)
+def test_a_pull_request_that_changes_what_the_image_takes_in_builds(gh: Gh, name: Any) -> None:
+    """The build uses the pull request's own Dockerfile and ignore file, which could take in `docs/`.
+    The comparison says documents alone, and the pull request's own list says otherwise."""
+    compared(gh, "docs/DESIGN.md")
+    changed(gh, files("backend/src/fieldclub/main.py", name))
+
+    assert builds(same_build(gh)) == "yes"
+    assert gh.asked(PR_FILES) == 1
+
+
+def test_the_pull_request_s_files_are_read_after_the_comparison_and_every_page(gh: Gh) -> None:
+    compared(gh, "docs/DESIGN.md")
+    changed(gh, files(*(f"docs/page-{n}.md" for n in range(100))), files("infra/Dockerfile"))
+
+    assert builds(same_build(gh)) == "yes"
+    assert gh.asked(PR_FILES) == 2
+
+
+def test_the_pull_request_s_files_arent_read_when_the_comparison_already_builds(gh: Gh) -> None:
+    compared(gh, "backend/src/fieldclub/main.py")
+
+    assert builds(same_build(gh)) == "yes"
+    assert gh.asked(PR_FILES) == 0
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"fail": "gh: Server Error (HTTP 502)\n::set-output name=build::no"},
+        {"pages": [{"not": "a list"}]},
+        {"pages": [[{"filename": 3}]]},
+        {"pages": [["infra/Dockerfile"]]},
+        {"pages": [[{"filename": "docs/a.md", "previous_filename": 7}]]},
+        {"text": "not json"},
+    ],
+)
+def test_a_list_of_the_pull_request_s_files_that_cant_be_read_builds(gh: Gh, answer: dict[str, Any]) -> None:
+    compared(gh, "docs/DESIGN.md")
+    gh.answer("GET", PR_FILES, **answer)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+def test_a_list_of_the_pull_request_s_files_cut_off_at_github_s_limit_builds(gh: Gh) -> None:
+    compared(gh, "docs/DESIGN.md")
+    changed(gh, *[files(*(f"docs/{page}-{n}.md" for n in range(100))) for page in range(30)])
+
+    assert builds(same_build(gh)) == "yes"
+    assert gh.asked(PR_FILES) == 30
+
+
+@pytest.mark.parametrize("pr", ["", "0", "07", "7; true", "x", "7\n::error::x"])
+def test_a_pull_request_that_isnt_a_number_builds_and_asks_github_nothing(gh: Gh, pr: str) -> None:
+    compared(gh, "docs/DESIGN.md")
+
+    assert builds(same_build(gh, pr=pr)) == "yes"
+    assert gh.calls() == []
+
+
+def test_a_comparison_github_doesnt_have_builds(gh: Gh) -> None:
+    assert builds(same_build(gh)) == "yes"
+    assert gh.asked(COMPARE) == 1
+
+
+@pytest.mark.parametrize(
+    ("serves", "head"),
+    [
+        ("abc123", HEAD),
+        (SERVED.upper(), HEAD),
+        (SERVED[:39], HEAD),
+        ("", HEAD),
+        (f"{SERVED}\n::set-output name=build::no", HEAD),
+        (SERVED, HEAD.upper()),
+        (SERVED, "../../x"),
+        (SERVED, f"{HEAD}...{SERVED}"),
+    ],
+)
+def test_ids_that_arent_whole_commits_build_and_ask_github_nothing(gh: Gh, serves: str, head: str) -> None:
+    compared(gh, "docs/DESIGN.md")
+
+    assert builds(same_build(gh, serves=serves, head=head)) == "yes"
+    assert gh.calls() == []
+
+
+def test_the_head_the_slot_already_serves_builds_and_asks_github_nothing(gh: Gh) -> None:
+    """A run again for the commit served. The slot's preview may be whatever its claim left."""
+    assert builds(same_build(gh, serves=HEAD, head=HEAD)) == "yes"
+    assert gh.calls() == []
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "backend/src/x\n::set-output name=build::no",
+        "::error::backend/x.py",
+        "backend/##[set-output name=build]no.py",
+        "backend/x\r::warning::y.py",
+    ],
+)
+def test_a_file_s_name_never_reaches_the_output_or_the_log_raw(gh: Gh, name: str) -> None:
+    compared(gh, "docs/DESIGN.md", name)
+
+    assert builds(same_build(gh)) == "yes"
+
+
+def test_a_document_s_hostile_name_is_still_only_a_document(gh: Gh) -> None:
+    compared(gh, "docs/a\n::set-output name=build::yes.md", "docs/##[error]b.md")
+
+    assert builds(same_build(gh)) == "no"
+
+
+def test_a_repository_that_isnt_one_builds_and_asks_github_nothing(gh: Gh) -> None:
+    compared(gh, "docs/DESIGN.md")
+
+    assert builds(same_build(gh, GITHUB_REPOSITORY="example/site/../other")) == "yes"
+    assert gh.calls() == []
+
+
+def test_a_push_after_one_whose_run_did_nothing_is_compared_with_what_the_slot_serves(gh: Gh) -> None:
+    """Push A changed code, and its run did nothing because the head had moved on to push B, which
+    changed documents alone. The slot still serves the commit from before A. Compared with B's own
+    `before`, which is A, B looks like documents alone. Compared with what is served, it isn't."""
+    push_a = "a" * 40
+    compared(gh, "backend/src/fieldclub/main.py", "docs/DESIGN.md")
+    gh.answer(
+        "GET",
+        f"repos/{REPO}/compare/{push_a}...{HEAD}",
+        json={"status": "ahead", "files": files("docs/DESIGN.md")},
+    )
+
+    assert builds(same_build(gh, serves=SERVED)) == "yes"
+    assert gh.asked(COMPARE) == 1
+    assert gh.asked(f"repos/{REPO}/compare/{push_a}...{HEAD}") == 0
+    # Had the slot served A, the same push would have built nothing.
+    assert builds(same_build(gh, serves=push_a)) == "no"
+
+
+def test_same_build_runs_as_a_program_as_the_workflow_runs_it(gh: Gh) -> None:
+    compared(gh, "docs/DESIGN.md")
+    changed(gh, files("backend/src/fieldclub/main.py", "docs/DESIGN.md"))
+    command = [sys.executable, str(SCRIPT), "same-build", "--pr", "7", "--serves", SERVED, "--head", HEAD]
+    command += ["--action", "synchronize"]
+
+    result = subprocess.run(command, env=gh_env(gh), capture_output=True, text=True, timeout=60, check=False)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "build=no\n"
 
 
 # comment
@@ -1417,6 +1712,70 @@ def test_a_preview_that_answers_is_given_with_its_whole_commit_and_address(gh: G
     body = written(gh)
     assert f"Preview of {COMMIT_LINK}: {URL}" in body
     assert "live site's last nightly copy" in body
+
+
+SERVED_LINK = f"[{SERVED}]({SERVER}/{REPO}/commit/{SERVED})"
+# A run whose `slots` job kept the preview: its `deploy` job was skipped.
+KEPT = {"deploy_result": "skipped", "kept": SERVED}
+
+
+def test_a_kept_preview_says_which_commit_it_still_serves_and_why(gh: Gh) -> None:
+    comments(gh, ours(9))
+
+    result = comment(gh, **KEPT)
+
+    assert result.returncode == 0, result.stderr
+    (patch,) = gh.writes()
+    assert patch[2] == "PATCH"
+    body = written(gh)
+    assert (
+        f"At {COMMIT_LINK} the preview at {URL} still serves the build of {SERVED_LINK}, because only "
+        "documents have changed since, so nothing was built."
+    ) in body
+    assert "live site's last nightly copy" in body
+    for wrong in ("failed", "no preview", "Removing", "label"):
+        assert wrong not in body
+
+
+def test_a_kept_preview_gets_a_comment_where_there_was_none(gh: Gh) -> None:
+    comments(gh)
+
+    comment(gh, **KEPT)
+
+    (post,) = gh.writes()
+    assert post[2] == "POST"
+    assert SERVED_LINK in written(gh)
+
+
+@pytest.mark.parametrize("now", [{"head": OTHER}, {"state": "closed"}], ids=["moved-on", "closed"])
+def test_a_kept_preview_of_a_pull_request_that_has_moved_on_writes_nothing(
+    gh: Gh, now: dict[str, Any]
+) -> None:
+    comments(gh, ours(9), **now)
+
+    result = comment(gh, **KEPT)
+
+    assert result.returncode == 0, result.stderr
+    assert gh.writes() == []
+
+
+def test_a_preview_kept_but_with_no_address_says_it_failed(gh: Gh) -> None:
+    comments(gh)
+
+    comment(gh, url="", **KEPT)
+
+    assert f"The preview of {COMMIT_LINK} failed." in written(gh)
+
+
+@pytest.mark.parametrize("kept", ["abc123", SERVED.upper(), f"{SERVED}\n::error::x"])
+def test_a_kept_commit_that_isnt_a_whole_one_is_refused(gh: Gh, kept: str) -> None:
+    comments(gh)
+
+    result = comment(gh, **(KEPT | {"kept": kept}))
+
+    assert result.returncode != 0
+    assert gh.calls() == []
+    assert_no_runner_commands(result.stdout + result.stderr)
 
 
 def test_the_comment_already_made_is_edited(gh: Gh) -> None:

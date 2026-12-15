@@ -12,12 +12,16 @@
 #            haven't finished, and gives a plan: deploy, release, ask,
 #            review, wait or none
 #   slots    the `preview` environment, and the eleven tokens in the two
-#            steps that release or claim a slot. Never checks out the pull
-#            request. Records no deployment
+#            steps that release or claim a slot. The workflow's own token,
+#            which reads the repository, in the one step that runs
+#            `same-build`. Keeps a preview a push of documents alone leaves
+#            as it was. Never checks out the pull request. Records no
+#            deployment
 #   deploy   the `preview` environment, and the claimed slot's token alone.
-#            Checks the pull request's head out into pr/ as data, hands that
-#            folder to Fly's builder, and wakes the preview. The one job that
-#            records a deployment, with the preview's address
+#            Skipped when `slots` kept the preview. Checks the pull
+#            request's head out into pr/ as data, hands that folder to Fly's
+#            builder, and wakes the preview. The one job that records a
+#            deployment, with the preview's address
 #   report   no secret. Takes the `preview` label off and writes the comment
 #
 # Who gets a preview. A maintainer has the admin role, as `infra/preview_pr.py`
@@ -44,6 +48,17 @@
 # Fly knows whether it holds one, so each of its runs releases. A run
 # whose head has since moved on does nothing, since a later run speaks for
 # the pull request. A pull request from a fork never runs a job.
+#
+# A push that changes only documents since the commit the slot serves keeps
+# the preview (Decision 0054; infra/README.md, "Documents alone"). The claim
+# reads that commit from the image label each deploy gives, only for a slot
+# the pull request already held and whose machines were deployed for it,
+# and `same-build` compares it with the head, never with the push's
+# "before": a run for an earlier push may have done nothing or failed. A
+# pull request that changes a Dockerfile or an ignore file always builds.
+# Only a push is kept: opening, reopening and the label always build. A
+# preview kept records no deployment, and the comment names the commit whose
+# build it still serves.
 #
 # Who can reach the tokens. The `preview` environment holds a deploy token
 # for each preview app and one for openantiquity-previews-db, none that
@@ -145,6 +160,7 @@ jobs:
       slot: ${{ steps.claim.outputs.slot }}
       url: ${{ steps.claim.outputs.url }}
       full: ${{ steps.claim.outputs.full }}
+      kept: ${{ steps.keep.outputs.kept }}
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -185,7 +201,8 @@ jobs:
           FLY_TOKEN_PREVIEW_10: ${{ secrets.FLY_TOKEN_PREVIEW_10 }}
         run: python3 trusted/infra/fly_previews.py release --pr "$PR"
 
-      # Prints slot= and url=, or full=true when all ten are taken.
+      # Prints slot= and url=, or full=true when all ten are taken, and
+      # serves= when every machine of the slot's app runs one commit's build.
       - name: Claim a slot
         id: claim
         if: needs.decide.outputs.plan == 'deploy'
@@ -203,13 +220,54 @@ jobs:
           FLY_TOKEN_PREVIEW_10: ${{ secrets.FLY_TOKEN_PREVIEW_10 }}
         run: python3 trusted/infra/fly_previews.py claim --pr "$PR" --github-output >> "$GITHUB_OUTPUT"
 
+      # Gives build=no when only documents changed since the commit the
+      # slot serves, and build=yes otherwise. The comparison is with what
+      # is served, never with the push's "before": a run for an earlier push
+      # may have done nothing or failed. The step writes one of two fixed
+      # lines itself, so nothing the script prints reaches the output, and
+      # a usage error, a crash, a hang past two minutes or any other answer
+      # builds. It can't fail. `timeout` is coreutils', on every Ubuntu
+      # runner.
+      - name: Ask whether the push leaves the build as it was
+        id: same
+        if: steps.claim.outputs.serves != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVES: ${{ steps.claim.outputs.serves }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          if answer="$(timeout -k 10 120 python3 trusted/infra/preview_pr.py same-build --pr "$PR" --serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION")" && [ "$answer" = "build=no" ]; then
+            echo "build=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Asks for /healthz as "Wake the preview" does, and keeps the preview,
+      # so `deploy` is skipped, only if it answers. One that doesn't is built
+      # again. Its answer comes from the pull request's code, so it isn't
+      # printed. A `same` that was skipped gave no output.
+      - name: Keep the preview if it answers
+        id: keep
+        if: steps.same.outputs.build == 'no'
+        env:
+          URL: ${{ steps.claim.outputs.url }}
+          SERVES: ${{ steps.claim.outputs.serves }}
+        run: |
+          if curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5 --output /dev/null "$URL/healthz"; then
+            echo "kept=$SERVES" >> "$GITHUB_OUTPUT"
+          else
+            echo "The preview didn't answer, so it is built again."
+          fi
+
   deploy:
     name: Deploy the pull request's head
     needs: [decide, slots]
     runs-on: ubuntu-24.04
     # Ten minutes for the deploy's own wait, and twenty for the build and the wake.
     timeout-minutes: 30
-    if: needs.slots.outputs.slot != '' && (github.run_attempt == 1 || github.triggering_actor == github.repository_owner)
+    # Not when `slots` kept the preview: GitHub would record a deployment for a build that didn't happen.
+    if: needs.slots.outputs.slot != '' && needs.slots.outputs.kept == '' && (github.run_attempt == 1 || github.triggering_actor == github.repository_owner)
     environment:
       name: preview
       url: ${{ needs.slots.outputs.url }}
@@ -319,7 +377,8 @@ jobs:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           FULL: ${{ needs.slots.outputs.full }}
           URL: ${{ needs.slots.outputs.url }}
+          KEPT: ${{ needs.slots.outputs.kept }}
         run: >-
           python3 trusted/infra/preview_pr.py comment --pr="$PR" --head="$HEAD_SHA" --action="$ACTION"
           --plan="$PLAN" --slots-result="$SLOTS_RESULT" --deploy-result="$DEPLOY_RESULT"
-          --full="$FULL" --url="$URL"
+          --full="$FULL" --url="$URL" --kept="$KEPT"

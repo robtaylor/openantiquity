@@ -74,7 +74,14 @@ def fail(message):
     sys.exit(message)
 
 state["counter"] = state.get("counter", 0) + 1
-if args[:2] == ["machine", "list"]:
+if args[:2] == ["machine", "list"] and app_name in state.get("list_fails", {}):
+    fail(state["list_fails"][app_name])
+elif args[:2] == ["machine", "list"] and app_name in state.get("list_hangs", []):
+    import time
+    time.sleep(30)
+elif args[:2] == ["machine", "list"] and app_name in state.get("list_prints", {}):
+    print(state["list_prints"][app_name])
+elif args[:2] == ["machine", "list"]:
     # The template shows its state as it is for this many listings, then stopped.
     if "template_stops_after" in state:
         if state["template_stops_after"] > 0:
@@ -681,12 +688,212 @@ def test_claim_for_the_workflow_when_all_ten_are_taken_says_so_and_passes(fly: F
     assert "All 10 previews are taken" in result.stderr
 
 
+def web_machine(machine_id: str, tag: Any = COMMIT, pr: Any = "42", **image_ref: Any) -> dict[str, Any]:
+    """A preview app's machine as `fly machine list --json` gives it. A deploy labels its image with the
+    commit, and Fly gives that label back as `image_ref.tag`. It sets `FIELDCLUB_PREVIEW` to the pull
+    request's number, which Fly gives back in `config.env`. As on slot 01's app on 2026-12-15, a
+    preview nobody has visited lately is listed while suspended."""
+    found = machine("web", machine_id=machine_id, state="suspended")
+    found["config"]["env"] = {"FIELDCLUB_PUBLIC_URL": "https://openantiquity-preview-04.fly.dev"}
+    if pr is not None:
+        found["config"]["env"]["FIELDCLUB_PREVIEW"] = pr
+    found["image_ref"] = {
+        "registry": "registry.fly.io",
+        "repository": "openantiquity-preview-04",
+        "tag": tag,
+        "digest": "sha256:" + "d" * 64,
+        "labels": {},
+    } | image_ref
+    return found
+
+
+def claim_serving(fly: Fly, *machines: dict[str, Any], **env: str) -> subprocess.CompletedProcess[str]:
+    """Claim for pull request 42, which holds slot 04, whose app has `machines`."""
+    fly.add(DB_APP, "machines", slot_machine(4, 42))
+    fly.add(APPS[3], "machines", *machines)
+    return run(fly, "claim", "--pr", "42", "--github-output", **env)
+
+
+SLOT_04 = ["slot=04", "url=https://openantiquity-preview-04.fly.dev"]
+
+
+def test_claim_for_the_workflow_says_which_commit_the_slot_serves(fly: Fly) -> None:
+    result = claim_serving(fly, web_machine("w1"), **tokens())
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [*SLOT_04, f"serves={COMMIT}"]
+    (listing,) = [
+        call for call in fly.calls() if call["args"][:2] == ["machine", "list"] and APPS[3] in call["args"]
+    ]
+    assert listing["args"] == ["machine", "list", "--app", APPS[3], "--json"]
+    assert listing["token"] == tokens()["FLY_TOKEN_PREVIEW_04"]
+
+
+def test_two_machines_that_serve_one_commit_give_it(fly: Fly) -> None:
+    result = claim_serving(fly, web_machine("w1"), web_machine("w2"))
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [*SLOT_04, f"serves={COMMIT}"]
+
+
+@pytest.mark.parametrize(
+    "machines",
+    [
+        [],
+        [web_machine("w1"), web_machine("w2", "e" * 40)],
+        [web_machine("w1"), machine("web", machine_id="w2")],
+        [machine("web", machine_id="w1")],
+        [web_machine("w1", None)],
+        [web_machine("w1") | {"image_ref": None}],
+        [web_machine("w1") | {"image_ref": "registry.fly.io/x:" + COMMIT}],
+    ],
+    ids=["none", "two-commits", "one-without-image", "no-image-ref", "no-tag", "null-image-ref", "text"],
+)
+def test_a_slot_that_serves_no_one_commit_gives_no_serves(fly: Fly, machines: list[dict[str, Any]]) -> None:
+    result = claim_serving(fly, *machines)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+
+
+@pytest.mark.parametrize(
+    "tag",
+    ["latest", "deployment-01ABC", COMMIT[:39], COMMIT.upper(), COMMIT + "c", "", f"{COMMIT}\nslot=09", 7],
+)
+def test_a_tag_that_isnt_a_whole_commit_gives_no_serves(fly: Fly, tag: Any) -> None:
+    result = claim_serving(fly, web_machine("w1", tag))
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+
+
+LISTING_SAYS = "Error: boom\n::set-output name=serves::" + COMMIT + "\nso ##[set-output name=slot]09"
+
+
+def test_a_listing_that_fails_gives_no_serves_and_the_claim_still_passes(fly: Fly) -> None:
+    fly.update(list_fails={APPS[3]: LISTING_SAYS})
+
+    result = claim_serving(fly, web_machine("w1"))
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+    assert "so what it serves isn't known" in result.stderr
+    assert_no_runner_commands(result.stdout + result.stderr)
+
+
+@pytest.mark.parametrize("printed", ["not json", "{}", '"x"', "[1]"])
+def test_a_listing_that_cant_be_read_gives_no_serves(fly: Fly, printed: str) -> None:
+    fly.update(list_prints={APPS[3]: printed})
+
+    result = claim_serving(fly, web_machine("w1"))
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+
+
+def test_a_slot_taken_fresh_gives_no_serves_whatever_its_app_still_runs(fly: Fly) -> None:
+    """A free slot can keep an earlier holder's machine: destroying its database machine directly, and
+    not through `release`, leaves the app's, and so does Fly losing a database machine. Even one that
+    names this pull request isn't trusted, since this claim made the slot's database anew."""
+    fly.add(APPS[0], "machines", web_machine("w1"), web_machine("w2", pr="7"))
+
+    result = run(fly, "claim", "--pr", "42", "--github-output")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == ["slot=01", "url=https://openantiquity-preview-01.fly.dev"]
+    assert [call for call in fly.calls() if APPS[0] in call["args"]] == []
+
+
+@pytest.mark.parametrize(
+    "machines",
+    [
+        [web_machine("w1", pr="43")],
+        [web_machine("w1"), web_machine("w2", pr="43")],
+        [web_machine("w1", pr=None)],
+        [web_machine("w1", pr=42)],
+        [web_machine("w1", pr="042")],
+        [web_machine("w1") | {"config": None}],
+        [{key: value for key, value in web_machine("w1").items() if key != "config"}],
+        [web_machine("w1") | {"config": {"metadata": {}}}],
+        [web_machine("w1") | {"config": {"env": None}}],
+    ],
+    ids=[
+        "another",
+        "one-of-two-another",
+        "no-preview",
+        "a-number",
+        "padded",
+        "null-config",
+        "no-config",
+        "no-env",
+        "null-env",
+    ],
+)
+def test_a_held_slot_whose_machines_dont_all_name_this_pull_request_gives_no_serves(
+    fly: Fly, machines: list[dict[str, Any]]
+) -> None:
+    result = claim_serving(fly, *machines)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+
+
+def test_a_listing_that_hangs_gives_no_serves_and_the_claim_still_passes(
+    fly: Fly, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fly.add(DB_APP, "machines", slot_machine(4, 42))
+    fly.add(APPS[3], "machines", web_machine("w1"))
+    fly.update(list_hangs=[APPS[3]])
+    script = load_script()
+    monkeypatch.setattr(script, "SERVES_TIMEOUT_S", 1)
+    use_env(monkeypatch, fly_env(fly))
+
+    assert script.main(["claim", "--pr", "42", "--github-output"]) == 0
+
+    out, err = capsys.readouterr()
+    assert out.splitlines() == SLOT_04
+    assert "so what it serves isn't known" in err
+
+
+def test_on_github_a_missing_slot_token_gives_no_serves_and_lists_nothing(fly: Fly) -> None:
+    """The database app's token claims. The slot's own is missing, so its app isn't asked."""
+    result = claim_serving(
+        fly, web_machine("w1"), GITHUB_ACTIONS="true", FLY_TOKEN_PREVIEWS_DB="FlyV1 secret-db"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == SLOT_04
+    assert [call for call in fly.calls() if APPS[3] in call["args"]] == []
+    assert "FLY_TOKEN_PREVIEW_04" in result.stderr
+
+
+def test_a_dry_run_claim_for_the_workflow_asks_fly_nothing_and_gives_no_serves(fly: Fly) -> None:
+    fly.add(APPS[0], "machines", web_machine("w1"))
+
+    result = run(fly, "--dry-run", "claim", "--pr", "42", "--github-output")
+
+    assert result.returncode == 0, result.stderr
+    assert fly.calls() == []
+    assert not [line for line in result.stdout.splitlines() if line.startswith("serves=")]
+
+
+def test_a_claim_not_for_the_workflow_prints_the_slot_alone(fly: Fly) -> None:
+    fly.add(DB_APP, "machines", slot_machine(4, 42))
+    fly.add(APPS[3], "machines", web_machine("w1"))
+
+    result = run(fly, "claim", "--pr", "42")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == ["04"]
+    assert [call for call in fly.calls() if APPS[3] in call["args"]] == []
+
+
 @pytest.mark.parametrize("given", ["1", "011", "1a", "11", "01\nurl=https://example.com"])
 def test_claim_for_the_workflow_refuses_to_print_what_isnt_a_slot(
     fly: Fly, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], given: str
 ) -> None:
     script = load_script()
-    monkeypatch.setattr(script, "claim", lambda *_: given)
+    monkeypatch.setattr(script, "claim", lambda *_: script.Claim(given, held=False))
 
     assert script.main(["claim", "--pr", "42", "--github-output"]) == 1
 

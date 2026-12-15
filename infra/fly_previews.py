@@ -16,7 +16,13 @@
               the template volume and start the slot's database machine on
               the fork. Exits 3 when all ten are taken. With --github-output
               it prints `slot=NN` and `url=...`, or `full=true` and exits 0,
-              as lines for `$GITHUB_OUTPUT`
+              as lines for `$GITHUB_OUTPUT`. It adds `serves=<commit>` when
+              the pull request held the slot before this claim, and the
+              slot's app has machines, all of them deployed for this pull
+              request and running an image labelled with that one whole
+              commit id. It reads them with the slot's own token, for 60 s
+              at most. A listing that fails or hangs is said, and gives no
+              `serves` and no failure
     deploy    deploy the commit to the slot's app. It builds this checkout, or
               the one --source names, with that checkout's infra/Dockerfile.
               The app's settings are always this script's own
@@ -79,7 +85,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, NoReturn, TextIO
+from typing import Any, NamedTuple, NoReturn, TextIO
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = Path(__file__).resolve().parent / "fly" / "preview-slots.toml"
@@ -128,11 +134,22 @@ OWNERLESS_AGE = timedelta(minutes=15)
 # can't overrun the claim's wait.
 SSH_TIMEOUT_S = 60
 LISTING_TRIES = 5
+# The longest the listing of a slot's app for `serves` may take. One that runs longer gives no `serves`.
+SERVES_TIMEOUT_S = 60
+# What a deploy sets to the pull request's number in the app's environment (`deploy_command`).
+PREVIEW_ENV = "FIELDCLUB_PREVIEW"
 LISTING_RETRY_S = 2
 
 
 class FlyError(SystemExit):
     """fly failed; what it said is in the message."""
+
+
+class Claim(NamedTuple):
+    """The slot a claim gives, and whether the pull request already held it before this claim."""
+
+    slot: str
+    held: bool
 
 
 @dataclass(frozen=True)
@@ -296,11 +313,14 @@ class Fly:
                 print_fly_line(pending)
             return running.wait()
 
-    def listed(self, kind: str, app: str) -> list[dict[str, Any]]:
-        """`fly machine list` or `fly volumes list` as JSON. A dry run lists nothing."""
+    def listed(self, kind: str, app: str, timeout: float | None = None) -> list[dict[str, Any]]:
+        """`fly machine list` or `fly volumes list` as JSON. A dry run lists nothing.
+
+        One that runs past `timeout` seconds fails, as `run` says.
+        """
         if self.dry_run:
             return []
-        result = self.run(kind, "list", "--app", app, "--json")
+        result = self.run(kind, "list", "--app", app, "--json", timeout=timeout)
         found = json.loads(result.stdout or "[]")
         assert isinstance(found, list), f"fly {kind} list gave {type(found).__name__}, not a list"
         return found
@@ -640,7 +660,7 @@ def keep_one(fly: Fly, pr: str, machines: list[dict[str, Any]]) -> tuple[str, di
     return held[0] if held else None
 
 
-def claim(fly: Fly, pr: str, wait_s: int) -> str:
+def claim(fly: Fly, pr: str, wait_s: int) -> Claim:
     settings = fly.settings
     sweep(fly)
     machines = fly.listed("machine", settings.db_app)
@@ -649,7 +669,7 @@ def claim(fly: Fly, pr: str, wait_s: int) -> str:
         # An earlier run may have died before its database was ready. Doing it again is harmless.
         slot, database = held
         prepare(fly, str(_field(database, "id")), wait_s, pr)
-        return slot
+        return Claim(slot, held=True)
     taken = slot_machines(settings, machines)
     free_slots = [slot for slot in settings.names() if slot not in taken]
     if not free_slots:
@@ -663,10 +683,53 @@ def claim(fly: Fly, pr: str, wait_s: int) -> str:
         machine_id = take(fly, slot, template_id, pr)
         if machine_id is not None:
             prepare(fly, machine_id, wait_s, pr)
-            return slot
+            return Claim(slot, held=False)
         if fly.dry_run:
             break
     raise SystemExit(ALL_TAKEN)
+
+
+def serves(fly: Fly, slot: str, pr: str) -> str | None:
+    """The commit of pull request `pr` that the slot's app serves, or None when that isn't one whole
+    commit id of that pull request's.
+
+    Asked only of a slot the pull request held before its claim: a slot taken fresh can still run an
+    earlier holder's machine. A deploy labels its image with the commit and sets `FIELDCLUB_PREVIEW`
+    to the pull request's number (`deploy_command`), and `fly machine list` gives them back as each
+    machine's `image_ref.tag` and `config.env`. Every machine must carry the same commit and this
+    pull request's number, and an app with no machine serves nothing. The app is asked with the
+    slot's own token, for SERVES_TIMEOUT_S at most. A listing that fails, hangs or can't be read is
+    said and gives None: it never fails the claim. A dry run asks nothing.
+    """
+    if fly.dry_run:
+        return None
+    app = fly.settings.app(slot)
+    try:
+        machines = fly.listed("machine", app, timeout=SERVES_TIMEOUT_S)
+    except (SystemExit, ValueError, AssertionError) as failed:
+        say(f"Fly didn't list {app}'s machines, so what it serves isn't known: {failed}")
+        return None
+    if not machines:
+        say(f"{app} has no machine, so it serves nothing.")
+        return None
+    for found in machines:
+        env = _field(found, "config") if isinstance(found, dict) else None
+        env = _field(env, "env") if isinstance(env, dict) else None
+        if not isinstance(env, dict) or env.get(PREVIEW_ENV) != pr:
+            say(f"A machine of {app} wasn't deployed for pull request {pr}, so it serves no build of its.")
+            return None
+    tags = {
+        _field(image, "tag") if isinstance(image, dict) else None
+        for image in (_field(m, "image_ref") if isinstance(m, dict) else None for m in machines)
+    }
+    if len(tags) != 1:
+        say(f"{app}'s machines don't all carry one image label, so it serves no one commit.")
+        return None
+    (tag,) = tags
+    if not isinstance(tag, str) or not COMMIT.fullmatch(tag):
+        say(f"{app}'s image isn't labelled with a whole commit id, so it serves no one commit.")
+        return None
+    return tag
 
 
 def slot_of(fly: Fly, pr: str) -> str | None:
@@ -723,7 +786,7 @@ def deploy_command(settings: Settings, slot: str, pr: str, commit: str, tree: Pa
         # stay until the bucket's expiry rule removes them, and the next pull
         # request in the slot mustn't be shown them.
         "FIELDCLUB_S3_PREFIX": f"pr-{pr}",
-        "FIELDCLUB_PREVIEW": pr,
+        PREVIEW_ENV: pr,
     }
     return [
         "deploy",
@@ -905,7 +968,7 @@ def dispatch(argv: Sequence[str] | None) -> int:
     if args.command == "claim":
         wait_s = fly.settings.ready_wait_s if args.wait is None else args.wait
         try:
-            slot = claim(fly, args.pr, max(0, wait_s))
+            slot, held = claim(fly, args.pr, max(0, wait_s))
         except SystemExit as stop:
             if stop.code != ALL_TAKEN:
                 raise
@@ -919,6 +982,10 @@ def dispatch(argv: Sequence[str] | None) -> int:
                 raise SystemExit(f"claim gave {slot!r}, which isn't a slot.")
             print(f"slot={slot}")
             print(f"url=https://{fly.settings.app(slot)}.fly.dev")
+            commit = serves(fly, slot, args.pr) if held else None
+            if commit is not None:
+                assert COMMIT.fullmatch(commit), commit
+                print(f"serves={commit}")
         else:
             print(slot)
     elif args.command == "deploy":

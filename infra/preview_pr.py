@@ -8,7 +8,8 @@
 
     python3 infra/preview_pr.py plan --action=A --sender=L --actor=L --author=L --head-ref=B --head=SHA --pr=N
     python3 infra/preview_pr.py comment --pr=N --head=SHA --action=A --plan=P --slots-result=R
-                                        --deploy-result=R [--full=true] [--url=URL]
+                                        --deploy-result=R [--full=true] [--url=URL] [--kept=SHA]
+    python3 infra/preview_pr.py same-build --pr=N --serves SHA --head SHA --action A
     python3 infra/preview_pr.py unlabel --pr=N
 
     plan      print one line for `$GITHUB_OUTPUT`: plan=deploy, release, ask,
@@ -43,8 +44,23 @@
               edit it when it is there. It names the commit in full, as a link.
               It writes nothing for `none`, or when the pull request has moved
               on since the run began, since a later run speaks for it. A
-              release says why from the pull request as it is then
-    unlabel   take the `preview` label off the pull request. A label that is
+              release says why from the pull request as it is then. With
+              --kept, a deploy whose preview was kept says that the preview
+              still serves that commit's build, because only documents
+              have changed since
+    same-build
+              print one line for `$GITHUB_OUTPUT`: build=no when a push
+              left the build the slot serves as it was, and build=yes
+              otherwise, with the reasons on standard error. Building is
+              always safe, so a run in doubt builds, and exits 0 whatever
+              went wrong. build=no only for `synchronize`, two different
+              whole commit ids, and GitHub's comparison of the served commit
+              with the head saying `ahead` and listing from 1 to 299 files,
+              each a document under its name and any earlier name, and the
+              pull request's own list of changed files, read whole, holding
+              no Dockerfile and no `.dockerignore`, since the preview is
+              built with the pull request's own
+    unlabel  take the `preview` label off the pull request. A label that is
               already gone is not an error
 
 A maintainer has the admin role: see `MAINTAINER`.
@@ -90,7 +106,8 @@ folders the Dockerfile copies whole: `frontend/src/`, `frontend/public/`,
 request's. It asks GitHub through `gh api` with the workflow's own token from
 `GH_TOKEN`, and reads the repository and the run from `GITHUB_REPOSITORY`,
 `GITHUB_SERVER_URL` and `GITHUB_RUN_ID`. It reads no file of the pull
-request's, runs nothing from it, and holds no Fly token.
+request's, runs nothing from it, and holds no Fly token. `same-build` runs in
+the `slots` job, beside the Fly tokens, and is given only the workflow's token.
 """
 
 from __future__ import annotations
@@ -126,6 +143,8 @@ BUILT_FOLDERS = ("frontend/src/", "frontend/public/", "backend/src/", "infra/job
 PER_PAGE = 100
 # GitHub lists at most 3000 of a pull request's files, 30 pages of 100.
 FILES_PAGES = 30
+# GitHub's comparison of two commits lists 300 of their changed files at most, on one page.
+COMPARE_FILES = 300
 COMMENT_PAGES = 100
 # Pages read of the runs under one unfinished status. A list longer than that is a wait.
 RUNS_PAGES = 3
@@ -215,6 +234,10 @@ def commit(value: str) -> str:
     return value
 
 
+def commit_or_nothing(value: str) -> str:
+    return value if value == "" else commit(value)
+
+
 def pages(path: str, limit: int, under: str | None = None) -> tuple[list[Any], bool]:
     """Every entry of a list GitHub gives a page at a time, reading no more than `limit` pages,
     and whether it stopped at the limit with more perhaps to come.
@@ -279,20 +302,98 @@ def is_document(name: str) -> bool:
     return name.endswith(".md") and not name.startswith(BUILT_FOLDERS)
 
 
-def more_than_documents(repo: str, pr: str) -> bool:
+def changed_files(repo: str, pr: str) -> tuple[list[str], bool]:
+    """The names of the pull request's changed files, a rename under both its names, and whether
+    GitHub's list may be cut off. A list that can't be read fails."""
     entries, cut_off = pages(f"repos/{repo}/pulls/{pr}/files", FILES_PAGES)
     names: list[str] = []
     for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
+        filename, previous = nested(entry, "filename"), nested(entry, "previous_filename")
+        if not isinstance(filename, str) or not isinstance(previous, (str, type(None))):
             raise SystemExit("GitHub listed something among the changed files that isn't a file.")
-        names.append(entry["filename"])
         # A rename counts under its old name as well: a file moved into docs/ left the code.
-        if isinstance(entry.get("previous_filename"), str):
-            names.append(entry["previous_filename"])
+        names += [filename] if previous is None else [filename, previous]
     if cut_off:
         say(f"GitHub lists {FILES_PAGES * PER_PAGE} files at most, so the list may be cut off.")
-        return True
-    return any(not is_document(name) for name in names)
+    return names, cut_off
+
+
+def more_than_documents(repo: str, pr: str) -> bool:
+    names, cut_off = changed_files(repo, pr)
+    return cut_off or any(not is_document(name) for name in names)
+
+
+def shapes_the_image(name: str) -> bool:
+    """Whether a file decides what the image takes in: a Dockerfile or an ignore file. A preview is
+    built with the pull request's own, which could take in `docs/`. Any case, as a file system that
+    ignores case would read it."""
+    last = name.rsplit("/", 1)[-1].lower()
+    return last.startswith("dockerfile") or last.endswith(".dockerignore")
+
+
+def same_build(args: argparse.Namespace) -> bool:
+    """Whether a push left the build the slot serves as it was: only documents changed since the
+    commit the slot serves. Building is always safe, so any doubt is a no.
+
+    The comparison is with what the slot serves, never with the push's `before`: a run for an earlier
+    push may have done nothing, or failed. GitHub's three-dot comparison lists what changed since the
+    two commits' merge base. Only when the head is `ahead` is that base the served commit, so the files
+    are exactly what changed. After a force-push they would leave out what the served commit had and
+    the head dropped.
+    """
+    if args.action != "synchronize":
+        say(f"A run for {args.action!r} builds: only a push can leave the build as it was.")
+        return False
+    if not COMMIT.fullmatch(args.serves) or not COMMIT.fullmatch(args.head):
+        say("The served commit or the head isn't a whole commit id, so the preview is built.")
+        return False
+    if not re.fullmatch(r"[1-9][0-9]{0,8}", args.pr):
+        say("The pull request's number isn't one, so the preview is built.")
+        return False
+    if args.serves == args.head:
+        say("The slot already serves the head, and a run again for it builds it again.")
+        return False
+    try:
+        repo = repository()
+        answer = json.loads(gh(f"repos/{repo}/compare/{args.serves}...{args.head}"))
+    except (SystemExit, ValueError) as failed:
+        say(f"GitHub didn't compare the served commit with the head, so the preview is built: {failed}")
+        return False
+    status, entries = nested(answer, "status"), nested(answer, "files")
+    if status != "ahead":
+        say(f"GitHub says the head is {status!r} of the served commit, not ahead, so the preview is built.")
+        return False
+    if not isinstance(entries, list) or not entries or len(entries) >= COMPARE_FILES:
+        say(
+            f"GitHub's comparison lists no files, or {COMPARE_FILES} or more, which may be cut off, "
+            "so the preview is built."
+        )
+        return False
+    names: list[str] = []
+    for entry in entries:
+        filename, previous = nested(entry, "filename"), nested(entry, "previous_filename")
+        if not isinstance(filename, str) or not isinstance(previous, (str, type(None))):
+            say("GitHub listed something among the changed files that isn't a file, so the preview is built.")
+            return False
+        # A rename counts under its old name as well: a file moved into docs/ left the code.
+        names += [filename] if previous is None else [filename, previous]
+    code = sum(1 for name in names if not is_document(name))
+    if code:
+        # A file's name is the pusher's to choose, so it isn't printed.
+        say(f"{code} of the files changed since the served commit aren't documents, so the preview is built.")
+        return False
+    # The pull request's own Dockerfile and ignore file build the preview, and decide whether it
+    # takes in documents. One the pull request changes may, so a push of documents alone builds.
+    try:
+        names, cut_off = changed_files(repo, args.pr)
+    except (SystemExit, ValueError) as failed:
+        say(f"GitHub didn't list the pull request's files, so the preview is built: {failed}")
+        return False
+    if cut_off or any(shapes_the_image(name) for name in names):
+        say("The pull request changes a Dockerfile or an ignore file, or may, so the preview is built.")
+        return False
+    say(f"Only documents changed since {args.serves}, so the preview keeps that commit's build.")
+    return True
 
 
 def current(repo: str, pr: str) -> dict[str, Any]:
@@ -508,10 +609,13 @@ def plan(repo: str, args: argparse.Namespace) -> str:
     return "review" if needs_approval(repo, agent, args.author) else "ask"
 
 
-def comment_text(args: argparse.Namespace, now: dict[str, Any], run: str, link: str) -> tuple[str, bool]:
+def comment_text(
+    args: argparse.Namespace, now: dict[str, Any], run: str, link: str, kept_link: str = ""
+) -> tuple[str, bool]:
     """What the comment says, and whether to make one when the pull request has none yet.
 
     `now` is the pull request as GitHub has it when the comment is written. A `release` says why from it.
+    `kept_link` links the commit whose build a kept preview still serves.
     """
     if args.plan == "release":
         if args.slots_result != "success":
@@ -555,6 +659,13 @@ def comment_text(args: argparse.Namespace, now: dict[str, Any], run: str, link: 
                 f"push by a maintainer or the `{LABEL}` label gives it one."
             )
             return text, True
+        # `slots` kept the preview, so `deploy` was skipped, as it is when it fails to start.
+        if args.slots_result == "success" and kept_link and args.url:
+            text = (
+                f"At {link} the preview at {args.url} still serves the build of {kept_link}, because "
+                f"only documents have changed since, so nothing was built.\n\n{NIGHTLY}"
+            )
+            return text, True
         if args.slots_result == "success" and args.deploy_result == "success" and args.url:
             return f"Preview of {link}: {args.url}\n\n{NIGHTLY}", True
         return f"The preview of {link} failed. The run says why: {run}", True
@@ -576,7 +687,11 @@ def comment(repo: str, args: argparse.Namespace) -> None:
         say("The pull request has moved on since this run began, so a later run writes its comment.")
         return
     server = run.split(f"/{repo}/", 1)[0]
-    text, create = comment_text(args, now, run, f"[{args.head}]({server}/{repo}/commit/{args.head})")
+
+    def link(sha: str) -> str:
+        return f"[{sha}]({server}/{repo}/commit/{sha})"
+
+    text, create = comment_text(args, now, run, link(args.head), link(args.kept) if args.kept else "")
     body = f"{MARKER}\n{text}"
     entries, _ = pages(f"repos/{repo}/issues/{args.pr}/comments", COMMENT_PAGES)
     existing = [
@@ -635,6 +750,15 @@ def build_parser() -> argparse.ArgumentParser:
         comment_parser.add_argument(f"--{name}", default="", help="that job's result, as GitHub gives it")
     comment_parser.add_argument("--full", default="", help="true when all ten slots were taken")
     comment_parser.add_argument("--url", default="", help="the preview's address")
+    comment_parser.add_argument(
+        "--kept", type=commit_or_nothing, default="", help="the commit whose build a kept preview serves"
+    )
+    # Not checked here: a value of the wrong shape is a build, never a usage error.
+    same_parser = commands.add_parser("same-build", help="whether a push leaves the served build as it was")
+    same_parser.add_argument("--pr", required=True, help="the pull request's number")
+    same_parser.add_argument("--serves", required=True, help="the commit the slot's app serves, in full")
+    same_parser.add_argument("--head", required=True, help="the event's head commit, in full")
+    same_parser.add_argument("--action", required=True, help="the pull request event's action")
     commands.add_parser("unlabel", help=f"take the {LABEL} label off").add_argument(
         "--pr", type=pull_request, required=True
     )
@@ -657,6 +781,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def dispatch(argv: Sequence[str] | None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "same-build":
+        try:
+            same = same_build(args)
+        except Exception:
+            # Building is always safe, so whatever went wrong builds.
+            say(traceback.format_exc())
+            same = False
+        print("build=no" if same else "build=yes")
+        return 0
     repo = repository()
     if args.command == "plan":
         chosen = plan(repo, args)

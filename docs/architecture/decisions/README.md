@@ -88,6 +88,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0051](0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) | The docs site is built by main's script and settings, and a pull request's documents are data | Proposed |
 | [0052](0052-github-deploys-the-jobs-app-with-a-deploy-token-of-its-own-after-the-site.md) | GitHub deploys the jobs app with a deploy token of its own, after the site | Accepted (2026-12-15) |
 | [0053](0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.md) | A change to documents alone skips the slow suites, and the tests that read documents run with the docs | Accepted (2026-12-15) |
+| [0054](0054-a-push-that-changes-only-documents-since-the-commit-a-preview-serves-keeps-that-preview.md) | A push that changes only documents since the commit a preview serves keeps that preview | Accepted (2026-12-15) |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
