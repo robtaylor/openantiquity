@@ -229,6 +229,26 @@ def expressions(value: Any) -> list[str]:
     return [inner.strip() for text in strings(value) for inner in re.findall(r"\$\{\{(.*?)\}\}", text, re.S)]
 
 
+# What a gate decided by the event alone may read: the event, its name and the repository's owner. Not
+# `github.run_attempt` or `github.triggering_actor`, which a re-run changes.
+EVENT_ONLY_NAMES = re.compile(r"github\.(?:event\.[A-Za-z0-9_.-]+|event_name|repository_owner)")
+QUOTED = re.compile(r"'(?:[^']|'')*'")
+
+
+def event_only_gate(job: dict[str, Any]) -> bool:
+    """Whether a gate job decides from the event alone: its one step is `run: "true"`, and its outputs
+    read nothing but `EVENT_ONLY_NAMES`. A re-run has the first attempt's event, so such a gate gives the
+    same answer, and the jobs after it may run again."""
+    if job.get("steps") != [{"run": "true"}]:
+        return False
+    read = [
+        name
+        for inner in expressions(job.get("outputs") or {})
+        for name in re.findall(r"[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+", QUOTED.sub("", inner))
+    ]
+    return bool(read) and all(EVENT_ONLY_NAMES.fullmatch(name) for name in read)
+
+
 def secrets_named(value: Any) -> list[str]:
     """Every `${{ }}` expression in a value that mentions secrets, whole, in the order they come."""
     return [inner for inner in expressions(value) if re.search(r"\bsecrets\b", inner)]

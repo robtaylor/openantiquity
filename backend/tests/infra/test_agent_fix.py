@@ -43,7 +43,8 @@ from tests.infra.agent_fix_support import (
     work_and_push,
 )
 from tests.infra.agent_runner_support import SHA, agent_issue, agent_rules
-from tests.infra.test_agent_issue import Gh, labelled, result
+from tests.infra.gh_stand_in import Gh
+from tests.infra.test_agent_issue import labelled, result
 
 
 @pytest.fixture(scope="session")
@@ -320,7 +321,12 @@ def test_work_from_a_run_that_stopped_before_its_report_is_pushed_as_stopped(
     )
     assert status == 0, printed
     assert outputs["pushed"] == "yes"
-    assert json.loads(outputs["report"]) == {"outcome": "stopped", "summary": "", "first_test": ""}
+    assert json.loads(outputs["report"]) == {
+        "outcome": "stopped",
+        "summary": "",
+        "first_test": "",
+        "title": "",
+    }
     assert outputs["ended"] == ended
 
 

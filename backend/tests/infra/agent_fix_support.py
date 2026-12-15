@@ -18,12 +18,21 @@ from typing import Any
 import pytest
 
 from tests.infra.agent_runner_support import FIX_TOOLS, agent_fix, agent_rules, agent_runner, git
+from tests.infra.gh_stand_in import Gh
 from tests.infra.support import assert_no_runner_commands, init, local_machine, set_step_env
-from tests.infra.test_agent_issue import Gh, result
+from tests.infra.test_agent_issue import result
 
 NUMBER = 7
 BRANCH = "claude/issue-7"
 HANDOFF = "docs/handoffs/issue-7-handoff.md"
+
+
+def outputs_at(path: Path) -> dict[str, str]:
+    """What a step wrote to `$GITHUB_OUTPUT` at `path`, one `name=value` a line, or nothing when it wrote
+    nothing. A name written twice keeps its last value, as GitHub's runner does."""
+    if not path.exists():
+        return {}
+    return dict(line.split("=", 1) for line in path.read_text().splitlines())
 
 
 def issue_event() -> dict[str, Any]:
@@ -46,6 +55,7 @@ def report(outcome: str = "fixed", **changes: Any) -> dict[str, Any]:
         "outcome": outcome,
         "summary": "The style loaded after the map. The map now waits for it.",
         "first_test": "frontend/src/map.test.ts::waits for the style",
+        "title": "Make the map wait for its style",
         **changes,
     }
 
@@ -93,9 +103,7 @@ class Desk:
         return dict(line.split(" ") for line in listed.splitlines())
 
     def outputs(self) -> dict[str, str]:
-        if not self.output.exists():
-            return {}
-        return dict(line.split("=", 1) for line in self.output.read_text().splitlines())
+        return outputs_at(self.output)
 
 
 def as_the_bot(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:

@@ -55,6 +55,12 @@ maintainer has read, so it never deploys on its own. The branch's name is
 text the pusher chose: it is compared with `claude/` and with the name of an
 issue's branch, and never printed.
 
+`.github/workflows/ci.yml` holds a copy of this rule for CI, with the same
+`claude/` prefix, which a test ties to `AGENT_BRANCHES`. A workflow expression
+can't ask GitHub for a role, so it compares with the repository's owner where
+this asks for the admin role, and it reads the one review that started its run
+where this reads the last review a maintainer sent.
+
 A collaborator can push to a branch under `claude/` at any moment, so the
 label alone says too little about which commit the maintainer read. When
 someone other than a maintainer opened the pull request, the label deploys

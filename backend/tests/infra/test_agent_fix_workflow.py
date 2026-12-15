@@ -14,6 +14,8 @@ a test says it may be there.
     fix     contents: read, issues: read, the `agent` environment and the API key
             in one step. Checks the sandbox, runs the session in it, packs
     push    contents: write. Checks the bundle as a stranger's and pushes it
+    open    contents: read, the `agent-pr` environment and the machine account's token
+            in one step. Opens the pull request for finished work as that account
     report  contents: read, issues: write. One comment, and the label comes off
 """
 
@@ -53,6 +55,8 @@ UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 # New to the repository: the commit behind v8.0.2, which fails a download whose hash doesn't match.
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 SECRET = "ANTHROPIC_API_KEY"
+# The machine account's token, which opens the pull request. Never the API key's job's.
+PR_SECRET = "AGENT_PR_TOKEN"
 RUNNER = '"$RUNNER_TEMP/trusted/infra/agent_runner.py"'
 FIX = '"$RUNNER_TEMP/trusted/infra/agent_fix.py"'
 FIRST_ATTEMPT = "github.run_attempt == 1"
@@ -139,8 +143,8 @@ def test_runs_for_one_issue_never_overlap_and_another_label_cant_displace_one() 
     assert f"!= '{agent_fix.LABEL}'" in CONCURRENCY_GROUP
 
 
-def test_it_has_four_jobs() -> None:
-    assert list(the_jobs()) == ["gate", "fix", "push", "report"]
+def test_it_has_five_jobs() -> None:
+    assert list(the_jobs()) == ["gate", "fix", "push", "open", "report"]
 
 
 def test_each_jobs_permissions_are_exactly_these() -> None:
@@ -148,14 +152,16 @@ def test_each_jobs_permissions_are_exactly_these() -> None:
         "gate": {"contents": "read"},
         "fix": {"contents": "read", "issues": "read"},
         "push": {"contents": "write"},
+        "open": {"contents": "read"},
         "report": {"contents": "read", "issues": "write"},
     }
 
 
 def test_each_job_has_a_time_limit_and_fixs_fits_every_one_of_its_steps() -> None:
     limits = {name: job["timeout-minutes"] for name, job in the_jobs().items()}
-    for name in ("gate", "push", "report"):
+    for name in ("gate", "push", "open", "report"):
         assert 1 <= limits[name] <= 15, name
+    assert limits["open"] == 5
     # A slow step before the session then can't end the job in the middle of the session.
     each = [step["timeout-minutes"] for step in steps(workflow(), "fix")]
     assert limits["fix"] >= sum(each)
@@ -189,9 +195,10 @@ def test_every_step_of_fix_has_a_limit_and_no_other_jobs_step_has_one() -> None:
     }
 
 
-def test_only_fix_names_an_environment() -> None:
-    assert [name for name, job in the_jobs().items() if "environment" in job] == ["fix"]
-    assert the_jobs()["fix"]["environment"] == "agent"
+def test_only_fix_and_open_name_an_environment_and_each_its_own() -> None:
+    """The API key's environment and the machine account's are kept apart, so no job holds both."""
+    named = {name: job["environment"] for name, job in the_jobs().items() if "environment" in job}
+    assert named == {"fix": "agent", "open": "agent-pr"}
 
 
 # --- gate ----------------------------------------------------------------------------------------
@@ -370,9 +377,11 @@ def test_no_cache_is_named_anywhere_in_the_workflow() -> None:
     ]
 
 
-def test_the_session_is_the_only_step_that_names_the_key_and_it_gives_the_agent_no_github_token() -> None:
+def test_the_session_and_open_are_the_only_steps_that_name_a_secret_and_the_agent_has_no_github_token() -> (
+    None
+):
     found = [(job, each.get("id"), named) for job, each in every_step() for named in secrets_named(each)]
-    assert found == [("fix", "session", f"secrets.{SECRET}")]
+    assert found == [("fix", "session", f"secrets.{SECRET}"), ("open", "open", f"secrets.{PR_SECRET}")]
     assert "GH_TOKEN" not in step("fix", "session").get("env", {})
     assert "GITHUB_TOKEN" not in step("fix", "session").get("env", {})
     for name, job in the_jobs().items():
@@ -441,7 +450,7 @@ def test_push_checks_out_main_fetches_the_work_beside_it_and_runs_mains_script()
 
 def test_report_runs_after_every_job_on_the_gates_yes() -> None:
     report = the_jobs()["report"]
-    assert report["needs"] == ["gate", "fix", "push"]
+    assert report["needs"] == ["gate", "fix", "push", "open"]
     assert report["if"] == f"always() && needs.gate.outputs.allowed == 'yes' && {FIRST_ATTEMPT}"
     assert [each.get("id") for each in steps(workflow(), "report")] == ["checkout", "comment"]
     assert step("report", "checkout")["with"] == {"persist-credentials": False}
@@ -457,6 +466,9 @@ def test_report_is_given_what_the_jobs_before_it_say() -> None:
         "FIX_RESULT": "${{ needs.fix.result }}",
         "PUSH_RESULT": "${{ needs.push.result }}",
         **from_push,
+        "OPEN_RESULT": "${{ needs.open.result }}",
+        "PR_NUMBER": "${{ needs.open.outputs.number }}",
+        "PR_STATE": "${{ needs.open.outputs.state }}",
     }
     assert set(comment["env"]) - {"GH_TOKEN", "GH_REPO"} == set(agent_fix.COMMENT_INPUTS)
 
@@ -547,3 +559,98 @@ def test_actionlint_passes_where_it_is_installed() -> None:
         check=False,
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# --- open ----------------------------------------------------------------------------------------
+
+OPEN_IF = (
+    "${{ !cancelled() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1 "
+    "&& needs.push.result == 'success' && needs.push.outputs.pushed == 'yes' "
+    "&& fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' }}"
+)
+
+
+def test_open_runs_only_for_finished_work_that_push_pushed() -> None:
+    """Unfinished, stopped, refused or withheld work opens nothing. A report is JSON only when `push`
+    wrote one, so `fromJSON` is given `{}` in its place and never an empty string."""
+    job = the_jobs()["open"]
+    assert job["needs"] == ["gate", "push"]
+    assert job["if"] == OPEN_IF
+    assert set(job) == {
+        "name",
+        "needs",
+        "if",
+        "runs-on",
+        "timeout-minutes",
+        "environment",
+        "permissions",
+        "outputs",
+        "steps",
+    }
+    assert job["outputs"] == {
+        "number": "${{ steps.open.outputs.number }}",
+        "state": "${{ steps.open.outputs.state }}",
+    }
+
+
+def test_open_checks_out_main_and_runs_mains_script_with_the_token_in_that_step_alone() -> None:
+    assert [each.get("id") for each in steps(workflow(), "open")] == ["checkout", "open"]
+    checkout = step("open", "checkout")
+    assert checkout["uses"] == CHECKOUT
+    # `agent_fix.py` imports nothing outside `infra/`, as the previews' checkouts of `main` hold.
+    assert checkout["with"] == {"sparse-checkout": "infra", "persist-credentials": False}
+    opening = step("open", "open")
+    assert opening["run"] == "python3 infra/agent_fix.py open"
+    assert opening["env"] == {
+        "GH_TOKEN": f"${{{{ secrets.{PR_SECRET} }}}}",
+        "GH_REPO": "${{ github.repository }}",
+        "PUSHED": "${{ needs.push.outputs.pushed }}",
+        "BRANCH": "${{ needs.push.outputs.branch }}",
+        "REPORT": "${{ needs.push.outputs.report }}",
+    }
+    assert set(opening["env"]) - {"GH_TOKEN", "GH_REPO"} == set(agent_fix.OPEN_INPUTS)
+
+
+def test_the_machine_accounts_token_is_named_once_in_the_whole_file() -> None:
+    text = (WORKFLOWS_DIR / NAME).read_text()
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    assert code.count(PR_SECRET) == 1
+    named = [(job, each.get("id")) for job, each in every_step() if PR_SECRET in str(each)]
+    assert named == [("open", "open")]
+
+
+def test_fix_names_no_github_secret_and_no_token_of_githubs_reaches_the_session() -> None:
+    assert secrets_named(the_jobs()["fix"]) == [f"secrets.{SECRET}"]
+    assert PR_SECRET not in str(the_jobs()["fix"])
+    assert the_jobs()["fix"]["environment"] != the_jobs()["open"]["environment"]
+
+
+def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_script() -> None:
+    """`agent_fix.py` and every script it imports, in turn, import the standard library and `infra/`."""
+    import ast
+    import sys
+
+    infra = REPO_ROOT / "infra"
+    seen: set[str] = set()
+    todo = ["agent_fix"]
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        tree = ast.parse((infra / f"{name}.py").read_text())
+        for node in ast.walk(tree):
+            names = (
+                [alias.name for alias in node.names]
+                if isinstance(node, ast.Import)
+                else [node.module or ""]
+                if isinstance(node, ast.ImportFrom)
+                else []
+            )
+            for imported in names:
+                top = imported.split(".")[0]
+                if top in sys.stdlib_module_names or top == "__future__":
+                    continue
+                assert (infra / f"{top}.py").is_file(), f"{name} imports {imported}, which isn't in infra/"
+                todo.append(top)
+    assert seen == {"agent_fix", "agent_issue", "agent_rules", "agent_runner", "agent_api"}

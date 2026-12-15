@@ -84,6 +84,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0044](0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md) | The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind | Accepted (2026-11-30) |
 | [0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) | A maintainer's pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one | Accepted (2026-12-06) |
 | [0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) | A preview of an agent's branch that someone other than a maintainer opened needs a maintainer's approval naming its head | Accepted (2026-12-13) |
+| [0050](0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md) | A fix run's pull request is opened by the machine account, and CI on it waits for the owner's approval | Accepted (2026-12-15) |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 

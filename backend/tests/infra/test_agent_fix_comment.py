@@ -30,8 +30,8 @@ from tests.infra.agent_fix_support import (
     work_and_push,
 )
 from tests.infra.agent_runner_support import SHA, agent_issue, agent_rules
+from tests.infra.gh_stand_in import Gh, method_of
 from tests.infra.support import set_step_env
-from tests.infra.test_agent_issue import Gh, method_of
 
 
 @pytest.fixture(scope="session")
@@ -76,7 +76,7 @@ LINK = "https://github.com/example/site/compare/main...claude/issue-7?expand=1"
 
 
 def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> dict[str, str]:
-    shaped = {"outcome": outcome, "summary": "", "first_test": ""}
+    shaped = {"outcome": outcome, "summary": "", "first_test": "", "title": ""}
     if outcome != "stopped":
         shaped = report(outcome)
     return {
@@ -90,6 +90,8 @@ def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> d
         "FILES": "3",
         "HANDOFF": "yes",
         "REPORT": json.dumps(shaped),
+        # `open` runs for finished work alone, and its tests are in `test_agent_fix_open.py`.
+        "OPEN_RESULT": "skipped",
         **changes,
     }
 
@@ -311,7 +313,7 @@ def test_a_gh_that_fails_fails_the_run_and_the_label_is_still_asked_to_go(
 
 
 def test_the_schema_is_the_reports() -> None:
-    assert agent_rules.REPORT_SCHEMA["required"] == ["outcome", "summary", "first_test"]
+    assert agent_rules.REPORT_SCHEMA["required"] == ["outcome", "summary", "first_test", "title"]
     assert agent_rules.REPORT_SCHEMA["properties"]["outcome"]["enum"] == [
         "fixed",
         "unfinished",
@@ -716,12 +718,14 @@ def test_a_session_that_ended_with_no_report_and_no_commits_pushes_nothing_and_s
     assert_nothing_pushed(desk)
     assert outputs == {
         "pushed": "no",
-        "report": json.dumps({"outcome": "stopped", "summary": "", "first_test": ""}, separators=(",", ":")),
+        "report": json.dumps(
+            {"outcome": "stopped", "summary": "", "first_test": "", "title": ""}, separators=(",", ":")
+        ),
         "ended": ended,
     }
 
 
-STOPPED_REPORT = json.dumps({"outcome": "stopped", "summary": "", "first_test": ""})
+STOPPED_REPORT = json.dumps({"outcome": "stopped", "summary": "", "first_test": "", "title": ""})
 
 
 def test_the_comment_on_a_session_that_ended_in_an_error_with_no_commits_says_so_and_is_red(

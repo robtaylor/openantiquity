@@ -730,6 +730,7 @@ SCRIPTED_REPORT = {
     "outcome": "cannot_reproduce",
     "summary": "The sandbox check's scripted session.",
     "first_test": "",
+    "title": "",
 }
 # A key for the check's proxy, which only ever reaches the scripted stand-in.
 CHECK_KEY = "a-made-up-key-for-the-sandbox-check"

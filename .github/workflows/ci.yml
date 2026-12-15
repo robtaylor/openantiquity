@@ -1,23 +1,106 @@
 # Pushes to main and pull requests: both check suites, the end-to-end tests on
 # the real backend, the docs lint, and the deployment code. Third-party actions are pinned by commit; the comment
 # beside each says which release that commit is.
+#
+# CI waits for the owner on an agent's pull request: one whose head or base
+# branch starts `claude/`, in any case, and whose author isn't the
+# repository's owner, such as one the fix run opens as the machine account.
+# Nobody has read its code until then, and CI's runners have the open network.
+# `gate` decides from the event alone, and every other job runs only on its
+# yes:
+#
+#   push                  always
+#   pull_request          unless it is an agent's
+#   pull_request_review   only for an agent's, when the review is an approval,
+#                         the reviewer is the owner, and the review names the
+#                         pull request's head commit
+#
+# The owner stands for "maintainer" here, as docs/architecture/issue-agent.md
+# explains: a workflow expression can't ask GitHub for a role.
+# infra/preview_pr.py holds the same rule for previews, with the same
+# `claude/` prefix, which a test ties to this file. It asks GitHub for the
+# admin role where this compares with the owner, and reads the last review a
+# maintainer sent where this reads the one review that started the run.
+#
+# GitHub records a review against the pull request's head as it is when the
+# review is sent, not the commit the page showed. So an approval sent from a
+# page opened before a push approves the pushed commit, and CI runs it: reload
+# the page before approving, as for previews. A push after the approval is
+# sent runs nothing until an approving review of the owner's names its head.
+# On a review every checkout takes the commit the review names, alone and not
+# merged with `main`, so `main`'s newer commits aren't in what is tested.
+#
+# A job the gate skips reports as passed, and GitHub counts a skipped job as a
+# success even for a required check. So an agent's pull request shows green
+# before CI has run, and these jobs must never be made required status checks.
+# Every review on any pull request, a comment-only one included, starts a run
+# whose jobs are all skipped.
+#
+# A pull request the owner opened from a `claude/` branch runs CI at once, and
+# on every later push to it, a fix run's included, as previews treat it.
+#
+# The rule lives in the pull request's own copy of this file, since GitHub
+# runs that copy for `pull_request` and `pull_request_review`. So it holds for
+# the agent, whose work `push` refuses when it touches `.github/`. It doesn't
+# hold for a collaborator who edits the workflow on their branch, whose pull
+# request runs their copy at once, nor for a fork's author who edits their
+# pull request's copy, held only by GitHub's approval of an outside
+# contributor's runs, with a read-only token and no secrets. The base clause
+# protects against a stranger who leaves this file alone.
+#
+# `gate` reads nothing a re-run could change, so a re-run gives the same yes or
+# no, and the jobs after it may be run again. Anyone with write access can
+# re-run a review's run while GitHub keeps it: it replays the commit the owner
+# approved, with no secrets.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  pull_request_review:
+    types: [submitted]
 
 permissions:
   contents: read
 
+# A newer run on the same ref cancels the older one. A review is in a group of
+# its own, named by the review: on a pull request GitHub gives a review the
+# same ref as a push, so without it a review, a comment-only one included,
+# would cancel the run a push or an approval started.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}${{ github.event_name == 'pull_request_review' && format('-review-{0}', github.event.review.id) || '' }}
   cancel-in-progress: true
 
 jobs:
+  gate:
+    name: Decide whether CI runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      run: >-
+        ${{ (github.event_name == 'push'
+        || (github.event_name == 'pull_request'
+        && !((startsWith(github.event.pull_request.head.ref, 'claude/')
+        || startsWith(github.event.pull_request.base.ref, 'claude/'))
+        && github.event.pull_request.user.login != github.repository_owner))
+        || (github.event_name == 'pull_request_review'
+        && (startsWith(github.event.pull_request.head.ref, 'claude/')
+        || startsWith(github.event.pull_request.base.ref, 'claude/'))
+        && github.event.pull_request.user.login != github.repository_owner
+        && github.event.review.state == 'approved'
+        && github.event.review.user.login == github.repository_owner
+        && github.event.review.commit_id == github.event.pull_request.head.sha))
+        && 'yes' || 'no' }}
+    steps:
+      # A job needs a step. The answer is the output above, from expressions alone.
+      - run: "true"
+
   backend:
     name: Backend
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -43,6 +126,8 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
@@ -56,6 +141,8 @@ jobs:
 
   frontend:
     name: Frontend
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
     # A slow runner takes about 20 minutes. The cap leaves room for the slowest end-to-end
     # test to run out its eight minutes twice, so its trace is still uploaded when it hangs.
@@ -65,6 +152,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: "12.16.1"
@@ -104,6 +193,8 @@ jobs:
 
   full:
     name: End to end on the real backend
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -127,6 +218,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
@@ -170,10 +263,14 @@ jobs:
 
   docs:
     name: Docs
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
@@ -181,10 +278,14 @@ jobs:
 
   infra:
     name: Deployment code
+    needs: gate
+    if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: "1.14.8"

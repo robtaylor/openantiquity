@@ -570,6 +570,19 @@ def cut(text: str, limit: int, what: str) -> str:
 # --- gate ------------------------------------------------------------------------------------------
 
 
+def about_person(answer: Any, login: str) -> bool:
+    """Whether GitHub's answer to `collaborators/{login}/permission` is about that login, as a person.
+
+    `infra/agent_fix.py open` reads the same answer about the token it opens a pull request with.
+    """
+    user = answer.get("user") if isinstance(answer, dict) else None
+    return (
+        isinstance(user, dict)
+        and str(user.get("login", "")).lower() == login.lower()
+        and user.get("type") == "User"
+    )
+
+
 def may_look(label: str = LABEL) -> bool:
     """Whether GitHub says the person who added `label` is a maintainer. Any doubt is a no."""
     asked = LABELS[label]
@@ -592,13 +605,8 @@ def may_look(label: str = LABEL) -> bool:
     except (AgentIssueError, OSError, ValueError) as failed:
         print(f"GitHub didn't say what {login} may do, so it is a no: {failed}", file=sys.stderr)
         return False
-    user = answer.get("user") if isinstance(answer, dict) else None
     level = answer.get("permission") if isinstance(answer, dict) else None
-    if (
-        not isinstance(user, dict)
-        or str(user.get("login", "")).lower() != login.lower()
-        or user.get("type") != "User"
-    ):
+    if not about_person(answer, login):
         print(f"GitHub's answer for {login} isn't about that person, so it is a no.", file=sys.stderr)
         return False
     if level != MAINTAINER:
@@ -798,19 +806,19 @@ def cleaned(text: str) -> str:
     return text.strip()
 
 
-def fitted(text: str, fits: Callable[[str], bool]) -> str:
-    """The text, or the longest opening of it that fits with `CUT_NOTE` after it, found by halving."""
+def fitted(text: str, fits: Callable[[str], bool], note: str = CUT_NOTE) -> str:
+    """The text, or the longest opening of it that fits with `note` after it, found by halving."""
     if fits(text):
         return text
-    assert fits(CUT_NOTE), "there must be room for the note that says the text was cut"
+    assert fits(note), "there must be room for the note that says the text was cut"
     low, high = 0, len(text)
     while low < high:
         middle = (low + high + 1) // 2
-        if fits(text[:middle] + CUT_NOTE):
+        if fits(text[:middle] + note):
             low = middle
         else:
             high = middle - 1
-    return text[:low] + CUT_NOTE
+    return text[:low] + note
 
 
 def append_output(line: str) -> None:

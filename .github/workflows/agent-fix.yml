@@ -1,6 +1,7 @@
 # When a maintainer adds the label `agent:fix` to an issue, an AI agent
-# (Claude) writes a failing test and the change for it, and the work is
-# pushed to the branch claude/issue-N for a maintainer to read.
+# (Claude) writes a failing test and the change for it, the work is pushed
+# to the branch claude/issue-N, and finished work gets a pull request opened
+# as the project's machine account, for a maintainer to read.
 # docs/architecture/issue-agent.md says how it works, and
 # backend/tests/infra/test_agent_fix_workflow.py pins this file.
 #
@@ -16,12 +17,17 @@
 # scripted stand-in for the API, and fails the job before the key is
 # loaded unless both answer as expected.
 #
-# Four jobs. `fix` holds the API key, in one step, and nothing that can
+# Five jobs. `fix` holds the API key, in one step, and nothing that can
 # write. What it hands on is a bundle and a report that `push`, on a fresh
 # runner running main's script, checks as a stranger's data. Only `push`
-# can write contents, and it holds no Anthropic secret. `report`, which may
-# write issues, posts one comment and takes the label off. No job restores a
-# cache, because a run on an `issues` event shares main's cache scope.
+# can write contents with the workflow's token, and it holds no Anthropic
+# secret. `open` holds the machine account's token, in one step of the
+# `agent-pr` environment, and runs main's script alone: it refuses a token
+# with the admin role, and opens the pull request for finished work. With no
+# token set it opens nothing, and the comment links to opening one by hand.
+# `report`, which may write issues, posts one comment and takes the label
+# off, whatever `open` did. No job restores a cache, because a run on an
+# `issues` event shares main's cache scope.
 #
 # Every job after the gate runs only on a run's first attempt: "Re-run
 # failed jobs" doesn't run the gate again. Runs for one issue never
@@ -310,9 +316,48 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python3 infra/agent_fix.py push
 
+  open:
+    name: Open the pull request
+    needs: [gate, push]
+    # Finished work alone, once `push` has pushed it. The report is JSON only when `push` wrote one, so
+    # `fromJSON` is given `{}` in its place and never an empty string.
+    if: ${{ !cancelled() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1 && needs.push.result == 'success' && needs.push.outputs.pushed == 'yes' && fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The machine account's token is the environment's, which takes runs from `main` alone. It isn't
+    # the `agent` environment, so the job that runs the agent never holds it.
+    environment: agent-pr
+    permissions:
+      # To check out the script. The token that opens the pull request is the account's own.
+      contents: read
+    outputs:
+      number: ${{ steps.open.outputs.number }}
+      state: ${{ steps.open.outputs.state }}
+    steps:
+      # The script and the ones it imports are all under infra/.
+      - name: Check out main
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: infra
+          persist-credentials: false
+
+      # Refuses a token with the admin role. Writes `state=` `opened`, `found` for the run's own
+      # pull request already open, `other` for one from the branch that another account opened or that
+      # has another base, or `none` with no token set, when it reads nothing else and succeeds.
+      - name: Open the pull request as the machine account
+        id: open
+        env:
+          GH_TOKEN: ${{ secrets.AGENT_PR_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PUSHED: ${{ needs.push.outputs.pushed }}
+          BRANCH: ${{ needs.push.outputs.branch }}
+          REPORT: ${{ needs.push.outputs.report }}
+        run: python3 infra/agent_fix.py open
+
   report:
     name: Say what happened
-    needs: [gate, fix, push]
+    needs: [gate, fix, push, open]
     if: always() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -347,4 +392,7 @@ jobs:
           ENDED: ${{ needs.push.outputs.ended }}
           REFUSED: ${{ needs.push.outputs.refused }}
           WITHHELD: ${{ needs.push.outputs.withheld }}
+          OPEN_RESULT: ${{ needs.open.result }}
+          PR_NUMBER: ${{ needs.open.outputs.number }}
+          PR_STATE: ${{ needs.open.outputs.state }}
         run: python3 infra/agent_fix.py comment

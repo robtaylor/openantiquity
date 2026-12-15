@@ -110,8 +110,16 @@ REPORT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "description": "The test written first, as a path and its name, or empty when none was",
         },
+        "title": {
+            "type": "string",
+            "description": (
+                "The pull request's title when the outcome is fixed: one line under 70 characters saying "
+                "what the change does, in British English, with no issue number, address, link or "
+                "mention. Empty for any other outcome"
+            ),
+        },
     },
-    "required": ["outcome", "summary", "first_test"],
+    "required": ["outcome", "summary", "first_test", "title"],
     "additionalProperties": False,
 }
 
@@ -197,4 +205,7 @@ someone must answer a question first.
 and what the suites said. Don't mention anyone with @, don't repeat personal details from the \
 issue, and never quote a password, token or key.
 - first_test: the test you wrote first, as its file and its name, or empty when you wrote none.
+- title: when the outcome is "fixed", a title for the pull request: one line under 70 characters \
+that says what the change does, in British English, with no issue number, address, link or \
+mention, as in "Make the map wait for its style". Leave it empty for any other outcome.
 """

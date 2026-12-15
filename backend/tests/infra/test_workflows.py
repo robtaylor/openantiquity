@@ -19,6 +19,7 @@ import yaml
 from tests.infra.support import (
     REPO_ROOT,
     WORKFLOW_FILES,
+    event_only_gate,
     every_job,
     is_code,
     load_workflow,
@@ -306,9 +307,14 @@ FIRST_ATTEMPT = "github.run_attempt == 1"
 
 
 def re_run_faults(workflow: dict[Any, Any]) -> list[str]:
-    """Every job that needs `gate` and doesn't refuse a re-run itself."""
+    """Every job that needs `gate` and doesn't refuse a re-run itself, unless the gate decides from the
+    event alone (`support.event_only_gate`): a re-run has the first attempt's event, so such a gate
+    gives the same answer, and the jobs after it may run again."""
+    every = workflow.get("jobs") or {}
+    if "gate" in every and event_only_gate(every["gate"]):
+        return []
     faults = []
-    for name, job in (workflow.get("jobs") or {}).items():
+    for name, job in every.items():
         needs = job.get("needs", [])
         needs = [needs] if isinstance(needs, str) else needs
         if "gate" in needs and FIRST_ATTEMPT not in job.get("if", ""):
@@ -327,6 +333,17 @@ def test_a_job_after_the_gate_without_the_first_attempt_check_is_a_fault() -> No
         }
     }
     assert re_run_faults(workflow) == ["alone", "listed"]
+
+
+def test_jobs_after_a_gate_decided_by_the_event_alone_may_be_re_run() -> None:
+    decided = {
+        "steps": [{"run": "true"}],
+        "outputs": {"run": "${{ github.event_name == 'push' && 'yes' || 'no' }}"},
+    }
+    asks = {"steps": [{"run": "python3 x.py"}], "outputs": decided["outputs"]}
+    after = {"needs": "gate", "if": "needs.gate.outputs.run == 'yes'"}
+    assert re_run_faults({"jobs": {"gate": decided, "after": after}}) == []
+    assert re_run_faults({"jobs": {"gate": asks, "after": after}}) == ["after"]
 
 
 def test_some_workflow_has_a_gate() -> None:
@@ -361,13 +378,24 @@ OWNER_ONLY = {
 # exact condition pinned, here or in its own workflow's tests.
 HELD = {
     ("agent-fix.yml", "fix"),
+    ("agent-fix.yml", "open"),
     ("agent-look.yml", "look"),
     ("preview.yml", "slots"),
     ("preview.yml", "deploy"),
     *OWNER_ONLY,
 }
 # What starts a run today. Each has been read for who can fire it, and a new kind hasn't.
-KNOWN_TRIGGERS = {"issues", "pull_request", "pull_request_target", "push", "schedule", "workflow_dispatch"}
+# `pull_request_review` is anyone's who may review, but it runs a pull request's own copy of the workflow
+# in that pull request's context, as `pull_request` does, and CI's gate reads who sent the review.
+KNOWN_TRIGGERS = {
+    "issues",
+    "pull_request",
+    "pull_request_review",
+    "pull_request_target",
+    "push",
+    "schedule",
+    "workflow_dispatch",
+}
 
 
 def test_every_job_with_an_environment_says_who_may_start_it() -> None:

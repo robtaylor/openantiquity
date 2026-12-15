@@ -18,7 +18,6 @@ import importlib.util
 import json
 import os
 import re
-import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +26,7 @@ from typing import Any
 
 import pytest
 
+from tests.infra.gh_stand_in import FAKE_GH, Gh, method_of
 from tests.infra.support import PROBE_SESSION, init
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -51,46 +51,6 @@ NOTICE = (
     "It can be wrong. A maintainer reads it before anything is done.**"
 )
 
-FAKE_GH = r"""#!/usr/bin/env python3
-import html, json, os, re, sys
-args = sys.argv[1:]
-sent = sys.stdin.read() if "--input" in args else None
-with open(os.environ["FAKE_GH_LOG"], "a") as out:
-    out.write(json.dumps({"args": args, "sent": sent}) + "\n")
-method = args[args.index("--method") + 1] if "--method" in args else "GET"
-path = next((arg for arg in args if arg.startswith("repos/") or arg == "markdown"), "")
-fail = os.environ.get("FAKE_GH_FAIL", "")
-if fail and (fail == method or fail in path):
-    print("gh: HTTP 403", file=sys.stderr)
-    sys.exit(1)
-if method != "GET":
-    sys.exit(0)
-if path == "markdown":
-    named = os.environ.get("FAKE_GH_MARKDOWN")
-    if named:
-        print(open(named).read(), end="")
-    else:
-        print("<p>" + html.escape(json.loads(sent)["text"]) + "</p>")
-    sys.exit(0)
-if "/contents/" in path:
-    if os.environ.get("FAKE_GH_CONTENTS") == "yes":
-        print('{"type": "file"}')
-        sys.exit(0)
-    print("gh: Not Found (HTTP 404)", file=sys.stderr)
-    sys.exit(1)
-if "/permission" in path:
-    print(os.environ.get("FAKE_GH_PERMISSION", "{}"))
-    sys.exit(0)
-for kind in ("comments", "events"):
-    if re.search(r"/issues/\d+/" + kind + r"\?", path):
-        entries = json.load(open(os.environ["FAKE_GH_" + kind.upper()]))
-        page = int(re.search(r"[?&]page=(\d+)", path).group(1))
-        size = int(re.search(r"[?&]per_page=(\d+)", path).group(1))
-        print(json.dumps(entries[(page - 1) * size : page * size]))
-        sys.exit(0)
-print("the stand-in gh doesn't know " + " ".join(args), file=sys.stderr)
-sys.exit(2)
-"""
 
 # When the label was added, as GitHub's record of the label gives it.
 LABELLED_AT = "2026-12-06T10:00:00Z"
@@ -132,32 +92,6 @@ def comment(
         "updated_at": updated or created,
         **more,
     }
-
-
-class Gh:
-    """The stand-in `gh`, and what it was asked."""
-
-    def __init__(self, folder: Path) -> None:
-        self.folder = folder
-        self.bin = folder / "bin"
-        self.bin.mkdir(parents=True)
-        program = self.bin / "gh"
-        program.write_text(FAKE_GH)
-        program.chmod(program.stat().st_mode | stat.S_IXUSR)
-        self.log = folder / "gh.jsonl"
-
-    def calls(self) -> list[dict[str, Any]]:
-        if not self.log.exists():
-            return []
-        return [json.loads(line) for line in self.log.read_text().splitlines()]
-
-    def methods(self) -> list[str]:
-        return [method_of(call) for call in self.calls()]
-
-
-def method_of(call: dict[str, Any]) -> str:
-    args = call["args"]
-    return args[args.index("--method") + 1] if "--method" in args else "GET"
 
 
 @pytest.fixture

@@ -4,11 +4,13 @@
 # dependencies = []
 # ///
 # ruff: noqa: T201 - a command-line tool: what it prints is its output
-"""Choose the fix run's branch, brief its agent, check and push its work, and say what happened.
+"""Choose the fix run's branch, brief its agent, check and push its work, open its pull request, and
+say what happened.
 
     python3 infra/agent_fix.py branch
     python3 infra/agent_fix.py brief [--out PATH] [--deliver]
     python3 infra/agent_fix.py push
+    python3 infra/agent_fix.py open
     python3 infra/agent_fix.py comment
 
 `.github/workflows/agent-fix.yml` runs these when a maintainer adds the label
@@ -26,6 +28,12 @@ sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label ag
   writes `pushed=` and what was pushed, `refused=` and why, or `withheld=` and a
   credential's shape, to `$GITHUB_OUTPUT`. Beside the report it writes `ended=`, how
   the session ended, or `started=no` when the record says the agent never started.
+- `open` runs with the machine account's token in `GH_TOKEN`, and with `push`'s outputs. With no
+  token it reads nothing else, writes `state=none` and succeeds. It refuses a token whose account has
+  the admin role. It gives a pull request already open from `claude/issue-N`, as `found` when the
+  token's account opened it onto `main` and as `other` otherwise, and else opens one with a title and
+  a body made here, as `opened`. It writes `number=` and `state=` to `$GITHUB_OUTPUT`. It starts `gh`
+  by its full path, `GH`, through `agent_runner.start`.
 - `comment` posts one comment on the issue and removes the label, in every case.
 
 `main`'s copies of three scripts beside this file give the rest: `agent_issue.py` the gate,
@@ -44,6 +52,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -96,6 +105,8 @@ OBJECTS_MAX_BYTES = 100 * 1024 * 1024
 # What the report may carry to the comment. Linux gives a step no environment string of 128 KiB or more.
 SUMMARY_JSON_MAX = 30_000
 FIRST_TEST_MAX = 300
+# The pull request's title, which the agent is asked to keep under 70 characters.
+TITLE_MAX = 100
 # git's modes for a symbolic link and for a submodule's commit.
 SYMLINK_MODE = "120000"
 SUBMODULE_MODE = "160000"
@@ -141,6 +152,22 @@ UNDESCRIBED = (
     "has been looked at."
 )
 OWN_WORDS = "The agent's own words follow. Nothing has checked them."
+# The notice the pull request's description opens with.
+PR_NOTICE = (
+    "**An AI agent (Claude) wrote this change and this description, after a maintainer asked it to work "
+    "on the issue it closes. It can be wrong. A maintainer reads it before it lands.**"
+)
+# The note where the pull request's description cuts the agent's words.
+PR_CUT_NOTE = "\n\n[The agent's words were cut here to fit in one description.]"
+# `open` starts `gh` by the path GitHub's runner image has it at, so nothing on `PATH` stands in for it.
+GH = "/usr/bin/gh"
+# The environment `open` reads, from `push`'s outputs, beside the token and the repository.
+OPEN_INPUTS = ("PUSHED", "BRANCH", "REPORT")
+# The roles GitHub's `permission` field gives. Any other answer is a refusal, and so is `admin`.
+ROLES = frozenset({"admin", "maintain", "write", "triage", "read", "none"})
+# What `open` says of the pull request: opened by this run, found open as the run's own, found open but
+# opened by another account or onto another base, or none, with no token.
+OPENED, FOUND, OTHER, NONE = "opened", "found", "other", "none"
 AGAIN = f"A maintainer can add the label `{LABEL}` again to carry on."
 # The environment `comment` reads, from the earlier jobs' results and outputs.
 COMMENT_INPUTS = (
@@ -157,6 +184,15 @@ COMMENT_INPUTS = (
     "ENDED",
     "WITHHELD",
     "REFUSED",
+    "OPEN_RESULT",
+    "PR_NUMBER",
+    "PR_STATE",
+)
+# What the comment says of a pull request `open` opened or found.
+# CI's gate takes the repository's owner alone, and the previews a maintainer.
+CI_AND_PREVIEW = (
+    "CI runs on it once the repository's owner approves its head commit in a review, and the `preview` "
+    "label deploys it once a maintainer's approving review names that commit."
 )
 # How a job's result reads in a sentence.
 RESULT_WORDS = {
@@ -309,18 +345,23 @@ def checked_report(found: Any) -> dict[str, Any] | None:
         return None
     if not isinstance(found["summary"], str) or not agent_issue.cleaned(found["summary"]):
         return None
-    if not isinstance(found["first_test"], str):
+    if not isinstance(found["first_test"], str) or not isinstance(found["title"], str):
         return None
     return found
 
 
+def one_line(text_: str, limit: int) -> str:
+    """The text cleaned, its white space and line breaks collapsed to single spaces, and cut."""
+    return " ".join(agent_issue.cleaned(text_).split())[:limit]
+
+
 def shaped_report(found: Any) -> dict[str, str]:
-    """The report as the comment gets it: checked, cleaned and cut.
+    """The report as the comment and `open` get it: checked, cleaned and cut.
 
     Raises `WithheldError` for a credential's shape, and `RefusedError` for a report off the schema.
     """
     if found is None:
-        return {"outcome": STOPPED, "summary": "", "first_test": ""}
+        return {"outcome": STOPPED, "summary": "", "first_test": "", "title": ""}
     if shape := agent_issue.shape_in(agent_issue.strings_in(found)):
         raise WithheldError(shape)
     report = checked_report(found)
@@ -329,11 +370,13 @@ def shaped_report(found: Any) -> dict[str, str]:
     summary = agent_issue.fitted(
         agent_issue.cleaned(report["summary"]), lambda t: len(json.dumps(t)) <= SUMMARY_JSON_MAX
     )
-    first_test = " ".join(agent_issue.cleaned(report["first_test"]).split())[:FIRST_TEST_MAX]
+    first_test = one_line(report["first_test"], FIRST_TEST_MAX)
+    # `open` gives a title that is blank or notifies its fallback. Only finished work reaches it.
+    title = one_line(report["title"], TITLE_MAX)
     # Cleaning can join two halves of a credential that the first reading saw only apart.
-    if shape := agent_issue.shape_in([summary, first_test]):
+    if shape := agent_issue.shape_in([summary, first_test, title]):
         raise WithheldError(shape)
-    return {"outcome": report["outcome"], "summary": summary, "first_test": first_test}
+    return {"outcome": report["outcome"], "summary": summary, "first_test": first_test, "title": title}
 
 
 def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None]:
@@ -627,6 +670,229 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     return 0
 
 
+# --- open ------------------------------------------------------------------------------------------
+
+
+class OpenError(Exception):
+    """The pull request can't be opened, for a reason that goes in the log. The reason never holds the
+    token, a header or text from the work."""
+
+
+def gh_by_path(*args: str, send: str | None = None) -> str:
+    """Run `gh` by its full path, through `agent_runner.start`, given `send` on standard input, and give
+    what it printed. Raises `OpenError` when it fails or can't be started."""
+    named = " ".join(arg for arg in args if not arg.startswith("-"))
+    try:
+        process = agent_runner.start([GH, *args])
+    except OSError as failed:
+        raise OpenError(f"gh couldn't be started: {failed}") from failed
+    out, err = process.communicate(send.encode() if send is not None else None)
+    if process.returncode != 0:
+        said = agent_runner.quoted(agent_runner.said(err) or "gh said nothing", "gh")
+        raise OpenError(f"gh {named} failed:\n{said}")
+    return agent_runner.said(out)
+
+
+def gh_json(*args: str, send: str | None = None) -> Any:
+    try:
+        return json.loads(gh_by_path(*args, send=send))
+    except (ValueError, RecursionError) as failed:
+        raise OpenError(f"gh {args[1] if len(args) > 1 else ''} gave something that isn't JSON.") from failed
+
+
+def titled(given: str, number: int) -> str:
+    """The pull request's title: the one `push` handed on, cleaned and cut again, or `Work on issue N`
+    in its place when that is blank or holds a shape `NOTIFYING` refuses in a commit message, as it is
+    or in its NFKC form, where a fullwidth number sign is a `#`. Never a failure."""
+    title = one_line(given, TITLE_MAX)
+    if not title or notifying(title) or notifying(unicodedata.normalize("NFKC", title)):
+        return f"Work on issue {number}"
+    return title
+
+
+def pull_request_address(repo: str, number: int) -> str:
+    return f"https://github.com/{repo}/pull/{number}"
+
+
+def handed_report(number: int) -> dict[str, str]:
+    """The report `push` handed on for finished work it pushed to the issue's branch. Raises `OpenError`
+    for anything else."""
+    if os.environ.get("PUSHED", "") != "yes" or os.environ.get("BRANCH", "") != branch_of(number):
+        raise OpenError(f"push didn't say it pushed to {branch_of(number)}, so there is nothing to open.")
+    report = agent_issue.parsed(os.environ.get("REPORT", ""))
+    if (
+        not isinstance(report, dict)
+        or set(report) != set(REPORT_SCHEMA["properties"])
+        or not all(isinstance(value, str) for value in report.values())
+    ):
+        raise OpenError("The report isn't one push gives.")
+    if report["outcome"] != "fixed":
+        raise OpenError("The agent didn't say its work is finished, so no pull request is opened.")
+    return report
+
+
+def token_login() -> str:
+    """Who GitHub says the token is: a person's login. Any doubt raises `OpenError`.
+
+    The answer about the token's role is held to a person's too, by `agent_issue.about_person`. This one
+    is read as well, so an answer here that says otherwise is a refusal of its own.
+    """
+    user = gh_json("api", "user")
+    login = user.get("login") if isinstance(user, dict) else None
+    if not isinstance(login, str) or not agent_issue.LOGIN.fullmatch(login):
+        raise OpenError("GitHub didn't say whose the token is.")
+    if user.get("type") != "User":
+        raise OpenError(f"The token is {login}'s, which isn't a person's account.")
+    return login
+
+
+def refuse_a_maintainer(repo: str, login: str) -> None:
+    """Raise `OpenError` unless GitHub says `login` has a role on the repository below admin.
+
+    A pull request a maintainer opens deploys a preview on the label alone, so the token must never be
+    one. Any doubt is a refusal.
+    """
+    answer = gh_json("api", f"repos/{repo}/collaborators/{login}/permission")
+    if not agent_issue.about_person(answer, login):
+        raise OpenError(f"GitHub's answer about {login}'s role isn't about that person.")
+    level, role = answer.get("permission"), answer.get("role_name")
+    if level not in ROLES:
+        raise OpenError(f"GitHub didn't give {login} a role this script knows.")
+    if agent_issue.MAINTAINER in (level, role):
+        raise OpenError(
+            f"The token is {login}'s, who has the admin role here. A pull request a maintainer opens would "
+            "deploy a preview on the label alone, so none is opened."
+        )
+    print(f"The token is {login}'s, with {level} access.", file=sys.stderr)
+
+
+def numbered(entry: Any, repo: str) -> int:
+    """A pull request's number, once its address is the one this repository gives it."""
+    if not isinstance(entry, dict):
+        raise OpenError("GitHub gave something for a pull request that isn't one.")
+    number = entry.get("number")
+    if type(number) is not int or number < 1:
+        raise OpenError("GitHub gave a pull request without a number.")
+    if entry.get("html_url") != pull_request_address(repo, number):
+        raise OpenError(f"GitHub gave pull request {number} an address that isn't this repository's.")
+    return number
+
+
+def nested_get(entry: Any, *keys: str) -> Any:
+    for key in keys:
+        entry = entry.get(key) if isinstance(entry, dict) else None
+    return entry
+
+
+def already_open(repo: str, number: int, login: str) -> tuple[int, str] | None:
+    """The open pull request from the issue's branch in this repository, and whose it is: `found` for
+    the run's own, opened by `login` onto `main`, and `other` for any other, such as one a maintainer
+    opened by hand, which deploys on the `preview` label alone. Its own comes first, then the lowest
+    number. None when there is none.
+
+    GitHub filters the list to the branch, so one page holds it. A full page is a refusal.
+    """
+    owner = repo.split("/", 1)[0]
+    head = branch_of(number)
+    query = f"state=open&head={owner}:{head}&per_page={agent_issue.PER_PAGE}&page=1"
+    entries = gh_json("api", f"repos/{repo}/pulls?{query}")
+    if not isinstance(entries, list):
+        raise OpenError("GitHub's list of open pull requests isn't a list.")
+    if len(entries) >= agent_issue.PER_PAGE:
+        raise OpenError(f"GitHub's list of open pull requests from {head} fills a page.")
+    own: list[int] = []
+    others: list[int] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise OpenError("GitHub listed something among the open pull requests that isn't one.")
+        # GitHub filters on `head`, and the filter is checked: a fork's branch of that name isn't ours.
+        if nested_get(entry, "head", "ref") != head or nested_get(entry, "head", "repo", "full_name") != repo:
+            continue
+        found = numbered(entry, repo)
+        author = nested_get(entry, "user", "login")
+        mine = isinstance(author, str) and author.lower() == login.lower()
+        (own if mine and nested_get(entry, "base", "ref") == BASE_BRANCH else others).append(found)
+    if own:
+        return min(own), FOUND
+    if others:
+        return min(others), OTHER
+    return None
+
+
+def opened_or_found(number: int, repo: str) -> tuple[int, str]:
+    """The pull request for the issue's branch, and its state: `opened` here, `found` already open as
+    the run's own, or `other`, open but not the run's."""
+    report = handed_report(number)
+    title = titled(report["title"], number)
+    body = pull_request_body(number, repo, report)
+    # What is about to be sent is read, whatever `push` checked before.
+    if shape := agent_issue.shape_in([title, body]):
+        raise OpenError(
+            f"The title or the body held text shaped like {shape}, so the pull request is withheld."
+        )
+    login = token_login()
+    refuse_a_maintainer(repo, login)
+    if (found := already_open(repo, number, login)) is not None:
+        print(
+            f"Pull request {found[0]} is already open from {branch_of(number)}: {found[1]}.", file=sys.stderr
+        )
+        return found
+    request = {"title": title, "head": branch_of(number), "base": BASE_BRANCH, "body": body, "draft": False}
+    try:
+        made = numbered(
+            gh_json(
+                "api", "--method", "POST", f"repos/{repo}/pulls", "--input", "-", send=json.dumps(request)
+            ),
+            repo,
+        )
+    except OpenError as failed:
+        # GitHub may have made it and the answer not arrived: look once more.
+        print(f"The pull request wasn't opened, so the list is read again. {failed}", file=sys.stderr)
+        again = already_open(repo, number, login)
+        if again is not None and again[1] == FOUND:
+            # The first look found none of the run's own, and runs for one issue never overlap, so this
+            # run made it and GitHub's answer didn't arrive.
+            print(
+                f"Opened pull request {again[0]} from {branch_of(number)}, as the second look shows.",
+                file=sys.stderr,
+            )
+            return again[0], OPENED
+        raise
+    print(f"Opened pull request {made} from {branch_of(number)}.", file=sys.stderr)
+    return made, OPENED
+
+
+def open_pull_request() -> int:
+    """Open the pull request for the issue's branch as the token's account, and say which it is and its
+    state through `$GITHUB_OUTPUT`. With no token it reads nothing else, writes `state=none` and
+    succeeds, so a run without the token is as it was before."""
+    if not os.environ.get("GH_TOKEN", ""):
+        print("No token is set for the machine account, so no pull request is opened.", file=sys.stderr)
+        agent_issue.append_output(f"state={NONE}")
+        return 0
+    try:
+        pr, state = opened_or_found(agent_issue.the_issue()["number"], agent_issue.repository())
+    except (OpenError, AgentIssueError) as failed:
+        print(f"No pull request was opened. {failed}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        print(
+            f"No pull request was opened: {type(exc).__name__}\n{agent_runner.quoted(str(exc))}",
+            file=sys.stderr,
+        )
+        return 1
+    agent_issue.append_output(f"number={pr}")
+    agent_issue.append_output(f"state={state}")
+    return 0
+
+
+def pull_request_body(number: int, repo: str, report: dict[str, str]) -> str:
+    """The pull request's description: the notice, the line that closes the issue, and the agent's
+    summary and first test, quoted, defused and cut as the comment's are."""
+    assert type(number) is int, "the issue's number is a number, never text"
+    return framed(f"Closes #{number}.", report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
+
+
 # --- comment ---------------------------------------------------------------------------------------
 
 
@@ -634,12 +900,20 @@ class UndescribedError(Exception):
     """What the earlier jobs handed over doesn't add up to a comment."""
 
 
+class UndescribedPullError(UndescribedError):
+    """`open` gave a pull request's number or state that doesn't add up, so one may have been made."""
+
+
+def look_first(number: int) -> str:
+    return f"Look for a pull request from `{branch_of(number)}` before opening another."
+
+
 def compare_link(repo: str, number: int) -> str:
     return f"https://github.com/{repo}/compare/{BASE_BRANCH}...{branch_of(number)}?expand=1"
 
 
-def pushed_lines(number: int, repo: str, report: dict[str, str], env: dict[str, str]) -> tuple[str, str]:
-    """What opens and what closes the comment on pushed work, from `comment_body`'s inputs."""
+def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> str:
+    """What opens the comment on pushed work, from `comment_body`'s inputs."""
     commit, commits, files, handed = (env[n] for n in ("COMMIT", "COMMITS", "FILES", "HANDOFF"))
     if env["BRANCH"] != branch_of(number) or not SHA.fullmatch(commit):
         raise UndescribedError("The branch or the commit pushed isn't one this run pushes.")
@@ -673,8 +947,55 @@ def pushed_lines(number: int, repo: str, report: dict[str, str], env: dict[str, 
         )
     else:
         raise UndescribedError("Work was pushed for an outcome that pushes nothing.")
-    closing = f"A maintainer reads the diff before opening the pull request: {compare_link(repo, number)}"
-    return opening, closing
+    return opening
+
+
+def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str, str]) -> tuple[str, bool]:
+    """The last part of the comment on pushed work, and whether it turns the run red, looked up from
+    `open`'s result, the state it wrote and whether it gave a number. Anything else can't be described."""
+    link = f"A maintainer reads the diff before opening the pull request: {compare_link(repo, number)}"
+    look = look_first(number)
+    pr = env["PR_NUMBER"]
+    given = "no" if not pr else "yes" if re.fullmatch(r"[1-9]\d{0,8}", pr) else "bad"
+    address = pull_request_address(repo, int(pr)) if given == "yes" else ""
+    other = (
+        f"The run opened no pull request, because one is already open from this branch: {address}\n\n"
+        "The run carries on only with a pull request the project's machine account opened onto `main`, and "
+        "this isn't one. If the repository's owner opened it, CI runs on every push to it, and if a "
+        "maintainer opened it, the `preview` label alone deploys it, so read its new commits first."
+    )
+    stopped = (
+        "The run was stopped before it could say whether a pull request was opened, so look for one from "
+        f"`{branch_of(number)}` before opening another. The run failed, so the owner is told. {link}"
+    )
+    table: dict[tuple[str, str, str], tuple[str, bool]] = {
+        # `open` didn't run, for work that isn't finished, or ran with no token.
+        ("skipped", "", "no"): (link, False),
+        ("success", NONE, "no"): (link, False),
+        ("success", OPENED, "yes"): (
+            f"The run opened a pull request for it: {address}\n\n{CI_AND_PREVIEW}",
+            False,
+        ),
+        (
+            "success",
+            FOUND,
+            "yes",
+        ): (f"The run's pull request for that branch was already open: {address}\n\n{CI_AND_PREVIEW}", False),
+        ("success", OTHER, "yes"): (other, False),
+        ("failure", "", "no"): (
+            f"The pull request couldn't be opened. The run failed, so the owner is told. {look} {link}",
+            True,
+        ),
+        ("cancelled", "", "no"): (stopped, True),
+    }
+    found = table.get((env["OPEN_RESULT"], env["PR_STATE"], given))
+    if found is None and (pr or env["PR_STATE"]):
+        raise UndescribedPullError("What the job that opens the pull request said doesn't add up.")
+    if found is None:
+        raise UndescribedError("What the job that opens the pull request said doesn't add up.")
+    if address and report["outcome"] != "fixed":
+        raise UndescribedError("A pull request was given for work that doesn't open one.")
+    return found
 
 
 def comment_body(number: int, repo: str) -> tuple[str, bool]:
@@ -685,7 +1006,7 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
     if reason := env["REFUSED"]:
         # This script's own words, but handed on by a job that held the agent's data: escaped as the
         # summary is.
-        said = agent_issue.defused(escaped(" ".join(agent_issue.cleaned(reason).split())[:500]), repo)
+        said = agent_issue.defused(escaped(one_line(reason, 500)), repo)
         words = f"The agent's work was checked before it was pushed, and refused: {said} Nothing was pushed."
         return f"{NOTICE}\n\n{words}", True
     if env["STARTED"] == "no":
@@ -708,8 +1029,9 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
         # designed.
         red = stopped and env["ENDED"] == ERROR
         if env["PUSHED"] == "yes":
-            opening, closing = pushed_lines(number, repo, report, env)
-            return framed(opening, report, closing, repo), red
+            opening = pushed_lines(number, report, env)
+            closing, unopened = closing_lines(number, repo, report, env)
+            return framed(opening, report, closing, repo), red or unopened
         if report["outcome"] == "cannot_reproduce":
             opening = (
                 "The agent couldn't make a test fail for the reason the issue gives, so it stopped. "
@@ -764,26 +1086,39 @@ UNLINKED = re.compile(
 )
 
 
+def unlinked(text_: str) -> str:
+    """The text with a zero-width space inside every `@`, `://`, `www.` that no letter or digit comes
+    before, `#` before a digit and `GH-` before a digit, so GitHub makes no mention, address, email link
+    or reference to an issue of this repository from them. Inside a code span it shows nothing."""
+    return UNLINKED.sub("\u200b", text_)
+
+
 def escaped(summary: str) -> str:
     """The summary with a backslash before every backslash, `[`, `]` and `<`, so no link, image,
-    reference definition, autolink or HTML tag can form. A zero-width space then goes inside every
-    `@`, `://`, `www.` that no letter or digit comes before, `#` before a digit and `GH-` before a
-    digit, so GitHub makes no mention, address, email link or reference to an issue of this repository
-    from them."""
-    return UNLINKED.sub("\u200b", re.sub(r"([\\\[\]<])", r"\\\1", summary))
+    reference definition, autolink or HTML tag can form, and then `unlinked`."""
+    return unlinked(re.sub(r"([\\\[\]<])", r"\\\1", summary))
 
 
 def blockquote(text_: str) -> str:
     return "\n".join(f"> {line}" if line.strip() else ">" for line in text_.split("\n"))
 
 
-def framed(opening: str, report: dict[str, str], closing: str, repo: str) -> str:
+def framed(
+    opening: str,
+    report: dict[str, str],
+    closing: str,
+    repo: str,
+    notice: str = NOTICE,
+    cut_note: str = agent_issue.CUT_NOTE,
+) -> str:
     """The notice, the opening, the agent's summary quoted and cut to fit, its first test, and the closing.
 
-    The summary is quoted, so nothing in it can pass for this script's own lines.
+    The summary is quoted, so nothing in it can pass for this script's own lines. The test keeps its code
+    span, with references broken by `unlinked` and not by backslashes, which a code span would show. The
+    comment and the pull request's body are both made here, each with its own notice and note for a cut.
     """
-    head = f"{NOTICE}\n\n{opening}"
-    test = agent_issue.defused(report["first_test"].replace("`", ""), repo)
+    head = f"{notice}\n\n{opening}"
+    test = agent_issue.defused(unlinked(report["first_test"].replace("`", "")), repo)
     tail = (f"\n\nThe test it wrote first: `{test}`" if test.strip() else "") + (
         f"\n\n---\n\n{closing}" if closing else ""
     )
@@ -792,9 +1127,9 @@ def framed(opening: str, report: dict[str, str], closing: str, repo: str) -> str
         return head + tail
     head += f"\n\n{OWN_WORDS}\n\n"
     budget = agent_issue.POSTED_MAX_BYTES - len((head + tail).encode())
-    assert budget > 2 * len(agent_issue.CUT_NOTE.encode()), "the summary must have room in the comment"
+    assert budget > 2 * len(cut_note.encode()), "the summary must have room"
     summary = agent_issue.defused(escaped(agent_issue.cleaned(report["summary"])), repo)
-    fitted = agent_issue.fitted(summary, lambda t: len(blockquote(t).encode()) <= budget)
+    fitted = agent_issue.fitted(summary, lambda t: len(blockquote(t).encode()) <= budget, cut_note)
     return head + blockquote(fitted) + tail
 
 
@@ -808,6 +1143,8 @@ def comment() -> None:
     except Exception as exc:
         fault = f"The run's results couldn't be made into a comment: {exc}"
         body, red = f"{NOTICE}\n\n{UNDESCRIBED}", True
+        if isinstance(exc, UndescribedPullError):
+            body += f" {look_first(number)}"
     # The body about to be posted is read again, whatever it was made from.
     if shape := agent_issue.tripwire(body):
         body, red = f"{NOTICE}\n\n{WITHHELD}", True
@@ -826,7 +1163,8 @@ def comment() -> None:
     print(f"Posted the comment on issue {number} and removed the label {LABEL}.", file=sys.stderr)
     if red:
         raise AgentIssueError(
-            f"The agent's work on issue {number} was refused, couldn't be described, or ended in an error."
+            f"The agent's work on issue {number} was refused, couldn't be described, ended in an error, "
+            "or its pull request couldn't be opened."
         )
 
 
@@ -846,6 +1184,7 @@ def main(argv: list[str] | None = None) -> int:
         "push", help="check the work handed on and push it to the issue's branch"
     )
     push_command.add_argument("--remote", help="the repository to push to; GitHub's copy when left out")
+    commands.add_parser("open", help="open the pull request for the issue's branch as the token's account")
     commands.add_parser("comment", help="post what came of the run, and remove the label")
     args = parser.parse_args(argv)
     try:
@@ -866,6 +1205,8 @@ def main(argv: list[str] | None = None) -> int:
                 agent_runner.deliver(out.read_bytes(), f"{agent_runner.work_dir()}/{BRIEF_PATH.as_posix()}")
         elif args.command == "push":
             return push(args.remote)
+        elif args.command == "open":
+            return open_pull_request()
         else:
             comment()
     except AgentIssueError as exc:
