@@ -150,16 +150,12 @@ function PointerReadout({ compact }: { compact: boolean }) {
           >
             {coordinateText(position.lng, position.lat)}
           </span>
-          {missing ? null : (
-            <>
-              {height.caveat ? (
-                <HeightWithReason text={height.text} reason={height.title} />
-              ) : (
-                <span className="fc-status__item fc-mono" title={height.title} data-testid="status-height">
-                  {height.text}
-                </span>
-              )}
-            </>
+          {missing ? null : height.caveat ? (
+            <HeightWithReason text={height.text} reason={height.title} />
+          ) : (
+            <span className="fc-status__item fc-mono" title={height.title} data-testid="status-height">
+              {height.text}
+            </span>
           )}
           <span className="fc-status__item fc-mono" title="Zoom level" data-testid="status-zoom">
             z{camera.zoom.toFixed(1)}
