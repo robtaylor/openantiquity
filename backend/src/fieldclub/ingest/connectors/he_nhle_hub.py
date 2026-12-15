@@ -13,11 +13,14 @@ to it. This module registers no connector of its own.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
+
+import shapely
 
 from fieldclub.ingest.adapters import UpstreamFormatError, cache_dir
 from fieldclub.ingest.adapters.common import Feature, json_ready
@@ -98,6 +101,8 @@ class NhleLayer(Connector):
     extra_fields: ClassVar[tuple[str, ...]] = ()
     # An OGR SQL filter, for a layer where only some rows are wanted.
     where: ClassVar[str | None] = None
+    # Whether rows that share an id are the parts of one record. Where not, a repeated id stops the run.
+    parts_share_an_id: ClassVar[bool] = False
 
     @property
     def required_fields(self) -> tuple[str, ...]:
@@ -117,15 +122,31 @@ class NhleLayer(Connector):
                 f"geometry {info.get('geometry_type')}, missing {missing}."
             )
         self.prepare(path, info)
-        seen: set[str] = set()
+        seen: dict[str, RecordIn] = {}
         for feature in read_vector(path, where=self.where, bbox=bbox, info=info):
             record = self.to_record(feature)
-            if record.external_id in seen:
+            earlier = seen.get(record.external_id)
+            if earlier is None:
+                seen[record.external_id] = record
+            elif self.parts_share_an_id:
+                seen[record.external_id] = self.join_parts(earlier, record)
+            else:
                 raise UpstreamFormatError(
                     f"The {self.source.name} export has two rows with the id {record.external_id}."
                 )
-            seen.add(record.external_id)
-            yield record
+        # In id order, so what is stored doesn't depend on the order of the rows.
+        for external_id in sorted(seen):
+            yield seen[external_id]
+
+    def join_parts(self, one: RecordIn, other: RecordIn) -> RecordIn:
+        """One record from two rows of one id: the parts' shapes together, the other fields from one row.
+
+        The result is the same whichever row comes first, so joining any number of parts
+        gives the same record in any order.
+        """
+        first, _ = sorted((one, other), key=lambda record: json.dumps(record.raw, sort_keys=True))
+        first.geom = shapely.unary_union([one.geom, other.geom]).normalize()
+        return first
 
     def prepare(self, path: Path, info: dict[str, Any]) -> None:
         """Run before the rows are read, for a layer that needs the whole file to name a row."""

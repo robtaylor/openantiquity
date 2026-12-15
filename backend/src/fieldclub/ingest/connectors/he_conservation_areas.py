@@ -9,7 +9,10 @@ The count is below Historic England's own estimate of about 10,000.
 The layer's `UID` is not an identifier. It is 0 for 91 areas and 1 for 36
 more. The id is therefore built from the fields that name the area: a hash
 of the local planning authority, the lower-cased name and the designation
-date, `DATE_OF_DE`, which is unique in the export. An area renamed or
+date, `DATE_OF_DE`, which is unique in the export
+except where the export gives one area as several rows, one for each part
+(Frampton in Boston, 2026). Rows with one id are stored as one record, whose
+shape holds every part. An area renamed or
 redesignated upstream is a new record and the old one is removed by the next
 full run, and evidence and investigation links to it are cleared. So is every
 area of an authority that is renamed, as local government reorganisation does
@@ -60,6 +63,7 @@ class ConservationAreas(NhleLayer):
     name_field: ClassVar[str] = "NAME"
     date_fields: ClassVar[tuple[str, ...]] = ()
     extra_fields: ClassVar[tuple[str, ...]] = ("DATE_OF_DE", "LPA")
+    parts_share_an_id: ClassVar[bool] = True
 
     def external_id(self, properties: dict[str, Any]) -> str:
         authority = str(properties["LPA"] or "").strip().lower()

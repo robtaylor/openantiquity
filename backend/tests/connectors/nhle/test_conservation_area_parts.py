@@ -46,10 +46,15 @@ def test_rows_sharing_an_id_are_one_record_whose_shape_holds_every_part(tmp_path
     serve((FIXTURES / "conservation_areas.gpkg").read_bytes())
     separate = fetch_all()
     assert len(separate) == 7
-    first_two = [r.geom for r in separate[:2]]
+    first_two = [r.geom for r in separate if r.name in ("Aldbourne", "Avebury")]
+    assert len(first_two) == 2
 
     forget_download(tmp_path)
-    serve(changed_copy("conservation_areas.gpkg", tmp_path / "one.gpkg", ONE_AREA + " WHERE rowid IN (889, 892)"))
+    serve(
+        changed_copy(
+            "conservation_areas.gpkg", tmp_path / "one.gpkg", ONE_AREA + " WHERE rowid IN (889, 892)"
+        )
+    )
     merged = fetch_all()
     assert len(merged) == 6
     (area,) = [r for r in merged if r.name == "Frampton"]
