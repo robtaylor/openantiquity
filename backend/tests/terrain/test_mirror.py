@@ -453,3 +453,34 @@ def test_a_supply_set_up_wrong_is_looked_at_once_when_tiles_are_asked_for(
     mirror.refuse_if_not_set_up("SU17sw")
     mirror.refuse_if_not_set_up("SU17sw")
     assert built == [1]
+
+
+def test_a_missing_login_is_answered_as_a_value_and_marks_nothing(sources: Path, tmp_path: Path) -> None:
+    """`missing_login` is what `/geo/point` asks and what `refuse_if_not_set_up` raises from."""
+    missing = CredentialsMissingError("DEFRA_SFTP_HOST is not set.")
+    built: list[int] = []
+
+    def connector() -> Any:
+        built.append(1)
+        raise missing
+
+    mirror = make_mirror(sources, tmp_path, [LocalSourceFetcher(sources), SftpFetcher(connector)])
+    # SU17sw is only the supply's; the source tiles on disk aren't.
+    assert mirror.missing_login("SU17sw") is missing
+    assert not missing.expected
+    on_disk = next(tile.name for tile in mirror.catalogue if tile.name != "SU17sw")
+    assert mirror.missing_login(on_disk) is None
+    with pytest.raises(CredentialsMissingError) as raised:
+        mirror.refuse_if_not_set_up("SU17sw")
+    assert raised.value.expected
+    assert raised.value is not missing
+
+
+def test_a_supply_set_up_wrong_is_not_a_missing_login(sources: Path, tmp_path: Path) -> None:
+    """A missing host key file is for a fetch to report, so a point there still says `not_mirrored`."""
+
+    def connector() -> Any:
+        raise ConfigError("The bulk supply's pinned host key file doesn't exist.")
+
+    mirror = make_mirror(sources, tmp_path, [LocalSourceFetcher(sources), SftpFetcher(connector)])
+    assert mirror.missing_login("SU17sw") is None

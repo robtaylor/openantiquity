@@ -45,7 +45,9 @@ class GeoPoint(BaseModel):
     # `preparing` while it is being added (a map tile or profile here asked
     # for it), `failed` while its last attempt's failure is remembered, and
     # `not_mirrored` when nothing has asked for it, and `not_fetched` on a
-    # server that adds nothing to its mirror. `none` outside the 1 m data.
+    # server that can't add it: one that adds nothing to its mirror, or one
+    # without the supply's login for a tile only the supply has. `none`
+    # outside the 1 m data.
     # This read never waits for data, nor starts fetching it.
     elevation_status: HeightStatus
     # Why the height isn't from the 1 m data, in a sentence, or null when it is (`HEIGHT_NOTES`).

@@ -22,7 +22,7 @@ from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher, SftpFetcher
 from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.refusals import PROFILE_NOTES, TILE_NOTES
 from fieldclub.terrain.render import RenderedTile
-from fieldclub.terrain.service import Terrain, close_terrain, get_terrain, get_tile_workers
+from fieldclub.terrain.service import HEIGHT_NOTES, Terrain, close_terrain, get_terrain, get_tile_workers
 from fieldclub.terrain.sftp import defra_connector
 from fieldclub.terrain.workers import TileWorkers
 from tests.helpers import BASE_URL, WEB, error_code
@@ -396,11 +396,29 @@ def test_a_tile_only_the_supply_has_says_at_once_that_its_login_isnt_set(
         response = client.get(path)
         assert response.status_code == 503
         assert error_code(response) == "elevation_credentials_missing"
+        # The map's notice says this copy of the site can't fetch more, and asks for nothing again.
+        assert response.json()["error"]["note"] == TILE_NOTES["elevation_credentials_missing"]
         assert "no-cache" in response.headers["cache-control"]
         # Asking again won't help, so the map isn't told when to.
         assert "retry-after" not in response.headers
     assert prefetch_of(unconfigured).pending() == frozenset()
     assert prefetch_of(unconfigured).failed() == frozenset()
+
+
+def test_a_point_over_a_tile_only_the_supply_has_says_this_copy_doesnt_fetch_it(
+    app: FastAPI, client: TestClient, unconfigured: Terrain
+) -> None:
+    """The map's notice for that tile says this copy can't fetch more, so the height says the same,
+    not that the site hasn't fetched it yet."""
+    app.dependency_overrides[get_terrain] = lambda: unconfigured
+    lon, lat = TO_LONLAT.transform(417_500, 167_500)
+    body = client.get("/api/v1/geo/point", params={"lon": lon, "lat": lat}).json()
+    assert body["elevation_status"] == "not_fetched"
+    assert body["elevation_note"] == HEIGHT_NOTES["not_fetched"]
+    # SU16nw is on disk, so this server can still add it.
+    body = client.get("/api/v1/geo/point", params={"lon": INSIDE[0], "lat": INSIDE[1]}).json()
+    assert body["elevation_status"] == "not_mirrored"
+    assert prefetch_of(unconfigured).pending() == frozenset()
 
 
 def test_a_tile_on_disk_is_still_prepared_without_the_supplys_login(

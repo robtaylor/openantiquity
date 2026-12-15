@@ -191,7 +191,7 @@ class SftpFetcher:
         self._clock = clock
         self._refused: tuple[float, SupplyRefusedError] | None = None
         self._pool: sftp.SessionPool | None = None
-        # True once `refuse_if_not_set_up` found a fault other than a missing login,
+        # True once `missing_login` found a fault other than a missing login,
         # such as a missing host key file.
         self._set_up_fault = False
         self._guard = threading.Lock()
@@ -202,23 +202,25 @@ class SftpFetcher:
                 self._pool = sftp.SessionPool(self._connector(), self._sessions)
             return self._pool
 
-    def refuse_if_not_set_up(self) -> None:
-        """Raise `CredentialsMissingError` at once when the supply's login isn't set, as a fetch would.
+    def missing_login(self) -> CredentialsMissingError | None:
+        """The error a fetch would raise because the supply's login isn't set, or None.
 
         Makes no connection: the connector only checks the settings, and the
-        pool connects on first use. Any other fault of the set-up, such as a
-        missing host key file, is left for a fetch to report, and the
-        connector isn't built for this check again, since it logs that fault
-        each time.
+        pool connects on first use. Until a login is set the connector is
+        built again each time, so a login added to the settings is seen
+        without a restart. Any other fault of the set-up, such as a missing
+        host key file, is left for a fetch to report, and the connector isn't
+        built for this check again, since it logs that fault each time.
         """
         if self._set_up_fault:
-            return
+            return None
         try:
             self._get_pool()
-        except CredentialsMissingError:
-            raise
+        except CredentialsMissingError as missing:
+            return missing
         except AppError:
             self._set_up_fault = True
+        return None
 
     def fetch(self, tile: SourceTile, work_dir: Path) -> Fetched | None:
         refused = self._refused
@@ -365,28 +367,35 @@ class Mirror:
         """Raise `ElevationUnavailableError` for a tile that couldn't be added lately, as `ensure` would."""
         self._refuse_if_failed(normalise_name(name))
 
-    def refuse_if_not_set_up(self, name: str) -> None:
-        """Raise at once, with no fetch, when the supply's login isn't set and no file on disk has the tile.
+    def missing_login(self, name: str) -> CredentialsMissingError | None:
+        """Why the tile `name` can't be added here, when that is that only the supply has it and the
+        supply's login isn't set: the error its connector gives. None otherwise.
 
         A fetch tries the fetchers in turn, so the tile would come to the
-        supply, whose connector raises `CredentialsMissingError` before any
-        connection. Saying so now spares a contributor's clone "being
-        prepared" for a tile it can never add. Any fetcher this can't judge
-        without trying leaves the tile to be fetched.
+        supply, whose connector refuses before any connection. Any fetcher
+        this can't judge without trying, a login the supply refused earlier,
+        or a fault of the set-up such as a missing host key file, gives None:
+        the tile is left to be fetched, and a fetch reports the fault. A
+        mirror with no fetchers gives None too: `adds_tiles` answers for it.
         """
         tile = self.catalogue.get(name)
         if tile is None:
-            return
+            return None
         for fetcher in self.fetchers:
             if isinstance(fetcher, LocalSourceFetcher) and not fetcher.holds(tile):
                 continue
-            if isinstance(fetcher, SftpFetcher):
-                try:
-                    fetcher.refuse_if_not_set_up()
-                except CredentialsMissingError as exc:
-                    exc.expected = True
-                    raise
-            return
+            return fetcher.missing_login() if isinstance(fetcher, SftpFetcher) else None
+        return None
+
+    def refuse_if_not_set_up(self, name: str) -> None:
+        """Raise `elevation_credentials_missing` at once, with no fetch, for a tile `missing_login` names.
+
+        Saying so now spares a contributor's clone "being prepared" for a
+        tile it can never add.
+        """
+        missing = self.missing_login(name)
+        if missing is not None:
+            raise CredentialsMissingError(missing.message, expected=True)
 
     def _refuse_if_failed(self, name: str) -> None:
         """Raise `ElevationUnavailableError` when this process or the folder says the tile failed lately."""

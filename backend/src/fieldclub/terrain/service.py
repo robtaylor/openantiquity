@@ -103,8 +103,10 @@ class TerrainStatus:
 # Where a point's height came from: `ready`, the 1 m data. Where the 1 m data exists but its tile
 # isn't in the mirror, the overview's, or nothing, and why: `preparing` while the tile is being
 # added in the background, `failed` while its last attempt's failure is remembered, and
-# `not_mirrored` when nothing has asked for it lately, and `not_fetched` on a server whose mirror
-# adds nothing (`Mirror.adds_tiles`). `none` outside the 1 m data.
+# `not_mirrored` when nothing has asked for it lately, and `not_fetched` where this server can't
+# add it: its mirror adds nothing, or only the supply has the tile and the supply's login isn't
+# set (`Mirror.missing_login`), as a map tile there is refused `elevation_credentials_missing`.
+# `none` outside the 1 m data.
 HeightStatus = Literal["ready", "preparing", "failed", "not_mirrored", "not_fetched", "none"]
 
 # What the status bar says of a height that isn't from the 1 m data, for each status but `ready`.
@@ -246,6 +248,8 @@ class Terrain:
                 return "preparing"
             if missing & self.prefetch.failed():
                 return "failed"
+        if all(self.mirror.missing_login(name) is not None for name in missing):
+            return "not_fetched"
         return "not_mirrored"
 
     def mirrored(self) -> frozenset[str]:
