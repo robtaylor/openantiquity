@@ -1,0 +1,45 @@
+# The docs as a browsable site, built by `uv run docs/scripts/build-book.py`.
+# That script assembles .book/src from docs/ and the root markdown files, then
+# runs mdBook; `mdbook serve` works once it has run. Everything under .book/ is
+# gitignored. See "The docs as a site" in
+# docs/architecture/layout-and-conventions.md.
+#
+# The script uses this file from its own checkout, also when it builds another
+# tree's documents. Its docstring states the contract for --source and --out.
+
+[book]
+title = "OpenAntiquity"
+src = ".book/src"
+
+[build]
+build-dir = ".book/html"
+# A page SUMMARY.md names and the source lacks is an error, not a new empty file.
+create-missing = false
+# One of the default preprocessors renders README.md as index.html, and mdBook
+# then leaves every link to a README.md pointing at README.html. Without them a
+# README.md is README.html, so the links hold as they are written. The other
+# default preprocessor is for {{#include}}, which the docs don't use and which
+# would let a page pull in any file the build can read.
+use-default-preprocessors = false
+
+[output.html]
+git-repository-url = "https://github.com/robtaylor/openantiquity"
+no-section-label = true
+# The site's own few rules, on top of mdBook's stylesheet.
+additional-css = ["docs/scripts/site.css"]
+
+# A Rust code block gets no Run button, which would send it to the Rust
+# playground.
+[output.html.playground]
+runnable = false
+
+# The print page is the whole site again in one file.
+[output.html.print]
+enable = false
+
+# The sidebar opens with every directory folded, one line each until a reader
+# opens it, so the whole sidebar fits on a screen. docs/nav.toml gives its
+# parts and their order.
+[output.html.fold]
+enable = true
+level = 0

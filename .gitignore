@@ -16,6 +16,9 @@ dist/
 playwright-report/
 test-results/
 
+# The docs site's build, docs/scripts/build-book.py
+.book/
+
 # Runtime data. No trailing slash, so a worktree's symlink to it is ignored too.
 var
 

@@ -1,0 +1,111 @@
+# The sidebar of the docs site, top to bottom. docs/scripts/build-book.py reads
+# this file, and fails if a page of the site is missing from it or listed
+# twice. `uv run docs/scripts/build-book.py --check` tests only that.
+#
+# The order is a reading order for someone new to OpenAntiquity: what it is,
+# how it is built, the interface's rules, the sources, why it is built that
+# way, what comes next, the work in flight, and how to work on it. Each
+# [[part]] is a heading in the sidebar, and each of its entries is one of:
+#
+#   "docs/some/page.md"       a page
+#   "docs/some/directory/"    every page in the directory: its README.md, with
+#                             the directory's other pages folded beneath it in
+#                             name order, and its subdirectories after them
+#
+# So a new decision, spike, plan, handoff or source page needs no entry here.
+# A new page anywhere else does: put it where a new reader should meet it.
+# Templates (_template.md, 0000-template.md) are never pages of the site.
+#
+# A page is listed under its own title. Under a directory a long title is
+# shortened: "Decision 0013 — Moderators hide what others posted, and every
+# moderation route needs the welcome step" is listed as "0013 Moderators hide
+# what others posted", and "Plan — v1 England: from LIDAR to corroborated
+# findings" as "v1 England". [titles], at the end of this file, gives a page
+# or a directory another name where neither reads well.
+
+# The site's front page.
+front = "README.md"
+
+[[part]]
+title = "What it is"
+entries = [
+  "docs/DESIGN.md",
+]
+
+# The areas in the order someone using the site meets them: the interface and
+# the map, the terrain and the records under it, signing in, marking a finding
+# and keeping its place safe, second looks and what gathers on a finding, then
+# the jobs that fill the records, the tables and the routes behind it all, and
+# how the work is checked.
+[[part]]
+title = "How it is built"
+entries = [
+  "docs/architecture/README.md",
+  "docs/architecture/layout-and-conventions.md",
+  "docs/architecture/interface.md",
+  "docs/architecture/map.md",
+  "docs/architecture/terrain.md",
+  "docs/architecture/records.md",
+  "docs/architecture/accounts.md",
+  "docs/architecture/findings.md",
+  "docs/architecture/marking-and-explore.md",
+  "docs/architecture/sensitivity.md",
+  "docs/architecture/confidence.md",
+  "docs/architecture/evidence-and-discussion.md",
+  "docs/architecture/activity.md",
+  "docs/architecture/investigations.md",
+  "docs/architecture/moderation.md",
+  "docs/architecture/ingest.md",
+  "docs/architecture/data-model.md",
+  "docs/architecture/api.md",
+  "docs/architecture/testing.md",
+  "docs/architecture/issue-agent.md",
+]
+
+[[part]]
+title = "The interface's rules"
+entries = [
+  "docs/UI.md",
+]
+
+[[part]]
+title = "Where the data comes from"
+entries = [
+  "docs/sources/",
+]
+
+[[part]]
+title = "Why it's built this way"
+entries = [
+  "docs/architecture/decisions/",
+]
+
+[[part]]
+title = "What comes next"
+entries = [
+  "docs/plans/",
+]
+
+[[part]]
+title = "Work in flight"
+entries = [
+  "docs/handoffs/",
+]
+
+[[part]]
+title = "Working on OpenAntiquity"
+entries = [
+  "CLAUDE.md",
+  "docs/prose-style.md",
+  "docs/handoff-discipline.md",
+  "SECURITY.md",
+  "CHANGELOG.md",
+]
+
+# The sidebar's name for a page, or for a directory that has no README.md. A
+# directory with one is named by that page. The build fails on a path here
+# that has no line in the sidebar, so an entry can't outlive its page.
+[titles]
+"CLAUDE.md" = "Working instructions"
+"docs/DESIGN.md" = "Product design"
+"docs/sources/README.md" = "Sources"

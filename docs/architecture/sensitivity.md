@@ -122,7 +122,7 @@ On a finding that isn't open, `findings.check_text_for_level` refuses text holdi
 - adding evidence whose `url` holds one (`body.url`);
 - adding a mention whose address or canonical address holds one (`body.url`, `mentions._check_address_for_level`).
 
-Raising the level through `PUT /findings/{public_id}/sensitivity` doesn't check the text kept: what is in it is hidden on the way out. A suggested title is "<class> in <square>", which `text_positions` doesn't count as a position. The interface shows a refusal beside the field it names (`features/finding/positionInText.ts`) and leaves what counts to the server. In the edit dialog and the marking form, the first field refused takes focus and comes into view (`EditDialog` in `features/finding/Tools.tsx`, `features/mark/MarkForm.tsx`).
+Raising the level through `PUT /findings/{public_id}/sensitivity` doesn't check the text kept: what is in it is hidden on the way out. A suggested title is `<class> in <square>`, which `text_positions` doesn't count as a position. The interface shows a refusal beside the field it names (`features/finding/positionInText.ts`) and leaves what counts to the server. In the edit dialog and the marking form, the first field refused takes focus and comes into view (`EditDialog` in `features/finding/Tools.tsx`, `features/mark/MarkForm.tsx`).
 
 ### Hidden when it is read
 

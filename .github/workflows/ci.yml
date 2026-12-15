@@ -275,6 +275,9 @@ jobs:
         with:
           version: "0.13.7"
       - run: uv run docs/scripts/doctool.py lint
+      # Every page has its place in the docs site's sidebar, docs/nav.toml.
+      # This doesn't build the site, so it needs no mdbook.
+      - run: uv run docs/scripts/build-book.py --check
 
   infra:
     name: Deployment code

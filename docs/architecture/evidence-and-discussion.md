@@ -63,7 +63,7 @@ From the top, the page shows the head, an offer of the keeping to this viewer, "
 
 ## What would move it up
 
-`NextSteps.tsx` renders the assessment's `next_steps` in the server's words, under "To reach <next tier>:". The steps and which are blind are [Confidence](confidence.md). The client restates no threshold of the ladder.
+`NextSteps.tsx` renders the assessment's `next_steps` in the server's words, under `To reach <next tier>:`. The steps and which are blind are [Confidence](confidence.md). The client restates no threshold of the ladder.
 
 Each step gets the buttons `stepActions` in `describe.ts` works out for this viewer:
 

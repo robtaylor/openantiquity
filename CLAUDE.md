@@ -82,7 +82,7 @@ reference doc and the decisions behind it.
 | "We chose X over Y because Z" | A new decision record (past tense) |
 | "X is decided but not built yet" | The area doc's `## Implementation status`, plus a plan or issue |
 | "What needs to happen next, in what order, with exit criteria" | The relevant plan doc |
-| "I want to validate <assumption> before accepting Decision NNNN" | A new spike, time-boxed |
+| "I want to validate `<assumption>` before accepting Decision NNNN" | A new spike, time-boxed |
 | "Here's what's in flight on thread T and what the next session should pick up" | `docs/handoffs/<t>-handoff.md` |
 | "Here's what shipped in this version" | `CHANGELOG.md` `[Unreleased]`, led by "What this means for you" |
 
@@ -110,6 +110,10 @@ before setting it.
   (and the moved file's own links). Never move these files by hand.
 - `uv run docs/scripts/doctool.py new decision "<title>"` creates the next
   numbered record and its index row. Also `new spike|plan|handoff|area`.
+- `uv run docs/scripts/build-book.py --check` checks that `docs/nav.toml`,
+  the docs site's sidebar, places every page once, and that no page holds
+  raw HTML outside code. A new page outside the directories it lists needs
+  an entry there.
 
 ### Smell tests
 
@@ -149,8 +153,8 @@ claimed state matches reality, then proceed with its next-up item.
 
 **At resolution:** migrate every load-bearing piece of the handoff into
 its proper home, then `git rm docs/handoffs/<topic>-handoff.md` in the
-same commit as the migration. Commit message: `docs: resolve <topic>
-handoff — fold into <where-it-went>`.
+same commit as the migration. Commit message:
+`docs: resolve <topic> handoff — fold into <where-it-went>`.
 
 The migration table is in `docs/handoff-discipline.md`.
 

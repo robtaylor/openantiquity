@@ -50,12 +50,13 @@ The tables below list every top-level module and folder. A new top-level module,
 | `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
 | `.github/ISSUE_TEMPLATE/` | The issue forms for a bug and an idea, and `config.yml`, which keeps blank issues open for "Report a problem" |
 | `fly.toml` | The web app on Fly.io. `fly deploy` runs from the root and reads it there |
+| `book.toml` | mdBook's settings for the docs site ([The docs as a site](#the-docs-as-a-site)) |
 | `LICENSE` | The GNU AGPL version 3, which the project's own code is under |
 | `README.md` | What the project is, how to run it, and which licence covers what |
 | `CLAUDE.md` | The rules and commands for contributors and agents |
 | `CHANGELOG.md` | What each dated release changed |
 | `SECURITY.md` | How to report a security problem privately |
-| `.gitignore`, `.dockerignore`, `.tldrignore` | What git, the image build and the `tldr` tool leave out. `var/`, the runtime data, is ignored by git |
+| `.gitignore`, `.dockerignore`, `.tldrignore` | What git, the image build and the `tldr` tool leave out. `var/`, the runtime data, and `.book/`, the docs site's build, are ignored by git |
 
 ### `backend/`
 
@@ -65,7 +66,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `uv.lock`, `.python-version` | The locked dependencies and the Python version |
 | `.env.example` | Every setting with its default and what it does. Never a real `.env` |
 | `src/fieldclub/` | The package, below |
-| `tests/` | The tests, grouped by area. `conftest.py` owns the database fixtures, `test_routes.py` lists every route, `tests/infra/` covers the scripts in `infra/`, and `README.md` says how to run them |
+| `tests/` | The tests, grouped by area. `conftest.py` owns the database fixtures, `test_routes.py` lists every route, `tests/infra/` covers the scripts in `infra/`, `tests/docs/` covers the docs site's build, and `README.md` says how to run them |
 
 The top-level modules of `backend/src/fieldclub/`:
 
@@ -198,7 +199,10 @@ The packages of `backend/src/fieldclub/`:
 | `sources/` | The source catalogue, and the work-lists in `sources/worklists/` that `backend/src/fieldclub/data/` is generated from |
 | `plans/` | Plans, with finished ones in `plans/archive/` |
 | `handoffs/` | One handoff for each thread of work in flight |
+| `nav.toml` | The docs site's sidebar, in reading order |
 | `scripts/doctool.py` | The docs linter and the tool that makes and archives records |
+| `scripts/build-book.py` | Builds the docs as a site with mdBook, and with `--check` checks the sidebar |
+| `scripts/site.css` | The docs site's few rules on top of mdBook's stylesheet |
 
 ## How the backend is put together
 
@@ -443,6 +447,39 @@ OpenAntiquity is a non-commercial service ([Decision 0004](decisions/0004-field-
 
 The deployed system is described in [`infra/README.md`](../../infra/README.md), the deployment runbook: the Fly apps and machines, the database, the buckets, the secrets, how a deploy and a rollback run, and what the service costs. The reasons are in [Decision 0018](decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.md) and [Decision 0025](decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.md).
 
+## The docs as a site
+
+`uv run docs/scripts/build-book.py` builds the docs as a site with [mdBook](https://rust-lang.github.io/mdBook/). It copies `docs/` and the root documents into `.book/src`, laid out as they are in the repository, writes the sidebar there as `SUMMARY.md`, and has mdBook write the site to `.book/html`. The root documents are those `doctool.py` names in `ROOT_DOCS`, and `SECURITY.md`, which that list lacks (`SITE_ROOT_DOCS`). Git ignores `.book/`. A build needs `mdbook` on the `PATH`, and has been run with mdBook 0.5.2. `mdbook serve` works once a build has run. A Rust code block gets no Run button.
+
+- **`docs/nav.toml` is the sidebar: a reading order, not the directory tree.** A directory named there brings every page in it, so a new decision, spike, plan, handoff or source page needs no entry. A new page anywhere else does. A title in the sidebar is cut to 72 characters, at a space, with an ellipsis.
+- **A link out of the site still leads somewhere.** A link to a folder goes to that folder's `README.md` when the site has one. A link to anything else the site doesn't hold goes to GitHub at `--ref`: code, `LICENSE`, `infra/README.md`, `curve-vectors.json` and the JSON work-lists in `docs/sources/worklists/`. The site holds the markdown pages and raster images under `docs/`. Templates, hidden files such as `.gitkeep`, and `docs/scripts/` are left out.
+- **`--source` builds another tree's documents with this checkout's script and settings, and `--out` moves `.book/`.** The script's docstring is the one statement of the contract for both: what is read from the source, what mdBook is given, and which folders a build may clear. [Decision 0051](decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) gives the reasons.
+
+### What the check refuses
+
+`uv run docs/scripts/build-book.py --check` runs every check below and needs no mdBook. CI runs it beside the linter ([Testing](testing.md)). A build runs the same checks before mdBook does. It fails, naming each offender, on:
+
+- a page that has no place in `docs/nav.toml`, or has two, and a title there or a page's own title that isn't a line of printable text;
+- a symbolic link anywhere among what the build would copy, or anything that is neither a regular file nor a folder;
+- a page with another hard link, which git can't store and so can only have been planted;
+- a name under `docs/` that isn't letters and digits of any script, `-`, `_` and `.`, or that starts with `-`. A name that starts with `.` is skipped;
+- a file the site carries over 1 MB, more than 5,000 files and folders under `docs/`, hidden ones included, or a folder more than 32 deep, at the first one over;
+- a link or image whose address isn't a fragment, a relative path, or an `http`, `https` or `mailto` address, read with its entities decoded, or that holds a space, a control character or a backslash. This reads links with `doctool.py`'s regular expressions, and is an early warning for authors: mdBook's parser reads links these miss, such as one whose text holds nested brackets or a reference defined inside a quote or a list;
+- raw HTML outside code: a `<` followed by a letter, `/`, `!` or `?`. An autolink to an `http`, `https` or `mailto` address and a closed HTML comment are allowed;
+- a `--ref` with a character outside letters, digits, `.`, `_`, `-` and `/`, or an empty, `.` or `..` segment.
+
+Every ASCII punctuation character in a sidebar title is escaped. A file the site carries is read only if it has one name, so an image with another hard link fails the build when it is read.
+
+After mdBook has run, a build also fails, and removes the site it wrote, on a page that wasn't rendered, on a relative link that leads to no file in the site, and on any `href`, `src`, `srcset`, `action`, `formaction`, `xlink:href` or `poster` in a built page that a browser would read as anything but a relative path, a fragment or an `http`, `https` or `mailto` address. That check of the built pages is the guarantee for links. Only a full build makes it, and `--check` doesn't, so CI, which has no mdBook, doesn't make it yet.
+
+`infra/preview_pr.py`'s `is_document` answers a different question: whether a changed file can change the app's image. It isn't this list.
+
+### What the build doesn't guard against
+
+The raw HTML check is for authors. It reads a page through `doctool.py`'s mask of code, which isn't mdBook's parser, so a page can be written that passes it and still puts HTML and script in the site, in a `<script>` element or an event attribute that no address check sees. mdBook passes raw HTML through. Links are checked in the built pages, but only by a full build, which CI doesn't run. The build is safe to run over a stranger's documents, but its output isn't yet safe to publish from one. [Publish the docs site and a preview for each pull request](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) holds that boundary and the other open points.
+
+The comments in `book.toml` and `docs/nav.toml` and the script's docstring say how each step works. `backend/tests/docs/test_build_book.py` tests the script. Its tests that build a site skip where mdBook isn't installed, as it isn't in CI.
+
 ## Tests
 
 The settings are tested in `backend/tests/test_config.py`, the errors in `test_errors.py`, the schema step in `test_db.py`, the release in `test_release.py`, the app factory in `test_main.py`, the shared client in `test_http.py`, the vocabularies in `test_vocab.py`, and request ids in `test_request_ids.py`. `test_stored_class_is_never_read_strictly.py` fails on any strict read of a stored class and gives every response model's class field a class from a later version. `tests/infra/test_fly_config.py` loads the settings from `fly.toml`, `infra/fly/jobs.toml` and `infra/fly/preview.toml` as a Fly machine would see them.
@@ -472,6 +509,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | The shared outbound client | `backend/src/fieldclub/http.py` |
 | The public name and its reserved handles | `fieldclub/__init__.py`, `config.py`, `auth/cookies.py`, `auth/handles.py`, `fly.toml` |
 | The licence | `LICENSE`, `README.md`, `backend/pyproject.toml`, `frontend/package.json` |
+| The docs as a site: its build, its sidebar and the sidebar's check in CI | `book.toml`, `docs/nav.toml`, `docs/scripts/build-book.py`, `docs/scripts/site.css`, `.github/workflows/ci.yml` |
 
 **Deferred:**
 
@@ -481,6 +519,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | Taking down the Google Cloud project (Decision 0018, point 10) | The project `fieldclub-uk` still runs the service and its jobs, held back from the public | [Plan: v1 England](../plans/v1-england.md), WS8; the steps are in [`infra/README.md`](../../infra/README.md), "Taking the Google project down" |
 | A contact mailbox on the site's own domain | `FIELDCLUB_CONTACT` is still `fieldclub@shape.build` | [Owner actions](../plans/owner-actions.md) |
 | The copyright holder | The copyright line names the contributors until an operating entity is chosen | [Owner actions](../plans/owner-actions.md), WS14 |
+| Publishing the docs site | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py` | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) |
 
 ## Decisions behind this
 
@@ -495,3 +534,4 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
+- [Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data](decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md)
