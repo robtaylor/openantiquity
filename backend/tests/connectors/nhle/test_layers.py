@@ -285,11 +285,11 @@ def test_an_export_in_another_crs_fails_the_run(layer: Layer, db: Session, tmp_p
 
 @respx.mock
 def test_two_rows_with_one_id_fail_the_run(layer: Layer, db: Session, tmp_path: Path) -> None:
+    if layer.key == "he-conservation-areas":
+        pytest.skip("rows of one id are parts of one area there; see test_conservation_area_parts.py")
     sql = "UPDATE {table} SET ListEntry = 1000000, NGR = 'SU 1 1'"
     if layer.key == "he-nhle-world-heritage-sites":
         sql = "UPDATE {table} SET ListEntry = 1000000, Notes = 'Core Area'"
-    if layer.key == "he-conservation-areas":
-        sql = "UPDATE {table} SET NAME = 'Avebury', DATE_OF_DE = '24/01/1975', LPA = 'Wiltshire'"
     serve(layer, changed_copy(layer.fixture, tmp_path / "changed.gpkg", sql))
     with pytest.raises(IngestFailedError, match="two rows with the id"):
         run_connector(connector(layer))
