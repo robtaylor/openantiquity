@@ -378,7 +378,7 @@ A value outside its field's range or pattern fails pydantic's validation instead
 ### Layers
 
 - Routers stay thin: they read the request, call a service, commit, and shape the reply. A router defines no error class.
-- Services take a `Session` and plain values, and return models or dataclasses. They never import FastAPI or Starlette. They flush and don't commit: the caller that owns the unit of work commits, whether a router, a command or a job. The one-off backfill commands in `services/shapes.py` and `services/looked_at.py` commit their own batches.
+- Services take a `Session` and plain values, and return models or dataclasses. They never import FastAPI or Starlette. They flush and don't commit: the caller that owns the unit of work commits, whether a router, a command or a job. The backfills that `python -m fieldclub.services.shapes backfill` runs, in `services/shapes.py`, `services/looked_at.py` and `services/sensitivity.py`, commit their own batches.
 - Database access goes through sessions from `SessionLocal`, or `get_db` inside a request, which rolls back when the request fails. Queries are explicit `select()` statements. The models declare no `relationship()`, so nothing is lazy-loaded.
 - Imports are absolute. Ruff bans relative imports (`ban-relative-imports = "all"`), and `pyogrio` is imported only through `fieldclub.ingest.adapters.ogr`.
 

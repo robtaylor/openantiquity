@@ -72,7 +72,20 @@ import shapely
 from geoalchemy2.shape import to_shape
 from shapely.geometry import Point, Polygon, box
 from shapely.geometry.base import BaseGeometry
-from sqlalchemy import BigInteger, ColumnElement, and_, cast, false, func, not_, or_, select, true
+from sqlalchemy import (
+    BigInteger,
+    ColumnElement,
+    CursorResult,
+    and_,
+    cast,
+    false,
+    func,
+    not_,
+    or_,
+    select,
+    true,
+    update,
+)
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session, aliased, undefer
 
@@ -487,6 +500,52 @@ def visible_url(
 def refresh_title_public(finding: Finding) -> None:
     """Set `finding.title_public`, the title a search matches for those who don't see it exactly."""
     finding.title_public = text_positions.redact(finding.title)
+
+
+# Findings read at a time by `backfill_title_public`, each batch in its own transaction.
+TITLE_BACKFILL_BATCH = 500
+
+
+def set_title_public(db: Session, finding_id: int, *, read_title: str) -> int:
+    """Store what the rules make of `read_title` as a finding's public title, and say how many rows took it.
+
+    None do when the title is no longer `read_title`: the edit that changed it
+    set the public title itself. `updated_at` is kept, since nobody changed
+    the finding.
+    """
+    written = db.execute(
+        update(Finding)
+        .where(Finding.id == finding_id, Finding.title == read_title)
+        .values(title_public=text_positions.redact(read_title), updated_at=Finding.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+    assert isinstance(written, CursorResult), "an UPDATE reports the rows it wrote"
+    return written.rowcount
+
+
+def backfill_title_public(db: Session, *, batch: int = TITLE_BACKFILL_BATCH) -> int:
+    """Bring every stored `title_public` up to what `text_positions` now makes of its title.
+
+    The column is set on every save, so only a finding nobody has saved since
+    the rules last changed can be behind, and until it is saved again a search
+    can match a position in its title that its readers aren't shown. Run after
+    a release that changes what counts as a position. Commits each batch, says
+    how many it set, and a second run sets none.
+    """
+    assert batch > 0, "a batch holds a finding at least"
+    changed, after = 0, 0
+    while rows := db.execute(
+        select(Finding.id, Finding.title, Finding.title_public)
+        .where(Finding.id > after)
+        .order_by(Finding.id)
+        .limit(batch)
+    ).all():
+        for finding_id, title, stored in rows:
+            if stored != text_positions.redact(title):
+                changed += set_title_public(db, finding_id, read_title=title)
+        db.commit()
+        after = rows[-1].id
+    return changed
 
 
 def visible_nation(db: Session, finding: Finding, viewer: User | None) -> str | None:

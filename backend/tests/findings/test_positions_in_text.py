@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from fieldclub.models import Finding
 from fieldclub.schemas.findings import CommentOut, EvidenceOut, FindingDetail, FindingSummary, ObservationOut
 from fieldclub.schemas.mentions import MentionOut
-from fieldclub.services import findings, sensitivity
+from fieldclub.services import findings, sensitivity, shapes
 from fieldclub.services.text_positions import PLACEHOLDER
 from fieldclub.vocab import EvidenceKind, FeatureClass, InvestigationItemKind, Sensitivity, StepCause, Visible
 from tests.findings.support import API, add_desk_evidence, answer, create, point
@@ -67,6 +67,11 @@ POSITIONS = (
 
 def _create(client: TestClient, **fields: Any):
     return client.post(f"{API}/findings", json={"location": point(), **fields})
+
+
+def _search_finds(client: TestClient, finding: Finding, q: str) -> bool:
+    items = client.get(f"{API}/findings", params={"q": q}).json()["items"]
+    return finding.public_id in [item["public_id"] for item in items]
 
 
 def test_a_protected_finding_refuses_a_position_in_its_title_or_description(
@@ -300,8 +305,7 @@ def test_a_stale_hidden_title_catches_up_the_next_time_the_finding_is_saved(
     db.commit()
 
     def found(q: str) -> bool:
-        items = client.get(f"{API}/findings", params={"q": q}).json()["items"]
-        return finding.public_id in [item["public_id"] for item in items]
+        return _search_finds(client, finding, q)
 
     finding.sensitivity = Sensitivity.PROTECTED.value
     db.commit()
@@ -317,6 +321,61 @@ def test_a_stale_hidden_title_catches_up_the_next_time_the_finding_is_saved(
         assert finding.title_public == f"Bank at {PLACEHOLDER}"
         assert not found("123-456")
         assert found("Bank")
+
+
+def test_the_backfill_brings_a_stored_public_title_up_to_the_rules_and_leaves_the_rest(
+    db: Session, client: TestClient, make_user: MakeUser, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A protected finding nobody saves again would keep a title a search can read a position from."""
+    finder = make_user()
+    behind = create(db, finder, feature_class=FeatureClass.ENCLOSURE, title="Bank at SU123456TQ123456")
+    right = create(db, finder, feature_class=FeatureClass.ENCLOSURE, title="Ditch at SU 123 456")
+    plain = create(db, finder, feature_class=FeatureClass.ENCLOSURE, title="A ring ditch")
+    for finding in (behind, right, plain):
+        finding.sensitivity = Sensitivity.PROTECTED.value
+    db.commit()
+    # As the rules stood when hiding the first reference left the second in view.
+    db.execute(
+        update(Finding)
+        .where(Finding.id == behind.id)
+        .values(title_public=f"Bank at {PLACEHOLDER}TQ123456", updated_at=Finding.updated_at)
+    )
+    db.commit()
+
+    def stored() -> dict[int, tuple[str | None, object]]:
+        db.expire_all()
+        return {each.id: (each.title_public, each.updated_at) for each in (behind, right, plain)}
+
+    def found(q: str) -> bool:
+        return _search_finds(client, behind, q)
+
+    before = stored()
+    assert found("TQ123456"), "the search reads the second reference out of the stored title"
+
+    with caplog.at_level("INFO"):
+        assert shapes.main(["backfill"]) == 0
+    after = stored()
+    assert after[behind.id] == (f"Bank at {PLACEHOLDER * 2}", before[behind.id][1]), "its date is kept"
+    assert after[right.id] == before[right.id]
+    assert after[plain.id] == before[plain.id]
+    assert not found("TQ123456")
+    assert found("Bank")
+    assert "1 stored public title" in caplog.text
+    assert sensitivity.backfill_title_public(db) == 0, "a second run finds nothing to do"
+
+
+def test_the_backfill_leaves_a_title_edited_while_it_ran(db: Session, make_user: MakeUser) -> None:
+    """Each update names the title it read, and the edit that changed it set the public title itself."""
+    finding = create(db, make_user(), feature_class=FeatureClass.ENCLOSURE, title="Bank at SU123456TQ123456")
+    db.commit()
+    db.execute(update(Finding).where(Finding.id == finding.id).values(title_public="behind"))
+    db.commit()
+    assert sensitivity.set_title_public(db, finding.id, read_title="The title as it was read") == 0
+    db.refresh(finding)
+    assert finding.title_public == "behind"
+    assert sensitivity.set_title_public(db, finding.id, read_title=finding.title) == 1
+    db.refresh(finding)
+    assert finding.title_public == f"Bank at {PLACEHOLDER * 2}"
 
 
 def test_a_mention_s_address_reaches_only_those_who_see_the_exact_position(world: World, db: Session) -> None:

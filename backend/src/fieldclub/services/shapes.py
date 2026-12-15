@@ -34,8 +34,11 @@ directly. Checking that a shape lies in the British Isles is
 fills the simplified copies, the kind and the length of every outline saved
 before paths existed, so the map can draw it at every zoom, and the ground
 second looks were given on for every finding answered before that was kept
-(`looked_at.backfill`). It is safe to run again, and changes nothing the
-second time. Run it once by hand after the deploy that brings paths.
+(`looked_at.backfill`). It also sets every stored public title that the
+rules for a position written in text now read differently
+(`sensitivity.backfill_title_public`). It is safe to run again, and changes
+nothing the second time. Run it by hand after the deploy that brings paths,
+and after any deploy that changes those rules.
 """
 
 from __future__ import annotations
@@ -676,25 +679,31 @@ def backfill(db: Session, *, batch: int = BACKFILL_BATCH) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """`python -m fieldclub.services.shapes backfill`: see `backfill` and `looked_at.backfill`."""
+    """`python -m fieldclub.services.shapes backfill`: see `backfill`, `looked_at.backfill` and
+    `sensitivity.backfill_title_public`."""
     parser = argparse.ArgumentParser(
         prog="python -m fieldclub.services.shapes",
-        description="Fill what outlines saved before paths lack. Safe to run again.",
+        description=(
+            "Fill what outlines saved before paths lack, and bring stored public titles "
+            "up to the position rules. Safe to run again."
+        ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("backfill", help="fill what outlines saved before paths lack")
+    commands.add_parser("backfill", help="fill what findings saved under older rules lack")
     parser.parse_args(argv)
     # Imported here, so the shapes and the tests that use them need no database settings.
     from fieldclub.config import get_settings
     from fieldclub.db import SessionLocal
-    from fieldclub.services import looked_at
+    from fieldclub.services import looked_at, sensitivity
 
     logging.basicConfig(level=get_settings().log_level)
     with SessionLocal() as db:
         filled = backfill(db)
         seeded = looked_at.backfill(db)
+        titles = sensitivity.backfill_title_public(db)
     logger.info("Backfill filled %d outlines saved before paths", filled)
     logger.info("Backfill seeded what was looked at for %d findings answered before it was kept", seeded)
+    logger.info("Backfill brought %d stored public titles up to the position rules", titles)
     return 0
 
 

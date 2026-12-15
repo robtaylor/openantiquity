@@ -303,6 +303,8 @@ uv run infra/fly_jobs.py run python -m fieldclub.services.shapes backfill
 
 It fills the simplified copies, the kind and the length of every outline saved before paths existed, and the ground second looks were given on for every finding answered before that was kept. It logs how many of each it filled, and is safe to run again. Run it after the swap and not before, so that nothing an earlier machine wrote meanwhile is missed.
 
+A release that changes what counts as a position written in text (`services/text_positions.py`) has the same step, with the same command. A finding's stored public title, which a search by someone who doesn't see its place matches, is set again only when the finding is saved. So the backfill also brings every stored public title up to the rules, keeps each finding's date, and logs how many it set. Until it has run, a search can match a position in the title of a protected finding nobody has saved since the release.
+
 Fly sends the old machine `SIGTERM` (`kill_signal`) and kills it ten seconds later (`kill_timeout`). The server ends its event streams at once and closes whatever else it still holds after five seconds (`FIELDCLUB_SHUTDOWN_GRACE_S`), so it stops before it is killed, and the browser opens a new stream on another machine.
 
 ## Rolling back
