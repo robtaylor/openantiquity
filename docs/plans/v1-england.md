@@ -193,7 +193,7 @@ Left: the sign-in providers' credentials (`owner-actions.md`, WS3), registered w
 
 **Deliverables:**
 
-- A container image, run as Fly Machines in London: the web app, and a jobs app that alone holds Defra's login and runs only images its owner built.
+- A container image, run as Fly Machines in London: the web app, and a jobs app that alone holds Defra's login and runs only images its owner built, or since Decision 0052 images built by a deploy the owner started.
 - Fly's configuration files and small tested scripts for the apps, the jobs, the secrets and the bucket rules, and a CI workflow that deploys by hand from main.
 - England's converted elevation in a Tigris bucket, copied from Google Cloud Storage once.
 - The runbook, with sizing, cost and the manual spend check Fly's missing billing alert needs.

@@ -16,24 +16,26 @@
     national                build the national overview
     run <command> ...       any other command, such as `fieldclub-jobs add-channel UC...`
     schedule                make, or bring up to date, the hourly machine that
-                            runs `fieldclub-jobs due`
+                            runs `fieldclub-jobs due`. `--wait-idle SECONDS`
+                            waits that long for a run under way to end
 
 Each job but `schedule` is a new machine that runs one command, exits, and is
 removed (`--rm`), and is never restarted (`--restart no`), so a failure is seen
 in its logs and is run again by hand. Every job runs under `timeout`, so one
 that hangs is stopped and its machine removed instead of running, and being
 billed, until someone looks. `schedule` keeps one machine named `due` that Fly
-starts every hour (`--schedule hourly`). Run `build` and then `schedule` after
-every deploy: they move that machine to the image of the commit deployed.
+starts every hour (`--schedule hourly`). `build` and then `schedule` follow
+every deploy of the site: they move that machine to the image of the commit
+deployed. The deploy workflow's second job runs them, and a person can.
 `schedule` refuses while `due` is running, because updating a machine stops it.
+With `--wait-idle` it first waits that long for the machine to stop. The update
+is tried three times, since the registry can take a moment to show an image
+just pushed, and each further try checks first that the machine hasn't started.
 
 The image is `<image_repository>:<commit>`, in the jobs app's own repository,
-which only `build` pushes, run by a person from a clean checkout. The web
-app's deploy token, which GitHub holds, can push to the web app's repository
-but not this one. Since 2026-12-15 GitHub also holds FLY_API_TOKEN_JOBS, a
-deploy token for the jobs app, in the `production` environment, which only
-main may use. No workflow uses it yet, but a workflow on main that used it
-could choose the code that runs beside Defra's login.
+which only `build` pushes, from a clean checkout of the commit: the deploy
+workflow's second job, with the jobs app's own deploy token, or a person. The
+web app's deploy token can push to the web app's repository but not this one.
 The commit is HEAD unless `--commit` names another, and `--image` gives a
 whole reference instead. Settings come from
 infra/fly/jobs.toml; the app's secrets reach every machine without being named.
@@ -49,12 +51,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import shlex
 import subprocess
 import sys
+import time
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -72,6 +76,13 @@ SOURCE_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 # The states in which `fly machine update` interrupts nothing.
 IDLE_STATES = frozenset({"created", "stopped", "suspended"})
+# How often `schedule --wait-idle` asks whether the hourly machine has stopped.
+LOOK_EVERY_S = 30.0
+# The registry takes a moment to show an image it has just been sent: on 2026-11-24 a machine
+# started seconds after `build` failed with MANIFEST_UNKNOWN, and half a minute later started.
+# A deploy moves the hourly machine straight after its build, so the update is tried again.
+UPDATE_TRIES = 3
+TRY_AGAIN_S = 20.0
 # What `timeout` is given after its limit, for the job to finish once told to stop.
 KILL_AFTER = "2m"
 
@@ -217,6 +228,10 @@ def build_command(settings: Settings, commit: str) -> list[str]:
         "--build-only",
         "--push",
         "--remote-only",
+        # A build cache of the app's own (infra/README.md, "The build cache").
+        "--depot=true",
+        "--builder-pool=false",
+        "--depot-scope=app",
         "--image-label",
         commit,
     ]
@@ -274,8 +289,36 @@ def _field(entry: dict[str, Any], name: str) -> Any:
     return next((value for key, value in entry.items() if key.lower() == name), None)
 
 
-def find_scheduled(settings: Settings) -> str | None:
-    """The id of the machine named `due`, or None when there is none. Refuses while it is running."""
+def find_scheduled(settings: Settings, *, wait_s: float = 0) -> str | None:
+    """The id of the machine named `due`, or None when there is none. Refuses while it is running.
+
+    Given `wait_s`, it looks again every `LOOK_EVERY_S` for that long before it refuses, so a
+    deploy that lands while the hour's run is under way lets it end.
+    """
+    deadline = time.monotonic() + wait_s
+    told = False
+    while True:
+        entry = _scheduled_entry(settings)
+        if entry is None:
+            return None
+        state = _field(entry, "state")
+        if state in IDLE_STATES:
+            return str(_field(entry, "id"))
+        said = f"The machine {SCHEDULED_NAME} is {state or 'in a state fly did not report'}."
+        left = deadline - time.monotonic()
+        if left <= 0:
+            # Updating a started machine stops it, which would cut a refresh short.
+            raise SystemExit(
+                f"{said} Run this again once `fly machine list --app {settings.app}` shows it stopped."
+            )
+        if not told:
+            print(f"{said} Waiting up to {wait_s:g} s for it to stop.", flush=True)
+            told = True
+        time.sleep(min(LOOK_EVERY_S, left))
+
+
+def _scheduled_entry(settings: Settings) -> dict[str, Any] | None:
+    """What `fly machine list` says of the machine named `due`, or None when there is none."""
     listed = subprocess.run(
         ["fly", "machine", "list", "--app", settings.app, "--json"],
         capture_output=True,
@@ -289,16 +332,7 @@ def find_scheduled(settings: Settings) -> str | None:
         raise SystemExit(
             f"{settings.app} has {len(found)} machines named {SCHEDULED_NAME}. Destroy all but one."
         )
-    if not found:
-        return None
-    state = _field(found[0], "state")
-    if state not in IDLE_STATES:
-        # Updating a started machine stops it, which would cut a refresh short.
-        raise SystemExit(
-            f"The machine {SCHEDULED_NAME} is {state or 'in a state fly did not report'}. Run this again "
-            f"once `fly machine list --app {settings.app}` shows it stopped."
-        )
-    return str(_field(found[0], "id"))
+    return found[0] if found else None
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -316,7 +350,14 @@ def build_parser() -> argparse.ArgumentParser:
     jobs.add_parser("mirror", help="shares of the elevation copy").add_argument("shares", type=int, nargs="+")
     jobs.add_parser("national", help="build the national overview")
     jobs.add_parser("run", help="any other command").add_argument("command", nargs=argparse.REMAINDER)
-    jobs.add_parser("schedule", help="make or update the hourly machine")
+    schedule = jobs.add_parser("schedule", help="make or update the hourly machine")
+    schedule.add_argument(
+        "--wait-idle",
+        type=float,
+        default=0,
+        metavar="SECONDS",
+        help="how long to wait for the hourly machine to stop before refusing (default: don't wait)",
+    )
     return parser
 
 
@@ -339,7 +380,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             check_clean(REPO_ROOT, commit)
         commands = [build_command(settings, commit)]
     elif args.job == "schedule":
-        existing = None if args.dry_run else find_scheduled(settings)
+        if not (math.isfinite(args.wait_idle) and args.wait_idle >= 0):
+            raise SystemExit("--wait-idle takes a number of seconds, nought or more.")
+        existing = None if args.dry_run else find_scheduled(settings, wait_s=args.wait_idle)
         commands = schedule_commands(settings, image, existing)
     else:
         machine = {
@@ -355,11 +398,33 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(shlex.join(command))
         return 0
     for command in commands:
-        status = subprocess.run(command, check=False).returncode
+        # Fly's hourly start can land between a failed update and the next try. This look doesn't
+        # wait: a run that has started can take hours, and `schedule` is run again once it has ended.
+        status = run_once_or_again(command, lambda: find_scheduled(settings))
         if status != 0:
             # What follows depends on this one: a machine whose update failed isn't started.
             return status
     return 0
+
+
+def run_once_or_again(command: list[str], before_again: Callable[[], object] | None = None) -> int:
+    """Run one `fly` command and give its exit status. An update of a machine is tried `UPDATE_TRIES` times.
+
+    Only the update: it sets a machine that exists to what it is given, so a second try does no
+    more than the first. A machine that `fly machine run` half made would be made twice.
+    `before_again` is called before each further try, and stops them by raising.
+    """
+    tries = UPDATE_TRIES if command[:3] == ["fly", "machine", "update"] else 1
+    status = 1
+    for left in range(tries - 1, -1, -1):
+        status = subprocess.run(command, check=False).returncode
+        if status == 0 or left == 0:
+            break
+        print(f"That failed. Trying again in {TRY_AGAIN_S:g} s, {left} more time(s).", flush=True)
+        time.sleep(TRY_AGAIN_S)
+        if before_again is not None:
+            before_again()
+    return status
 
 
 if __name__ == "__main__":

@@ -5,9 +5,9 @@
 
 app = "openantiquity-jobs"
 region = "lhr"
-# The jobs app's own repository, which only `uv run infra/fly_jobs.py build`
-# pushes to, labelled with its commit. It is built from the same Dockerfile as
-# the web app's image, but GitHub's deploy token can't push here.
+# The jobs app's own repository, which only `infra/fly_jobs.py build` pushes
+# to, labelled with its commit. It is built from the same Dockerfile as the
+# web app's image. The web app's deploy token can't push here.
 image_repository = "registry.fly.io/openantiquity-jobs"
 
 # The volume that keeps ingest downloads between runs of the hourly machine,

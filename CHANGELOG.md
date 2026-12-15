@@ -164,6 +164,7 @@ For whoever runs the service, as it moves to Fly.io (Decision 0018):
 - The moderators' member lookup asks `GET /mod/users/{handle}` what may be done to a person and offers only that. The interface no longer holds the rules for roles and bans.
 - The interface sends no title with a new finding when none was typed, so the server names it and renames it when it moves.
 - A terrain tile refused with 429 is asked for again as one refused with 503 is, after the wait the server names. In development, a tile refused because the elevation supply isn't set up is drawn blank and asked for once, and the map says why.
+- A deploy is one run. `deploy.yml` now builds the jobs app's image and moves the hourly machine once it has deployed the web app, with a deploy token for the jobs app alone. Before, the owner built that image from a laptop after each deploy, and the two apps ran different commits until they had. If the hourly machine is running, the second job waits up to twenty minutes and fails if it is still running then, and its summary says how to finish (Decision 0052).
 
 ### Added
 

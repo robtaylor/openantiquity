@@ -9,7 +9,9 @@ today, so a script added to a workflow later finds a `fly` already there.
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -21,9 +23,14 @@ from tests.infra.support import (
     WORKFLOW_FILES,
     event_only_gate,
     every_job,
+    flag,
+    install_stand_in,
     is_code,
+    jobs,
     load_workflow,
+    script_env,
     secrets_named,
+    steps,
     triggers,
 )
 
@@ -359,6 +366,132 @@ def test_every_job_after_a_gate_refuses_a_re_run(path: Path) -> None:
     assert re_run_faults(yaml.safe_load(path.read_text())) == [], path.name
 
 
+def test_each_deploy_token_is_given_to_its_own_job_alone() -> None:
+    """The web app's token can't choose what runs beside Defra's login, and the jobs app's can't
+    replace the site. Each job names one of them, by its plain name, and nothing above the jobs
+    hands either to both."""
+    workflow = load_workflow("deploy.yml")
+    assert secrets_named({key: value for key, value in workflow.items() if key != "jobs"}) == []
+    named = {name: set(secrets_named(job)) for name, job in jobs(workflow).items()}
+    assert named == {"deploy": {"secrets.FLY_API_TOKEN"}, "jobs_app": {"secrets.FLY_API_TOKEN_JOBS"}}
+
+
+def test_the_jobs_app_follows_the_site_and_its_steps_fit_inside_its_time_limit() -> None:
+    workflow = load_workflow("deploy.yml")
+    job = jobs(workflow)["jobs_app"]
+    # The site's deploy runs the schema step, which the jobs of the same commit count on.
+    assert job["needs"] == "deploy"
+    by_job = [
+        (step, word)
+        for step in steps(workflow, "jobs_app")
+        if "fly_jobs.py" in str(step.get("run", ""))
+        for word in str(step["run"]).split()
+        if word in {"build", "schedule"}
+    ]
+    assert [word for _, word in by_job] == ["build", "schedule"]
+    (build, _), (schedule, _) = by_job
+    # A step that runs out of time fails, and the last step then says how to finish by hand. A job
+    # that runs out of time is cancelled, and may say nothing. So each long step has a limit of its
+    # own, and together they end before the job's does.
+    limits = [build["timeout-minutes"], schedule["timeout-minutes"]]
+    assert sum(limits) + 5 <= job["timeout-minutes"]
+    wait = flag(str(schedule["run"]).split(), "--wait-idle")
+    assert len(wait) == 1
+    # The wait ends, and the machine is moved, inside the step's own limit.
+    assert int(wait[0]) + 180 <= schedule["timeout-minutes"] * 60
+    last = steps(workflow, "jobs_app")[-1]
+    assert last["if"] == "failure() || cancelled()"
+    assert "fly_jobs.py" in last["run"]
+
+
+RUN_COMMIT = "a" * 40
+# Stands in for `curl`: notes what it was asked, prints the body it is given, and ends as it is told.
+SITE = """#!/bin/sh
+printf '%s\\n' "$*" >> "$SITE_LOG"
+printf '%s' "$SITE_BODY"
+exit "${SITE_STATUS:-0}"
+"""
+
+
+def serves_check() -> dict[str, Any]:
+    """The step of the jobs app's job that asks the site which commit it serves."""
+    named = [
+        step
+        for step in steps(load_workflow("deploy.yml"), "jobs_app")
+        if "api/v1/meta" in str(step.get("run", ""))
+    ]
+    assert len(named) == 1
+    return named[0]
+
+
+def test_the_check_that_the_site_serves_the_commit_comes_first_and_can_t_be_passed_over() -> None:
+    """A run again uses its own commit. After a later deploy, an old run's job run again would move
+    the jobs app back behind the site. The site says which commit it serves, so the job asks first."""
+    check = serves_check()
+    # It holds no token, always runs, and a failure of it fails the job.
+    assert not {"env", "if", "continue-on-error"} & check.keys()
+    order = [str(step.get("run", "")) for step in steps(load_workflow("deploy.yml"), "jobs_app")]
+    assert order.index(check["run"]) < min(i for i, text in enumerate(order) if "fly_jobs.py" in text)
+
+
+@pytest.mark.parametrize(
+    ("body", "curl_status", "passes", "says"),
+    [
+        (json.dumps({"app": {"commit": RUN_COMMIT, "name": "MARKER"}}), 0, True, ""),
+        (json.dumps({"app": {"commit": "b" * 40, "name": "MARKER"}}), 0, False, "serves another commit"),
+        # Whatever isn't a whole commit id is no answer, and isn't taken for a later deploy.
+        (json.dumps({"app": {"commit": None, "name": "MARKER"}}), 0, False, "Couldn't read"),
+        (json.dumps({"app": {"commit": RUN_COMMIT[:7], "name": "MARKER"}}), 0, False, "Couldn't read"),
+        (json.dumps({"app": {"commit": RUN_COMMIT.upper(), "name": "MARKER"}}), 0, False, "Couldn't read"),
+        (json.dumps({"app": {"commit": RUN_COMMIT + "\n::error::MARKER"}}), 0, False, "Couldn't read"),
+        (json.dumps({"app": {"name": "MARKER"}}), 0, False, "Couldn't read"),
+        (json.dumps({"app": "MARKER"}), 0, False, "Couldn't read"),
+        ("<html>MARKER</html>", 0, False, "Couldn't read"),
+        ("", 22, False, "Couldn't read"),
+        # A body that curl gave before it failed isn't trusted.
+        (json.dumps({"app": {"commit": RUN_COMMIT}})[:30], 18, False, "Couldn't read"),
+    ],
+)
+def test_the_jobs_app_is_moved_only_while_the_site_serves_the_run_s_commit(
+    tmp_path: Path, body: str, curl_status: int, passes: bool, says: str
+) -> None:
+    """The step's own shell, run as GitHub runs it, against a stand-in for the site."""
+    bin_dir = tmp_path / "bin"
+    install_stand_in(bin_dir, "curl", SITE)
+    log = tmp_path / "asked"
+    done = subprocess.run(
+        ["bash", "-e", "-c", serves_check()["run"]],
+        env=script_env(
+            bin_dir, GITHUB_SHA=RUN_COMMIT, SITE_BODY=body, SITE_STATUS=str(curl_status), SITE_LOG=str(log)
+        ),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+
+    assert "https://openantiquity.org/api/v1/meta" in log.read_text()
+    assert (done.returncode == 0) is passes, done
+    assert says in done.stdout
+    # What the site answers is never printed: only this run's own two messages are.
+    assert "MARKER" not in done.stdout + done.stderr
+    own = ("::error::The site serves another commit", "::error::Couldn't read which commit")
+    assert all(line.startswith(own) for line in done.stdout.splitlines()), done.stdout
+
+
+def test_a_deploy_that_fails_after_the_site_is_live_says_the_jobs_app_was_left() -> None:
+    """A step after the deploy can fail with the site already on the commit. The jobs app's job is
+    then skipped, and its own word on how to finish is never written."""
+    deploy = steps(load_workflow("deploy.yml"), "deploy")
+    ids = [step.get("id") for step in deploy]
+    assert ids.count("site") == 1
+    assert "flyctl deploy" in deploy[ids.index("site")]["run"]
+    last = deploy[-1]
+    assert last["if"] == "failure() && steps.site.outcome == 'success'"
+    assert "GITHUB_STEP_SUMMARY" in last["run"]
+    assert "jobs app" in last["run"]
+
+
 # Anyone with write access can start a workflow that has `workflow_dispatch`, and can run again any run
 # of any trigger: all of it, or one job alone on the other jobs' old outputs. A collaborator isn't a
 # maintainer. So a job that is given an environment says in its own `if` who may start that attempt,
@@ -367,6 +500,7 @@ def test_every_job_after_a_gate_refuses_a_re_run(path: Path) -> None:
 OWNER_STARTED = "github.triggering_actor == github.repository_owner"
 OWNER_ONLY = {
     ("deploy.yml", "deploy"): f"github.ref == 'refs/heads/main' && {OWNER_STARTED}",
+    ("deploy.yml", "jobs_app"): f"github.ref == 'refs/heads/main' && {OWNER_STARTED}",
     ("agent-lockdown-check.yml", "check"): OWNER_STARTED,
     (
         "template-check.yml",

@@ -86,6 +86,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) | A preview of an agent's branch that someone other than a maintainer opened needs a maintainer's approval naming its head | Accepted (2026-12-13) |
 | [0050](0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md) | A fix run's pull request is opened by the machine account, and CI on it waits for the owner's approval | Accepted (2026-12-15) |
 | [0051](0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) | The docs site is built by main's script and settings, and a pull request's documents are data | Proposed |
+| [0052](0052-github-deploys-the-jobs-app-with-a-deploy-token-of-its-own-after-the-site.md) | GitHub deploys the jobs app with a deploy token of its own, after the site | Accepted (2026-12-15) |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 

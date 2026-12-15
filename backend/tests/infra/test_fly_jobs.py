@@ -11,6 +11,7 @@ import os
 import stat
 import subprocess
 import sys
+import time
 import tomllib
 from datetime import timedelta
 from pathlib import Path
@@ -19,6 +20,7 @@ from typing import Any
 import pytest
 
 from fieldclub.services.refresh import RUN_LIMIT
+from tests.infra.support import load_script, script_env, use_env
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = REPO_ROOT / "infra" / "fly_jobs.py"
@@ -31,9 +33,17 @@ args = sys.argv[1:]
 with open(os.environ["FAKE_FLY_LOG"], "a") as out:
     out.write(json.dumps(args) + "\\n")
 if args[:2] == ["machine", "list"]:
-    print(os.environ.get("FAKE_FLY_MACHINES", "[]"))
+    with open(os.environ["FAKE_FLY_LOG"]) as log:
+        looks = sum(1 for line in log if json.loads(line)[:2] == ["machine", "list"])
+    later = os.environ.get("FAKE_FLY_MACHINES_LATER")
+    # The first look gets one listing. Given a later one, every look after it gets that.
+    print(later if later and looks > 1 else os.environ.get("FAKE_FLY_MACHINES", "[]"))
 if args[1:2] == [os.environ.get("FAKE_FLY_FAIL")]:
-    sys.exit(1)
+    with open(os.environ["FAKE_FLY_LOG"]) as log:
+        tries = sum(1 for line in log if json.loads(line)[:2] == args[:2])
+    # Given a number, only that many tries fail. Without one, every try does.
+    if tries <= int(os.environ.get("FAKE_FLY_FAIL_FIRST", tries)):
+        sys.exit(1)
 sys.exit(int(os.environ.get("FAKE_FLY_STATUS", "0")))
 """
 
@@ -57,6 +67,18 @@ def run(fly: dict[str, Path], *args: str, **env: str) -> subprocess.CompletedPro
     }
     command = [sys.executable, str(SCRIPT), *args]
     return subprocess.run(command, env=environ, capture_output=True, text=True, timeout=60, check=False)
+
+
+def run_here(fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch, *args: str, **env: str) -> int | str:
+    """The script's exit status, or what it stopped with, run in this process with its waits cut short."""
+    script = load_script(SCRIPT)
+    monkeypatch.setattr(script, "LOOK_EVERY_S", 0.05)
+    monkeypatch.setattr(script, "TRY_AGAIN_S", 0.01)
+    use_env(monkeypatch, script_env(fly["bin"], FAKE_FLY_LOG=str(fly["log"]), **env))
+    try:
+        return script.main(list(args))
+    except SystemExit as stop:
+        return stop.code or 0
 
 
 def calls(fly: dict[str, Path]) -> list[list[str]]:
@@ -220,13 +242,89 @@ def test_schedule_moves_the_machine_there_is_to_the_new_image(fly: dict[str, Pat
     assert flag(after[0], "--app") == [SETTINGS["app"]]
 
 
-def test_schedule_doesnt_start_the_machine_when_its_update_failed(fly: dict[str, Path]) -> None:
-    listing = machines({"id": "e784079b449483", "name": "due", "state": "stopped"})
+STOPPED = {"id": "e784079b449483", "name": "due", "state": "stopped"}
+RUNNING = STOPPED | {"state": "started"}
+# A further try of the update: a look at the machine, then the update.
+AGAIN = [["machine", "list"], ["machine", "update"]]
 
-    result = run(fly, "--image", IMAGE, "schedule", FAKE_FLY_MACHINES=listing, FAKE_FLY_FAIL="update")
 
-    assert result.returncode != 0
-    assert [call[:2] for call in calls(fly)] == [["machine", "list"], ["machine", "update"]]
+def test_schedule_doesnt_start_the_machine_when_its_update_failed(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    status = run_here(
+        fly,
+        monkeypatch,
+        "--image",
+        IMAGE,
+        "schedule",
+        FAKE_FLY_MACHINES=machines(STOPPED),
+        FAKE_FLY_FAIL="update",
+    )
+
+    assert status == 1
+    # Tried three times, with a look at the machine before each further try, and never started.
+    assert [call[:2] for call in calls(fly)] == [["machine", "list"], ["machine", "update"], *AGAIN, *AGAIN]
+
+
+def test_schedule_tries_the_update_again_when_the_image_isn_t_there_yet(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On 2026-11-24 a machine started seconds after the build failed with MANIFEST_UNKNOWN, and the
+    same command half a minute later worked. A deploy moves the machine straight after its build."""
+    status = run_here(
+        fly,
+        monkeypatch,
+        *("--image", IMAGE, "schedule"),
+        FAKE_FLY_MACHINES=machines(STOPPED),
+        FAKE_FLY_FAIL="update",
+        FAKE_FLY_FAIL_FIRST="2",
+    )
+
+    assert status == 0
+    made = [call[:2] for call in calls(fly)]
+    assert made == [["machine", "list"], ["machine", "update"], *AGAIN, *AGAIN, ["machine", "start"]]
+    # Every try is the same command.
+    assert len({tuple(call) for call in calls(fly) if call[:2] == ["machine", "update"]}) == 1
+
+
+def test_schedule_doesnt_try_the_update_again_once_the_machine_has_started(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fly's hourly start can land between a failed update and the next try, and updating a started
+    machine stops it. So each further try looks first, and refuses as the first look does."""
+
+    def note_the_wait(_: float) -> None:
+        with fly["log"].open("a") as out:
+            out.write('["sleep"]\n')
+
+    # The look comes after the wait, just before the try, or the start could land between them.
+    monkeypatch.setattr(time, "sleep", note_the_wait)
+    status = run_here(
+        fly,
+        monkeypatch,
+        *("--image", IMAGE, "schedule"),
+        FAKE_FLY_MACHINES=machines(STOPPED),
+        FAKE_FLY_MACHINES_LATER=machines(RUNNING),
+        FAKE_FLY_FAIL="update",
+        FAKE_FLY_FAIL_FIRST="1",
+    )
+
+    assert isinstance(status, str)
+    assert "Run this again once" in status
+    assert [call[:2] for call in calls(fly)] == [
+        ["machine", "list"],
+        ["machine", "update"],
+        ["sleep"],
+        ["machine", "list"],
+    ]
+
+
+def test_only_the_update_is_tried_again(fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """A machine that `fly machine run` half made would be made twice."""
+    status = run_here(fly, monkeypatch, "--image", IMAGE, "schedule", FAKE_FLY_FAIL="run")
+
+    assert status == 1
+    assert [call[:2] for call in calls(fly)] == [["machine", "list"], ["machine", "run"]]
 
 
 @pytest.mark.parametrize("state", ["started", "starting", "replacing", None])
@@ -242,6 +340,60 @@ def test_schedule_leaves_the_hourly_machine_alone_while_it_runs(
     assert result.returncode != 0
     assert "Run this again once" in result.stderr
     assert [call[:2] for call in calls(fly)] == [["machine", "list"]]
+
+
+def test_schedule_asked_to_wait_moves_the_machine_once_it_has_stopped(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A deploy that lands while the hour's run is under way waits for it, and doesn't cut it short.
+    status = run_here(
+        fly,
+        monkeypatch,
+        *("--image", IMAGE, "schedule", "--wait-idle", "30"),
+        FAKE_FLY_MACHINES=machines(RUNNING),
+        FAKE_FLY_MACHINES_LATER=machines(STOPPED),
+    )
+
+    assert status == 0
+    assert [call[:2] for call in calls(fly)] == [
+        ["machine", "list"],
+        ["machine", "list"],
+        ["machine", "update"],
+        ["machine", "start"],
+    ]
+
+
+def test_schedule_asked_to_wait_gives_up_when_the_machine_is_still_running(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status = run_here(
+        fly,
+        monkeypatch,
+        "--image",
+        IMAGE,
+        "schedule",
+        "--wait-idle",
+        "0.3",
+        FAKE_FLY_MACHINES=machines(RUNNING),
+    )
+
+    assert isinstance(status, str)
+    assert "Run this again once" in status
+    looks = [call[:2] for call in calls(fly)]
+    assert len(looks) > 1, "it looked once and didn't wait"
+    assert set(map(tuple, looks)) == {("machine", "list")}
+    # It says once that it is waiting, not at every look.
+    assert capsys.readouterr().out.count("Waiting") == 1
+
+
+@pytest.mark.parametrize("wait", ["-1", "nan", "inf"])
+def test_a_wait_that_isn_t_a_length_of_time_is_refused(fly: dict[str, Path], wait: str) -> None:
+    # `nan` would wait for ever: no time is ever past it.
+    result = run(fly, "--image", IMAGE, "schedule", "--wait-idle", wait, FAKE_FLY_MACHINES=machines(RUNNING))
+
+    assert result.returncode != 0
+    assert "--wait-idle" in result.stderr
+    assert calls(fly) == []
 
 
 @pytest.mark.parametrize(
@@ -287,6 +439,8 @@ def test_build_pushes_the_commit_s_image_to_the_jobs_app_only(fly: dict[str, Pat
     assert flag(printed, "--image-label") == [commit]
     assert {"--build-only", "--push"} <= set(printed)
     assert flag(printed, "--config") == [str(REPO_ROOT / "fly.toml")]
+    # A build cache of the app's own, as the web app's deploy asks for.
+    assert {"--depot=true", "--builder-pool=false", "--depot-scope=app"} <= set(printed)
 
 
 def test_build_refuses_a_whole_image_reference(fly: dict[str, Path]) -> None:
