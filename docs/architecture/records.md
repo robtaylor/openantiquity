@@ -270,5 +270,4 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 - [Decision 0008 — Second looks are blind](decisions/0008-second-looks-are-blind.md)
 - [Decision 0011 — The Wikidata cross-walk is stored but kept off the map](decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.md)
 - [Decision 0036 — The map puts findings first, and record counts are a choice](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)
-- [Decision 0058 — A finding seen only as its square isn't placed more closely through its records, its title or a distance](decisions/0058-a-finding-seen-only-as-its-square-isn-t-placed-more-closely-through-its-records-its-title-or-a-distance.md) (Proposed)
-- [Decision 0066 — A record is one thing on the ground, and landscape datasets are map layers, not records](decisions/0066-a-record-is-one-thing-on-the-ground-and-landscape-datasets-are-map-layers-not-records.md) (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 18 and 29 to 31 (Proposed)

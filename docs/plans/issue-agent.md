@@ -118,7 +118,7 @@ The owner can still use Claude Code on the web by hand. WS0's record carries thi
 
 **Status:** Not started.
 
-One record for what was chosen and why: every run starts with a maintainer, only `main`'s workflows read a secret, the agent pushes with `GITHUB_TOKEN`, previews run from `main`, which credential pays, and why the agent runs in GitHub Actions and not in Claude Code on the web. Pull request 37 holds drafts numbered 0046 to 0071, so the record takes its number after that pull request's fate is known.
+One record for what was chosen and why: every run starts with a maintainer, only `main`'s workflows read a secret, the agent pushes with `GITHUB_TOKEN`, previews run from `main`, which credential pays, and why the agent runs in GitHub Actions and not in Claude Code on the web. Pull request 37 holds drafts numbered 0047 to 0049, so the record takes its number after that pull request's fate is known.
 
 **Exit criteria:**
 

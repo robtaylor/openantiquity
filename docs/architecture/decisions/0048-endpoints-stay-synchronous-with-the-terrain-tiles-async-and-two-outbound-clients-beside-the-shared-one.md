@@ -1,4 +1,4 @@
-# Decision 0070 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one
+# Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one
 
 **Status:** Proposed. Would supersede Decision 0001.
 
@@ -27,7 +27,7 @@ Decision 0001, accepted in part on 2026-11-30, chose plain synchronous endpoints
 Three changes moved the code away from it, each for a reason written down at the time:
 
 - **The terrain tile routes.** Decision 0016 found that tiles waiting on elevation downloads of 13 seconds to three minutes took every thread of the shared pool, and `/meta`, findings and sign-in went unanswered. It made the tile endpoints `async`, drawing each tile on threads of their own with a bounded queue. It noted that they touch no database session, so they bring none of the two session styles Decision 0001 avoided.
-- **The guarded client.** On 2026-11-10, commit `725b049` found that a per-read timeout let a server drip its headers for hours, and gave fetches of addresses others chose "a client of its own with eight connections, so a stalled fetch never takes the shared client's". Decision 0062 holds the reason.
+- **The guarded client.** On 2026-11-10, commit `725b049` found that a per-read timeout let a server drip its headers for hours, and gave fetches of addresses others chose "a client of its own with eight connections, so a stalled fetch never takes the shared client's". Decision 0047, point 13, holds the reason.
 - **The gazetteer's client.** On 2026-11-10, commit `52c4606` found that the GB1900 gazetteer's download host "sends an incomplete certificate chain, so the connector's client adds the issuer's published intermediate". The connector's docstring says the shared client can't verify it, and that the intermediate it adds expires on 2 November 2027.
 
 Hosting had also moved from Cloud Run, which Decision 0001's consequences named, to Fly (Decision 0018).
@@ -36,13 +36,13 @@ Hosting had also moved from Cloud Run, which Decision 0001's consequences named,
 
 1. Endpoints were plain `def` functions on FastAPI's thread pool, with synchronous SQLAlchemy 2 sessions on psycopg 3, as Decision 0001 chose.
 2. Two kinds of endpoint were `async`: the event stream, on one listener per process (Decision 0001, point 4), and the terrain tile routes, which drew on threads of their own and touched no database session (Decision 0016).
-3. Outbound HTTP used the shared synchronous client from `fieldclub.http`, with two exceptions. A fetch of an address someone else chose used `safe_fetch`'s guarded client (Decision 0062). A connector whose server sent an incomplete certificate chain built a client with `http.build_client(verify=...)`, which kept the project's timeout and `User-Agent`. The GB1900 gazetteer's was the one such connector.
+3. Outbound HTTP used the shared synchronous client from `fieldclub.http`, with two exceptions. A fetch of an address someone else chose used `safe_fetch`'s guarded client (Decision 0047, point 13). A connector whose server sent an incomplete certificate chain built a client with `http.build_client(verify=...)`, which kept the project's timeout and `User-Agent`. The GB1900 gazetteer's was the one such connector.
 
 ## Alternatives considered
 
 - **Async everywhere, async for the terrain path with a second session style, and a separate terrain service** — weighed and rejected in Decision 0001, and the separate service again in Decision 0016.
 - **A bound on renders inside plain `def` endpoints, or a larger shared pool**, for the terrain tiles — rejected in Decision 0016.
-- **The shared client for untrusted fetches**, as first built — changed in `725b049` (Decision 0062).
+- **The shared client for untrusted fetches**, as first built — changed in `725b049` (Decision 0047, point 13).
 
 What else was weighed for the gazetteer's certificate wasn't written down.
 
@@ -62,5 +62,5 @@ What else was weighed for the gazetteer's certificate wasn't written down.
 
 - Decision 0001 — the rule this restates. It stays as it is until the owner accepts this record.
 - Decision 0016 — terrain requests never wait for elevation, and tiles draw on threads of their own.
-- Decision 0062 — a fetch of an address a member chose uses a client of its own.
+- Decision 0047, point 13 — a fetch of an address a member chose uses a client of its own.
 - Decision 0018 — hosting on Fly.

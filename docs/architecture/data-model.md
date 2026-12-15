@@ -323,5 +323,4 @@ Each index below serves a query named in the code.
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
 - [Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind](decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md)
-- [Decision 0047 — The schema is built on the live database at each deploy, with no migration history](decisions/0047-the-schema-is-built-on-the-live-database-at-each-deploy-with-no-migration-history.md) (Proposed)
-- [Decision 0072 — The schema step waits at most five seconds for a lock and validates checks outside the locking transaction](decisions/0072-the-schema-step-waits-at-most-five-seconds-for-a-lock-and-validates-checks-outside-the-locking-transaction.md) (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 26 and 27 (Proposed)

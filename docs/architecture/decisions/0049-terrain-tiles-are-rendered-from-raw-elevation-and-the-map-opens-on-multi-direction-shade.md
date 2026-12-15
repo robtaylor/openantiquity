@@ -1,4 +1,4 @@
-# Decision 0071 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade
+# Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade
 
 **Status:** Proposed. Would supersede Decision 0006.
 
