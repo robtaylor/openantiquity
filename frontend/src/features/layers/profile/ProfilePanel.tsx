@@ -2,6 +2,7 @@ import { Crosshair, Link2, MountainSnow, Spline, Trash2, Undo2, Unplug } from "l
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "../../../api/client.js";
+import { isSupplyNotSetUp } from "../../../map/patientTiles.js";
 import { heightText } from "../../../map/StatusBar.js";
 import { useMapStore, useViewAreaStore } from "../../../map/store.js";
 import { uncoveredBounds, useMapCover } from "../../../map/visibleArea.js";
@@ -135,22 +136,27 @@ export function ProfilePanel() {
       </EmptyState>
     );
   } else if (profile.isError) {
-    const refused = profile.error instanceof ApiError && profile.error.status === 400;
-    const putOff = profileRefusal(profile.error)?.words;
+    const { error } = profile;
+    const refused = error instanceof ApiError && error.status === 400;
+    const putOff = profileRefusal(error)?.words;
+    // The server's words for a visitor come before its message, which is for a developer.
+    const note = error instanceof ApiError ? error.note : null;
+    // Another try won't find a supply that isn't set up, so none is offered, as on the map.
+    const noSupply = error instanceof ApiError && isSupplyNotSetUp(error.code);
     body = (
       <EmptyState
         tone="error"
         icon={<Unplug size={22} />}
         title={refused ? "That line can't be profiled" : "The heights couldn't be loaded"}
         action={
-          refused ? undefined : (
+          refused || noSupply ? undefined : (
             <Button variant="primary" onClick={() => void profile.refetch()}>
               Try again
             </Button>
           )
         }
       >
-        <p>{putOff ? `${putOff} Try again in a moment.` : profile.error.message}</p>
+        <p>{putOff ? `${putOff} Try again in a moment.` : (note ?? error.message)}</p>
       </EmptyState>
     );
   } else if (!profile.data) {

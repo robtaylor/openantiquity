@@ -309,6 +309,21 @@ describe("the height profile", () => {
     expect(await screen.findByRole("slider", { name: "Height along the line" })).toBeInTheDocument();
   });
 
+  it("says the server's note, not its message for a developer, on a server without the supply's login", async () => {
+    const note = "No heights here yet. This copy of the site can't fetch more.";
+    api.on("POST /terrain/profile", () =>
+      apiError(503, "elevation_credentials_missing", "DEFRA_SFTP_HOST is not set. Set it in the .env file.", { note }),
+    );
+    open("/profile?line=-1.9,51.4,-1.8,51.45");
+    await mapReady();
+    expect(await screen.findByRole("heading", { name: "The heights couldn't be loaded" })).toBeInTheDocument();
+    // Asking again won't help, so nothing offers it.
+    expect(screen.getByText(note)).toBeInTheDocument();
+    expect(screen.queryByText(/DEFRA_SFTP/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(api.callsTo("POST /terrain/profile")).toHaveLength(1);
+  });
+
   describe("a profile the server puts off", () => {
     it("still asks again once after the wait, and says so, when an older server gives no note", async () => {
       const answers = [
