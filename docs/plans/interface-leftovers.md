@@ -25,7 +25,7 @@ Give the interface, from the API, the last rules, numbers and words it still kee
 ## Where things stand (2026-11-30)
 
 - WS1 Routes for what the interface still holds: in progress. The first three items are done, the fourth is served, waiting on the owner's choice about the card, the fifth is done, the sixth is done but for a choice for the owner, the seventh is done, the ninth is part done, with what is left waiting on the owner's choices, and the tenth and the twelfth are done. Not started: the eighth, the notebook note, which waits on a choice, and the eleventh, the evidence forms' rules.
-- WS2 Small faults in the interface: in progress. Every fault but one is fixed, the last three on 2026-12-10. Left: a phone shows no height.
+- WS2 Small faults in the interface: in progress. Every fault found by 2026-12-10 but one is fixed and on `main`: pull request 39 landed the last three on 2026-12-15 as `776e765`. Reviews of that work found five more, fixed on 2026-12-15. One of those is fixed only in the interface, because the profile route doesn't yet send the note the panel would show. Left: a phone shows no height, and a view with no one-metre LIDAR stays black for some seconds with no notice, which needs a choice first.
 - WS3 The LERC abort, reported upstream: done on 2026-12-06. It was already reported and fixed upstream, so nothing was filed.
 - WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.
 - Three choices wait for the owner. They are listed under "Choices for the owner".
@@ -81,7 +81,7 @@ The interface decides or words each of these itself because no route gives it. T
 
 ### WS2 — Small faults in the interface
 
-**Status:** Active. One fault is left, the height on a phone. Hours.
+**Status:** Active. Two faults are left: the height on a phone, and a black view with no notice while coverage is asked for, which needs a choice first. A profile on a server without the supply's login waits on the route's note. Hours.
 
 **Deliverables:**
 
@@ -96,6 +96,12 @@ The interface decides or words each of these itself because no route gives it. T
 - A map notice takes the pointer. `.fc-stage__notice` sets `pointer-events: none` in `layers.css`, and `.fc-stage > *` in `shell.css`, loaded after it, sets it back to `auto`, so a drag that starts on a notice doesn't move the map. Found on 2026-12-10 while the button above was built. See [The map](../architecture/map.md). Done on 2026-12-10: a more specific rule lets the pointer through to the map, and the button takes its own presses.
 - The shots spec for investigations, "the lists", failed once with two "Accept" buttons and passed in the runs either side. The cause isn't known. The in-memory stand-in isn't shared: each page gets a new one. The shots configuration runs a file's tests one at a time, on two workers. CI doesn't run shots. See [Testing](../architecture/testing.md). Done on 2026-12-05: the list kept the last tab's investigations as placeholder data while Invitations loaded, so the person's own two showed with Accept beside each. A list now keeps only its own.
 - Form screenshots scroll 4 to 16 pixels differently from run to run, so they can't be compared exactly. Done on 2026-12-05: the page's own smooth scroll on opening a form raced the spec's. The shots now ask for reduced motion and scroll after the page has, and three runs differ by at most one level of grey in a pixel.
+- `FindingPanel.test.tsx`, "opens the form again as it was, with the server's reason, when evidence is refused", failed in CI on 2026-11-14 and 2026-12-15 with no toast, and passed in the runs either side. Opening an evidence form gives its heading focus a frame later, and jsdom's frames come from a timer whose phase an earlier frame set. When the frame came after `user.type`'s click on the field and before its first key, every key went to the heading and the empty form was refused before it was sent. See [Testing](../architecture/testing.md). Done on 2026-12-15: the tests wait for the heading to have focus before they type (`test/evidenceForm.ts`), and the test set-up cancels any frame a test leaves pending, which could take focus in the next test.
+- With two panes compared, a refusal with no note in the main pane hid one with a note in the comparison pane, so the terrain notice said nothing. See [The map](../architecture/map.md). Done on 2026-12-15: `shownRefusal` takes a refusal with a note before one without.
+- A height profile refused with `elevation_credentials_missing` shows the error's message, which is written for a developer and names the `DEFRA_SFTP_*` settings, and offers "Try again", which can't help. See [The map](../architecture/map.md). Done in the interface on 2026-12-15: the panel shows a refusal's `note` when it has one and offers no "Try again" for a supply that isn't set up. The profile route has no note for this code (`PROFILE_NOTES` in `terrain/refusals.py`), so until it has one the panel still shows the message.
+- Words that fell behind the code: what `onTileRefused` listeners are told, the terrain notice's comments on what it speaks by, the activity doc's claim that the event stream is the one `async` endpoint, and the stream limits production sets. Done on 2026-12-15: `map.md`, `activity.md`, `MapNotices.tsx` and `terrainLoading.ts` say what the code does.
+- `pnpm lint` gave one note, `noUselessFragments`, in `map/StatusBar.tsx`. Done on 2026-12-15: the fragment is gone.
+- With the street map off, a view with no one-metre LIDAR stayed black with no notice for about six seconds, until the answer about coverage arrived. Seen on a preview on 2026-12-15. The notice says a view has no data only once the coverage summary is ready, and "Show the streets" comes with those words. See [The map](../architecture/map.md). Not started: what to show before the server has said whether there is data is a choice, such as a notice that coverage is being checked or the streets drawn under the terrain until it is known.
 
 **Exit criteria:**
 
