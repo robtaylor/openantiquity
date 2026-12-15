@@ -70,6 +70,8 @@ test("starts an investigation, adds a finding and a note, reorders them, publish
   const dialog = page.getByRole("dialog", { name: "Add a note" });
   await dialog.getByLabel("Note").fill("Walk the **north** side first.");
   await dialog.getByRole("button", { name: "Add the note" }).click();
+  // The dialog waits for the server, and closes once the note is saved.
+  await expect(dialog).toBeHidden();
   const items = notebook.locator(".fc-inv-items > li");
   await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toContainText(`Enclosure ${tag}`);

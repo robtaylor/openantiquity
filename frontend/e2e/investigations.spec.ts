@@ -48,6 +48,8 @@ test("starts an investigation, adds a note and a finding, reorders them, publish
   const dialog = page.getByRole("dialog", { name: "Add a note" });
   await dialog.getByLabel("Note").fill("## First walk\n\nThe **north** ditch is *faint*.\n\n- check the 1888 map");
   await dialog.getByRole("button", { name: "Add the note" }).click();
+  // The dialog waits for the server, and closes once the note is saved.
+  await expect(dialog).toBeHidden();
   await expect(notebook.getByRole("heading", { name: "First walk" })).toBeVisible();
   await expect(notebook.locator("strong", { hasText: "north" })).toBeVisible();
 

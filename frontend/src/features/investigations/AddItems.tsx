@@ -8,8 +8,9 @@ import { Field } from "../../ui/Field.js";
 import type { Me } from "../account/api.js";
 import { type Item, type ItemIn, LIMITS } from "./api.js";
 import { MARKDOWN_HINT } from "./describe.js";
+import { useDialogSave } from "./dialogSave.js";
 import { currentView } from "./savedView.js";
-import type { Notebook } from "./useInvestigation.js";
+import type { Notebook, Refused } from "./useInvestigation.js";
 
 /** What an item looks like before the server has answered. */
 export function previewOf(me: Me, body: ItemIn): Omit<Item, "id" | "position"> {
@@ -74,10 +75,16 @@ export function ReferenceFields({
   );
 }
 
-function NoteDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body: ItemIn) => void }) {
+/** Adds an item, telling `refused` why when the server refuses it; resolves null then. */
+type AddItem = (body: ItemIn, refused: Refused) => Promise<unknown>;
+
+function NoteDialog({ onClose, onAdd }: { onClose: () => void; onAdd: AddItem }) {
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  // The server's reason is about the save, not the note's words, so it isn't the field's error.
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const { saving, save } = useDialogSave(onClose, setRefusal);
   return (
     <Dialog
       open
@@ -88,16 +95,19 @@ function NoteDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body: Ite
           <Button onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
+            aria-disabled={saving || undefined}
             onClick={() => {
+              if (saving) return;
               if (!note.trim()) {
                 setProblem("Write the note first.");
                 return;
               }
-              onAdd({ kind: "note", note: note.trim(), title: title.trim() || null });
-              onClose();
+              setProblem(null);
+              setRefusal(null);
+              void save((refused) => onAdd({ kind: "note", note: note.trim(), title: title.trim() || null }, refused));
             }}
           >
-            Add the note
+            {saving ? "Adding…" : "Add the note"}
           </Button>
         </>
       }
@@ -126,18 +136,25 @@ function NoteDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body: Ite
             />
           )}
         </Field>
+        {refusal ? (
+          <p className="fc-field__error" role="alert">
+            {refusal}
+          </p>
+        ) : null}
       </div>
     </Dialog>
   );
 }
 
-function ReferenceDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body: ItemIn) => void }) {
+function ReferenceDialog({ onClose, onAdd }: { onClose: () => void; onAdd: AddItem }) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [citation, setCitation] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const { saving, save } = useDialogSave(onClose, setProblem);
 
   function add(): void {
+    if (saving) return;
     if (!title.trim()) {
       setProblem("A reference needs a title.");
       return;
@@ -148,12 +165,13 @@ function ReferenceDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body
       setProblem(wrong);
       return;
     }
-    onAdd({
+    setProblem(null);
+    const body: ItemIn = {
       kind: "reference",
       title: title.trim(),
       reference: { url: address || null, citation: citation.trim() || null },
-    });
-    onClose();
+    };
+    void save((refused) => onAdd(body, refused));
   }
 
   return (
@@ -164,8 +182,8 @@ function ReferenceDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body
       actions={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={add}>
-            Add the reference
+          <Button variant="primary" aria-disabled={saving || undefined} onClick={add}>
+            {saving ? "Adding…" : "Add the reference"}
           </Button>
         </>
       }
@@ -201,7 +219,7 @@ function ReferenceDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body
  */
 export function AddItems({ meta, me, notebook }: { meta: Meta; me: Me; notebook: Notebook }) {
   const [adding, setAdding] = useState<Adding>(null);
-  const add = (body: ItemIn) => void notebook.add(body, previewOf(me, body));
+  const add = (body: ItemIn, refused?: Refused) => notebook.add(body, previewOf(me, body), refused);
   return (
     <div className="fc-inv-add">
       <div className="fc-inv-add__buttons">
@@ -214,7 +232,7 @@ export function AddItems({ meta, me, notebook }: { meta: Meta; me: Me; notebook:
         <Button
           size="sm"
           icon={<Eye size={15} aria-hidden />}
-          onClick={() => add({ kind: "view", view: currentView(meta, useMapCover.getState().cover) })}
+          onClick={() => void add({ kind: "view", view: currentView(meta, useMapCover.getState().cover) })}
         >
           Add the map's view
         </Button>

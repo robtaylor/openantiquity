@@ -8,10 +8,11 @@ import { IconButton } from "../../ui/IconButton.js";
 import { addressProblem, ReferenceFields } from "./AddItems.js";
 import { type Item, type ItemUpdate, LIMITS } from "./api.js";
 import { dateText, KIND_LABEL, MARKDOWN_HINT } from "./describe.js";
+import { useDialogSave } from "./dialogSave.js";
 import { autoScrollStep, scrollerOf } from "./dragScroll.js";
 import { ItemBody, ItemNote } from "./ItemBody.js";
 import { dropIndex } from "./order.js";
-import { isPending, type Notebook } from "./useInvestigation.js";
+import { isPending, type Notebook, type Refused } from "./useInvestigation.js";
 
 /** The most of a note's first line read for its name. A name is 60 characters, so more only costs time. */
 const NAME_SOURCE_MAX = 500;
@@ -48,15 +49,18 @@ function EditItemDialog({
 }: {
   item: Item;
   onClose: () => void;
-  onSave: (changes: ItemUpdate) => void;
+  /** Saves the changes, telling `refused` why when the server refuses them; resolves null then. */
+  onSave: (changes: ItemUpdate, refused: Refused) => Promise<unknown>;
 }) {
   const [title, setTitle] = useState(item.title ?? "");
   const [note, setNote] = useState(item.note ?? "");
   const [url, setUrl] = useState(item.reference?.url ?? "");
   const [citation, setCitation] = useState(item.reference?.citation ?? "");
   const [problem, setProblem] = useState<string | null>(null);
+  const { saving, save: send } = useDialogSave(onClose, setProblem);
 
   function save(): void {
+    if (saving) return;
     if (item.kind === "note" && !note.trim()) {
       setProblem("A note needs its text.");
       return;
@@ -82,8 +86,12 @@ function EditItemDialog({
         changes.reference = reference;
       }
     }
-    if (Object.keys(changes).length > 0) onSave(changes);
-    onClose();
+    if (Object.keys(changes).length === 0) {
+      onClose();
+      return;
+    }
+    setProblem(null);
+    void send((refused) => onSave(changes, refused));
   }
 
   return (
@@ -94,8 +102,8 @@ function EditItemDialog({
       actions={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={save}>
-            Save changes
+          <Button variant="primary" aria-disabled={saving || undefined} onClick={save}>
+            {saving ? "Saving…" : "Save changes"}
           </Button>
         </>
       }
@@ -374,7 +382,7 @@ export function Items({ meta, items, editable, notebook }: ItemsProps) {
         <EditItemDialog
           item={editing}
           onClose={() => setEditing(null)}
-          onSave={(changes) => void notebook.edit(editing, changes)}
+          onSave={(changes, refused) => notebook.edit(editing, changes, refused)}
         />
       ) : null}
     </>

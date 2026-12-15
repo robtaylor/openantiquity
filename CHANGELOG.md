@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- A notebook's dialogs for its notes, a new note or reference, and an item's edit now wait for the save. If it is refused, the dialog stays open with what you typed and says why, where it used to close and lose your words.
 - When the terrain server gives up waiting for another process that is adding an area, the map and the height profile say "can't be read just now", where they said nothing.
 - A height profile on a copy of the site that can't fetch the one-metre LIDAR says so in plain words, where it showed a message meant for whoever runs the site, and one whose heights couldn't be fetched says that.
 - The height under the pointer over terrain a copy of the site can't fetch says it doesn't fetch it, rather than that it hasn't yet.

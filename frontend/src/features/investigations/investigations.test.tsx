@@ -383,6 +383,8 @@ describe("a notebook", () => {
     const dialog = screen.getByRole("dialog", { name: "Add a note" });
     await user.type(within(dialog).getByLabelText("Note"), "Charlie");
     await user.click(within(dialog).getByRole("button", { name: "Add the note" }));
+    // The dialog waits for the answer. Closing it leaves the note on its way.
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await within(page).findByText("Charlie");
     held = null;
     // Alpha to the end, after Charlie, which the server hasn't got yet: it follows Bravo.
@@ -571,5 +573,201 @@ describe("adding from elsewhere", () => {
     const started = [...fake.store.values()].filter((stored) => stored.title === "Avenues");
     expect(started).toHaveLength(1);
     expect(started[0]?.items).toHaveLength(1);
+  });
+});
+
+describe("a save the server refuses", () => {
+  const REFUSED = {
+    status: 422,
+    body: { error: { code: "validation_error", message: "The notes are too long to keep." } },
+  };
+
+  it("keeps the edit dialog open with what was typed and the server's reason", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA, notes: "Start at the bank." });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await user.click(await within(page).findByRole("button", { name: "Edit the title, summary and notes" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit the investigation" });
+    const notes = within(dialog).getByLabelText(/^Notes/);
+    await user.clear(notes);
+    await user.type(notes, "Walk the whole of the east side.");
+    fake.failNext("PATCH", /\/investigations\/[^/]+$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The notes are too long to keep.");
+    expect(screen.getByRole("dialog", { name: "Edit the investigation" })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/^Notes/)).toHaveValue("Walk the whole of the east side.");
+    // Asked again, it saves and closes.
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit the investigation" })).toBeNull());
+    expect(fake.store.get(id)?.notes).toBe("Walk the whole of the east side.");
+  });
+
+  it("keeps the new note's dialog open with the note and the server's reason, and saves it once", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await within(page).findAllByText("Nothing in it yet");
+    await user.click(within(page).getByRole("button", { name: "Add a note" }));
+    const dialog = screen.getByRole("dialog", { name: "Add a note" });
+    await user.type(within(dialog).getByLabelText("Note"), "Look at the hedge line");
+    held = /\/items$/;
+    await user.click(within(dialog).getByRole("button", { name: "Add the note" }));
+    // While the save is out the button says so, and a second press sends nothing more.
+    const busy = within(dialog).getByRole("button", { name: "Adding…" });
+    await user.click(busy);
+    const posts = harness
+      .fetchMock()
+      .mock.calls.filter(
+        ([input, init]) => String(input).endsWith(`/investigations/${id}/items`) && init?.method === "POST",
+      );
+    expect(posts).toHaveLength(1);
+    held = null;
+    fake.failNext("POST", /\/items$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await user.click(within(page).getByRole("button", { name: "Add a note" }));
+    const again = screen.getByRole("dialog", { name: "Add a note" });
+    await user.type(within(again).getByLabelText("Note"), "Look at the hedge line");
+    await user.click(within(again).getByRole("button", { name: "Add the note" }));
+    expect(await within(again).findByRole("alert")).toHaveTextContent("The notes are too long to keep.");
+    expect(within(again).getByLabelText("Note")).toHaveValue("Look at the hedge line");
+    // The refusal isn't about what the note says, so the note isn't marked as wrong.
+    expect(within(again).getByLabelText("Note")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("keeps a reference's dialog open with what was typed and the server's reason", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await within(page).findAllByText("Nothing in it yet");
+    await user.click(within(page).getByRole("button", { name: "Add a reference" }));
+    const dialog = screen.getByRole("dialog", { name: "Add a reference" });
+    await user.type(within(dialog).getByLabelText("Title"), "Wiltshire barrows");
+    fake.failNext("POST", /\/items$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Add the reference" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The notes are too long to keep.");
+    expect(within(dialog).getByLabelText("Title")).toHaveValue("Wiltshire barrows");
+  });
+
+  it("keeps an item's edit dialog open with what was typed and the server's reason", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA }, [{ kind: "note", note: "Alpha" }]);
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await user.click(await within(page).findByRole("button", { name: "Edit “Alpha”" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit this note" });
+    const note = within(dialog).getByLabelText("Note");
+    await user.clear(note);
+    await user.type(note, "Alpha, and the ditch beyond");
+    fake.failNext("PATCH", /\/items\/\d+$/, REFUSED);
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("The notes are too long to keep.");
+    expect(within(dialog).getByLabelText("Note")).toHaveValue("Alpha, and the ditch beyond");
+    // The page shows what the server holds, not the refused change.
+    expect(within(page).getByText("Alpha")).toBeInTheDocument();
+  });
+});
+
+describe("a save answered after its dialog was closed", () => {
+  /** Holds requests matching `method` and `pattern` until the returned function lets them through. */
+  function hold(method: string, pattern: RegExp): () => void {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const inner = harness.fetchMock().getMockImplementation();
+    harness.fetchMock().mockImplementation(async (input: unknown, init?: RequestInit) => {
+      const path = new URL(String(input), "http://localhost").pathname;
+      if ((init?.method ?? "GET") === method && pattern.test(path)) await gate;
+      return inner?.(input, init);
+    });
+    return release;
+  }
+
+  /** Lets the late answer arrive and anything it set off run. */
+  async function settle(): Promise<void> {
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  }
+
+  it("leaves a reference dialog opened since alone when a cancelled note is saved", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    await within(page).findAllByText("Nothing in it yet");
+    const release = hold("POST", /\/items$/);
+    await user.click(within(page).getByRole("button", { name: "Add a note" }));
+    const note = screen.getByRole("dialog", { name: "Add a note" });
+    await user.type(within(note).getByLabelText("Note"), "First");
+    await user.click(within(note).getByRole("button", { name: "Add the note" }));
+    await user.click(within(note).getByRole("button", { name: "Cancel" }));
+    await user.click(within(page).getByRole("button", { name: "Add a reference" }));
+    const reference = screen.getByRole("dialog", { name: "Add a reference" });
+    await user.type(within(reference).getByLabelText("Title"), "Half typed");
+    release();
+    await waitFor(() => expect(fake.store.get(id)?.items).toHaveLength(1));
+    await settle();
+    expect(within(screen.getByRole("dialog", { name: "Add a reference" })).getByLabelText("Title")).toHaveValue(
+      "Half typed",
+    );
+  });
+
+  it("leaves another item's edit dialog alone when a cancelled item edit is saved", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA }, [
+      { kind: "note", note: "Alpha" },
+      { kind: "note", note: "Bravo" },
+    ]);
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    const release = hold("PATCH", /\/items\/\d+$/);
+    await user.click(await within(page).findByRole("button", { name: "Edit “Alpha”" }));
+    const alpha = screen.getByRole("dialog", { name: "Edit this note" });
+    await user.type(within(alpha).getByLabelText("Note"), " more");
+    await user.click(within(alpha).getByRole("button", { name: "Save changes" }));
+    await user.click(within(alpha).getByRole("button", { name: "Cancel" }));
+    await user.click(await within(page).findByRole("button", { name: "Edit “Bravo”" }));
+    const bravo = screen.getByRole("dialog", { name: "Edit this note" });
+    await user.type(within(bravo).getByLabelText("Note"), " typed");
+    release();
+    await waitFor(() => expect(fake.store.get(id)?.items.map((item) => item.note)).toContain("Alpha more"));
+    await settle();
+    expect(within(screen.getByRole("dialog", { name: "Edit this note" })).getByLabelText("Note")).toHaveValue(
+      "Bravo typed",
+    );
+  });
+
+  it("leaves the edit dialog opened again alone when one closed by Escape is saved", async () => {
+    signIn(ADA);
+    const id = fake.seed({ title: "Kept", owner: ADA, notes: "Start" });
+    const user = userEvent.setup();
+    renderShell(`/i/${id}`);
+    const page = await panel("Kept");
+    const release = hold("PATCH", /\/investigations\/[^/]+$/);
+    const edit = async () =>
+      user.click(await within(page).findByRole("button", { name: "Edit the title, summary and notes" }));
+    await edit();
+    const first = screen.getByRole("dialog", { name: "Edit the investigation" });
+    await user.type(within(first).getByLabelText(/^Notes/), " more");
+    await user.click(within(first).getByRole("button", { name: "Save changes" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit the investigation" })).toBeNull());
+    await edit();
+    const again = screen.getByRole("dialog", { name: "Edit the investigation" });
+    await user.type(within(again).getByLabelText(/^Summary/), "typed");
+    release();
+    await waitFor(() => expect(fake.store.get(id)?.notes).toBe("Start more"));
+    await settle();
+    expect(
+      within(screen.getByRole("dialog", { name: "Edit the investigation" })).getByLabelText(/^Summary/),
+    ).toHaveValue("typed");
   });
 });

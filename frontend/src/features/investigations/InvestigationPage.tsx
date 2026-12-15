@@ -24,6 +24,7 @@ import {
 } from "./api.js";
 import { areaShape, boundsOf, useInvestigationArea } from "./area.js";
 import { dateText, GENERALISED_NOTICE, itemCountText, MARKDOWN_HINT, powersOf, VISIBILITY } from "./describe.js";
+import { useDialogSave } from "./dialogSave.js";
 import { Items } from "./Items.js";
 import { Markdown } from "./Markdown.js";
 import { InvitationBanner, People } from "./People.js";
@@ -45,8 +46,11 @@ function EditDialog({
   const [summary, setSummary] = useState(detail.summary ?? "");
   const [notes, setNotes] = useState(detail.notes ?? "");
   const [problem, setProblem] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const { saving, save: send } = useDialogSave(onClose, setRefusal);
 
   function save(): void {
+    if (saving) return;
     if (!title.trim()) {
       setProblem("It needs a title.");
       return;
@@ -55,8 +59,13 @@ function EditDialog({
     if (title.trim() !== detail.title) changes.title = title.trim();
     if (summary.trim() !== (detail.summary ?? "")) changes.summary = summary.trim() || null;
     if (notes.trim() !== (detail.notes ?? "")) changes.notes = notes.trim() || null;
-    if (Object.keys(changes).length > 0) void notebook.update(changes, "Your changes couldn't be saved.");
-    onClose();
+    if (Object.keys(changes).length === 0) {
+      onClose();
+      return;
+    }
+    setProblem(null);
+    setRefusal(null);
+    void send((refused) => notebook.update(changes, "Your changes couldn't be saved.", refused));
   }
 
   return (
@@ -67,8 +76,8 @@ function EditDialog({
       actions={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={save}>
-            Save changes
+          <Button variant="primary" aria-disabled={saving || undefined} onClick={save}>
+            {saving ? "Saving…" : "Save changes"}
           </Button>
         </>
       }
@@ -109,6 +118,11 @@ function EditDialog({
             />
           )}
         </Field>
+        {refusal ? (
+          <p className="fc-field__error" role="alert">
+            {refusal}
+          </p>
+        ) : null}
       </div>
     </Dialog>
   );

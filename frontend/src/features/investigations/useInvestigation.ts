@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { create } from "zustand";
 import { ApiError, isTransient } from "../../api/client.js";
 import { toast, useToastStore } from "../../ui/toastStore.js";
-import { toastFailure } from "../finding/feedback.js";
+import { reasonOf, toastFailure } from "../finding/feedback.js";
 import {
   addItem,
   fetchAllItems,
@@ -92,6 +92,7 @@ export function useMembers(publicId: string, enabled = true) {
 /**
  * Show `change` in the cache at once, send the request, and on failure put
  * back what was there, say why in a toast and ask the server for the truth.
+ * `refused` is told the reason too, for a dialog that stays open to show it.
  * Resolves with the server's answer, or null when it failed.
  */
 export async function optimistic<T, R>(
@@ -100,6 +101,7 @@ export async function optimistic<T, R>(
   change: (current: T) => T,
   send: () => Promise<R>,
   failure: string,
+  refused?: (reason: string) => void,
 ): Promise<R | null> {
   // Exactly this query: an investigation's own key is the prefix of its items' and members'.
   await client.cancelQueries({ queryKey: key, exact: true });
@@ -110,6 +112,7 @@ export async function optimistic<T, R>(
   } catch (error) {
     if (before !== undefined) client.setQueryData<T>(key, before);
     toastFailure(failure, error);
+    refused?.(reasonOf(error));
     void client.invalidateQueries({ queryKey: key, exact: true });
     return null;
   }
@@ -127,11 +130,14 @@ export function isPending(item: Pick<Item, "id">): boolean {
   return item.id < 0;
 }
 
+/** Told why a save was refused, in the server's words, by a dialog that stays open to say so. */
+export type Refused = (reason: string) => void;
+
 export interface Notebook {
   /** Change the title, summary, notes, area or visibility. */
-  update: (changes: InvestigationUpdate, failure: string) => Promise<InvestigationDetail | null>;
-  add: (body: ItemIn, preview: Omit<Item, "id" | "position">) => Promise<Item | null>;
-  edit: (item: Item, changes: ItemUpdate) => Promise<Item | null>;
+  update: (changes: InvestigationUpdate, failure: string, refused?: Refused) => Promise<InvestigationDetail | null>;
+  add: (body: ItemIn, preview: Omit<Item, "id" | "position">, refused?: Refused) => Promise<Item | null>;
+  edit: (item: Item, changes: ItemUpdate, refused?: Refused) => Promise<Item | null>;
   /**
    * Take an item out at once, with "Undo" in a toast. The request goes when
    * the toast does, or sooner if the page closes. `name` is what the toast calls it.
@@ -150,13 +156,14 @@ export function useNotebook(publicId: string): Notebook {
   const touchLists = useCallback(() => void client.invalidateQueries({ queryKey: investigationKeys.lists }), [client]);
 
   const update = useCallback(
-    async (changes: InvestigationUpdate, failure: string) => {
+    async (changes: InvestigationUpdate, failure: string, refused?: Refused) => {
       const saved = await optimistic<InvestigationDetail, InvestigationDetail>(
         client,
         detailKey,
         (current) => ({ ...current, ...(changes as Partial<InvestigationDetail>) }),
         () => updateInvestigation(publicId, changes),
         failure,
+        refused,
       );
       if (saved) {
         client.setQueryData(detailKey, saved);
@@ -176,7 +183,7 @@ export function useNotebook(publicId: string): Notebook {
   );
 
   const add = useCallback(
-    async (body: ItemIn, preview: Omit<Item, "id" | "position">) => {
+    async (body: ItemIn, preview: Omit<Item, "id" | "position">, refused?: Refused) => {
       const pendingId = nextPendingId--;
       setCount(1);
       const saved = await optimistic<Item[], Item>(
@@ -185,6 +192,7 @@ export function useNotebook(publicId: string): Notebook {
         (items) => [...items, { ...preview, id: pendingId, position: items.length }],
         () => addItem(publicId, body),
         "It couldn't be added.",
+        refused,
       );
       if (saved) {
         client.setQueryData<Item[]>(itemsKey, (items) => items?.map((item) => (item.id === pendingId ? saved : item)));
@@ -196,13 +204,14 @@ export function useNotebook(publicId: string): Notebook {
   );
 
   const edit = useCallback(
-    async (item: Item, changes: ItemUpdate) => {
+    async (item: Item, changes: ItemUpdate, refused?: Refused) => {
       const saved = await optimistic<Item[], Item>(
         client,
         itemsKey,
         (items) => items.map((current) => (current.id === item.id ? ({ ...current, ...changes } as Item) : current)),
         () => updateItem(publicId, item.id, changes),
         "Your change couldn't be saved.",
+        refused,
       );
       if (saved) {
         client.setQueryData<Item[]>(itemsKey, (items) =>
