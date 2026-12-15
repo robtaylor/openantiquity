@@ -95,7 +95,7 @@ Each entry gives the contract's line, the sentence quoted exactly, the choice it
 #### Interface
 
 - **506** — "A second refused answer stops the whole app at start-up rather than one screen. That is accepted on purpose: the interface and the API ship in one image, so a rollback takes both back together." Choice: strict `/meta` parsing, with the cached-copy retry. Area doc: [The API](../architecture/api.md). Record: [Decision 0047](../architecture/decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 38.
-- **520** — "Features reach the main MapLibre map through `map/mainMap.ts` and draw their own marks over it in DOM and SVG positioned with `map.project`, re-rendered as the map moves (`map/useMapFrame.ts`), so they never change the map's style." Choice: overlays outside MapLibre's style. Area doc: [The map](../architecture/map.md).
+- **520** — "Features reach the main MapLibre map through `map/mainMap.ts` and draw their own marks over it in DOM and SVG positioned with `map.project`, re-rendered as the map moves (`map/useMapFrame.ts`), so they never change the map's style." Choice: overlays outside MapLibre's style. Area doc: [The map](../architecture/map.md). No point. The sentence described how the Explore and marking work drew its marks when commit `51f4418` wrote it on 2026-11-11. Three hours later commit `cde5d33` added map sources and layers for coverage and the height profile, and on 2026-11-13 commit `64f8e78` had the map draw a path of more than 200 points. It was never a rule for every feature, so it needs no record.
 
 #### What was left out
 
