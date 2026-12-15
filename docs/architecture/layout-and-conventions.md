@@ -47,7 +47,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `frontend/` | The interface |
 | `infra/` | The deployment, its scripts and the local database |
 | `docs/` | Design, architecture, decisions, plans, handoffs and the source catalogue |
-| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests, skipping its three slow jobs on a pull request into `main` that changes documents alone; `deploy.yml`, run by hand, deploys the web app to Fly, then builds the jobs app's image and moves its hourly machine; `preview.yml` on `pull_request_target`, and on CI's run for a review through `workflow_run`, runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `credential-check.yml` runs `infra/credential_issue.py` every morning at 08:41 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
+| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests, skipping its three slow jobs on a pull request into `main` that changes documents alone; `deploy.yml`, run by hand, deploys the web app to Fly, then builds the jobs app's image and moves its hourly machine; `preview.yml` on `pull_request_target`, and on CI's run for a review through `workflow_run`, runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `credential-check.yml` runs `infra/credential_issue.py` every morning at 08:41 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)); `docs-site.yml`, on pushes to `main` and by hand, builds `main`'s docs and runs `docs/scripts/publish-site.sh` to put them on the `gh-pages` branch ([Publishing](#publishing)) |
 | `.github/ISSUE_TEMPLATE/` | The issue forms for a bug and an idea, and `config.yml`, which keeps blank issues open for "Report a problem" |
 | `fly.toml` | The web app on Fly.io. `fly deploy` runs from the root and reads it there |
 | `book.toml` | mdBook's settings for the docs site ([The docs as a site](#the-docs-as-a-site)) |
@@ -206,6 +206,7 @@ The packages of `backend/src/fieldclub/`:
 | `nav.toml` | The docs site's sidebar, in reading order |
 | `scripts/doctool.py` | The docs linter and the tool that makes and archives records |
 | `scripts/build-book.py` | Builds the docs as a site with mdBook, and with `--check` checks the sidebar |
+| `scripts/publish-site.sh` | Puts a built site on the `gh-pages` branch, for `.github/workflows/docs-site.yml`. Run with `bash` |
 | `scripts/site.css` | The docs site's few rules on top of mdBook's stylesheet |
 
 ## How the backend is put together
@@ -486,6 +487,14 @@ The raw HTML check is for authors. It reads a page through `doctool.py`'s mask o
 
 The comments in `book.toml` and `docs/nav.toml` and the script's docstring say how each step works. `backend/tests/docs/test_build_book.py` tests the script. Its tests that build a site skip where mdBook isn't installed. CI's Docs job installs it and sets `DOCS_REQUIRE_MDBOOK=1`, so there they run, and fail if mdBook is missing.
 
+### Publishing
+
+`.github/workflows/docs-site.yml` publishes `main`'s site on GitHub Pages, served from the root of the `gh-pages` branch at `https://robtaylor.github.io/openantiquity/` ([Decision 0056](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)). It runs on every push to `main` and by hand, with no `paths` filter. Its one job, `publish`, holds `contents: write` and nothing more, runs only when the ref is `main`, and checks out `main` by name. It installs mdBook with a copy of the Docs job's step, builds with `build-book.py --ref main`, and runs `bash docs/scripts/publish-site.sh site .book/html` as `github-actions[bot]`. That build is a full one, so it makes the check of links in the built pages that CI doesn't, and a build that fails publishes nothing. A newer run on the same ref cancels an older one.
+
+`publish-site.sh` is the script of the owner's tortok repository, unchanged but for the comment that names its tests. `site <dir>` puts a built site at the branch's root and keeps whatever is under `pr-preview/`. It refuses a site with no `index.html` or with a `pr-preview` of its own, writes `.nojekyll`, and pushes nothing when the branch already holds the same tree. The branch is one commit with no history. Each attempt builds its commit in a temporary index on the branch as just fetched, and pushes it with `--force-with-lease` on that commit. When the branch has moved, it tries again, up to ten times. It makes the branch when there is none. `preview <number> <dir>` and `remove <number>` write and take away `pr-preview/pr-<number>/`, and nothing calls them yet: pull requests get no preview.
+
+`backend/tests/docs/test_publish_site.py` runs the script against bare repositories made in the test, and `backend/tests/infra/test_docs_site_workflow.py` reads the workflow. Publishing needs two settings on GitHub, made once by hand: `gh-pages` left out of the branch ruleset, and Pages turned on for the branch's root. [`infra/README.md`](../../infra/README.md), "The docs site", says how, and how to check the site and turn it off.
+
 ## Tests
 
 The settings are tested in `backend/tests/test_config.py`, the errors in `test_errors.py`, the schema step in `test_db.py`, the release in `test_release.py`, the app factory in `test_main.py`, the shared client in `test_http.py`, the vocabularies in `test_vocab.py`, and request ids in `test_request_ids.py`. `test_stored_class_is_never_read_strictly.py` fails on any strict read of a stored class and gives every response model's class field a class from a later version. `tests/infra/test_fly_config.py` loads the settings from `fly.toml`, `infra/fly/jobs.toml` and `infra/fly/preview.toml` as a Fly machine would see them.
@@ -516,7 +525,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | The public name and its reserved handles | `fieldclub/__init__.py`, `config.py`, `auth/cookies.py`, `auth/handles.py`, `fly.toml` |
 | The licence | `LICENSE`, `README.md`, `backend/pyproject.toml`, `frontend/package.json` |
 | Credential expiry: the record of dates and the daily check | `infra/credentials.toml`, `infra/credential_issue.py`, `infra/kept_issue.py`, `.github/workflows/credential-check.yml` |
-| The docs as a site: its build, its sidebar and the sidebar's check in CI | `book.toml`, `docs/nav.toml`, `docs/scripts/build-book.py`, `docs/scripts/site.css`, `.github/workflows/ci.yml` |
+| The docs as a site: its build, its sidebar, the sidebar's check in CI, and the workflow and script that publish `main`'s site | `book.toml`, `docs/nav.toml`, `docs/scripts/build-book.py`, `docs/scripts/site.css`, `docs/scripts/publish-site.sh`, `.github/workflows/ci.yml`, `.github/workflows/docs-site.yml` |
 
 **Deferred:**
 
@@ -526,7 +535,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | Taking down the Google Cloud project (Decision 0018, point 10) | The project `fieldclub-uk` still runs the service and its jobs, held back from the public | [Plan: v1 England](../plans/v1-england.md), WS8; the steps are in [`infra/README.md`](../../infra/README.md), "Taking the Google project down" |
 | A contact mailbox on the site's own domain | `FIELDCLUB_CONTACT` is still `fieldclub@shape.build` | [Owner actions](../plans/owner-actions.md) |
 | The copyright holder | The copyright line names the contributors until an operating entity is chosen | [Owner actions](../plans/owner-actions.md), WS14 |
-| Publishing the docs site ([Decision 0056](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)) | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py`. There is no `gh-pages` branch, and GitHub Pages is off | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md), WS1 for `main`'s site and WS2 for previews |
+| The docs site on GitHub, and previews ([Decision 0056](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)) | Nothing of the publishing has been seen on GitHub. `gh-pages` isn't yet left out of the branch ruleset and GitHub Pages is off, both made by hand. A pull request gets no preview of its documents | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md), WS1's steps by hand and WS2 for previews |
 
 ## Decisions behind this
 

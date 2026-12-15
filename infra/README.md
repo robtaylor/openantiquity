@@ -42,6 +42,7 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `../.github/workflows/credential-check.yml` | Every morning at 08:41 UTC: runs `credential_issue.py` with the workflow's own token. It holds no secret |
 | `../.github/workflows/agent-look.yml` | When a maintainer labels an issue `agent:look`: the issue agent reads it and the code and answers in one comment. Its Claude token is in the `agent` environment |
 | `../.github/workflows/agent-fix.yml` | When a maintainer labels an issue `agent:fix`: the issue agent writes a failing test and a change in a sandbox, and a second job checks the work and pushes it to `claude/issue-N`, and a third opens the pull request for finished work as the machine account. Its API key is in the `agent` environment, and the account's token in `agent-pr` |
+| `../.github/workflows/docs-site.yml` | On each push to main and by hand: builds main's docs and publishes them on the `gh-pages` branch with the workflow's own token (see [The docs site](#the-docs-site)) |
 | `../.github/workflows/agent-lockdown-check.yml` | Run by hand, by the owner alone: starts the issue agent as `agent-look.yml` does and checks it can't read planted canaries outside the checkout or under `.git` (see [Checking the lockdown](#checking-the-lockdown)) |
 
 The scripts' tests are in `backend/tests/infra/`. Each runs its script against a stand-in for the command it drives, so they never reach Fly. `test_fly_config.py` starts the application's settings from each configuration file as a Fly machine would see them.
@@ -821,6 +822,50 @@ fly machine run postgis/postgis:17-3.6@sha256:5d4c5c5d10b415bec52b0b9cea1ae93ace
 ```
 
 The machine these give was read from Fly on 2026-12-05, but the last two commands are untried as written: that night the volume was made by the first `fly machine run`, not by `fly volumes create`. The image sets itself up on its first start and then restarts, so a connection in the first seconds is refused. Then run a copy by hand. The first copy finds no `site` and only renames `incoming`. The volume holds `site` and `incoming` side by side during a copy, 5.5 GB each on 2026-12-05, so grow it before a copy passes about 9 GB.
+
+## The docs site
+
+`main`'s docs are published as a site by GitHub Pages from the root of the `gh-pages` branch, at `https://robtaylor.github.io/openantiquity/`. Pull requests get no preview yet. [Layout and conventions, "Publishing"](../docs/architecture/layout-and-conventions.md#publishing) says what the workflow and the script do, and [Decision 0056](../docs/architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) why.
+
+None of this has been seen on GitHub yet. The commands below are written from GitHub's REST documentation and haven't been run.
+
+### How a publish runs
+
+Every push to `main` runs `.github/workflows/docs-site.yml`, and so does "Run workflow" on its page under Actions, or `gh workflow run docs-site.yml`. Its one job checks out `main` as it is then, installs mdBook as CI's Docs job does, builds the site with `uv run docs/scripts/build-book.py --ref main`, and runs `bash docs/scripts/publish-site.sh site .book/html`. The script makes the branch when there is none, replaces everything on it but `pr-preview/` with the new site, and pushes one commit with no history, as `github-actions[bot]`. When the branch already holds that site, it pushes nothing. A failed build ends the job before the script runs, so nothing is published. A newer run on `main` cancels an older one that is still going. When the newest run fails, the site stays as it was until the next push to `main`, or until someone runs the workflow by hand.
+
+### The two settings, and the steps by hand
+
+The owner gave their word for both settings on 2026-12-15. Neither is made yet. In this order:
+
+1. **Before the pull request that brings the workflow lands**, leave `refs/heads/gh-pages` out of the ruleset "branches: only the owner, but for the agent's own". Under that ruleset the workflow's token can't make the branch. Find the ruleset's id, then add the branch to the names it leaves out:
+
+   ```
+   gh api repos/robtaylor/openantiquity/rulesets --jq '.[] | [.id, .name] | @tsv'
+   gh api repos/robtaylor/openantiquity/rulesets/ID \
+     --jq '{conditions: (.conditions | .ref_name.exclude += ["refs/heads/gh-pages"])}' |
+     gh api -X PUT repos/robtaylor/openantiquity/rulesets/ID --input -
+   ```
+
+   Read the ruleset again afterwards and check that `conditions.ref_name.exclude` holds what it held before and `refs/heads/gh-pages`. Then read every other ruleset the first command listed, and check that none of them covers `gh-pages`: on 2026-12-15 the other two covered `main` alone and tags. Everything with write access can then update, force-push or delete `gh-pages`. [Let GitHub limit who can publish the docs site](../docs/plans/let-github-limit-who-can-publish-the-docs-site.md) keeps the ways to close that.
+2. **Land it.** The push to `main` runs the workflow, and the script makes the branch.
+3. **Turn on GitHub Pages** for the root of `gh-pages`:
+
+   ```
+   gh api -X POST repos/robtaylor/openantiquity/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'
+   ```
+
+4. **Check that the site answers**, and then that a later push to `main` that changes the docs shows on it with no step by hand. GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build, though one was seen to start on tortok's branch on 2026-12-15.
+
+### Checking the site
+
+- `gh api repos/robtaylor/openantiquity/pages --jq '.html_url, .source'` gives the address and the branch Pages serves.
+- `gh api repos/robtaylor/openantiquity/pages/builds/latest --jq '.status, .commit'` gives the last Pages build. Its commit should be the one `gh api repos/robtaylor/openantiquity/branches/gh-pages --jq .commit.sha` gives. When the branch has moved and no build follows, the workflow's push started none: see the walk-back options in Decision 0056.
+- The front page at `https://robtaylor.github.io/openantiquity/` should show the docs as `main` has them. A page that isn't there shows mdBook's page for it without its styles, because no `site-url` is set yet.
+
+### Turning it off
+
+- **To stop publishing**, disable the workflow "Docs site" on its page under Actions, or `gh workflow disable docs-site.yml`. The site stays as it was last published.
+- **To take the site down**, turn GitHub Pages off: `gh api -X DELETE repos/robtaylor/openantiquity/pages`. The branch stays, and turning Pages on again serves it.
 
 ## The issue agent
 

@@ -26,8 +26,8 @@ so links to and from it are repointed.
 ## Where things stand (2026-12-15)
 
 - The build and its checks run locally. CI runs `build-book.py --check`, which needs no mdBook.
-- Nothing publishes the site, and no pull request gets a preview. WS1 is designed below and not built. WS2 waits for `/preview`, which pull request 95 holds.
-- The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes, and CI doesn't build the docs themselves yet.
+- Nothing publishes the site, and no pull request gets a preview. WS1 is built and not yet seen on GitHub. WS2 isn't designed. `/preview`, which it waited for, has been on `main` since 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)).
+- The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes. CI doesn't build the docs on a pull request yet. The workflow that publishes the site builds them on each push to `main`.
 
 ## Where the site is served, and why that comes first
 
@@ -49,7 +49,7 @@ Excluding `gh-pages` from the ruleset lets everything with write access update t
 
 ### WS1 — Publish main's site
 
-**Status:** Designed here, not built. The owner's word for the two settings was given on 2026-12-15.
+**Status:** Built, and not yet seen on GitHub. The two settings and the steps by hand below aren't done. The owner's word for the two settings was given on 2026-12-15.
 
 A workflow on pushes to `main` builds the site with `main`'s script and puts it at the root of the `gh-pages` branch, which Pages serves at `https://robtaylor.github.io/openantiquity/`. It is tortok's way, with tortok's script.
 
@@ -61,7 +61,7 @@ What gets built:
   2. install mdBook with the Docs job's step, copied, and uv with `enable-cache: false`;
   3. `uv run docs/scripts/build-book.py --ref main`;
   4. `bash docs/scripts/publish-site.sh site .book/html`, with `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` set to `github-actions[bot]` and its `users.noreply.github.com` address, as tortok's step sets them.
-- **Tests.** `backend/tests/docs/test_publish_site.py` runs the script against bare repositories made in the test, with the thirteen cases of tortok's `publish-site.test.mjs`. `backend/tests/infra/test_docs_site_workflow.py` reads the workflow: its triggers, the permissions at the top and on the job, the job's condition, that the concurrency group names the ref, the order of the steps, that the checkout names `main` and keeps its credentials, that the mdBook step is the Docs job's word for word, and that the job runs no script but `build-book.py` and `publish-site.sh`. The tests every workflow already meets hold for this one too: pinned actions, no `${{ }}` in a `run`, and no cache in a job that can write.
+- **Tests.** `backend/tests/docs/test_publish_site.py` runs the script against bare repositories made in the test, with the thirteen cases of tortok's `publish-site.test.mjs` and two more: a site with no `index.html`, and the path the workflow takes, from a shallow checkout to `origin` with the site in a folder git ignores. `backend/tests/infra/test_docs_site_workflow.py` reads the workflow: its triggers, the permissions at the top and on the job, the job's condition, that the concurrency group names the ref, the order of the steps, that the checkout names `main` and keeps its credentials, that the mdBook step is the Docs job's word for word, that the folder published is the one `book.toml` has the build write, and that the job runs no script but `build-book.py` and `publish-site.sh`. The tests every workflow already meets hold for this one too: pinned actions, no `${{ }}` in a `run`, and no cache in a job that can write.
 - **The runbook, the area doc and the changelog.** `infra/README.md` gets a section, "The docs site": how a publish runs, the two settings, how to check the site, and how to turn it off. [Layout and conventions](../architecture/layout-and-conventions.md#the-docs-as-a-site) says what publishes the site, in the present tense, once it does. `CHANGELOG.md` says where the docs are.
 
 The session's choices in this design, which the owner can overrule:
@@ -90,7 +90,7 @@ The last check matters because GitHub's documentation says a commit pushed with 
 
 **Status:** Not started.
 
-A job that can only read builds the pull request's documents with the pull request's own copy of the script, and saves the site as an artifact. A separate workflow taken from `main`, which never touches the pull request's tree, publishes what the first one built under `pr-preview/pr-N/` and links it from the pull request. It takes the pull request's number from GitHub's record of the run and never from the artifact. The publishing is `publish-site.sh preview`, and `remove` takes a preview away, both of which arrive with WS1. This waits for `/preview`, which pull request 95 holds, since an agent's pull request gets its pages by it. How the publishing workflow is started, and whether the Actions policy on events has to allow it, is settled when this is designed.
+A job that can only read builds the pull request's documents with the pull request's own copy of the script, and saves the site as an artifact. A separate workflow taken from `main`, which never touches the pull request's tree, publishes what the first one built under `pr-preview/pr-N/` and links it from the pull request. It takes the pull request's number from GitHub's record of the run and never from the artifact. The publishing is `publish-site.sh preview`, and `remove` takes a preview away, both of which arrive with WS1. An agent's pull request gets its pages by `/preview`, which has been on `main` since 2026-12-15. How the publishing workflow is started, and whether the Actions policy on events has to allow it, is settled when this is designed.
 
 **Exit criteria:**
 

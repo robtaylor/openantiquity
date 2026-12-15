@@ -1,0 +1,87 @@
+# The docs as a site on GitHub Pages. On every push to main, and when started
+# by hand, one job builds main's docs with main's docs/scripts/build-book.py
+# and docs/scripts/publish-site.sh puts the site at the root of the gh-pages
+# branch, which Pages serves. The branch is one commit with no history, and
+# what is under pr-preview/ on it is kept. Nothing makes previews yet.
+#
+# There is no `paths` filter: a push that leaves the docs as they were builds
+# the same tree, and the script then pushes nothing.
+#
+# The job pushes with the workflow's own token, so it can write to the
+# repository's contents. Two settings are made once by hand: gh-pages is left
+# out of the branch ruleset, and Pages serves the branch's root. infra/README.md,
+# "The docs site", says how, and how to turn the site off.
+#
+# backend/tests/infra/test_docs_site_workflow.py holds this file to the plan,
+# docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md, WS1.
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    # Named, the shell is bash with pipefail; the default leaves it off.
+    shell: bash
+
+# A newer run on the same ref cancels the older one. A run started by hand on
+# another branch is in a group of its own, so it cancels nothing of main's.
+concurrency:
+  group: docs-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # to push the gh-pages branch
+    # This stops a mistake, not a writer: a branch's own copy of this file can
+    # drop it.
+    if: github.ref == 'refs/heads/main'
+    steps:
+      # main's head as it is when the job runs, a run started again later
+      # included. The checkout keeps the workflow's token for git, which the
+      # push needs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      # The Docs job's step in ci.yml, copied: a job that can write may use no
+      # action from the checkout. A test keeps the two the same.
+      - name: Install mdBook
+        shell: bash
+        env:
+          MDBOOK_VERSION: "0.5.4"
+          MDBOOK_SHA256: "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7"
+        run: |
+          mkdir "$RUNNER_TEMP/mdbook-bin"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-time 60 --retry 2 --retry-delay 5 --max-filesize 20000000 \
+            --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+            --output "$RUNNER_TEMP/mdbook.tar.gz" \
+            "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${MDBOOK_SHA256}  ${RUNNER_TEMP}/mdbook.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
+          "$RUNNER_TEMP/mdbook-bin/mdbook" --version
+          echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
+      # No cache: a job that can write restores none.
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      # A failed build ends the job, so nothing is published.
+      - name: Build the site
+        run: uv run docs/scripts/build-book.py --ref main
+      - name: Publish the site
+        env:
+          # A commit needs an author, and a runner has none configured.
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bash docs/scripts/publish-site.sh site .book/html
