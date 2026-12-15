@@ -50,6 +50,31 @@ The scripts' tests are in `backend/tests/infra/`. Each runs its script against a
 - **One Tigris access key per app.** Fly gives an app one key, in `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, so each app reaches all its buckets with that one key, given a role on each bucket. The web app's key is Editor on the cache and the photos and ReadOnly on the elevation. The jobs app's key is Editor on the elevation only.
 - **Certificates** for the six names, from Let's Encrypt through Fly. The first ten are free.
 
+## What runs on a timer
+
+Three chores run on a timer, whether or not anyone is visiting. Without them the site still answers, and goes stale.
+
+| Chore | When | Why it matters |
+|---|---|---|
+| Expired sessions, and sign-in links spent or expired over a day ago, are deleted | Every hour | The privacy notice says it happens |
+| The channel scan reads each watched YouTube channel's public feed and adds a mention to every finding a new video links to | About every six hours | A video about a finding shows on it without anyone adding it |
+| The source refresh fetches again every bulk source whose last full run is older than its `max_age` | In the hour of 03:00 UTC | The records on the map would otherwise be as old as their first ingest |
+
+All three run on one machine named `due`, a small virtual machine in the jobs app on Fly. Fly's scheduler starts it once an hour. It runs `fieldclub-jobs due`, which decides from the database and the clock what is due, does it and exits, most hours within seconds. No laptop and no GitHub workflow takes part in starting it.
+
+- **The web app can't do this work.** Its machines are suspended when nobody is visiting, so nothing in them can keep time. A refresh can run for up to six hours and keeps its downloads on a volume. A web machine has no volume, and is suspended once it has no request to serve.
+- **One machine wakes every hour** because Fly's schedules run hourly, daily, weekly or monthly, at no fixed time. A machine that asks each hour what is due gives each chore its own time, with nothing left running in between ([step 10](#10-the-first-ingests-and-the-hourly-machine)).
+- **A deploy has to move it.** The machine keeps the image it was last given, so until it is moved it runs the code of the deploy before. On 2026-11-28 a release was left half done overnight and that night's refresh ran on the old image ([What can only be checked on the real platform](#what-can-only-be-checked-on-the-real-platform)). Moving it means updating the machine, and updating a machine that is running stops it, so `schedule` refuses while it runs ([A deploy](#a-deploy)).
+
+GitHub's timer starts only the checks that watch from outside, each a scheduled workflow:
+
+| Check | When | What it does |
+|---|---|---|
+| `refresh-check.yml` | 10:23 UTC every day | Keeps one issue open while last night's refresh didn't run, failed or left a source overdue |
+| `template-check.yml` | 07:47 UTC every day | Keeps one issue open while the previews' template database is more than two days old |
+
+GitHub stops a scheduled workflow in a public repository once 60 days pass with no commit, and says so by email first. The chores above don't stop with it, because Fly starts them.
+
 ## Once: setting up
 
 Each step says where its values come from. The owner runs every step, with flyctl signed in as an account in the organisation `openantiquity`.

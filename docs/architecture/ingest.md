@@ -256,7 +256,7 @@ What the issue was last told is kept in its body in an HTML comment, `<!-- refre
 - The scan is due when some channel is enabled and none has been checked in the last `SCAN_EVERY - SCAN_SLACK`, six hours less one, so five. With the hour Fly takes to start the machine, scans come five to seven hours apart.
 - The refresh is due when the hour is `REFRESH_HOUR_UTC`. A second start in that hour finds every source current.
 
-On Fly one machine named `due` is started hourly and runs `fieldclub-jobs due` under a 6-hour `timeout`, with the jobs volume holding `var/` (`infra/fly_jobs.py`, `schedule`). `infra/fly_jobs.py ingest <key>` runs one `fieldclub-ingest run` on its own machine under the same limit. Both are described in [`infra/README.md`](../../infra/README.md), steps 10 and "The jobs".
+On Fly one machine named `due` is started hourly and runs `fieldclub-jobs due` under a 6-hour `timeout`, with the jobs volume holding `var/` (`infra/fly_jobs.py`, `schedule`). `infra/fly_jobs.py ingest <key>` runs one `fieldclub-ingest run` on its own machine under the same limit. Both are described in [`infra/README.md`](../../infra/README.md), steps 10 and "The jobs", and its "What runs on a timer" says why the chores run there and what starts them.
 
 ### The channel scan
 
