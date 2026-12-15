@@ -91,7 +91,7 @@ Whether a pull request changes the site should come from the script's own list o
 
 ### WS4 — mdBook in CI
 
-**Status:** Built, ahead of WS1. What its first runs on GitHub showed is still to be recorded here.
+**Status:** Built, ahead of WS1, and seen on GitHub on 2026-12-15.
 
 Install a pinned mdBook in CI, checked by its hash, so the tests that build a site stop skipping there. Those tests build small sites of their own. The Docs job still doesn't build the real docs, so the checks a build makes after mdBook has run aren't made on the real pages until a workflow builds them (WS1 and WS2).
 
@@ -119,25 +119,26 @@ What was built:
       echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
   ```
 
-- **What each line is for.** `mkdir` fails when the folder exists. `curl` keeps the request and every redirect on HTTPS, follows at most five redirects, gives each try 60 seconds, makes three tries in all when a try times out or the server answers 408, 429 or a 5xx, and refuses a file over 20 MB. `sha256sum` ends the step before anything is unpacked when the file doesn't match the pin. `tar` takes out the one member `mdbook`, and fails when the archive has no such member. The program is then run by its full path, so one that is missing or can't run on the runner fails the step, and the log records the version. Only then is the folder appended to `$GITHUB_PATH`.
+- **What each line is for.** `mkdir` fails when the folder exists. `curl` keeps the request and every redirect on HTTPS, follows at most five redirects, gives each try 60 seconds, makes three tries in all when a try times out or the server answers 408, 429, 500, 502, 503 or 504, and refuses a file over 20 MB. `sha256sum` ends the step before anything is unpacked when the file doesn't match the pin. `tar` takes out the one member `mdbook`, and fails when the archive has no such member. The program is then run by its full path, so one that is missing or can't run on the runner fails the step, and the log records the version. Only then is the folder appended to `$GITHUB_PATH`.
 - **The shell.** The step sets `shell: bash`, so it stops at the first failing command, a failure inside a pipeline included. Its text holds no `${{ }}` expression.
 - **The hash is the guard.** Once the archive matches the pinned hash its bytes are known, so nothing after the check looks inside it. The folder is outside the checkout and holds one program. The hash guards the download. It doesn't guard the job against a pull request, whose own scripts the job has already run by then, and whose own copy of the step this is. The step has no `if` and no `continue-on-error`, and the job's permissions don't change.
 - **A second workflow.** When another workflow needs mdBook, as the one that publishes the site will (WS1), the step moves into a composite action under `.github/actions/`, so the pin stays in one place.
 - **Nothing is cached.** Each run of the job downloads the archive once. It is one 4.8 MB file from GitHub's release host, which GitHub serves for this use, and a cache would add a step whose only guard is the same hash check.
 - **The tests that build a site.** `needs_mdbook` in `backend/tests/docs/test_build_book.py` skips a test where mdBook isn't installed. The Docs job sets `DOCS_REQUIRE_MDBOOK=1` on its pytest step. Only the value `1` counts. With it, a test the mark covers fails in its set-up, which pytest reports as an error, when `mdbook` isn't on the `PATH`, and the message names `DOCS_REQUIRE_MDBOOK`. Without it, the mark skips. The backend job sets nothing, so the same tests skip there, and the Docs job is where they count.
-- **Tests.** `backend/tests/infra/test_ci_workflow.py` holds the Docs job to the step: its lines exactly, its place before the pytest step, a pin that is a version and 64 hexadecimal digits, `DOCS_REQUIRE_MDBOOK` on the pytest step, neither step with an `if` or a `continue-on-error`, and no other job that installs or requires mdBook. A second test there runs the step's own text under `bash -eo pipefail`, with a stand-in for `curl` first on the `PATH` that hands over an archive made in the test, and `RUNNER_TEMP` and `GITHUB_PATH` in a temporary folder. With the archive's hash as the pin, the step writes `mdbook` and the path line. With another hash, with an archive that holds no `mdbook`, or when `curl` fails, it ends without the path line. The test skips where `sha256sum` is missing. Tests beside `needs_mdbook` hold the mark's three outcomes, and a mark that skipped where it should fail fails them. No test reaches the network: the Docs job of this change's own pull request is the step's first real download.
+- **Tests.** `backend/tests/infra/test_ci_workflow.py` holds the Docs job to the step: its lines exactly, its place before the pytest step, a pin that is a version and 64 hexadecimal digits, `DOCS_REQUIRE_MDBOOK` on the pytest step, neither step with an `if` or a `continue-on-error`, and no other job that installs or requires mdBook. A second test there runs the step's own text under `bash -eo pipefail`, with a stand-in for `curl` first on the `PATH` that hands over an archive made in the test, and `RUNNER_TEMP` and `GITHUB_PATH` in a temporary folder. With the archive's hash as the pin, the step writes `mdbook` and the path line. With another hash, with an archive that holds no `mdbook`, or when `curl` fails, it ends without the path line. The test skips where `sha256sum` is missing. A test beside `needs_mdbook` holds the mark's three outcomes, and a mark that skipped where it should fail fails it. No test reaches the network: the Docs job of this change's own pull request is the step's first real download.
 - **Docs.** `docs/architecture/testing.md` and "The docs as a site" in `layout-and-conventions.md` say what the Docs job does with mdBook.
 
 On a pull request CI runs the pull request's own copy of the step, as it runs its own tests. The Docs job can only read the repository, and holds no secret but its own read-only token.
 
-The build has only been run with mdBook 0.5.2, the version on the machine it was written on. CI's first Docs job with 0.5.4 shows whether the build and its tests hold with it. If they don't, the build is fixed or the pin moves to 0.5.2.
+Seen on GitHub on 2026-12-15, in the Docs job of the CI run for this change's pull request, 96: the archive matched the pinned hash, `tar` found `mdbook` at the archive's top, the program printed `mdbook v0.5.4`, the step took under a second, and `tests/docs` ran with 167 passed and none skipped. So the build's tests hold with mdBook 0.5.4. The real docs have only been built with 0.5.2, on a laptop.
 
-Not seen until it runs on GitHub: where the release redirects, that the recorded hash matches what GitHub serves, that the archive holds `mdbook` at its top, and that the build's tests pass with 0.5.4.
+Not seen on GitHub: the step ending on an archive that doesn't match the pin, and the job failing when mdBook is missing. Tests hold both, the first by running the step's own text against a stand-in for `curl`. Where the release redirects wasn't recorded, because `curl` runs silent. It stayed on HTTPS within five redirects, or the step would have failed.
 
 **Exit criteria:**
 
-- CI's Docs job runs `backend/tests/docs/test_build_book.py` with none skipped, and fails when mdBook is missing.
-- The step ends before unpacking when the archive doesn't match the pinned hash.
+- CI's Docs job runs `backend/tests/docs/test_build_book.py` with none skipped. Met, and seen on GitHub on 2026-12-15.
+- The Docs job fails when mdBook is missing. Met by a test of the mark and by a run on a laptop with mdBook taken off the path. Not seen on GitHub.
+- The step ends before unpacking when the archive doesn't match the pinned hash. Met by a test that runs the step's own text. Not seen on GitHub.
 
 ### WS5 — Diagrams
 
