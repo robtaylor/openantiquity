@@ -522,6 +522,9 @@ HELD = {
 # What starts a run today. Each has been read for who can fire it, and a new kind hasn't.
 # `pull_request_review` is anyone's who may review, but it runs a pull request's own copy of the workflow
 # in that pull request's context, as `pull_request` does, and CI's gate reads who sent the review.
+# `workflow_run` is anyone's who can start a CI run, a stranger's review of a pull request included. It
+# runs `main`'s copy of the workflow with its secrets, so `preview.yml` trusts only the head commit it
+# names, as a key to look a pull request up by, and its plan reads the reviews from GitHub.
 KNOWN_TRIGGERS = {
     "issues",
     "pull_request",
@@ -530,6 +533,7 @@ KNOWN_TRIGGERS = {
     "push",
     "schedule",
     "workflow_dispatch",
+    "workflow_run",
 }
 
 

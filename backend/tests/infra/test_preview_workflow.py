@@ -12,7 +12,13 @@ The four jobs split the work by what each may hold:
     slots    the eleven tokens: claims or releases a slot, never checks out the pull request,
              and records no deployment
     deploy   one slot's token: builds the pull request's tree as data, and records the deployment
-    report   no secret: takes the label off and writes the comment
+    report   no secret: writes the comment
+
+It runs on two events. `pull_request_target` is a pull request's own: opened, reopened, pushed to or
+closed. `workflow_run` is CI's run being requested, and the workflow acts on it only when that run was
+for a review, since a review's own run has the pull request's context, which the `preview` environment
+refuses. From that event only the head commit is a lookup key for the script, and the pull request's
+number names the concurrency group.
 """
 
 from __future__ import annotations
@@ -26,16 +32,18 @@ import pytest
 
 from tests.infra.support import (
     REPO_ROOT,
-    every_job,
+    evaluate,
     expressions,
+    interpolated,
     jobs,
     load_script,
     load_workflow,
     secrets_named,
     steps,
     strings,
+    text_of,
     triggers,
-    writes,
+    truthy,
 )
 
 WORKFLOW = load_workflow("preview.yml")
@@ -45,8 +53,12 @@ PREVIEW_PR = load_script(REPO_ROOT / "infra" / "preview_pr.py")
 
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_FLYCTL = "superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1"
-PR = "${{ github.event.pull_request.number }}"
-HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
+# A pull request's event names its number and head. CI's run for a review names the head, which the
+# script looks the pull request up by, and the number GitHub took the run to be for, which the script
+# checks against the one it found.
+PR = "${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}"
+HEAD_SHA = "${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}"
+ACTION = "${{ github.event_name == 'workflow_run' && 'review' || github.event.action }}"
 
 # `main`, as the commit the run's workflow came from: the only code that runs.
 CHECK_OUT_MAIN = {
@@ -95,7 +107,8 @@ KEEP = (
 # the step can't fail. `timeout` is in coreutils on GitHub's Ubuntu runners.
 SAME = (
     'if answer="$(timeout -k 10 120 python3 trusted/infra/preview_pr.py same-build --pr "$PR" '
-    '--serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION")" && [ "$answer" = "build=no" ]; then\n'
+    '--serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION" --attempt "$ATTEMPT")" '
+    '&& [ "$answer" = "build=no" ]; then\n'
     '  echo "build=no" >> "$GITHUB_OUTPUT"\n'
     "else\n"
     '  echo "build=yes" >> "$GITHUB_OUTPUT"\n'
@@ -110,7 +123,6 @@ STEP_ENV_NAMES = {
     "SENDER",
     "ACTOR",
     "AUTHOR",
-    "HEAD_REF",
     "HEAD_SHA",
     "PR",
     "URL",
@@ -121,10 +133,19 @@ STEP_ENV_NAMES = {
     "FLY_SLOT_TOKEN",
     "SERVES",
     "KEPT",
+    "ATTEMPT",
 }
 CONCURRENCY_GROUP = (
-    "preview-${{ github.event.pull_request.number }}"
-    "${{ github.event.action == 'labeled' && github.event.label.name != 'preview' && '-other-label' || '' }}"
+    "preview-${{ github.event.pull_request.number"
+    " || (github.event.workflow_run.event == 'pull_request_review'"
+    " && github.event.workflow_run.pull_requests[0].number)"
+    " || format('run-{0}', github.run_id) }}"
+)
+DECIDE_IF = (
+    "(github.event_name == 'pull_request_target' && "
+    "github.event.pull_request.head.repo.full_name == github.repository) || "
+    "(github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_review' && "
+    "github.event.workflow_run.pull_requests[0].number)"
 )
 
 # "Re-run failed jobs" keeps the first attempt's plan and doesn't ask `decide` who is behind it, and
@@ -134,10 +155,7 @@ OWNERS_RE_RUN = "(github.run_attempt == 1 || github.triggering_actor == github.r
 
 EXPECTED_JOBS: dict[str, dict[str, Any]] = {
     "decide": {
-        "if": (
-            "github.event.pull_request.head.repo.full_name == github.repository && "
-            "(github.event.action != 'labeled' || github.event.label.name == 'preview')"
-        ),
+        "if": DECIDE_IF,
         "permissions": {"contents": "read", "pull-requests": "read"},
         "outputs": {"plan": "${{ steps.plan.outputs.plan }}"},
     },
@@ -167,8 +185,9 @@ EXPECTED_JOBS: dict[str, dict[str, Any]] = {
     },
     "report": {
         "needs": ["decide", "slots", "deploy"],
-        # Not for a run the first job skipped: a fork's pull request, or another label. Nor for someone
-        # else's re-run, which would write a comment about jobs that were skipped for it.
+        # Not for a run the first job skipped: a fork's pull request, or CI's run for anything but a
+        # review. Nor for someone else's re-run, which would write a comment about jobs that were
+        # skipped for it.
         "if": "${{ !cancelled() && needs.decide.result != 'skipped' && " + OWNERS_RE_RUN + " }}",
         "permissions": {"contents": "read", "pull-requests": "write"},
         "env": {"PR": PR, "HEAD_SHA": HEAD_SHA},
@@ -184,24 +203,30 @@ PR_PATH = re.compile(r"(?:^|[\s\"'=:/])pr(?=/|$|[\s\"'])")
 GITHUB_CONTEXT = frozenset(
     {
         "github.event.action",
-        "github.event.label.name",
-        "github.event.pull_request.head.ref",
         "github.event.pull_request.head.repo.full_name",
         "github.event.pull_request.head.sha",
         "github.event.pull_request.number",
         "github.event.pull_request.user.login",
         "github.event.sender.login",
+        # CI's run for a review: what it was for, its head commit, and the pull requests GitHub took it to
+        # be for. The script trusts the head alone, as a key to look the pull request up by.
+        "github.event.workflow_run.event",
+        "github.event.workflow_run.head_sha",
+        "github.event.workflow_run.pull_requests",
+        "github.event_name",
         "github.repository",
         # GitHub's own: the owner's login and the attempt's number, for who may run a run again.
         "github.repository_owner",
         "github.run_attempt",
+        "github.run_id",
         "github.sha",
         "github.token",
         "github.triggering_actor",
     }
 )
-# Text a pusher or an author chose. Each may only be handed to `plan`, which never prints it.
-CHOSEN_BY_THEM = ("github.event.pull_request.head.ref", "github.event.pull_request.user.login")
+# Text an author chose. It may only be handed to `plan`, which never prints it. The head branch's name
+# isn't read at all.
+CHOSEN_BY_THEM = ("github.event.pull_request.user.login",)
 
 
 def conditions(value: Any) -> list[str]:
@@ -241,10 +266,17 @@ def the_eleven_tokens() -> set[str]:
 # The workflow
 
 
-def test_the_only_trigger_is_pull_request_target_with_five_actions() -> None:
+def test_it_runs_on_four_actions_of_a_pull_request_and_on_ci_s_run_being_requested() -> None:
+    """No `labeled`: the `preview` label is retired. `requested` doesn't fire on a re-run of CI."""
     assert triggers(WORKFLOW) == {
-        "pull_request_target": {"types": ["opened", "reopened", "synchronize", "closed", "labeled"]}
+        "pull_request_target": {"types": ["opened", "reopened", "synchronize", "closed"]},
+        "workflow_run": {"workflows": ["CI"], "types": ["requested"]},
     }
+
+
+def test_the_workflow_it_follows_is_ci() -> None:
+    assert load_workflow("ci.yml")["name"] == "CI"
+    assert "pull_request_review" in triggers(load_workflow("ci.yml"))
 
 
 def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
@@ -253,11 +285,12 @@ def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
     assert WORKFLOW["permissions"] == {}
 
 
-def test_one_run_waits_for_each_pull_request_and_another_label_never_takes_its_place() -> None:
+def test_one_run_waits_for_each_pull_request_and_ci_s_other_runs_never_take_its_place() -> None:
     """GitHub runs one run of a group and keeps one waiting, and a newer run replaces the one waiting.
 
-    A run for any label but `preview` does nothing, so it has a group of its own and can't replace a
-    waiting `closed` run. The newest run reads the pull request as GitHub has it then.
+    A run for a pull request's event and one for a review of it share a group, so the slot's claim is
+    never made twice at once. CI's run for a push or a pull request does nothing here, so it has a group
+    of its own and can't replace a waiting run. The newest run reads the pull request as GitHub has it.
     """
     assert WORKFLOW["concurrency"] == {"group": CONCURRENCY_GROUP, "cancel-in-progress": False}
 
@@ -460,14 +493,18 @@ def test_text_a_pusher_chose_goes_to_the_plan_alone() -> None:
         assert f"${{{{ {value} }}}}" in plan_step["env"].values()
 
 
-def test_a_label_s_name_is_only_ever_compared() -> None:
-    """In the first job's condition, and in the concurrency group, where it is never part of the name."""
-    holders = [text for text in strings(WORKFLOW) if "label.name" in text]
-    assert sorted(holders) == sorted([JOBS["decide"]["if"], CONCURRENCY_GROUP])
+def test_what_ci_s_run_names_goes_to_steps_through_env_alone() -> None:
+    """The head commit, the number and the action are each one expression, held by a job's or a step's
+    `env`, the deploy's checkout, the first job's condition and the group. None is in a shell line."""
+    holders = {text for text in strings(WORKFLOW) if "workflow_run" in text}
+    # The trigger's own name besides.
+    assert holders == {"workflow_run", PR, HEAD_SHA, ACTION, DECIDE_IF, CONCURRENCY_GROUP}
+    for job, step in every_step():
+        assert "workflow_run" not in step.get("run", ""), (job, step["name"])
 
 
 def test_only_a_deploy_or_a_release_reaches_the_tokens() -> None:
-    """A wait, like an ask, starts neither job that has the `preview` environment.
+    """A wait for a go-ahead starts neither job that has the `preview` environment.
 
     The plan is only ever compared for equality, or handed whole to the comment.
     """
@@ -481,29 +518,112 @@ def test_only_a_deploy_or_a_release_reaches_the_tokens() -> None:
         assert "outputs.plan" not in rest, text
 
 
-def test_the_fix_run_s_push_is_the_only_job_that_may_write_a_branch() -> None:
-    """The label waits for the fix workflow's runs alone.
-
-    A second job whose token may write the repository's contents needs the same wait, or a reason
-    here why it writes no branch a pull request is made from. This reads the workflow token's
-    permissions alone: a job that pushed with a secret of its own would pass.
-    """
-    may_write = [(file, name) for file, name, _, granted in every_job() if writes(granted, "contents")]
-    assert may_write == [(PREVIEW_PR.FIX_WORKFLOW, "push")]
-
-
 # Strings spelled in two places
-
-
-def test_the_first_job_names_the_label_the_script_takes_off() -> None:
-    assert f"github.event.label.name == '{PREVIEW_PR.LABEL}'" in JOBS["decide"]["if"]
-    assert f"github.event.label.name != '{PREVIEW_PR.LABEL}'" in CONCURRENCY_GROUP
 
 
 def test_every_address_a_claim_can_give_is_one_the_comment_accepts() -> None:
     settings = FLY_PREVIEWS.Settings.read()
     for slot in settings.names():
         assert PREVIEW_PR.PREVIEW_URL.fullmatch(f"https://{settings.app(slot)}.fly.dev"), slot
+
+
+# Which run acts, and on what
+
+REPOSITORY = "example/site"
+COMMIT = "a" * 40
+
+
+def target(action: str = "synchronize", head_repo: str = REPOSITORY) -> dict[str, Any]:
+    """The contexts of a `pull_request_target` run for pull request 7."""
+    pull_request = {
+        "number": 7,
+        "head": {"sha": COMMIT, "repo": {"full_name": head_repo}},
+        "user": {"login": "alice"},
+    }
+    event = {"action": action, "pull_request": pull_request, "sender": {"login": "alice"}}
+    return {
+        "github": {
+            "event_name": "pull_request_target",
+            "repository": REPOSITORY,
+            "run_id": 900,
+            "event": event,
+        }
+    }
+
+
+def requested(for_event: str = "pull_request_review", numbers: tuple[int, ...] = (7,)) -> dict[str, Any]:
+    """The contexts of a `workflow_run` run for CI's run on `for_event`."""
+    run = {"event": for_event, "head_sha": COMMIT, "pull_requests": [{"number": n} for n in numbers]}
+    event = {"action": "requested", "workflow_run": run, "sender": {"login": "carol"}}
+    return {"github": {"event_name": "workflow_run", "repository": REPOSITORY, "run_id": 900, "event": event}}
+
+
+@pytest.mark.parametrize(
+    ("contexts", "group"),
+    [
+        pytest.param(target(), "preview-7", id="a push"),
+        pytest.param(target("closed"), "preview-7", id="a closing"),
+        pytest.param(requested(), "preview-7", id="a review"),
+        pytest.param(requested(numbers=(7, 8)), "preview-7", id="a review of two"),
+        pytest.param(requested(numbers=()), "preview-run-900", id="a review naming none"),
+        pytest.param(requested("pull_request"), "preview-run-900", id="ci-s-run-for-a-pull-request"),
+        pytest.param(requested("push"), "preview-run-900", id="ci-s-run-for-a-push"),
+    ],
+)
+def test_a_review_s_run_shares_its_pull_request_s_group_and_ci_s_other_runs_have_their_own(
+    contexts: dict[str, Any], group: str
+) -> None:
+    """A wrong number puts a review's run in another pull request's group, where it can replace a run
+    that waits and then does nothing. A missing one gives it a group of its own."""
+    assert interpolated(WORKFLOW["concurrency"]["group"], contexts) == group
+
+
+@pytest.mark.parametrize(
+    ("contexts", "acts"),
+    [
+        pytest.param(target(), True, id="a push"),
+        pytest.param(target(head_repo="someone/fork"), False, id="a fork's push"),
+        pytest.param(requested(), True, id="a review"),
+        pytest.param(requested(numbers=()), False, id="a review naming no pull request"),
+        pytest.param(requested("pull_request"), False, id="ci-s-run-for-a-pull-request"),
+        pytest.param(requested("push"), False, id="ci-s-run-for-a-push"),
+        pytest.param({"github": {"event_name": "workflow_dispatch", "event": {}}}, False, id="another event"),
+    ],
+)
+def test_the_first_job_acts_on_a_pull_request_of_ours_and_on_ci_s_run_for_a_review(
+    contexts: dict[str, Any], acts: bool
+) -> None:
+    assert truthy(evaluate(JOBS["decide"]["if"], contexts)) is acts
+
+
+@pytest.mark.parametrize(
+    ("contexts", "values"),
+    [
+        pytest.param(target("opened"), {"ACTION": "opened", "PR": "7", "HEAD_SHA": COMMIT}, id="opened"),
+        pytest.param(target(), {"ACTION": "synchronize", "PR": "7", "HEAD_SHA": COMMIT}, id="a push"),
+        pytest.param(requested(), {"ACTION": "review", "PR": "7", "HEAD_SHA": COMMIT}, id="a review"),
+    ],
+)
+def test_the_plan_is_given_the_action_the_number_and_the_head(
+    contexts: dict[str, Any], values: dict[str, str]
+) -> None:
+    env = the_step("decide", "Decide what the run does")["env"]
+    assert {name: text_of(evaluate(env[name], contexts)) for name in values} == values
+    assert the_step("decide", "Decide what the run does")["run"] == (
+        'python3 trusted/infra/preview_pr.py plan --action="$ACTION" --sender="$SENDER" '
+        '--actor="$ACTOR" --author="$AUTHOR" --head="$HEAD_SHA" --pr="$PR" >> "$GITHUB_OUTPUT"'
+    )
+
+
+def test_every_job_names_the_same_pull_request_and_head() -> None:
+    """Each job's `env` and the deploy's checkout read them the one way, for both events."""
+    for name in ("slots", "deploy", "report"):
+        assert JOBS[name]["env"]["PR"] == PR, name
+    for name in ("deploy", "report"):
+        assert JOBS[name]["env"]["HEAD_SHA"] == HEAD_SHA, name
+    assert the_step("decide", "Decide what the run does")["env"]["ACTION"] == ACTION
+    assert the_step("slots", SAME_BUILD["name"])["env"]["ACTION"] == ACTION
+    assert the_step("report", "Write the comment")["env"]["ACTION"] == ACTION
 
 
 # A push of documents alone keeps the preview
@@ -517,7 +637,9 @@ SAME_BUILD = {
         "GH_TOKEN": "${{ github.token }}",
         "SERVES": "${{ steps.claim.outputs.serves }}",
         "HEAD_SHA": HEAD_SHA,
-        "ACTION": "${{ github.event.action }}",
+        "ACTION": ACTION,
+        # A later attempt of a review's run builds the head the slot already serves.
+        "ATTEMPT": "${{ github.run_attempt }}",
     },
     "run": SAME,
 }
@@ -547,7 +669,6 @@ def test_the_slots_job_is_given_nothing_new_but_the_workflow_s_own_token() -> No
     assert holders == [
         ("decide", "Decide what the run does"),
         ("slots", SAME_BUILD["name"]),
-        ("report", "Take the preview label off"),
         ("report", "Write the comment"),
     ]
     assert all(
@@ -626,6 +747,7 @@ def test_the_same_step_builds_on_any_answer_but_a_plain_no_and_never_fails(
         "SERVES": "5" * 40,
         "HEAD_SHA": "6" * 40,
         "ACTION": "synchronize",
+        "ATTEMPT": "1",
     }
     if status == 124:
         environ["CUT_OFF"] = "124"

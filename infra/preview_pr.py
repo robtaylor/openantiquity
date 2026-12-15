@@ -6,16 +6,16 @@
 # ruff: noqa: T201 - a command-line tool: what it prints is its output
 """Decide what a previews run does for a pull request, and write the run's comment.
 
-    python3 infra/preview_pr.py plan --action=A --sender=L --actor=L --author=L --head-ref=B --head=SHA --pr=N
+    python3 infra/preview_pr.py plan --action=A --sender=L --actor=L --author=L --head=SHA --pr=N
     python3 infra/preview_pr.py comment --pr=N --head=SHA --action=A --plan=P --slots-result=R
                                         --deploy-result=R [--full=true] [--url=URL] [--kept=SHA]
-    python3 infra/preview_pr.py same-build --pr=N --serves SHA --head SHA --action A
-    python3 infra/preview_pr.py unlabel --pr=N
+    python3 infra/preview_pr.py same-build --pr N --serves SHA --head SHA --action A --attempt N
 
-    plan      print one line for `$GITHUB_OUTPUT`: plan=deploy, release, ask,
-              review, wait or none, with the reasons on standard error.
-              Releasing is always safe, so a run in doubt releases. In this
-              order:
+    plan      print one line for `$GITHUB_OUTPUT`: plan=deploy, release, review
+              or none, with the reasons on standard error. The action is the
+              pull request event's, or `review` for CI's run for a review.
+              Releasing a pull request GitHub says is closed or off `main` is
+              always safe. The pull request is read once. In this order:
               closed            release, whoever closed it
               not open, or a base that isn't `main`
                                 release, read from the pull request as
@@ -25,21 +25,18 @@
               only documents    release, whoever is behind the event
               opened, reopened, synchronize
                                 deploy when the sender, whoever ran the run
-                                and the author are all maintainers and the
-                                head branch isn't under `claude/` in any case.
-                                Otherwise ask, or review for a branch under
-                                `claude/` whose pull request someone other
-                                than a maintainer opened
-              labeled           when the sender and whoever ran the run are
-                                maintainers: wait when the head branch is
-                                under `claude/` and a fix run that may write
-                                it hasn't finished; review when it is under
-                                `claude/`, someone other than a maintainer
-                                opened the pull request, and the last review
-                                a maintainer sent isn't an approval of the
-                                head; otherwise deploy. When they aren't:
-                                review for such a pull request, and ask for
-                                any other
+                                and the author are all maintainers, on any
+                                branch. Otherwise review: nothing is built
+                                until a maintainer's go-ahead names the head
+              review            CI's run for a review, in the same order:
+                                after the release above, the commit must be
+                                the head of this pull request alone, by
+                                `heads`, or none. In place of who is behind
+                                the event: deploy on any maintainer's
+                                go-ahead naming the head (`go_ahead`),
+                                review when there is none and the newest
+                                review is one naming another commit, and
+                                none otherwise
     comment   write the one comment that says where the preview stands, or
               edit it when it is there. It names the commit in full, as a link.
               It writes nothing for `none`, or when the pull request has moved
@@ -59,44 +56,33 @@
               each a document under its name and any earlier name, and the
               pull request's own list of changed files, read whole, holding
               no Dockerfile and no `.dockerignore`, since the preview is
-              built with the pull request's own
-    unlabel  take the `preview` label off the pull request. A label that is
-              already gone is not an error
+              built with the pull request's own. `review` too, and on its
+              first attempt (`--attempt`) it keeps a slot that serves the
+              head already. A later attempt, the owner's re-run, builds
 
 A maintainer has the admin role: see `MAINTAINER`.
 
-Only the owner can create or update a branch outside `claude/`, by the
-repository's rulesets. A branch under `claude/` may hold commits no
-maintainer has read, so it never deploys on its own. The branch's name is
-text the pusher chose: it is compared with `claude/` and with the name of an
-issue's branch, and never printed.
+A go-ahead is a review a maintainer sent that names the pull request's head
+commit and is either an approval, or a review of kind "Comment" whose body's
+first line is `/preview` (`GO_AHEAD`) and that GraphQL says was never edited.
+It is a review and not a plain comment because GitHub records a review against
+a commit. GitHub records it against the head as it is when the review is sent,
+whatever the page showed, so a maintainer reloads the page before sending one.
+Any maintainer's go-ahead naming the head counts, whatever was sent after it:
+GitHub replaces a waiting run with a newer one, so a run reads GitHub's state
+and not the event that started it.
 
-`.github/workflows/ci.yml` holds a copy of this rule for CI, with the same
-`claude/` prefix, which a test ties to `AGENT_BRANCHES`. A workflow expression
-can't ask GitHub for a role, so it compares with the repository's owner where
-this asks for the admin role, and it reads the one review that started its run
-where this reads the last review a maintainer sent.
+A maintainer's own push deploys by itself, on any branch, the agent's included.
+A push by anyone else waits for a go-ahead naming the new head, whoever opened
+the pull request. So a maintainer who pushes on top of commits they haven't
+read deploys those too, and so does a maintainer who opens or reopens a pull
+request, whatever its head is then.
 
-A collaborator can push to a branch under `claude/` at any moment, so the
-label alone says too little about which commit the maintainer read. When
-someone other than a maintainer opened the pull request, the label deploys
-the head only if the last review a maintainer sent is an approval that names
-it: see `approved`. GitHub lets nobody approve their own pull request, so one
-a maintainer opened deploys on the label alone, as before.
-
-A fix run pushes to `claude/issue-N` near its end, so a label added while one
-runs could deploy a commit the maintainer hasn't read yet. `plan` asks GitHub
-for the newest runs of `agent-fix.yml`, and for its runs under each status a
-run has before it finishes. Only a run for an `issues` event counts: GitHub
-runs `main`'s copy of the workflow for that event. A run for any other is a
-fork's or a branch's own copy: a fork's token can't write here, and a branch
-with a changed workflow is pushed by someone with write access, never by the
-agent. `main`'s copy titles a run `Agent fix for issue N`. A run titled for
-another issue leaves
-the branch alone. A run with any other title holds every branch under
-`claude/`, and so does any fix run at all for a branch under `claude/` that
-isn't an issue's. A list that can't be read is a wait. The lists are public,
-as the repository is, so the job's token needs no permission for them.
+`.github/workflows/ci.yml` holds a copy of the go-ahead for CI, with the same
+`/preview`, which a test ties to `GO_AHEAD`. A workflow expression can't ask
+GitHub for a role and can only test `startsWith`, so it compares with the
+repository's owner where this asks for the admin role, and takes any body that
+starts `/preview` in any case, where this wants the whole first line as it is.
 
 Documents are what's under `docs/` and `.github/`, and `.md` files outside the
 folders the Dockerfile copies whole: `frontend/src/`, `frontend/public/`,
@@ -134,8 +120,10 @@ PREVIEW_URL = re.compile(r"https://openantiquity-preview-[0-9]{2}\.fly\.dev")
 # `permission` field gives `maintain` as `write` and `triage` as `read`.
 MAINTAINER = "admin"
 AUTOMATIC = frozenset({"opened", "reopened", "synchronize"})
-# Branches an agent may push to. Everything else only the owner can create or update.
-AGENT_BRANCHES = "claude/"
+# The action the workflow gives for CI's run for a review. No pull request event has it.
+REVIEW = "review"
+# The first line of a review of kind "Comment" that is a go-ahead. `ci.yml` holds a copy.
+GO_AHEAD = "/preview"
 BASE = "main"
 DOCUMENT_FOLDERS = ("docs/", ".github/")
 # The Dockerfile copies these whole, so a `.md` file in them is part of the build.
@@ -146,32 +134,22 @@ FILES_PAGES = 30
 # GitHub's comparison of two commits lists 300 of their changed files at most, on one page.
 COMPARE_FILES = 300
 COMMENT_PAGES = 100
-# Pages read of the runs under one unfinished status. A list longer than that is a wait.
-RUNS_PAGES = 3
-# Pages read of a pull request's reviews. A list that fills them may have more behind it, so it
-# approves nothing.
+# Pages read of a pull request's reviews. A list that fills them may have a later review behind it, so
+# it gives no go-ahead.
 REVIEW_PAGES = 10
 # Anyone may review a public pull request, and each reviewer costs GitHub a question. Once this many
-# who aren't maintainers have reviewed since a maintainer last did, nothing is approved.
+# who aren't maintainers have sent go-ahead-shaped reviews of the head newer than a maintainer's,
+# there is no go-ahead.
 REVIEWERS_ASKED = 20
+# Whether a review was ever edited, from GraphQL. The review's id goes only as the variable `id`.
+EDITED_QUERY = (
+    "query($id: ID!) { node(id: $id) { __typename ... on PullRequestReview { databaseId lastEditedAt } } }"
+)
+# A review's GraphQL id, as the REST list gives it in `node_id`.
+NODE_ID = re.compile(r"PRR_[A-Za-z0-9_-]{1,64}")
 # When GitHub says a review was sent. All of one width, so the later sorts after the earlier.
 SENT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
-PLANS = ("deploy", "release", "ask", "review", "wait", "none")
-# The fix run's workflow, the branch it writes for issue N, and the title `main`'s copy gives its run
-# for that issue. Tests hold `agent-fix.yml` and `agent_fix.py` to these.
-FIX_WORKFLOW = "agent-fix.yml"
-# The one event that starts a fix run. GitHub runs `main`'s copy of the workflow for it. A run of
-# the file for any other event is a fork's or a branch's own copy, under a title of its choosing.
-# A fork's token can't write here, and a branch with a changed workflow is pushed by someone with
-# write access, never by the agent. So such a run isn't a fix run and holds nothing.
-FIX_EVENT = "issues"
-EVENT = re.compile(r"[a-z_]+")
-ISSUE_BRANCH = re.compile(r"claude/issue-([1-9][0-9]*)")
-FIX_RUN_TITLE = re.compile(r"Agent fix for issue ([1-9][0-9]*)")
-# Every status GitHub gives a run that hasn't finished. Its list takes one at a time. Among the
-# newest runs, any status but `completed` counts as unfinished, including one not listed here.
-UNFINISHED = ("requested", "waiting", "pending", "queued", "in_progress")
-LABEL = "preview"
+PLANS = ("deploy", "release", "review", "none")
 MARKER = "<!-- openantiquity-preview -->"
 COMMENTER = "github-actions[bot]"
 # GitHub's runner reads `::name::` at the start of a line, once leading whitespace is trimmed, and
@@ -238,17 +216,12 @@ def commit_or_nothing(value: str) -> str:
     return value if value == "" else commit(value)
 
 
-def pages(path: str, limit: int, under: str | None = None) -> tuple[list[Any], bool]:
+def pages(path: str, limit: int) -> tuple[list[Any], bool]:
     """Every entry of a list GitHub gives a page at a time, reading no more than `limit` pages,
-    and whether it stopped at the limit with more perhaps to come.
-
-    Some lists come as an object with the entries under one name: `under` is that name.
-    """
+    and whether it stopped at the limit with more perhaps to come."""
     found: list[Any] = []
     for page in range(1, limit + 1):
-        entries = json.loads(gh(f"{path}{'&' if '?' in path else '?'}per_page={PER_PAGE}&page={page}"))
-        if under is not None:
-            entries = nested(entries, under)
+        entries = json.loads(gh(f"{path}?per_page={PER_PAGE}&page={page}"))
         if not isinstance(entries, list):
             raise SystemExit(f"GitHub gave {type(entries).__name__} for {path}, not a list.")
         found.extend(entries)
@@ -332,8 +305,9 @@ def shapes_the_image(name: str) -> bool:
 
 
 def same_build(args: argparse.Namespace) -> bool:
-    """Whether a push left the build the slot serves as it was: only documents changed since the
-    commit the slot serves. Building is always safe, so any doubt is a no.
+    """Whether a push or a go-ahead leaves the build the slot serves as it is: only documents changed
+    since the commit the slot serves, or, for a go-ahead, the slot serves the head itself. A go-ahead's
+    run keeps a build on its first attempt alone. Building is always safe, so any doubt is a no.
 
     The comparison is with what the slot serves, never with the push's `before`: a run for an earlier
     push may have done nothing, or failed. GitHub's three-dot comparison lists what changed since the
@@ -341,8 +315,14 @@ def same_build(args: argparse.Namespace) -> bool:
     are exactly what changed. After a force-push they would leave out what the served commit had and
     the head dropped.
     """
-    if args.action != "synchronize":
-        say(f"A run for {args.action!r} builds: only a push can leave the build as it was.")
+    if args.action not in ("synchronize", REVIEW):
+        say(f"A run for {args.action!r} builds: only a push or a go-ahead can leave the build as it was.")
+        return False
+    if args.action == REVIEW and args.attempt != "1":
+        # Any maintainer's go-ahead naming the head deploys, so every later review of it starts a run
+        # that would build. A first attempt may keep the build. A later attempt, which only the owner
+        # can take past `decide`, never does: it is how the owner builds a commit again.
+        say("This isn't the first attempt of a go-ahead's run, or may not be, so the preview is built.")
         return False
     if not COMMIT.fullmatch(args.serves) or not COMMIT.fullmatch(args.head):
         say("The served commit or the head isn't a whole commit id, so the preview is built.")
@@ -351,7 +331,10 @@ def same_build(args: argparse.Namespace) -> bool:
         say("The pull request's number isn't one, so the preview is built.")
         return False
     if args.serves == args.head:
-        say("The slot already serves the head, and a run again for it builds it again.")
+        if args.action == REVIEW:
+            say("The slot already serves the head, so a go-ahead for it keeps it.")
+            return True
+        say("The slot already serves the head, and a push's run again for it builds it again.")
         return False
     try:
         repo = repository()
@@ -430,152 +413,202 @@ def stale(repo: str, now: dict[str, Any], head: str) -> str | None:
     return None
 
 
-def unfinished_fix_runs(repo: str) -> list[Any]:
-    """The fix workflow's runs that haven't finished, read two ways, so a run may be here twice.
+def heads(repo: str, head: str) -> str | None:
+    """The number of the one open pull request into `main` whose head is `head` in this repository, or
+    None when there isn't exactly one, or GitHub doesn't say. Any doubt is a None.
 
-    GitHub's list by status lags a run's change of status: in a trial a run in its first seconds was
-    under none, while the list with no filter gave its status correctly. So the newest runs are read
-    whatever their status, and the lists by status reach the unfinished runs older than those.
+    CI's run for a review names its head commit, and nothing else in that event is trusted: the pull
+    requests it lists may be none, or one it doesn't belong to, and a fork's author chooses its branch's
+    name. So the commit is only a key, and every entry is checked as GitHub gives it now.
     """
-    path = f"repos/{repo}/actions/workflows/{FIX_WORKFLOW}/runs"
-    newest, _ = pages(path, 1, "workflow_runs")
-    found = [run for run in newest if nested(run, "status") != "completed"]
-    for status in UNFINISHED:
-        runs, cut_off = pages(f"{path}?status={status}", RUNS_PAGES, "workflow_runs")
-        if cut_off:
-            raise SystemExit(f"GitHub lists more fix runs that are {status} than this reads.")
-        found.extend(runs)
-    return found
-
-
-def held_by_a_fix_run(repo: str, head_ref: str) -> bool:
-    """Whether a fix run that may write the head branch hasn't finished. Any doubt is a yes."""
-    if not head_ref.lower().startswith(AGENT_BRANCHES):
-        return False
     try:
-        runs = unfinished_fix_runs(repo)
+        entries, cut_off = pages(f"repos/{repo}/commits/{head}/pulls", 1)
     except (SystemExit, json.JSONDecodeError) as failed:
-        say(f"GitHub didn't list the fix runs that haven't finished, so the preview waits: {failed}")
-        return True
-    named = ISSUE_BRANCH.fullmatch(head_ref)
-    for run in runs:
-        event = nested(run, "event")
-        if isinstance(event, str) and EVENT.fullmatch(event) and event != FIX_EVENT:
-            say(f"A run of {FIX_WORKFLOW} for a {event} event isn't a fix run, so it holds nothing.")
+        say(f"GitHub didn't list the pull requests the commit belongs to, so nothing is done: {failed}")
+        return None
+    if cut_off:
+        say(f"GitHub lists {PER_PAGE} pull requests or more for the commit, so nothing is done.")
+        return None
+    found: list[str] = []
+    for entry in entries:
+        number = nested(entry, "number")
+        if not isinstance(number, int) or isinstance(number, bool) or number < 1:
             continue
-        # A title is never printed: without `main`'s it is an issue's, which anyone writes.
-        title = nested(run, "display_title")
-        titled = FIX_RUN_TITLE.fullmatch(title) if isinstance(title, str) else None
-        if titled is None:
-            say("A fix run that hasn't finished doesn't say which issue it is for, so the preview waits.")
-            return True
-        if named is None:
-            say("The head branch isn't an issue's and a fix run hasn't finished, so the preview waits.")
-            return True
-        if titled[1] == named[1]:
-            say(f"The fix run for issue {named[1]} hasn't finished, so the preview waits for it.")
-            return True
-    return False
+        if gone_from_main(entry) is None and stale(repo, entry, head) is None:
+            found.append(str(number))
+    if len(found) != 1:
+        say(
+            f"The commit is the head of {len(found)} open pull requests into {BASE} here, so nothing is done."
+        )
+        return None
+    return found[0]
 
 
-class Verdict(NamedTuple):
-    """A review that says yes or no: when it was sent, who sent it, and what it has against the head."""
+class Review(NamedTuple):
+    """A review that was sent, as the list gives it."""
 
     sent: str
-    login: str
-    # Nothing, for an approval that names the head.
-    against: str
+    # None for an account since deleted.
+    login: str | None
+    # An approval, or a comment whose first line is the command.
+    approval: bool
+    command: bool
+    names_head: bool
+    entry: dict[str, Any]
+
+    @property
+    def shaped(self) -> bool:
+        return self.approval or self.command
 
 
-def approved(repo: str, pr: str, head: str) -> bool:
-    """Whether the last review a maintainer sent is an approval that names `head`. Any doubt is a no.
+# What the reviews say of the head.
+GO = "go"
+ANOTHER = "another"
+NO = "no"
 
-    GitHub records a review against the pull request's head as it is when the review is sent,
-    whatever the page showed, and the review keeps that commit. So a push after an approval leaves
-    it naming another commit. A plain comment gives no verdict and is passed over. A review by
-    anyone but a maintainer decides nothing, though `REVIEWERS_ASKED` such reviewers since a
-    maintainer's last review end the search with a no. Any other review a maintainer sent later, a
-    dismissed approval among them, withdraws the approval.
+
+def is_command(body: str | None) -> bool:
+    """Whether a comment's first line is the command, with nothing before it on the line, in its case."""
+    return body is not None and LINE_END.split(body, maxsplit=1)[0].rstrip() == GO_AHEAD
+
+
+def never_edited(review: Review) -> bool:
+    """Whether GraphQL says the review was never edited. Any doubt is a no.
+
+    The list gives a review's body as it is now, and someone with write access may be able to edit
+    another person's review. So a command counts only when its review's `lastEditedAt` is there and
+    null. An approval needs no such check: its state can't be edited into being.
     """
-    try:
-        entries, cut_off = pages(f"repos/{repo}/pulls/{pr}/reviews", REVIEW_PAGES)
-    except (SystemExit, json.JSONDecodeError) as failed:
-        say(f"GitHub didn't list the pull request's reviews, so nothing is approved: {failed}")
+    number, node = nested(review.entry, "id"), nested(review.entry, "node_id")
+    if not isinstance(number, int) or isinstance(number, bool) or not isinstance(node, str):
+        say(f"{review.login}'s command has no ids that can be read, so it isn't a go-ahead.")
         return False
-    if cut_off:
+    if not NODE_ID.fullmatch(node):
+        say(f"{review.login}'s command has a GraphQL id of the wrong shape, so it isn't a go-ahead.")
+        return False
+    try:
+        answer = json.loads(gh("graphql", "-f", f"query={EDITED_QUERY}", "-f", f"id={node}"))
+    except (GhError, json.JSONDecodeError) as failed:
         say(
-            f"The pull request has {REVIEW_PAGES * PER_PAGE} reviews or more, and no more are read, so "
-            "nothing is approved."
+            f"GitHub didn't say whether {review.login}'s command was edited, so it isn't a go-ahead: {failed}"
         )
         return False
-    verdicts: list[Verdict] = []
-    for entry in entries:
-        state, sent, user = nested(entry, "state"), nested(entry, "submitted_at"), nested(entry, "user")
-        if state == "PENDING":
-            # A draft nobody has sent, so it has no time and gives no verdict. GitHub lists one only
-            # for whoever is writing it.
-            continue
-        login = nested(user, "login")
-        unread = not isinstance(state, str) or not isinstance(sent, str) or not SENT.fullmatch(sent)
-        if unread or (user is not None and not isinstance(login, str)):
-            say("GitHub listed a review that can't be read, so nothing is approved.")
-            return False
-        # A plain comment gives no verdict. No user is an account since deleted, which is nobody's
-        # maintainer.
-        if state == "COMMENTED" or user is None:
-            continue
-        if state != "APPROVED":
-            against = "it isn't an approval"
-        elif nested(entry, "commit_id") != head:
-            against = "it approves another commit"
-        else:
-            against = ""
-        verdicts.append(Verdict(sent, login, against))
-    # The newest first. Of two sent in the same second, the one with something against the head
-    # counts as the later.
-    newest_first = sorted(verdicts, key=lambda verdict: (verdict.sent, verdict.against != ""), reverse=True)
-    others: set[str] = set()
-    for verdict in newest_first:
-        if len(others) == REVIEWERS_ASKED:
-            say(
-                f"{REVIEWERS_ASKED} people who aren't maintainers have reviewed since a maintainer last "
-                "did, and no more are asked about, so nothing is approved."
-            )
-            return False
-        if not is_maintainer(repo, verdict.login):
-            others.add(verdict.login)
-            continue
-        if verdict.against:
-            say(
-                f"The last review a maintainer sent is {verdict.login}'s, and {verdict.against}, so "
-                "nothing is approved."
-            )
-            return False
-        say(f"{verdict.login} approved the head, in the last review a maintainer sent.")
-        return True
-    say("No maintainer has reviewed the pull request, so nothing is approved.")
-    return False
-
-
-def needs_approval(repo: str, agent: bool, author: str) -> bool:
-    """Whether the label alone says too little: the head branch is an agent's, and someone other than
-    a maintainer opened the pull request. A maintainer's own keeps the label alone, since GitHub lets
-    nobody approve their own pull request."""
-    if not agent or is_maintainer(repo, author):
+    found = nested(answer, "data", "node")
+    if (
+        not isinstance(found, dict)
+        or found.get("__typename") != "PullRequestReview"
+        or found.get("databaseId") != number
+        or isinstance(found.get("databaseId"), bool)
+    ):
+        say(
+            f"GitHub's answer about {review.login}'s command isn't about that review, so it isn't a go-ahead."
+        )
         return False
-    say(
-        f"Someone other than a maintainer opened the pull request from a branch under {AGENT_BRANCHES}, "
-        "so a preview needs a maintainer's approval of the head."
-    )
+    if "lastEditedAt" not in found or found["lastEditedAt"] is not None:
+        say(f"{review.login}'s command was edited, or may have been, so it isn't a go-ahead.")
+        return False
     return True
 
 
+def sent_reviews(repo: str, pr: str, head: str) -> list[Review] | None:
+    """The reviews sent on the pull request, a draft passed over, or None when the list fails, can't be
+    read, or fills every page read."""
+    try:
+        entries, cut_off = pages(f"repos/{repo}/pulls/{pr}/reviews", REVIEW_PAGES)
+    except (SystemExit, json.JSONDecodeError) as failed:
+        say(f"GitHub didn't list the pull request's reviews, so there is no go-ahead: {failed}")
+        return None
+    if cut_off:
+        say(
+            f"The pull request has {REVIEW_PAGES * PER_PAGE} reviews or more, and no more are read, so "
+            "there is no go-ahead."
+        )
+        return None
+    sent: list[Review] = []
+    for entry in entries:
+        state, at, user = nested(entry, "state"), nested(entry, "submitted_at"), nested(entry, "user")
+        if state == "PENDING":
+            # A draft nobody has sent, so it has no time. GitHub lists one only for whoever writes it.
+            continue
+        login, body = nested(user, "login"), nested(entry, "body")
+        unread = not isinstance(state, str) or not isinstance(at, str) or not SENT.fullmatch(at)
+        unread = unread or (user is not None and not isinstance(login, str))
+        if unread or (state == "COMMENTED" and not isinstance(body, (str, type(None)))):
+            say("GitHub listed a review that can't be read, so there is no go-ahead.")
+            return None
+        command = state == "COMMENTED" and is_command(body)
+        names_head = nested(entry, "commit_id") == head
+        sent.append(Review(at, login, state == "APPROVED", command, names_head, entry))
+    return sent
+
+
+def go_ahead(repo: str, pr: str, head: str) -> str:
+    """`GO` when some review on the pull request is a maintainer's go-ahead naming `head`, `ANOTHER` when
+    none is and the newest review sent is a maintainer's go-ahead naming another commit, and `NO`
+    otherwise. Any doubt is a `NO`. A body is never printed.
+
+    GitHub replaces a waiting run with a newer one, so the run for a go-ahead may never read the list,
+    and a later review's run reads it instead. So the state decides and not which event came: a review
+    sent after a go-ahead, a maintainer's own included, doesn't cancel it. The go-ahead-shaped reviews
+    of the head are tried newest first, and GitHub is asked about at most `REVIEWERS_ASKED` who aren't
+    maintainers. A command counts only if it was never edited (`never_edited`).
+
+    `ANOTHER` lets the comment tell a maintainer whose page was stale to reload: GitHub records a
+    review against the head as it is when it is sent, and the review keeps that commit.
+    """
+    sent = sent_reviews(repo, pr, head)
+    if sent is None:
+        return NO
+    others: set[str] = set()
+    for review in sorted(sent, key=lambda review: review.sent, reverse=True):
+        if not (review.shaped and review.names_head) or review.login is None:
+            continue
+        if review.login in others:
+            continue
+        if len(others) == REVIEWERS_ASKED:
+            say(
+                f"{REVIEWERS_ASKED} people who aren't maintainers have sent go-ahead-shaped reviews of the "
+                "head, and no more are asked about, so there is no go-ahead."
+            )
+            return NO
+        if not is_maintainer(repo, review.login):
+            others.add(review.login)
+            continue
+        if review.command and not never_edited(review):
+            continue
+        say(f"{review.login}'s go-ahead names the head.")
+        return GO
+    return another(repo, sent)
+
+
+def another(repo: str, sent: list[Review]) -> str:
+    """`ANOTHER` when the newest review sent, alone in its second, is a maintainer's go-ahead naming
+    another commit, and was never edited if it is a command. Otherwise `NO`."""
+    if not sent:
+        say("No review names the head as a go-ahead, so there is none.")
+        return NO
+    newest = max(review.sent for review in sent)
+    (last, *others) = [review for review in sent if review.sent == newest]
+    if others or not last.shaped or last.names_head or last.login is None:
+        say("No maintainer's go-ahead names the head.")
+        return NO
+    if not is_maintainer(repo, last.login):
+        say(f"The newest review is {last.login}'s, not a maintainer's, so it asks for nothing.")
+        return NO
+    if last.command and not never_edited(last):
+        return NO
+    say(f"The newest review is {last.login}'s go-ahead, and it names another commit than the head.")
+    return ANOTHER
+
+
 def plan(repo: str, args: argparse.Namespace) -> str:
-    """What the run does. Releasing is always safe, so a run in doubt releases."""
+    """What the run does. A run for a review does what a push's does, with the go-ahead in place of
+    who is behind the event. Releasing a pull request GitHub says is closed or off `main` is always
+    safe, so a run in doubt about one releases. The pull request is read once."""
     if args.action == "closed":
         say("The pull request is closed, so its preview is released.")
         return "release"
-    if args.action not in AUTOMATIC and args.action != "labeled":
+    if args.action not in AUTOMATIC and args.action != REVIEW:
         say(f"A run for {args.action!r} does nothing.")
         return "none"
     now = current(repo, args.pr)
@@ -583,6 +616,11 @@ def plan(repo: str, args: argparse.Namespace) -> str:
     if gone is not None:
         say(f"The pull request has no preview now: {gone}, so its preview is released.")
         return "release"
+    if args.action == REVIEW:
+        found = heads(repo, args.head)
+        if found != args.pr:
+            say(f"The commit isn't the head of pull request {args.pr} alone, so this run does nothing.")
+            return "none"
     why = stale(repo, now, args.head)
     if why is not None:
         say(f"This run is stale: {why}, so it does nothing and a later run speaks for the pull request.")
@@ -590,23 +628,13 @@ def plan(repo: str, args: argparse.Namespace) -> str:
     if not more_than_documents(repo, args.pr):
         say("Only documents changed, so there is no preview.")
         return "release"
-    # Lower case, so it holds whether or not the ruleset's pattern minds the case of a name.
-    agent = args.head_ref.lower().startswith(AGENT_BRANCHES)
-    if args.action == "labeled":
-        if not all_maintainers(repo, [args.sender, args.actor]):
-            return "review" if needs_approval(repo, agent, args.author) else "ask"
-        if held_by_a_fix_run(repo, args.head_ref):
-            return "wait"
-        # The one place the reviews are read. A push, or a label that isn't a maintainer's, deploys
-        # nothing whatever they say.
-        if needs_approval(repo, agent, args.author) and not approved(repo, args.pr, args.head):
-            return "review"
+    if args.action == REVIEW:
+        verdict = go_ahead(repo, args.pr, args.head)
+        return {GO: "deploy", ANOTHER: "review"}.get(verdict, "none")
+    if all_maintainers(repo, [args.sender, args.actor, args.author]):
         return "deploy"
-    may = all_maintainers(repo, [args.sender, args.actor, args.author])
-    if not agent:
-        return "deploy" if may else "ask"
-    say(f"The head branch is under {AGENT_BRANCHES}, so a preview waits for the {LABEL} label.")
-    return "review" if needs_approval(repo, agent, args.author) else "ask"
+    say("Someone who isn't a maintainer is behind the event, so a preview waits for a go-ahead.")
+    return "review"
 
 
 def comment_text(
@@ -631,35 +659,34 @@ def comment_text(
                 False,
             )
         return f"At {link} this pull request changes only documents, so it has no preview.", False
-    if args.plan == "ask":
+    if args.plan == "review" and args.action == REVIEW:
         text = (
-            f"A preview of {link} waits for a maintainer, who adds the `{LABEL}` label once they have "
-            "read that commit and, for an agent's branch, once the agent's run has finished."
+            f"The newest review is a go-ahead for another commit, not {link}, the head now. A maintainer "
+            f"reloads the page, reads that commit, and sends the review again: one whose first line is "
+            f"`{GO_AHEAD}`, or an approval. GitHub records a review against the newest commit when it is "
+            "sent."
         )
         return text, True
     if args.plan == "review":
         text = (
-            f"A preview of {link} waits for a maintainer, who approves that commit in a review and then "
-            f"adds the `{LABEL}` label. GitHub records a review against the newest commit when it is "
-            "sent, so they reload the page before they send it."
-        )
-        return text, True
-    if args.plan == "wait":
-        text = (
-            f"A fix run may still be writing this pull request's branch, so {link} has no preview. Once "
-            f"that run has finished, a maintainer reads the branch's last commit and adds the `{LABEL}` "
-            "label again. When someone other than a maintainer opened the pull request, a maintainer "
-            "approves that commit in a review first."
+            f"A preview of {link} waits for a maintainer. Once they have read that commit, they send a "
+            f"review whose first line is `{GO_AHEAD}`. On someone else's pull request an approval does too, "
+            "since GitHub lets nobody approve their own. GitHub records a review against the newest commit "
+            "when it is sent, so they reload the page first."
         )
         return text, True
     if args.plan == "deploy":
         if args.slots_result == "success" and args.full == "true":
             text = (
                 f"All ten previews are taken, so {link} has none. Once another pull request closes, a "
-                f"push by a maintainer or the `{LABEL}` label gives it one."
+                "maintainer's go-ahead naming its head, or a maintainer's push to their own pull request, "
+                "gives it one."
             )
             return text, True
-        # `slots` kept the preview, so `deploy` was skipped, as it is when it fails to start.
+        # `slots` kept the preview, so `deploy` was skipped, as it is when it fails to start. A go-ahead
+        # for the head the slot already serves keeps the head's own build.
+        if args.slots_result == "success" and args.kept == args.head and args.url:
+            return f"Preview of {link}: {args.url}\n\n{NIGHTLY}", True
         if args.slots_result == "success" and kept_link and args.url:
             text = (
                 f"At {link} the preview at {args.url} still serves the build of {kept_link}, because "
@@ -708,15 +735,6 @@ def comment(repo: str, args: argparse.Namespace) -> None:
         gh("--method", "POST", f"repos/{repo}/issues/{args.pr}/comments", "-f", f"body={body}")
 
 
-def unlabel(repo: str, pr: str) -> None:
-    try:
-        gh("--method", "DELETE", f"repos/{repo}/issues/{pr}/labels/{LABEL}")
-    except GhError as failed:
-        if "HTTP 404" not in str(failed.code):
-            raise
-        say(f"The {LABEL} label was already off pull request {pr}.")
-
-
 class Parser(argparse.ArgumentParser):
     """argparse, with its errors said through `say`: an error quotes back the value it refused."""
 
@@ -731,16 +749,23 @@ def build_parser() -> argparse.ArgumentParser:
         prog="preview_pr.py", description="Decide what a previews run does, and write its comment."
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    plan_parser = commands.add_parser(
-        "plan", help="what the run does: deploy, release, ask, review, wait or none"
+    plan_parser = commands.add_parser("plan", help="what the run does: deploy, release, review or none")
+    plan_parser.add_argument(
+        "--action",
+        required=True,
+        help=f"the pull request event's action, or {REVIEW} for CI's run for a review",
     )
-    plan_parser.add_argument("--action", required=True, help="the pull request event's action")
-    plan_parser.add_argument("--sender", required=True, help="who sent the event")
-    plan_parser.add_argument("--actor", required=True, help="who started this run, or re-ran it")
-    plan_parser.add_argument("--author", required=True, help="who opened the pull request")
-    plan_parser.add_argument("--head-ref", required=True, help="the head branch's name, never printed")
+    plan_parser.add_argument("--sender", required=True, help="who sent the event; not read for a review")
+    plan_parser.add_argument(
+        "--actor", required=True, help="who started this run, or re-ran it; not read for a review"
+    )
+    plan_parser.add_argument(
+        "--author", required=True, help="who opened the pull request; not read for a review"
+    )
     plan_parser.add_argument("--head", type=commit, required=True, help="the event's head commit, in full")
-    plan_parser.add_argument("--pr", type=pull_request, required=True)
+    plan_parser.add_argument(
+        "--pr", type=pull_request, required=True, help="for a review, the number the run's group names"
+    )
     comment_parser = commands.add_parser("comment", help="write or edit the preview's comment")
     comment_parser.add_argument("--pr", type=pull_request, required=True)
     comment_parser.add_argument("--head", type=commit, required=True, help="the event's head commit, in full")
@@ -758,10 +783,8 @@ def build_parser() -> argparse.ArgumentParser:
     same_parser.add_argument("--pr", required=True, help="the pull request's number")
     same_parser.add_argument("--serves", required=True, help="the commit the slot's app serves, in full")
     same_parser.add_argument("--head", required=True, help="the event's head commit, in full")
-    same_parser.add_argument("--action", required=True, help="the pull request event's action")
-    commands.add_parser("unlabel", help=f"take the {LABEL} label off").add_argument(
-        "--pr", type=pull_request, required=True
-    )
+    same_parser.add_argument("--action", required=True, help="the pull request event's action, or review")
+    same_parser.add_argument("--attempt", required=True, help="the run's attempt, from 1")
     return parser
 
 
@@ -795,10 +818,9 @@ def dispatch(argv: Sequence[str] | None) -> int:
         chosen = plan(repo, args)
         assert chosen in PLANS, chosen
         print(f"plan={chosen}")
-    elif args.command == "comment":
-        comment(repo, args)
     else:
-        unlabel(repo, args.pr)
+        assert args.command == "comment", args.command
+        comment(repo, args)
     return 0
 
 

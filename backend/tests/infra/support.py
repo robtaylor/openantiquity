@@ -17,6 +17,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -196,8 +197,8 @@ def is_code(line: str) -> bool:
 WORKFLOW_FILES = sorted([*WORKFLOWS_DIR.glob("*.yml"), *WORKFLOWS_DIR.glob("*.yaml")])
 
 
-def writes(permissions: Any, scope: str | None = None) -> bool:
-    """Whether a `permissions:` value grants a write, to `scope` when one is named.
+def writes(permissions: Any) -> bool:
+    """Whether a `permissions:` value grants a write.
 
     None, no `permissions:` at either level, counts as a write, since a repository's default token may
     write.
@@ -207,7 +208,7 @@ def writes(permissions: Any, scope: str | None = None) -> bool:
     if isinstance(permissions, str):
         return permissions == "write-all"
     if isinstance(permissions, dict):
-        return "write" in permissions.values() if scope is None else permissions.get(scope) == "write"
+        return "write" in permissions.values()
     return False
 
 
@@ -337,6 +338,176 @@ def event_only_gate(job: dict[str, Any]) -> bool:
         for name in re.findall(r"[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+", QUOTED.sub("", inner))
     ]
     return bool(read) and all(EVENT_ONLY_NAMES.fullmatch(name) for name in read)
+
+
+# --- a reader of GitHub's expressions -------------------------------------------------------------
+
+# Written from GitHub's documentation ("Evaluate expressions in workflows and actions"). It compares
+# strings without case, as GitHub does, and gives null for a property that isn't there.
+# `test_ci_workflow.py` and `test_preview_workflow.py` read the workflows' own text with it, and
+# `test_ci_workflow.py` tests it.
+
+TOKEN = re.compile(
+    r"\s*(?:(?P<string>'(?:[^']|'')*')|(?P<number>\d+)|(?P<op>==|!=|&&|\|\||[!(),])"
+    r"|(?P<name>[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])*))"
+)
+
+
+def tokens(text: str) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    at = 0
+    end = len(text.rstrip())
+    while at < end:
+        match = TOKEN.match(text, at)
+        assert match is not None, f"the reader doesn't know {text[at:]!r}"
+        kind = match.lastgroup
+        assert kind is not None
+        found.append((kind, match.group(kind)))
+        at = match.end()
+    return found
+
+
+def number_of(value: Any) -> float:
+    """GitHub's conversion to a number, for comparing values of two types: null and an empty string are
+    0, a string that isn't a number is NaN, which equals nothing."""
+    if value is None or value == "":
+        return 0.0
+    if isinstance(value, bool):
+        return 1.0 if value else 0.0
+    if isinstance(value, int | float):
+        return float(value)
+    try:
+        return float(value)
+    except ValueError:
+        return math.nan
+
+
+def text_of(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def equal(left: Any, right: Any) -> bool:
+    if isinstance(left, str) and isinstance(right, str):
+        return left.lower() == right.lower()
+    if type(left) is type(right):
+        return left == right
+    return number_of(left) == number_of(right)
+
+
+def truthy(value: Any) -> bool:
+    return value not in (None, False, 0, "") and not (isinstance(value, float) and math.isnan(value))
+
+
+class Reader:
+    """Reads one expression against `contexts`, as GitHub would."""
+
+    def __init__(self, text: str, contexts: dict[str, Any]) -> None:
+        self.tokens = tokens(text)
+        self.at = 0
+        self.contexts = contexts
+
+    def peek(self) -> tuple[str, str] | None:
+        return self.tokens[self.at] if self.at < len(self.tokens) else None
+
+    def take(self, value: str | None = None) -> tuple[str, str]:
+        token = self.peek()
+        assert token is not None, "the expression ends too soon"
+        assert value is None or token[1] == value, f"expected {value!r}, found {token[1]!r}"
+        self.at += 1
+        return token
+
+    def whole(self) -> Any:
+        value = self.either()
+        assert self.peek() is None, f"the reader stopped at {self.peek()}"
+        return value
+
+    def either(self) -> Any:
+        value = self.both()
+        while self.peek() == ("op", "||"):
+            self.take()
+            right = self.both()
+            value = value if truthy(value) else right
+        return value
+
+    def both(self) -> Any:
+        value = self.compared()
+        while self.peek() == ("op", "&&"):
+            self.take()
+            right = self.compared()
+            value = right if truthy(value) else value
+        return value
+
+    def compared(self) -> Any:
+        """`!` binds tighter than a comparison, as in GitHub's runner: `!a == b` is `(!a) == b`."""
+        value = self.negated()
+        if self.peek() in (("op", "=="), ("op", "!=")):
+            _, op = self.take()
+            right = self.negated()
+            same = equal(value, right)
+            return same if op == "==" else not same
+        return value
+
+    def negated(self) -> Any:
+        if self.peek() == ("op", "!"):
+            self.take()
+            return not truthy(self.negated())
+        return self.single()
+
+    def single(self) -> Any:
+        kind, value = self.take()
+        if (kind, value) == ("op", "("):
+            inner = self.either()
+            self.take(")")
+            return inner
+        if kind == "string":
+            return value[1:-1].replace("''", "'")
+        if kind == "number":
+            return int(value)
+        assert kind == "name", f"unexpected {value!r}"
+        if self.peek() == ("op", "("):
+            return self.call(value)
+        if value in ("true", "false", "null"):
+            return {"true": True, "false": False, "null": None}[value]
+        found: Any = self.contexts
+        for part in re.findall(r"[A-Za-z_][A-Za-z0-9_-]*|\[\d+\]", value):
+            if part.startswith("["):
+                index = int(part[1:-1])
+                found = found[index] if isinstance(found, list) and index < len(found) else None
+            else:
+                found = found.get(part) if isinstance(found, dict) else None
+        return found
+
+    def call(self, name: str) -> Any:
+        self.take("(")
+        given = [self.either()]
+        while self.peek() == ("op", ","):
+            self.take()
+            given.append(self.either())
+        self.take(")")
+        if name == "startsWith":
+            return text_of(given[0]).lower().startswith(text_of(given[1]).lower())
+        if name == "format":
+            return re.sub(r"\{(\d+)\}", lambda m: text_of(given[1 + int(m[1])]), text_of(given[0]))
+        raise AssertionError(f"the reader doesn't know the function {name}")
+
+
+def evaluate(expression: str, contexts: dict[str, Any]) -> Any:
+    """The value of `${{ expression }}`, or of a bare expression as an `if:` holds."""
+    inner = expression.strip()
+    if inner.startswith("${{"):
+        assert inner.endswith("}}"), expression
+        assert inner.count("${{") == 1, expression
+        inner = inner[3:-2]
+    return Reader(inner, contexts).whole()
+
+
+def interpolated(template: str, contexts: dict[str, Any]) -> str:
+    """A string with each `${{ }}` in it replaced by its value, as a concurrency group is."""
+    return re.sub(r"\$\{\{(.*?)\}\}", lambda m: text_of(evaluate(m[1], contexts)), template)
 
 
 def secrets_named(value: Any) -> list[str]:

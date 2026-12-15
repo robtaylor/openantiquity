@@ -2,42 +2,47 @@
 # the real backend, the docs lint, and the deployment code. Third-party actions are pinned by commit; the comment
 # beside each says which release that commit is.
 #
-# CI waits for the owner on an agent's pull request: one whose head or base
-# branch starts `claude/`, in any case, and whose author isn't the
-# repository's owner, such as one the fix run opens as the machine account.
-# Nobody has read its code until then, and CI's runners have the open network.
+# CI waits for the owner on a pull request whose head or base branch starts
+# `claude/`, in any case: a branch the agent can push to. Nobody has read what
+# the agent pushed until then, and CI's runners have the open network.
 # `gate`'s output `run` decides from the event alone, and every other job runs
-# only on its yes:
+# only on its yes (Decision 0055):
 #
 #   push                  always
-#   pull_request          unless it is an agent's
-#   pull_request_review   only for an agent's, when the review is an approval,
-#                         the reviewer is the owner, and the review names the
-#                         pull request's head commit
+#   pull_request          when neither branch is under `claude/`, or when the
+#                         owner opened the pull request and sent the event.
+#                         So the agent's push to the owner's pull request waits
+#   pull_request_review   only for one with a branch under `claude/`, whoever
+#                         opened it, when the reviewer is the owner, the review
+#                         names the pull request's head commit, and it approves
+#                         it or its body starts `/preview`
 #
 # The owner stands for "maintainer" here, as docs/architecture/issue-agent.md
 # explains: a workflow expression can't ask GitHub for a role.
-# infra/preview_pr.py holds the same rule for previews, with the same
-# `claude/` prefix, which a test ties to this file. It asks GitHub for the
-# admin role where this compares with the owner, and reads the last review a
-# maintainer sent where this reads the one review that started the run.
+# infra/preview_pr.py holds the same go-ahead for previews, with the same
+# `/preview`, which a test ties to this file. It asks GitHub for the admin role
+# where this compares with the owner, reads every review on the pull request
+# where this reads the one review that started the run, and passes over a
+# `/preview` that was edited. An expression can only test
+# `startsWith`, without regard to case, so this is looser than the script,
+# which wants a review of kind "Comment" whose whole first line is `/preview`:
+# here `/PREVIEW` or `/previews` runs CI, and gives no preview. This takes the
+# command only from a review of kind "Comment"; an approval needs none.
 #
 # GitHub records a review against the pull request's head as it is when the
-# review is sent, not the commit the page showed. So an approval sent from a
-# page opened before a push approves the pushed commit, and CI runs it: reload
-# the page before approving, as for previews. A push after the approval is
-# sent runs nothing until an approving review of the owner's names its head.
+# review is sent, not the commit the page showed. So a review sent from a page
+# opened before a push names the pushed commit, and CI runs it: reload the page
+# before sending it, as for previews. A push by anyone but the owner after the
+# review runs nothing until another such review of the owner's names its head.
 # On a review every checkout takes the commit the review names, alone and not
 # merged with `main`, so `main`'s newer commits aren't in what is tested.
 #
 # A job the gate skips reports as passed, and GitHub counts a skipped job as a
-# success even for a required check. So an agent's pull request shows green
-# before CI has run, and these jobs must never be made required status checks.
-# Every review on any pull request, a comment-only one included, starts a run
-# whose jobs are all skipped.
-#
-# A pull request the owner opened from a `claude/` branch runs CI at once, and
-# on every later push to it, a fix run's included, as previews treat it.
+# success even for a required check. So such a pull request shows green before
+# CI has run, and these jobs must never be made required status checks. Every
+# review on any pull request, a comment-only one included, starts a run whose
+# jobs are all skipped unless it is a go-ahead, and that run starts the
+# previews' workflow on workflow_run, which acts only on a review's run.
 #
 # The rule lives in the pull request's own copy of this file, since GitHub
 # runs that copy for `pull_request` and `pull_request_review`. So it holds for
@@ -74,8 +79,10 @@
 # `only_documents` comes from main's script at a commit the event names,
 # comparing two commits the event names, and a comparison of two fixed commits
 # gives a re-run the same answer. Anyone with write access can re-run a
-# review's run while GitHub keeps it: it replays the commit the owner approved,
-# with no secrets.
+# review's run while GitHub keeps it: it replays the commit the owner's
+# go-ahead named, with no secrets. A re-run doesn't start the previews'
+# workflow again: GitHub's documentation says `requested` doesn't fire for
+# a re-run.
 name: CI
 
 on:
@@ -94,8 +101,8 @@ permissions:
 # fast-forwarded to it seconds later, and the pull request's run, created
 # after the merge, had `refs/heads/main` as its ref and cancelled the push's
 # run on `main`. A review is in a group of its own, named by the review, so a
-# review, a comment-only one included, never cancels the run a push or an
-# approval started.
+# review, a comment-only one included, never cancels the run a push or a
+# go-ahead started.
 concurrency:
   group: ci-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}${{ github.event_name == 'pull_request_review' && format('-review-{0}', github.event.review.id) || '' }}
   cancel-in-progress: true
@@ -111,16 +118,18 @@ jobs:
       run: >-
         ${{ (github.event_name == 'push'
         || (github.event_name == 'pull_request'
-        && !((startsWith(github.event.pull_request.head.ref, 'claude/')
+        && (!(startsWith(github.event.pull_request.head.ref, 'claude/')
         || startsWith(github.event.pull_request.base.ref, 'claude/'))
-        && github.event.pull_request.user.login != github.repository_owner))
+        || (github.event.pull_request.user.login == github.repository_owner
+        && github.event.sender.login == github.repository_owner)))
         || (github.event_name == 'pull_request_review'
         && (startsWith(github.event.pull_request.head.ref, 'claude/')
         || startsWith(github.event.pull_request.base.ref, 'claude/'))
-        && github.event.pull_request.user.login != github.repository_owner
-        && github.event.review.state == 'approved'
         && github.event.review.user.login == github.repository_owner
-        && github.event.review.commit_id == github.event.pull_request.head.sha))
+        && github.event.review.commit_id == github.event.pull_request.head.sha
+        && (github.event.review.state == 'approved'
+        || (github.event.review.state == 'commented'
+        && startsWith(github.event.review.body, '/preview')))))
         && 'yes' || 'no' }}
       # "yes" when every file the change touches is a document, and "no" when
       # the steps were skipped or wrote nothing. The suites skip only on "yes",

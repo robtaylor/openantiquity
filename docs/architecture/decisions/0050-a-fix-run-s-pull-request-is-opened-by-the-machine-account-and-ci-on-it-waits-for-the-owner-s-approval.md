@@ -2,7 +2,7 @@
 
 **Status:** Accepted (2026-12-15).
 
-**Current architecture:** [Issue agent, "Opening the pull request"](../issue-agent.md#opening-the-pull-request) and [Testing, "CI"](../testing.md#ci).
+**Current architecture:** [Issue agent, "Opening the pull request"](../issue-agent.md#opening-the-pull-request) and [Testing, "CI"](../testing.md#ci), whose gate [Decision 0055](0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md) changed.
 
 <!--
 Status words and their meaning: see README.md § Status legend.
@@ -20,7 +20,7 @@ Proposed, open the Context with one line on what the code does today.
 
 ## Context
 
-Before this decision a fix run pushed finished work to `claude/issue-N` and its comment carried a compare link. The owner opened each pull request under their own login, so none could carry an approval, and under [Decision 0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) the `preview` label alone deployed them. CI ran on them at once, on code nobody had read.
+Before this decision a fix run pushed finished work to `claude/issue-N` and its comment carried a compare link. The owner opened each pull request under their own login, so none could carry an approval, and under [Decision 0046](archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) the `preview` label alone deployed them. CI ran on them at once, on code nobody had read.
 
 The machine account had been a collaborator with write access since 2026-12-14.
 
@@ -60,5 +60,5 @@ On 2026-12-15, after two such runs on issue 27, the owner asked for a title that
 
 ## Links
 
-- [Decision 0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the approval rule for previews this one mirrors for CI
+- [Decision 0046](archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the approval rule for previews this one mirrors for CI
 - `docs/plans/ai-written-work-under-a-machine-account.md` — the machine-account plan, not yet on `main`

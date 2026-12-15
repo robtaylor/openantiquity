@@ -140,15 +140,6 @@ def test_a_workflow_with_no_permissions_counts_as_able_to_write() -> None:
     assert not writes("read-all")
 
 
-def test_a_write_to_one_thing_isnt_a_write_to_another() -> None:
-    assert writes({"contents": "write"}, "contents")
-    assert not writes({"issues": "write", "contents": "read"}, "contents")
-    assert not writes({"issues": "write"}, "contents")
-    assert writes(None, "contents")
-    assert writes("write-all", "contents")
-    assert not writes("read-all", "contents")
-
-
 def test_every_workflow_file_is_read() -> None:
     assert len(WORKFLOW_FILES) >= 8
     assert all(isinstance(path, Path) for path in WORKFLOW_FILES)

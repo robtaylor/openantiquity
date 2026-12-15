@@ -1,11 +1,11 @@
 # Decision 0046 — A preview of an agent's branch that someone other than a maintainer opened needs a maintainer's approval naming its head
 
-**Status:** Accepted (2026-12-13).
+**Status:** Superseded by Decision 0055 (2026-12-15).
 
-**Current architecture:** [infra/README.md, "Previews"](../../../infra/README.md#previews).
+**Current architecture:** [infra/README.md, "Previews"](../../../../infra/README.md#previews), under [Decision 0055](../0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md).
 
 <!--
-Status words and their meaning: see README.md § Status legend.
+Status words and their meaning: see ../README.md § Status legend.
 
 This record is immutable once accepted. Only the Status line and the
 Current architecture link change. When the code moves, edit the area doc.
@@ -22,7 +22,7 @@ Proposed, open the Context with one line on what the code does today.
 
 Before this decision the `preview` label deployed the head of any pull request, whatever its branch and author, when a maintainer added it. `infra/preview_pr.py plan` gave `wait` while a fix run that might write the branch hadn't finished, and that was the only check on which commit the maintainer had read.
 
-A preview runs the pull request's code at a public address, with a copy of the whole live database and the previews' sign-in secrets ([Decision 0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)). So the label was a maintainer's word that they had read the commit the comment named. The workflow couldn't check it, and a push between their reading and the label was deployed.
+A preview runs the pull request's code at a public address, with a copy of the whole live database and the previews' sign-in secrets ([Decision 0045](../0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)). So the label was a maintainer's word that they had read the commit the comment named. The workflow couldn't check it, and a push between their reading and the label was deployed.
 
 That gap was small while only two things could push to a branch under `claude/`: a maintainer, and a fix run, whose end can be seen. On 2026-12-10 the owner agreed that pull requests written by an AI should come from a GitHub account of their own, so that the owner could review them on GitHub, which lets nobody approve their own pull request. That account was to be a collaborator with write access, kept to branches under `claude/` by the repository's rulesets. A collaborator can push at any moment, and a maintainer's reviews are public, so whoever held the account could time a push for the seconds between an approval and the label.
 
@@ -74,6 +74,6 @@ The owner was the only maintainer, and no collaborator had been invited. A maint
 
 ## Links
 
-- [Decision 0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — what a preview is and what it holds
-- [`../../plans/issue-agent.md`](../../plans/issue-agent.md) — the fix run, and the follow-up this decision answers
-- [`../../plans/pull-request-previews.md`](../../plans/pull-request-previews.md) — how the previews' workflow was built
+- [Decision 0045](../0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — what a preview is and what it holds
+- [`../../../plans/issue-agent.md`](../../../plans/issue-agent.md) — the fix run, and the follow-up this decision answers
+- [`../../../plans/pull-request-previews.md`](../../../plans/pull-request-previews.md) — how the previews' workflow was built

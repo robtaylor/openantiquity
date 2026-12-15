@@ -3,51 +3,63 @@
 # infra/README.md, "Previews"). infra/preview_pr.py decides what a run does and
 # writes the comment, and infra/fly_previews.py does the work on Fly.
 #
-# GitHub runs `main`'s copy of this workflow on pull_request_target, never a
-# branch's, and every script that runs is `main`'s, checked out into
-# trusted/. Four jobs split the work by what each may hold:
+# GitHub runs `main`'s copy of this workflow on pull_request_target and on
+# workflow_run, never a branch's, and every script that runs is `main`'s,
+# checked out into trusted/. Four jobs split the work by what each may hold:
 #
 #   decide   no environment and no secret. Reads from GitHub who is behind
-#            the event, what the pull request changes and which fix runs
-#            haven't finished, and gives a plan: deploy, release, ask,
-#            review, wait or none
+#            the event, what the pull request changes and, for a review, its
+#            reviews, and gives a plan: deploy, release, review or none
 #   slots    the `preview` environment, and the eleven tokens in the two
 #            steps that release or claim a slot. The workflow's own token,
 #            which reads the repository, in the one step that runs
-#            `same-build`. Keeps a preview a push of documents alone leaves
-#            as it was. Never checks out the pull request. Records no
+#            `same-build`. Keeps a preview a push or a go-ahead leaves as
+#            it was. Never checks out the pull request. Records no
 #            deployment
 #   deploy   the `preview` environment, and the claimed slot's token alone.
 #            Skipped when `slots` kept the preview. Checks the pull
 #            request's head out into pr/ as data, hands that folder to Fly's
 #            builder, and wakes the preview. The one job that records a
 #            deployment, with the preview's address
-#   report   no secret. Takes the `preview` label off and writes the comment
+#   report   no secret. Writes the comment
 #
-# Who gets a preview. A maintainer has the admin role, as `infra/preview_pr.py`
-# says: write access isn't enough. On opened, reopened and synchronize, a
-# deploy needs the sender, whoever ran the run and the pull request's author
-# all to be maintainers, and a head branch outside `claude/`. Only the owner can push
-# outside `claude/`, so an agent's branch always waits for the label. On
-# labeled, a deploy needs the person who added the label, and whoever ran
-# the run, to be maintainers. The label is a maintainer's word that they
-# read the commit the comment names in full: the workflow can't check that
-# they did, and a push between their reading and the label is deployed. So
-# while a fix run that may write a branch under `claude/` hasn't finished,
-# the label on that branch deploys nothing, and is added again afterwards.
-# The list of a workflow's runs is public, so `decide` needs no permission
-# to read it.
-# A collaborator can push to a branch under `claude/` at any moment. So when
-# someone other than a maintainer opened the pull request from such a
-# branch, the label deploys the head only if the last review a maintainer
-# sent is an approval that names it (Decision 0046). `decide` reads the
-# reviews with the permission it has to read pull requests.
-# Closing releases the slot whoever closes it, and so does a run that finds
-# the pull request closed or its base moved off `main`. A pull request that
-# changes only documents gets no preview and gives up the one it had: only
-# Fly knows whether it holds one, so each of its runs releases. A run
-# whose head has since moved on does nothing, since a later run speaks for
-# the pull request. A pull request from a fork never runs a job.
+# Who gets a preview (Decision 0055). A maintainer has the admin role, as
+# `infra/preview_pr.py` says: write access isn't enough. On opened, reopened
+# and synchronize, a deploy needs the sender, whoever ran the run and the pull
+# request's author all to be maintainers, on any branch, `claude/` included.
+# Anything else gives `review`: nothing is built, and the comment says that a
+# maintainer's go-ahead starts it. A go-ahead is a review a maintainer sent
+# that names the head commit and is an approval, or a review of kind "Comment"
+# whose first line is `/preview` and that GraphQL says was never edited.
+# Opening or reopening is itself a maintainer's go-ahead for whatever the head
+# is then, an agent's commits included.
+#
+# How a review gets here. A run on pull_request_review has the pull request's
+# ref, refs/pull/N/merge, which the `preview` environment refuses, and
+# pull_request_target has no review type. So this workflow runs on
+# workflow_run, when CI's run is requested, and acts only when that run was
+# for pull_request_review. GitHub runs `main`'s copy for workflow_run, with
+# secrets, and doesn't fire `requested` for a re-run of CI. Nothing in that
+# event is trusted but the head commit, as a key: `plan` reads the pull
+# request the run's group names, releases it when GitHub says it is closed or
+# off `main`, checks that it is the one open pull request of this repository
+# into `main` whose head is that commit, and deploys when any review on it is
+# a maintainer's go-ahead naming that head. A waiting run is replaced by a
+# newer one, so a run reads GitHub's state and not its own event: a review sent
+# after a go-ahead doesn't cancel it. Such a run on its first attempt keeps a
+# slot that serves the head already. A later attempt, the owner's re-run,
+# builds it again. Every CI run starts a run here, and every job of one for
+# anything but a review is skipped. `decide` reads the reviews with the
+# permission it has to read pull requests, and asks GraphQL whether a
+# maintainer's `/preview` was edited.
+#
+# Closing releases the slot whoever closes it, and so does a run for a pull
+# request event that finds the pull request closed or its base moved off
+# `main`. A pull request that changes only documents gets no preview and
+# gives up the one it had: only Fly knows whether it holds one, so each of its
+# runs releases. A run whose head has since moved on does nothing, since a
+# later run speaks for the pull request. A pull request from a fork never runs
+# a job, and nor does a review of one.
 #
 # A push that changes only documents since the commit the slot serves keeps
 # the preview (Decision 0054; infra/README.md, "Documents alone"). The claim
@@ -56,9 +68,9 @@
 # and `same-build` compares it with the head, never with the push's
 # "before": a run for an earlier push may have done nothing or failed. A
 # pull request that changes a Dockerfile or an ignore file always builds.
-# Only a push is kept: opening, reopening and the label always build. A
-# preview kept records no deployment, and the comment names the commit whose
-# build it still serves.
+# Opening and reopening always build. A push, and a go-ahead's run on its
+# first attempt, can keep. A preview kept records no deployment, and the
+# comment names the commit whose build it still serves.
 #
 # Who can reach the tokens. The `preview` environment holds a deploy token
 # for each preview app and one for openantiquity-previews-db, none that
@@ -72,27 +84,41 @@
 # file's name from the tree, and what gh, fly or a database says. Once
 # deployed, a preview runs the pull request's code on Fly with that app's
 # secrets and reaches the other previews' databases and the template, as
-# Decision 0045 records.
+# Decision 0045 records. Event values reach a script only through `env:`.
 #
-# Runs for one pull request share a concurrency group, and a run for any
-# other label has a group of its own, so it can't take a waiting run's
-# place. What GitHub does with a group, and why the newest run leaves things
-# right, is in infra/README.md, "Runs that wait". Different pull requests run
-# at once: two that pick the same free slot can't both have it, because Fly
-# refuses a second database machine of the same name, and the script moves
-# the one refused to the next slot.
+# Runs for one pull request share a concurrency group named by its number,
+# whether a pull request event or CI's run for a review started them, so a
+# slot is never claimed twice at once. A review's run takes the number from
+# the pull requests CI's run lists, for the group alone, and `plan` does
+# nothing when the pull request it finds has another number. A wrong number
+# puts the run in another pull request's group, where it can replace a run
+# that waits there and then does nothing: that run's event is lost until the
+# next push or go-ahead. A missing number, as for a fork's review, gives the
+# run a group of its own, and so does CI's run for anything but a review.
+# Anyone may review a public pull request, so a stranger's review can replace
+# a run that waits for the same pull request in the same way. What GitHub does
+# with a group, and why the newest run leaves things right, is in
+# infra/README.md, "Runs that wait". Different pull requests run at once: two
+# that pick the same free slot can't both have it, because Fly refuses a
+# second database machine of the same name, and the script moves the one
+# refused to the next slot.
 name: Preview
 
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, closed, labeled]
+    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: [CI]
+    types: [requested]
 
 permissions: {}
 
 concurrency:
   group: >-
-    preview-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled'
-    && github.event.label.name != 'preview' && '-other-label' || '' }}
+    preview-${{ github.event.pull_request.number
+    || (github.event.workflow_run.event == 'pull_request_review'
+    && github.event.workflow_run.pull_requests[0].number)
+    || format('run-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -101,8 +127,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.action != 'labeled' || github.event.label.name == 'preview')
+      (github.event_name == 'pull_request_target' &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_review' &&
+      github.event.workflow_run.pull_requests[0].number)
     permissions:
       contents: read
       pull-requests: read
@@ -118,24 +146,23 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # The head branch's name and the author's login go to the script and
-      # nowhere else. A bot, a login GitHub doesn't know, or a failed call is
-      # a no.
+      # The author's login goes to the script and nowhere else. A bot, a
+      # login GitHub doesn't know, or a failed call is a no. For CI's run
+      # for a review the action is `review`, and the script reads neither
+      # the sender, the actor nor the author: the go-ahead names the commit.
       - name: Decide what the run does
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          ACTION: ${{ github.event.action }}
+          ACTION: ${{ github.event_name == 'workflow_run' && 'review' || github.event.action }}
           SENDER: ${{ github.event.sender.login }}
           ACTOR: ${{ github.triggering_actor }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
         run: >-
           python3 trusted/infra/preview_pr.py plan --action="$ACTION" --sender="$SENDER"
-          --actor="$ACTOR" --author="$AUTHOR" --head-ref="$HEAD_REF" --head="$HEAD_SHA"
-          --pr="$PR" >> "$GITHUB_OUTPUT"
+          --actor="$ACTOR" --author="$AUTHOR" --head="$HEAD_SHA" --pr="$PR" >> "$GITHUB_OUTPUT"
 
   slots:
     name: Claim or release a slot
@@ -155,7 +182,7 @@ jobs:
     permissions:
       contents: read
     env:
-      PR: ${{ github.event.pull_request.number }}
+      PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
     outputs:
       slot: ${{ steps.claim.outputs.slot }}
       url: ${{ steps.claim.outputs.url }}
@@ -221,7 +248,10 @@ jobs:
         run: python3 trusted/infra/fly_previews.py claim --pr "$PR" --github-output >> "$GITHUB_OUTPUT"
 
       # Gives build=no when only documents changed since the commit the
-      # slot serves, and build=yes otherwise. The comparison is with what
+      # slot serves, or, for a go-ahead on a run's first attempt, when the
+      # slot serves the head already, and build=yes otherwise. Any
+      # maintainer's go-ahead naming the head deploys, so without that every
+      # later review would build again. The comparison is with what
       # is served, never with the push's "before": a run for an earlier push
       # may have done nothing or failed. The step writes one of two fixed
       # lines itself, so nothing the script prints reaches the output, and
@@ -234,10 +264,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SERVES: ${{ steps.claim.outputs.serves }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          ACTION: ${{ github.event.action }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          ACTION: ${{ github.event_name == 'workflow_run' && 'review' || github.event.action }}
+          # A later attempt of a review's run builds the head the slot already serves.
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
-          if answer="$(timeout -k 10 120 python3 trusted/infra/preview_pr.py same-build --pr "$PR" --serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION")" && [ "$answer" = "build=no" ]; then
+          if answer="$(timeout -k 10 120 python3 trusted/infra/preview_pr.py same-build --pr "$PR" --serves "$SERVES" --head "$HEAD_SHA" --action "$ACTION" --attempt "$ATTEMPT")" && [ "$answer" = "build=no" ]; then
             echo "build=no" >> "$GITHUB_OUTPUT"
           else
             echo "build=yes" >> "$GITHUB_OUTPUT"
@@ -274,8 +306,8 @@ jobs:
     permissions:
       contents: read
     env:
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
       SLOT: ${{ needs.slots.outputs.slot }}
     steps:
       - name: Check out main
@@ -307,7 +339,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ github.repository }}
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           path: pr
           persist-credentials: false
           fetch-depth: 1
@@ -338,15 +370,15 @@ jobs:
     needs: [decide, slots, deploy]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # Not for a run the first job skipped: a fork's pull request, or another label. Nor for
-    # someone else's re-run, which would write a comment about jobs that were skipped for it.
+    # Not for a run the first job skipped: a fork's pull request, or CI's run for anything but a
+    # review. Nor for someone else's re-run, which would write a comment about jobs that were skipped for it.
     if: ${{ !cancelled() && needs.decide.result != 'skipped' && (github.run_attempt == 1 || github.triggering_actor == github.repository_owner) }}
     permissions:
       contents: read
       pull-requests: write
     env:
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -357,13 +389,6 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # Whatever happened, so a maintainer can add it again for the next commit.
-      - name: Take the preview label off
-        if: github.event.action == 'labeled'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 trusted/infra/preview_pr.py unlabel --pr="$PR"
-
       # One comment, found by the marker on its first line, made once and
       # edited after. A pull request with no comment yet gets one only when
       # there is something to say about its preview.
@@ -371,7 +396,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-          ACTION: ${{ github.event.action }}
+          ACTION: ${{ github.event_name == 'workflow_run' && 'review' || github.event.action }}
           PLAN: ${{ needs.decide.outputs.plan }}
           SLOTS_RESULT: ${{ needs.slots.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}

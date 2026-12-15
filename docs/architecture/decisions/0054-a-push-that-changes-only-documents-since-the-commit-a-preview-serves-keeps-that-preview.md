@@ -64,5 +64,5 @@ Five things about the workflow shaped where the check could go.
 ## Links
 
 - [Decision 0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — what a preview is, and the four jobs this changes
-- [Decision 0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the approval rule, which a `review` or `ask` plan keeps away from `slots`
+- [Decision 0046](archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the approval rule, which a `review` or `ask` plan keeps away from `slots`
 - [`../../plans/pull-request-previews.md`](../../plans/pull-request-previews.md) — how the previews were built

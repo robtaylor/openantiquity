@@ -1,6 +1,6 @@
 # Plan — Pull-request previews: a maintainer's pull request deploys a preview of the whole site
 
-**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. One thing is open: no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site.
+**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. Two things are open: no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and WS8, the go-ahead review in place of the `preview` label, isn't on `main`.
 
 <!--
 Status lifecycle:
@@ -85,7 +85,7 @@ Each answer goes in the spike's Findings as it is found. Decision 0045 has been 
 - `infra/fly_previews.py`: take the lowest free app for a pull request, fork the template and start its database, deploy, and give the app up. Which pull request holds an app is read from Fly, from what its machines carry, and kept nowhere else.
 - `infra/fly/preview.toml`: the web app's settings for a preview. One machine, suspended when idle. `backend/tests/infra/test_fly_config.py` starts the application's settings from it, as it does from `fly.toml`.
 - `.github/workflows/preview.yml`:
-  - on `pull_request_target`, for `opened`, `reopened`, `synchronize`, `closed` and `labeled`, so that `main`'s copy runs (WS7);
+  - on `pull_request_target`, for `opened`, `reopened`, `synchronize` and `closed`, and on `workflow_run` for CI's run for a review, so that `main`'s copy runs (WS7). It ran on `labeled` too until the `preview` label was retired on 2026-12-15;
   - only when the pull request's branch is in this repository;
   - in a `preview` environment that holds the tokens;
   - one run at a time for each pull request. Different pull requests run at once, and two can't take the same app because Fly refuses a second database machine of the same name. One group for all pull requests would lose events, because GitHub cancels a waiting run when another joins the group;
@@ -182,7 +182,7 @@ Decision 0045 accepted that the workflow ran the pull request's own copy of the 
 **Deliverables:**
 
 - `preview.yml` on `pull_request_target`, in four jobs. `decide` holds no secret and runs `infra/preview_pr.py plan`. `slots` holds the eleven tokens in the two steps that release and claim, and never checks out the pull request. `deploy` holds the claimed slot's token alone, checks the head commit out into `pr/` with no credentials, and hands that folder to Fly's builder. `report` holds no secret, takes the label off and writes the comment. Every job runs only `main`'s scripts.
-- `plan` releases a pull request that is closed, has a base other than `main`, or changes only documents. It deploys on its own only when the sender, whoever ran the run and the author are maintainers and the branch isn't under `claude/` in any case. Anything else waits for a maintainer's `preview` label, which comes off after the run. A run whose head has moved on does nothing, and writes no comment. A run for any other label has a concurrency group of its own, so it can't cancel a waiting run.
+- `plan` releases a pull request that is closed, has a base other than `main`, or changes only documents. It deploys on its own only when the sender, whoever ran the run and the author are maintainers, on any branch. Anything else waits for a maintainer's go-ahead: since 2026-12-15 a review of the head that approves it or whose first line is `/preview`, which reaches the workflow through CI's run for it ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)). Until then it waited for the `preview` label. A run whose head has moved on does nothing, and writes no comment. CI's runs for anything but a review have a concurrency group of their own, so they can't cancel a waiting run.
 - The comment names the commit by all 40 characters, as a link.
 - Both scripts print every line of text they didn't write through one function, so no line of the build's log, a file's name or another program's error can be a command to the runner. `deploy` reads its one token from `FLY_SLOT_TOKEN` and treats a missing token on GitHub as an error.
 - Previews and the live site's deploy both ask for Fly's Depot builder with a cache of the app's own: `--depot=true --builder-pool=false --depot-scope=app`.
@@ -205,6 +205,19 @@ Follow-ups, not part of this workstream and not built:
 - A scheduled sweep that releases a slot whose pull request is closed. Events can be lost while runs wait, and the newest run puts things right only when one comes. A slot also stays held when a closing run's `slots` job fails, or when the run that takes a waiting closing run's place fails in `decide`.
 - "Re-run failed jobs" on an old run keeps the plan `decide` gave and skips its reading of the pull request as it is now. It can deploy that run's commit to a pull request closed since, or release the preview of one reopened since. The jobs after `decide` go on for a later attempt only when the repository's owner started it, so this is left to the owner alone, and it deploys nothing a maintainer wasn't behind. Passing the run's attempt number out of `decide`, and comparing it in `slots` and `deploy`, would refuse it for the owner too and leave "Re-run all jobs" working.
 - An old run that is run again can put an older comment back for the same commit. It misleads and changes nothing else.
+
+### WS8 — A maintainer's go-ahead review in place of the label
+
+**Status:** In flight. Built and tested against stand-ins on 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)), not yet on `main`. A maintainer's review naming the head, an approval or an unedited comment whose first line is `/preview`, starts CI and the preview, and reaches the previews' workflow through CI's run for it on `workflow_run`.
+
+**Steps, in order:**
+
+1. The owner decides whether the Actions policy "Previews may run on pull_request_target" is widened for `workflow_run`. GitHub's documentation calls its list of events an allow-list, so the review path doesn't run until then, and the change isn't landed before it.
+2. Land it on `main`.
+3. Delete the label `preview` from the repository: it starts nothing once this is on `main`.
+4. See on GitHub what [`infra/README.md`](../../infra/README.md), "What can only be checked on the real platform", lists for the go-ahead.
+
+**Exit criteria:** a `/preview` review on an agent's pull request deploys its head and runs CI; an approval does too; a stranger's review after it deploys nothing new; a review of a closed pull request releases nothing it doesn't hold.
 
 ## Choices the trial left for the owner
 

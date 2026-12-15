@@ -689,8 +689,8 @@ def test_gh_is_named_by_the_path_githubs_runner_has_it_at() -> None:
 
 URL = f"https://github.com/{REPO}/pull/80"
 CI_AND_PREVIEW = (
-    "CI runs on it once the repository's owner approves its head commit in a review, and the `preview` "
-    "label deploys it once a maintainer's approving review names that commit."
+    "CI runs on it once the repository's owner sends a review of its head commit that approves it or "
+    "whose first line is `/preview`, and a preview of it is made once a maintainer sends such a review."
 )
 LOOK = f"Look for a pull request from `{BRANCH}` before opening another."
 
@@ -730,7 +730,7 @@ def test_the_runs_own_pull_request_is_named_linked_and_waits_for_an_approval(
     assert "The style loaded after the map." in body
 
 
-def test_a_pull_request_someone_else_opened_is_named_and_said_to_deploy_on_the_label_alone(
+def test_a_pull_request_someone_else_opened_is_named_and_said_to_wait_for_a_review_of_the_push(
     poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     status, body, printed = post(poster, monkeypatch, capsys, pushed(**opened(state="other")))
@@ -738,8 +738,9 @@ def test_a_pull_request_someone_else_opened_is_named_and_said_to_deploy_on_the_l
     assert f"The run opened no pull request, because one is already open from this branch: {URL}" in body
     assert (
         "The run carries on only with a pull request the project's machine account opened onto `main`, and "
-        "this isn't one. If the repository's owner opened it, CI runs on every push to it, and if a "
-        "maintainer opened it, the `preview` label alone deploys it, so read its new commits first."
+        "this isn't one. Whoever opened it, CI and the preview wait for this push until the repository's "
+        "owner sends a review of its new head commit that approves it or whose first line is `/preview`, "
+        "so read its new commits first."
     ) in body
     assert "didn't open" not in body
     assert CI_AND_PREVIEW not in body

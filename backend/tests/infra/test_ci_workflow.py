@@ -1,15 +1,16 @@
-"""`.github/workflows/ci.yml` waits for the owner on an agent's pull request.
+"""`.github/workflows/ci.yml` waits for the owner on a pull request from or into a `claude/` branch.
 
-An agent's pull request is one whose head branch starts `claude/`, in any case, and whose author isn't
-the repository's owner. CI's jobs run on a push, on any other pull request, and on an agent's only once
-the owner's approving review names its head. The first job, `gate`, decides that from the event alone,
-and every other job needs its yes.
+CI's jobs run on a push, and on a pull request whose head and base branches are both outside `claude/`,
+in any case. On one from or into a `claude/` branch they run on a pull request event only when the owner
+opened it and sent the event, and otherwise once the owner sends a review that names its head and
+approves it or starts `/preview`. The first job, `gate`, decides that from the event alone, and every
+other job needs its yes.
 
 The rule is a GitHub expression. Rather than a Python copy of it, which could drift from the file, the
-tests evaluate the file's own text with `evaluate` below: a reader of the part of GitHub's expression
-language the rule uses, written from GitHub's documentation ("Evaluate expressions in workflows and
-actions"). It compares strings without case, as GitHub does, and gives null for a property that isn't
-there. Its own tests are at the end.
+tests evaluate the file's own text with `evaluate` from `support.py`: a reader of the part of GitHub's
+expression language the rule uses, written from GitHub's documentation ("Evaluate expressions in
+workflows and actions"). It compares strings without case, as GitHub does, and gives null for a
+property that isn't there. Its tests are at the end of this file.
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ from __future__ import annotations
 import functools
 import hashlib
 import io
-import math
 import re
 import shutil
 import subprocess
@@ -32,19 +32,24 @@ from tests.infra.support import (
     DOCUMENTS_OUTPUT,
     REPO_ROOT,
     WORKFLOWS_DIR,
+    evaluate,
     event_only_gate,
     install_stand_in,
+    interpolated,
     jobs,
     load_script,
     load_workflow,
     script_env,
     steps,
     strings,
+    text_of,
     triggers,
+    truthy,
 )
 
 NAME = "ci.yml"
 preview_pr = load_script(REPO_ROOT / "infra" / "preview_pr.py")
+agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 OWNER = "robtaylor"
 HEAD = "a" * 40
 OLDER = "b" * 40
@@ -62,167 +67,6 @@ RUNS_UNLESS_DOCUMENTS = f"{RUNS} && needs.gate.outputs.only_documents != 'yes'"
 @functools.cache
 def workflow() -> dict[Any, Any]:
     return load_workflow(NAME)
-
-
-# --- a reader of GitHub's expressions -------------------------------------------------------------
-
-TOKEN = re.compile(
-    r"\s*(?:(?P<string>'(?:[^']|'')*')|(?P<number>\d+)|(?P<op>==|!=|&&|\|\||[!(),])"
-    r"|(?P<name>[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*)*))"
-)
-
-
-def tokens(text: str) -> list[tuple[str, str]]:
-    found: list[tuple[str, str]] = []
-    at = 0
-    end = len(text.rstrip())
-    while at < end:
-        match = TOKEN.match(text, at)
-        assert match is not None, f"the reader doesn't know {text[at:]!r}"
-        kind = match.lastgroup
-        assert kind is not None
-        found.append((kind, match.group(kind)))
-        at = match.end()
-    return found
-
-
-def number_of(value: Any) -> float:
-    """GitHub's conversion to a number, for comparing values of two types: null and an empty string are
-    0, a string that isn't a number is NaN, which equals nothing."""
-    if value is None or value == "":
-        return 0.0
-    if isinstance(value, bool):
-        return 1.0 if value else 0.0
-    if isinstance(value, int | float):
-        return float(value)
-    try:
-        return float(value)
-    except ValueError:
-        return math.nan
-
-
-def text_of(value: Any) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    return str(value)
-
-
-def equal(left: Any, right: Any) -> bool:
-    if isinstance(left, str) and isinstance(right, str):
-        return left.lower() == right.lower()
-    if type(left) is type(right):
-        return left == right
-    return number_of(left) == number_of(right)
-
-
-def truthy(value: Any) -> bool:
-    return value not in (None, False, 0, "") and not (isinstance(value, float) and math.isnan(value))
-
-
-class Reader:
-    """Reads one expression against `contexts`, as GitHub would."""
-
-    def __init__(self, text: str, contexts: dict[str, Any]) -> None:
-        self.tokens = tokens(text)
-        self.at = 0
-        self.contexts = contexts
-
-    def peek(self) -> tuple[str, str] | None:
-        return self.tokens[self.at] if self.at < len(self.tokens) else None
-
-    def take(self, value: str | None = None) -> tuple[str, str]:
-        token = self.peek()
-        assert token is not None, "the expression ends too soon"
-        assert value is None or token[1] == value, f"expected {value!r}, found {token[1]!r}"
-        self.at += 1
-        return token
-
-    def whole(self) -> Any:
-        value = self.either()
-        assert self.peek() is None, f"the reader stopped at {self.peek()}"
-        return value
-
-    def either(self) -> Any:
-        value = self.both()
-        while self.peek() == ("op", "||"):
-            self.take()
-            right = self.both()
-            value = value if truthy(value) else right
-        return value
-
-    def both(self) -> Any:
-        value = self.compared()
-        while self.peek() == ("op", "&&"):
-            self.take()
-            right = self.compared()
-            value = right if truthy(value) else value
-        return value
-
-    def compared(self) -> Any:
-        """`!` binds tighter than a comparison, as in GitHub's runner: `!a == b` is `(!a) == b`."""
-        value = self.negated()
-        if self.peek() in (("op", "=="), ("op", "!=")):
-            _, op = self.take()
-            right = self.negated()
-            same = equal(value, right)
-            return same if op == "==" else not same
-        return value
-
-    def negated(self) -> Any:
-        if self.peek() == ("op", "!"):
-            self.take()
-            return not truthy(self.negated())
-        return self.single()
-
-    def single(self) -> Any:
-        kind, value = self.take()
-        if (kind, value) == ("op", "("):
-            inner = self.either()
-            self.take(")")
-            return inner
-        if kind == "string":
-            return value[1:-1].replace("''", "'")
-        if kind == "number":
-            return int(value)
-        assert kind == "name", f"unexpected {value!r}"
-        if self.peek() == ("op", "("):
-            return self.call(value)
-        if value in ("true", "false", "null"):
-            return {"true": True, "false": False, "null": None}[value]
-        found: Any = self.contexts
-        for part in value.split("."):
-            found = found.get(part) if isinstance(found, dict) else None
-        return found
-
-    def call(self, name: str) -> Any:
-        self.take("(")
-        given = [self.either()]
-        while self.peek() == ("op", ","):
-            self.take()
-            given.append(self.either())
-        self.take(")")
-        if name == "startsWith":
-            return text_of(given[0]).lower().startswith(text_of(given[1]).lower())
-        if name == "format":
-            return re.sub(r"\{(\d+)\}", lambda m: text_of(given[1 + int(m[1])]), text_of(given[0]))
-        raise AssertionError(f"the reader doesn't know the function {name}")
-
-
-def evaluate(expression: str, contexts: dict[str, Any]) -> Any:
-    """The value of `${{ expression }}`, or of a bare expression as an `if:` holds."""
-    inner = expression.strip()
-    if inner.startswith("${{"):
-        assert inner.endswith("}}"), expression
-        assert inner.count("${{") == 1, expression
-        inner = inner[3:-2]
-    return Reader(inner, contexts).whole()
-
-
-def interpolated(template: str, contexts: dict[str, Any]) -> str:
-    """A string with each `${{ }}` in it replaced by its value, as a concurrency group is."""
-    return re.sub(r"\$\{\{(.*?)\}\}", lambda m: text_of(evaluate(m[1], contexts)), template)
 
 
 # --- events ---------------------------------------------------------------------------------------
@@ -251,8 +95,16 @@ def pull_request(author: str, branch: str, head: str = HEAD, base: str = "main")
     }
 
 
-def opened(author: str, branch: str, action: str = "opened", base: str = "main") -> dict[str, Any]:
-    return github("pull_request", {"action": action, "pull_request": pull_request(author, branch, base=base)})
+def opened(
+    author: str, branch: str, action: str = "opened", base: str = "main", sender: str | None = None
+) -> dict[str, Any]:
+    """A pull request event, sent by its author unless told otherwise."""
+    event = {
+        "action": action,
+        "sender": {"login": author if sender is None else sender},
+        "pull_request": pull_request(author, branch, base=base),
+    }
+    return github("pull_request", event)
 
 
 def reviewed(
@@ -263,11 +115,19 @@ def reviewed(
     commit: str = HEAD,
     review_id: int = 101,
     base: str = "main",
+    body: str | None = None,
 ) -> dict[str, Any]:
     event = {
         "action": "submitted",
+        "sender": {"login": reviewer},
         "pull_request": pull_request(author, branch, base=base),
-        "review": {"id": review_id, "state": state, "user": {"login": reviewer}, "commit_id": commit},
+        "review": {
+            "id": review_id,
+            "state": state,
+            "user": {"login": reviewer},
+            "commit_id": commit,
+            "body": body,
+        },
     }
     return github("pull_request_review", event)
 
@@ -294,7 +154,72 @@ CASES = [
     pytest.param(reviewed(state="changes_requested"), False, id="the owner asking for changes"),
     pytest.param(reviewed(reviewer="a-stranger"), False, id="someone else's approval"),
     pytest.param(reviewed(reviewer="openantiquity-agent"), False, id="the author's own approval"),
-    pytest.param(reviewed(author=OWNER), False, id="the owner's approval of the owner's claude/ branch"),
+    pytest.param(reviewed(author=OWNER), True, id="the owner's approval of the owner's claude/ branch"),
+    pytest.param(
+        opened(OWNER, "claude/x", "synchronize", sender="openantiquity-agent"),
+        False,
+        id="the agent's push to the owner's claude/ branch",
+    ),
+    pytest.param(
+        opened("openantiquity-agent", "claude/x", "synchronize", sender=OWNER),
+        False,
+        id="the owner's push to the agent's claude/ branch",
+    ),
+    pytest.param(
+        opened(OWNER, "claude/x", "synchronize", sender="a-stranger"),
+        False,
+        id="someone else's push to the owner's claude/ branch",
+    ),
+    pytest.param(
+        opened(OWNER, "a-feature", "synchronize", sender="a-stranger"),
+        True,
+        id="someone else's event on the owner's branch outside claude/",
+    ),
+    pytest.param(
+        opened(OWNER, "a-feature", base="claude/issue-7", sender="openantiquity-agent"),
+        False,
+        id="the agent's event on the owner's pull request into a claude/ branch",
+    ),
+    pytest.param(
+        reviewed(state="commented", body="/preview"), True, id="the owner's /preview naming the head"
+    ),
+    pytest.param(
+        reviewed(state="commented", body="/preview\nthe map, please"),
+        True,
+        id="the owner's /preview with more lines",
+    ),
+    pytest.param(
+        reviewed(state="commented", body="/preview", author=OWNER),
+        True,
+        id="the owner's /preview on the owner's claude/ branch",
+    ),
+    # Looser than the script, which wants the whole first line, in lower case.
+    pytest.param(reviewed(state="commented", body="/PREVIEW"), True, id="/preview in capitals"),
+    pytest.param(reviewed(state="commented", body="/previews"), True, id="a word that starts /preview"),
+    pytest.param(reviewed(state="commented", body=" /preview"), False, id="/preview after a blank"),
+    pytest.param(reviewed(state="commented", body="please /preview"), False, id="/preview after words"),
+    pytest.param(reviewed(state="commented", body=""), False, id="an empty comment"),
+    pytest.param(reviewed(state="commented"), False, id="a comment with no body"),
+    pytest.param(
+        reviewed(state="commented", body="/preview", commit=OLDER),
+        False,
+        id="the owner's /preview naming an older commit",
+    ),
+    pytest.param(
+        reviewed(state="commented", body="/preview", reviewer="a-stranger"),
+        False,
+        id="someone else's /preview",
+    ),
+    pytest.param(
+        reviewed(state="changes_requested", body="/preview"),
+        False,
+        id="the owner asking for changes with /preview",
+    ),
+    pytest.param(
+        reviewed(state="commented", body="/preview", branch="a-feature", author="a-stranger"),
+        False,
+        id="/preview on a pull request outside claude/",
+    ),
     pytest.param(
         reviewed(branch="a-feature", author="a-stranger"),
         False,
@@ -555,13 +480,25 @@ def test_a_gate_is_event_only_when_it_runs_nothing_and_reads_the_event_alone(
     assert event_only_gate(gate) is event_only
 
 
-def test_the_gate_compares_the_branches_with_the_previews_prefix_for_an_agents_branch() -> None:
-    """`preview_pr.py` holds the same rule for previews. A change to one fails here until the other
-    follows."""
+def test_the_gate_compares_the_branches_with_the_prefix_of_the_fix_run_s_branch() -> None:
+    """The fix run pushes to `claude/issue-N`. A change to one fails here until the other follows."""
     compared = set(
-        re.findall(r"startsWith\([^,]+,\s*'([^']*)'\)", jobs(workflow())["gate"]["outputs"]["run"])
+        re.findall(
+            r"startsWith\(github\.event\.pull_request\.(?:head|base)\.ref,\s*'([^']*)'\)",
+            jobs(workflow())["gate"]["outputs"]["run"],
+        )
     )
-    assert compared == {preview_pr.AGENT_BRANCHES}
+    assert compared == {"claude/"}
+    assert agent_fix.branch_of(12).startswith("claude/")
+
+
+def test_the_gate_s_command_is_the_previews_command() -> None:
+    """`preview_pr.py` takes the same word as a maintainer's go-ahead. A change to one fails here until
+    the other follows."""
+    commands = re.findall(
+        r"startsWith\(github\.event\.review\.body,\s*'([^']*)'\)", jobs(workflow())["gate"]["outputs"]["run"]
+    )
+    assert commands == [preview_pr.GO_AHEAD]
 
 
 def test_every_other_job_needs_the_gate_and_runs_only_on_its_yes() -> None:
@@ -926,7 +863,9 @@ def test_the_comment_at_the_top_says_where_the_rule_lives() -> None:
         "pull request's own copy",
         "collaborator",
         ".github/",
-        "approving review",
+        "approves",
+        "`/preview`",
+        "startsWith",
         "documents alone",
         "`main`'s copy",
         "A push never skips",
@@ -960,11 +899,14 @@ def test_the_comment_at_the_top_says_where_the_rule_lives() -> None:
         ("(true && !(false || false)) && 'yes' || 'no'", "yes"),
         ("format('-review-{0}', 12)", "-review-12"),
         ("'it''s'", "it's"),
+        ("github.event.list[0].number", 5),
+        ("github.event.list[1].number", None),
+        ("github.event.nothing[0].number", None),
         ("github.event_name == 'push' || github.event_name == 'pull_request'", True),
     ],
 )
 def test_the_reader_follows_githubs_rules(expression: str, value: Any) -> None:
-    assert evaluate(expression, github("pull_request", {})) == value
+    assert evaluate(expression, github("pull_request", {"list": [{"number": 5}]})) == value
 
 
 def test_the_reader_refuses_what_it_doesnt_know() -> None:

@@ -38,9 +38,7 @@
 # line is pasted in before the shell reads it.
 #
 # A run is titled for its issue. Without `run-name` its title would be the
-# issue's, which anyone writes. infra/preview_pr.py reads the title to tell
-# which branch an unfinished run may write. Until that run has finished, the
-# `preview` label on that branch's pull request deploys nothing.
+# issue's, which anyone writes.
 name: Agent fix
 run-name: Agent fix for issue ${{ github.event.issue.number }}
 

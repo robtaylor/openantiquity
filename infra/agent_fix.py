@@ -191,8 +191,8 @@ COMMENT_INPUTS = (
 # What the comment says of a pull request `open` opened or found.
 # CI's gate takes the repository's owner alone, and the previews a maintainer.
 CI_AND_PREVIEW = (
-    "CI runs on it once the repository's owner approves its head commit in a review, and the `preview` "
-    "label deploys it once a maintainer's approving review names that commit."
+    "CI runs on it once the repository's owner sends a review of its head commit that approves it or "
+    "whose first line is `/preview`, and a preview of it is made once a maintainer sends such a review."
 )
 # How a job's result reads in a sentence.
 RESULT_WORDS = {
@@ -749,8 +749,8 @@ def token_login() -> str:
 def refuse_a_maintainer(repo: str, login: str) -> None:
     """Raise `OpenError` unless GitHub says `login` has a role on the repository below admin.
 
-    A pull request a maintainer opens deploys a preview on the label alone, so the token must never be
-    one. Any doubt is a refusal.
+    A pull request a maintainer opens is deployed to a preview as soon as it opens, before anyone has
+    read it, so the token must never be one. Any doubt is a refusal.
     """
     answer = gh_json("api", f"repos/{repo}/collaborators/{login}/permission")
     if not agent_issue.about_person(answer, login):
@@ -760,8 +760,8 @@ def refuse_a_maintainer(repo: str, login: str) -> None:
         raise OpenError(f"GitHub didn't give {login} a role this script knows.")
     if agent_issue.MAINTAINER in (level, role):
         raise OpenError(
-            f"The token is {login}'s, who has the admin role here. A pull request a maintainer opens would "
-            "deploy a preview on the label alone, so none is opened."
+            f"The token is {login}'s, who has the admin role here. A pull request a maintainer opens is "
+            "deployed to a preview at once, so none is opened."
         )
     print(f"The token is {login}'s, with {level} access.", file=sys.stderr)
 
@@ -787,8 +787,7 @@ def nested_get(entry: Any, *keys: str) -> Any:
 def already_open(repo: str, number: int, login: str) -> tuple[int, str] | None:
     """The open pull request from the issue's branch in this repository, and whose it is: `found` for
     the run's own, opened by `login` onto `main`, and `other` for any other, such as one a maintainer
-    opened by hand, which deploys on the `preview` label alone. Its own comes first, then the lowest
-    number. None when there is none.
+    opened by hand. Its own comes first, then the lowest number. None when there is none.
 
     GitHub filters the list to the branch, so one page holds it. A full page is a refusal.
     """
@@ -961,8 +960,9 @@ def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str,
     other = (
         f"The run opened no pull request, because one is already open from this branch: {address}\n\n"
         "The run carries on only with a pull request the project's machine account opened onto `main`, and "
-        "this isn't one. If the repository's owner opened it, CI runs on every push to it, and if a "
-        "maintainer opened it, the `preview` label alone deploys it, so read its new commits first."
+        "this isn't one. Whoever opened it, CI and the preview wait for this push until the repository's "
+        "owner sends a review of its new head commit that approves it or whose first line is `/preview`, "
+        "so read its new commits first."
     )
     stopped = (
         "The run was stopped before it could say whether a pull request was opened, so look for one from "

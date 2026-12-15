@@ -46,7 +46,6 @@ NAME = "agent-fix.yml"
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
-preview_pr = load_script(REPO_ROOT / "infra" / "preview_pr.py")
 
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_UV = "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2"
@@ -113,28 +112,9 @@ def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
     assert workflow()["permissions"] == {}
 
 
-def test_a_run_is_titled_for_its_issue_as_the_previews_look_for_it() -> None:
-    """Without a title of `main`'s a run has its issue's, which anyone writes.
-
-    `infra/preview_pr.py` reads the title to tell which branch an unfinished run may write.
-    """
-    number = "${{ github.event.issue.number }}"
-    title = workflow()["run-name"]
-    assert title == f"Agent fix for issue {number}"
-    titled = preview_pr.FIX_RUN_TITLE.fullmatch(title.replace(number, "12"))
-    assert titled is not None
-    assert titled[1] == "12"
-
-
-def test_the_previews_look_for_this_workflow_and_the_branch_its_push_writes() -> None:
-    assert preview_pr.FIX_WORKFLOW == NAME
-    # A run of this file for any other event isn't `main`'s copy, and the previews pass over it.
-    assert set(triggers(workflow())) == {preview_pr.FIX_EVENT}
-    branch = agent_fix.branch_of(12)
-    assert branch.startswith(preview_pr.AGENT_BRANCHES)
-    named = preview_pr.ISSUE_BRANCH.fullmatch(branch)
-    assert named is not None
-    assert named[1] == "12"
+def test_a_run_is_titled_for_its_issue() -> None:
+    """Without a title of `main`'s a run has its issue's, which anyone writes."""
+    assert workflow()["run-name"] == "Agent fix for issue ${{ github.event.issue.number }}"
 
 
 def test_runs_for_one_issue_never_overlap_and_another_label_cant_displace_one() -> None:

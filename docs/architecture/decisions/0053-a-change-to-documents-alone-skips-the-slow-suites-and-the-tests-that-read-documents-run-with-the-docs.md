@@ -65,4 +65,4 @@ CI's first job, `gate`, decided from the event alone whether the other jobs ran 
 ## Links
 
 - [Decision 0050](0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md) — the gate this extends
-- [Decision 0046](0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the previews' rule, whose `is_document` answers another question
+- [Decision 0046](archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) — the previews' rule, whose `is_document` answers another question
