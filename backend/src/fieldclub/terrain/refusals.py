@@ -20,6 +20,10 @@ _NO_SUPPLY = "No terrain here yet. This copy of the site can't fetch more, so th
 # another process holds while it adds the area to the mirror, which the person can't tell apart.
 _TILE_UNREADABLE = "Some of the terrain here can't be read just now."
 _PROFILE_UNREADABLE = "The heights along this line can't be read just now."
+# A profile's own words for a supply this server can't use: the map's say "these parts stay blank".
+_PROFILE_NO_SUPPLY = (
+    "The heights along this line aren't here yet, and this copy of the site can't fetch them."
+)
 
 # What a refused map tile means. The first sentence stands alone, and the
 # interface follows it with whether the tile is being asked for again.
@@ -34,13 +38,17 @@ TILE_NOTES: Mapping[str, str] = {
     "elevation_supply_refused": _NO_SUPPLY,
 }
 
-# What a refused height profile means. A profile is asked for again only
-# after the three refusals that name a wait. Those have words, and so does
-# `elevation_busy`, which says what `elevation_unavailable` says.
+# What a refused height profile means, in a profile's own words: a tile's words
+# speak of "the terrain here". Every refusal a visitor may meet has one. Left out are
+# the server's own faults (`data_integrity_error`, `config_error`), and a line
+# that can't be profiled, whose message already says what to change.
 PROFILE_NOTES: Mapping[str, str] = {
     "rate_limited": "Too many height profiles have been asked for just now.",
     "elevation_unavailable": _PROFILE_UNREADABLE,
     "elevation_busy": _PROFILE_UNREADABLE,
+    "elevation_fetch_failed": "The heights along this line couldn't be fetched.",
+    "elevation_credentials_missing": _PROFILE_NO_SUPPLY,
+    "elevation_supply_refused": _PROFILE_NO_SUPPLY,
     "elevation_preparing": "The heights along this line are being added now.",
 }
 

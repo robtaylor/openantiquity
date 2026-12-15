@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+import httpx2
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from fieldclub import errors, ratelimit
@@ -40,62 +42,73 @@ def test_a_notes_words_are_one_or_two_whole_sentences() -> None:
         assert note == note.strip()
 
 
+TILE = ("get", "/tiles/lidar/composite/15/16198/10594.png")
+PROFILE = ("post", "/api/v1/terrain/profile")
+NO_LOGIN = terrain_errors.CredentialsMissingError
+Ask = Callable[[tuple[str, str], errors.AppError], httpx2.Response]
+
+
+@pytest.fixture
+def refused(client: TestClient, limits_on: None, monkeypatch: pytest.MonkeyPatch) -> Ask:
+    """Ask `route` with every request refused by `error` from inside the rate limiter.
+
+    The limiter's dependency comes after the `noting` one, so a refusal raised there gets the
+    route's note as a refusal from deeper in the route would.
+    """
+
+    def ask(route: tuple[str, str], error: errors.AppError) -> httpx2.Response:
+        def refuse(self: ratelimit.RateLimiter, key: str, cost: float = 1.0) -> None:
+            raise error
+
+        monkeypatch.setattr(ratelimit.RateLimiter, "hit", refuse)
+        method, path = route
+        return client.get(path) if method == "get" else client.post(path, json=LINE)
+
+    return ask
+
+
 @pytest.mark.parametrize(
-    ("path", "method", "notes"),
+    ("route", "error", "status", "note"),
     [
-        ("/tiles/lidar/composite/15/16198/10594.png", "get", TILE_NOTES),
-        ("/api/v1/terrain/profile", "post", PROFILE_NOTES),
+        (TILE, RateLimitedError(retry_after_s=5), 429, TILE_NOTES["rate_limited"]),
+        (PROFILE, RateLimitedError(retry_after_s=5), 429, PROFILE_NOTES["rate_limited"]),
+        # The owner's choice of 2026-12-15: another process holding the area's lock is, to the
+        # person, an area that can't be read just now.
+        (TILE, LockTimeoutError(), 503, TILE_NOTES["elevation_unavailable"]),
+        (PROFILE, LockTimeoutError(), 503, PROFILE_NOTES["elevation_unavailable"]),
+        (
+            PROFILE,
+            terrain_errors.CredentialsMissingError(),
+            503,
+            PROFILE_NOTES["elevation_credentials_missing"],
+        ),
+        (PROFILE, terrain_errors.SupplyRefusedError(), 503, PROFILE_NOTES["elevation_supply_refused"]),
+        (PROFILE, terrain_errors.FetchFailedError(), 502, "The heights along this line couldn't be fetched."),
     ],
 )
-def test_a_refused_rate_limit_carries_the_routes_note(
-    app: FastAPI,
-    client: TestClient,
-    limits_on: None,
-    monkeypatch: pytest.MonkeyPatch,
-    path: str,
-    method: str,
-    notes: dict[str, str],
+def test_a_refusal_carries_the_routes_note(
+    refused: Ask,
+    route: tuple[str, str],
+    error: errors.AppError,
+    status: int,
+    note: str,
 ) -> None:
-    def refuse(self: ratelimit.RateLimiter, key: str, cost: float = 1.0) -> None:
-        raise RateLimitedError(retry_after_s=5)
+    response = refused(route, error)
+    assert response.status_code == status
+    assert error_code(response) == error.code
+    assert response.json()["error"]["note"] == note
+    # A visitor's words: no setting is named.
+    assert "DEFRA" not in note
+    assert "SFTP" not in note
 
-    monkeypatch.setattr(ratelimit.RateLimiter, "hit", refuse)
-    response = client.get(path) if method == "get" else client.post(path, json=LINE)
-    assert response.status_code == 429
-    assert error_code(response) == "rate_limited"
-    assert response.json()["error"]["note"] == notes["rate_limited"]
-    assert response.headers["retry-after"] == "5"
+
+def test_a_refused_rate_limit_keeps_its_wait(
+    refused: Ask,
+) -> None:
+    assert refused(PROFILE, RateLimitedError(retry_after_s=5)).headers["retry-after"] == "5"
 
 
 def test_a_server_that_gave_up_waiting_for_the_lock_says_what_an_unreadable_area_says() -> None:
-    """`elevation_busy` means another process is adding the area to the mirror, which the person can't tell
-    from an area that can't be read just now. It is the owner's choice of 2026-12-15."""
     assert LockTimeoutError.code == "elevation_busy"
     assert TILE_NOTES["elevation_busy"] is TILE_NOTES["elevation_unavailable"]
     assert PROFILE_NOTES["elevation_busy"] is PROFILE_NOTES["elevation_unavailable"]
-
-
-@pytest.mark.parametrize(
-    ("path", "method", "notes"),
-    [
-        ("/tiles/lidar/composite/15/16198/10594.png", "get", TILE_NOTES),
-        ("/api/v1/terrain/profile", "post", PROFILE_NOTES),
-    ],
-)
-def test_a_refusal_for_a_held_lock_carries_the_routes_note(
-    app: FastAPI,
-    client: TestClient,
-    limits_on: None,
-    monkeypatch: pytest.MonkeyPatch,
-    path: str,
-    method: str,
-    notes: dict[str, str],
-) -> None:
-    def refuse(self: ratelimit.RateLimiter, key: str, cost: float = 1.0) -> None:
-        raise LockTimeoutError()
-
-    monkeypatch.setattr(ratelimit.RateLimiter, "hit", refuse)
-    response = client.get(path) if method == "get" else client.post(path, json=LINE)
-    assert response.status_code == 503
-    assert error_code(response) == "elevation_busy"
-    assert response.json()["error"]["note"] == notes["elevation_unavailable"]

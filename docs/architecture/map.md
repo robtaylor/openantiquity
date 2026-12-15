@@ -250,11 +250,11 @@ While the panel is open and the layer panel isn't over it, `useProfileOnMap` set
 | Every sample without a height | "There's no height data along this line", pointing to the LIDAR switch |
 | 200 points | Says the line has the most points it can take |
 | 400 | "That line can't be profiled", with no "Try again" |
-| 429 `rate_limited`, 503 `elevation_unavailable` or `elevation_preparing` with a `Retry-After` of at most 30 s | Says why in a sentence and "Asking again in N seconds.", then asks once more after that wait, held while the page is hidden |
+| 429 `rate_limited`, 503 `elevation_unavailable`, `elevation_busy` or `elevation_preparing` with a `Retry-After` of at most 30 s | Says why in a sentence and "Asking again in N seconds.", then asks once more after that wait, held while the page is hidden |
 | The same with a longer wait, a second refusal, or any other failure but those in the next row | Says why and offers "Try again"; nothing is asked again on its own |
 | 503 `elevation_credentials_missing` or `elevation_supply_refused` | "The heights couldn't be loaded", with the refusal's `note` when it has one and no "Try again" |
 
-Where it says why, the panel shows the refusal's `note` when the server sent one, and otherwise the error's `message`. The profile route has no note for `elevation_credentials_missing` or `elevation_supply_refused` (`PROFILE_NOTES` in `terrain/refusals.py`), so on a server without the supply's login the panel shows the message, which is written for a developer and names the missing `DEFRA_SFTP_*` settings.
+Where it says why, the panel shows the refusal's `note` when the server sent one, and otherwise the error's `message`, which is written for a developer. The profile route gives a note for every refusal a visitor may meet ([Terrain](terrain.md#refusals)), so only an older server, or a fault of the server's own, leaves the panel the message.
 
 "Copy a link to this profile" copies the address, and the profile can be added to an investigation.
 

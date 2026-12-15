@@ -309,18 +309,35 @@ describe("the height profile", () => {
     expect(await screen.findByRole("slider", { name: "Height along the line" })).toBeInTheDocument();
   });
 
-  it("says the server's note, not its message for a developer, on a server without the supply's login", async () => {
-    const note = "No heights here yet. This copy of the site can't fetch more.";
-    api.on("POST /terrain/profile", () =>
-      apiError(503, "elevation_credentials_missing", "DEFRA_SFTP_HOST is not set. Set it in the .env file.", { note }),
-    );
+  it.each([
+    ["elevation_credentials_missing", "DEFRA_SFTP_HOST is not set. Set it in the .env file."],
+    ["elevation_supply_refused", "The bulk supply of elevation is refusing us just now."],
+  ])("says the server's note, not its message for a developer, for %s", async (code, message) => {
+    const note = PROFILE_NOTES[code] as string;
+    api.on("POST /terrain/profile", () => apiError(503, code, message, { note }));
     open("/profile?line=-1.9,51.4,-1.8,51.45");
     await mapReady();
     expect(await screen.findByRole("heading", { name: "The heights couldn't be loaded" })).toBeInTheDocument();
     // Asking again won't help, so nothing offers it.
     expect(screen.getByText(note)).toBeInTheDocument();
-    expect(screen.queryByText(/DEFRA_SFTP/)).toBeNull();
+    expect(screen.queryByText(message)).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(api.callsTo("POST /terrain/profile")).toHaveLength(1);
+  });
+
+  it("says the heights couldn't be fetched, and offers Try again, when the supply's download failed", async () => {
+    const note = PROFILE_NOTES.elevation_fetch_failed as string;
+    api.on("POST /terrain/profile", () =>
+      apiError(502, "elevation_fetch_failed", "Elevation for this area couldn't be fetched.", {
+        note,
+        headers: { "Retry-After": "40" },
+      }),
+    );
+    open("/profile?line=-1.9,51.4,-1.8,51.45");
+    await mapReady();
+    expect(await screen.findByRole("heading", { name: "The heights couldn't be loaded" })).toBeInTheDocument();
+    expect(screen.getByText(note)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     expect(api.callsTo("POST /terrain/profile")).toHaveLength(1);
   });
 
@@ -343,6 +360,7 @@ describe("the height profile", () => {
     it.each([
       [429, "rate_limited", "Too many height profiles have been asked for just now."],
       [503, "elevation_unavailable", "The heights along this line can't be read just now."],
+      [503, "elevation_busy", "The heights along this line can't be read just now."],
       [503, "elevation_preparing", "The heights along this line are being added now."],
     ])("says so when it is refused with %s %s, and asks again once after the wait", async (status, code, words) => {
       const answers = [
@@ -394,6 +412,22 @@ describe("the height profile", () => {
       open("/profile?line=-1.9,51.4,-1.8,51.45");
       await mapReady();
       expect(await screen.findByText("Heights are being re-measured. Try again in a moment.")).toBeInTheDocument();
+    });
+
+    it("says the note and offers Try again, asking nothing on its own, for elevation_busy with no wait", async () => {
+      // The prefetcher's replay of a remembered failure names a wait; the lock's own refusal names none.
+      api.on("POST /terrain/profile", () =>
+        apiError(503, "elevation_busy", "Elevation for this area is being prepared.", {
+          note: PROFILE_NOTES.elevation_busy,
+        }),
+      );
+      open("/profile?line=-1.9,51.4,-1.8,51.45");
+      await mapReady();
+      expect(
+        await screen.findByText("The heights along this line can't be read just now. Try again in a moment."),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+      expect(api.callsTo("POST /terrain/profile")).toHaveLength(1);
     });
 
     it("isn't asked again when the refusal names no wait", async () => {

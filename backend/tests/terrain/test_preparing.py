@@ -405,6 +405,18 @@ def test_a_tile_only_the_supply_has_says_at_once_that_its_login_isnt_set(
     assert prefetch_of(unconfigured).failed() == frozenset()
 
 
+def test_a_profile_over_a_tile_only_the_supply_has_says_so_in_a_visitors_words(
+    app: FastAPI, client: TestClient, unconfigured: Terrain
+) -> None:
+    """Not the developer's message, which names the settings: the panel shows the note."""
+    app.dependency_overrides[get_terrain] = lambda: unconfigured
+    response = client.post("/api/v1/terrain/profile", json=line_across(416_000, 419_000))
+    assert response.status_code == 503
+    assert error_code(response) == "elevation_credentials_missing"
+    assert response.json()["error"]["note"] == PROFILE_NOTES["elevation_credentials_missing"]
+    assert "retry-after" not in response.headers
+
+
 def test_a_point_over_a_tile_only_the_supply_has_says_this_copy_doesnt_fetch_it(
     app: FastAPI, client: TestClient, unconfigured: Terrain
 ) -> None:
