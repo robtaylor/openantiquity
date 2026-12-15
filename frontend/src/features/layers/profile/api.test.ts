@@ -46,6 +46,10 @@ describe("why a profile was put off", () => {
     expect(profileRefusal(putOff(2000, 429, "elevation_unavailable"))?.words).toBe(
       "The heights along this line can't be read just now.",
     );
+    expect(profileRefusal(putOff(2000, 503, "elevation_busy"))?.words).toBe(
+      "The heights along this line can't be read just now.",
+    );
     expect(profileRefusal(putOff(2000, 503, "tiles_busy"))).toBeNull();
+    expect(profileRefusal(putOff(2000, 502, "elevation_fetch_failed"))).toBeNull();
   });
 });

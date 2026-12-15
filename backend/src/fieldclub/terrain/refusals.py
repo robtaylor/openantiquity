@@ -16,13 +16,18 @@ from collections.abc import AsyncIterator, Callable, Mapping
 from fieldclub.errors import AppError
 
 _NO_SUPPLY = "No terrain here yet. This copy of the site can't fetch more, so these parts stay blank."
+# `elevation_busy` is said as `elevation_unavailable` is: the server gave up waiting for the lock
+# another process holds while it adds the area to the mirror, which the person can't tell apart.
+_TILE_UNREADABLE = "Some of the terrain here can't be read just now."
+_PROFILE_UNREADABLE = "The heights along this line can't be read just now."
 
 # What a refused map tile means. The first sentence stands alone, and the
 # interface follows it with whether the tile is being asked for again.
 TILE_NOTES: Mapping[str, str] = {
     "tiles_busy": "The terrain server is busy.",
     "rate_limited": "The map has asked for a lot of terrain at once.",
-    "elevation_unavailable": "Some of the terrain here can't be read just now.",
+    "elevation_unavailable": _TILE_UNREADABLE,
+    "elevation_busy": _TILE_UNREADABLE,
     "elevation_preparing": "Preparing the terrain here…",
     "elevation_fetch_failed": "Some of the terrain here couldn't be fetched.",
     "elevation_credentials_missing": _NO_SUPPLY,
@@ -30,10 +35,12 @@ TILE_NOTES: Mapping[str, str] = {
 }
 
 # What a refused height profile means. A profile is asked for again only
-# after the three refusals that name a wait, and those are the ones with words.
+# after the three refusals that name a wait. Those have words, and so does
+# `elevation_busy`, which says what `elevation_unavailable` says.
 PROFILE_NOTES: Mapping[str, str] = {
     "rate_limited": "Too many height profiles have been asked for just now.",
-    "elevation_unavailable": "The heights along this line can't be read just now.",
+    "elevation_unavailable": _PROFILE_UNREADABLE,
+    "elevation_busy": _PROFILE_UNREADABLE,
     "elevation_preparing": "The heights along this line are being added now.",
 }
 

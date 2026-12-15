@@ -44,11 +44,17 @@ export function fetchProfile(
 
 /**
  * The refusals a profile is asked for again after: the server limits how
- * many profiles one person asks for, can't read the elevation just now, or
- * in development is still adding it (`profileWait`). Which of them it was is
+ * many profiles one person asks for, can't read the elevation just now,
+ * gave up waiting for another process adding it (`elevation_busy`), or in
+ * development is still adding it (`profileWait`). Which of them it was is
  * said in the words the server sent with it.
  */
-const PUT_OFF: ReadonlySet<string> = new Set(["rate_limited", "elevation_unavailable", "elevation_preparing"]);
+const PUT_OFF: ReadonlySet<string> = new Set([
+  "rate_limited",
+  "elevation_unavailable",
+  "elevation_busy",
+  "elevation_preparing",
+]);
 
 /**
  * Why the server put a profile off, in its words, or null when it gave none
