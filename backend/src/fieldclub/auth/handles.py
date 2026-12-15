@@ -17,11 +17,11 @@ names that merely contain one (`Badminton`, `Staffordshire`) are fine. A name
 that starts as a deleted account's label does (`Former member (deleted)`).
 
 A handle someone gives up, by changing it or deleting their account, is
-held back from everyone else for `HANDLE_COOLING_OFF` (`released_handles`),
-so old `@mentions` of it and links to `/u/<handle>` don't pass to a stranger
-at once. Whoever gave it up may take it back. An account holds back only
-its latest `MAX_HELD_BACK_PER_ACCOUNT`, so changing name again and again
-can't reserve names.
+never anyone else's to take (`released_handles`), so old `@mentions` of it
+and links to `/u/<handle>` never pass to a stranger. Whoever gave it up may
+take it back, but only one of their latest `MAX_TAKE_BACK_PER_ACCOUNT`: an
+older one is retired for them too, so changing name again and again builds
+no store of names to go back to.
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ import random
 import re
 import secrets
 import unicodedata
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -120,11 +120,9 @@ STAFF_AFFIXES = frozenset(
 # How many words from `STAFF_AFFIXES` may stand on each side of a staff word.
 _AFFIXES_EACH_SIDE = 2
 
-# How long a handle someone gave up is held back from everyone else.
-HANDLE_COOLING_OFF = timedelta(days=365)
-# How many given-up handles one account holds back at a time: its latest.
-# Without a cap, changing name over and over would reserve a name each time.
-MAX_HELD_BACK_PER_ACCOUNT = 3
+# How many of its given-up handles one account may take back: its latest.
+# Without a cap, changing name over and over would keep a name for each change.
+MAX_TAKE_BACK_PER_ACCOUNT = 3
 
 # Letters from other alphabets that are drawn like Latin ones, and digits used
 # as letters, each read as the Latin letter it passes for. Lower case only:
@@ -169,21 +167,40 @@ class InvalidDisplayNameError(ValidationFailedError):
 
 
 def claim_handle(db: Session, user: User, handle: str | None = None) -> bool:
-    """Save `user`, with `handle` if given, inside a savepoint. False if the handle is taken.
+    """Save `user`, with `handle` if given, inside a savepoint. False if the handle isn't theirs to have.
+
+    That is a handle someone has, or one given up that isn't theirs to take
+    back (`held_back`). Every write of a handle comes through here, so no
+    caller can leave either rule out.
 
     The unique constraint decides who gets a name. Asking first and writing
-    second would let two people take the same one at the same moment. A new
-    user is added, and a new handle assigned, inside the savepoint:
-    begin_nested() flushes what is already pending before the savepoint
-    exists, and a failure there would take the caller's whole transaction with
-    it. Any other integrity error is raised.
+    second would let two people take the same one at the same moment. The
+    hold on given-up names is read after the write for the same reason: a
+    write that waited for someone to give the name up reads their release
+    once it has gone through, where a look before the write would have missed
+    it. That relies on each statement seeing what was committed before it
+    began, which is Postgres's default, READ COMMITTED.
+
+    A name taken back is no longer given up, so its row goes. A new user is
+    added, and a new handle assigned, inside the savepoint: begin_nested()
+    flushes what is already pending before the savepoint exists, and a
+    failure there would take the caller's whole transaction with it. Any
+    other integrity error is raised.
     """
+    previous = None if handle is None else user.handle
     try:
         with db.begin_nested():
             if handle is not None:
                 user.handle = handle
             db.add(user)
             db.flush()
+            # The name they had, spelt another way, is theirs whatever is stored about it.
+            if previous is None or user.handle.casefold() != previous.casefold():
+                # Raising undoes the savepoint, and the write with it.
+                check_not_held_back(db, user.handle, user)
+            db.execute(delete(ReleasedHandle).where(ReleasedHandle.handle == user.handle))
+    except HandleHeldBackError:
+        return False
     except IntegrityError as exc:
         if not is_unique_violation(exc, HANDLE_CONSTRAINT):
             raise
@@ -269,17 +286,12 @@ def validate_handle(handle: str) -> str:
 
 class HandleHeldBackError(ConflictError):
     code = "handle_held_back"
-    message = "Someone gave up that name recently, so it isn't free yet. Please choose another."
+    message = "That name has been used before and can't be taken again. Please choose another."
 
 
-def held_back(db: Session, handle: str, user: User | None, *, now: datetime | None = None) -> bool:
-    """Whether `handle` was given up by someone other than `user` within `HANDLE_COOLING_OFF`."""
-    since = (now or datetime.now(UTC)) - HANDLE_COOLING_OFF
-    owner = db.execute(
-        select(ReleasedHandle.user_id).where(
-            ReleasedHandle.handle == handle, ReleasedHandle.released_at > since
-        )
-    ).first()
+def held_back(db: Session, handle: str, user: User | None) -> bool:
+    """Whether `handle` was given up and isn't `user`'s to take back. However long ago: it is never free."""
+    owner = db.execute(select(ReleasedHandle.user_id).where(ReleasedHandle.handle == handle)).first()
     return owner is not None and (user is None or user.id is None or owner.user_id != user.id)
 
 
@@ -288,9 +300,27 @@ def check_not_held_back(db: Session, handle: str, user: User | None) -> None:
         raise HandleHeldBackError()
 
 
-def release_handle(db: Session, handle: str, user: User | None, *, now: datetime | None = None) -> None:
-    """Hold back a handle `user` gave up. None for a deleted account's, which nobody takes back."""
-    released_at = now or datetime.now(UTC)
+def lock_account(db: Session, user: User) -> None:
+    """Hold `user`'s row until the transaction ends, and read it as the database now has it.
+
+    Two requests from one account at the same moment each loaded it before the
+    other wrote. Without the lock the second gives up the handle it loaded,
+    which the first gave up already, and the handle the first took is left
+    free for anyone. With it the second waits here and reads what the first
+    left. What was set on `user` and not yet saved is saved first, not lost.
+    """
+    # `refresh` forgets what is unsaved on the object before it writes anything out.
+    db.flush()
+    db.refresh(user, with_for_update=True)
+
+
+def release_handle(db: Session, handle: str, user: User | None) -> None:
+    """Hold back a handle `user` gave up, for good. None for a deleted account's, which nobody takes back.
+
+    The account keeps the right to take back its latest `MAX_TAKE_BACK_PER_ACCOUNT`.
+    An older one stays held back and is tied to nobody from then on.
+    """
+    released_at = datetime.now(UTC)
     owner = user.id if user is not None else None
     db.execute(
         insert(ReleasedHandle)
@@ -299,18 +329,23 @@ def release_handle(db: Session, handle: str, user: User | None, *, now: datetime
             index_elements=[ReleasedHandle.handle], set_={"released_at": released_at, "user_id": owner}
         )
     )
-    if owner is not None:
+    if user is not None:
+        retire_released_handles(db, user, keep=MAX_TAKE_BACK_PER_ACCOUNT)
+
+
+def retire_released_handles(db: Session, user: User, *, keep: int = 0) -> None:
+    """Tie the handles `user` gave up to nobody, but for the `keep` given up last. They stay held back."""
+    theirs = ReleasedHandle.user_id == user.id
+    retiring = update(ReleasedHandle).where(theirs).values(user_id=None)
+    if keep:
         latest = (
             select(ReleasedHandle.handle)
-            .where(ReleasedHandle.user_id == owner)
+            .where(theirs)
             .order_by(ReleasedHandle.released_at.desc(), ReleasedHandle.handle)
-            .limit(MAX_HELD_BACK_PER_ACCOUNT)
+            .limit(keep)
         )
-        db.execute(
-            delete(ReleasedHandle).where(
-                ReleasedHandle.user_id == owner, ReleasedHandle.handle.not_in(latest)
-            )
-        )
+        retiring = retiring.where(ReleasedHandle.handle.not_in(latest))
+    db.execute(retiring)
 
 
 def validate_display_name(name: str) -> str:

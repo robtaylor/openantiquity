@@ -10,11 +10,12 @@ from sqlalchemy.orm import Session
 from fieldclub.auth.handles import (
     check_not_held_back,
     claim_handle,
+    lock_account,
     release_handle,
     validate_display_name,
     validate_handle,
 )
-from fieldclub.errors import ConflictError, ValidationFailedError
+from fieldclub.errors import ConflictError, UnauthorisedError, ValidationFailedError
 from fieldclub.models import User
 from fieldclub.schemas import text
 
@@ -47,8 +48,14 @@ def update_profile(
     key set to `None` is removed.
 
     Everything is checked before anything is changed, so a refused update
-    leaves the user exactly as they were.
+    leaves the user exactly as they were. The account's row is locked and
+    read again first, so a second request from the same account works on
+    what the first left, and one that waited for the account's deletion is
+    refused.
     """
+    lock_account(db, user)
+    if user.is_deleted:
+        raise UnauthorisedError()
     changes: dict[str, Any] = {}
     if display_name is not UNSET:
         changes["display_name"] = validate_display_name(display_name or "")
@@ -95,15 +102,17 @@ def update_profile(
 
 
 def _change_handle(db: Session, user: User, handle: str) -> None:
-    """Take a new handle, or raise `HandleTakenError` and leave the old one in place.
+    """Take a new handle, or leave the old one in place and say why not.
 
-    The old one is held back from everyone else for a while. A change of
-    case alone gives nothing up, since handles are compared without case.
+    `HandleHeldBackError` for a name given up that isn't theirs to take back,
+    `HandleTakenError` for one someone has. The old one is never anyone
+    else's to take. A change of case alone
+    gives nothing up, since handles are compared without case.
     """
     old = user.handle
-    if handle.casefold() != old.casefold():
-        check_not_held_back(db, handle, user)
     if not claim_handle(db, user, handle):
+        # Given up and not theirs to take back, or someone has it.
+        check_not_held_back(db, handle, user)
         raise HandleTakenError()
     if handle.casefold() != old.casefold():
         release_handle(db, old, user)

@@ -26,6 +26,7 @@ from fieldclub.auth.handles import (
     InvalidHandleError,
 )
 from fieldclub.db import is_unique_violation
+from fieldclub.errors import UnauthorisedError
 from fieldclub.models import AuthIdentity, Follow, MagicLink, Notification, User, UserSession
 from fieldclub.services import activity
 from tests.helpers import MakeFinding, MakeUser, count
@@ -368,7 +369,8 @@ def test_a_deleted_account_cannot_be_signed_in_or_deleted_twice(db: Session, mak
     db.commit()
     with pytest.raises(AssertionError, match="deleted their account"):
         sessions.create_session(db, user)
-    with pytest.raises(AssertionError, match="already deleted"):
+    # A second request to delete it, which waited for the first, is told it isn't signed in.
+    with pytest.raises(UnauthorisedError):
         delete_account(db, user)
 
 

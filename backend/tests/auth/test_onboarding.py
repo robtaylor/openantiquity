@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from fieldclub.auth.deps import Contributor
@@ -24,7 +25,7 @@ from fieldclub.config import get_settings
 from fieldclub.errors import install_error_handlers
 from fieldclub.models import User
 from fieldclub.vocab import AgeBand
-from tests.helpers import ClientAs, ClientFor, MakeUser, error_code, settings
+from tests.helpers import ClientAs, ClientFor, MakeUser, error_code, meanwhile, settings
 
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
 ADULT, TEEN = AgeBand.AGE_18_PLUS, AgeBand.AGE_16_17
@@ -63,6 +64,25 @@ def test_the_minimum_age_must_be_one_the_bands_can_express(min_age: int) -> None
 # --------------------------------------------------------------------------
 # Completing the welcome step
 # --------------------------------------------------------------------------
+
+
+def test_a_welcome_that_waited_for_another_is_refused(db: Session, newcomer: User, database: Engine) -> None:
+    """The step is done once: of two at the same moment, the second finds it done."""
+    newcomer_id = newcomer.id
+    complete_welcome(db, newcomer, age_band=ADULT, accept_terms=True, settings=settings(), now=NOW)
+
+    def ask(other: Session) -> str:
+        again = other.get_one(User, newcomer_id)
+        try:
+            complete_welcome(other, again, age_band=TEEN, accept_terms=True, settings=settings())
+        except AlreadyWelcomedError:
+            return "refused"
+        other.commit()
+        return "welcomed again"
+
+    assert meanwhile(database, db, ask) == "refused"
+    db.expire_all()
+    assert (newcomer.age_band, newcomer.terms_accepted_at) == (ADULT.value, NOW)
 
 
 def test_an_adult_completes_the_welcome_step(db: Session, newcomer: User) -> None:

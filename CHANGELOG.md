@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- A name on the map that someone gives up, by changing it or by deleting their account, is never given to anyone else. It used to be free again after a year, so old mentions of it and links to its page could one day lead to a stranger. You can still go back to one of your own last three names.
 - Going back or forward from one notebook, finding, record or person to another already loaded closes any dialog you had open on the first. Before, the dialog stayed open over the wrong page, and on a notebook, a finding or a person's page it could save what you had typed to the one you moved to.
 - A grid reference written hard against another, as in `SU123456TQ123456`, is hidden with it on a protected finding. Hiding the first used to leave the second in view of someone who may not see the place. Figures typed as keycaps, or split by a character that shows as nothing or as a blank, are read as the position they show.
 - Coordinates with another number written just before them, as in `99.12 51.4286, -1.8542` or `Pit 12 51 25 43N 1 51 15W`, are hidden on a protected finding. The number used to be read as half of a pair that made no sense, and the real pair was left in view.

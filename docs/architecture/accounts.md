@@ -111,7 +111,7 @@ A followed link proves the address. `signin.user_for_email` signs in to the acco
 
 ## The development sign-in
 
-`POST /auth/dev-login` `{handle, role?, display_name?}` signs in as a named test user, made if need be, through the same `begin_session` as every other sign-in, so it ends the session the browser presented. Given a role, the user ends up with it. `GET /auth/dev-outbox?to=` lists, newest first, the messages the log mailer sent to that address, each sign-in link apart. Both are on `dev_router`, mounted only when `FIELDCLUB_ENV` is `dev` or `test` and `FIELDCLUB_DEV_LOGIN` is on, and each checks again and answers 404 otherwise. `/meta` says so as `auth.dev_login`. They are how local development and the end-to-end tests get a session. Settings refuse `FIELDCLUB_DEV_LOGIN` in production.
+`POST /auth/dev-login` `{handle, role?, display_name?}` signs in as a named test user, made if need be, through the same `begin_session` as every other sign-in, so it ends the session the browser presented. Given a role, the user ends up with it. A handle that was given up is refused, 409 `handle_held_back`, as it is everywhere else. `GET /auth/dev-outbox?to=` lists, newest first, the messages the log mailer sent to that address, each sign-in link apart. Both are on `dev_router`, mounted only when `FIELDCLUB_ENV` is `dev` or `test` and `FIELDCLUB_DEV_LOGIN` is on, and each checks again and answers 404 otherwise. `/meta` says so as `auth.dev_login`. They are how local development and the end-to-end tests get a session. Settings refuse `FIELDCLUB_DEV_LOGIN` in production.
 
 ## Sessions
 
@@ -153,7 +153,7 @@ Nobody may pass for the project, its staff or a deleted account. Names are compa
 
 A new account gets a generated handle such as `QuietBarrow42`, an adjective and an archaeological noun with two digits, or four after four taken tries, at most ten tries (`generate_handle`, `accounts.create_user`). Its display name is the provider's name when that passes the rules, and the handle otherwise. `GET /auth/handle-suggestion` offers a free generated handle for the welcome sheet. The unique constraint `uq_users_handle` decides who gets a name, inside a savepoint (`claim_handle`), and a taken one is 409 `handle_taken`.
 
-A handle given up, by a change or by deleting the account, is held back from everyone else for a year (`HANDLE_COOLING_OFF`, the `released_handles` table), and asking for it is 409 `handle_held_back`. Whoever gave it up may take it back. An account holds back only its latest three (`MAX_HELD_BACK_PER_ACCOUNT`), so changing name again and again can't reserve names. A change of case alone gives nothing up. While a display name is still the handle, changing the handle changes it too.
+A handle given up, by a change or by deleting the account, is never anyone else's to take (the `released_handles` table), and asking for it is 409 `handle_held_back`. The handle an account was given when it was made counts, once its holder chooses another. Whoever gave a handle up may take it back, but only one of their latest three (`MAX_TAKE_BACK_PER_ACCOUNT`). An older one stays held back and is tied to nobody, so it is refused to them too, and changing name again and again builds no store of names to go back to. A handle taken back leaves the table, so it isn't one of the three. Every write of a handle goes through `claim_handle` in `auth/handles.py`, which reads the hold after it has written the name and undoes the write when the name is held back. Someone else's request that was waiting for a name while its holder gave it up is refused that way, and so is the development login. A change to an account's details, the welcome step and the account's deletion each lock the account's row and read it again first (`lock_account`), after writing out anything set on it and not yet saved. So of two requests from one account at the same moment, the second gives up the handle the first left the account with, a second welcome finds the step done, and a change that waited for the account's deletion is refused as signed out. Each change of handle, on the welcome sheet or the account page, is counted against a budget of five a day for the account in each server process (`auth_handle_change` in `api/auth.py`), which slows how fast one account can take names out of use. A change of case alone gives nothing up. While a display name is still the handle, changing the handle changes it too.
 
 ## Changing your details
 
@@ -176,7 +176,7 @@ A handle given up, by a change or by deleting the account, is held back from eve
 
 - **What goes:** the address, the provider identities, every session, the sign-in links for the account or its address, the bio, settings and picture column, the person's follows and notifications, their private investigations, their memberships and invitations elsewhere, and the file of every photo they uploaded. A shared investigation they own passes to an editor (`investigations.forget_account`, [Investigations](investigations.md)). A photo's row goes with its file, except for a refused or hidden photo, whose row stays so that the same image stays refused to everyone, and which nobody can download any more (`media.forget_account`). The files are deleted only after the deletion commits, so a failure leaves orphaned files rather than rows without one.
 - **What stays:** findings, second looks, evidence, votes, comments, mentions, square surveys and investigation items, credited to "Former member". So do reports they made or that are about them, the moderation log, and their role, reputation and its events.
-- **The row** stays, marked `deleted_at`, with the display name "Former member" and a handle of `Former-` and a random code. The old handle is held back for a year, tied to nobody, and handles they gave up before stay held back, tied to nobody.
+- **The row** stays, marked `deleted_at`, with the display name "Former member" and a handle of `Former-` and a random code. The old handle is held back for good, tied to nobody, and handles they gave up before stay held back, tied to nobody.
 - **Markings they kept** stay kept by the account, so each is orphaned. Offers of the keeping to them or on what they kept are cleared, their pending suggestions are withdrawn, and each admin is told how many (`keeping.forget_keeping`, see [Findings](findings.md#keeping-and-suggestions)).
 
 `backend/tests/auth/test_account_deletion.py` lists what deletion does to every column that refers to `users`, and fails for a new one until it is listed.
@@ -242,7 +242,7 @@ The welcome sheet (`WelcomeSheet.tsx`) opens by itself once for someone who owes
 
 `/account` (`AccountPage.tsx`) shows the person's name, handle, a link to their page, the moderation link for their role, their notifications, a form for display name, handle and bio, a sentence on pictures, and "Sign out", "Sign out everywhere" and "Delete my account". The bio is closed until the welcome step is done. Signing out with drafts in the browser asks whether to keep them, and deleting the account discards them unless told not to.
 
-Both forms check a handle against the pattern in `account/handles.ts` before sending it, as a hint only, and show the server's own message for `invalid_handle` and `handle_held_back`, so a reserved name and one someone gave up recently are explained in its words. The client keeps no list of reserved names.
+Both forms check a handle against the pattern in `account/handles.ts` before sending it, as a hint only, and show the server's own message for `invalid_handle` and `handle_held_back`, so a reserved name and one that was given up are explained in its words. The client keeps no list of reserved names.
 
 ## Drafts made signed out
 
@@ -282,6 +282,9 @@ Drafts that aren't the viewer's own are never saved unasked. The drafts bar (`Dr
 - An account's address is set only from a verified address nobody else holds. OpenStreetMap and Facebook never put an address on an account or link one.
 - The emailed link works only within fifteen minutes and once. Asking from a browser that has never signed in to the mailbox shares a budget of 20 links an hour with every stranger.
 - A provider sign-in is a full-page round trip, so nothing in memory survives it.
+- Nothing frees a handle that was given up, short of its former holder taking it back. No admin action removes a row from `released_handles`, so a name taken and given up by mistake, or taken to keep it from someone, stays out of use. Any account can do that to a free name, at the rate the budget for handle changes allows.
+- The budget for handle changes is counted in the route, from the handle the request loaded before the lock. Of two requests from one account at the same moment, the second can be counted for a change the first made, and its own change goes uncounted when it ends on the handle it loaded. Either way the miscount is one of that account's five for the day, and no handle is freed.
+- Only the handle itself is held back, compared without case. A look-alike of a given-up handle, such as `Barr0wBeth` for `BarrowBeth`, is free to take.
 
 ## Implementation status
 

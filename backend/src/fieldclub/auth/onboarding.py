@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from fieldclub.auth import profile
+from fieldclub.auth.handles import lock_account
 from fieldclub.config import Settings
 from fieldclub.errors import ConflictError, ForbiddenError, ValidationFailedError
 from fieldclub.models import User
@@ -80,8 +81,10 @@ def complete_welcome(
     """Record the welcome sheet. The caller commits.
 
     Everything is checked before anything changes, so a refusal leaves the
-    account as it was.
+    account as it was. The account's row is locked and read again first, so of
+    two requests at the same moment the second finds the step done.
     """
+    lock_account(db, user)
     if has_welcomed(user):
         raise AlreadyWelcomedError()
     if accept_terms is not True:

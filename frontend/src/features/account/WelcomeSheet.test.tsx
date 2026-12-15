@@ -102,7 +102,7 @@ describe("the welcome sheet", () => {
       "a handle held back",
       409,
       "handle_held_back",
-      "Someone gave up that name recently, so it isn't free yet. Please choose another.",
+      "That name has been used before and can't be taken again. Please choose another.",
     ],
   ])("says what the server says of %s, beside the handle", async (_, status, code, message) => {
     const { w } = await openWelcome({ "POST /auth/welcome": () => apiError(status, code, message) });

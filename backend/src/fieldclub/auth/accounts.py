@@ -9,23 +9,26 @@ import logging
 import random
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from fieldclub.auth import sessions
 from fieldclub.auth.handles import (
     FORMER_HANDLE_PREFIX,
     FORMER_MEMBER,
+    HandleHeldBackError,
     InvalidDisplayNameError,
     claim_handle,
     generate_handle,
     held_back,
+    lock_account,
     release_handle,
+    retire_released_handles,
     validate_display_name,
     validate_handle,
 )
-from fieldclub.errors import AppError
-from fieldclub.models import AuthIdentity, Follow, MagicLink, Notification, ReleasedHandle, User
+from fieldclub.errors import AppError, UnauthorisedError
+from fieldclub.models import AuthIdentity, Follow, MagicLink, Notification, User
 from fieldclub.services import ids, investigations, keeping, media
 from fieldclub.vocab import Role
 
@@ -86,9 +89,9 @@ def create_user(
             email_verified_at=email_verified_at,
             role=role.value,
         )
-        if not held_back(db, handle, None) and claim_handle(db, user):
+        if claim_handle(db, user):
             return user
-        logger.info("Generated handle %s is taken, trying another", handle)
+        logger.info("Generated handle %s is taken or was given up, trying another", handle)
     raise HandleGenerationError()
 
 
@@ -129,9 +132,10 @@ def dev_user(
         if claim_handle(db, new_user):
             user = new_user
         else:
-            # Another request created the same user a moment ago.
+            # Another request created the same user a moment ago, or the name was given up.
             user = find()
-            assert user is not None, f"{handle} broke the unique constraint but can't be found"
+            if user is None:
+                raise HandleHeldBackError()
     assert not user.is_deleted, "validate_handle refuses the handles deleted accounts are given"
     if wanted is not None and user.role != wanted.value:
         user.role = wanted.value
@@ -172,7 +176,11 @@ def delete_account(db: Session, user: User, *, now: datetime | None = None) -> l
     here or in the commit never leaves a row whose file has gone.
     """
     assert user.id is not None, "the user must be flushed before it can be deleted"
-    assert not user.is_deleted, f"user {user.id} is already deleted"
+    # The handle given up below is the one the account has now, not the one this request loaded.
+    lock_account(db, user)
+    if user.is_deleted:
+        # A second request to delete it, which waited for the first.
+        raise UnauthorisedError()
     now = now or datetime.now(UTC)
 
     db.execute(delete(AuthIdentity).where(AuthIdentity.user_id == user.id))
@@ -192,7 +200,7 @@ def delete_account(db: Session, user: User, *, now: datetime | None = None) -> l
     files = media.forget_account(db, user)
 
     # Handles they gave up before stay held back, tied to nobody.
-    db.execute(update(ReleasedHandle).where(ReleasedHandle.user_id == user.id).values(user_id=None))
+    retire_released_handles(db, user)
     user.email = None
     user.email_verified_at = None
     user.avatar_url = None

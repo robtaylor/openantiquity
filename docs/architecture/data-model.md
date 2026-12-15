@@ -26,7 +26,7 @@ The people tables belong to [Accounts](accounts.md), apart from `reputation_even
 | `auth_identities`: a sign-in from an outside provider | `user_id*`, `provider*`, `subject*`, `email` citext (the address the provider asserted) | Unique on `provider, subject`; `ix_auth_identities_user_id` | |
 | `sessions`: a browser session | `user_id*`, `token_hash*`, `expires_at*`, `last_used_at`, `user_agent`, `ip_hash` | `uq_sessions_token_hash`; `ix_sessions_user_id` | |
 | `magic_links`: a one-time sign-in link sent by email | `email*` citext, `token_hash*`, `user_id`, `expires_at*`, `used_at`, `browser_hash` | `uq_magic_links_token_hash`; `ix_magic_links_email` | |
-| `released_handles`: a handle someone gave up, held back from everyone else for a year ([Accounts](accounts.md)) | `handle` citext primary key, `released_at*`, `user_id` (who gave it up, so they may take it back) | No `id` | |
+| `released_handles`: a handle someone gave up and hasn't taken back, held back from everyone else for good ([Accounts](accounts.md)) | `handle` citext primary key, `released_at*`, `user_id` (who gave it up, so they may take it back; empty when nobody may) | No `id` | |
 | `reputation_events`: one itemised award of points | `user_id*`, `delta*` float, `reason*`, `finding_id` | Unique on `user_id, finding_id, reason`, which `services.reputation` inserts against with `ON CONFLICT DO NOTHING`; indexes on `user_id` and `finding_id` | |
 
 Only hashes of tokens are stored: `sessions.token_hash`, `magic_links.token_hash` and `magic_links.browser_hash`. `users.age_band` and `terms_accepted_at` stay empty until the welcome step is done ([Decision 0009](decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)). `users.avatar_url` is never written, and `auth/signin.py`, `auth/onboarding.py` and `auth/accounts.py` empty it ([Decision 0020](decisions/0020-sign-in-providers-pictures-are-not-shown.md)). A deleted account keeps its `users` row, stripped of what is personal and marked by `deleted_at`, so its contributions keep an author.
@@ -188,6 +188,7 @@ Text columns with no check: `notifications.kind`, `sources.category`, `places.ki
 | More opened in a burst | `FIELDCLUB_DB_MAX_OVERFLOW`, default 5 |
 | A connection checked before it is used | `pool_pre_ping=True` |
 | A connection replaced after | 1,800 s (`pool_recycle`) |
+| Isolation, set on the engine whatever the server's default | `READ COMMITTED`: a statement sees what was committed before it began, which the read after a handle is written counts on ([Accounts](accounts.md)) |
 | TCP keepalives on every connection (`db.KEEPALIVES`) | `keepalives=1`, idle 30 s, interval 10 s, count 3 |
 | Sent data left unanswered before the connection ends | 30,000 ms (`tcp_user_timeout`) |
 

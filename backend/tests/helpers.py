@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -12,7 +14,7 @@ from typing import Any, Protocol
 from fastapi.testclient import TestClient
 from shapely.geometry import MultiPolygon, Point, box
 from shapely.geometry.base import BaseGeometry
-from sqlalchemy import Engine, Executable, func, select
+from sqlalchemy import Engine, Executable, func, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import AddConstraint, CheckConstraint, CreateTable, DropConstraint
@@ -51,6 +53,7 @@ __all__ = [
     "envelope",
     "error_code",
     "lon_lat",
+    "meanwhile",
     "nested",
     "run_fresh",
     "settings",
@@ -212,3 +215,39 @@ def assert_checks_are_made_with_their_tables(names: Mapping[str, Sequence[str]])
         made = str(CreateTable(Base.metadata.tables[table_name]).compile(dialect=postgresql.dialect()))
         for name in check_names:
             assert name in made, f"{name} is no longer made with {table_name}"
+
+
+def meanwhile[T](database: Engine, db: Session, ask: Callable[[Session], T]) -> T:
+    """What `ask` returns, run in a session of its own while `db` holds a change it hasn't committed.
+
+    `db` commits once `ask` is waiting on it, so `ask` loads what it reads before the change and
+    writes after it.
+    """
+
+    def asking() -> T:
+        with Session(database) as other:
+            # A fault here fails the test and doesn't hang it.
+            # LOCAL, so it ends with the transaction and isn't left on a connection the pool keeps.
+            other.execute(text("SET LOCAL lock_timeout = '15s'"))
+            return ask(other)
+
+    def waiting(conn: Any) -> int:
+        here = "datname = current_database() AND wait_event_type = 'Lock'"
+        return conn.execute(text(f"SELECT count(*) FROM pg_stat_activity WHERE {here}")).scalar_one()
+
+    with ThreadPoolExecutor(max_workers=1) as pool, database.connect() as watcher:
+        # Each look is a statement of its own: a transaction would keep seeing its first.
+        watcher = watcher.execution_options(isolation_level="AUTOCOMMIT")
+        answer = pool.submit(asking)
+        try:
+            deadline = time.monotonic() + 10
+            while not answer.done() and waiting(watcher) == 0:
+                assert time.monotonic() < deadline, "the other request never waited on this one"
+                time.sleep(0.02)
+            assert not answer.done(), f"the other request ended before this one: {answer.result()!r}"
+        except BaseException:
+            # Let the other request through, or leaving the pool would wait for it for ever.
+            db.rollback()
+            raise
+        db.commit()
+        return answer.result(timeout=20)

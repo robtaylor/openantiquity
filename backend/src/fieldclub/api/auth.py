@@ -74,8 +74,8 @@ _LINKS_PER_ADDRESS = ratelimit.get_limiter("auth_email_address", 20, per_seconds
 _LINKS_FOR_KNOWN_BROWSER = ratelimit.get_limiter("auth_email_known_browser", 10, per_seconds=3600)
 
 # Settings are saved as people use the map, so the limit on the route is
-# generous. Changing handle is rare, and each change frees a name for someone
-# else to take, so it has a much smaller budget of its own.
+# generous. Changing handle is rare, and each change takes the old name out
+# of use for good, so it has a much smaller budget of its own.
 _HANDLE_CHANGES = ratelimit.get_limiter("auth_handle_change", 5, per_seconds=24 * 3600)
 
 

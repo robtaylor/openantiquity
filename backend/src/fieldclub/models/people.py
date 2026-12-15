@@ -137,19 +137,21 @@ class ReputationEvent(Base):
 
 
 class ReleasedHandle(Base):
-    """A handle someone gave up, held back from everyone else for a while (`auth.handles`).
+    """A handle someone gave up, held back from everyone else for good (`auth.handles`).
 
     Without it, the next person to take the name would inherit every old
     `@mention` of it and every link to `/u/<handle>`. `user_id` is who gave it
-    up, so they may take it back. It is empty for a deleted account's handle,
-    which nobody may take back, and nothing ties it to the account.
+    up, so they may take it back. It is empty for a handle nobody may take
+    back: a deleted account's, which nothing ties to the account, and one its
+    former holder has since given up too many others to go back to. The row
+    goes when its former holder takes the name back.
     """
 
     __tablename__ = "released_handles"
 
     handle: Mapped[str] = mapped_column(CITEXT, primary_key=True)
     created_at: Mapped[CreatedAt]
-    # When it was last given up, which the hold counts from.
+    # When it was last given up, which says which are an account's latest.
     released_at: Mapped[datetime] = mapped_column(TimestampTz)
     user_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL")
 

@@ -203,7 +203,7 @@ function Terms({ meta }: { meta: Meta }) {
           You can delete your account from your account page at any time. Your personal details, your photos and your
           private investigations are deleted. What else you published stays, because it was published under an open
           licence and other people's work builds on it, but it is credited to “Former member” from then on. Your old
-          name on the map no longer leads to it, and nobody else can take that name for a year.
+          name on the map no longer leads to it, and nobody else can ever take that name.
         </p>
       </More>
 
@@ -275,7 +275,7 @@ function Privacy({ meta }: { meta: Meta }) {
           ) : null}
           <li>
             Your name on the map, your display name, a short bio if you write one, and your settings. A name on the map
-            you give up is held for a year, so nobody else can take it and be taken for you.
+            you give up is kept, so nobody else can ever take it and be taken for you.
           </li>
           <li>
             Your age band ({ageBandWords(meta)}) and when you accepted the contributor terms. We keep the band, never
@@ -356,7 +356,7 @@ function Privacy({ meta }: { meta: Meta }) {
           sign-in links for your account, your name, your bio, your settings, your follows, your notifications, every
           photo you uploaded and your private investigations. You leave any investigation you were invited to, and one
           you shared passes to one of its editors. Your name on the map is replaced with one that says nothing about
-          you, and the old one is held for a year, tied to nobody, so nobody else can take it.
+          you, and the old one is kept, tied to nobody, so nobody else can ever take it.
         </p>
         <p>
           What you published stays under its open licence, credited to “Former member”. So do reports, the moderators'

@@ -100,6 +100,9 @@ def _make_engine(url: str) -> Engine:
         pool_pre_ping=True,
         pool_recycle=1800,
         connect_args=KEEPALIVES,
+        # Postgres's default, said aloud: code that reads after it writes counts on seeing what
+        # was committed in between (`auth.handles.claim_handle`), whatever the server is set to.
+        isolation_level="READ COMMITTED",
     )
 
     def first_connect(*_: object) -> None:

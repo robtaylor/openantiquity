@@ -499,10 +499,10 @@ def test_a_deleted_account_cannot_come_back_through_dev_login(
     refused = client.post("/api/v1/auth/dev-login", json={"handle": user.handle})
     assert refused.status_code == 422
     assert error_code(refused) == "invalid_handle"
-    # The old name now belongs to nobody, so asking for it makes a new account.
-    fresh = client.post("/api/v1/auth/dev-login", json={"handle": "RidgewayRob"})
-    assert fresh.status_code == 200
-    assert count(db, User) == 2
+    # The old name stays held back, tied to nobody, so no new account is made with it either.
+    again = client.post("/api/v1/auth/dev-login", json={"handle": "RidgewayRob"})
+    assert (again.status_code, error_code(again)) == (409, "handle_held_back")
+    assert count(db, User) == 1
 
 
 def test_delete_me_needs_a_session_and_the_client_header(
@@ -761,6 +761,28 @@ def test_welcome_with_a_taken_handle_stores_nothing(
         "/api/v1/auth/welcome", json={"handle": "TakenName", "age_band": "18_plus", "accept_terms": True}
     )
     assert (response.status_code, error_code(response)) == (409, "handle_taken")
+    db.refresh(newcomer)
+    assert (newcomer.handle, newcomer.age_band) == ("QuietBarrow42", None)
+
+
+def test_a_given_up_handle_is_refused_by_name_on_both_routes(
+    client_as: ClientAs, newcomer: User, make_user: MakeUser, db: Session
+) -> None:
+    """The account page and the welcome sheet show this message as the server words it."""
+    owner = make_user(handle="BarrowBeth")
+    assert client_as(owner).patch("/api/v1/auth/me", json={"handle": "BethAgain"}).status_code == 200
+    held_back = {
+        "error": {
+            "code": "handle_held_back",
+            "message": "That name has been used before and can't be taken again. Please choose another.",
+        }
+    }
+    changed = client_as(make_user()).patch("/api/v1/auth/me", json={"handle": "barrowbeth"})
+    assert (changed.status_code, envelope(changed)) == (409, held_back)
+    welcomed = client_as(newcomer).post(
+        "/api/v1/auth/welcome", json={"handle": "BarrowBeth", "age_band": "18_plus", "accept_terms": True}
+    )
+    assert (welcomed.status_code, envelope(welcomed)) == (409, held_back)
     db.refresh(newcomer)
     assert (newcomer.handle, newcomer.age_band) == ("QuietBarrow42", None)
 
