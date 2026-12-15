@@ -40,9 +40,10 @@ A project site on GitHub Pages under the owner's address, `robtaylor.github.io/<
 - **A job taken from `main` publishes it.** It runs nothing from the pull request and reads the built site as data.
 - **Who gets a preview.** A maintainer's pull request gets one on every push that changes the docs. An agent's gets one when a maintainer sends `/preview`, with CI and the app's preview, because the build runs the agent's code on a runner with the open network. A fork's never gets one.
 - **A preview can hold script.** What is published is whatever the pull request's builder made. The owner accepted that, on this reasoning: the other sites known on the origin are documentation built with mdBook, which keeps reading preferences in a browser and nothing else, a maintainer has given the go-ahead before an agent's pages are published, and a preview's address marks it as a pull request's and not the project's documentation.
+- **`gh-pages` stays out of the branch ruleset, as tortok's is.** GitHub then stops no one who can write to the repository from changing the branch. The owner chose this over a ruleset with a deploy key and over publishing from Actions with no branch: the machine account can be trusted "as much as any contributor", and they'd like to get to landing features. [Let GitHub limit who can publish the docs site](let-github-limit-who-can-publish-the-docs-site.md) keeps what was weighed, to pick up later.
 - **Diagrams come second.** A later pull request brings tortok's step that renders D2 diagrams into this repository's builder (WS5).
 
-Excluding `gh-pages` from the ruleset lets every identity with write access update that branch: the publishing job, and the machine account's token, which sits in an environment only `main`'s workflows can use.
+Excluding `gh-pages` from the ruleset lets everything with write access update that branch, force-push it or delete it: the publishing job, the owner, the machine account with its token or signed in, and any job that asks for `contents: write`. The owner passes the ruleset either way, so the exclusion adds the machine account and every job that asks for `contents: write`, the publishing job among them. GitHub Apps installed on the repository weren't checked.
 
 ## Workstreams
 
@@ -51,6 +52,8 @@ Excluding `gh-pages` from the ruleset lets every identity with write access upda
 **Status:** Not started. The owner's word was given on 2026-12-15.
 
 A workflow on pushes to `main` builds the site with `main`'s script and puts it at the root of a `gh-pages` branch, which Pages serves. Nothing but a build of `main` writes the root.
+
+GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build. tortok's `docs-site.yml` names no token but the workflow's own, and its script, `docs/scripts/publish-site.sh`, pushes to `origin` and names none. On tortok's `gh-pages`, a commit by `github-actions[bot]` was followed three seconds later by a "pages build and deployment" run. That was seen once, on 2026-12-15, so the first publish here checks it.
 
 **Exit criteria:**
 
