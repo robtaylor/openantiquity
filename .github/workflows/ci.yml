@@ -88,12 +88,16 @@ on:
 permissions:
   contents: read
 
-# A newer run on the same ref cancels the older one. A review is in a group of
-# its own, named by the review: on a pull request GitHub gives a review the
-# same ref as a push, so without it a review, a comment-only one included,
-# would cancel the run a push or an approval started.
+# A newer run for the same pull request, or on the same ref when the event
+# has no pull request, cancels the older one. A pull request is named by its
+# number, not its ref: on 2026-12-15 a branch was pushed and `main`
+# fast-forwarded to it seconds later, and the pull request's run, created
+# after the merge, had `refs/heads/main` as its ref and cancelled the push's
+# run on `main`. A review is in a group of its own, named by the review, so a
+# review, a comment-only one included, never cancels the run a push or an
+# approval started.
 concurrency:
-  group: ci-${{ github.ref }}${{ github.event_name == 'pull_request_review' && format('-review-{0}', github.event.review.id) || '' }}
+  group: ci-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}${{ github.event_name == 'pull_request_review' && format('-review-{0}', github.event.review.id) || '' }}
   cancel-in-progress: true
 
 jobs:

@@ -614,7 +614,8 @@ def test_every_checkout_takes_the_reviewed_commit_on_a_review() -> None:
 
 
 GROUP = (
-    "ci-${{ github.ref }}"
+    "ci-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number)"
+    " || github.ref }}"
     "${{ github.event_name == 'pull_request_review' && format('-review-{0}', github.event.review.id) || '' }}"
 )
 
@@ -632,7 +633,7 @@ def test_a_review_never_shares_a_group_with_a_push_or_a_pull_request() -> None:
     """So a review never cancels a run a push started, on any pull request."""
     for author, branch in (("openantiquity-agent", "claude/x"), (OWNER, "a-feature")):
         on_push = group_of(opened(author, branch, "synchronize"))
-        assert on_push == "ci-refs/pull/5/merge"
+        assert on_push == "ci-pr-5"
         for state in ("approved", "commented", "changes_requested"):
             assert group_of(reviewed(author=author, branch=branch, state=state)) != on_push
     assert group_of(github("push", {}, "refs/heads/main")) == "ci-refs/heads/main"
@@ -642,8 +643,36 @@ def test_each_review_has_a_group_of_its_own() -> None:
     """So a comment-only review never cancels the run an approval started."""
     approval = group_of(reviewed(review_id=101))
     comment = group_of(reviewed(state="commented", review_id=102))
-    assert approval == "ci-refs/pull/5/merge-review-101"
-    assert comment == "ci-refs/pull/5/merge-review-102"
+    assert approval == "ci-pr-5-review-101"
+    assert comment == "ci-pr-5-review-102"
+
+
+def test_a_merged_pull_request_s_run_never_cancels_main_s() -> None:
+    """Seen on 2026-12-15: a branch was pushed and `main` fast-forwarded to it seconds later. The pull
+    request's `synchronize` run, created after the merge, had `refs/heads/main` as its ref, took
+    `main`'s group, and cancelled the push's run on `main`. A pull request's run is named by its number."""
+    merged = github(
+        "pull_request",
+        {"action": "synchronize", "pull_request": pull_request(OWNER, "a-feature")},
+        "refs/heads/main",
+    )
+    on_main = group_of(github("push", {"ref": "refs/heads/main"}, "refs/heads/main"))
+    assert group_of(merged) == "ci-pr-5"
+    assert on_main == "ci-refs/heads/main"
+    assert group_of(merged) != on_main
+
+
+def test_two_pushes_to_one_pull_request_share_a_group() -> None:
+    """So the later push cancels the earlier one's run, whatever ref GitHub gives each."""
+    first = github(
+        "pull_request", {"action": "synchronize", "pull_request": pull_request(OWNER, "a-feature")}
+    )
+    second = github(
+        "pull_request",
+        {"action": "synchronize", "pull_request": pull_request(OWNER, "a-feature", head=OLDER)},
+        "refs/heads/main",
+    )
+    assert group_of(first) == group_of(second) == "ci-pr-5"
 
 
 def test_the_comment_at_the_top_says_where_the_rule_lives() -> None:
