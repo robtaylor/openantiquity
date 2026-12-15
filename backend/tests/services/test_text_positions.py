@@ -508,6 +508,87 @@ def test_a_mark_kept_on_a_letter_or_a_comma_still_parts_it_from_figures(before: 
     assert redact(f"{before}410250 169960") == f"{before}{PLACEHOLDER}"
 
 
+@pytest.mark.parametrize(
+    ("before", "position"),
+    [
+        ("Pit 12 ", "51\u00b025'43\"N 1\u00b051'15\"W"),
+        ("Pit 12 ", "51 25 43N 1 51 15W"),
+        ("item 3 ", "51\u00b0 25.7' N, 1\u00b0 51.2' W"),
+        ("ring 700000 ", "410250 169960"),
+        ("99.12 ", "51.4286, -1.8542"),
+        ("12,51 ", "51.4286,-1.8542"),
+        ("12\u2800", "51d25m43s N 1d51m15s W"),
+        ("lat=99.1234&zoom=1&", "lat=51.4286&z=3&lon=-1.8542"),
+    ],
+)
+def test_a_number_written_before_a_pair_doesnt_take_its_first_half(before: str, position: str) -> None:
+    """The number and the pair's first half fail as a pair, and the real pair used to go with them."""
+    assert redact(f"{before}{position} is the place") == f"{before}{PLACEHOLDER} is the place"
+
+
+def test_numbers_earlier_in_a_sentence_leave_a_pair_hidden_as_they_always_did() -> None:
+    assert redact("depth 1.25 and 3.50 at 51.4286 -1.8542") == f"depth 1.25 and 3.50 at {PLACEHOLDER}"
+
+
+@pytest.mark.parametrize(
+    ("text", "hidden"),
+    [
+        ("99.50 1.50 51.4286, -1.8542", f"99.50 {PLACEHOLDER}"),
+        ("ring, 15.62 57.4246 -6.9890, 49.2442", f"ring, 15.62 {PLACEHOLDER}"),
+        ("51.4286, -1.8542, 51.4290 and on", f"{PLACEHOLDER} and on"),
+        ("700000 410250 169960 410260", f"700000 {PLACEHOLDER}"),
+    ],
+)
+def test_a_number_that_pairs_with_both_its_neighbours_is_hidden_with_both(text: str, hidden: str) -> None:
+    """A pair that passes doesn't end the search for another that shares a number with it.
+
+    Stopping at the first would leave the other's far half in view, and in
+    `99.50 1.50 51.4286, -1.8542` the first to pass is the chance one.
+    """
+    assert redact(text) == hidden
+
+
+def test_two_neighbours_that_make_a_position_are_hidden_whatever_stands_round_them() -> None:
+    rng = random.Random(20261215)
+    values = [
+        *("99.50", "1.50", "15.62", "51.4286", "-1.8542", "57.4246", "-6.9890", "49.2442", "0.25"),
+        *("700000", "410250", "169960", "410260", "12", "Pit", "about"),
+        *("51\u00b025'43\"N", "1\u00b051'15\"W", "51 25 43N", "1 51 15W"),
+        *("51\u00b0 25.7' N", "1\u00b0 51.2' W"),
+    ]
+    pairs = 0
+    for _ in range(3000):
+        tokens = [rng.choice(values) for _ in range(rng.randint(2, 7))]
+        joins = [rng.choice([" ", ", ", "; "]) for _ in tokens[1:]]
+        text, starts = "", []
+        for token, join in zip(tokens, ["", *joins], strict=True):
+            text += join
+            starts.append(len(text))
+            text += token
+        found = find_positions(text)
+        for i, join in enumerate(joins):
+            # What is hidden of two neighbours on their own is hidden of them in any company.
+            for alone in find_positions(tokens[i] + join + tokens[i + 1]):
+                pairs += 1
+                start, end = starts[i] + alone.start, starts[i] + alone.end
+                covered = any(item.start <= start and end <= item.end for item in found)
+                assert covered, (text, tokens[i], tokens[i + 1])
+    assert pairs > 500, "the made-up texts hold pairs to check"
+
+
+def test_numbers_that_pair_with_nothing_are_still_left_alone() -> None:
+    for text in ("depths of 1.25 2.75 3.50 4.25 metres", "700000 800000 900000", "12 34 56N of nowhere"):
+        assert redact(text) == text
+
+
+@pytest.mark.parametrize("piece", ["12.34 ", "12 34 56N ", "700000 ", "lat=99.1234&a=1&"])
+def test_a_long_run_of_numbers_that_pair_with_nothing_takes_linear_time(piece: str) -> None:
+    text = piece * (50_000 // len(piece))
+    started = time.monotonic()
+    find_positions(text)
+    assert time.monotonic() - started < 1, piece
+
+
 @pytest.mark.parametrize("before", ["and\u0489", "bank\u180b", "cafe\u0301"])
 def test_a_mark_on_a_letter_stays_in_a_word_with_escapes_too(before: str) -> None:
     """Typed plain, the reference after the marked letter is hidden. So it is with its `S` escaped."""

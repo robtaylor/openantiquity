@@ -70,6 +70,12 @@ more counts as the plain `e` than `\u00e9` does. A word with `%` escapes loses
 the same characters before it is decoded. Spans still point into the text
 as written, so `redact` keeps everything around a position exactly.
 
+A number beside a pair neither shields it nor takes half of it. In
+`99.12 51.4286, -1.8542` the first two numbers read as a pair, which fails,
+and in `1.50 51.4286, -1.8542` they read as one that passes. Either way the
+search goes on inside the match, so the real pair is read from its own start
+and hidden whole.
+
 Hiding a position can uncover another: in `SU123456TQ123456` the second
 reference doesn't stand on its own until the first is replaced. So `redact`
 reads what it has made again, up to `_REDACT_PASSES` times, and nothing it
@@ -93,7 +99,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import unquote
@@ -405,6 +411,42 @@ _FINDERS: tuple[tuple[re.Pattern[str], PositionKind, Callable[[re.Match[str]], b
 )
 
 
+# `_passing` counts on a lookbehind reading the text before where a search starts: started inside a
+# word, a search then doesn't take the rest of the word for a new one.
+assert re.compile(r"(?<!\w)\d").search("12 3", 1, 2) is None
+
+
+def _passing(
+    pattern: re.Pattern[str], holds: Callable[[re.Match[str]], bool], text: str
+) -> Iterator[re.Match[str]]:
+    """Each match of `pattern` in `text` that passes `holds`, from every start a match can have.
+
+    `finditer` steps over a match whole, and a pair of numbers can share one
+    with the pair before it. A number written before a pair
+    (`99.12 51.4286, -1.8542`) matches as a pair with the real pair's first
+    half, fails, and would take that half with it. A chance pair that passes
+    (`1.50 51.4286, -1.8542`) would leave the real pair's second half in view.
+    So the search goes on from the second character of every match, passed
+    or not, and `find_positions` joins the matches that overlap. A pattern's
+    lookbehind passes over the rest of the word a match began in, so the next
+    start tried is the match's next word, and a stretch of text is read once
+    for each word a match can hold.
+
+    A pattern whose every match passes keeps `finditer`. Nothing of it is ever
+    dropped, and a map link runs to the end of its word, so a start inside one
+    would add nothing and would read the rest of a long link again each time.
+    """
+    if holds is _always:
+        yield from pattern.finditer(text)
+        return
+    at = 0
+    while (match := pattern.search(text, at)) is not None:
+        if holds(match):
+            yield match
+        # Always forward, so the search ends.
+        at = match.start() + 1
+
+
 # A run of text with no space in it, such as a link. Those with a `%` escape are decoded.
 _WORD_RUN = re.compile(r"\S+")
 _ESCAPE = re.compile(r"%[0-9A-Fa-f]{2}")
@@ -507,8 +549,7 @@ def _matches(text: str) -> list[Found]:
     return [
         Found(kind, *folded.span(match.start(), match.end()))
         for pattern, kind, holds in _FINDERS
-        for match in pattern.finditer(folded.text)
-        if holds(match)
+        for match in _passing(pattern, holds, folded.text)
     ]
 
 

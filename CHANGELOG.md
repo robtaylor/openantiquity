@@ -11,6 +11,7 @@ service, so entries are dated, not versioned.
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
 - A grid reference written hard against another, as in `SU123456TQ123456`, is hidden with it on a protected finding. Hiding the first used to leave the second in view of someone who may not see the place. Figures typed as keycaps, or split by a character that shows as nothing or as a blank, are read as the position they show.
+- Coordinates with another number written just before them, as in `99.12 51.4286, -1.8542` or `Pit 12 51 25 43N 1 51 15W`, are hidden on a protected finding. The number used to be read as half of a pair that made no sense, and the real pair was left in view.
 - A notebook's dialogs for its notes, a new note or reference, and an item's edit now wait for the save. If it is refused, the dialog stays open with what you typed and says why, where it used to close and lose your words.
 - If you cancel an offer of a marking while it is being sent and open another of the finding's dialogs, the answer no longer closes the one you opened and loses what you typed in it.
 - When the terrain server gives up waiting for another process that is adding an area, the map and the height profile say "can't be read just now", where they said nothing.
