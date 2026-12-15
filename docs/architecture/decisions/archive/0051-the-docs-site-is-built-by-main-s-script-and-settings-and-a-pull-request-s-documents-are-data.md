@@ -1,11 +1,11 @@
 # Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data
 
-**Status:** Proposed.
+**Status:** Superseded by Decision 0056 (2026-12-15), before acceptance: a pull request's own builder builds its preview, and a job from `main` publishes it.
 
-**Current architecture:** [Layout and conventions, "The docs as a site"](../layout-and-conventions.md#the-docs-as-a-site).
+**Current architecture:** [Layout and conventions, "The docs as a site"](../../layout-and-conventions.md#the-docs-as-a-site).
 
 <!--
-Status words and their meaning: see README.md § Status legend.
+Status words and their meaning: see ../README.md § Status legend.
 
 This record is immutable once accepted. Only the Status line and the
 Current architecture link change. When the code moves, edit the area doc.
@@ -22,9 +22,9 @@ Proposed, open the Context with one line on what the code does today.
 
 Today `docs/scripts/build-book.py` builds the docs as a site with mdBook, and nothing publishes it.
 
-On 2026-12-15 the owner asked for a preview of the documentation on each pull request, with the site of his repository tortok as the model. Tortok's workflow builds the pull request's own checkout with the pull request's own copy of its script, in a job whose token can write to the repository, and publishes the result to GitHub Pages. This repository is public. It takes pull requests from the issue agent, whose branches a maintainer opens on its behalf, and from anyone with a GitHub account. A build that runs a pull request's script, or reads its settings, runs a stranger's code wherever the build runs.
+On 2026-12-15 the owner asked for a preview of the documentation on each pull request, with the site of their repository tortok as the model. Tortok's workflow builds the pull request's own checkout with the pull request's own copy of its script, in a job whose token can write to the repository, and publishes the result to GitHub Pages. This repository is public. It takes pull requests from the issue agent, whose branches a maintainer opens on its behalf, and from anyone with a GitHub account. A build that runs a pull request's script, or reads its settings, runs a stranger's code wherever the build runs.
 
-The app's previews already met the same question. Their deploy runs `main`'s copy of `infra/fly_previews.py` over the pull request's tree, and refuses a symbolic link that leaves the tree. The previews themselves are [Decision 0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md).
+The app's previews already met the same question. Their deploy runs `main`'s copy of `infra/fly_previews.py` over the pull request's tree, and refuses a symbolic link that leaves the tree. The previews themselves are [Decision 0045](../0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md).
 
 ## Decision
 
@@ -54,5 +54,5 @@ The app's previews already met the same question. Their deploy runs `main`'s cop
 
 ## Links
 
-- [Decision 0045 — A maintainer's pull request gets a preview at one of ten fixed addresses](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — the app's previews, which met the same question
-- [Plan: publish the docs site and a preview for each pull request](../../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md)
+- [Decision 0045 — A maintainer's pull request gets a preview at one of ten fixed addresses](../0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — the app's previews, which met the same question
+- [Plan: publish the docs site and a preview for each pull request](../../../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md)

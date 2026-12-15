@@ -459,7 +459,7 @@ The deploys and the issue agent run on tokens kept as secrets in GitHub's enviro
 
 - **`docs/nav.toml` is the sidebar: a reading order, not the directory tree.** A directory named there brings every page in it, so a new decision, spike, plan, handoff or source page needs no entry. A new page anywhere else does. A title in the sidebar is cut to 72 characters, at a space, with an ellipsis.
 - **A link out of the site still leads somewhere.** A link to a folder goes to that folder's `README.md` when the site has one. A link to anything else the site doesn't hold goes to GitHub at `--ref`: code, `LICENSE`, `infra/README.md`, `curve-vectors.json` and the JSON work-lists in `docs/sources/worklists/`. The site holds the markdown pages and raster images under `docs/`. Templates, hidden files such as `.gitkeep`, and `docs/scripts/` are left out.
-- **`--source` builds another tree's documents with this checkout's script and settings, and `--out` moves `.book/`.** The script's docstring is the one statement of the contract for both: what is read from the source, what mdBook is given, and which folders a build may clear. [Decision 0051](decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) gives the reasons.
+- **`--source` builds another tree's documents with this checkout's script and settings, and `--out` moves `.book/`.** The script's docstring is the one statement of the contract for both: what is read from the source, what mdBook is given, and which folders a build may clear. [Decision 0051](decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md), since superseded, gives the reasons for both.
 
 ### What the check refuses
 
@@ -526,7 +526,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | Taking down the Google Cloud project (Decision 0018, point 10) | The project `fieldclub-uk` still runs the service and its jobs, held back from the public | [Plan: v1 England](../plans/v1-england.md), WS8; the steps are in [`infra/README.md`](../../infra/README.md), "Taking the Google project down" |
 | A contact mailbox on the site's own domain | `FIELDCLUB_CONTACT` is still `fieldclub@shape.build` | [Owner actions](../plans/owner-actions.md) |
 | The copyright holder | The copyright line names the contributors until an operating entity is chosen | [Owner actions](../plans/owner-actions.md), WS14 |
-| Publishing the docs site | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py` | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md) |
+| Publishing the docs site ([Decision 0056](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)) | Nothing publishes the site, and a pull request gets no preview of its documents. The site is built only where someone runs `build-book.py`. There is no `gh-pages` branch, and GitHub Pages is off | [Publish the docs site](../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md), WS1 for `main`'s site and WS2 for previews |
 
 ## Decisions behind this
 
@@ -543,4 +543,5 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
-- [Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data](decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md)
+- [Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data](decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md)
+- [Decision 0056 — The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)

@@ -138,5 +138,5 @@ When all of these are true, this plan closes:
 ## References
 
 - [Publish the docs site and a preview for each pull request](publish-the-docs-site-and-a-preview-for-each-pull-request.md) — the plan this hardens
-- [Decision 0051](../architecture/decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) — the docs site's decision, still Proposed
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) — the choice of the unguarded branch, and the alternatives it rejected
 - [Layout and conventions](../architecture/layout-and-conventions.md#the-docs-as-a-site) — how the site is built today

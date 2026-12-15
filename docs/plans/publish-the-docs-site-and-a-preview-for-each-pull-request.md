@@ -15,18 +15,18 @@ so links to and from it are repointed.
 
 ## Goal
 
-`main`'s docs are a site anyone can read, and a pull request that changes the docs gets a preview of its own. The job that builds a preview can only read and holds no secret, and the job that publishes it runs nothing the pull request wrote. [Decision 0051](../architecture/decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) chose `main`'s script to build every preview. The owner chose otherwise on 2026-12-15, as below, and a new record replaces 0051 before WS2 is built.
+`main`'s docs are a site anyone can read, and a pull request that changes the docs gets a preview of its own. The job that builds a preview can only read and holds no secret, and the job that publishes it runs nothing the pull request wrote. [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) records where the site is served and who builds and publishes a preview. It replaces [Decision 0051](../architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md), which had `main`'s script build every preview.
 
 ## Prerequisites
 
-- Decision 0051 proposed
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) proposed
 - The build exists: `docs/scripts/build-book.py`, described in [Layout and conventions, "The docs as a site"](../architecture/layout-and-conventions.md#the-docs-as-a-site)
 - The owner's word to turn on GitHub Pages for the repository, and to leave the `gh-pages` branch out of the ruleset that lets only the owner update a branch: given on 2026-12-15, for when WS1 is ready to land. Neither setting is made yet.
 
 ## Where things stand (2026-12-15)
 
 - The build and its checks run locally. CI runs `build-book.py --check`, which needs no mdBook.
-- Nothing publishes the site, and no pull request gets a preview.
+- Nothing publishes the site, and no pull request gets a preview. WS1 is designed below and not built. WS2 waits for `/preview`, which pull request 95 holds.
 - The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes, and CI doesn't build the docs themselves yet.
 
 ## Where the site is served, and why that comes first
@@ -35,11 +35,11 @@ A project site on GitHub Pages under the owner's address, `robtaylor.github.io/<
 
 ## What the owner chose on 2026-12-15
 
-- **Previews go on the `gh-pages` branch under `pr-preview/pr-N/`, as tortok's do.** That puts every preview on the main site's origin. A separate repository or domain, and an artifact to download, were the other choices.
+- **Previews go on the `gh-pages` branch under `pr-preview/pr-N/`, as tortok's do.** That puts every preview on the main site's origin. The session also weighed a separate repository or domain for previews, and put neither to the owner. An artifact to download was put to them that day, as part of publishing from Actions, and not chosen.
 - **A pull request's own builder builds its preview.** An agent's pull request can then change how the docs are built and show the result, which `main`'s script alone would not allow. The build runs in a job that can only read and holds no secret, and saves the site as an artifact of the run.
 - **A job taken from `main` publishes it.** It runs nothing from the pull request and reads the built site as data.
 - **Who gets a preview.** A maintainer's pull request gets one on every push that changes the docs. An agent's gets one when a maintainer sends `/preview`, with CI and the app's preview, because the build runs the agent's code on a runner with the open network. A fork's never gets one.
-- **A preview can hold script.** What is published is whatever the pull request's builder made. The owner accepted that, on this reasoning: the other sites known on the origin are documentation built with mdBook, which keeps reading preferences in a browser and nothing else, a maintainer has given the go-ahead before an agent's pages are published, and a preview's address marks it as a pull request's and not the project's documentation.
+- **A preview can hold script.** What is published is whatever the pull request's builder made. That follows from the owner's choice of the pull request's own builder. The reason they gave for that choice was that a preview wouldn't appear to people outside the project as its official documentation. The session's own reasons were that the other sites known on the origin are documentation built with mdBook, and that a maintainer has given the go-ahead before an agent's pages are published. A script in a preview can show any address on the origin, so the address alone doesn't mark a page as a preview.
 - **`gh-pages` stays out of the branch ruleset, as tortok's is.** GitHub then stops no one who can write to the repository from changing the branch. The owner chose this over a ruleset with a deploy key and over publishing from Actions with no branch: the machine account can be trusted "as much as any contributor", and they'd like to get to landing features. [Let GitHub limit who can publish the docs site](let-github-limit-who-can-publish-the-docs-site.md) keeps what was weighed, to pick up later.
 - **Diagrams come second.** A later pull request brings tortok's step that renders D2 diagrams into this repository's builder (WS5).
 
@@ -49,22 +49,48 @@ Excluding `gh-pages` from the ruleset lets everything with write access update t
 
 ### WS1 — Publish main's site
 
-**Status:** Not started. The owner's word was given on 2026-12-15.
+**Status:** Designed here, not built. The owner's word for the two settings was given on 2026-12-15.
 
-A workflow on pushes to `main` builds the site with `main`'s script and puts it at the root of a `gh-pages` branch, which Pages serves. Nothing but a build of `main` writes the root.
+A workflow on pushes to `main` builds the site with `main`'s script and puts it at the root of the `gh-pages` branch, which Pages serves at `https://robtaylor.github.io/openantiquity/`. It is tortok's way, with tortok's script.
 
-GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build. tortok's `docs-site.yml` names no token but the workflow's own, and its script, `docs/scripts/publish-site.sh`, pushes to `origin` and names none. On tortok's `gh-pages`, a commit by `github-actions[bot]` was followed three seconds later by a "pages build and deployment" run. That was seen once, on 2026-12-15, so the first publish here checks it.
+What gets built:
+
+- **`docs/scripts/publish-site.sh`.** Tortok's script, brought over as it is but for the comment that names its tests. `site <dir>` puts a built site at the branch's root and keeps what is under `pr-preview/`. `preview <number> <dir>` and `remove <number>` come with it for WS2, and nothing calls them yet. The branch is one commit with no history. Each publish builds a new commit on the branch as just fetched and pushes it with a lease on that commit, and tries again, up to ten times, when the branch has moved. The script makes the branch when there is none, writes `.nojekyll`, refuses a site with no `index.html` or with a `pr-preview` of its own, and pushes nothing when the branch already matches.
+- **`.github/workflows/docs-site.yml`.** Triggers: `push` to `main`, and `workflow_dispatch`, with no `paths` filter, because a push that leaves the docs as they were builds the same tree and pushes nothing. `permissions: {}` at the top, and `defaults: run: shell: bash`. A concurrency group for each ref, `docs-site-` and the ref, as tortok has, in which a newer run cancels an older one. A run started on another branch is in a group of its own, so it cancels nothing of `main`'s. One job, `publish`, on `ubuntu-24.04` with `timeout-minutes: 10`. It holds `contents: write` and nothing more, and runs only when `github.ref` is `refs/heads/main`. That condition stops a mistake, not a writer: a branch's own copy of the workflow can drop it. Its actions are pinned by commit with the version as a comment, as every workflow's are. The steps, in order:
+  1. check out `main` with `ref: main`, so every run, one started again later included, builds `main`'s head as it is then. The checkout keeps the workflow's token for git, which the push needs;
+  2. install mdBook with the Docs job's step, copied, and uv with `enable-cache: false`;
+  3. `uv run docs/scripts/build-book.py --ref main`;
+  4. `bash docs/scripts/publish-site.sh site .book/html`, with `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` set to `github-actions[bot]` and its `users.noreply.github.com` address, as tortok's step sets them.
+- **Tests.** `backend/tests/docs/test_publish_site.py` runs the script against bare repositories made in the test, with the thirteen cases of tortok's `publish-site.test.mjs`. `backend/tests/infra/test_docs_site_workflow.py` reads the workflow: its triggers, the permissions at the top and on the job, the job's condition, that the concurrency group names the ref, the order of the steps, that the checkout names `main` and keeps its credentials, that the mdBook step is the Docs job's word for word, and that the job runs no script but `build-book.py` and `publish-site.sh`. The tests every workflow already meets hold for this one too: pinned actions, no `${{ }}` in a `run`, and no cache in a job that can write.
+- **The runbook, the area doc and the changelog.** `infra/README.md` gets a section, "The docs site": how a publish runs, the two settings, how to check the site, and how to turn it off. [Layout and conventions](../architecture/layout-and-conventions.md#the-docs-as-a-site) says what publishes the site, in the present tense, once it does. `CHANGELOG.md` says where the docs are.
+
+The session's choices in this design, which the owner can overrule:
+
+- **Tortok's script, not a new one.** The first design had a script in Python that refused symbolic links, hidden files and a site over a size, and kept the branch's history. Tortok's is proven, keeps the branch small and lets two publishes land at once. `main`'s site comes from `main`'s script and documents, which `build-book.py` has checked. What a pull request's built site needs checking for is WS3's.
+- **One job, as tortok has.** The first design built in a job that could only read and published from another. The build that runs here is `main`'s own.
+- **The mdBook step is copied, not shared.** WS4 had the step move into an action under `.github/actions/` once a second workflow needed it. `backend/tests/infra/test_workflow_caches.py` lets no job that can write use an action from the checkout, and the publishing job can write. So the step stays in `ci.yml`, the new workflow holds a copy, and a test keeps the two the same.
+- **No `site-url` yet.** mdBook's page for an address that isn't there takes its styles from the origin's root, so it shows unstyled, as tortok's does. A preview needs an address of its own there, so this is left for WS2.
+
+What is done by hand, in this order. The owner gave their word for the two settings on 2026-12-15:
+
+1. Before the pull request lands, add `refs/heads/gh-pages` to the branches the ruleset "branches: only the owner, but for the agent's own" leaves out. Under the ruleset the workflow's token can't make the branch.
+2. Land it. The push to `main` runs the workflow, and the script makes the branch.
+3. Turn on GitHub Pages for the root of `gh-pages`.
+4. Check that the site answers, and then that a later push to `main` that changes the docs shows on it with no step by hand.
+
+The last check matters because GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build. Tortok's `docs-site.yml` names no token but the workflow's own, and its script, `docs/scripts/publish-site.sh`, pushes to `origin` and names none. On tortok's `gh-pages`, a commit by `github-actions[bot]` was followed three seconds later by a "pages build and deployment" run. That was seen once, on 2026-12-15.
 
 **Exit criteria:**
 
-- A push to `main` that changes the docs is on the site within a few minutes.
+- A push to `main` that changes the docs is on the site within a few minutes, with no step by hand.
 - A failed build publishes nothing.
+- A run started again after a newer one has published builds `main`'s head and publishes nothing older.
 
 ### WS2 — A preview for each pull request that changes the docs
 
 **Status:** Not started.
 
-A job that can only read builds the pull request's documents with the pull request's own copy of the script, and saves the site as an artifact. A separate workflow taken from `main`, which never touches the pull request's tree, publishes what the first one built under `pr-preview/pr-N/` and links it from the pull request. It takes the pull request's number from GitHub's record of the run and never from the artifact. This waits for `/preview` to be built, since an agent's pull request gets its pages by it.
+A job that can only read builds the pull request's documents with the pull request's own copy of the script, and saves the site as an artifact. A separate workflow taken from `main`, which never touches the pull request's tree, publishes what the first one built under `pr-preview/pr-N/` and links it from the pull request. It takes the pull request's number from GitHub's record of the run and never from the artifact. The publishing is `publish-site.sh preview`, and `remove` takes a preview away, both of which arrive with WS1. This waits for `/preview`, which pull request 95 holds, since an agent's pull request gets its pages by it. How the publishing workflow is started, and whether the Actions policy on events has to allow it, is settled when this is designed.
 
 **Exit criteria:**
 
@@ -78,7 +104,7 @@ A job that can only read builds the pull request's documents with the pull reque
 
 A preview can hold script, so nothing is built between a page and a reader's browser. What stands between a pull request and the site is the publishing job, which reads the artifact as data:
 
-- It unpacks regular files and folders only, with no symbolic link and no path that leaves its folder, up to a limit on their number and size. The search index alone is 11 MB.
+- It unpacks regular files and folders only, with no symbolic link and no path that leaves its folder, up to a limit on their number and size. The search index alone is 12.6 MB.
 - It writes under `pr-preview/pr-N/` and nowhere else.
 - A failed build publishes nothing. A failed build removes its `html` folder, and the publishing job takes only an artifact that a passed build saved.
 - It runs no program from the artifact, and puts nothing from the pull request on `PATH` or in its environment.
@@ -89,7 +115,7 @@ Whether a pull request changes the site should come from the script's own list o
 
 **Exit criteria:**
 
-- A decision records the boundary chosen and replaces Decision 0051.
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) is accepted, and the publishing job's limits are in the area doc.
 - An artifact that holds a symbolic link, a path that leaves its folder, or more than the limit is refused, and nothing of it is published.
 
 ### WS4 — mdBook in CI
@@ -125,7 +151,7 @@ What was built:
 - **What each line is for.** `mkdir` fails when the folder exists. `curl` keeps the request and every redirect on HTTPS, follows at most five redirects, gives each try 60 seconds, makes three tries in all when a try times out or the server answers 408, 429, 500, 502, 503 or 504, and refuses a file over 20 MB. `sha256sum` ends the step before anything is unpacked when the file doesn't match the pin. `tar` takes out the one member `mdbook`, and fails when the archive has no such member. The program is then run by its full path, so one that is missing or can't run on the runner fails the step, and the log records the version. Only then is the folder appended to `$GITHUB_PATH`.
 - **The shell.** The step sets `shell: bash`, so it stops at the first failing command, a failure inside a pipeline included. Its text holds no `${{ }}` expression.
 - **The hash is the guard.** Once the archive matches the pinned hash its bytes are known, so nothing after the check looks inside it. The folder is outside the checkout and holds one program. The hash guards the download. It doesn't guard the job against a pull request, whose own scripts the job has already run by then, and whose own copy of the step this is. The step has no `if` and no `continue-on-error`, and the job's permissions don't change.
-- **A second workflow.** When another workflow needs mdBook, as the one that publishes the site will (WS1), the step moves into a composite action under `.github/actions/`, so the pin stays in one place.
+- **A second workflow.** The workflow that publishes the site (WS1) needs mdBook too. It holds a copy of the step, and a test keeps the copy the same as this one, because a job that can write may use no action from the checkout. The first plan here was a composite action under `.github/actions/`.
 - **Nothing is cached.** Each run of the job downloads the archive once. It is one 4.8 MB file from GitHub's release host, which GitHub serves for this use, and a cache would add a step whose only guard is the same hash check.
 - **The tests that build a site.** `needs_mdbook` in `backend/tests/docs/test_build_book.py` skips a test where mdBook isn't installed. The Docs job sets `DOCS_REQUIRE_MDBOOK=1` on its pytest step. Only the value `1` counts. With it, a test the mark covers fails in its set-up, which pytest reports as an error, when `mdbook` isn't on the `PATH`, and the message names `DOCS_REQUIRE_MDBOOK`. Without it, the mark skips. The backend job sets nothing, so the same tests skip there, and the Docs job is where they count.
 - **Tests.** `backend/tests/infra/test_ci_workflow.py` holds the Docs job to the step: its lines exactly, its place before the pytest step, a pin that is a version and 64 hexadecimal digits, `DOCS_REQUIRE_MDBOOK` on the pytest step, neither step with an `if` or a `continue-on-error`, and no other job that installs or requires mdBook. A second test there runs the step's own text under `bash -eo pipefail`, with a stand-in for `curl` first on the `PATH` that hands over an archive made in the test, and `RUNNER_TEMP` and `GITHUB_PATH` in a temporary folder. With the archive's hash as the pin, the step writes `mdbook` and the path line. With another hash, with an archive that holds no `mdbook`, or when `curl` fails, it ends without the path line. The test skips where `sha256sum` is missing. A test beside `needs_mdbook` holds the mark's three outcomes, and a mark that skipped where it should fail fails it. No test reaches the network: the Docs job of this change's own pull request is the step's first real download.
@@ -160,11 +186,13 @@ When all of these are true, this plan closes:
 
 - [ ] `main`'s docs are published.
 - [ ] A pull request that changes the docs gets a preview built by its own script and published by `main`'s workflow.
-- [ ] The publishing job's guards are built, and a decision replaces 0051.
+- [ ] The publishing job's guards are built, and Decision 0056 is accepted.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
 
 ## References
 
-- [Decision 0051](../architecture/decisions/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) — the build reads a pull request's documents as data, to be replaced for previews
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) — where the site is served, and who builds and publishes a preview
+- [Decision 0051](../architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) — superseded: `main`'s script was to build every preview
+- [Let GitHub limit who can publish the docs site](let-github-limit-who-can-publish-the-docs-site.md) — the ways to guard the branch that were set aside
 - [Layout and conventions, "The docs as a site"](../architecture/layout-and-conventions.md#the-docs-as-a-site) — the build as it is
 - [Pull-request previews](pull-request-previews.md) — the app's previews, whose workflow already runs from `main`
