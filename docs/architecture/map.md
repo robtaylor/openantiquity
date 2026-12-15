@@ -206,7 +206,7 @@ Each refusal is told to `onTileRefused` listeners, with its code and whether the
 
 `CoverageNotice` (`features/layers/MapNotices.tsx`) speaks while either pane shows a terrain view. It says one thing, the most pressing first:
 
-1. Why a tile of the terrain in view was refused, from `useTerrainLoading`'s `refusals`: the main pane's, or else the comparison pane's (`shownRefusal`).
+1. Why a tile of the terrain in view was refused, from `useTerrainLoading`'s `refusals`: the main pane's, or else the comparison pane's (`shownRefusal`). A refusal with a `note` comes before one without, so the comparison pane's is said when the main pane's has no words.
 2. "Preparing the terrain here… The first look at a place can take a few seconds." once the main pane's terrain source has been loading for 1.5 s (`PREPARING_AFTER_MS`).
 3. "No one-metre LIDAR here. The terrain views have nothing to show in this area yet." where every 5 km square in view has no data, or "Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground." where some haven't.
 4. Below `/meta`'s `terrain.fine_minzoom`, "Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail." when `terrain.overview.built` is true, and otherwise "Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest."

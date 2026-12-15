@@ -66,9 +66,15 @@ export const useTerrainLoading = create<TerrainLoadingState>()((set, get) => ({
   },
 }));
 
-/** The refusal the map notice speaks of: the main pane's, or else the comparison pane's. */
+/**
+ * The refusal the map notice speaks of: the main pane's, or else the
+ * comparison pane's. One with the server's words comes before one without,
+ * which the notice can't say anything about.
+ */
 export function shownRefusal(state: Pick<TerrainLoadingState, "refusals">): TerrainRefusal | null {
-  return state.refusals.main ?? state.refusals.compare;
+  const { main, compare } = state.refusals;
+  if (main?.note == null && compare?.note != null) return compare;
+  return main ?? compare;
 }
 
 /** The map source that holds the pixels of a terrain view, or null for a view that isn't terrain. */
