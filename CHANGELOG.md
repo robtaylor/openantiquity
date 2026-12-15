@@ -196,6 +196,7 @@ For whoever runs the service, as it moves to Fly.io (Decision 0018):
 - The issue agent's lockdown check. `check` now refuses the answer of a session whose first message shows a tool other than Read, Grep, Glob and the schema's, an MCP server, or a permission mode other than `default`, and the run shows red. `.github/workflows/agent-lockdown-check.yml`, run by hand, plants canaries outside the checkout, in `.git/config` and behind links, has the agent try to read them as the look run starts it, and judges from the session's own messages whether anything came back. `infra/README.md`, "Checking the lockdown", says when to run it and how to read it.
 - Issue forms for a bug and an idea under `.github/ISSUE_TEMPLATE/`. Blank issues stay open for "Report a problem".
 - A scheduled workflow, "Refresh check", reads that report every morning and keeps one GitHub issue open, labelled `refresh-failed`, while the refresh didn't run or didn't finish or a source is behind. It closes the issue when nothing is.
+- A scheduled workflow, "Credential check", reads `infra/credentials.toml`, the one record of when each token the workflows use expires, every morning and keeps one GitHub issue open, labelled `credential-expiring`, while any expires within 21 days or has expired. It closes the issue once each has been renewed and its date changed in the file.
 
 ### Security
 

@@ -21,10 +21,8 @@ keeps, labelled `refresh-failed`:
   a week is one issue and not seven.
 - One is open and nothing is behind: it closes it with a comment.
 
-What the issue was last told is kept in its own body, in a comment line a
-reader doesn't see. Only someone who may edit the issue can change that, where
-anyone may comment on a public repository. An issue under the label without
-that line is someone else's, and is left alone.
+`kept_issue.py`, beside it, does the keeping, and says how the issue keeps what
+it was last told.
 
 It runs `gh`, which reads `GH_TOKEN` and `GH_REPO`, and is run every morning by
 `.github/workflows/refresh-check.yml` with the workflow's own token. It exits
@@ -39,29 +37,41 @@ import argparse
 import http.client
 import json
 import re
-import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
+
+# The copy beside this file is the one imported, whatever the working folder holds.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kept_issue import IssueError, Keeper
 
 REPORT_URL = "https://openantiquity.org/api/v1/sources/refresh-state"
 USER_AGENT = "openantiquity-refresh-check"
-LABEL = "refresh-failed"
-LABEL_DESCRIPTION = "The nightly refresh didn't finish, or left a source failed or overdue"
-LABEL_COLOUR = "D93F0B"
+KEEPER = Keeper(
+    label="refresh-failed",
+    description="The nightly refresh didn't finish, or left a source failed or overdue",
+    colour="D93F0B",
+    marker="refresh-check",
+    nothing="Nothing is behind, and no issue is open.",
+    closed="Closed issue {number}: nothing is behind.",
+    unchanged="Issue {number} already says what is behind.",
+)
 # Every state the site may give a source (`fieldclub.vocab.RefreshState`), and the two that mean it is behind.
 SOURCE_STATES = frozenset({"current", "failed", "overdue", "not_loaded"})
 BEHIND_STATES = frozenset({"failed", "overdue"})
 # The two it may give the refresh itself.
 REFRESH_STATES = frozenset({"current", "overdue"})
-# What the issue was last told, written into its body where a reader doesn't see it.
-MARKER = re.compile(r"<!-- refresh-check: (.*?) -->")
 # What the issue is told of the refresh itself is kept under this key, which no source can have.
 THE_REFRESH = ""
+# The shape of a source's key. A key read back from the issue's hidden line, which anyone who may edit
+# the issue can write, is written into a comment only when it has this shape.
+SOURCE_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 TABLE_HEAD = ("| Source | State | Last refreshed | Last run | Kind of error |", "|---|---|---|---|---|")
 # The paragraphs that close the issue's body.
 EXPLANATION = (
@@ -142,9 +152,8 @@ class Behind:
     # The refresh itself, when last night's didn't run or didn't finish.
     missed: Missed | None
     sources: list[Source]
-
-    def __bool__(self) -> bool:
-        return self.missed is not None or bool(self.sources)
+    # Where the report was read.
+    url: str
 
     def told(self) -> dict[str, str]:
         """What the issue is told, by what it is told of: each source by its key, and the refresh itself."""
@@ -157,15 +166,13 @@ class Behind:
         count = "1 source" if len(self.sources) == 1 else f"{len(self.sources)} sources"
         return f"The nightly refresh has left {count} behind"
 
-    def body(self, url: str) -> str:
-        paragraphs = [f"The site reports that the nightly refresh is behind ({url})."]
+    def body(self) -> str:
+        paragraphs = [f"The site reports that the nightly refresh is behind ({self.url})."]
         if self.missed:
             paragraphs.append(self.missed.summary())
         if self.sources:
             paragraphs.append("\n".join([*TABLE_HEAD, *(source.row() for source in self.sources)]))
-        # No `>` is written as itself, so nothing in the line can end the comment early.
-        marker = json.dumps(self.told(), sort_keys=True).replace(">", "\\u003e")
-        return "\n\n".join([*paragraphs, *EXPLANATION, f"<!-- refresh-check: {marker} -->"]) + "\n"
+        return "\n\n".join([*paragraphs, *EXPLANATION])
 
     def change(self, before: dict[str, str]) -> str:
         """What to say in a comment when what is behind has changed from `before`."""
@@ -177,7 +184,11 @@ class Behind:
             f"- {source.summary()}." for source in self.sources if before.get(source.key) != source.told
         ]
         lines += [
-            "- A refresh has finished since." if key == THE_REFRESH else f"- `{key}` is no longer behind."
+            "- A refresh has finished since."
+            if key == THE_REFRESH
+            else f"- `{key}` is no longer behind."
+            if SOURCE_KEY.fullmatch(key)
+            else "- A source no longer in the report is no longer behind."
             for key in before
             if key not in now
         ]
@@ -204,7 +215,7 @@ def fetch(url: str, attempts: int, wait_s: float) -> Any:
     raise CheckError(f"{url} was asked {attempts} times, and the last time {fault}.")
 
 
-def behind(report: Any) -> Behind:
+def behind(report: Any, url: str) -> Behind:
     """What the report says is behind. Raises when it isn't the report: silence must not pass for health."""
     refresh = report.get("refresh") if isinstance(report, dict) else None
     entries = report.get("sources") if isinstance(report, dict) else None
@@ -238,7 +249,7 @@ def behind(report: Any) -> Behind:
         if expected is None:
             raise CheckError("The site's answer doesn't say when the refresh was due.")
         missed = Missed(expected, when(refresh.get("started_at")), when(refresh.get("finished_at")))
-    return Behind(missed=missed, sources=found)
+    return Behind(missed=missed, sources=found, url=url)
 
 
 def when(stamp: object) -> str | None:
@@ -254,70 +265,11 @@ def when(stamp: object) -> str | None:
     return time.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
 
 
-def gh(*args: str, send: str | None = None) -> str:
-    """Run `gh` and give what it printed. Raises when it fails."""
-    done = subprocess.run(["gh", *args], input=send, capture_output=True, text=True, check=False)
-    if done.returncode != 0:
-        raise CheckError(f"gh {' '.join(args[:2])} failed: {done.stderr.strip()}")
-    return done.stdout
-
-
-def last_told(body: str) -> dict[str, str] | None:
-    """What an issue's body says it was last told, or None when this script didn't write it."""
-    marker = MARKER.search(body)
-    if marker is None:
-        return None
-    try:
-        told = json.loads(marker.group(1))
-    except ValueError:
-        told = None
-    # A line someone has spoiled reads as nothing told, so the body is written afresh.
-    return told if isinstance(told, dict) else {}
-
-
-def kept_issue() -> tuple[str, dict[str, str]] | None:
-    """The newest open issue under the label that this script wrote: its number, and what it was last told."""
-    listed = gh(
-        "issue", "list", "--label", LABEL, "--state", "open", "--limit", "20", "--json", "number,body"
-    )
-    for issue in json.loads(listed):
-        told = last_told(issue.get("body") or "")
-        if told is not None:
-            return str(issue["number"]), told
-    return None
-
-
 def check(url: str, assignee: str | None, attempts: int, wait_s: float) -> str:
     """Bring the issue into line with the site's report, and say what was done."""
-    found = behind(fetch(url, attempts, wait_s))
-    kept = kept_issue()
-    if not found:
-        if kept is None:
-            return "Nothing is behind, and no issue is open."
-        gh("issue", "close", kept[0], "--comment", "Nothing is behind any more, so this is closed.")
-        return f"Closed issue {kept[0]}: nothing is behind."
-    if kept is None:
-        gh("label", "create", LABEL, "--description", LABEL_DESCRIPTION, "--color", LABEL_COLOUR, "--force")
-        to = ["--assignee", assignee] if assignee else []
-        made = gh(
-            "issue",
-            "create",
-            "--title",
-            found.title(),
-            "--label",
-            LABEL,
-            *to,
-            "--body-file",
-            "-",
-            send=found.body(url),
-        )
-        return f"Opened {made.strip()}: {found.title()}."
-    number, before = kept
-    if before == found.told():
-        return f"Issue {number} already says what is behind."
-    gh("issue", "edit", number, "--title", found.title(), "--body-file", "-", send=found.body(url))
-    gh("issue", "comment", number, "--body-file", "-", send=found.change(before))
-    return f"Brought issue {number} up to date: {found.title()}."
+    return KEEPER.keep(
+        behind(fetch(url, attempts, wait_s), url), "Nothing is behind any more, so this is closed.", assignee
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -331,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         print(check(args.url, args.assignee, args.attempts, args.wait))
-    except CheckError as exc:
+    except (CheckError, IssueError) as exc:
         print(exc, file=sys.stderr)
         return 1
     return 0

@@ -30,7 +30,10 @@ every deploy: they move that machine to the image of the commit deployed.
 The image is `<image_repository>:<commit>`, in the jobs app's own repository,
 which only `build` pushes, run by a person from a clean checkout. The web
 app's deploy token, which GitHub holds, can push to the web app's repository
-but not this one, so it can't choose the code that runs beside Defra's login.
+but not this one. Since 2026-12-15 GitHub also holds FLY_API_TOKEN_JOBS, a
+deploy token for the jobs app, in the `production` environment, which only
+main may use. No workflow uses it yet, but a workflow on main that used it
+could choose the code that runs beside Defra's login.
 The commit is HEAD unless `--commit` names another, and `--image` gives a
 whole reference instead. Settings come from
 infra/fly/jobs.toml; the app's secrets reach every machine without being named.

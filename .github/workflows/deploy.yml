@@ -16,10 +16,12 @@
 #   fly tokens create deploy --app openantiquity --name github-deploy --expiry 2160h |
 #     gh secret set FLY_API_TOKEN --env production
 #
-# The jobs app, which holds Defra's login, is never reachable from here: its
-# image is built and pushed to its own repository by the owner, which this
-# token can't write to. After a deploy, the owner builds that image and moves
-# the hourly machine to it with the commands the run's summary prints.
+# The jobs app holds Defra's login. Its image is built and pushed to its own
+# repository by the owner, which this token can't write to. After a deploy,
+# the owner builds that image and moves the hourly machine to it with the
+# commands the run's summary prints. Since 2026-12-15 the `production`
+# environment also holds FLY_API_TOKEN_JOBS, a deploy token for the jobs app.
+# This workflow doesn't name it, and no other workflow uses it yet.
 #
 # --no-public-ips: a deploy never gives the app a public address. The site is
 # opened by allocating its addresses by hand (infra/README.md, "Opening the

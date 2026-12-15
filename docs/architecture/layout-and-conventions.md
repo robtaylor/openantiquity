@@ -47,7 +47,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `frontend/` | The interface |
 | `infra/` | The deployment, its scripts and the local database |
 | `docs/` | Design, architecture, decisions, plans, handoffs and the source catalogue |
-| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
+| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `credential-check.yml` runs `infra/credential_issue.py` every morning at 08:41 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
 | `.github/ISSUE_TEMPLATE/` | The issue forms for a bug and an idea, and `config.yml`, which keeps blank issues open for "Report a problem" |
 | `fly.toml` | The web app on Fly.io. `fly deploy` runs from the root and reads it there |
 | `book.toml` | mdBook's settings for the docs site ([The docs as a site](#the-docs-as-a-site)) |
@@ -177,6 +177,9 @@ The packages of `backend/src/fieldclub/`:
 | `fly/snapshot.sh`, `fly/snapshot.toml`, `fly_snapshot.py` | The nightly copy of the live database into the previews' template: the copy, run in the PostGIS image, its settings, and the script that keeps its daily machine and reads the template's age |
 | `fly-secrets.sh` | Sets an app's secrets on Fly without showing them |
 | `refresh_issue.py` | Keeps one GitHub issue open while the nightly refresh is behind |
+| `credentials.toml` | When each credential the workflows use expires, with its environment, its secret names and where the runbook says how to renew it |
+| `credential_issue.py` | Keeps one GitHub issue open while a credential in `credentials.toml` expires within 21 days or has expired |
+| `kept_issue.py` | Keeps one issue open under a label while something is wrong. `refresh_issue.py` and `credential_issue.py` import it from beside themselves |
 | `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it, for `.github/workflows/agent-look.yml`, and plants and judges the lockdown self-test for `.github/workflows/agent-lockdown-check.yml` |
 | `agent_fix.py` | Chooses the branch for the issue agent's fix, writes its brief, checks the bundle of the agent's commits as a stranger's and pushes it to `claude/issue-N`, and posts the comment, for `.github/workflows/agent-fix.yml`. It imports `agent_issue.py`, `agent_rules.py` and `agent_runner.py` from beside itself |
 | `agent_runner.py` | Runs every command of the fix run's agent as the user `agent` in a transient systemd unit: installs its tools, stops the services found listening on the runner, checks the sandbox with `agent_probe.py`, clones and installs, runs Claude Code with the key held in `agent_api.py`'s proxy, and packs the work |
@@ -447,6 +450,8 @@ OpenAntiquity is a non-commercial service ([Decision 0004](decisions/0004-field-
 
 The deployed system is described in [`infra/README.md`](../../infra/README.md), the deployment runbook: the Fly apps and machines, the database, the buckets, the secrets, how a deploy and a rollback run, and what the service costs. The reasons are in [Decision 0018](decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.md) and [Decision 0025](decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.md).
 
+The deploys and the issue agent run on tokens kept as secrets in GitHub's environments. `infra/credentials.toml` records when each expires, or why it has no date. `.github/workflows/credential-check.yml` runs `infra/credential_issue.py` every morning, with the workflow's own token and no secret, and keeps one issue open, labelled `credential-expiring`, while a dated credential expires within 21 days or has expired. `tests/infra/test_credential_issue.py` fails when a workflow names a secret the file doesn't list. [`infra/README.md`](../../infra/README.md), "Credentials that expire", says what to do when the issue appears.
+
 ## The docs as a site
 
 `uv run docs/scripts/build-book.py` builds the docs as a site with [mdBook](https://rust-lang.github.io/mdBook/). It copies `docs/` and the root documents into `.book/src`, laid out as they are in the repository, writes the sidebar there as `SUMMARY.md`, and has mdBook write the site to `.book/html`. The root documents are those `doctool.py` names in `ROOT_DOCS`, and `SECURITY.md`, which that list lacks (`SITE_ROOT_DOCS`). Git ignores `.book/`. A build needs `mdbook` on the `PATH`, and has been run with mdBook 0.5.2. `mdbook serve` works once a build has run. A Rust code block gets no Run button.
@@ -509,6 +514,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 | The shared outbound client | `backend/src/fieldclub/http.py` |
 | The public name and its reserved handles | `fieldclub/__init__.py`, `config.py`, `auth/cookies.py`, `auth/handles.py`, `fly.toml` |
 | The licence | `LICENSE`, `README.md`, `backend/pyproject.toml`, `frontend/package.json` |
+| Credential expiry: the record of dates and the daily check | `infra/credentials.toml`, `infra/credential_issue.py`, `infra/kept_issue.py`, `.github/workflows/credential-check.yml` |
 | The docs as a site: its build, its sidebar and the sidebar's check in CI | `book.toml`, `docs/nav.toml`, `docs/scripts/build-book.py`, `docs/scripts/site.css`, `.github/workflows/ci.yml` |
 
 **Deferred:**

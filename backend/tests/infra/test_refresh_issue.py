@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import stat
 import subprocess
 import sys
 import threading
@@ -23,24 +22,12 @@ from typing import Any
 import pytest
 
 from fieldclub.services.refresh import REFRESH_HOUR_UTC, REFRESH_OVER_AFTER
+from tests.infra.support import issue_gh
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = REPO_ROOT / "infra" / "refresh_issue.py"
 LABEL = "refresh-failed"
 
-FAKE_GH = """#!/usr/bin/env python3
-import json, os, sys
-args = sys.argv[1:]
-sent = sys.stdin.read() if "--body-file" in args else None
-with open(os.environ["FAKE_GH_LOG"], "a") as out:
-    out.write(json.dumps({"args": args, "sent": sent}) + "\\n")
-if args[:2] == ["issue", "list"]:
-    print(os.environ.get("FAKE_GH_OPEN", "[]"))
-if args[:2] == ["issue", "create"]:
-    print("https://github.com/example/site/issues/7")
-if " ".join(args[:2]) == os.environ.get("FAKE_GH_FAIL"):
-    sys.exit(1)
-"""
 
 CURRENT = {
     "source_key": "a-source",
@@ -131,12 +118,7 @@ def site() -> Iterator[Site]:
 
 def stand_in_gh(folder: Path) -> dict[str, Path]:
     """A `gh` of our own in `folder`, and where it writes what it was called with."""
-    bin_dir = folder / "bin"
-    bin_dir.mkdir(parents=True)
-    stand_in = bin_dir / "gh"
-    stand_in.write_text(FAKE_GH)
-    stand_in.chmod(stand_in.stat().st_mode | stat.S_IXUSR)
-    return {"bin": bin_dir, "log": folder / "gh.jsonl"}
+    return issue_gh(folder)
 
 
 @pytest.fixture
@@ -363,6 +345,61 @@ def test_a_missed_night_after_a_failed_source_is_said_in_a_comment(
     assert run(site, gh, FAKE_GH_OPEN=json.dumps([{"number": 7, "body": body}])).returncode == 0
     assert "didn't finish" in the(gh, "issue", "comment")["sent"]
     assert flag(the(gh, "issue", "edit"), "--title") == ["The nightly refresh didn't run or didn't finish"]
+
+
+def test_the_printed_line_when_nothing_is_behind_and_no_issue_is_open(
+    site: Site, gh: dict[str, Path]
+) -> None:
+    site.body = report(CURRENT)
+    result = run(site, gh)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "Nothing is behind, and no issue is open.\n"
+
+
+def test_the_printed_line_when_the_issue_is_closed(site: Site, gh: dict[str, Path], tmp_path: Path) -> None:
+    body = body_raised_for(site, tmp_path, FAILED)
+    site.body = report(CURRENT)
+    result = run(site, gh, FAKE_GH_OPEN=json.dumps([{"number": 7, "body": body}]))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "Closed issue 7: nothing is behind.\n"
+
+
+def test_the_printed_line_when_the_issue_already_says_it(
+    site: Site, gh: dict[str, Path], tmp_path: Path
+) -> None:
+    body = body_raised_for(site, tmp_path, FAILED)
+    site.body = report(FAILED)
+    result = run(site, gh, FAKE_GH_OPEN=json.dumps([{"number": 7, "body": body}]))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "Issue 7 already says what is behind.\n"
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "big`-source",
+        "line\nbreak",
+        "@owner",
+        "#1",
+        "[a](https://example.com)",
+        "<b>x</b>",
+        "Big-Source",
+        "-x",
+    ],
+)
+def test_a_key_planted_in_the_hidden_line_never_reaches_the_comment(
+    site: Site, gh: dict[str, Path], planted: str
+) -> None:
+    """Anyone who can edit the issue's body can write the hidden line. Only a key of the shape a
+    source's key has is written back."""
+    marker = json.dumps({planted: "failed"}).replace(">", "\\u003e")
+    planted_body = f"Edited.\n\n<!-- refresh-check: {marker} -->\n"
+    site.body = report(FAILED)
+    assert run(site, gh, FAKE_GH_OPEN=json.dumps([{"number": 7, "body": planted_body}])).returncode == 0
+    comment = the(gh, "issue", "comment")["sent"]
+    assert planted not in comment
+    assert "- A source no longer in the report is no longer behind." in comment
+    assert "@" not in comment
 
 
 @pytest.mark.parametrize("status", [500, 404])

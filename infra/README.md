@@ -20,6 +20,9 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `preview_pr.py` | Decides, for `preview.yml`, what a run does for a pull request: deploy, release, ask a maintainer, ask for a maintainer's approval, wait for a fix run or nothing. It reads from GitHub who is behind the event, what the pull request changes, which fix runs haven't finished and, for an agent's branch that someone other than a maintainer opened a pull request from, the pull request's reviews. It also writes the preview's comment and takes the `preview` label off. It holds no Fly token |
 | `fly-secrets.sh` | Sets an app's secrets from `.env`, `var/` and a file of other secrets, without showing them |
 | `refresh_issue.py` | Reads the site's report on the nightly refresh and keeps one GitHub issue open while it is behind. Run by `refresh-check.yml`, and by hand with `--help` |
+| `credentials.toml` | When each credential the workflows use expires: the one record of those dates (see [Credentials that expire](#credentials-that-expire)) |
+| `credential_issue.py` | Reads `credentials.toml` and keeps one GitHub issue open while a credential expires within 21 days or has expired. Run by `credential-check.yml`, and by hand with `--help` |
+| `kept_issue.py` | Keeps one issue open under a label while something is wrong, for the two scripts above, which import it |
 | `agent_issue.py` | Gates the issue agent's look, writes the issue's text for it to read, checks its answer and posts it. Run by `agent-look.yml`. Its `plant` and `selftest` are run by `agent-lockdown-check.yml` (see [The issue agent](#the-issue-agent)) |
 | `agent_fix.py` | Chooses the fix run's branch, briefs its agent, checks and pushes its work, and posts what happened. Run by `agent-fix.yml` (see [Starting and stopping a fix](#starting-and-stopping-a-fix)) |
 | `agent_runner.py` | Runs every command of the fix run's agent in a sandbox systemd makes: hardens the runner, checks the sandbox, clones, installs, runs the session and packs the work |
@@ -35,6 +38,7 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `../.github/workflows/deploy.yml` | Run by hand on main, by the owner alone: deploys the web app to Fly with a deploy token |
 | `../.github/workflows/preview.yml` | On each pull request from a branch of this repository, run from `main`: claims a preview slot, deploys there, and releases it when the pull request closes. Its tokens are in the `preview` environment |
 | `../.github/workflows/refresh-check.yml` | Every morning at 10:23 UTC: runs `refresh_issue.py` with the workflow's own token. It holds no secret |
+| `../.github/workflows/credential-check.yml` | Every morning at 08:41 UTC: runs `credential_issue.py` with the workflow's own token. It holds no secret |
 | `../.github/workflows/agent-look.yml` | When a maintainer labels an issue `agent:look`: the issue agent reads it and the code and answers in one comment. Its Claude token is in the `agent` environment |
 | `../.github/workflows/agent-fix.yml` | When a maintainer labels an issue `agent:fix`: the issue agent writes a failing test and a change in a sandbox, and a second job checks the work and pushes it to `claude/issue-N`, and a third opens the pull request for finished work as the machine account. Its API key is in the `agent` environment, and the account's token in `agent-pr` |
 | `../.github/workflows/agent-lockdown-check.yml` | Run by hand, by the owner alone: starts the issue agent as `agent-look.yml` does and checks it can't read planted canaries outside the checkout or under `.git` (see [Checking the lockdown](#checking-the-lockdown)) |
@@ -72,6 +76,7 @@ GitHub's timer starts only the checks that watch from outside, each a scheduled 
 |---|---|---|
 | `refresh-check.yml` | 10:23 UTC every day | Keeps one issue open while last night's refresh didn't run, failed or left a source overdue |
 | `template-check.yml` | 07:47 UTC every day | Keeps one issue open while the previews' template database is more than two days old |
+| `credential-check.yml` | 08:41 UTC every day | Keeps one issue open while a credential the workflows use expires within 21 days or has expired |
 
 GitHub stops a scheduled workflow in a public repository once 60 days pass with no commit, and says so by email first. The chores above don't stop with it, because Fly starts them.
 
@@ -197,7 +202,7 @@ uv run infra/fly_jobs.py build
 uv run infra/fly_jobs.py sources
 ```
 
-`build` builds the commit at `HEAD` with `fly.toml`'s Dockerfile and pushes it to the jobs app's own repository as `registry.fly.io/openantiquity-jobs:<commit>` (`fly deploy --build-only --push --app openantiquity-jobs --image-label <commit>`). It refuses a checkout with uncommitted changes, or one that isn't the commit named, because the image is labelled with it. The deploy token GitHub holds belongs to the web app, so it can push the web app's images but not these, and can't choose the code that runs beside Defra's login.
+`build` builds the commit at `HEAD` with `fly.toml`'s Dockerfile and pushes it to the jobs app's own repository as `registry.fly.io/openantiquity-jobs:<commit>` (`fly deploy --build-only --push --app openantiquity-jobs --image-label <commit>`). It refuses a checkout with uncommitted changes, or one that isn't the commit named, because the image is labelled with it. The web app's deploy token, which GitHub holds, can push the web app's images but not these. Since 2026-12-15 GitHub also holds `FLY_API_TOKEN_JOBS`, a deploy token for the jobs app, in the `production` environment, which only `main` may use. No workflow uses it yet, so these images are still built and pushed by the owner. A workflow on `main` that used it could choose the code that runs beside Defra's login.
 
 The LIDAR `sources` rows must exist before any elevation is stored or shown. The copy and the overview build leave them to this job (`--skip-sources`). It is safe to run again.
 
@@ -295,7 +300,7 @@ fly tokens create deploy --app openantiquity --name github-deploy --expiry 2160h
   gh secret set FLY_API_TOKEN --env production
 ```
 
-A deploy token is limited to one app ([access tokens](https://docs.fly.io/security/tokens/)). The token above lasts 90 days; renew it the same way. The one made on 2026-11-27 expires on 2027-02-25, and a deploy after that fails at "Build, push and deploy" until it is renewed. `fly tokens list` and `fly tokens revoke <id>` take one away. GitHub never holds a token for the jobs app, and the jobs app runs only images the owner built (step 7), so neither Defra's login nor the code that runs beside it is in GitHub's reach.
+A deploy token is limited to one app ([access tokens](https://docs.fly.io/security/tokens/)). The token above lasts 90 days; renew it the same way. Before revoking the old one, check that `fly tokens list --app openantiquity` shows the new token and that `gh secret list --env production` shows `FLY_API_TOKEN` updated just now: if `fly tokens create` fails, the pipe hands `gh secret set` nothing. Then change its date in `infra/credentials.toml`, which records when it expires. A deploy after that date fails at "Build, push and deploy" until it is renewed. `fly tokens list` and `fly tokens revoke <id>` take one away. Since 2026-12-15 GitHub also holds `FLY_API_TOKEN_JOBS`, a deploy token for the jobs app, in the same environment. No workflow uses it yet, so the jobs app still runs only images the owner built (step 7). A workflow on `main` that used it could choose the code that runs beside Defra's login.
 
 ## A deploy
 
@@ -352,10 +357,33 @@ Managed Postgres keeps backups. `fly mpg backup list` lists them and `fly mpg re
 - **The web app's machines.** `fly status --app openantiquity` and the dashboard's metrics: memory, CPU and how often machines are running. A machine that stays running with few requests is held by open event streams. Steady CPU at the shared baseline means Fly is throttling it (see [Sizing](#sizing)).
 - **The database.** The cluster's page in the dashboard: CPU, memory, disk and connections. The Basic plan allows 112 connections.
 - **The nightly refresh.** The "Refresh check" workflow asks `https://openantiquity.org/api/v1/sources/refresh-state` every morning and keeps one issue open, labelled `refresh-failed` and given to the repository's owner, while last night's refresh didn't run or didn't finish, or a source is failed or overdue (Decision 0044). It closes the issue when nothing is behind. The issue names each source and the kind of error. The message is in the database. From a started web machine, in a read-only transaction: `select source_key, status, started_at, finished_at, error from ingest_runs where status = 'failed' and started_at > now() - interval '8 days' order by started_at`, and `select * from refresh_runs order by id desc limit 7` for the refreshes themselves. A run of the workflow that fails couldn't read the site, and raised nothing. GitHub stops a scheduled workflow once 60 days pass with no commit, and says so by email first: "Enable workflow" on its page under Actions starts it again. A source that has never loaded shows as `not_loaded` in the report and raises nothing.
+- **Credentials near their end.** The "Credential check" workflow keeps one issue open, labelled `credential-expiring` and given to the repository's owner, while a credential expires within 21 days or has expired (see [Credentials that expire](#credentials-that-expire)).
 - **The jobs.** `fly logs --app openantiquity-jobs`. Every job logs a one-line summary and exits non-zero when anything failed. Check the hourly machine's last runs after each deploy.
 - **The mirror.** `/api/v1/meta` gives `catalogue_tiles` and `mirrored_tiles`, which should be equal. A web machine logs `The mirror lacks` at `ERROR`, with the number and the names, when they aren't.
 - **The tile cache's rule.** `fly ssh console --app openantiquity -C "python /app/jobs/cache_lifecycle.py --check"` exits 1 if the rule has gone.
 - **Errors.** `fly logs --app openantiquity`, for lines at `ERROR`.
+
+## Credentials that expire
+
+The deploys and the issue agent run on tokens kept as secrets in GitHub's environments, and most of them expire. `infra/credentials.toml` is the one record of when each expires. It lists every secret a workflow names, with its environment, its date, and the heading of the section of this runbook that says how to renew it. A credential with no date gives the reason instead, and never raises the issue. `tests/infra/test_credential_issue.py` fails when a workflow names a secret the file doesn't list.
+
+`.github/workflows/credential-check.yml` runs `infra/credential_issue.py` at 08:41 UTC every day, and on demand. It keeps one issue open, labelled `credential-expiring` and given to the repository's owner, while any dated credential expires within 21 days or has expired. It holds no secret and never reads one: the dates are those in the file. The issue lists each such credential's environment, secret names, date and runbook section, and nothing else. It is updated when another credential comes due or one expires, and closed once none is due. The first issue opens 21 days before the earliest date in the file. A run that fails stops at what failed. One that couldn't read the file changed nothing. One where a `gh` call failed keeps what the calls before it did: the issue may have been rewritten without the comment that says what changed, and the next run then finds the issue up to date and adds none.
+
+When the issue appears:
+
+1. Renew each credential it lists, as the runbook section beside it says.
+2. Change its date in `infra/credentials.toml`, and land that on `main`. The next morning's run closes the issue, or says which are still due. Run "Credential check" by hand under Actions to see it at once.
+
+### Renewing the jobs app's deploy token
+
+`FLY_API_TOKEN_JOBS` in `production` is a Fly deploy token named `github-deploy-jobs`, limited to the jobs app `openantiquity-jobs`. No workflow names it yet. Renew it as the web app's token is renewed (step 12), without the token passing through the terminal:
+
+```
+fly tokens create deploy --app openantiquity-jobs --name github-deploy-jobs --expiry 2160h |
+  gh secret set FLY_API_TOKEN_JOBS --env production
+```
+
+Before taking the old one away, check that `fly tokens list --app openantiquity-jobs` shows the new token and that `gh secret list --env production` shows `FLY_API_TOKEN_JOBS` updated just now. If `fly tokens create` fails, the pipe hands `gh secret set` nothing, so check both before the old token is gone. Then `fly tokens revoke <id>` revokes the old one by its id. Last, change its date in `infra/credentials.toml`.
 
 ## Spend
 
@@ -517,7 +545,9 @@ The previews' storage key also reads the bucket `openantiquity-elevation`, which
 
 A fork carries its source's roles, so every preview's Postgres has the template's `postgres` password, and each app's `DATABASE_URL` holds it. Decision 0045 records what follows: a preview can reach the other previews' databases over the organisation's private network.
 
-**Renewing the tokens.** The eleven tokens expire on 2027-03-05. For each app, put a new token in place of the old one without showing it, then revoke the old one by its id:
+#### Renewing the previews' tokens
+
+The eleven tokens expire on the date `infra/credentials.toml` gives. For each app, put a new token in place of the old one without showing it, then revoke the old one by its id:
 
 ```sh
 fly tokens create deploy --app <app> --name github-preview --expiry 2160h 2>/dev/null | tail -1 | tr -d '\n' \
@@ -526,7 +556,7 @@ fly tokens list --app <app>
 fly tokens revoke <id of the old token>
 ```
 
-On 2026-12-05 a short script took the same steps for all eleven. The pipeline is untried as written. `fly tokens list` has no `--json`.
+On 2026-12-05 a short script took the same steps for all eleven. The pipeline is untried as written. `fly tokens list` has no `--json`. Then change their date in `infra/credentials.toml`.
 
 ### The sign-in clients
 
@@ -845,11 +875,11 @@ The fix run runs on `ANTHROPIC_API_KEY`, a key the owner made on 2026-12-06 in a
 
 The fix run's `open` job opens the pull request for finished work as the machine account, `robtaylor-openantiquity-agent`, a collaborator with write access and never an admin. It uses `AGENT_PR_TOKEN`, a classic token of that account's, in the GitHub environment `agent-pr`. Only `open`'s one step names it. Until it is set, `open` opens nothing and the run behaves as before.
 
-- **Expiry:** not made yet.
-- **Making it.** Sign in to GitHub as the machine account, not as the owner. Under Settings, Developer settings, Personal access tokens, Tokens (classic), make a token with the `public_repo` scope alone and an expiry, and note the date here.
-- **The environment.** `agent-pr` exists since 2026-12-15, with a custom branch policy that lists `main` alone, and holds no secret. Whether or not it is there, check that its deployment branches are `main` alone before storing the secret: `gh api repos/robtaylor/openantiquity/environments/agent-pr/deployment-branch-policies` lists them. GitHub makes a missing environment, with no rules, the first time a job names it.
+- **Expiry:** in `infra/credentials.toml`, which records when it expires.
+- **Making it.** Sign in to GitHub as the machine account, not as the owner. Under Settings, Developer settings, Personal access tokens, Tokens (classic), make a token with the `public_repo` scope alone and an expiry, and write its date in `infra/credentials.toml`.
+- **The environment.** `agent-pr` exists since 2026-12-15, with a custom branch policy that lists `main` alone, and holds `AGENT_PR_TOKEN` since that day. Whether or not it is there, check that its deployment branches are `main` alone before storing the secret: `gh api repos/robtaylor/openantiquity/environments/agent-pr/deployment-branch-policies` lists them. GitHub makes a missing environment, with no rules, the first time a job names it.
 - **Setting it.** On standard input, signed in to `gh` as the owner: `gh secret set AGENT_PR_TOKEN --env agent-pr`, then paste it and press Ctrl-D. It is never in an argument, a file or the shell's history.
-- **Replacing it.** Before it expires, make a new token the same way, set it the same way, which replaces the old value, then delete the old token on the account's token page and change the expiry above. An expired token makes `open` fail, the comment says the pull request couldn't be opened, and the run shows red.
+- **Replacing it.** Before it expires, make a new token the same way, set it the same way, which replaces the old value, then delete the old token on the account's token page and change its date in `infra/credentials.toml`. An expired token makes `open` fail, the comment says the pull request couldn't be opened, and the run shows red.
 - **Ending it.** Delete the token on the machine account's token page. Deleting the secret on GitHub doesn't end it. To stop `open` without ending it, delete the secret: `open` then opens nothing.
 - **Never an admin.** `open` asks GitHub who the token is and that login's role, and refuses with a red run, opening nothing, when the role is admin or can't be read. A pull request a maintainer opens deploys a preview on the label alone, which is what the account is for avoiding.
 

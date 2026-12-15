@@ -65,6 +65,31 @@ def logged_calls(log: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in log.read_text().splitlines()]
 
 
+# A stand-in `gh` for the scripts that keep an issue open under a label (`infra/kept_issue.py`). It
+# answers `issue list` with `FAKE_GH_OPEN`, `issue create` with an address, and fails the call whose
+# first two words are `FAKE_GH_FAIL`, after logging it.
+ISSUE_GH = """#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+sent = sys.stdin.read() if "--body-file" in args else None
+with open(os.environ["FAKE_GH_LOG"], "a") as out:
+    out.write(json.dumps({"args": args, "sent": sent}) + "\\n")
+if args[:2] == ["issue", "list"]:
+    print(os.environ.get("FAKE_GH_OPEN", "[]"))
+if args[:2] == ["issue", "create"]:
+    print("https://github.com/example/site/issues/7")
+if " ".join(args[:2]) == os.environ.get("FAKE_GH_FAIL"):
+    sys.exit(1)
+"""
+
+
+def issue_gh(folder: Path) -> dict[str, Path]:
+    """`ISSUE_GH` installed in `folder`: the folder to put first on `PATH`, and its log."""
+    bin_dir = folder / "bin"
+    install_stand_in(bin_dir, "gh", ISSUE_GH)
+    return {"bin": bin_dir, "log": folder / "gh.jsonl"}
+
+
 # Linux gives a process no environment string of 128 KiB or more, its name and `=` counted. The
 # runner can't start a step with one, and a step that holds one can't start a program. macOS has no
 # such limit, so a test that sets a longer value passes there and fails on GitHub's runner.
@@ -250,8 +275,11 @@ def event_only_gate(job: dict[str, Any]) -> bool:
 
 
 def secrets_named(value: Any) -> list[str]:
-    """Every `${{ }}` expression in a value that mentions secrets, whole, in the order they come."""
-    return [inner for inner in expressions(value) if re.search(r"\bsecrets\b", inner)]
+    """Every `${{ }}` expression in a value that mentions secrets, whole, in the order they come.
+
+    GitHub reads `secrets` without regard to case, so `SECRETS.X` and `toJSON(Secrets)` count too.
+    """
+    return [inner for inner in expressions(value) if re.search(r"\bsecrets\b", inner, re.I)]
 
 
 # --- a machine for agent_runner.py's units --------------------------------------------------------

@@ -23,6 +23,7 @@ from tests.infra.support import (
     every_job,
     is_code,
     load_workflow,
+    secrets_named,
     triggers,
 )
 
@@ -417,3 +418,17 @@ def test_no_workflow_starts_on_a_trigger_nobody_has_read() -> None:
         found = triggers(load_workflow(path.name))
         names = {found} if isinstance(found, str) else set(found)
         assert names <= KNOWN_TRIGGERS, path.name
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "secrets.fly_api_token_jobs",
+        "SECRETS.FLY_API_TOKEN_JOBS",
+        "secrets['FLY_API_TOKEN_JOBS']",
+        "toJSON(Secrets)",
+    ],
+)
+def test_a_secret_is_found_however_its_name_is_written(expression: str) -> None:
+    """GitHub reads `secrets` without regard to case, so the shared reader must too."""
+    assert secrets_named({"env": {"TOKEN": f"${{{{ {expression} }}}}"}}) == [expression]
