@@ -79,6 +79,7 @@ def test_a_member_sees_a_protected_finding_exactly(client_as, make_user, make_fi
 - Settings are fixed by `conftest.py` before `fieldclub` is imported, and any developer `.env` is ignored. To change a setting for one test, use the `env` fixture.
 - Freeze time with `time_machine.travel(..., tick=False)`. Session expiry uses Python's clock, so it follows.
 - A warning fails the test. If a dependency warns about something outside our control, add a narrow ignore with the reason to `filterwarnings` in `pyproject.toml`.
+- A test that reads a document, a `.md` file under `docs/` or at the top of the repository, lives under `tests/docs/`. CI's Docs job runs that folder on every change, a pull request into `main` that changes documents alone included, which skips the Backend job. `tests/document_guard.py` fails any other test that opens one, and the failure names the file. It can't see a file a subprocess opens ([Testing](../../docs/architecture/testing.md#tests-that-read-documents)).
 - Tests must not call live third-party services. Mock outbound HTTP with `respx`, which intercepts the shared client from `fieldclub.http`. A check against a real service carries `@pytest.mark.live` and is deselected by default.
 
 ## Layout

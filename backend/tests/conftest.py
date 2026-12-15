@@ -18,7 +18,7 @@ import signal
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from datetime import UTC, datetime
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -33,7 +33,13 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.pool import NullPool
 
+from tests import document_guard
+
 logger = logging.getLogger(__name__)
+
+# Before anything else is imported, so a read of a document at import time is seen.
+# `tests/document_guard.py` says what the guard does.
+document_guard.install()
 
 # --------------------------------------------------------------------------
 # Settings. These must be in the environment before anything imports fieldclub,
@@ -198,6 +204,66 @@ def pytest_runtest_setup(item: pytest.Item) -> Iterator[None]:
     return (yield)
 
 
+# --------------------------------------------------------------------------
+# The document guard: only a test under tests/docs/ may read a document
+# --------------------------------------------------------------------------
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Iterator[object]:
+    """Say which test is running, so a document it opens, in a fixture of any scope too, is its own."""
+    document_guard.reader = item.path
+    try:
+        return (yield)
+    finally:
+        document_guard.reader = None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    item: pytest.Item, call: pytest.CallInfo[None]
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Fail the setup, call or teardown of a test outside tests/docs/ that opened a document."""
+    report = yield
+    refused = document_guard.take_refused()
+    if refused:
+        message = f"{item.nodeid}: {document_guard.refusal(refused)}"
+        if report.passed or report.skipped:
+            report.outcome = "failed"
+            report.longrepr = message
+        else:
+            report.sections.append(("the document guard", message))
+    return report
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(
+    collector: pytest.Collector,
+) -> Generator[None, pytest.CollectReport, pytest.CollectReport]:
+    """Fail the collection of a module outside tests/docs/ that opens a document as it is imported."""
+    outer = document_guard.reader
+    document_guard.reader = collector.path
+    try:
+        report = yield
+    finally:
+        document_guard.reader = outer
+    refused = document_guard.take_refused()
+    if refused:
+        message = f"{collector.nodeid or collector.path}: {document_guard.refusal(refused)}"
+        if report.passed:
+            report.outcome = "failed"
+            report.longrepr = message
+        else:
+            report.sections.append(("the document guard", message))
+    return report
+
+
+def pytest_terminal_summary(terminalreporter: Any) -> None:
+    if document_guard.STRAY:
+        terminalreporter.section("the document guard", red=True)
+        terminalreporter.write_line(f"Outside any test: {document_guard.refusal(document_guard.STRAY)}")
+
+
 _CLIENTS = (httpx.Client, httpx2.Client)
 _route_table: list[tuple[str, re.Pattern[str], tuple[str, str]]] = []
 
@@ -323,6 +389,9 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
         signal.signal(signal.SIGTERM, _previous_sigterm)
     if _terminated:
         session.exitstatus = _SIGTERM_EXIT_STATUS
+    elif document_guard.STRAY and session.exitstatus == pytest.ExitCode.OK:
+        # A document read outside any test, as at import time. `pytest_terminal_summary` names it.
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
     shutil.rmtree(VAR_DIR, ignore_errors=True)
 
 

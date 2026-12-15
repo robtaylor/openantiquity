@@ -599,6 +599,5 @@ def test_the_workflow_holds_no_secret_and_runs_when_the_docs_say() -> None:
     [cron] = [entry["cron"] for entry in on["schedule"]]
     minute, hour = cron.split()[:2]
     assert cron == f"{minute} {hour} * * *"
-    stated = f"{int(hour):02d}:{int(minute):02d} UTC"
-    for doc in (RUNBOOK, REPO_ROOT / "docs" / "architecture" / "layout-and-conventions.md"):
-        assert stated in doc.read_text(encoding="utf-8"), doc
+    # The layout document states the time too: `tests/docs/test_stated_times.py` holds it to this.
+    assert f"{int(hour):02d}:{int(minute):02d} UTC" in RUNBOOK.read_text(encoding="utf-8")

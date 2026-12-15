@@ -22,6 +22,8 @@ from typing import Any
 import pytest
 
 from tests.infra.support import (
+    DOCUMENTS_GATE_STEPS,
+    DOCUMENTS_OUTPUT,
     REPO_ROOT,
     WORKFLOWS_DIR,
     event_only_gate,
@@ -36,7 +38,15 @@ preview_pr = load_script(REPO_ROOT / "infra" / "preview_pr.py")
 OWNER = "robtaylor"
 HEAD = "a" * 40
 OLDER = "b" * 40
-GATE_STEPS = [{"run": "true"}]
+BASE = "d" * 40
+PUSHED = "e" * 40
+BEFORE = "f" * 40
+CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+# The jobs that run on the gate's yes, and those of them a change to documents alone skips.
+SUITES = {"backend", "frontend", "full"}
+ALWAYS = {"docs", "infra"}
+RUNS = "needs.gate.outputs.run == 'yes'"
+RUNS_UNLESS_DOCUMENTS = f"{RUNS} && needs.gate.outputs.only_documents != 'yes'"
 
 
 @functools.cache
@@ -208,8 +218,18 @@ def interpolated(template: str, contexts: dict[str, Any]) -> str:
 # --- events ---------------------------------------------------------------------------------------
 
 
-def github(event_name: str, event: dict[str, Any], ref: str = "refs/pull/5/merge") -> dict[str, Any]:
-    return {"github": {"event_name": event_name, "repository_owner": OWNER, "ref": ref, "event": event}}
+def github(
+    event_name: str, event: dict[str, Any], ref: str = "refs/pull/5/merge", sha: str = PUSHED
+) -> dict[str, Any]:
+    return {
+        "github": {
+            "event_name": event_name,
+            "repository_owner": OWNER,
+            "ref": ref,
+            "sha": sha,
+            "event": event,
+        }
+    }
 
 
 def pull_request(author: str, branch: str, head: str = HEAD, base: str = "main") -> dict[str, Any]:
@@ -217,7 +237,7 @@ def pull_request(author: str, branch: str, head: str = HEAD, base: str = "main")
         "number": 5,
         "user": {"login": author},
         "head": {"ref": branch, "sha": head},
-        "base": {"ref": base},
+        "base": {"ref": base, "sha": BASE},
     }
 
 
@@ -322,16 +342,123 @@ def test_it_runs_on_a_push_to_main_any_pull_request_and_a_submitted_review() -> 
     }
 
 
-def test_the_gate_comes_first_holds_nothing_and_decides_from_expressions_alone() -> None:
+def test_the_gate_comes_first_reads_only_and_decides_from_the_event_alone() -> None:
     every = jobs(workflow())
     assert next(iter(every)) == "gate"
     gate = every["gate"]
     assert set(gate) == {"name", "runs-on", "timeout-minutes", "permissions", "outputs", "steps"}
-    assert gate["permissions"] == {}
-    assert gate["steps"] == GATE_STEPS, "no checkout, and nothing run but a step GitHub requires"
-    assert set(gate["outputs"]) == {"run"}
-    # The rule reads the event and the repository's owner, nothing a step wrote and nothing a re-run changes.
+    assert gate["permissions"] == {"contents": "read"}
+    # Room for the checkout's minute and the script's 90 seconds.
+    assert gate["timeout-minutes"] == 4
+    assert set(gate["outputs"]) == {"run", "only_documents"}
+    assert gate["outputs"]["only_documents"] == DOCUMENTS_OUTPUT
+    # `run` reads the event and the repository's owner alone. `only_documents` comes from `main`'s
+    # script comparing two commits the event names. Neither changes on a re-run.
     assert event_only_gate(gate)
+
+
+def test_the_gate_s_steps_are_the_documents_steps() -> None:
+    """`DOCUMENTS_GATE_STEPS` in `support.py` spells them out, and `event_only_gate` leans on it."""
+    assert jobs(workflow())["gate"]["steps"] == [
+        {**DOCUMENTS_GATE_STEPS[0], "uses": CHECKOUT},
+        DOCUMENTS_GATE_STEPS[1],
+    ]
+
+
+def gate_step(index: int) -> dict[str, Any]:
+    return jobs(workflow())["gate"]["steps"][index]
+
+
+def step_value(name: str, contexts: dict[str, Any]) -> str:
+    """The value the gate's documents step is given for `name` on an event."""
+    return text_of(evaluate(gate_step(1)["env"][name], contexts))
+
+
+def steps_run(contexts: dict[str, Any]) -> list[bool]:
+    """Whether each of the gate's steps runs on an event, by its `if`."""
+    return [truthy(evaluate(step["if"], contexts)) for step in jobs(workflow())["gate"]["steps"]]
+
+
+def only_documents(contexts: dict[str, Any], written: str | None) -> str:
+    """The gate's `only_documents` on an event, when the script would write `written`."""
+    outputs = {} if written is None or not all(steps_run(contexts)) else {"only_documents": written}
+    return text_of(
+        evaluate(
+            jobs(workflow())["gate"]["outputs"]["only_documents"],
+            {**contexts, "steps": {"changes": {"outputs": outputs}}},
+        )
+    )
+
+
+def suites_run(contexts: dict[str, Any], written: str | None) -> bool:
+    answer = {"run": "yes", "only_documents": only_documents(contexts, written)}
+    return all(
+        evaluate(jobs(workflow())[name]["if"], {"needs": {"gate": {"outputs": answer}}}) is True
+        for name in SUITES
+    )
+
+
+def test_the_script_compares_the_commits_a_pull_request_names() -> None:
+    pushed = opened(OWNER, "a-feature", "synchronize")
+    assert (step_value("BASE", pushed), step_value("HEAD", pushed)) == (BASE, HEAD)
+    review = reviewed(commit=OLDER)
+    assert (step_value("BASE", review), step_value("HEAD", review)) == (BASE, OLDER)
+    checkout_ref = gate_step(0)["with"]["ref"]
+    assert text_of(evaluate(checkout_ref, pushed)) == BASE
+
+
+def test_a_push_has_no_base_so_it_never_skips() -> None:
+    """A push to `main` compared with the push before it could pass over a code commit whose run was
+    cancelled or failed. A pull request into `main` has the fast path already."""
+    push = github("push", {"ref": "refs/heads/main", "before": BEFORE}, "refs/heads/main")
+    assert step_value("BASE", push) == ""
+    assert steps_run(push) == [False, False]
+    assert only_documents(push, "yes") == "no"
+    assert suites_run(push, "yes")
+
+
+@pytest.mark.parametrize(
+    ("contexts", "runs"),
+    [
+        pytest.param(opened(OWNER, "a-feature"), True, id="a pull request into main"),
+        pytest.param(reviewed(), True, id="a review of a pull request into main"),
+        # GitHub compares without case. Only the owner can make a branch outside `claude/`.
+        pytest.param(opened(OWNER, "a-feature", base="Main"), True, id="into Main, as GitHub compares"),
+        pytest.param(opened(OWNER, "a-feature", base="claude/issue-7"), False, id="into a claude/ branch"),
+        pytest.param(
+            reviewed(author="a-stranger", branch="a-feature", base="claude/issue-7"),
+            False,
+            id="a review of one into a claude/ branch",
+        ),
+        pytest.param(opened(OWNER, "a-feature", base="release"), False, id="into another branch"),
+        pytest.param(github("push", {}, "refs/heads/main"), False, id="a push"),
+    ],
+)
+def test_the_script_runs_only_for_a_pull_request_into_main(contexts: dict[str, Any], runs: bool) -> None:
+    """A `claude/` branch is one the agent can push the script to, so its copy is never run."""
+    assert steps_run(contexts) == [runs, runs]
+    assert suites_run(contexts, "yes") is not runs
+    assert suites_run(contexts, "no")
+    assert suites_run(contexts, None)
+
+
+@pytest.mark.parametrize(
+    ("written", "answer"),
+    [("yes", "yes"), ("no", "no"), ("", "no"), (None, "no")],
+)
+def test_the_output_is_no_unless_the_script_says_yes(written: str | None, answer: str) -> None:
+    assert only_documents(opened(OWNER, "a-feature"), written) == answer
+
+
+def test_neither_step_can_hang_the_gate() -> None:
+    checkout, step = jobs(workflow())["gate"]["steps"]
+    assert checkout["timeout-minutes"] == 1
+    assert checkout["continue-on-error"] is True
+    assert (
+        '  timeout 90 python3 infra/ci_changes.py || echo "only_documents=no" >> "$GITHUB_OUTPUT"\n'
+        in step["run"]
+    )
+    assert step["run"].count('echo "only_documents=no" >> "$GITHUB_OUTPUT"') == 2
 
 
 @pytest.mark.parametrize(
@@ -355,6 +482,60 @@ def test_the_gate_comes_first_holds_nothing_and_decides_from_expressions_alone()
         pytest.param({"steps": [{"run": "true"}, {"run": "curl x"}]}, False, id="a step that runs something"),
         pytest.param({"steps": [{"uses": "actions/checkout@x"}]}, False, id="a checkout"),
         pytest.param({"outputs": {}}, False, id="no output"),
+        pytest.param(
+            {
+                "steps": [{"run": "true"}],
+                "outputs": {"run": "${{ github.event_name == 'push' && 'yes' || 'no' }}"},
+            },
+            True,
+            id="the event alone, and no documents step",
+        ),
+        pytest.param(
+            {"outputs": {"run": "${{ github.event_name == 'push' && 'yes' || 'no' }}"}},
+            False,
+            id="the documents step and no output from it",
+        ),
+        pytest.param(
+            {"steps": [{"run": "true"}], "outputs": {"run": "yes", "only_documents": DOCUMENTS_OUTPUT}},
+            False,
+            id="the documents output without its step",
+        ),
+        pytest.param(
+            {"steps": [*DOCUMENTS_GATE_STEPS[:1], {**DOCUMENTS_GATE_STEPS[1], "run": "curl x"}]},
+            False,
+            id="another step in its place",
+        ),
+        pytest.param(
+            {
+                "steps": [
+                    {
+                        **DOCUMENTS_GATE_STEPS[0],
+                        "with": {**DOCUMENTS_GATE_STEPS[0]["with"], "ref": "${{ github.head_ref }}"},
+                    },
+                    DOCUMENTS_GATE_STEPS[1],
+                ]
+            },
+            False,
+            id="a checkout of the pull request's script",
+        ),
+        pytest.param(
+            {
+                "steps": [
+                    {
+                        **DOCUMENTS_GATE_STEPS[0],
+                        "with": {**DOCUMENTS_GATE_STEPS[0]["with"], "persist-credentials": True},
+                    },
+                    DOCUMENTS_GATE_STEPS[1],
+                ]
+            },
+            False,
+            id="a checkout that keeps the token",
+        ),
+        pytest.param(
+            {"steps": [*DOCUMENTS_GATE_STEPS, {"run": "true"}]},
+            False,
+            id="a step more",
+        ),
     ],
 )
 def test_a_gate_is_event_only_when_it_runs_nothing_and_reads_the_event_alone(
@@ -375,10 +556,43 @@ def test_the_gate_compares_the_branches_with_the_previews_prefix_for_an_agents_b
 
 def test_every_other_job_needs_the_gate_and_runs_only_on_its_yes() -> None:
     others = {name: job for name, job in jobs(workflow()).items() if name != "gate"}
-    assert set(others) == {"backend", "frontend", "full", "docs", "infra"}
+    assert set(others) == SUITES | ALWAYS
     for name, job in others.items():
         assert job["needs"] == "gate", name
-        assert job["if"] == "needs.gate.outputs.run == 'yes'", name
+        assert job["if"] == (RUNS_UNLESS_DOCUMENTS if name in SUITES else RUNS), name
+
+
+@pytest.mark.parametrize(
+    ("run", "only_documents", "suites", "always"),
+    [
+        pytest.param("yes", "no", True, True, id="code changed"),
+        pytest.param("yes", "yes", False, True, id="documents alone"),
+        pytest.param("yes", "", True, True, id="no answer from the documents step"),
+        pytest.param("yes", None, True, True, id="no documents output"),
+        pytest.param("yes", "maybe", True, True, id="an odd answer"),
+        pytest.param("yes", "YES", False, True, id="yes in capitals, as GitHub compares"),
+        pytest.param("no", "no", False, False, id="the gate's no"),
+        pytest.param("no", "yes", False, False, id="the gate's no on documents"),
+    ],
+)
+def test_documents_alone_skip_the_suites_and_any_doubt_runs_them(
+    run: str, only_documents: str | None, suites: bool, always: bool
+) -> None:
+    outputs: dict[str, Any] = {"run": run}
+    if only_documents is not None:
+        outputs["only_documents"] = only_documents
+    contexts = {"needs": {"gate": {"outputs": outputs}}}
+    for name, job in jobs(workflow()).items():
+        if name != "gate":
+            assert evaluate(job["if"], contexts) is (suites if name in SUITES else always), name
+
+
+def test_the_docs_job_runs_the_tests_that_read_documents() -> None:
+    docs = jobs(workflow())["docs"]
+    runs = [(step.get("run"), step.get("working-directory")) for step in docs["steps"] if "run" in step]
+    assert ("uv sync --locked", "backend") in runs
+    assert ("uv run pytest tests/docs", "backend") in runs
+    assert "services" not in docs, "the tests that read documents need no database"
 
 
 def test_every_checkout_takes_the_reviewed_commit_on_a_review() -> None:
@@ -390,7 +604,8 @@ def test_every_checkout_takes_the_reviewed_commit_on_a_review() -> None:
             s for s in job.get("steps", []) if str(s.get("uses", "")).startswith("actions/checkout@")
         ]
         if name == "gate":
-            assert checkouts == []
+            # `main`'s script, never the pull request's: see `test_the_gate_s_steps_are_the_documents_steps`.
+            assert len(checkouts) == 1
             continue
         assert len(checkouts) == 1, name
         assert checkouts[0]["with"] == {"ref": "${{ github.event.review.commit_id }}"}, name
@@ -434,7 +649,17 @@ def test_each_review_has_a_group_of_its_own() -> None:
 def test_the_comment_at_the_top_says_where_the_rule_lives() -> None:
     head = (WORKFLOWS_DIR / NAME).read_text().split("\nname:", 1)[0]
     words = " ".join(line.lstrip("# ") for line in head.splitlines())
-    for said in ("pull request's own copy", "collaborator", ".github/", "approving review"):
+    for said in (
+        "pull request's own copy",
+        "collaborator",
+        ".github/",
+        "approving review",
+        "documents alone",
+        "`main`'s copy",
+        "A push never skips",
+        "could always change this file itself",
+        "skipped",
+    ):
         assert said in words, said
 
 

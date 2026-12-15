@@ -260,15 +260,80 @@ EVENT_ONLY_NAMES = re.compile(r"github\.(?:event\.[A-Za-z0-9_.-]+|event_name|rep
 QUOTED = re.compile(r"'(?:[^']|'')*'")
 
 
+# The steps `ci.yml`'s gate runs to say whether a change touches documents alone, its checkout's pin
+# aside. The only place they are spelled out: `event_only_gate` and `test_ci_workflow.py` lean on it.
+# They run only for a pull request or review into `main`. The checkout takes `main`'s copy of
+# `infra/ci_changes.py` at the base commit the event names, and the script asks GitHub to compare two
+# commits the event names. A comparison of two fixed commits, by a script fixed at one commit, gives a
+# re-run the same answer as the first attempt.
+FOR_MAIN = "github.event.pull_request.base.ref == 'main'"
+DOCUMENTS_GATE_STEPS: list[dict[str, Any]] = [
+    {
+        "if": FOR_MAIN,
+        "uses": "actions/checkout",
+        "timeout-minutes": 1,
+        "continue-on-error": True,
+        "with": {
+            "ref": "${{ github.event.pull_request.base.sha }}",
+            "sparse-checkout": "infra/ci_changes.py",
+            "sparse-checkout-cone-mode": False,
+            "persist-credentials": False,
+        },
+    },
+    {
+        "name": "Find whether the change touches documents alone",
+        "if": FOR_MAIN,
+        "id": "changes",
+        "env": {
+            "GH_TOKEN": "${{ github.token }}",
+            "BASE": "${{ github.event.pull_request.base.sha }}",
+            "HEAD": "${{ github.event.review.commit_id || github.event.pull_request.head.sha }}",
+        },
+        "run": (
+            "if [ -f infra/ci_changes.py ]; then\n"
+            '  timeout 90 python3 infra/ci_changes.py || echo "only_documents=no" >> "$GITHUB_OUTPUT"\n'
+            "else\n"
+            '  echo "No infra/ci_changes.py was checked out, so everything runs."\n'
+            '  echo "only_documents=no" >> "$GITHUB_OUTPUT"\n'
+            "fi\n"
+        ),
+    },
+]
+# The steps' answer, or `no` when they were skipped or wrote nothing.
+DOCUMENTS_OUTPUT = "${{ steps.changes.outputs.only_documents || 'no' }}"
+
+
+def is_documents_gate_steps(steps: Any) -> bool:
+    """Whether `steps` are `DOCUMENTS_GATE_STEPS`, with the checkout pinned at any commit."""
+    if not isinstance(steps, list) or len(steps) != len(DOCUMENTS_GATE_STEPS):
+        return False
+    checkout, step = steps
+    if not isinstance(checkout, dict) or not str(checkout.get("uses", "")).startswith("actions/checkout@"):
+        return False
+    return {**checkout, "uses": "actions/checkout"} == DOCUMENTS_GATE_STEPS[
+        0
+    ] and step == DOCUMENTS_GATE_STEPS[1]
+
+
 def event_only_gate(job: dict[str, Any]) -> bool:
-    """Whether a gate job decides from the event alone: its one step is `run: "true"`, and its outputs
-    read nothing but `EVENT_ONLY_NAMES`. A re-run has the first attempt's event, so such a gate gives the
-    same answer, and the jobs after it may run again."""
-    if job.get("steps") != [{"run": "true"}]:
+    """Whether a gate job decides from the event alone, so a re-run gives the first attempt's answer and
+    the jobs after it may run again.
+
+    Its `run` output, and any other but one, read nothing but `EVENT_ONLY_NAMES`, and its steps are
+    either the one `run: "true"` GitHub requires, or `DOCUMENTS_GATE_STEPS` with the output
+    `only_documents` taken from them. A re-run has the first attempt's event, and those steps give the
+    same answer for the same event.
+    """
+    outputs = dict(job.get("outputs") or {})
+    steps = job.get("steps")
+    if is_documents_gate_steps(steps):
+        if outputs.pop("only_documents", None) != DOCUMENTS_OUTPUT:
+            return False
+    elif steps != [{"run": "true"}]:
         return False
     read = [
         name
-        for inner in expressions(job.get("outputs") or {})
+        for inner in expressions(outputs)
         for name in re.findall(r"[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+", QUOTED.sub("", inner))
     ]
     return bool(read) and all(EVENT_ONLY_NAMES.fullmatch(name) for name in read)

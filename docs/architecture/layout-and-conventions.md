@@ -47,7 +47,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `frontend/` | The interface |
 | `infra/` | The deployment, its scripts and the local database |
 | `docs/` | Design, architecture, decisions, plans, handoffs and the source catalogue |
-| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests; `deploy.yml`, run by hand, deploys the web app to Fly, then builds the jobs app's image and moves its hourly machine; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `credential-check.yml` runs `infra/credential_issue.py` every morning at 08:41 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
+| `.github/workflows/` | `ci.yml` on pushes to `main` and on pull requests, skipping its three slow jobs on a pull request into `main` that changes documents alone; `deploy.yml`, run by hand, deploys the web app to Fly, then builds the jobs app's image and moves its hourly machine; `preview.yml` on `pull_request_target` runs `main`'s `infra/preview_pr.py` and `infra/fly_previews.py` in four jobs to deploy a pull request's preview; `refresh-check.yml` runs `infra/refresh_issue.py` every morning at 10:23 UTC; `credential-check.yml` runs `infra/credential_issue.py` every morning at 08:41 UTC; `template-check.yml` asks `infra/fly_snapshot.py` the previews' template's age every morning at 07:47 UTC; `agent-look.yml` has the issue agent answer an issue a maintainer labels `agent:look`; `agent-lockdown-check.yml`, run by hand, checks on GitHub's runner that the issue agent can't read outside the checkout or under `.git`; `agent-fix.yml` has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels `agent:fix`, and a second job check the work and push it to `claude/issue-N` ([Issue agent](issue-agent.md)) |
 | `.github/ISSUE_TEMPLATE/` | The issue forms for a bug and an idea, and `config.yml`, which keeps blank issues open for "Report a problem" |
 | `fly.toml` | The web app on Fly.io. `fly deploy` runs from the root and reads it there |
 | `book.toml` | mdBook's settings for the docs site ([The docs as a site](#the-docs-as-a-site)) |
@@ -66,7 +66,7 @@ The tables below list every top-level module and folder. A new top-level module,
 | `uv.lock`, `.python-version` | The locked dependencies and the Python version |
 | `.env.example` | Every setting with its default and what it does. Never a real `.env` |
 | `src/fieldclub/` | The package, below |
-| `tests/` | The tests, grouped by area. `conftest.py` owns the database fixtures, `test_routes.py` lists every route, `tests/infra/` covers the scripts in `infra/`, `tests/docs/` covers the docs site's build, and `README.md` says how to run them |
+| `tests/` | The tests, grouped by area. `conftest.py` owns the database fixtures, `test_routes.py` lists every route, `tests/infra/` covers the scripts in `infra/`, `tests/docs/` holds every test that reads a document, the docs site's build among them, `document_guard.py` fails any other test that opens one, and `README.md` says how to run them |
 
 The top-level modules of `backend/src/fieldclub/`:
 
@@ -174,6 +174,7 @@ The packages of `backend/src/fieldclub/`:
 | `fly/preview-slots.toml` | The ten preview slots and their database machines, read by `fly_previews.py`. It isn't a `fly.toml` |
 | `fly_previews.py` | Gives a pull request one of ten preview slots, deploys it there and gives the slot up, for `.github/workflows/preview.yml` and by hand. The workflow runs `main`'s copy and hands it the pull request's checkout as a folder to build |
 | `preview_pr.py` | Decides, for `.github/workflows/preview.yml`, whether a run deploys, releases, asks a maintainer, asks for a maintainer's approval, waits for a fix run or does nothing, and writes the preview's comment |
+| `ci_changes.py` | Says whether a CI run's change touches documents alone, for the gate in `.github/workflows/ci.yml`, which runs `main`'s copy for a pull request into `main` ([Testing](testing.md#a-change-to-documents-alone)) |
 | `fly/snapshot.sh`, `fly/snapshot.toml`, `fly_snapshot.py` | The nightly copy of the live database into the previews' template: the copy, run in the PostGIS image, its settings, and the script that keeps its daily machine and reads the template's age |
 | `fly-secrets.sh` | Sets an app's secrets on Fly without showing them |
 | `refresh_issue.py` | Keeps one GitHub issue open while the nightly refresh is behind |

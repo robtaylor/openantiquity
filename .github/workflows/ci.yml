@@ -6,8 +6,8 @@
 # branch starts `claude/`, in any case, and whose author isn't the
 # repository's owner, such as one the fix run opens as the machine account.
 # Nobody has read its code until then, and CI's runners have the open network.
-# `gate` decides from the event alone, and every other job runs only on its
-# yes:
+# `gate`'s output `run` decides from the event alone, and every other job runs
+# only on its yes:
 #
 #   push                  always
 #   pull_request          unless it is an agent's
@@ -48,10 +48,34 @@
 # contributor's runs, with a read-only token and no secrets. The base clause
 # protects against a stranger who leaves this file alone.
 #
+# A pull request into `main` that changes documents alone skips the three slow
+# jobs, Backend, Frontend and End to end, and still runs Docs and Deployment
+# code. A document is a `.md` file under `docs/` or at the top of the
+# repository; everything else is code, Markdown elsewhere included
+# (infra/ci_changes.py, `is_document`). `gate` sets a second output,
+# `only_documents`, from that script, which asks GitHub to compare the two
+# commits the event names. A push never skips: it checks nothing out and
+# answers no, since a push compared with the one before it could pass over a
+# code commit whose run was cancelled. Nor does a pull request into any other
+# branch, since a `claude/` base is a branch the agent can push the script to.
+# Without the script, and on any doubt, the answer is no and everything runs.
+#
+# The script is `main`'s copy, never the pull request's. That protects only
+# against a change to the script in a pull request into `main`. Anyone who can
+# edit `.github/` on their branch could always change this file itself, as the
+# paragraph above on the pull request's own copy says.
+#
+# A test that reads a document lives in backend/tests/docs/, which the Docs
+# job runs on every change, and backend/tests/conftest.py fails any other test
+# that opens one. The skipped jobs report as passed, as the gate's skips do.
+#
 # `gate` reads nothing a re-run could change, so a re-run gives the same yes or
-# no, and the jobs after it may be run again. Anyone with write access can
-# re-run a review's run while GitHub keeps it: it replays the commit the owner
-# approved, with no secrets.
+# no, and the jobs after it may be run again. `run` comes from the event alone.
+# `only_documents` comes from main's script at a commit the event names,
+# comparing two commits the event names, and a comparison of two fixed commits
+# gives a re-run the same answer. Anyone with write access can re-run a
+# review's run while GitHub keeps it: it replays the commit the owner approved,
+# with no secrets.
 name: CI
 
 on:
@@ -76,8 +100,9 @@ jobs:
   gate:
     name: Decide whether CI runs
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    permissions: {}
+    timeout-minutes: 4
+    permissions:
+      contents: read
     outputs:
       run: >-
         ${{ (github.event_name == 'push'
@@ -93,14 +118,43 @@ jobs:
         && github.event.review.user.login == github.repository_owner
         && github.event.review.commit_id == github.event.pull_request.head.sha))
         && 'yes' || 'no' }}
+      # "yes" when every file the change touches is a document, and "no" when
+      # the steps were skipped or wrote nothing. The suites skip only on "yes",
+      # so an empty or odd value runs them too.
+      only_documents: ${{ steps.changes.outputs.only_documents || 'no' }}
     steps:
-      # A job needs a step. The answer is the output above, from expressions alone.
-      - run: "true"
+      # Only for a pull request or review into main, and then main's copy of
+      # the script alone, never the pull request's. A push checks nothing out
+      # and runs everything. A claude/ base is a branch the agent can push
+      # the script to, so it is never run from one.
+      - if: github.event.pull_request.base.ref == 'main'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: infra/ci_changes.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Find whether the change touches documents alone
+        if: github.event.pull_request.base.ref == 'main'
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.review.commit_id || github.event.pull_request.head.sha }}
+        run: |
+          if [ -f infra/ci_changes.py ]; then
+            timeout 90 python3 infra/ci_changes.py || echo "only_documents=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "No infra/ci_changes.py was checked out, so everything runs."
+            echo "only_documents=no" >> "$GITHUB_OUTPUT"
+          fi
 
   backend:
     name: Backend
     needs: gate
-    if: needs.gate.outputs.run == 'yes'
+    if: needs.gate.outputs.run == 'yes' && needs.gate.outputs.only_documents != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -142,7 +196,7 @@ jobs:
   frontend:
     name: Frontend
     needs: gate
-    if: needs.gate.outputs.run == 'yes'
+    if: needs.gate.outputs.run == 'yes' && needs.gate.outputs.only_documents != 'yes'
     runs-on: ubuntu-24.04
     # A slow runner takes about 20 minutes. The cap leaves room for the slowest end-to-end
     # test to run out its eight minutes twice, so its trace is still uploaded when it hangs.
@@ -194,7 +248,7 @@ jobs:
   full:
     name: End to end on the real backend
     needs: gate
-    if: needs.gate.outputs.run == 'yes'
+    if: needs.gate.outputs.run == 'yes' && needs.gate.outputs.only_documents != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -266,7 +320,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'yes'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -274,10 +328,18 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
       - run: uv run docs/scripts/doctool.py lint
       # Every page has its place in the docs site's sidebar, docs/nav.toml.
       # This doesn't build the site, so it needs no mdbook.
       - run: uv run docs/scripts/build-book.py --check
+      # The backend's tests that read documents, which run here on every
+      # change, a change to documents alone included. They need no database.
+      - run: uv sync --locked
+        working-directory: backend
+      - run: uv run pytest tests/docs
+        working-directory: backend
 
   infra:
     name: Deployment code
