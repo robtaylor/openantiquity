@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- A pull request is marked "deployed to preview" once for each build of its test copy of the site, with the copy's address. Taking one of the ten places for a copy, and giving one up, are no longer listed as deployments, so a push to a pull request that changes only documents adds none.
 - The names of the kinds of helper in Help wanted, and what each does, come from the server. Nothing changes in what you see.
 - The reason given with each award of points comes from the server, once for the member and once for a moderator reading about them. A moderator's list of members now says that two people endorsed evidence "they added", where it said "you added".
 - The words for how evidence bears on a finding, what a site visit found and what each person did for a finding come from the server. Nothing changes in what you see.

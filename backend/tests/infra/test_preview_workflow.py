@@ -9,8 +9,9 @@ be, so that anything added to it fails until a test says it may be there.
 The four jobs split the work by what each may hold:
 
     decide   no environment and no secret: asks GitHub what the run does
-    slots    the eleven tokens: claims or releases a slot, never checks out the pull request
-    deploy   one slot's token: builds the pull request's tree as data
+    slots    the eleven tokens: claims or releases a slot, never checks out the pull request,
+             and records no deployment
+    deploy   one slot's token: builds the pull request's tree as data, and records the deployment
     report   no secret: takes the label off and writes the comment
 """
 
@@ -119,7 +120,7 @@ EXPECTED_JOBS: dict[str, dict[str, Any]] = {
             "(needs.decide.outputs.plan == 'deploy' || needs.decide.outputs.plan == 'release') && "
             + OWNERS_RE_RUN
         ),
-        "environment": {"name": "preview"},
+        "environment": {"name": "preview", "deployment": False},
         "permissions": {"contents": "read"},
         "env": {"PR": PR},
         "outputs": {
@@ -249,6 +250,19 @@ def test_each_job_is_exactly_what_it_should_be() -> None:
 
 def test_only_slots_and_deploy_use_the_environment_that_holds_the_tokens() -> None:
     assert [name for name, job in JOBS.items() if "environment" in job] == ["slots", "deploy"]
+
+
+def test_only_a_deploy_records_a_deployment() -> None:
+    """Claiming or releasing a slot isn't a deployment, so `slots` names the environment for its secrets
+    with `deployment: false`, and the pull request's timeline lists only the deploy, once, with its address.
+
+    The word `false` itself, once in the file. `EXPECTED_JOBS` can't pin that: the reader these tests use
+    also takes `no` and `off` for false, and `0` equals it, and GitHub's reader may take none of them so.
+    """
+    text = (REPO_ROOT / ".github" / "workflows" / "preview.yml").read_text()
+    assert re.findall(r"^ *deployment:.*$", text, re.MULTILINE) == ["      deployment: false"]
+    assert JOBS["slots"]["environment"]["deployment"] is False
+    assert "deployment" not in JOBS["deploy"]["environment"]
 
 
 def test_each_job_has_a_time_limit() -> None:

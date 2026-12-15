@@ -13,10 +13,11 @@
 #            review, wait or none
 #   slots    the `preview` environment, and the eleven tokens in the two
 #            steps that release or claim a slot. Never checks out the pull
-#            request
+#            request. Records no deployment
 #   deploy   the `preview` environment, and the claimed slot's token alone.
 #            Checks the pull request's head out into pr/ as data, hands that
-#            folder to Fly's builder, and wakes the preview
+#            folder to Fly's builder, and wakes the preview. The one job that
+#            records a deployment, with the preview's address
 #   report   no secret. Takes the `preview` label off and writes the comment
 #
 # Who gets a preview. A maintainer has the admin role, as `infra/preview_pr.py`
@@ -39,7 +40,8 @@
 # reviews with the permission it has to read pull requests.
 # Closing releases the slot whoever closes it, and so does a run that finds
 # the pull request closed or its base moved off `main`. A pull request that
-# changes only documents gets no preview and gives up the one it had. A run
+# changes only documents gets no preview and gives up the one it had: only
+# Fly knows whether it holds one, so each of its runs releases. A run
 # whose head has since moved on does nothing, since a later run speaks for
 # the pull request. A pull request from a fork never runs a job.
 #
@@ -130,8 +132,11 @@ jobs:
     # behind it, and anyone with write access can press it. So this job, and the two after
     # it, go on for a later attempt only when the repository's owner started it.
     if: (needs.decide.outputs.plan == 'deploy' || needs.decide.outputs.plan == 'release') && (github.run_attempt == 1 || github.triggering_actor == github.repository_owner)
+    # A claim or a release isn't a deployment, so GitHub records none for this job. It still
+    # names the environment, for the Fly tokens it holds and the environment's branch policy.
     environment:
       name: preview
+      deployment: false
     permissions:
       contents: read
     env:
