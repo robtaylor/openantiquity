@@ -1,4 +1,4 @@
-# Decision 0067 — The next square to scan is drawn at random from the eight best near the person, inside England
+# Decision 0068 — The next square to scan is drawn at random from the eight best near the person, inside England
 
 **Status:** Proposed.
 
@@ -49,4 +49,4 @@ Why eight, and what else was weighed for spreading people out, wasn't written do
 
 ## Links
 
-- Decision 0057 — scan coverage is left as given.
+- Decision 0058 — scan coverage is left as given.

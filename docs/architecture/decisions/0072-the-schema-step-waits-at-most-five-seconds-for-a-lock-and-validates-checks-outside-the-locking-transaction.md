@@ -1,4 +1,4 @@
-# Decision 0071 — The schema step waits at most five seconds for a lock and validates checks outside the locking transaction
+# Decision 0072 — The schema step waits at most five seconds for a lock and validates checks outside the locking transaction
 
 **Status:** Proposed.
 
@@ -16,7 +16,7 @@ Write the body in past tense, as the state at decision time. While this is
 Proposed, open the Context with one line on what the code does today.
 -->
 
-**TL;DR.** In the context of a schema step that runs on the live database while the old version still serves (Decision 0046), facing a step that queued every query on a table behind one long query, we chose to limit each wait for a lock to 5 seconds, to skip a column change whose columns exist, and to add a changed vocabulary check `NOT VALID` and validate it in a second transaction, to keep the site answering through a deploy, accepting that a deploy which can't get its locks fails.
+**TL;DR.** In the context of a schema step that runs on the live database while the old version still serves (Decision 0047), facing a step that queued every query on a table behind one long query, we chose to limit each wait for a lock to 5 seconds, to skip a column change whose columns exist, and to add a changed vocabulary check `NOT VALID` and validate it in a second transaction, to keep the site answering through a deploy, accepting that a deploy which can't get its locks fails.
 
 ## Context
 
@@ -48,4 +48,4 @@ The contract said (line 97 at `d57a830`): "A vocabulary check whose values diffe
 
 ## Links
 
-- Decision 0046 — the schema is built at each deploy, with no migration history.
+- Decision 0047 — the schema is built at each deploy, with no migration history.

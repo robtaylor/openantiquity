@@ -1,4 +1,4 @@
-# Decision 0055 — Deleting an account keeps what was contributed, credited to a former member
+# Decision 0056 — Deleting an account keeps what was contributed, credited to a former member
 
 **Status:** Proposed.
 

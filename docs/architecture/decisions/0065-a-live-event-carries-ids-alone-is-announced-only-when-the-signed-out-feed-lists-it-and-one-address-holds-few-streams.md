@@ -1,4 +1,4 @@
-# Decision 0064 — A live event carries ids alone, is announced only when the signed-out feed lists it, and one address holds few streams
+# Decision 0065 — A live event carries ids alone, is announced only when the signed-out feed lists it, and one address holds few streams
 
 **Status:** Proposed.
 

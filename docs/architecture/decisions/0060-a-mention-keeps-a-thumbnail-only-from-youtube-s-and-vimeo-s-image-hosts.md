@@ -1,4 +1,4 @@
-# Decision 0059 — A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts
+# Decision 0060 — A mention keeps a thumbnail only from YouTube's and Vimeo's image hosts
 
 **Status:** Proposed.
 

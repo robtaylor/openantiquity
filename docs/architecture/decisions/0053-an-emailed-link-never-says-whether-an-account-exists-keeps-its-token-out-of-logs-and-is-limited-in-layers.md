@@ -1,4 +1,4 @@
-# Decision 0052 — An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers
+# Decision 0053 — An emailed link never says whether an account exists, keeps its token out of logs, and is limited in layers
 
 **Status:** Proposed.
 
@@ -62,5 +62,5 @@ What else was weighed for the token's place in the link, and for the answer to a
 
 ## Links
 
-- Decision 0053 — a link opened in another browser needs the address typed in full.
+- Decision 0054 — a link opened in another browser needs the address typed in full.
 - Decision 0022 — signed-out drafts belong to the tab that made them.

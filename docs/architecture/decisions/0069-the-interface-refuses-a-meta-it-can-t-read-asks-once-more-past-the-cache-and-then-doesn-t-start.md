@@ -1,4 +1,4 @@
-# Decision 0068 — The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start
+# Decision 0069 — The interface refuses a /meta it can't read, asks once more past the cache, and then doesn't start
 
 **Status:** Proposed.
 

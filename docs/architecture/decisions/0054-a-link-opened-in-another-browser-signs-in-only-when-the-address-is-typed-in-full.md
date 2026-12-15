@@ -1,4 +1,4 @@
-# Decision 0053 — A link opened in another browser signs in only when the address is typed in full
+# Decision 0054 — A link opened in another browser signs in only when the address is typed in full
 
 **Status:** Proposed.
 
@@ -50,6 +50,6 @@ Decision 0022 had already kept a browser from taking over signed-out drafts afte
 
 ## Links
 
-- Decision 0052 — the emailed link's limits and the token in the fragment.
+- Decision 0053 — the emailed link's limits and the token in the fragment.
 - Decision 0022 — signed-out drafts belong to the tab that made them.
 - Decision 0024 — drafts taken over at sign-in wait to be sent.

@@ -1,4 +1,4 @@
-# Decision 0060 — A shape from a client is checked for empty and short parts before GEOS sees it
+# Decision 0061 — A shape from a client is checked for empty and short parts before GEOS sees it
 
 **Status:** Proposed.
 

@@ -1,4 +1,4 @@
-# Decision 0061 — A fetch of an address a member chose uses a client of its own and holds no database connection
+# Decision 0062 — A fetch of an address a member chose uses a client of its own and holds no database connection
 
 **Status:** Proposed.
 
@@ -53,4 +53,4 @@ The contract said (line 472 at `d57a830`): "These fetches use a client of their 
 ## Links
 
 - Decision 0001 — one shared outbound client.
-- Decision 0069 — restates Decision 0001 with this client as an exception.
+- Decision 0070 — restates Decision 0001 with this client as an exception.

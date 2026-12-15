@@ -1,4 +1,4 @@
-# Decision 0048 — The service binds 0.0.0.0, so only requests through Fly's proxy reach it
+# Decision 0049 — The service binds 0.0.0.0, so only requests through Fly's proxy reach it
 
 **Status:** Proposed.
 

@@ -1,4 +1,4 @@
-# Decision 0065 — A record is one thing on the ground, and landscape datasets are map layers, not records
+# Decision 0066 — A record is one thing on the ground, and landscape datasets are map layers, not records
 
 **Status:** Proposed.
 

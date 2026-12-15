@@ -1,4 +1,4 @@
-# Decision 0049 — Answers are private unless they are the same for everyone, and findings never come as tiles
+# Decision 0050 — Answers are private unless they are the same for everyone, and findings never come as tiles
 
 **Status:** Proposed.
 

@@ -1,4 +1,4 @@
-# Decision 0054 — A handle given up is held back for a year, and an account holds back at most three
+# Decision 0055 — A handle given up is held back for a year, and an account holds back at most three
 
 **Status:** Proposed.
 

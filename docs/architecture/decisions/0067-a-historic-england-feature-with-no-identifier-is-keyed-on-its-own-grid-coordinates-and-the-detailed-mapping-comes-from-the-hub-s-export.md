@@ -1,4 +1,4 @@
-# Decision 0066 — A Historic England feature with no identifier is keyed on its own grid coordinates, and the detailed mapping comes from the Hub's export
+# Decision 0067 — A Historic England feature with no identifier is keyed on its own grid coordinates, and the detailed mapping comes from the Hub's export
 
 **Status:** Proposed.
 
@@ -51,4 +51,4 @@ The contract said (line 502 at `d57a830`): "A layer with no identifier of its ow
 ## Links
 
 - Decision 0043 — a download removes the copy it replaces, which the 4.7 GB export made necessary.
-- Decision 0065 — a record is one thing on the ground.
+- Decision 0066 — a record is one thing on the ground.

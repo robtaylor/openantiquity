@@ -1,4 +1,4 @@
-# Decision 0057 — A finding seen only as its square isn't placed more closely through its records, its title or a distance
+# Decision 0058 — A finding seen only as its square isn't placed more closely through its records, its title or a distance
 
 **Status:** Proposed.
 

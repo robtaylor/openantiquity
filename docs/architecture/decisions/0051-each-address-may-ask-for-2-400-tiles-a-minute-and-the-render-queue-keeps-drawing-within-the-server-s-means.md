@@ -1,4 +1,4 @@
-# Decision 0050 — Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means
+# Decision 0051 — Each address may ask for 2,400 tiles a minute, and the render queue keeps drawing within the server's means
 
 **Status:** Proposed.
 
@@ -49,4 +49,4 @@ The tile routes' docstring gives the rest: the limit stops one client holding ev
 ## Links
 
 - Decision 0016 — terrain tiles draw on threads of their own, with a bounded queue.
-- Decision 0049 — tiles are public and cacheable by path.
+- Decision 0050 — tiles are public and cacheable by path.

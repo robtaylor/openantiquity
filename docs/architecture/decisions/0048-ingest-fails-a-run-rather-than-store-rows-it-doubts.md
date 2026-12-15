@@ -1,4 +1,4 @@
-# Decision 0047 — Ingest fails a run rather than store rows it doubts
+# Decision 0048 — Ingest fails a run rather than store rows it doubts
 
 **Status:** Proposed.
 

@@ -1,4 +1,4 @@
-# Decision 0046 — The schema is built on the live database at each deploy, with no migration history
+# Decision 0047 — The schema is built on the live database at each deploy, with no migration history
 
 **Status:** Proposed.
 
@@ -48,6 +48,6 @@ Why a migration tool was set aside wasn't written down.
 
 ## Links
 
-- Decision 0071 — the lock timeout and checks validated outside the locking transaction.
+- Decision 0072 — the lock timeout and checks validated outside the locking transaction.
 - Decision 0027 — the release checks the terrain mirror before it touches the schema.
 - Decision 0033 and Decision 0035 — how a version treats stored values a later one added.

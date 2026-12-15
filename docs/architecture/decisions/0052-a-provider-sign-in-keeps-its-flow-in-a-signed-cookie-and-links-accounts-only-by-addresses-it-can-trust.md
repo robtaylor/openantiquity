@@ -1,4 +1,4 @@
-# Decision 0051 — A provider sign-in keeps its flow in a signed cookie, and links accounts only by addresses it can trust
+# Decision 0052 — A provider sign-in keeps its flow in a signed cookie, and links accounts only by addresses it can trust
 
 **Status:** Proposed.
 
