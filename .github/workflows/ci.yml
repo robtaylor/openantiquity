@@ -42,7 +42,8 @@
 # CI has run, and these jobs must never be made required status checks. Every
 # review on any pull request, a comment-only one included, starts a run whose
 # jobs are all skipped unless it is a go-ahead, and that run starts the
-# previews' workflow on workflow_run, which acts only on a review's run.
+# previews' workflow on workflow_run, which acts only on the run for a review
+# the owner sent.
 #
 # The rule lives in the pull request's own copy of this file, since GitHub
 # runs that copy for `pull_request` and `pull_request_review`. So it holds for

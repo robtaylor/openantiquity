@@ -135,9 +135,16 @@ STEP_ENV_NAMES = {
     "KEPT",
     "ATTEMPT",
 }
+# A review's run is the owner's when they sent the review and started the attempt of CI's run. The
+# workflow has to write this twice, since a job's `if` and the concurrency group can't share an expression.
+OWNERS_REVIEW = (
+    "github.event.workflow_run.actor.login == github.repository_owner"
+    " && github.event.workflow_run.triggering_actor.login == github.repository_owner"
+)
 CONCURRENCY_GROUP = (
     "preview-${{ github.event.pull_request.number"
     " || (github.event.workflow_run.event == 'pull_request_review'"
+    f" && {OWNERS_REVIEW}"
     " && github.event.workflow_run.pull_requests[0].number)"
     " || format('run-{0}', github.run_id) }}"
 )
@@ -145,6 +152,7 @@ DECIDE_IF = (
     "(github.event_name == 'pull_request_target' && "
     "github.event.pull_request.head.repo.full_name == github.repository) || "
     "(github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_review' && "
+    f"{OWNERS_REVIEW} && "
     "github.event.workflow_run.pull_requests[0].number)"
 )
 
@@ -208,11 +216,13 @@ GITHUB_CONTEXT = frozenset(
         "github.event.pull_request.number",
         "github.event.pull_request.user.login",
         "github.event.sender.login",
-        # CI's run for a review: what it was for, its head commit, and the pull requests GitHub took it to
-        # be for. The script trusts the head alone, as a key to look the pull request up by.
+        # CI's run for a review: who sent it, who started the attempt, what it was for, its head commit and
+        # the pull requests GitHub took it to be for. The script trusts the head alone, as a key.
+        "github.event.workflow_run.actor.login",
         "github.event.workflow_run.event",
         "github.event.workflow_run.head_sha",
         "github.event.workflow_run.pull_requests",
+        "github.event.workflow_run.triggering_actor.login",
         "github.event_name",
         "github.repository",
         # GitHub's own: the owner's login and the attempt's number, for who may run a run again.
@@ -288,9 +298,10 @@ def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
 def test_one_run_waits_for_each_pull_request_and_ci_s_other_runs_never_take_its_place() -> None:
     """GitHub runs one run of a group and keeps one waiting, and a newer run replaces the one waiting.
 
-    A run for a pull request's event and one for a review of it share a group, so the slot's claim is
-    never made twice at once. CI's run for a push or a pull request does nothing here, so it has a group
-    of its own and can't replace a waiting run. The newest run reads the pull request as GitHub has it.
+    A run for a pull request's event and one for the owner's review of it share a group, so the slot's
+    claim is never made twice at once. CI's run for a push or a pull request, and its run for anyone
+    else's review, do nothing here, so each has a group of its own and can't replace a waiting run. The
+    newest run reads the pull request as GitHub has it.
     """
     assert WORKFLOW["concurrency"] == {"group": CONCURRENCY_GROUP, "cancel-in-progress": False}
 
@@ -530,6 +541,7 @@ def test_every_address_a_claim_can_give_is_one_the_comment_accepts() -> None:
 # Which run acts, and on what
 
 REPOSITORY = "example/site"
+OWNER = REPOSITORY.split("/")[0]
 COMMIT = "a" * 40
 
 
@@ -551,11 +563,56 @@ def target(action: str = "synchronize", head_repo: str = REPOSITORY) -> dict[str
     }
 
 
-def requested(for_event: str = "pull_request_review", numbers: tuple[int, ...] = (7,)) -> dict[str, Any]:
-    """The contexts of a `workflow_run` run for CI's run on `for_event`."""
-    run = {"event": for_event, "head_sha": COMMIT, "pull_requests": [{"number": n} for n in numbers]}
-    event = {"action": "requested", "workflow_run": run, "sender": {"login": "carol"}}
-    return {"github": {"event_name": "workflow_run", "repository": REPOSITORY, "run_id": 900, "event": event}}
+def requested(
+    for_event: str = "pull_request_review",
+    numbers: tuple[int, ...] = (7,),
+    by: str | None = OWNER,
+    attempt_by: str | None = None,
+    sender: str = "carol",
+) -> dict[str, Any]:
+    """The contexts of a `workflow_run` run for CI's run on `for_event`, which `by` started: for a
+    review, whoever sent it. `attempt_by` started the attempt the event is for, and is `by` unless
+    given. None for `by` is an event that names nobody. The event's sender is someone else again
+    unless given, so a condition that reads the sender can't pass for one that reads who started
+    the run."""
+    run: dict[str, Any] = {
+        "event": for_event,
+        "head_sha": COMMIT,
+        "pull_requests": [{"number": n} for n in numbers],
+    }
+    if by is not None:
+        run["actor"] = {"login": by}
+        run["triggering_actor"] = {"login": attempt_by or by}
+    event = {"action": "requested", "workflow_run": run, "sender": {"login": sender}}
+    return {
+        "github": {
+            "event_name": "workflow_run",
+            "repository": REPOSITORY,
+            "repository_owner": OWNER,
+            "run_id": 900,
+            "event": event,
+        }
+    }
+
+
+# CI's runs as the workflow hears of them, each with whether it is for the owner's review of a pull
+# request. Both tests below read this one list, so the group and the first job can't come to disagree:
+# a run in a pull request's group that no job acts for could still replace a run that waits there.
+CI_S_RUNS: list[tuple[str, dict[str, Any], bool]] = [
+    ("the owner's review", requested(), True),
+    ("the owner's, in capitals", requested(by="EXAMPLE"), True),
+    ("a review of two", requested(numbers=(7, 8)), True),
+    ("a review naming no pull request", requested(numbers=()), False),
+    ("a stranger's review", requested(by="mallory"), False),
+    ("a collaborator's review", requested(by="example-robot"), False),
+    ("a login that starts as the owner's does", requested(by="example2"), False),
+    ("a review naming nobody", requested(by=None), False),
+    ("a stranger's, sent on by the owner", requested(by="mallory", sender=OWNER), False),
+    ("a collaborator's attempt", requested(attempt_by="example-robot"), False),
+    ("the owner's attempt of a stranger's", requested(by="mallory", attempt_by=OWNER), False),
+    ("ci-s-run-for-a-pull-request", requested("pull_request"), False),
+    ("ci-s-run-for-a-push", requested("push"), False),
+]
 
 
 @pytest.mark.parametrize(
@@ -563,18 +620,19 @@ def requested(for_event: str = "pull_request_review", numbers: tuple[int, ...] =
     [
         pytest.param(target(), "preview-7", id="a push"),
         pytest.param(target("closed"), "preview-7", id="a closing"),
-        pytest.param(requested(), "preview-7", id="a review"),
-        pytest.param(requested(numbers=(7, 8)), "preview-7", id="a review of two"),
-        pytest.param(requested(numbers=()), "preview-run-900", id="a review naming none"),
-        pytest.param(requested("pull_request"), "preview-run-900", id="ci-s-run-for-a-pull-request"),
-        pytest.param(requested("push"), "preview-run-900", id="ci-s-run-for-a-push"),
+        *(
+            pytest.param(contexts, "preview-7" if owners else "preview-run-900", id=name)
+            for name, contexts, owners in CI_S_RUNS
+        ),
     ],
 )
-def test_a_review_s_run_shares_its_pull_request_s_group_and_ci_s_other_runs_have_their_own(
+def test_the_owner_s_review_shares_its_pull_request_s_group_and_every_other_run_has_its_own(
     contexts: dict[str, Any], group: str
 ) -> None:
-    """A wrong number puts a review's run in another pull request's group, where it can replace a run
-    that waits and then does nothing. A missing one gives it a group of its own."""
+    """Anyone may review a public pull request, and a newer run replaces the one that waits in a group.
+    So only the owner's review joins the pull request's group, and nobody else's can take a waiting
+    run's place. A wrong number puts the owner's review in another pull request's group, where it can
+    replace a run that waits and then does nothing. A missing one gives it a group of its own."""
     assert interpolated(WORKFLOW["concurrency"]["group"], contexts) == group
 
 
@@ -583,16 +641,15 @@ def test_a_review_s_run_shares_its_pull_request_s_group_and_ci_s_other_runs_have
     [
         pytest.param(target(), True, id="a push"),
         pytest.param(target(head_repo="someone/fork"), False, id="a fork's push"),
-        pytest.param(requested(), True, id="a review"),
-        pytest.param(requested(numbers=()), False, id="a review naming no pull request"),
-        pytest.param(requested("pull_request"), False, id="ci-s-run-for-a-pull-request"),
-        pytest.param(requested("push"), False, id="ci-s-run-for-a-push"),
+        *(pytest.param(contexts, owners, id=name) for name, contexts, owners in CI_S_RUNS),
         pytest.param({"github": {"event_name": "workflow_dispatch", "event": {}}}, False, id="another event"),
     ],
 )
-def test_the_first_job_acts_on_a_pull_request_of_ours_and_on_ci_s_run_for_a_review(
+def test_the_first_job_acts_on_a_pull_request_of_ours_and_on_ci_s_run_for_the_owner_s_review(
     contexts: dict[str, Any], acts: bool
 ) -> None:
+    """A review by anyone but the owner runs no job, and nor does an attempt of CI's run that someone
+    else started."""
     assert truthy(evaluate(JOBS["decide"]["if"], contexts)) is acts
 
 

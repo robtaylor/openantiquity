@@ -217,7 +217,7 @@ Follow-ups, not part of this workstream and not built:
 3. Delete the label `preview` from the repository: it starts nothing once this is on `main`.
 4. See on GitHub what [`infra/README.md`](../../infra/README.md), "What can only be checked on the real platform", lists for the go-ahead.
 
-**Exit criteria:** a `/preview` review on an agent's pull request deploys its head and runs CI; an approval does too; a stranger's review after it deploys nothing new; a review of a closed pull request releases nothing it doesn't hold.
+**Exit criteria:** a `/preview` review on an agent's pull request deploys its head and runs CI; an approval does too; a review by anyone but the owner runs no job of the previews' workflow; a review of a closed pull request releases nothing it doesn't hold.
 
 ## Choices the trial left for the owner
 
