@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "../../api/client.js";
 import { useMapStore } from "../../map/store.js";
 import { type ApiRoutes, apiError, routeApi } from "../../test/apiRoutes.js";
+import { openEvidenceForm } from "../../test/evidenceForm.js";
 import { FakeMap } from "../../test/fakeMapLibre.js";
 import { fakeUploads } from "../../test/fakeUpload.js";
 import {
@@ -598,11 +599,9 @@ describe("evidence", () => {
     const visit = panel.getByRole("button", { name: "Site visit" });
     expect(visit).toHaveAccessibleDescription(/Notes from someone who has been to look/);
     expect(panel.getByText(/Notes from someone who has been to look/)).toBeVisible();
-    await user.click(visit);
-    const form = within(await panel.findByRole("form", { name: "Add site visit" }));
-    expect(form.getByRole("note")).toHaveTextContent(/landowner's permission/);
     // The form's heading takes focus as it opens, so the form is read from its top.
-    await waitFor(() => expect(panel.getByRole("heading", { name: "Add site visit" })).toHaveFocus());
+    const form = await openEvidenceForm(user, visit, "Add site visit");
+    expect(form.getByRole("note")).toHaveTextContent(/landowner's permission/);
     await user.type(form.getByLabelText("When"), "2026-11-08");
     await user.click(form.getByRole("radio", { name: "Found it" }));
     await user.type(form.getByLabelText("Who did it (optional)"), "Avebury Field Club");
@@ -645,8 +644,7 @@ describe("evidence", () => {
       ),
     );
     await user.click(panel.getByRole("button", { name: "Add evidence" }));
-    await user.click(panel.getByRole("button", { name: "Ground photo" }));
-    const form = within(await panel.findByRole("form", { name: "Add ground photo" }));
+    const form = await openEvidenceForm(user, panel.getByRole("button", { name: "Ground photo" }), "Add ground photo");
     await user.click(form.getByRole("button", { name: "Add it" }));
     expect(form.getByText("Choose the photo first.")).toBeInTheDocument();
     expect(uploads.calls).toHaveLength(0);
@@ -694,8 +692,8 @@ describe("evidence", () => {
     routes.on("POST /findings/f-ring/evidence", () =>
       apiError(422, "invalid_evidence", "Say which map, book or paper it is."),
     );
-    await user.click(panel.getByRole("button", { name: "Add old map" }));
-    await user.type(await panel.findByLabelText("Which map"), "OS 1888");
+    const form = await openEvidenceForm(user, panel.getByRole("button", { name: "Add old map" }), "Add old map");
+    await user.type(form.getByLabelText("Which map"), "OS 1888");
     await user.click(panel.getByRole("button", { name: "Add it" }));
     expect(await screen.findByText(/Your evidence couldn't be added\./)).toBeInTheDocument();
     expect(await panel.findByLabelText("Which map")).toHaveValue("OS 1888");
@@ -800,8 +798,11 @@ describe("evidence", () => {
     routes.on("GET /meta", () => metaResponse({ ...metaFixture, sources: [...metaFixture.sources, linkOnly] }));
     routes.on("POST /findings/f-ring/evidence", () => json(finding, 201));
     const { panel } = await open(finding, MEMBER, routes);
-    await user.click(panel.getByRole("button", { name: "Add heritage record" }));
-    const form = within(await panel.findByRole("form", { name: "Link a heritage record" }));
+    const form = await openEvidenceForm(
+      user,
+      panel.getByRole("button", { name: "Add heritage record" }),
+      "Link a heritage record",
+    );
     await user.click(form.getByRole("button", { name: "It's a record from somewhere else" }));
     // Only the sources whose records may only be linked are offered, from /meta.
     const where = form.getByLabelText("Where it's from (optional)");

@@ -75,6 +75,9 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+        env:
+          # Enough to print a whole finding's page, its forms and its toasts, when a query fails.
+          DEBUG_PRINT_LIMIT: "200000"
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build

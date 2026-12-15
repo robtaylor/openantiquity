@@ -62,7 +62,7 @@ A test that reaches a real third-party service carries `@pytest.mark.live` and i
 
 ## Unit tests
 
-The interface's unit tests run with vitest in jsdom. `pnpm test` runs them once (`vitest run`), `pnpm test:watch` keeps watching, and `pnpm test src/features/mark/curve.test.ts` runs one file. The set-up is the `test` block of `frontend/vite.config.ts`: it collects `src/**/*.test.{ts,tsx}`, loads `src/test/setup.ts`, processes CSS and restores mocks after each test. `setup.ts` adds the `jest-dom` matchers, cleans up after each test, and gives jsdom a `matchMedia` that answers the desktop layout.
+The interface's unit tests run with vitest in jsdom. `pnpm test` runs them once (`vitest run`), `pnpm test:watch` keeps watching, and `pnpm test src/features/mark/curve.test.ts` runs one file. The set-up is the `test` block of `frontend/vite.config.ts`: it collects `src/**/*.test.{ts,tsx}`, loads `src/test/setup.ts`, processes CSS and restores mocks after each test. `setup.ts` adds the `jest-dom` matchers, cleans up after each test, and gives jsdom a `matchMedia` that answers the desktop layout. It also cancels every animation frame a test asked for that hasn't run when the test ends, so a frame that moves focus can't run in the next test. It does so after the page unmounts, so a frame asked for during the unmount is cancelled too, and `src/test/setup.test.tsx` checks both. In CI, `DEBUG_PRINT_LIMIT` is 200000, so a query that fails prints the whole page.
 
 `frontend/src/test/` holds what the tests share:
 
@@ -74,6 +74,7 @@ The interface's unit tests run with vitest in jsdom. `pnpm test` runs them once 
 | `fakeMapLibre.ts` | `FakeMap`, because jsdom has no WebGL. It keeps two habits of the real map: listeners stay after `remove()`, and `jumpTo` passes its event data to every event it fires |
 | `fakeEventSource.ts` | A stand-in for `EventSource`, which jsdom lacks |
 | `fakeUpload.ts` | A stand-in for `XMLHttpRequest`, which `apiUpload` uses for progress |
+| `evidenceForm.ts` | `openEvidenceForm`, which presses a button that opens an evidence form on a finding's page and returns the form once its heading has focus. The page gives the heading focus a frame after the form opens, so a test that types sooner can send its keys to the heading |
 | `shellHarness.tsx` | The whole app in a memory router with the API answered from fixtures and the fake map. A test file that uses it mocks `maplibre-gl` with `FakeMap` itself, because `vi.mock` works only from the file under test |
 | `linkSinks.test.ts` | Reads the app's source and refuses any `href` set from data without `safeHref` or `mentionHref` |
 
