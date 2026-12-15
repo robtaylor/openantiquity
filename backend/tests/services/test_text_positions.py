@@ -6,9 +6,15 @@ what is left alone. These cases hold it to that.
 
 from __future__ import annotations
 
+import random
+import re
+import time
+import unicodedata
+
 import pytest
 
 from fieldclub import gridref
+from fieldclub.services import text_positions
 from fieldclub.services.text_positions import (
     PLACEHOLDER,
     PositionKind,
@@ -285,8 +291,6 @@ def test_ordinary_links_and_escapes_are_left_alone(link: str) -> None:
 
 
 def test_reading_escaped_and_paired_values_is_quick_on_long_hostile_text() -> None:
-    import time
-
     for text in ("a" * 50_000, "%41" * 16_000, "lat=51.42863&" + "z=3&" * 12_000, "51.42863~" * 5_000):
         started = time.monotonic()
         redact(text)
@@ -396,9 +400,153 @@ def test_redaction_keeps_the_text_around_a_position_exactly_as_written() -> None
 )
 def test_finding_positions_takes_linear_time_however_long_the_spaces(before: str, separator: str) -> None:
     """A run of spaces once took time growing with its square or cube, from a signed-out read."""
-    import time
-
     text = before + separator * (50_000 // len(separator)) + "x 1"
     started = time.monotonic()
     find_positions(text)
     assert time.monotonic() - started < 0.5, repr(before)
+
+
+# Hiding a position puts a bracket where a figure or letter stood, and a reference
+# written hard against it then stands on its own.
+@pytest.mark.parametrize(
+    ("text", "hidden"),
+    [
+        ("SU123456TQ 123 456 runs north", f"{PLACEHOLDER}{PLACEHOLDER} runs north"),
+        ("SU123456TQ123456", PLACEHOLDER * 2),
+        ("Bank at SU123456TQ123456NT123456.", f"Bank at {PLACEHOLDER * 3}."),
+        ("su102699su 102 698, and SU 102 697", f"{PLACEHOLDER * 2}, and {PLACEHOLDER}"),
+    ],
+)
+def test_a_position_written_hard_against_another_is_hidden_with_it(text: str, hidden: str) -> None:
+    assert redact(text) == hidden
+
+
+def test_a_long_run_of_positions_written_together_is_given_up_on_and_hidden_to_the_end() -> None:
+    """Each reference stands clear only once the one before it is hidden, so reading them all
+    would take a pass each. The guard stops after a few, and hides the rest of the text."""
+    run = "".join(f"SU{number}" for number in range(100_000, 106_250))
+    started = time.monotonic()
+    hidden = redact(f"See {run} and the rest.")
+    assert time.monotonic() - started < 2
+    assert re.fullmatch(rf"See (?:{re.escape(PLACEHOLDER)})+", hidden), hidden[:200]
+
+
+def test_the_guard_reads_four_times_before_it_gives_up_on_the_rest() -> None:
+    assert redact("SU123456" * 4 + " and the rest.") == PLACEHOLDER * 4 + " and the rest."
+    assert redact("SU123456" * 5 + " and the rest.") == PLACEHOLDER * 5
+
+
+def test_what_comes_back_holds_no_position_whatever_was_written() -> None:
+    """Pieces of positions and of ordinary text, in a fixed shuffle, joined every way."""
+    pieces = [
+        *("SU123456", "TQ 123 456", "su102699", "J 338 740", "SU 1025 6996", "NT-123456"),
+        *("51.4286, -1.8542", "51.43N 1.85W", "410250, 169960", "410250 169960", "E 410250 N 169960"),
+        *("9C3WC4HW+F8", "///fish.and.chips", "lat=51.4286&lon=-1.8542"),
+        "51%C2%B025%2743%22N 1%C2%B051%2715%22W",
+        *("bank", "No", "A", "12", "345", "6", "north of", "the", "x", "E", "N"),
+    ]
+    joins = ["", "", "", " ", ",", ", ", ".", "/", "-", "\u00a0", "\u200b", "\n"]
+    joins += ["\u0301", "\ufe0f\u20e3", "\u034f", "\u2800", "\u3164", "\u2065", "\u200d", "e\u0301"]
+    random.seed(20261215)
+    for _ in range(1500):
+        text = "".join(random.choice(pieces) + random.choice(joins) for _ in range(random.randint(2, 9)))
+        assert not holds_position(redact(text)), repr(text)
+
+
+def test_a_text_the_guard_can_never_finish_hiding_comes_back_as_the_placeholder_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    never_clear = [text_positions.Found(PositionKind.GRID_REFERENCE, 0, 1)]
+    monkeypatch.setattr(text_positions, "find_positions", lambda text: never_clear)
+    assert text_positions.redact("Something no pass ever clears") == PLACEHOLDER
+
+
+def test_the_placeholder_is_not_itself_a_position() -> None:
+    for text in (PLACEHOLDER, PLACEHOLDER * 3, f"{PLACEHOLDER} {PLACEHOLDER}", f"12{PLACEHOLDER}34"):
+        assert not holds_position(text), text
+
+
+# Characters that show as nothing, or as a blank, and aren't format characters.
+NOTHING_SHOWN = [
+    "\u034f",  # combining grapheme joiner
+    "\ufe0f",  # a variation selector
+    "\U000e0100",  # one of the further variation selectors
+    "\u17b4",  # a Khmer vowel that is never drawn
+    "\u180b",  # a Mongolian variation selector
+    "\u2065",  # set aside, and shown as nothing
+    "\u0301",  # an accent, which sits on the figure before it
+    "\u20e3",  # the keycap drawn round a figure
+    "\ufe0f\u20e3",  # as a telephone's keyboard writes a keycap
+]
+BLANKS = ["\u2800", "\u3164", "\u1160", "\u115f", "\uffa0"]
+
+
+@pytest.mark.parametrize("character", NOTHING_SHOWN)
+def test_a_position_split_by_a_character_that_shows_as_nothing_is_found(character: str) -> None:
+    text = f"The bank at SU 123{character}456 runs north."
+    assert redact(text) == f"The bank at {PLACEHOLDER} runs north."
+    assert holds_position(f"410{character}250, 169960")
+
+
+@pytest.mark.parametrize(
+    "before",
+    [
+        "cafe\u0301",  # an accented letter typed as a letter and its accent
+        "caf\u00e9",  # the same letter as one character
+        "x\u20dd",  # a letter in a circle, which no single character writes
+        ",\u0301",  # an accent on a comma
+    ],
+)
+def test_a_mark_on_a_letter_stays_so_the_letter_isnt_read_as_a_plain_one(before: str) -> None:
+    """Dropping the accent would leave `e` hard against the reference, where letters never count."""
+    assert redact(f"{before}SU123456") == f"{before}{PLACEHOLDER}"
+
+
+@pytest.mark.parametrize("before", ["cafe\u0301", "x\u20dd", ",\u0301"])
+def test_a_mark_kept_on_a_letter_or_a_comma_still_parts_it_from_figures(before: str) -> None:
+    """As it always has. Hard against the letter itself, the pair would be left alone."""
+    assert redact(f"{before}410250 169960") == f"{before}{PLACEHOLDER}"
+
+
+@pytest.mark.parametrize("before", ["and\u0489", "bank\u180b", "cafe\u0301"])
+def test_a_mark_on_a_letter_stays_in_a_word_with_escapes_too(before: str) -> None:
+    """Typed plain, the reference after the marked letter is hidden. So it is with its `S` escaped."""
+    assert redact(f"{before}SU123456") == f"{before}{PLACEHOLDER}"
+    assert redact(f"See {before}%53U123456 there") == f"See {PLACEHOLDER} there"
+
+
+def test_no_ascii_character_is_one_the_reading_skips() -> None:
+    """The folding looks a character's category up only when it isn't ASCII."""
+    assert not {unicodedata.category(chr(code)) for code in range(128)} & {"Cf", "Cn", "Mn", "Me"}
+
+
+def test_a_character_that_takes_no_room_inside_an_escape_doesnt_stop_it_decoding() -> None:
+    for unseen in ("\u200d", "\u034f", "\u2065"):
+        link = f"x%3{unseen}D410250%26y%3D169960"
+        assert redact(f"See {link} for it") == f"See {PLACEHOLDER} for it", ascii(link)
+
+
+def test_figures_written_as_keycaps_are_read_as_figures() -> None:
+    keycaps = "".join(f"{figure}\ufe0f\u20e3" for figure in "102699")
+    assert redact(f"Meet at SU {keycaps} at noon") == f"Meet at {PLACEHOLDER} at noon", (
+        "the last keycap goes too"
+    )
+
+
+def test_a_format_character_after_a_position_stays_where_it_was_written() -> None:
+    """One that closes a change of direction would otherwise leave the rest of the line reversed."""
+    assert redact("\u202eSU 102 699\u202c then north") == f"\u202e{PLACEHOLDER}\u202c then north"
+
+
+@pytest.mark.parametrize("character", BLANKS)
+def test_a_character_that_shows_as_a_blank_is_read_as_a_space(character: str) -> None:
+    text = f"The bank at SU{character}123{character}456 runs north."
+    assert redact(text) == f"The bank at {PLACEHOLDER} runs north."
+    assert holds_position(f"410250{character}169960")
+    assert not holds_position(f"SU 1234{character}5678901"), "a blank still splits the figures unevenly"
+
+
+@pytest.mark.parametrize("character", [*NOTHING_SHOWN, *BLANKS])
+def test_such_a_character_in_ordinary_text_stays_where_it_was(character: str) -> None:
+    text = f"A ring{character}ditch, 12{character}34 paces across."
+    assert redact(text) == text

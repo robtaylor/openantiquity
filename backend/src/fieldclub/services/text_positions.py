@@ -58,10 +58,24 @@ or tile, a geohash or a plus code, because such a link opens at a place
 whether or not figures show in it.
 
 Text is read as a person sees it: compatibility forms such as full-width
-letters and figures are read as the plain ones (NFKC), invisible format
-characters are skipped, and a run of spaces counts as one, so every pattern
-takes time in proportion to the text. Spans still point into the text as
-written, so `redact` keeps everything around a position exactly.
+letters and figures are read as the plain ones (NFKC), a character that
+shows as a blank is read as a space, and a run of spaces counts as one, so
+every pattern takes time in proportion to the text. A format character,
+such as a zero-width joiner, is skipped, and so is a code point Unicode
+sets aside to show as nothing. A mark drawn on a figure or a space is
+skipped too: an accent, a variation selector, or the keycap a telephone's
+keyboard draws round a figure. A mark on anything else stays: on a letter
+it makes another letter, and `e` with an accent hard against a reference no
+more counts as the plain `e` than `\u00e9` does. A word with `%` escapes loses
+the same characters before it is decoded. Spans still point into the text
+as written, so `redact` keeps everything around a position exactly.
+
+Hiding a position can uncover another: in `SU123456TQ123456` the second
+reference doesn't stand on its own until the first is replaced. So `redact`
+reads what it has made again, up to `_REDACT_PASSES` times, and nothing it
+returns holds a position. A run of more references than that, each written
+hard against the last, is no one's accident, and the text is hidden from
+there to its end.
 
 Some text only looks like a position, and is left alone: postcodes
 (`SO17 1BJ`), dates (`2024-11-11`), telephone numbers (`01234 567890`), list
@@ -89,8 +103,11 @@ from fieldclub import gridref
 PLACEHOLDER = "[position hidden]"
 
 # Spaces a person or a copied page might put between parts: ordinary and
-# non-breaking spaces, the thin and narrow spaces, and the zero-width ones.
-_SEP = r"[ \t\u00a0\u1680\u2000-\u200b\u202f\u205f\u2060\u3000\ufeff]"
+# non-breaking spaces, the thin and narrow spaces, the zero-width ones, and
+# the characters that show as a blank without being spaces: the two Hangul
+# fillers (which the other two fillers, U+3164 and U+FFA0, become in NFKC)
+# and the Braille pattern with no dots.
+_SEP = r"[ \t\u00a0\u115f\u1160\u1680\u2000-\u200b\u202f\u205f\u2060\u2800\u3000\ufeff]"
 
 # The lettered squares of both grids, as `parse_gridref` reads them.
 _ALPHABET = "ABCDEFGHJKLMNOPQRSTUVWXYZ"
@@ -404,6 +421,31 @@ _SEPARATOR = re.compile(_SEP)
 _MARKS = frozenset("\u00b0\u00ba\u02da\u2032\u2033\u2019\u201d")
 # What needs no folding: plain ASCII text without a run of two separators.
 _FOLD_NEEDED = re.compile(r"[^\x00-\x7f]|[ \t]{2}")
+# Marks drawn on or round the character before them: an accent, a variation
+# selector, a keycap.
+_MARK = frozenset({"Mn", "Me"})
+# Code points with no character yet, which Unicode says to show as nothing
+# (Default_Ignorable_Code_Point in its DerivedCoreProperties.txt). They have
+# no category to go by.
+_SET_ASIDE = re.compile("[\u2065\ufff0-\ufff8\U000e0000-\U000e0fff]")
+# How many times `redact` hides what it finds and reads the result again.
+_REDACT_PASSES = 4
+
+
+def _never_drawn(character: str, category: str) -> bool:
+    """Whether `character` is a format character or a code point set aside to show as nothing."""
+    return category == "Cf" or (category == "Cn" and _SET_ASIDE.match(character) is not None)
+
+
+def _mark_skipped(category: str, before: str | None) -> bool:
+    """Whether a character of `category` is a mark the folding skips, after the character `before`.
+
+    On a figure or a space, or with nothing before it, a mark changes nothing a
+    pattern reads. On anything else it stays, as it always has: on a letter it
+    makes another letter, and dropping it would put a plain letter hard against
+    a reference, where letters never count.
+    """
+    return category in _MARK and (before is None or before == " " or before.isdecimal())
 
 
 @dataclass(frozen=True)
@@ -414,24 +456,39 @@ class _Folded:
     # `origin[i]` is the index in the original of folded character `i`, and
     # `origin[len(text)]` is the original's length. None when nothing was folded.
     origin: list[int] | None
+    # `ends[i]` is where folded character `i` stops in the original: after itself
+    # and any marks skipped on it, so a span never leaves a figure's keycap behind.
+    # None when nothing was folded.
+    ends: list[int] | None
 
     def span(self, start: int, end: int) -> tuple[int, int]:
-        if self.origin is None:
+        if self.origin is None or self.ends is None:
             return start, end
-        return self.origin[start], self.origin[end - 1] + 1
+        return self.origin[start], self.ends[end - 1]
 
 
 def _normalised(text: str) -> _Folded:
-    """`text` in NFKC form a character at a time, less format characters, each run of separators one space."""
+    """`text` in NFKC form a character at a time, less what takes no room, a run of separators one space."""
     if not _FOLD_NEEDED.search(text):
-        return _Folded(text, None)
+        return _Folded(text, None, None)
     folded: list[str] = []
     origin: list[int] = []
+    ends: list[int] = []
     after_separator = False
     for index, character in enumerate(text):
-        if unicodedata.category(character) == "Cf":
-            continue
-        plain = character.isascii() or character in _MARKS
+        plain = character.isascii()
+        if not plain:
+            # No ASCII character is one of those skipped, so most are spared the look-up.
+            category = unicodedata.category(character)
+            if _never_drawn(character, category):
+                continue
+            if _mark_skipped(category, folded[-1] if folded else None):
+                # A skipped mark belongs to the character it follows. A format character
+                # doesn't: one that closes a change of direction must stay where it was written.
+                if ends and ends[-1] == index:
+                    ends[-1] = index + 1
+                continue
+            plain = character in _MARKS
         for part in character if plain else unicodedata.normalize("NFKC", character):
             separator = _SEPARATOR.fullmatch(part) is not None
             if separator and after_separator:
@@ -439,8 +496,9 @@ def _normalised(text: str) -> _Folded:
             after_separator = separator
             folded.append(" " if separator else part)
             origin.append(index)
+            ends.append(index + 1)
     origin.append(len(text))
-    return _Folded("".join(folded), origin)
+    return _Folded("".join(folded), origin, ends)
 
 
 def _matches(text: str) -> list[Found]:
@@ -469,12 +527,35 @@ def _decodings(word: str) -> list[str]:
     return readings
 
 
+def _less_skipped(word: str) -> str:
+    """`word` less the characters the folding skips, so that one between `%3` and `D`, which
+    shows as nothing, doesn't stop the escape decoding. A mark on a letter stays, as it does
+    in the folding.
+
+    The folding asks what a mark follows in the folded text, and this asks it of the word as
+    written. The two can differ only outside an escape, where it doesn't matter: inside one a
+    mark follows `%` or one of the escape's two characters, which fold to themselves, and what
+    is kept anywhere else is folded when the decoded word is read.
+    """
+    kept: list[str] = []
+    for character in word:
+        category = unicodedata.category(character)
+        if not (_never_drawn(character, category) or _mark_skipped(category, kept[-1] if kept else None)):
+            kept.append(character)
+    return "".join(kept)
+
+
 def _escaped(text: str) -> list[Found]:
     """Each word with `%` escapes whose decoded form holds a position, as one span."""
     found = []
     for match in _WORD_RUN.finditer(text):
         word = match.group(0)
-        if len(word) > _ESCAPED_WORD_MAX or not _ESCAPE.search(word):
+        # `_less_skipped` only takes characters away, so a word with no `%` has no escape after it either.
+        if len(word) > _ESCAPED_WORD_MAX or "%" not in word:
+            continue
+        if not word.isascii():
+            word = _less_skipped(word)
+        if not _ESCAPE.search(word):
             continue
         for reading in _decodings(word):
             inside = _matches(reading)
@@ -501,13 +582,33 @@ def holds_position(text: str | None) -> bool:
     return text is not None and bool(find_positions(text))
 
 
-def redact(text: str) -> str:
-    """`text` with every position replaced by `PLACEHOLDER`."""
+def _hidden(text: str, found: list[Found]) -> str:
+    """`text` with each span of `found`, which are in order and apart, replaced by `PLACEHOLDER`."""
     parts: list[str] = []
     end = 0
-    for item in find_positions(text):
+    for item in found:
+        assert item.start >= end, "spans overlap or are out of order"
         parts.append(text[end : item.start])
         parts.append(PLACEHOLDER)
         end = item.end
     parts.append(text[end:])
     return "".join(parts)
+
+
+def redact(text: str) -> str:
+    """`text` with every position replaced by `PLACEHOLDER`, and no position in what comes back.
+
+    Hiding one position can uncover another written hard against it, so the result is read
+    again. After `_REDACT_PASSES` the text is hidden from the next position to its end, and
+    if even that holds one, nothing but the placeholder comes back.
+    """
+    for _ in range(_REDACT_PASSES):
+        found = find_positions(text)
+        if not found:
+            return text
+        text = _hidden(text, found)
+    found = find_positions(text)
+    if not found:
+        return text
+    cut = text[: found[0].start] + PLACEHOLDER
+    return PLACEHOLDER if find_positions(cut) else cut
