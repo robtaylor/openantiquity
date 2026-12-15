@@ -7,7 +7,7 @@ import { ChipGroup } from "../../../ui/Chip.js";
 import { Field } from "../../../ui/Field.js";
 import { viewStateFrom } from "../../mark/describe.js";
 import { type PhotoState, PhotoUpload } from "../../photos/PhotoUpload.js";
-import { outcomeWords, stanceWords } from "../describe.js";
+import { addEvidenceTitle, outcomeWords, stanceWords } from "../describe.js";
 import {
   type FieldId,
   type FieldSpec,
@@ -133,7 +133,7 @@ export function EvidenceForm({
   return (
     <form
       className="fc-evidence-form"
-      aria-label={kind ? `Add ${kind.label.toLowerCase()}` : "Add evidence"}
+      aria-label={addEvidenceTitle(kind?.label)}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

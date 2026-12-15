@@ -42,6 +42,11 @@ export function lowerFirst(text: string): string {
   return second === second.toUpperCase() && /\p{L}/u.test(second) ? text : first.toLowerCase() + text.slice(1);
 }
 
+/** What an evidence form is called, and the heading over it: "Add old map", "Add LIDAR view". */
+export function addEvidenceTitle(kindLabel: string | undefined): string {
+  return `Add ${lowerFirst(kindLabel ?? "evidence")}`;
+}
+
 /** "1 November 2026", the day in Britain (`ui/dates.ts`). */
 export function formatDate(iso: string): string {
   return dayText(iso) ?? iso;

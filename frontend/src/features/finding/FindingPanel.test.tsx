@@ -582,6 +582,15 @@ describe("evidence", () => {
     expect(panel.getByText("spotted")).toBeInTheDocument();
   });
 
+  it("names an evidence form as its heading does, capitals kept", async () => {
+    const user = userEvent.setup();
+    const { panel } = await open(seenFixture());
+    await user.click(panel.getByRole("button", { name: "Add evidence" }));
+    // "LIDAR view" keeps its capitals in both, so a screen reader hears one name and not "lidar".
+    const form = await openEvidenceForm(user, panel.getByRole("button", { name: "LIDAR view" }), "Add LIDAR view");
+    expect(form.getByRole("button", { name: "Add it" })).toBeInTheDocument();
+  });
+
   it("reminds people of the rules before a site visit is logged, and sends only what that kind needs", async () => {
     const user = userEvent.setup();
     const finding = seenFixture();

@@ -22,6 +22,7 @@ OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is
 - "Scan a square" takes its limits from the server, so the two can't drift. Nothing changes in what you see.
 - The height profile takes its caps on points and samples from the server, so the two can't drift. Nothing changes in what you see.
 - The notices about terrain the map and the height profile can't get take their words from the server that refused, so they can't drift from it. Nothing changes in what they say.
+- A screen reader now gives the form for adding a LIDAR view as evidence the name its heading shows, "Add LIDAR view". Before, it was named "Add lidar view", which is read as a word.
 - With two layers compared, the map's notice says why terrain in the comparison pane is blank even when the main pane also has a blank tile the server gave no reason for. Before, it said nothing.
 - The welcome sheet offers only the age bands this copy of the site accepts, and says its own minimum age.
 - The height under the pointer says plainly when a copy of the site doesn't fetch the one-metre LIDAR, rather than that it hasn't yet.

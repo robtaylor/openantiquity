@@ -7,7 +7,7 @@ import { Button } from "../../../ui/Button.js";
 import { viewStateFrom } from "../../mark/describe.js";
 import { NO_PHOTO, type PhotoState } from "../../photos/PhotoUpload.js";
 import { addEvidence, deleteEvidence, verifyEvidence, voteEvidence } from "../api.js";
-import { groupEvidence, lowerFirst, offered, type Viewer, type ViewerPosition } from "../describe.js";
+import { addEvidenceTitle, groupEvidence, offered, type Viewer, type ViewerPosition } from "../describe.js";
 import { composeEvidence, type FieldId, type FormValues, isRecordKind } from "../evidenceForms.js";
 import { reasonOf, toastFailure, useSignedInFirst } from "../feedback.js";
 import { findingPageKeys } from "../keys.js";
@@ -260,7 +260,7 @@ export function EvidenceSection({
             <h4 className="fc-evidence-add__title" tabIndex={-1}>
               {isRecordKind(form.kindId)
                 ? "Link a heritage record"
-                : `Add ${lowerFirst(meta.vocab.evidence_kinds.find((kind) => kind.id === form.kindId)?.label ?? "evidence")}`}
+                : addEvidenceTitle(meta.vocab.evidence_kinds.find((kind) => kind.id === form.kindId)?.label)}
             </h4>
             {isRecordKind(form.kindId) ? (
               <RecordLinkForm
