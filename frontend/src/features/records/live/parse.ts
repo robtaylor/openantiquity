@@ -1,5 +1,5 @@
 import { isFiniteNumber, isRecord } from "../../../api/guards.js";
-import { safeHref } from "../../../map/attribution.js";
+import { safeHref } from "../../../map/safeHref.js";
 
 /**
  * Reading what a live source answered. The catalogue says how to read each

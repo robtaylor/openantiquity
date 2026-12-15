@@ -106,6 +106,7 @@ const vocab: Vocab = {
       hint: "A patch of ground with a bank, a ditch or both running round it.",
       fish_term: "ENCLOSURE",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "hillfort",
@@ -113,6 +114,7 @@ const vocab: Vocab = {
       hint: "A hilltop ringed by one or more big banks and ditches, usually Iron Age.",
       fish_term: "HILLFORT",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "round_barrow",
@@ -120,6 +122,7 @@ const vocab: Vocab = {
       hint: "A round burial mound, often with a ditch circling it, usually Bronze Age.",
       fish_term: "ROUND BARROW",
       sensitivity: "protected",
+      draws_as_line: false,
     },
     {
       id: "long_barrow",
@@ -127,6 +130,7 @@ const vocab: Vocab = {
       hint: "A long, low burial mound from the Neolithic, often with a ditch down each side.",
       fish_term: "LONG BARROW",
       sensitivity: "protected",
+      draws_as_line: false,
     },
     {
       id: "hut_circle",
@@ -134,6 +138,7 @@ const vocab: Vocab = {
       hint: "A low ring a few metres across, left by the wall of a prehistoric round house.",
       fish_term: "HUT CIRCLE",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "settlement",
@@ -141,6 +146,7 @@ const vocab: Vocab = {
       hint: "The bumps and hollows left by the houses, yards and lanes of an abandoned village or farm.",
       fish_term: "SETTLEMENT",
       sensitivity: "protected",
+      draws_as_line: false,
     },
     {
       id: "building",
@@ -148,6 +154,7 @@ const vocab: Vocab = {
       hint: "The footprint, walls or foundations of a house, barn, chapel or other building, standing or fallen.",
       fish_term: "BUILDING",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "field_system",
@@ -155,6 +162,7 @@ const vocab: Vocab = {
       hint: "A pattern of old field edges, seen as low banks, ditches or steps in a slope.",
       fish_term: "FIELD SYSTEM",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "ridge_and_furrow",
@@ -162,6 +170,7 @@ const vocab: Vocab = {
       hint: "Long parallel ridges, like corduroy, left by medieval and later ploughing.",
       fish_term: "RIDGE AND FURROW",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "linear",
@@ -169,6 +178,7 @@ const vocab: Vocab = {
       hint: "A single bank or ditch running across country, such as an old boundary.",
       fish_term: "LINEAR EARTHWORK",
       sensitivity: "open",
+      draws_as_line: true,
     },
     {
       id: "trackway",
@@ -176,6 +186,7 @@ const vocab: Vocab = {
       hint: "An old route worn into the ground by feet, hooves and wheels, often a sunken lane.",
       fish_term: "TRACKWAY",
       sensitivity: "open",
+      draws_as_line: true,
     },
     {
       id: "road",
@@ -183,6 +194,7 @@ const vocab: Vocab = {
       hint: "A built road, often straight and raised on a bank, such as a Roman road.",
       fish_term: "ROAD",
       sensitivity: "open",
+      draws_as_line: true,
     },
     {
       id: "moat",
@@ -190,6 +202,7 @@ const vocab: Vocab = {
       hint: "A wide ditch, once full of water, round the island where a house stood.",
       fish_term: "MOAT",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "motte",
@@ -197,6 +210,7 @@ const vocab: Vocab = {
       hint: "A steep man-made mound or ring of bank built for an early castle.",
       fish_term: "MOTTE",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "platform",
@@ -204,6 +218,7 @@ const vocab: Vocab = {
       hint: "A levelled patch cut into a slope or built out from it, where a building once stood.",
       fish_term: "BUILDING PLATFORM",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "pond",
@@ -211,6 +226,7 @@ const vocab: Vocab = {
       hint: "Ponds, dams and channels made to hold or move water, such as fishponds and water meadows.",
       fish_term: "POND",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "pit",
@@ -218,6 +234,7 @@ const vocab: Vocab = {
       hint: "A hollow or cluster of hollows left by digging for stone, chalk, clay or ore.",
       fish_term: "EXTRACTIVE PIT",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "industrial",
@@ -225,6 +242,7 @@ const vocab: Vocab = {
       hint: "Remains of industry, such as spoil heaps, kilns, tramways and mine workings.",
       fish_term: "INDUSTRIAL SITE",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "military",
@@ -232,6 +250,7 @@ const vocab: Vocab = {
       hint: "Remains of defence or training, such as trenches, gun positions and airfields.",
       fish_term: "MILITARY INSTALLATION",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "ritual",
@@ -239,6 +258,7 @@ const vocab: Vocab = {
       hint: "A prehistoric ceremonial site, such as a henge, a stone circle or a cursus.",
       fish_term: "RELIGIOUS RITUAL AND FUNERARY",
       sensitivity: "protected",
+      draws_as_line: false,
     },
     {
       id: "garden",
@@ -246,6 +266,7 @@ const vocab: Vocab = {
       hint: "Terraces, mounds, ponds and paths left by a formal garden that has gone.",
       fish_term: "GARDEN",
       sensitivity: "open",
+      draws_as_line: false,
     },
     {
       id: "unknown",
@@ -253,6 +274,7 @@ const vocab: Vocab = {
       hint: "You can see something but can't say what it is. Other people can help work it out.",
       fish_term: "SITE",
       sensitivity: "open",
+      draws_as_line: false,
     },
   ],
   periods: [
@@ -963,6 +985,7 @@ export const metaFixture: Meta = {
     contact: null,
     commit: null,
     report_email: null,
+    source_url: "https://github.com/robtaylor/openantiquity",
   },
   auth: {
     providers: [

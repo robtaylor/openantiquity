@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 import type { Meta } from "../../api/meta.js";
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 import { formatDate } from "../finding/describe.js";
 import { profilePath } from "../people/api.js";
 import { roleWords, useRoles } from "../people/roles.js";

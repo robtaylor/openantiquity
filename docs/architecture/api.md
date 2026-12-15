@@ -369,6 +369,7 @@ Every tile carries an ETag and answers `If-None-Match` with 304 through one help
 | `contact` | `FIELDCLUB_CONTACT`, an email or web address, or null when it is unset or blank |
 | `commit` | The commit the running image was built from, 40 hex digits, read from `FLY_IMAGE_REF` by `config.commit_from_image`, which takes `registry.fly.io/<app>:<commit>` with or without `@sha256:<digest>` after it. Null off Fly or for any other form |
 | `report_email` | `FIELDCLUB_REPORT_EMAIL`, where the problem report's email link writes, or null. The report form is [The interface](interface.md)'s |
+| `source_url` | `FIELDCLUB_SOURCE_URL`, where the source of the running site is published, `https://github.com/robtaylor/openantiquity` when unset or empty (`config.DEFAULT_SOURCE_URL`). It must be a plain http or https address, with no user name, query, fragment, backslash, space or control character, and a port, if it names one, that is a port, or the app doesn't start. Every closing `/` is dropped, since a preview adds `/pull/N` to it. The project is AGPL, so the interface offers it as the site's source ([The interface](interface.md)) |
 | `preview_pull_request` | `FIELDCLUB_PREVIEW`, the number of the pull request this deployment is a preview of. Present only on a preview: the live site leaves the key out, and it is never null. The schema marks it optional |
 
 ### `auth`
@@ -388,7 +389,7 @@ Each list is built from a table in `vocab.py`, in the table's order. `vocab._che
 
 | Field | Each item | Meaning in |
 |---|---|---|
-| `feature_classes` | `id`, `label`, `hint`, `fish_term`, and `sensitivity`, the level a new finding of the class starts at (`sensitivity.default_sensitivity`) | [Findings](findings.md), [Sensitivity](sensitivity.md) |
+| `feature_classes` | `id`, `label`, `hint`, `fish_term`, `sensitivity`, the level a new finding of the class starts at (`sensitivity.default_sensitivity`), and `draws_as_line`, whether a finding of one point is invited to carry on into a line (`vocab.FeatureClassInfo.draws_as_line`, true for `linear`, `trackway` and `road`) | [Findings](findings.md), [Sensitivity](sensitivity.md) |
 | `periods` | `id`, `label`, `hint` | [Findings](findings.md) |
 | `evidence_kinds` | `id`, `label`, `strand`, `group`, `hint`, and `follow_up`: `field` or `official` for the kinds whose adding is logged as `followup_logged`, and `none` for the rest. The sets are `services.findings.FIELD_KINDS` and `OFFICIAL_KINDS`, read by `services.meta.follow_up` | [Evidence and discussion](evidence-and-discussion.md) |
 | `tiers` | `id`, `label`, `description`, `base_score` | [Confidence](confidence.md) |
@@ -473,7 +474,7 @@ Numbers the interface used to copy from the server, each read from the constant 
 |---|---|---|
 | `profile` | `max_points`, `max_samples` | `terrain.service.MAX_PROFILE_VERTICES` and `MAX_PROFILE_SAMPLES` |
 | `moderation` | `trusted_at_points` | `services.reputation.TRUSTED_AT` |
-| `records` | `query_max_chars` | `services.records.MAX_QUERY_CHARS` |
+| `records` | `query_max_chars`, `features_from_zoom`, `square_precision_m` | `services.records.MAX_QUERY_CHARS`, `services.record_tiles.FEATURES_FROM_ZOOM` and `services.records.SQUARE_PRECISION_M`. The interface doesn't read the last two yet: the map's style needs the zoom when it is built, and an older server would leave it nothing to use, so its copies go one deploy after these are served |
 | `scan` | `max_exclude`, `max_seconds`, `max_findings`, `max_coverage_km2` | `services.squares.MAX_EXCLUDE`, `MAX_SECONDS`, `MAX_FINDINGS` and `MAX_COVERAGE_KM2` |
 
 ### `shapes`
@@ -504,7 +505,7 @@ The page keeps a second copy beside that one, `useNewerMeta`. It starts as the f
 
 `parseMeta` (`src/api/meta.ts`) checks what the interface can't work without and throws `MetaError` for anything else:
 
-- `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, and `app.preview_pull_request` a whole number above 0 when present;
+- `app.name`, `app.contribution_licence` and `app.contribution_licence_url` as text, and `app.contact`, `app.commit` and `app.report_email` each text or null, so each must be present, `app.preview_pull_request` a whole number above 0 when present, and `app.source_url` text when present;
 - `auth.providers`, each with `id`, `label` and `enabled`, and `auth.age_bands`, a list of text when present;
 - every `vocab` list but `step_causes`, `roles`, `activity_groups`, `moderation_targets`, `moderation_actions`, `report_outcomes`, `stances`, `outcomes`, `credit_kinds`, `point_reasons` and `help_kinds`, each `sensitivity_levels` item's words and `exact_for`, and its `downloads` as text or null when present, each evidence kind's `follow_up`, each link term's `id` and `label`, each next step's `id`, words, `met_by` and `evidence_kinds`, and each record category's `id`, and its `colour` as something MapLibre reads (`isColour`);
 - `vocab.step_causes`, `vocab.roles`, `vocab.activity_groups`, `vocab.moderation_targets`, `vocab.moderation_actions`, `vocab.report_outcomes`, `vocab.stances`, `vocab.outcomes`, `vocab.credit_kinds` and `vocab.point_reasons`, when present, lists whose items each have an `id` and a `label`, and `vocab.help_kinds`, when present, a list whose items each have an `id`, a `name` and a `line`, each role a `hint`, each point reason an `about`, each group a list of `kinds` and each moderation target a `phrase` and a `this_phrase`. A server older than the field leaves it out;
@@ -555,10 +556,8 @@ It checks nothing else. In particular it doesn't check `app.version`, `auth.dev_
 | Why outbound HTTP has more than one client | Decision 0001, point 3, says one shared client. `safe_fetch` keeps a guarded client of its own for addresses others chose, and the GB1900 gazetteer connector builds one for its certificate. Both are deliberate, and no decision record holds why | [Decisions to write](../plans/decisions-to-write.md), WS2 |
 | The disputed share | `ladder.disputed.ratio_low` and `ladder.ruled_out.ratio` are 0.33, not an exact fraction | [Interface leftovers](../plans/interface-leftovers.md) |
 | Which parts of moderation a role opens | Copied from the server's checks into `isModerator`, `isAdmin` and `mayApprovePhotos` (`features/moderation/access.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
-| The classes that invite a line | `LINEAR_CLASSES` in `features/mark/MarkForm.tsx` | [Interface leftovers](../plans/interface-leftovers.md) |
-| The zoom from which records are drawn one by one | `RECORD_FEATURES_FROM_ZOOM = 12` in `map/overlayLayers.ts`, a copy of `record_tiles.FEATURES_FROM_ZOOM` | [Interface leftovers](../plans/interface-leftovers.md) |
+| The zoom from which records are drawn one by one, and the precision of a square | Served in `limits.records`, and still held by the interface as `RECORD_FEATURES_FROM_ZOOM = 12` and `SQUARE_PRECISION_M = 1000` in `map/overlayLayers.ts`, to be removed one deploy after the fields went live | [Interface leftovers](../plans/interface-leftovers.md) |
 | A profile's caps | `MAX_DISPLAY_NAME`, `MAX_BIO` (`features/account/AccountPage.tsx`) and `HANDLE_MAX_LENGTH` (`features/account/handles.ts`) | [Interface leftovers](../plans/interface-leftovers.md) |
-| The repository's address | `SOURCE_URL` in `features/problem/repository.ts` | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

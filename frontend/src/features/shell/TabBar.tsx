@@ -6,11 +6,10 @@ import { useDismiss } from "../../ui/useDismiss.js";
 import { AccountModeIcon } from "../account/AccountModeIcon.js";
 import { NotificationCount } from "../notifications/NotificationCount.js";
 import { unreadWords, useUnreadCount } from "../notifications/useNotifications.js";
-import { SOURCE_URL } from "../problem/repository.js";
 import { isModeActive, MODES, REFERENCE, SOURCE_SHORT_LABEL, TAB_BAR_MODES } from "./navigation.js";
 
 /** The phone tab bar: four modes and "More", which holds the rest. */
-export function TabBar() {
+export function TabBar({ source }: { source: string }) {
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const menuId = useId();
@@ -89,7 +88,7 @@ export function TabBar() {
             })}
             <a
               className="fc-tabbar__item"
-              href={SOURCE_URL}
+              href={source}
               target="_blank"
               rel="noopener noreferrer external"
               // It opens in another tab and this page doesn't move, so nothing else would close the menu.

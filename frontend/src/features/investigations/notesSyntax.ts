@@ -7,7 +7,7 @@
  * address (`safeHref`). Anything else Markdown has is shown as written.
  */
 
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 
 export type Inline =
   | { type: "text"; text: string }

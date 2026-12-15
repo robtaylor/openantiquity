@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 import "./OutLink.css";
 
 /**

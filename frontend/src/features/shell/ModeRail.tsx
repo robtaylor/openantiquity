@@ -3,7 +3,6 @@ import { GitHubMark } from "../../ui/GitHubMark.js";
 import { AccountModeIcon } from "../account/AccountModeIcon.js";
 import { NotificationCount } from "../notifications/NotificationCount.js";
 import { unreadWords, useUnreadCount } from "../notifications/useNotifications.js";
-import { SOURCE_URL } from "../problem/repository.js";
 import { isModeActive, MODES, type Mode, REFERENCE, SOURCE_LABEL, SOURCE_NAME } from "./navigation.js";
 
 function RailLink({
@@ -64,7 +63,7 @@ export function BrandMark({ size = 28 }: { size?: number }) {
  * The desktop mode rail: a 56 px column down the left edge. In a window too
  * short to hold it, `compact` tightens it up and lets it scroll.
  */
-export function ModeRail({ compact = false }: { compact?: boolean }) {
+export function ModeRail({ compact = false, source }: { compact?: boolean; source: string }) {
   const { pathname } = useLocation();
   const unread = useUnreadCount();
   const account = MODES.filter((mode) => mode.id === "account");
@@ -86,7 +85,7 @@ export function ModeRail({ compact = false }: { compact?: boolean }) {
         {/* Not a page of the app: it leaves for the repository, in another tab so the map stays open. */}
         <a
           className="fc-rail__link"
-          href={SOURCE_URL}
+          href={source}
           target="_blank"
           rel="noopener noreferrer external"
           aria-label={SOURCE_NAME}

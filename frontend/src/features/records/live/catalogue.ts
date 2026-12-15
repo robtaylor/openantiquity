@@ -11,13 +11,6 @@ import { type LiveReading, MAX_LIVE_RECORDS, READABLE_FORMATS } from "./parse.js
  * it has no reader for, and ones it can't credit (see `creditableOnScreen`).
  */
 
-/**
- * The lowest zoom a source is asked from when the catalogue gives none. A
- * view at zoom 13 is a few kilometres across, which keeps each request small
- * and keeps us from asking someone else's server about a whole county.
- */
-export const DEFAULT_LIVE_MIN_ZOOM = 13;
-
 export interface LiveSource extends LiveReading {
   key: string;
   name: string;
@@ -91,7 +84,9 @@ export function liveSourceFrom(item: LiveSourceOut): LiveSource | null {
   if (!creditableOnScreen(item) || item.credit === null || item.link_template === null) return null;
   if (!READABLE_FORMATS.has(item.answer_format)) return null;
   const query = queryKind(item.query_pattern);
-  if (query === null) return null;
+  // The catalogue names the lowest zoom of every source asked for an area or a point, and keeps
+  // each request to a few kilometres with it. One that names none isn't asked.
+  if (query === null || item.min_zoom === null) return null;
   try {
     // Filled with a real place, so the check is of the address that would be asked.
     liveRequestUrl(
@@ -122,7 +117,7 @@ export function liveSourceFrom(item: LiveSourceOut): LiveSource | null {
     linkTemplate: item.link_template,
     limitParam: item.limit_param,
     maxLimit: item.max_limit,
-    minZoom: item.min_zoom ?? DEFAULT_LIVE_MIN_ZOOM,
+    minZoom: item.min_zoom,
   };
 }
 

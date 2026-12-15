@@ -1,7 +1,7 @@
 import { ArrowRight, BadgeCheck, ExternalLink, Footprints, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import type { Meta } from "../../../api/meta.js";
-import { safeHref } from "../../../map/attribution.js";
+import { safeHref } from "../../../map/safeHref.js";
 import { Button } from "../../../ui/Button.js";
 import { TierBadge } from "../../../ui/TierBadge.js";
 import {

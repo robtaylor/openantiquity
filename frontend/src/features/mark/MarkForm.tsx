@@ -7,10 +7,10 @@ import { Trash2, Waypoints } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useId, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
-import type { Meta } from "../../api/meta.js";
-import { safeHref } from "../../map/attribution.js";
+import type { FeatureClass, Meta } from "../../api/meta.js";
 import { isMapLive } from "../../map/MapPane.js";
 import { useMainMap } from "../../map/mainMap.js";
+import { safeHref } from "../../map/safeHref.js";
 import { screenPoint } from "../../map/useMapFrame.js";
 import { usePointDetail } from "../../map/usePointDetail.js";
 import { Button } from "../../ui/Button.js";
@@ -41,10 +41,16 @@ import { useSaveMark } from "./useSaveMark.js";
 
 /**
  * Classes whose features run along the ground, which a finding of one point
- * is invited to draw as a line. `/meta` doesn't say which classes these are,
- * so the list is kept here, a known gap.
+ * is invited to draw as a line, for a server older than `/meta`'s
+ * `draws_as_line`. `drawsAsLine` reads the server's mark first.
  */
 export const LINEAR_CLASSES: ReadonlySet<string> = new Set(["linear", "trackway", "road"]);
+
+/** Whether a finding of this class is invited to carry on into a line. */
+export function drawsAsLine(featureClass: Pick<FeatureClass, "id" | "draws_as_line">): boolean {
+  const marked = featureClass.draws_as_line;
+  return typeof marked === "boolean" ? marked : LINEAR_CLASSES.has(featureClass.id);
+}
 
 /** Space kept round the mark when the map is moved to show it, in pixels. */
 const VIEW_MARGIN = 48;
@@ -140,10 +146,11 @@ function ClassChooser({ meta }: { meta: Meta }) {
   const problem = useMarkStore((state) => (state.problem?.field === "featureClass" ? state.problem.message : null));
   const spot = useMarkStore((state) => state.shape.present.points.length === 1);
   const drawing = useMarkStore((state) => state.drawing);
-  const hint = meta.vocab.feature_classes.find((candidate) => candidate.id === featureClass)?.hint;
+  const chosen = meta.vocab.feature_classes.find((candidate) => candidate.id === featureClass);
+  const hint = chosen?.hint;
   const notice = sensitivityNotice(meta, featureClass);
   const headingId = useId();
-  const linear = spot && featureClass !== null && LINEAR_CLASSES.has(featureClass);
+  const linear = spot && chosen !== undefined && drawsAsLine(chosen);
   return (
     <section className="fc-mark__step" aria-labelledby={headingId}>
       <h3 className="fc-field__label" id={headingId} tabIndex={-1}>

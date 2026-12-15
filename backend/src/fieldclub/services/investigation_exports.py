@@ -43,7 +43,7 @@ from fieldclub.config import get_settings
 from fieldclub.models import Investigation, User
 from fieldclub.schemas.common import GeoJSONFeature, GeoJSONGeometry, PublicUser, geojson_point
 from fieldclub.schemas.records import record_feature
-from fieldclub.services import exports, investigations, notes_markdown
+from fieldclub.services import exports, investigations, notes_markdown, records, sensitivity
 from fieldclub.services.investigations import ItemView, MemberView, Unavailable
 from fieldclub.services.records import RecordResult
 from fieldclub.vocab import (
@@ -253,7 +253,8 @@ def day_text(when: datetime) -> str:
 def _record_row(result: RecordResult) -> dict[str, Any]:
     record, source = result.record, result.source
     precision = record.precision_m
-    digits = 4 if precision is not None and precision >= 1000 else 8
+    square = precision is not None and precision >= records.SQUARE_PRECISION_M
+    digits = sensitivity.SQUARE_DIGITS if square else 8
     try:
         system, easting, northing = gridref.to_grid(result.lon, result.lat)
         reference: str | None = gridref.to_gridref(result.lon, result.lat, digits)

@@ -12,7 +12,7 @@ import { FilePenLine } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Meta } from "../../api/meta.js";
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 import { listWords } from "../../ui/listWords.js";
 import { ISSUES_URL } from "../problem/repository.js";
 import { ageBandWords, minimumAge, offersEmailLink, signInProviders, takesUnder18s } from "./facts.js";

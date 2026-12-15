@@ -65,6 +65,7 @@ import { NotificationAnnouncer } from "../notifications/NotificationAnnouncer.js
 import { ProfilePanel as PersonPanel, PROFILE_ROUTE } from "../people/ProfilePanel.js";
 import { APP_NAME, NotFoundPanel } from "../placeholders.js";
 import { ReportProblemButton } from "../problem/ReportProblem.js";
+import { sourceUrl } from "../problem/repository.js";
 import { OpenElsewherePanel } from "../records/OpenElsewherePanel.js";
 import { ELSEWHERE_PATH, RECORD_SEARCH_PATH } from "../records/paths.js";
 import { RecordPage } from "../records/RecordPage.js";
@@ -298,6 +299,7 @@ function ReadyShell({ meta }: { meta: Meta }) {
   }, [bareMap, location.pathname, location.search, navigate]);
 
   const pullRequest = meta.app.preview_pull_request;
+  const source = sourceUrl(meta.app);
 
   return (
     <div
@@ -309,11 +311,11 @@ function ReadyShell({ meta }: { meta: Meta }) {
       data-stage={stageCovered ? "covered" : undefined}
       style={{ "--map-covered-bottom": `${coveredBottom}px`, "--sheet-clear": `${sheetClear}px` } as CSSProperties}
     >
-      {pullRequest === undefined ? null : <PreviewBanner pullRequest={pullRequest} />}
+      {pullRequest === undefined ? null : <PreviewBanner pullRequest={pullRequest} source={source} />}
       <h1 className="fc-visually-hidden">{meta.app.name}</h1>
       <NotificationAnnouncer />
 
-      {isPhone ? null : <ModeRail compact={isShort} />}
+      {isPhone ? null : <ModeRail compact={isShort} source={source} />}
 
       <main className="fc-shell__main">
         <MapView meta={meta} insets={insets} />
@@ -424,7 +426,7 @@ function ReadyShell({ meta }: { meta: Meta }) {
         )}
       </PanelEnvironmentProvider>
 
-      {isPhone ? <TabBar /> : null}
+      {isPhone ? <TabBar source={source} /> : null}
 
       <AccountLayer meta={meta} />
       <LiveEvents />

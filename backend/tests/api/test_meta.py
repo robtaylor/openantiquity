@@ -48,7 +48,16 @@ def test_app(meta: dict) -> None:
         "contact": None,
         "commit": None,
         "report_email": None,
+        "source_url": "https://github.com/robtaylor/openantiquity",
     }
+
+
+def test_app_gives_the_source_of_the_running_site_from_settings(
+    client: TestClient, env: Callable[..., None]
+) -> None:
+    """The project is AGPL: this is where a person is offered the source of the site they use."""
+    env(SOURCE_URL="https://example.org/fork")
+    assert client.get("/api/v1/meta").json()["app"]["source_url"] == "https://example.org/fork"
 
 
 def test_app_gives_the_public_contact_from_settings(client: TestClient, env: Callable[..., None]) -> None:
@@ -165,7 +174,11 @@ def test_vocab_has_exactly_the_documented_vocabularies(meta: dict) -> None:
 @pytest.mark.parametrize(
     ("name", "keys", "count"),
     [
-        ("feature_classes", ["id", "label", "hint", "fish_term", "sensitivity"], len(vocab.FeatureClass)),
+        (
+            "feature_classes",
+            ["id", "label", "hint", "fish_term", "sensitivity", "draws_as_line"],
+            len(vocab.FeatureClass),
+        ),
         ("periods", ["id", "label", "hint"], len(vocab.Period)),
         ("evidence_kinds", ["id", "label", "strand", "group", "hint", "follow_up"], len(vocab.EvidenceKind)),
         ("tiers", ["id", "label", "description", "base_score"], len(vocab.Tier)),
@@ -571,10 +584,22 @@ def test_limits_give_the_scan_limits_the_squares_service_checks(meta: dict) -> N
     }
 
 
-def test_limits_give_the_longest_search_the_records_service_reads(meta: dict) -> None:
-    from fieldclub.services import records
+def test_only_the_classes_that_run_along_the_ground_invite_a_line(meta: dict) -> None:
+    lines = {item["id"] for item in meta["vocab"]["feature_classes"] if item["draws_as_line"]}
+    assert lines == {"linear", "trackway", "road"}
 
-    assert meta["limits"]["records"] == {"query_max_chars": records.MAX_QUERY_CHARS}
+
+def test_limits_give_the_longest_search_and_how_the_records_map_is_drawn(meta: dict) -> None:
+    """Each from the server's own constant. The map's two are served one deploy before the
+    interface reads them, since an older server would leave its style nothing to use."""
+    from fieldclub.services import record_tiles, records
+
+    assert meta["limits"]["records"] == {
+        "query_max_chars": records.MAX_QUERY_CHARS,
+        "features_from_zoom": record_tiles.FEATURES_FROM_ZOOM,
+        "square_precision_m": records.SQUARE_PRECISION_M,
+    }
+    assert (record_tiles.FEATURES_FROM_ZOOM, records.SQUARE_PRECISION_M) == (12, 1000)
 
 
 def test_limits_give_the_points_that_make_a_member_eligible_for_trusted(meta: dict) -> None:

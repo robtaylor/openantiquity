@@ -3,7 +3,7 @@ import { BadgeCheck, ExternalLink, ThumbsDown, ThumbsUp, Trash2 } from "lucide-r
 import { Link } from "react-router";
 import { isTransient } from "../../../api/client.js";
 import type { Meta } from "../../../api/meta.js";
-import { safeHref } from "../../../map/attribution.js";
+import { safeHref } from "../../../map/safeHref.js";
 import { Button } from "../../../ui/Button.js";
 import { HideButton } from "../../moderation/HideButton.js";
 import { photoAddress } from "../../photos/api.js";

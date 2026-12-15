@@ -2,7 +2,7 @@ import { ExternalLink, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Meta } from "../../api/meta.js";
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 import { useViewAreaStore } from "../../map/store.js";
 import { Button } from "../../ui/Button.js";
 import { ChipGroup } from "../../ui/Chip.js";

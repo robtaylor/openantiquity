@@ -157,6 +157,8 @@ class FeatureClassInfo:
     label: str
     hint: str
     fish_term: str
+    # Whether the marking form offers to draw a finding of this class as a line: it runs along the ground.
+    draws_as_line: bool = False
 
 
 FEATURE_CLASSES: tuple[FeatureClassInfo, ...] = (
@@ -219,18 +221,21 @@ FEATURE_CLASSES: tuple[FeatureClassInfo, ...] = (
         "Linear bank or ditch",
         "A single bank or ditch running across country, such as an old boundary.",
         "LINEAR EARTHWORK",
+        draws_as_line=True,
     ),
     FeatureClassInfo(
         FeatureClass.TRACKWAY,
         "Trackway or hollow way",
         "An old route worn into the ground by feet, hooves and wheels, often a sunken lane.",
         "TRACKWAY",
+        draws_as_line=True,
     ),
     FeatureClassInfo(
         FeatureClass.ROAD,
         "Road",
         "A built road, often straight and raised on a bank, such as a Roman road.",
         "ROAD",
+        draws_as_line=True,
     ),
     FeatureClassInfo(
         FeatureClass.MOAT,

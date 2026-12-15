@@ -126,6 +126,8 @@ export interface FeatureClass {
   fish_term: string;
   /** The level a new finding of this class starts at (docs/architecture/sensitivity.md, "The two levels"). */
   sensitivity: "open" | "protected";
+  /** Whether a finding of one point is invited to carry on into a line. A server older than the field leaves it out. */
+  draws_as_line?: boolean;
 }
 
 export interface Period {
@@ -504,6 +506,11 @@ export interface Meta {
      * site leaves it out. Checked by `parseMeta`.
      */
     preview_pull_request?: number;
+    /**
+     * Where the source of the running site is published. A server older than
+     * the field leaves it out. Read through `sourceUrl`, which checks it.
+     */
+    source_url?: string;
   };
   /** Every provider, in the order the sign-in sheet shows them. Offer only the enabled ones. Saving anything needs an account. */
   auth: {
@@ -646,6 +653,7 @@ export function parseMeta(value: unknown): Meta {
   for (const key of ["contact", "commit", "report_email"]) {
     check(app[key] === null || typeof app[key] === "string", `"app.${key}" is neither text nor null`);
   }
+  check(app.source_url === undefined || typeof app.source_url === "string", '"app.source_url" is not text');
   check(
     app.preview_pull_request === undefined ||
       (Number.isInteger(app.preview_pull_request) && (app.preview_pull_request as number) > 0),

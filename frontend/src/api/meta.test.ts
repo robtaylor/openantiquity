@@ -289,6 +289,8 @@ describe("parseMeta", () => {
     ],
     ["a contact that is neither text nor null", (m: Breakable) => delete m.app.contact, '"app.contact" is neither'],
     ["a report address given as a number", (m: Breakable) => (m.app.report_email = 1), '"app.report_email" is neither'],
+    ["a source address given as a number", (m: Breakable) => (m.app.source_url = 1), '"app.source_url" is not text'],
+    ["a source address given as null", (m: Breakable) => (m.app.source_url = null), '"app.source_url" is not text'],
     [
       "a preview's pull request given as text",
       (m: Breakable) => (m.app.preview_pull_request = "12"),

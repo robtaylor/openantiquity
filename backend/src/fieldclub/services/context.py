@@ -50,7 +50,8 @@ def _load(name: str) -> tuple[dict[str, Any], ...]:
 
 
 def live_sources() -> tuple[dict[str, Any], ...]:
-    """The whole catalogue, withheld sources included."""
+    """The whole catalogue, withheld sources included. Every source asked for an area or a point
+    names its `min_zoom` (`tests/records/test_context.py` holds the catalogue to it)."""
     return _load("live_sources.json")
 
 

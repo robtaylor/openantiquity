@@ -112,7 +112,7 @@ Each pane is made with `attributionControl: false`, `crossSourceCollisions: fals
 
 ### Record counts
 
-Records are on by default and drawn from zoom 12 (`RECORD_FEATURES_FROM_ZOOM`, a copy of `FEATURES_FROM_ZOOM` in the backend's `record_tiles.py`). The overlay's own source asks only for tiles from zoom 12 to 14 and overzooms past 14. A second source, `recordsCountsSourceId`, asks for the same tiles only up to zoom 11, and its counts layer is drawn only while "Counts when zoomed out" is on. That switch starts off and the address carries it as `rc=1`. Counts that a busy tile from zoom 12 carries in place of its records come in the overlay's own source, and are drawn whenever records are. While the map is further out than zoom 12 and the switch is off, the records row says "Records are shown from closer in. Zoom in to see them, or turn on counts." ([Decision 0036](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)). What the record tiles hold, how counts are made, and what a count or a record looks like are in [Records](records.md).
+Records are on by default and drawn from zoom 12 (`RECORD_FEATURES_FROM_ZOOM`, a copy of `FEATURES_FROM_ZOOM` in the backend's `record_tiles.py`, which `/meta` serves as `limits.records.features_from_zoom`). The overlay's own source asks only for tiles from zoom 12 to 14 and overzooms past 14. A second source, `recordsCountsSourceId`, asks for the same tiles only up to zoom 11, and its counts layer is drawn only while "Counts when zoomed out" is on. That switch starts off and the address carries it as `rc=1`. Counts that a busy tile from zoom 12 carries in place of its records come in the overlay's own source, and are drawn whenever records are. While the map is further out than zoom 12 and the switch is off, the records row says "Records are shown from closer in. Zoom in to see them, or turn on counts." ([Decision 0036](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)). What the record tiles hold, how counts are made, and what a count or a record looks like are in [Records](records.md).
 
 ## Views
 
@@ -327,7 +327,7 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | Compare's first second view | "Compare two layers" opens on the first view of another group, which with today's catalogue is "Satellite, 2016", not a second terrain view | [Interface leftovers](../plans/interface-leftovers.md) |
 | One way to try terrain again | A refused tile's notice has no "Try again" of its own; the view's toast offers it once the layer goes on failing, and both can be on screen at once | [Interface leftovers](../plans/interface-leftovers.md) |
 | A height on a phone | The compact status bar shows no height, so a phone has neither the height nor the reason it is approximate | [Interface leftovers](../plans/interface-leftovers.md) |
-| Limits from the server | The interface holds a copy of record zoom 12 | [Interface leftovers](../plans/interface-leftovers.md) |
+| Limits from the server | The interface holds a copy of record zoom 12, which `/meta` now serves, until the deploy after | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

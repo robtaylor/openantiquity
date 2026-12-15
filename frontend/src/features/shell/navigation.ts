@@ -78,7 +78,7 @@ export const REFERENCE: Mode[] = [
   { id: "about", label: "About", shortLabel: "About", to: "/about", icon: Info },
 ];
 
-/** What the link to the project's repository is called, with the words every link that leaves the app carries for a screen reader. Its address is `SOURCE_URL` in `features/problem/repository.ts`. */
+/** What the link to the project's repository is called, with the words every link that leaves the app carries for a screen reader. Its address is the server's, through `sourceUrl` in `features/problem/repository.ts`. */
 export const SOURCE_LABEL = "Source code on GitHub";
 export const SOURCE_NAME = `${SOURCE_LABEL} (opens in a new tab)`;
 /** In the phone's menu, where the mark beside it says whose site it is and the full name would wrap. */

@@ -724,6 +724,61 @@ def test_without_fly_s_variable_there_is_no_commit(clean_env: pytest.MonkeyPatch
     assert settings().commit is None
 
 
+def test_the_source_address_is_the_public_repository_by_default(clean_env: pytest.MonkeyPatch) -> None:
+    assert settings().source_url == "https://github.com/robtaylor/openantiquity"
+
+
+@pytest.mark.parametrize("value", ["", "   "])
+def test_an_empty_source_address_is_unset(clean_env: pytest.MonkeyPatch, value: str) -> None:
+    clean_env.setenv("FIELDCLUB_SOURCE_URL", value)
+    assert settings().source_url == "https://github.com/robtaylor/openantiquity"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (" https://example.org/fork ", "https://example.org/fork"),
+        ("https://example.org/fork/", "https://example.org/fork"),
+        ("https://example.org//", "https://example.org"),
+        ("https://example.org/fork///", "https://example.org/fork"),
+        ("http://example.org:8080/a/b", "http://example.org:8080/a/b"),
+    ],
+)
+def test_a_source_address_is_trimmed_of_spaces_and_one_closing_slash(
+    clean_env: pytest.MonkeyPatch, value: str, expected: str
+) -> None:
+    clean_env.setenv("FIELDCLUB_SOURCE_URL", value)
+    assert settings().source_url == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "github.com/robtaylor/openantiquity",
+        "ftp://example.org/src",
+        "https://user:secret@example.org/fork",
+        "https://user@example.org/fork",
+        "https://example.org/fork?tab=code",
+        "https://example.org/fork#readme",
+        "https://example.org/my fork",
+        "https://example.org/fork\tx",
+        "https://example.org/fork\u0007",
+        "https://example.org/fork\u200e",
+        "javascript:alert(1)",
+        "https://example.org:99999/fork",
+        "https://example.org:abc/fork",
+        "https://example.org\\evil",
+        "https://example.org/fork\\x",
+    ],
+)
+def test_the_source_address_must_be_a_plain_web_address(clean_env: pytest.MonkeyPatch, value: str) -> None:
+    clean_env.setenv("FIELDCLUB_SOURCE_URL", value)
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="FIELDCLUB_SOURCE_URL"):
+        settings()
+
+
 def test_the_report_address_is_unset_by_default(clean_env: pytest.MonkeyPatch) -> None:
     assert settings().report_email is None
 

@@ -60,6 +60,10 @@ from fieldclub.schemas.common import (
 from fieldclub.services import findings, geo, name_rank, record_tiles, sensitivity
 from fieldclub.vocab import COVERAGE_RECORD_TYPES, FeatureClass, FindingState, stored_class
 
+# From this precision up, in metres, a record's position is a square, not a spot: the map draws
+# the square, and the investigation's downloads give it a four-figure grid reference.
+SQUARE_PRECISION_M = 1000
+
 # The search box sends at most this much. The API refuses longer, and the
 # service cuts anything longer that reaches it another way.
 MAX_QUERY_CHARS = 200

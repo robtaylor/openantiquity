@@ -40,6 +40,8 @@ class FeatureClassOut(ApiModel):
     fish_term: str
     # The level a new finding of this class starts at (`services.sensitivity.default_sensitivity`).
     sensitivity: Sensitivity
+    # Whether the marking form offers to draw it as a line, as a bank or a road runs along the ground.
+    draws_as_line: bool
 
 
 class PeriodOut(ApiModel):
@@ -426,6 +428,9 @@ class AppInfo(BaseModel):
     # Where a problem report may be emailed (`FIELDCLUB_REPORT_EMAIL`), or
     # null when it isn't set, and then the report form offers no email link.
     report_email: str | None
+    # Where the source of the running site is published (`FIELDCLUB_SOURCE_URL`).
+    # The project is AGPL, so the interface offers a person this address.
+    source_url: str
     # The pull request this deployment is a preview of
     # (`FIELDCLUB_PREVIEW`). Left out of the document on the live
     # site, so what it is sent doesn't change, and never null.
@@ -644,10 +649,17 @@ class ScanLimits(BaseModel):
 
 
 class RecordLimits(BaseModel):
-    """What a search of the records and of places reads, from `services.records`."""
+    """What a search of the records and of places reads, from `services.records`, and how the
+    records' map is drawn."""
 
     # The longest text searched for, in characters. A longer `q` is refused with 422.
     query_max_chars: int
+    # The zoom from which a record tile holds the records one by one, below which it holds
+    # counts (`services.record_tiles.FEATURES_FROM_ZOOM`).
+    features_from_zoom: int
+    # From this precision up, in metres, a record's position is a square, not a spot
+    # (`services.records.SQUARE_PRECISION_M`).
+    square_precision_m: int
 
 
 class ModerationLimits(BaseModel):

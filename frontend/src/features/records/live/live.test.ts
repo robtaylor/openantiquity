@@ -125,8 +125,8 @@ describe("the live catalogue", () => {
       maxLimit: 1000,
       minZoom: 13,
     });
-    // A source with no lowest zoom of its own is asked from zoom 13.
-    expect(source({ ...WILTSHIRE_LIVE, min_zoom: null }).minZoom).toBe(13);
+    // Every source the server offers for an area names its lowest zoom. One that doesn't isn't asked.
+    expect(liveSourceFrom({ ...WILTSHIRE_LIVE, min_zoom: null })).toBeNull();
     // An answer this browser has no reader for isn't offered.
     expect(liveSourceFrom({ ...WILTSHIRE_LIVE, answer_format: "ads_map" })).toBeNull();
   });

@@ -3,7 +3,7 @@ import { Dices } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ApiError } from "../../api/client.js";
 import type { Meta } from "../../api/meta.js";
-import { safeLinkHref } from "../../map/attribution.js";
+import { safeLinkHref } from "../../map/safeHref.js";
 import { Button } from "../../ui/Button.js";
 import { ChipGroup } from "../../ui/Chip.js";
 import { Dialog } from "../../ui/Dialog.js";

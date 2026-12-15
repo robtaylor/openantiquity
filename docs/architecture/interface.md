@@ -64,7 +64,7 @@ Closing the layer panel mounts the page under it again. What a page does once on
 
 `REFERENCE` holds the guide and the about page. On a desktop they sit at the foot of the rail, then the link to the source code, then Account, which carries the unread notification count. On a phone the tab bar shows the first four modes (`TAB_BAR_MODES`) and "More", whose menu holds the other modes, the guide, the about page and the source link. "More" carries the unread count while Account is inside it, and Escape closes the menu and gives focus back to its button.
 
-The source link shows GitHub's mark (`ui/GitHubMark.tsx`), opens `SOURCE_URL` from `features/problem/repository.ts` in another tab, and tells a screen reader so ("Source code on GitHub (opens in a new tab)"). `SOURCE_URL` is a constant in the interface: no route or `/meta` field gives the repository's address ([Decision 0026](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)).
+The source link shows GitHub's mark (`ui/GitHubMark.tsx`), opens the address `sourceUrl` gives (`features/problem/repository.ts`) in another tab, and tells a screen reader so ("Source code on GitHub (opens in a new tab)"). `sourceUrl` reads `/meta`'s `app.source_url`, as given and not normalised, since a preview adds `/pull/N` to it, and falls back to `SOURCE_URL` when the server is older than the field or sends something `safeHref` refuses ([Decision 0026](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)). The about page's link to the source and a preview's link to its pull request use the same address. The link to the issues stays on `SOURCE_URL`.
 
 ## Routes
 
@@ -108,7 +108,7 @@ Every route is a `<Route>` in `Shell.tsx`. A path held in a constant is named he
 
 ## Links drawn from data
 
-Every link drawn from data goes through `safeHref` in `map/attribution.tsx`, which keeps an absolute `http` or `https` address and refuses anything else, or `safeLinkHref`, which also keeps a path on this site, or `mentionHref` for a mention ([Evidence and discussion](evidence-and-discussion.md)). A refused address is drawn as words: `OutLink` (`features/about/OutLink.tsx`) and `Attribution` show the text with no link. `src/test/linkSinks.test.ts` reads the app's source and fails on an `href` taken straight from a field named `url`, `homepage`, `licenceUrl`, `licence_url`, `canonical_url` or `href`. Its allow-list names the two parsers that check their links as they parse (`Markdown.tsx`, `attribution.tsx`) and the two report addresses built here from a fixed origin.
+Every link drawn from data goes through `safeHref` in `map/safeHref.ts`, which keeps an absolute `http` or `https` address and refuses anything else, or `safeLinkHref`, which also keeps a path on this site, or `mentionHref` for a mention ([Evidence and discussion](evidence-and-discussion.md)). A refused address is drawn as words: `OutLink` (`features/about/OutLink.tsx`) and `Attribution` show the text with no link. `src/test/linkSinks.test.ts` reads the app's source and fails on an `href` taken straight from a field named `url`, `homepage`, `licenceUrl`, `licence_url`, `canonical_url` or `href`. Its allow-list names the two parsers that check their links as they parse (`Markdown.tsx`, `attribution.tsx`) and the two report addresses built here from a fixed origin. `map/safeHref.ts` has no JSX, so the browser tests' configuration (`tsconfig.node.json`) can type-check a module that imports it, such as `features/problem/repository.ts`.
 
 A link that leaves the site opens in another tab with `rel="noopener noreferrer"`, and says so to a screen reader in words. `OutLink` adds an icon as well.
 
@@ -277,7 +277,7 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 - A query whose answer doesn't depend on the viewer is still reset when the person changes, unless it is named in `viewerIndependent` in `features/account/session.ts`.
 - An `href` taken from data must go through `safeHref`, `safeLinkHref` or `mentionHref`, or `linkSinks.test.ts` fails.
 - At most ten failures are kept for a report, each error message at most 200 characters. A report's address is under 6,000 characters, and its description under 2,000.
-- The repository's address is `SOURCE_URL` in `features/problem/repository.ts`. A fork that moves the repository has to change it there.
+- A fork that runs its own copy sets `FIELDCLUB_SOURCE_URL`. The issues link and the source link's words ("on GitHub") are still the interface's own.
 - The notices are drafts, and each says so at its top (`DraftBanner`).
 
 ## Implementation status
@@ -290,7 +290,7 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 | The shell, routes, panels, focus, modes and the layer parameter | `frontend/src/features/shell/` |
 | The page title and "Page not found" | `frontend/src/features/placeholders.tsx` |
 | The UI kit and tokens | `frontend/src/ui/` |
-| Safe links | `frontend/src/map/attribution.tsx`, `src/test/linkSinks.test.ts` |
+| Safe links | `frontend/src/map/safeHref.ts`, `src/test/linkSinks.test.ts` |
 | The guide | `frontend/src/features/guide/` |
 | The about page, credits and notices | `frontend/src/features/about/` |
 | Kept failures | `frontend/src/api/failures.ts` |
@@ -301,7 +301,6 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 | Part | Gap | Tracking |
 |---|---|---|
 | The notices | Their words are drafts, not yet settled with legal advice | [Owner actions](../plans/owner-actions.md), WS16 |
-| The repository's address | No route or `/meta` field gives it, so the interface holds its own copy in `SOURCE_URL` | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 

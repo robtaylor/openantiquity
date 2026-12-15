@@ -235,7 +235,7 @@ class LiveSource(BaseModel):
     limit_param: str | None
     max_limit: int | None
     # The lowest map zoom at which to ask, so one viewport's answer stays
-    # under the cap. Null for a request by record id.
+    # under the cap. Null for a request by record id, and only then.
     min_zoom: int | None
     # Always true in `GET /context/live-sources`, which leaves out every source
     # the research hasn't settled how to credit, or that isn't in this release.

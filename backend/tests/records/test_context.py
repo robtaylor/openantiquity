@@ -124,7 +124,8 @@ def test_each_live_source_says_how_to_read_it_without_guessing() -> None:
             assert f"{item['limit_param']}=" not in pattern, key
             assert item["max_limit"] > 0
         assert "resultRecordCount=2" not in pattern
-        # Only a request by id has no zoom to ask from.
+        # Only a request by id has no zoom to ask from: every other names its own, as the interface
+        # keeps no default.
         assert (item["min_zoom"] is None) is ("{id}" in pattern), key
         assert item["min_zoom"] is None or 0 <= item["min_zoom"] <= 20
 

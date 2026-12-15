@@ -1,4 +1,5 @@
-import { Attribution, safeHref } from "../../map/attribution.js";
+import { Attribution } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 import type { SourceRef } from "./api.js";
 
 /** The licence's short name, such as "OGL v3", as a link to its terms when it has a web address. */

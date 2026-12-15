@@ -44,6 +44,7 @@ def build_vocab() -> schema.Vocab:
                 hint=item.hint,
                 fish_term=item.fish_term,
                 sensitivity=sensitivity.default_sensitivity(item.id),
+                draws_as_line=item.draws_as_line,
             )
             for item in vocab.FEATURE_CLASSES
         ],
@@ -217,6 +218,7 @@ def build_meta(
             contact=settings.contact.strip() or None,
             commit=settings.commit,
             report_email=settings.report_email,
+            source_url=settings.source_url,
             preview_pull_request=settings.preview,
         ),
         auth=schema.AuthInfo(
@@ -247,7 +249,11 @@ def build_meta(
         limits=schema.Limits(
             profile=schema.ProfileLimits(max_points=MAX_PROFILE_VERTICES, max_samples=MAX_PROFILE_SAMPLES),
             moderation=schema.ModerationLimits(trusted_at_points=reputation.TRUSTED_AT),
-            records=schema.RecordLimits(query_max_chars=records.MAX_QUERY_CHARS),
+            records=schema.RecordLimits(
+                query_max_chars=records.MAX_QUERY_CHARS,
+                features_from_zoom=record_tiles.FEATURES_FROM_ZOOM,
+                square_precision_m=records.SQUARE_PRECISION_M,
+            ),
             scan=schema.ScanLimits(
                 max_exclude=squares.MAX_EXCLUDE,
                 max_seconds=squares.MAX_SECONDS,

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -173,6 +174,8 @@ _TERRAIN_UNDER_VAR = {
 
 
 # A pull request's number: digits, with no sign, space or leading zero.
+# Where the project's source is published (Decision 0026), for `Settings.source_url`.
+DEFAULT_SOURCE_URL = "https://github.com/robtaylor/openantiquity"
 _PULL_REQUEST = re.compile(r"[1-9][0-9]*")
 
 
@@ -314,6 +317,10 @@ class Settings(BaseSettings):
     # Where a problem report may be emailed. Unset, the report form offers
     # GitHub and copying the text, and no email link.
     report_email: str | None = None
+    # Where the source of the running site is published, which `/meta` gives so
+    # the interface can offer it (the project is AGPL). A fork that runs its own
+    # copy sets its own repository here.
+    source_url: str = DEFAULT_SOURCE_URL
     # `FIELDCLUB_PREVIEW`: the number of the pull request this deployment is
     # a preview of, as digits, such as `123` (Decision 0045). Set, every page
     # says the site is a test copy, every answer carries `X-Robots-Tag:
@@ -412,6 +419,37 @@ class Settings(BaseSettings):
             return None
         if not _EMAIL.fullmatch(value):
             raise ValueError("FIELDCLUB_REPORT_EMAIL must be an email address, or unset.")
+        return value
+
+    @field_validator("source_url")
+    @classmethod
+    def _source_url(cls, value: str) -> str:
+        """A plain http or https address, with no closing `/`. Empty means the project's repository.
+
+        It is put in links on every page, and a preview adds `/pull/N` to it,
+        so it may carry no user name or password, no port that isn't a port,
+        no query, no fragment, no backslash, and no space or invisible
+        character, and every closing `/` is dropped.
+        """
+        value = value.strip().rstrip("/")
+        if not value:
+            return DEFAULT_SOURCE_URL
+        problem = ValueError(
+            "FIELDCLUB_SOURCE_URL must be a plain web address with no user name, query or "
+            "fragment, such as https://github.com/<owner>/<repo>, or empty for the project's own."
+        )
+        if any(
+            char.isspace() or char in "\\?#" or unicodedata.category(char).startswith("C") for char in value
+        ):
+            raise problem
+        try:
+            parts = urlsplit(value)
+            # Read for its check: a port out of range or not a number raises here.
+            parts.port  # noqa: B018
+        except ValueError as exc:
+            raise problem from exc
+        if parts.scheme not in ("http", "https") or not parts.hostname or "@" in parts.netloc:
+            raise problem
         return value
 
     @field_validator("database_url")

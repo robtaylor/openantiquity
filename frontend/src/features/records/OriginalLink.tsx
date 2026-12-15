@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
-import { safeHref } from "../../map/attribution.js";
+import { safeHref } from "../../map/safeHref.js";
 
 /** The category of a name read from an old map. No page describes one of those: its original is the map. */
 const MAP_LABEL = "map_label";

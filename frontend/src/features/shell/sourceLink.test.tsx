@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { mapReady, renderShell, setUpShellTests, usePhoneLayout } from "../../test/shellHarness.js";
+import { metaFixture } from "../../test/fixtures/meta.js";
+import { mapReady, metaResponse, renderShell, setUpShellTests, usePhoneLayout } from "../../test/shellHarness.js";
 import { SOURCE_URL } from "../problem/repository.js";
 
 vi.mock("maplibre-gl", async () => {
@@ -9,11 +10,11 @@ vi.mock("maplibre-gl", async () => {
   return { Map: fake.FakeMap };
 });
 
-setUpShellTests();
+const harness = setUpShellTests();
 
 /** A link out of the app: another tab, and nothing handed to the page it opens. */
-function expectOutsideLink(link: HTMLElement): void {
-  expect(link).toHaveAttribute("href", SOURCE_URL);
+function expectOutsideLink(link: HTMLElement, href = SOURCE_URL): void {
+  expect(link).toHaveAttribute("href", href);
   expect(link).toHaveAttribute("target", "_blank");
   expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
 }
@@ -32,6 +33,28 @@ describe("the way to the source code", () => {
     // After the reference pages, before the account.
     const names = rail.getAllByRole("link").map((item) => item.getAttribute("aria-label") ?? item.textContent);
     expect(names.indexOf("Source code on GitHub (opens in a new tab)")).toBeGreaterThan(names.indexOf("About"));
+  });
+
+  it("goes where the server says the running site's source is", async () => {
+    harness.answer("/meta", () =>
+      metaResponse({ ...metaFixture, app: { ...metaFixture.app, source_url: "https://example.org/fork" } }),
+    );
+    renderShell();
+    await mapReady();
+    const rail = within(screen.getByRole("navigation", { name: "Modes" }));
+    expectOutsideLink(
+      rail.getByRole("link", { name: "Source code on GitHub (opens in a new tab)" }),
+      "https://example.org/fork",
+    );
+  });
+
+  it("goes to the project's own repository when the server is older than its address", async () => {
+    const { source_url: _left, ...older } = metaFixture.app;
+    harness.answer("/meta", () => metaResponse({ ...metaFixture, app: older }));
+    renderShell();
+    await mapReady();
+    const rail = within(screen.getByRole("navigation", { name: "Modes" }));
+    expectOutsideLink(rail.getByRole("link", { name: "Source code on GitHub (opens in a new tab)" }), SOURCE_URL);
   });
 
   it("is under More on a phone", async () => {

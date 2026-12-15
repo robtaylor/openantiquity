@@ -2473,6 +2473,8 @@ export interface components {
             preview_pull_request?: number;
             /** Report Email */
             report_email: string | null;
+            /** Source Url */
+            source_url: string;
             /** Version */
             version: string;
         };
@@ -3099,6 +3101,8 @@ export interface components {
         FeatureClass: "enclosure" | "hillfort" | "round_barrow" | "long_barrow" | "hut_circle" | "settlement" | "building" | "field_system" | "ridge_and_furrow" | "linear" | "trackway" | "road" | "moat" | "motte" | "platform" | "pond" | "pit" | "industrial" | "military" | "ritual" | "garden" | "unknown";
         /** FeatureClassOut */
         FeatureClassOut: {
+            /** Draws As Line */
+            draws_as_line: boolean;
             /** Fish Term */
             fish_term: string;
             /** Hint */
@@ -5239,11 +5243,16 @@ export interface components {
         };
         /**
          * RecordLimits
-         * @description What a search of the records and of places reads, from `services.records`.
+         * @description What a search of the records and of places reads, from `services.records`, and how the
+         *     records' map is drawn.
          */
         RecordLimits: {
+            /** Features From Zoom */
+            features_from_zoom: number;
             /** Query Max Chars */
             query_max_chars: number;
+            /** Square Precision M */
+            square_precision_m: number;
         };
         /**
          * RecordOut
