@@ -95,6 +95,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0055](0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md) | A maintainer's go-ahead review naming the head starts a preview and CI, and the preview label is retired | Accepted (2026-12-15) |
 | [0056](0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) | The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish | Accepted (partial) (2026-12-15) |
 | [0057](0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md) | A pull request's docs preview is built in CI's Docs job and published by the docs site's workflow when CI's run ends | Proposed |
+| [0058](0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.md) | The build renders D2 diagrams itself, and a rendered SVG is the only SVG the site carries | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
