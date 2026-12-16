@@ -90,7 +90,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0053](0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.md) | A change to documents alone skips the slow suites, and the tests that read documents run with the docs | Accepted (2026-12-15) |
 | [0054](0054-a-push-that-changes-only-documents-since-the-commit-a-preview-serves-keeps-that-preview.md) | A push that changes only documents since the commit a preview serves keeps that preview | Accepted (2026-12-15) |
 | [0055](0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md) | A maintainer's go-ahead review naming the head starts a preview and CI, and the preview label is retired | Accepted (2026-12-15) |
-| [0056](0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) | The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish | Proposed |
+| [0056](0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) | The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish | Accepted (partial) (2026-12-15) |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 

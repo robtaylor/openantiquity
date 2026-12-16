@@ -19,14 +19,14 @@ so links to and from it are repointed.
 
 ## Prerequisites
 
-- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) proposed
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) accepted by the owner on 2026-12-15
 - The build exists: `docs/scripts/build-book.py`, described in [Layout and conventions, "The docs as a site"](../architecture/layout-and-conventions.md#the-docs-as-a-site)
-- The owner's word to turn on GitHub Pages for the repository, and to leave the `gh-pages` branch out of the ruleset that lets only the owner update a branch: given on 2026-12-15, for when WS1 is ready to land. Neither setting is made yet.
+- The owner's word to turn on GitHub Pages for the repository, and to leave the `gh-pages` branch out of the ruleset that lets only the owner update a branch: given on 2026-12-15, for when WS1 was ready to land. Both were made that night.
 
-## Where things stand (2026-12-15)
+## Where things stand (2026-12-16)
 
 - The build and its checks run locally. CI runs `build-book.py --check`, which needs no mdBook.
-- Nothing publishes the site, and no pull request gets a preview. WS1 is built and not yet seen on GitHub. WS2 isn't designed. `/preview`, which it waited for, has been on `main` since 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)).
+- `main`'s docs have been published at `https://robtaylor.github.io/openantiquity/` since 2026-12-15 (WS1). No pull request gets a preview. WS2 isn't designed. `/preview`, which it waited for, has been on `main` since 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)).
 - The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes. CI doesn't build the docs on a pull request yet. The workflow that publishes the site builds them on each push to `main`.
 
 ## Where the site is served, and why that comes first
@@ -49,7 +49,7 @@ Excluding `gh-pages` from the ruleset lets everything with write access update t
 
 ### WS1 — Publish main's site
 
-**Status:** Built, and not yet seen on GitHub. The two settings and the steps by hand below aren't done. The owner's word for the two settings was given on 2026-12-15.
+**Status:** Live since 2026-12-15, through pull request 98. The two settings are made, and the first exit criterion was seen on 2026-12-16. The other two haven't been seen on GitHub.
 
 A workflow on pushes to `main` builds the site with `main`'s script and puts it at the root of the `gh-pages` branch, which Pages serves at `https://robtaylor.github.io/openantiquity/`. It is tortok's way, with tortok's script.
 
@@ -71,20 +71,20 @@ The session's choices in this design, which the owner can overrule:
 - **The mdBook step is copied, not shared.** WS4 had the step move into an action under `.github/actions/` once a second workflow needed it. `backend/tests/infra/test_workflow_caches.py` lets no job that can write use an action from the checkout, and the publishing job can write. So the step stays in `ci.yml`, the new workflow holds a copy, and a test keeps the two the same.
 - **No `site-url` yet.** mdBook's page for an address that isn't there takes its styles from the origin's root, so it shows unstyled, as tortok's does. A preview needs an address of its own there, so this is left for WS2.
 
-What is done by hand, in this order. The owner gave their word for the two settings on 2026-12-15:
+What was done by hand on 2026-12-15, in this order, on the owner's word for the two settings:
 
-1. Before the pull request lands, add `refs/heads/gh-pages` to the branches the ruleset "branches: only the owner, but for the agent's own" leaves out. Under the ruleset the workflow's token can't make the branch.
-2. Land it. The push to `main` runs the workflow, and the script makes the branch.
-3. Turn on GitHub Pages for the root of `gh-pages`.
-4. Check that the site answers, and then that a later push to `main` that changes the docs shows on it with no step by hand.
+1. Before the pull request landed, `refs/heads/gh-pages` was added to the branches the ruleset "branches: only the owner, but for the agent's own" leaves out. Under the ruleset the workflow's token isn't expected to be able to make the branch, which wasn't tried.
+2. It landed as `a2737b0`. The push to `main` ran the workflow, and the script made the branch: one commit with no parent, by `github-actions[bot]`, dated 39 seconds after the push began.
+3. GitHub Pages was turned on for the root of `gh-pages`. Its first build was of that commit.
+4. The site answered: the front page and a page under `docs/` with 200, and an address that isn't there with 404. Then, on 2026-12-16, the push that landed pull request 99 changed the docs, and the page it changed was on the site within 38 seconds of the push, with no step by hand.
 
-The last check matters because GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build. Tortok's `docs-site.yml` names no token but the workflow's own, and its script, `docs/scripts/publish-site.sh`, pushes to `origin` and names none. On tortok's `gh-pages`, a commit by `github-actions[bot]` was followed three seconds later by a "pages build and deployment" run. That was seen once, on 2026-12-15.
+The last check mattered because GitHub's documentation says a commit pushed with a workflow's own token starts no Pages build. Here one did, on 2026-12-16: the workflow pushed the branch with its own token, and a Pages build whose pusher was `github-actions[bot]` was made three seconds after the workflow's commit. Tortok's `docs-site.yml` names no token but the workflow's own, and its script, `docs/scripts/publish-site.sh`, pushes to `origin` and names none. On tortok's `gh-pages`, a commit by `github-actions[bot]` was followed three seconds later by a "pages build and deployment" run. That was seen once, on 2026-12-15.
 
 **Exit criteria:**
 
-- A push to `main` that changes the docs is on the site within a few minutes, with no step by hand.
-- A failed build publishes nothing.
-- A run started again after a newer one has published builds `main`'s head and publishes nothing older.
+- A push to `main` that changes the docs is on the site within a few minutes, with no step by hand. Seen on 2026-12-16, within 38 seconds.
+- A failed build publishes nothing. Not seen on GitHub: no build has failed. The script's test for a site with no `index.html` and the order of the job's steps hold it.
+- A run started again after a newer one has published builds `main`'s head and publishes nothing older. Not seen on GitHub: no run has been started again.
 
 ### WS2 — A preview for each pull request that changes the docs
 
@@ -115,7 +115,7 @@ Whether a pull request changes the site should come from the script's own list o
 
 **Exit criteria:**
 
-- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) is accepted, and the publishing job's limits are in the area doc.
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) is accepted in full, and the publishing job's limits are in the area doc.
 - An artifact that holds a symbolic link, a path that leaves its folder, or more than the limit is refused, and nothing of it is published.
 
 ### WS4 — mdBook in CI
@@ -184,9 +184,9 @@ Bring tortok's step that renders D2 diagrams, `docs/scripts/render-diagrams.sh` 
 
 When all of these are true, this plan closes:
 
-- [ ] `main`'s docs are published.
+- [x] `main`'s docs are published.
 - [ ] A pull request that changes the docs gets a preview built by its own script and published by `main`'s workflow.
-- [ ] The publishing job's guards are built, and Decision 0056 is accepted.
+- [ ] The publishing job's guards are built, and Decision 0056 is accepted in full.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
 
 ## References

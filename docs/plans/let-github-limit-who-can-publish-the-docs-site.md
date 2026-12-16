@@ -18,12 +18,12 @@ GitHub refuses a change to the docs site, or to a pull request's preview of it, 
 
 ## What an unguarded branch leaves open
 
-The ruleset "branches: only the owner, but for the agent's own" (`28887231`) lets only an admin create, update, delete or force-push a branch, and leaves out `refs/heads/claude/**/*`. Leaving `gh-pages` out of it too means GitHub applies none of those rules to that branch. The owner is an admin and passes the ruleset either way, so leaving the branch out adds the machine account and any job that can write.
+The ruleset "branches: only the owner, but for the agent's own" (`28887231`) lets only an admin create, update, delete or force-push a branch, and leaves out `refs/heads/claude/**/*` and, since 2026-12-15, `refs/heads/gh-pages`. So GitHub applies none of those rules to that branch. The owner is an admin and passes the ruleset either way, so leaving the branch out adds the machine account and any job that can write.
 
 Read from GitHub's settings and from `main`'s workflows on 2026-12-15:
 
 - Two accounts can write to the repository. The owner is an admin, and the machine account, `robtaylor-openantiquity-agent`, has write access. Either can push to `gh-pages`, force-push it or delete it, with a token or signed in.
-- A workflow's token can only read unless a job asks for more. One job on `main` asks for `contents: write`, in `agent-fix.yml`. Its script pushes to `claude/issue-N` alone.
+- A workflow's token can only read unless a job asks for more. One job on `main` asks for `contents: write`, in `agent-fix.yml`. Its script pushes to `claude/issue-N` alone. Since 2026-12-15 the `publish` job of `docs-site.yml` asks for it too, to push `gh-pages`.
 
 Not checked: which GitHub Apps are installed on the repository, and what they may write.
 
@@ -32,6 +32,8 @@ Not confirmed: whether a workflow file in a pull request from a branch of this r
 What a bad write gets: the site at `robtaylor.github.io/openantiquity/` serves whatever the branch holds. That address shares one browser origin with the owner's other project sites. The plan for the site says what a script published there can reach, under "Where the site is served, and why that comes first".
 
 The branch grows with every publish unless its history is squashed. Each publish adds the files that changed, the 12.6 MB search index among them, and each preview adds a site of about 18 MB.
+
+A pull request from `gh-pages` would pass CI's gate. CI waits for the owner only on a pull request with a branch under `claude/`, because that was the one place the agent could push (`.github/workflows/ci.yml`). The machine account can push `gh-pages` now, so a pull request it opened from that branch would run CI's jobs at once, on code nobody had read. Those jobs hold a token that can only read and no secret, and they have the open network. A preview would still wait for a maintainer's go-ahead. Read from `ci.yml` on 2026-12-16, and not tried.
 
 Nothing watches the branch for a write by anything but the publishing job. A cheap watch is for that job to compare the branch's tip with the commit it last pushed.
 
