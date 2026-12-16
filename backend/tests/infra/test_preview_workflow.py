@@ -31,6 +31,7 @@ from typing import Any
 import pytest
 
 from tests.infra.support import (
+    OWNERS_REVIEW,
     REPO_ROOT,
     evaluate,
     expressions,
@@ -135,12 +136,9 @@ STEP_ENV_NAMES = {
     "KEPT",
     "ATTEMPT",
 }
-# A review's run is the owner's when they sent the review and started the attempt of CI's run. The
-# workflow has to write this twice, since a job's `if` and the concurrency group can't share an expression.
-OWNERS_REVIEW = (
-    "github.event.workflow_run.actor.login == github.repository_owner"
-    " && github.event.workflow_run.triggering_actor.login == github.repository_owner"
-)
+# A review's run is the owner's when they sent the review and started the attempt of CI's run
+# (`OWNERS_REVIEW`, in `support.py`). The workflow has to write this twice, since a job's `if` and the
+# concurrency group can't share an expression.
 CONCURRENCY_GROUP = (
     "preview-${{ github.event.pull_request.number"
     " || (github.event.workflow_run.event == 'pull_request_review'"

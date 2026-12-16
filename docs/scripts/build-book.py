@@ -4,7 +4,7 @@
 # ///
 """Build the docs as a browsable site with mdBook.
 
-    uv run docs/scripts/build-book.py [--ref <branch or commit>]
+    uv run docs/scripts/build-book.py [--ref <branch or commit>] [--title <text>]
     uv run docs/scripts/build-book.py --check
     uv run docs/scripts/build-book.py --source <checkout> --out <folder> --ref <branch>
 
@@ -69,12 +69,16 @@ this script is in. Its documents and docs/nav.toml are data and nothing more.
 This script, book.toml, docs/scripts/site.css and mdBook's theme come from
 this script's own checkout, so a book.toml or a theme/ folder in the source
 has no effect. mdBook is run by its full path with an environment of PATH,
-HOME and the two settings this script gives it, so no MDBOOK_ setting from
-outside reaches it. mdBook itself is found on the caller's PATH. Under the
-source the build reads only regular files with one name: a symbolic link, a
-file with another hard link, or anything else that is neither a regular file
-nor a folder, among what it would copy fails the build and is named, and
-nothing is followed out of the source.
+HOME and the settings this script gives it, so no MDBOOK_ setting from
+outside reaches it. Those are where it reads and writes, and with --title the
+site's title for this build, given as a JSON string because mdBook reads a
+setting as JSON when it can. --title takes one line of at most MAX_TITLE
+printable characters, and without it the title is book.toml's. mdBook itself
+is found on the caller's PATH. Under the source the build reads only regular
+files with one name: a symbolic link, a file with another hard link, or
+anything else that is neither a regular file nor a folder, among what it
+would copy fails the build and is named, and nothing is followed out of the
+source.
 
 --out names the folder mdBook's source and the site are written to, by
 default .book/ in this script's checkout. It may not be a symbolic link, lie
@@ -89,6 +93,7 @@ from __future__ import annotations
 import argparse
 import functools
 import html
+import json
 import os
 import re
 import shutil
@@ -692,13 +697,18 @@ def output_folders(config: dict[str, Any], out: Path, source: Path) -> tuple[Pat
     return src, site
 
 
-def mdbook_env(src: Path, site: Path) -> dict[str, str]:
-    """mdBook's whole environment: no MDBOOK_ setting from outside reaches it."""
+def mdbook_env(src: Path, site: Path, title: str | None = None) -> dict[str, str]:
+    """mdBook's whole environment: no MDBOOK_ setting from outside reaches it.
+    A title, when there is one, goes as a JSON string, so mdBook never reads it
+    as a number, a list or a table."""
     env = {
         "PATH": os.environ.get("PATH", os.defpath),
         "MDBOOK_BOOK__SRC": str(src),
         "MDBOOK_BUILD__BUILD_DIR": str(site),
     }
+    if title is not None:
+        assert not unfit_title(title), "the title was checked with the arguments"
+        env["MDBOOK_BOOK__TITLE"] = json.dumps(title)
     if home := os.environ.get("HOME"):
         env["HOME"] = home
     return env
@@ -714,6 +724,7 @@ class Build:
     mdbook: str
     repo_url: str
     ref: str
+    title: str | None = None
 
 
 def write_marker(out: Path) -> None:
@@ -756,7 +767,7 @@ def build(how: Build, source: Path, files: list[Path], texts: dict[Path, str], s
 
     # The book's root is this script's checkout, so book.toml, site.css and any
     # theme are its own. Only where mdBook reads and writes moves to --out.
-    env = mdbook_env(how.src, how.site)
+    env = mdbook_env(how.src, how.site, how.title)
     if subprocess.run([how.mdbook, "build", str(REPO)], env=env, cwd=REPO, check=False).returncode:
         shutil.rmtree(how.site, ignore_errors=True)
         return fail("mdbook", ["mdbook build failed; its own messages are above"])
@@ -772,12 +783,24 @@ def unfit_ref(ref: str) -> bool:
     return not REF.fullmatch(ref) or any(segment in ("", ".", "..") for segment in ref.split("/"))
 
 
+def unfit_title(title: str) -> bool:
+    """Whether a site's title isn't one line of at most MAX_TITLE printable
+    characters with something in it. isprintable() refuses every control
+    character, and the line and paragraph separators."""
+    return not title.strip() or len(title) > MAX_TITLE or not title.isprintable()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build the docs as a browsable site with mdBook.")
     parser.add_argument(
         "--ref",
         default="HEAD",
         help="the branch or commit that links out of the site point at (default: the default branch)",
+    )
+    parser.add_argument(
+        "--title",
+        help=f"the site's title for this build, one line of at most {MAX_TITLE} characters "
+        "(default: book.toml's)",
     )
     parser.add_argument(
         "--check",
@@ -808,6 +831,10 @@ def run(args: argparse.Namespace) -> int:
     if unfit_ref(args.ref):
         raise UsageError(
             [f"--ref {args.ref!r} isn't a branch or commit name: letters, digits, '.', '_', '-', '/'"]
+        )
+    if args.title is not None and unfit_title(args.title):
+        raise UsageError(
+            [f"--title {args.title!r} isn't one line of at most {MAX_TITLE} printable characters"]
         )
     if args.out.is_symlink():
         raise UsageError([f"--out {args.out} is a symbolic link"])
@@ -840,7 +867,14 @@ def run(args: argparse.Namespace) -> int:
         return 1
     src, site = folders
     repo_url = config["output"]["html"]["git-repository-url"].rstrip("/")
-    how = Build(src=src, site=site, mdbook=str(Path(found).absolute()), repo_url=repo_url, ref=args.ref)
+    how = Build(
+        src=src,
+        site=site,
+        mdbook=str(Path(found).absolute()),
+        repo_url=repo_url,
+        ref=args.ref,
+        title=args.title,
+    )
     return build(how, source, files, texts, summary)
 
 

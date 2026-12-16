@@ -381,6 +381,28 @@ jobs:
         working-directory: backend
         env:
           DOCS_REQUIRE_MDBOOK: "1"
+      # A pull request's preview of its docs (Decision 0057). The pull
+      # request's own builder builds them here, where the token only reads,
+      # and the site is saved for docs-site.yml's `preview` job, which `main`
+      # supplies, to fetch as data once this run has ended. These come after
+      # the tests, so a run holds the artifact only when this job passed. The
+      # links out of the site point at the head commit, which always fits
+      # what --ref takes.
+      - name: Build the site
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        env:
+          HEAD: ${{ github.event.review.commit_id || github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: uv run docs/scripts/build-book.py --ref "$HEAD" --title "OpenAntiquity (pull request $PR)"
+      - name: Save the site
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: .book/html
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
 
   infra:
     name: Deployment code

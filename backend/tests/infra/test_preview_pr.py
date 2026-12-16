@@ -28,11 +28,13 @@ from tests.infra.preview_pr_support import (
     SERVER,
     URL,
     Gh,
+    body_of,
     changed,
+    comment_list,
     files,
     gh_env,
+    ours,
     outputs,
-    paged,
     permission,
     plan,
     pull,
@@ -806,20 +808,7 @@ def comments(
 ) -> None:
     """The pull request as it is now, and its comments: `before` of other people's, then `existing`."""
     pull(gh, state=state, head=head, base=base)
-    others = [{"id": 1000 + n, "user": {"login": "someone"}, "body": "hello"} for n in range(before)]
-    gh.answer("GET", f"repos/{REPO}/issues/7/comments", pages=paged([*others, *existing]))
-    gh.answer("POST", f"repos/{REPO}/issues/7/comments", json={})
-    for found in existing:
-        gh.answer("PATCH", f"repos/{REPO}/issues/comments/{found['id']}", json={})
-
-
-def ours(comment_id: int, body: str = f"{MARKER}\nold") -> dict[str, Any]:
-    return {"id": comment_id, "user": {"login": "github-actions[bot]"}, "body": body}
-
-
-def body_of(call: list[str]) -> str:
-    (body,) = [call[i + 1].removeprefix("body=") for i, arg in enumerate(call) if arg == "-f"]
-    return body
+    comment_list(gh, *existing, before=before)
 
 
 def written(gh: Gh) -> str:

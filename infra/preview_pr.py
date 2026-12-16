@@ -94,6 +94,13 @@ request's. It asks GitHub through `gh api` with the workflow's own token from
 `GITHUB_SERVER_URL` and `GITHUB_RUN_ID`. It reads no file of the pull
 request's, runs nothing from it, and holds no Fly token. `same-build` runs in
 the `slots` job, beside the Fly tokens, and is given only the workflow's token.
+
+`infra/docs_preview.py` imports this script from beside itself for the rules the
+two share: which pull request a commit heads, who is a maintainer, the
+go-ahead, a pull request's changed files, how a comment is written and how a
+commit is linked in it, the shapes of a commit, a pull request's number and a
+run's id, and how a command's errors are said. A change to one of those
+changes the docs' previews too.
 """
 
 from __future__ import annotations
@@ -106,12 +113,13 @@ import re
 import subprocess
 import sys
 import traceback
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any, NamedTuple, NoReturn
 
 REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 SERVER = re.compile(r"https://[A-Za-z0-9.-]+")
-RUN_ID = re.compile(r"[0-9]+")
+# A run's id: a positive whole number. The run's own, and the CI run `infra/docs_preview.py` is given.
+RUN_ID = re.compile(r"[1-9][0-9]{0,19}")
 # GitHub's own rule for a user's login: letters, digits and single hyphens, 39 at most.
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -176,11 +184,13 @@ def gh(*args: str) -> str:
     return done.stdout
 
 
-def say(text: str) -> None:
+def say(text: str, prefix: str = MESSAGE_PREFIX) -> None:
     """Print text to standard error so that no line of it is a command to the runner. It may hold
-    what someone else wrote, such as gh's own error."""
+    what someone else wrote, such as gh's own error. `infra/docs_preview.py` gives its own prefix,
+    which mustn't be blank."""
+    assert prefix.strip(), "a blank prefix would let a line start with `::`"
     for line in LINE_END.split(text):
-        print(MESSAGE_PREFIX + line.replace("##[", "## ["), file=sys.stderr, flush=True)
+        print(prefix + line.replace("##[", "## ["), file=sys.stderr, flush=True)
 
 
 def repository() -> str:
@@ -190,19 +200,37 @@ def repository() -> str:
     return repo
 
 
-def run_url(repo: str) -> str:
+def server_url() -> str:
+    """GitHub's address, from `GITHUB_SERVER_URL`, checked."""
     server = os.environ.get("GITHUB_SERVER_URL", "")
-    run_id = os.environ.get("GITHUB_RUN_ID", "")
-    if not SERVER.fullmatch(server) or not RUN_ID.fullmatch(run_id):
-        raise SystemExit(
-            f"GITHUB_SERVER_URL {server!r} and GITHUB_RUN_ID {run_id!r} don't make a run's address."
-        )
-    return f"{server}/{repo}/actions/runs/{run_id}"
+    if not SERVER.fullmatch(server):
+        raise SystemExit(f"GITHUB_SERVER_URL {server!r} isn't a server's address.")
+    return server
+
+
+def run_url(repo: str) -> str:
+    server = server_url()
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    if not RUN_ID.fullmatch(run):
+        raise SystemExit(f"GITHUB_RUN_ID {run!r} isn't a run's id.")
+    return f"{server}/{repo}/actions/runs/{run}"
+
+
+def commit_link(server: str, repo: str, sha: str) -> str:
+    """A commit, named in full, as a link in a comment."""
+    assert COMMIT.fullmatch(sha), "a commit is checked before it is linked"
+    return f"[{sha}]({server}/{repo}/commit/{sha})"
 
 
 def pull_request(value: str) -> str:
     if not re.fullmatch(r"[1-9][0-9]{0,8}", value):
         raise argparse.ArgumentTypeError(f"{value!r} isn't a pull request's number")
+    return value
+
+
+def run_id(value: str) -> str:
+    if not RUN_ID.fullmatch(value):
+        raise argparse.ArgumentTypeError(f"{value!r} isn't a run's id")
     return value
 
 
@@ -713,34 +741,44 @@ def comment(repo: str, args: argparse.Namespace) -> None:
     if moved_on or (for_an_open_one and now.get("state") != "open"):
         say("The pull request has moved on since this run began, so a later run writes its comment.")
         return
-    server = run.split(f"/{repo}/", 1)[0]
+    server = server_url()
 
     def link(sha: str) -> str:
-        return f"[{sha}]({server}/{repo}/commit/{sha})"
+        return commit_link(server, repo, sha)
 
     text, create = comment_text(args, now, run, link(args.head), link(args.kept) if args.kept else "")
-    body = f"{MARKER}\n{text}"
-    entries, _ = pages(f"repos/{repo}/issues/{args.pr}/comments", COMMENT_PAGES)
+    write_comment(repo, args.pr, MARKER, text, create)
+
+
+def write_comment(repo: str, pr: str, marker: str, text: str, create: bool) -> None:
+    """Edit the first comment on the pull request that `COMMENTER` wrote and whose body starts with
+    `marker` to say `text` under it, or make one when there is none and `create` says to.
+    `infra/docs_preview.py` keeps its own comment with its own marker."""
+    body = f"{marker}\n{text}"
+    entries, _ = pages(f"repos/{repo}/issues/{pr}/comments", COMMENT_PAGES)
     existing = [
         entry["id"]
         for entry in entries
         if isinstance(entry, dict)
         and nested(entry, "user", "login") == COMMENTER
-        and str(entry.get("body", "")).startswith(MARKER)
+        and str(entry.get("body", "")).startswith(marker)
         and isinstance(entry.get("id"), int)
     ]
     if existing:
         gh("--method", "PATCH", f"repos/{repo}/issues/comments/{existing[0]}", "-f", f"body={body}")
     elif create:
-        gh("--method", "POST", f"repos/{repo}/issues/{args.pr}/comments", "-f", f"body={body}")
+        gh("--method", "POST", f"repos/{repo}/issues/{pr}/comments", "-f", f"body={body}")
 
 
 class Parser(argparse.ArgumentParser):
-    """argparse, with its errors said through `say`: an error quotes back the value it refused."""
+    """argparse, with its errors said through `say`: an error quotes back the value it refused. A
+    subclass gives its own `prefix`, and its subcommands' parsers are of its class too."""
+
+    prefix = MESSAGE_PREFIX
 
     def error(self, message: str) -> NoReturn:
-        say(self.format_usage().strip())
-        say(f"{self.prog}: error: {message}")
+        say(self.format_usage().strip(), self.prefix)
+        say(f"{self.prog}: error: {message}", self.prefix)
         raise SystemExit(2)
 
 
@@ -788,18 +826,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run one command. A failure's message goes out through `say`, and exits 1. A usage error exits 2."""
+def run_command(
+    run: Callable[[Sequence[str] | None], int], argv: Sequence[str] | None, speak: Callable[[str], None]
+) -> int:
+    """Run one command with `run`. A failure's message goes out through `speak`, and exits 1. A usage
+    error exits 2. `infra/docs_preview.py` runs its commands through this too."""
     try:
-        return dispatch(argv)
+        return run(argv)
     except SystemExit as stop:
         if stop.code is None or isinstance(stop.code, int):
             raise
-        say(str(stop.code))
+        speak(str(stop.code))
         return 1
     except Exception:
-        say(traceback.format_exc())
+        speak(traceback.format_exc())
         return 1
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    return run_command(dispatch, argv, say)
 
 
 def dispatch(argv: Sequence[str] | None) -> int:

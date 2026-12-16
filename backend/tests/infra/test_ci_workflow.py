@@ -15,13 +15,16 @@ property that isn't there. Its tests are at the end of this file.
 
 from __future__ import annotations
 
+import argparse
 import functools
 import hashlib
 import io
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
+import tomllib
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -617,6 +620,123 @@ def test_nothing_else_in_ci_installs_mdbook_or_requires_it() -> None:
 def test_the_docs_job_caches_no_mdbook() -> None:
     uses = [str(step.get("uses", "")) for step in steps(workflow(), "docs")]
     assert not any(used.startswith("actions/cache") for used in uses)
+
+
+# --- the Docs job builds and saves a pull request's site -------------------------------------------
+#
+# Decision 0057: on a pull request or a review, the Docs job's last two steps build the docs with the
+# pull request's own builder and save the site as the artifact `docs-site`, which `docs-site.yml`'s
+# `preview` job fetches once CI's run has ended. They come after the tests, so a run holds the artifact
+# only when the Docs job passed.
+
+FOR_A_PULL_REQUEST = "github.event_name == 'pull_request' || github.event_name == 'pull_request_review'"
+BUILD_THE_SITE = {
+    "name": "Build the site",
+    "if": FOR_A_PULL_REQUEST,
+    "env": {
+        "HEAD": "${{ github.event.review.commit_id || github.event.pull_request.head.sha }}",
+        "PR": "${{ github.event.pull_request.number }}",
+    },
+    "run": 'uv run docs/scripts/build-book.py --ref "$HEAD" --title "OpenAntiquity (pull request $PR)"',
+}
+UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+SAVE_THE_SITE = {
+    "name": "Save the site",
+    "if": FOR_A_PULL_REQUEST,
+    "uses": UPLOAD,
+    "with": {
+        "name": "docs-site",
+        "path": ".book/html",
+        "retention-days": 1,
+        "overwrite": True,
+        "if-no-files-found": "error",
+    },
+}
+
+
+def built_and_saved() -> list[dict[str, Any]]:
+    """The Docs job's last two steps, as the file has them."""
+    return steps(workflow(), "docs")[-2:]
+
+
+def test_the_docs_job_ends_by_building_the_site_and_saving_it() -> None:
+    *before, build, save = steps(workflow(), "docs")
+    assert build == BUILD_THE_SITE
+    assert save == SAVE_THE_SITE
+    assert before[-1] == DOCS_TESTS, "the site is built only once the tests that read documents pass"
+
+
+def test_the_site_is_saved_with_the_upload_action_ci_already_pins() -> None:
+    pins = {
+        str(step["uses"])
+        for job in jobs(workflow()).values()
+        for step in job.get("steps", [])
+        if str(step.get("uses", "")).startswith("actions/upload-artifact@")
+    }
+    assert pins == {UPLOAD}
+
+
+def test_the_saved_site_is_the_folder_book_toml_has_the_build_write() -> None:
+    book = tomllib.loads((REPO_ROOT / "book.toml").read_text())
+    _, save = built_and_saved()
+    assert save["with"]["path"] == book["build"]["build-dir"]
+
+
+@pytest.mark.parametrize(
+    ("contexts", "builds"),
+    [
+        pytest.param(github("push", {"ref": "refs/heads/main"}, "refs/heads/main"), False, id="a push"),
+        pytest.param(opened(OWNER, "a-feature"), True, id="a pull request"),
+        pytest.param(opened("someone", "claude/x", "synchronize"), True, id="an agent's push"),
+        pytest.param(reviewed(), True, id="a review"),
+        pytest.param(github("workflow_dispatch", {}, "refs/heads/main"), False, id="started by hand"),
+    ],
+)
+def test_the_site_is_built_and_saved_for_a_pull_request_or_a_review_alone(
+    contexts: dict[str, Any], builds: bool
+) -> None:
+    for step in built_and_saved():
+        assert truthy(evaluate(step["if"], contexts)) is builds
+
+
+@pytest.mark.parametrize(
+    ("contexts", "head"),
+    [
+        pytest.param(opened(OWNER, "a-feature"), HEAD, id="a pull request's head"),
+        pytest.param(reviewed(commit=OLDER), OLDER, id="the commit a review names"),
+    ],
+)
+def test_the_build_links_out_at_the_head_and_names_the_pull_request(
+    contexts: dict[str, Any], head: str
+) -> None:
+    build, _ = built_and_saved()
+    env = {name: text_of(evaluate(value, contexts)) for name, value in build["env"].items()}
+    assert env == {"HEAD": head, "PR": "5"}
+
+
+def longest_pull_request_number() -> str:
+    """The longest number `preview_pr.pull_request` takes."""
+    taken = ""
+    while True:
+        try:
+            preview_pr.pull_request(taken + "9")
+        except argparse.ArgumentTypeError:
+            assert taken, "it takes no number at all"
+            return taken
+        taken += "9"
+
+
+def test_the_build_s_title_fits_what_the_builder_takes() -> None:
+    """The longest pull request number the previews take still gives a title the builder takes."""
+    scripts = REPO_ROOT / "docs" / "scripts"
+    # The builder imports doctool from beside itself, as `uv run` gives it.
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    builder = load_script(scripts / "build-book.py")
+    build, _ = built_and_saved()
+    title = build["run"].split("--title ", 1)[1].strip('"').replace("$PR", longest_pull_request_number())
+    assert "$" not in title
+    assert not builder.unfit_title(title)
 
 
 def test_no_job_is_given_more_than_reading_the_repository() -> None:

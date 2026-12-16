@@ -519,6 +519,84 @@ def test_a_plain_ref_is_taken(tmp_path: Path, ref: str) -> None:
     assert status == 0, output
 
 
+# --title, which names a pull request's preview
+
+PREVIEW_TITLE = "OpenAntiquity (pull request 123)"
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "",
+        " ",
+        "x" * (book.MAX_TITLE + 1),
+        "Line\nbreak",
+        "Tab\there",
+        "Escape \x1b[31mred",
+        "Nul\x00",
+        "Delete\x7f",
+        "Next line\x85",
+        "Line separator\u2028",
+    ],
+    ids=[
+        "empty",
+        "blank",
+        "73 characters",
+        "a line break",
+        "a tab",
+        "an escape",
+        "a nul",
+        "a delete",
+        "a C1 control",
+        "a line separator",
+    ],
+)
+def test_a_title_that_isnt_one_line_of_72_printable_characters_is_refused(tmp_path: Path, title: str) -> None:
+    status, output = check(make_tree(tmp_path), "--title", title)
+    assert status == 1
+    assert "--title" in output
+    assert "problem(s) with the arguments" in output
+
+
+@pytest.mark.parametrize("title", [PREVIEW_TITLE, "x" * book.MAX_TITLE, 'Ünïcödé — and [1] "quoted" <b>'])
+def test_a_title_of_one_printable_line_is_taken(tmp_path: Path, title: str) -> None:
+    status, output = check(make_tree(tmp_path), "--title", title)
+    assert status == 0, output
+
+
+def mdbook_env_seen(tmp_path: Path, monkeypatch: Any, *extra: str) -> dict[str, str]:
+    """The environment a build gives mdBook, with these arguments, against a stand-in that fails."""
+    source = make_tree(tmp_path / "repo")
+    environ, _ = fake_mdbook(tmp_path)
+    environ["MDBOOK_BOOK__TITLE"] = '"PLANTED"'
+    seen: list[dict[str, str]] = []
+
+    def stand_in(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        seen.append(kwargs["env"])
+        return subprocess.CompletedProcess(args, 3)
+
+    monkeypatch.setattr(subprocess, "run", stand_in)
+    status, output = build(source, tmp_path / "out", *extra, environ=environ)
+    assert status == 1, output
+    [env] = seen
+    return env
+
+
+def test_without_a_title_mdbook_is_given_none_and_an_inherited_one_is_dropped(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """book.toml's title stands, and a title in the caller's environment doesn't reach mdBook."""
+    assert "MDBOOK_BOOK__TITLE" not in mdbook_env_seen(tmp_path, monkeypatch)
+
+
+def test_a_title_reaches_mdbook_as_a_json_string(tmp_path: Path, monkeypatch: Any) -> None:
+    """mdBook reads a setting's value as JSON when it can, so the title is always given as a JSON string:
+    a title that reads as a number or a list would otherwise fail the build."""
+    env = mdbook_env_seen(tmp_path, monkeypatch, "--title", "[1]")
+    assert env["MDBOOK_BOOK__TITLE"] == '"[1]"'
+    assert set(env) == {"PATH", "HOME", "MDBOOK_BOOK__SRC", "MDBOOK_BUILD__BUILD_DIR", "MDBOOK_BOOK__TITLE"}
+
+
 # Shortened titles, copied from this repository's decisions, spikes, plans and handoff
 
 
@@ -928,6 +1006,36 @@ def test_a_book_toml_and_a_theme_in_the_source_have_no_effect(tmp_path: Path) ->
     for planted in ("PLANTED-TITLE", "PLANTED-SCRIPT", "PLANTED-THEME", "PLANTED-CSS", "evil.js"):
         assert planted not in html
     assert "<title>Front - OpenAntiquity</title>" in (out / "html" / "README.html").read_text()
+
+
+@needs_mdbook
+def test_a_title_names_the_site_for_one_build(tmp_path: Path) -> None:
+    source = make_tree(tmp_path / "repo")
+    out = tmp_path / "out"
+    status, output = build(source, out, "--title", PREVIEW_TITLE)
+    assert status == 0, output
+    assert f"<title>Front - {PREVIEW_TITLE}</title>" in (out / "html" / "README.html").read_text()
+    status, output = build(source, out)
+    assert status == 0, output
+    assert "<title>Front - OpenAntiquity</title>" in (out / "html" / "README.html").read_text()
+
+
+@needs_mdbook
+@pytest.mark.parametrize(
+    ("title", "shown"),
+    [
+        ('"quoted"', "&quot;quoted&quot;"),
+        ("[1]", "[1]"),
+        ("123", "123"),
+        ("<b>bold</b>", "&lt;b&gt;bold&lt;/b&gt;"),
+    ],
+)
+def test_a_title_is_taken_as_text_whatever_it_looks_like(tmp_path: Path, title: str, shown: str) -> None:
+    source = make_tree(tmp_path / "repo")
+    out = tmp_path / "out"
+    status, output = build(source, out, "--title", title)
+    assert status == 0, output
+    assert f"<title>Front - {shown}</title>" in (out / "html" / "README.html").read_text()
 
 
 @needs_mdbook

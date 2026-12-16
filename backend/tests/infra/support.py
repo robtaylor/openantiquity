@@ -303,6 +303,13 @@ DOCUMENTS_GATE_STEPS: list[dict[str, Any]] = [
 # The steps' answer, or `no` when they were skipped or wrote nothing.
 DOCUMENTS_OUTPUT = "${{ steps.changes.outputs.only_documents || 'no' }}"
 
+# A `workflow_run` run for CI's run for a review is the owner's when they sent the review and started the
+# attempt. `preview.yml` and `docs-site.yml` both act only then, and their tests build on this.
+OWNERS_REVIEW = (
+    "github.event.workflow_run.actor.login == github.repository_owner"
+    " && github.event.workflow_run.triggering_actor.login == github.repository_owner"
+)
+
 
 def is_documents_gate_steps(steps: Any) -> bool:
     """Whether `steps` are `DOCUMENTS_GATE_STEPS`, with the checkout pinned at any commit."""

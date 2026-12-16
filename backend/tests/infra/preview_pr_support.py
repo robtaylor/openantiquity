@@ -206,6 +206,36 @@ def paged(every: list[Any]) -> list[list[Any]]:
     return [every[i : i + 100] for i in range(0, len(every) + 1, 100)]
 
 
+COMMIT_PULLS = f"repos/{REPO}/commits/{HEAD}/pulls"
+COMMENTS = f"repos/{REPO}/issues/7/comments"
+
+
+def listed(gh: Gh, *entries: Any) -> None:
+    """The pull requests GitHub lists for the head commit."""
+    gh.answer("GET", COMMIT_PULLS, pages=paged(list(entries)))
+
+
+def comment_list(gh: Gh, *existing: dict[str, Any], before: int = 0) -> None:
+    """Pull request 7's comments, `before` of other people's then `existing`, and answers to a new one
+    and to an edit of each of `existing`."""
+    others = [{"id": 1000 + n, "user": {"login": "someone"}, "body": "hello"} for n in range(before)]
+    gh.answer("GET", COMMENTS, pages=paged([*others, *existing]))
+    gh.answer("POST", COMMENTS, json={})
+    for found in existing:
+        gh.answer("PATCH", f"repos/{REPO}/issues/comments/{found['id']}", json={})
+
+
+def ours(comment_id: int, body: str | None = None, marker: str = MARKER) -> dict[str, Any]:
+    """A comment by the workflow's bot, under `marker` unless `body` is given whole."""
+    return {"id": comment_id, "user": {"login": "github-actions[bot]"}, "body": body or f"{marker}\nold"}
+
+
+def body_of(call: list[str]) -> str:
+    """The body a call to `gh` sent."""
+    (body,) = [call[i + 1].removeprefix("body=") for i, arg in enumerate(call) if arg == "-f"]
+    return body
+
+
 def reviews(gh: Gh, *listed: Any) -> None:
     """The pull request's reviews as GitHub lists them."""
     gh.answer("GET", REVIEWS, pages=paged(list(listed)))

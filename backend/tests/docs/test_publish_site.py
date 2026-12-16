@@ -314,3 +314,82 @@ def test_it_publishes_from_a_shallow_checkout_to_origin_and_leaves_the_checkout_
     assert places.git(checkout, "rev-parse", "HEAD") == head
     assert places.git(checkout, "rev-parse", "--is-shallow-repository") == "true"
     assert places.git(checkout, "for-each-ref", "refs/publish-site") == "", "no temporary ref is left"
+
+
+# Staging the site. The script stages it through the checkout's own git, so neither a name git refuses
+# nor the checkout's sparse settings may change what is published without a word.
+
+# A name git refuses to add on every system, `core.protectNTFS` being on by default. `docs_preview.py
+# check` passes it, so only the script stands between it and a preview with nothing in it.
+REFUSED = "git~1"
+
+
+def test_git_refuses_the_name_the_next_tests_plant(places: Places, tmp_path: Path) -> None:
+    """The premise of the two tests after it. A git that takes the name can't show the script's fault."""
+    repository = tmp_path / "premise"
+    places.git(tmp_path, "init", "--quiet", str(repository))
+    (repository / REFUSED).write_text("x")
+    done = subprocess.run(
+        ["git", "-C", str(repository), "add", "--", REFUSED],
+        env=places.env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=TIMEOUT,
+    )
+    assert done.returncode != 0, f"this git adds {REFUSED!r}, so it can't test a refused name: pick another"
+
+
+@pytest.mark.parametrize("mode", ["preview", "site"])
+def test_a_site_git_refuses_to_stage_fails_and_leaves_the_branch_as_it_was(places: Places, mode: str) -> None:
+    """Without the check, `git add` failed inside the substitution that also wrote the tree, the script
+    went on with whatever was staged, and a preview or `main`'s site was replaced by less."""
+    places.publish(["site", str(places.site)])
+    places.publish(["preview", "1", str(places.site)])
+    before = places.git(places.remote, "rev-parse", "gh-pages")
+    (places.edited / "docs").mkdir()
+    (places.edited / "docs" / REFUSED).write_text("refused")
+    args = ["site", str(places.edited)] if mode == "site" else ["preview", "1", str(places.edited)]
+
+    done = places.attempt(args)
+
+    assert done.returncode != 0, (done.stdout, done.stderr)
+    assert places.git(places.remote, "rev-parse", "gh-pages") == before
+    assert places.published() == [".nojekyll", *SITE, *preview(1)]
+
+
+def sparse_checkout(places: Places, tmp_path: Path) -> Path:
+    """A clone whose history holds `infra/` and `docs/scripts/`, made sparse to those two folders in cone
+    mode, as `preview.yml`'s jobs check out."""
+    seed = tmp_path / "seed"
+    places.git(tmp_path, "init", "--quiet", "--initial-branch=main", str(seed))
+    for name in ("infra/tool.py", "docs/scripts/publish-site.sh", "backend/app.py", "README.md"):
+        (seed / name).parent.mkdir(parents=True, exist_ok=True)
+        (seed / name).write_text(name)
+    places.git(seed, "add", ".")
+    places.git(seed, "commit", "--quiet", "-m", "first")
+    places.git(seed, "push", "--quiet", str(places.remote), "main")
+    checkout = tmp_path / "sparse"
+    places.git(tmp_path, "clone", "--quiet", "--branch", "main", places.remote.as_uri(), str(checkout))
+    places.git(checkout, "sparse-checkout", "set", "--cone", "infra", "docs/scripts")
+    assert not (checkout / "backend").exists(), "the clone isn't sparse"
+    return checkout
+
+
+# Files at the top, in a folder inside the cone, and in folders outside it at two depths.
+SPARSE_SITE = ["index.html", "top.css", "infra/in.html", "css/a.css", "architecture/deep/b.html"]
+
+
+@pytest.mark.parametrize("mode", ["preview", "site"])
+def test_a_sparse_checkout_publishes_the_whole_site(places: Places, tmp_path: Path, mode: str) -> None:
+    checkout = sparse_checkout(places, tmp_path)
+    site = tmp_path / "sparse-site"
+    for name in SPARSE_SITE:
+        (site / name).parent.mkdir(parents=True, exist_ok=True)
+        (site / name).write_text(name)
+    args = ["site", str(site)] if mode == "site" else ["preview", "1", str(site)]
+
+    places.publish(args, cwd=checkout)
+
+    where = "" if mode == "site" else "pr-preview/pr-1/"
+    assert sorted(places.published()) == sorted([".nojekyll", *(where + name for name in SPARSE_SITE)])

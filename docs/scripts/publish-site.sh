@@ -76,12 +76,13 @@ trap 'git update-ref -d "$fetched"; rm -rf "$tmp"' EXIT
 
 if [[ "$mode" != remove ]]; then
   # The site as a tree object. --force: nothing the build wrote is left out
-  # because some ignore file happens to match it.
-  site_tree="$(
-    cd "$site"
-    GIT_INDEX_FILE="$tmp/site-index" git --git-dir="$git_dir" --work-tree=. add --all --force .
-    GIT_INDEX_FILE="$tmp/site-index" git --git-dir="$git_dir" write-tree
-  )"
+  # because some ignore file happens to match it. The add has a line of its
+  # own, so that its failure stops the script: inside a $( ) set -e doesn't
+  # reach a command before the last. The site isn't the checkout, so the
+  # checkout's sparse rules don't apply to it: core.sparseCheckout=false.
+  (cd "$site" && GIT_INDEX_FILE="$tmp/site-index" git -c core.sparseCheckout=false \
+    --git-dir="$git_dir" --work-tree=. add --all --force .)
+  site_tree="$(GIT_INDEX_FILE="$tmp/site-index" git --git-dir="$git_dir" write-tree)"
 fi
 
 export GIT_INDEX_FILE="$tmp/index"

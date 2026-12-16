@@ -19,6 +19,7 @@ from typing import Any
 import pytest
 
 from tests.infra.preview_pr_support import (
+    COMMIT_PULLS,
     DOCS,
     EARLIER,
     HEAD,
@@ -32,8 +33,8 @@ from tests.infra.preview_pr_support import (
     described,
     edits,
     gh_env,
+    listed,
     outputs,
-    paged,
     permission,
     plan,
     pull,
@@ -47,7 +48,6 @@ from tests.infra.preview_pr_support import (
 from tests.infra.support import assert_no_runner_commands, load_script
 
 SCRIPT_MODULE = load_script(SCRIPT)
-COMMIT_PULLS = f"repos/{REPO}/commits/{HEAD}/pulls"
 REVIEW_PAGES = SCRIPT_MODULE.REVIEW_PAGES
 REVIEWERS_ASKED = SCRIPT_MODULE.REVIEWERS_ASKED
 COMMAND = SCRIPT_MODULE.GO_AHEAD
@@ -58,11 +58,6 @@ COMMANDED = 501
 @pytest.fixture
 def gh(tmp_path: Path) -> Gh:
     return Gh(tmp_path)
-
-
-def listed(gh: Gh, *entries: Any) -> None:
-    """The pull requests GitHub lists for the head commit."""
-    gh.answer("GET", COMMIT_PULLS, pages=paged(list(entries)))
 
 
 def collaborators(gh: Gh) -> None:

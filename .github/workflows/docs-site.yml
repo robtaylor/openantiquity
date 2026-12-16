@@ -1,25 +1,71 @@
-# The docs as a site on GitHub Pages. On every push to main, and when started
-# by hand, one job builds main's docs with main's docs/scripts/build-book.py
-# and docs/scripts/publish-site.sh puts the site at the root of the gh-pages
-# branch, which Pages serves. The branch is one commit with no history, and
-# what is under pr-preview/ on it is kept. Nothing makes previews yet.
+# The docs as a site on GitHub Pages, and a preview of each pull request's
+# docs under pr-preview/pr-N/ (Decisions 0056 and 0057). Both jobs push the
+# gh-pages branch with docs/scripts/publish-site.sh, which keeps the branch
+# one commit with no history.
+#
+#   publish  on every push to main, and when started by hand, builds main's
+#            docs with main's docs/scripts/build-book.py and puts the site at
+#            the root of the branch, keeping what is under pr-preview/
+#   preview  when CI's run for a pull request or a review ends, decides with
+#            main's infra/docs_preview.py whether the site CI's Docs job built
+#            may be published, fetches it as data, checks it and publishes it
+#            as that pull request's preview, or takes the preview away when
+#            the pull request no longer changes the docs
 #
 # There is no `paths` filter: a push that leaves the docs as they were builds
 # the same tree, and the script then pushes nothing.
 #
-# The job pushes with the workflow's own token, so it can write to the
+# Each publish, of main's site or of a preview, first asks GitHub for the
+# hundred closed pull requests most recently updated, and the script takes
+# their previews away in the same push. A failed request leaves the list
+# empty and says so, and the publish goes on: the next one sweeps.
+#
+# How `preview` is started. GitHub runs main's copy of this file for
+# workflow_run, whatever started CI's run, and gives the run main as its ref.
+# So `publish` runs only for a push or by hand, and the rule that a newer run
+# cancels an older one is `publish`'s alone: a workflow-wide rule would let
+# every CI run's ending cancel a publish of main. CI's run ends whatever its
+# conclusion. `preview` acts only for a run from a branch of this repository
+# whose record names a pull request, and for a review's run only when the
+# repository's owner sent the review and started that attempt, as
+# preview.yml's `decide` does, so a stranger's review asks GitHub nothing.
+# A fork's pull request gets no preview and no comment.
+#
+# What `preview` trusts. Nothing the pull request wrote decides anything.
+# `plan` takes CI's run's head commit and the pull request its record names,
+# and counts the pull request only when GitHub lists it as the one open pull
+# request into main from this repository with that head. When none of the
+# files the pull request changes is one the site is built from, it takes
+# away a preview the branch holds or may hold for it, and does nothing
+# when GitHub shows there is none. For a push's run it publishes only when
+# the pull request's author, who started CI's run and who started that
+# attempt are all maintainers, and for a review's run only on a
+# maintainer's go-ahead naming the head: the previews' own rules, in
+# infra/preview_pr.py. It publishes only when CI's run holds the artifact.
+# The artifact is fetched after that, into the runner's temporary space and
+# not the checkout, and `check` refuses anything in it but regular files and
+# folders, a name that begins .git, more than the caps, or no index.html.
+# Nothing from it is run, put on the PATH or read as settings. Event values
+# reach a script only through `env:`, and the number passed on is the one
+# `plan` checked.
+#
+# Both jobs push with the workflow's own token, so they can write to the
 # repository's contents. Two settings are made once by hand: gh-pages is left
-# out of the branch ruleset, and Pages serves the branch's root. infra/README.md,
-# "The docs site", says how, and how to turn the site off.
+# out of the branch ruleset, and Pages serves the branch's root.
+# infra/README.md, "The docs site", says how, and how to turn the site off.
 #
 # backend/tests/infra/test_docs_site_workflow.py holds this file to the plan,
-# docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md, WS1.
+# docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.md, WS1
+# and WS2.
 name: Docs site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions: {}
 
@@ -28,11 +74,13 @@ defaults:
     # Named, the shell is bash with pipefail; the default leaves it off.
     shell: bash
 
-# A newer run on the same ref cancels the older one. A run started by hand on
-# another branch is in a group of its own, so it cancels nothing of main's.
-concurrency:
-  group: docs-site-${{ github.ref }}
-  cancel-in-progress: true
+# Both jobs commit to gh-pages as the bot. A commit needs an author, and a
+# runner has none configured.
+env:
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
 jobs:
   publish:
@@ -40,9 +88,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # to push the gh-pages branch
+      pull-requests: read # to list the closed pull requests
     # This stops a mistake, not a writer: a branch's own copy of this file can
-    # drop it.
-    if: github.ref == 'refs/heads/main'
+    # drop it. A workflow_run run's ref is main, so the event is named too.
+    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
+    # A newer run on the same ref cancels the older one. A run started by hand
+    # on another branch is in a group of its own, so it cancels nothing of
+    # main's.
+    concurrency:
+      group: docs-site-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       # main's head as it is when the job runs, a run started again later
       # included. The checkout keeps the workflow's token for git, which the
@@ -77,11 +132,99 @@ jobs:
       # A failed build ends the job, so nothing is published.
       - name: Build the site
         run: uv run docs/scripts/build-book.py --ref main
-      - name: Publish the site
+      # Fills PREVIEW_CLOSED, which publish-site.sh reads, with numbers alone.
+      # `preview` has the same step, and a test keeps the two the same.
+      - name: List the closed pull requests
         env:
-          # A commit needs an author, and a runner has none configured.
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if closed="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&sort=updated&direction=desc&per_page=100" \
+            --jq '[.[].number] | join(" ")')" && [[ "$closed" =~ ^[0-9\ ]*$ ]]; then
+            echo "PREVIEW_CLOSED=$closed" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GitHub didn't list the closed pull requests, so no preview of one is taken away this time."
+          fi
+      - name: Publish the site
         run: bash docs/scripts/publish-site.sh site .book/html
+
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # to push the gh-pages branch
+      actions: read # to list and fetch CI's run's artifact
+      pull-requests: write # to read the pull request and its reviews, and to comment
+      pages: read # to read the site's address for the comment
+    # A fork's run, or one whose record names no pull request, starts nothing.
+    # A review's run starts this only when the owner sent the review and
+    # started the attempt. `plan` decides the rest from GitHub's own record.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].number &&
+      (github.event.workflow_run.event == 'pull_request' ||
+      (github.event.workflow_run.event == 'pull_request_review' &&
+      github.event.workflow_run.actor.login == github.repository_owner &&
+      github.event.workflow_run.triggering_actor.login == github.repository_owner))
+    steps:
+      # The whole of main, as `publish` checks it out. The checkout keeps
+      # the workflow's token for git, which the push needs, and is whole
+      # because publish-site.sh stages the site through this checkout's git.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Decide what the run does
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          TRIGGERING_ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
+        run: >-
+          python3 infra/docs_preview.py plan --event="$EVENT" --head="$HEAD_SHA" --pr="$PR" --run="$RUN_ID"
+          --actor="$ACTOR" --triggering-actor="$TRIGGERING_ACTOR" >> "$GITHUB_OUTPUT"
+      # Into the runner's temporary space, never the checkout, and only once
+      # `plan` has said the head may be published.
+      - name: Fetch the site CI built
+        if: steps.plan.outputs.plan == 'publish'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+          path: ${{ runner.temp }}/docs-site-in
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Check the site
+        if: steps.plan.outputs.plan == 'publish'
+        run: python3 infra/docs_preview.py check "$RUNNER_TEMP/docs-site-in"
+      - name: List the closed pull requests
+        if: steps.plan.outputs.plan == 'publish' || steps.plan.outputs.plan == 'remove'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if closed="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&sort=updated&direction=desc&per_page=100" \
+            --jq '[.[].number] | join(" ")')" && [[ "$closed" =~ ^[0-9\ ]*$ ]]; then
+            echo "PREVIEW_CLOSED=$closed" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GitHub didn't list the closed pull requests, so no preview of one is taken away this time."
+          fi
+      - name: Publish the preview
+        if: steps.plan.outputs.plan == 'publish'
+        env:
+          PR: ${{ steps.plan.outputs.pr }}
+        run: bash docs/scripts/publish-site.sh preview "$PR" "$RUNNER_TEMP/docs-site-in"
+      - name: Take the preview away
+        if: steps.plan.outputs.plan == 'remove'
+        env:
+          PR: ${{ steps.plan.outputs.pr }}
+        run: bash docs/scripts/publish-site.sh remove "$PR"
+      - name: Say so on the pull request
+        if: steps.plan.outputs.plan == 'publish' || steps.plan.outputs.plan == 'remove'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN: ${{ steps.plan.outputs.plan }}
+          PR: ${{ steps.plan.outputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 infra/docs_preview.py comment --pr="$PR" --head="$HEAD_SHA" --plan="$PLAN"

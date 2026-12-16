@@ -525,7 +525,13 @@ HELD = {
 # `workflow_run` is anyone's who can start a CI run, a stranger's review of a pull request included. It
 # runs `main`'s copy of the workflow with its secrets, so `preview.yml` runs no job unless the owner
 # sent the review and started the attempt, trusts only the head commit the event names, as a key to look
-# a pull request up by, and has its plan read the reviews from GitHub.
+# a pull request up by, and has its plan read the reviews from GitHub. `docs-site.yml` runs on CI's run
+# completing, with a token that can write `gh-pages` and comment, and no secret. Its `preview` job runs
+# only for a run from a branch of this repository whose record names a pull request, and for a review's
+# run only when the owner sent the review and started the attempt. Its plan counts the pull request only
+# when GitHub lists it as the one open one into `main` with the run's head, asks GitHub who is behind a
+# push or for a go-ahead naming the head, and only then fetches the run's artifact, as data that is
+# checked and never run. Its `publish` job refuses a `workflow_run` run, whose ref is `main` too.
 KNOWN_TRIGGERS = {
     "issues",
     "pull_request",
