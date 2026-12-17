@@ -1,9 +1,10 @@
 """`GET /events/stream`: live events as server-sent events.
 
-The one `async` endpoint (Decision 0001). See `services.events` for how one
-listener per process serves every client without a thread or a database
-connection each. This module asks for no database session on purpose: a
-dependency's session would stay open for as long as the stream does.
+One of the three `async` endpoints (Decision 0048). See `services.events` for
+how one listener per process serves every client without a thread or a
+database connection each. This module asks for no database session on
+purpose: a dependency's session would stay open for as long as the stream
+does.
 
 On the wire:
 

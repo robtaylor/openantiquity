@@ -1,4 +1,4 @@
-"""The mirror of cloud-optimised elevation tiles, filled on first use (Decision 0006, points 4 and 5).
+"""The mirror of cloud-optimised elevation tiles, filled on first use (Decision 0049, points 4 and 5).
 
 A mirror is a folder of `<tile>.tif` COGs: a local directory in development,
 `s3://bucket/prefix` in production, which GDAL reads through `/vsis3/`.

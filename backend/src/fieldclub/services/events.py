@@ -5,9 +5,10 @@ channel `fieldclub_events` when its transaction commits. Each process runs one
 `EventHub`. The hub holds a single connection that LISTENs on the channel,
 and hands each event to the clients of `GET /events/stream`.
 
-How it is served (Decision 0001 makes every other endpoint synchronous):
+Decision 0048 keeps every endpoint synchronous except this one and the two
+terrain tile routes. How this one is served:
 
-- The stream is the one `async` endpoint. Each client is an async generator
+- The stream is an `async` endpoint. Each client is an async generator
   waiting on its own `asyncio.Queue`, so a connected client costs a queue
   and a coroutine on the event loop, not a worker thread or a database
   connection. The hub's connection is a psycopg `AsyncConnection`, also on

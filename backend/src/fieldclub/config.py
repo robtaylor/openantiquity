@@ -338,7 +338,7 @@ class Settings(BaseSettings):
     # before it refuses to delete them. See fieldclub.ingest.runner.
     ingest_max_shrink: float = Field(default=0.25, ge=0, le=1)
 
-    # Terrain (Decision 0006).
+    # Terrain (Decision 0049).
     # Elevation is read only from the mirror of cloud-optimised GeoTIFFs: a
     # local folder, or `s3://bucket/prefix` in production. Relative paths are
     # resolved against the repository root, where `var/lidar` lives. Each
@@ -650,7 +650,7 @@ def reset_settings() -> None:
     get_settings.cache_clear()
 
 
-# --- Defra bulk supply credentials (Decision 0006) ---------------------------
+# --- Defra bulk supply credentials (Decision 0049) ---------------------------
 # Named as Defra's ticket gave them, without the FIELDCLUB_ prefix. They are
 # read from the environment, then from `.env` in the working directory, then
 # from `.env` at the repository root, and nothing else is read from those files.

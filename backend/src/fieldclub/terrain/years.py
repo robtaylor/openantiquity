@@ -1,4 +1,4 @@
-"""The years each 5 km tile's elevation was flown, from Defra's survey index (Decision 0006, point 7).
+"""The years each 5 km tile's elevation was flown, from Defra's survey index (Decision 0049, point 7).
 
 The 2022 composite is stitched from surveys flown between 2000 and 2022.
 Defra's index of the surveys behind it (`LIDAR_Composite_1m_DTM_2022_extents`,

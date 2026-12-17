@@ -1,6 +1,6 @@
 """Elevation, the mirror it is read from, visualisations, and tile rendering.
 
-See Decision 0006. Elevation is read only from a mirror of cloud-optimised
+See Decision 0049. Elevation is read only from a mirror of cloud-optimised
 GeoTIFFs (`mirror.py`), filled from Defra's bulk supply on first use
 (`sftp.py`) or from source files already on disk, in a local folder or a
 bucket (`blobs.py`). `national.py` builds the overview zooms below 13 read,

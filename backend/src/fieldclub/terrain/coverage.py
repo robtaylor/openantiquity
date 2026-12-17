@@ -1,4 +1,4 @@
-"""Where LIDAR exists, as GeoJSON a map can draw (Decision 0006, point 7).
+"""Where LIDAR exists, as GeoJSON a map can draw (Decision 0049, point 7).
 
 One square per 5 km source tile in the catalogue, with the edition, its
 resolution and the years the surveys behind it were flown (`years.py`). A

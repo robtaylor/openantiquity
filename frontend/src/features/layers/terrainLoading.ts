@@ -13,12 +13,11 @@ import { tileAddresses } from "../../map/tileRefresh.js";
 
 /**
  * How long a terrain view may go on loading before the map says it is
- * being prepared. A cached tile arrives well within this. A first look at an
- * area waits for a source tile to be fetched and rendered, which takes 8 to
- * 18 seconds (Decision 0006, Consequences), and without a word that looks
- * like a black map. A tile the server refuses says why at once, in the
- * server's note (`refusals` below); this is for a slow tile that was not
- * refused.
+ * being prepared. A cached tile arrives well within this. A tile that has
+ * to be drawn first (Decision 0049, point 2) can take a few seconds, and
+ * without a word that looks like a black map. A tile the server refuses
+ * says why at once, in the server's note (`refusals` below); this is for a
+ * slow tile that was not refused.
  */
 export const PREPARING_AFTER_MS = 1500;
 

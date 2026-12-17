@@ -42,7 +42,7 @@ async def upload_body(request: Request) -> bytes:
     """The request body, refused with `image_too_large` as soon as it passes the limit.
 
     Async because reading the body is, and the endpoint stays a plain `def`
-    (Decision 0001). A `Content-Length` over the limit is refused unread.
+    (Decision 0048). A `Content-Length` over the limit is refused unread.
     """
     declared = request.headers.get("content-length", "")
     if declared.isdigit():

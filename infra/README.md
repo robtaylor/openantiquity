@@ -423,7 +423,7 @@ Fly can't be asked what the month has cost, as far as its documentation says. It
 
 ### The web service: three `shared-cpu-2x` machines with 2 GB, 20 to 30 requests each
 
-Endpoints are synchronous and run on FastAPI's thread pool (Decision 0001), and terrain tiles are drawn on threads of their own (Decision 0016). A terrain tile is CPU work: about 75 ms of numpy per 512 px tile for the combined blend, and about 100 ms with encoding.
+Endpoints are synchronous and run on FastAPI's thread pool (Decision 0048), and terrain tiles are drawn on threads of their own (Decision 0016). A terrain tile is CPU work: about 75 ms of numpy per 512 px tile for the combined blend, and about 100 ms with encoding.
 
 The image was measured on 2026-11-10 on the arm64 build with Docker limiting the CPUs, rendering 144 uncached zoom-15 tiles over Avebury from the local mirror:
 
