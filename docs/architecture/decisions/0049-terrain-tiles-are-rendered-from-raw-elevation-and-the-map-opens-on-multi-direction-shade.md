@@ -1,6 +1,6 @@
 # Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade
 
-**Status:** Proposed. Would supersede Decision 0006.
+**Status:** Accepted (partial) (2026-12-17). It supersedes Decision 0006. Its fourth point is built in part: the mirror holds England alone, and a tile carries the years its surveys were flown, not which survey each height came from.
 
 **Current architecture:** [Terrain, "Styles and rendering"](../terrain.md#styles-and-rendering).
 

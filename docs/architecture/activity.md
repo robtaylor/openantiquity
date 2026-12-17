@@ -148,7 +148,7 @@ Both need a session and nothing more: a signed-in person who hasn't finished joi
 
 ## The live stream
 
-`GET /events/stream` sends server-sent events. It is one of three `async` endpoints, with the two terrain tile routes in `api/tiles.py`; every other endpoint is a plain `def` ([Decision 0001](decisions/0001-synchronous-endpoints.md), [API](api.md)). It asks for no database session, because one would stay open as long as the stream.
+`GET /events/stream` sends server-sent events. It is one of three `async` endpoints, with the two terrain tile routes in `api/tiles.py`; every other endpoint is a plain `def` ([Decision 0048](decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md), [API](api.md)). It asks for no database session, because one would stay open as long as the stream.
 
 On the wire:
 
@@ -289,10 +289,11 @@ The backend's tests are in `backend/tests/activity/`: the feed and its filters (
 
 ## Decisions behind this
 
-- [Decision 0001 — Plain synchronous endpoints](decisions/0001-synchronous-endpoints.md)
+- [Decision 0001 — Plain synchronous endpoints](decisions/archive/0001-synchronous-endpoints.md), superseded by Decision 0048
 - [Decision 0005 — Sensitive findings are generalised by viewer](decisions/0005-sensitive-findings-are-generalised-by-viewer.md)
 - [Decision 0008 — Second looks are blind](decisions/0008-second-looks-are-blind.md)
 - [Decision 0009 — Contributors are 16 or over and there is no private messaging](decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)
 - [Decision 0019 — Answers and votes keep the weight they were given with](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 16, 22 and 25 (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 16, 22 and 25
+- [Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one](decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md), point 2

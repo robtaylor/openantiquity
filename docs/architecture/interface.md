@@ -311,4 +311,4 @@ Unit tests sit beside the code: `features/shell/Shell.test.tsx`, `panelFocus.tes
 - [Decision 0020 — Sign-in providers' pictures are not shown](decisions/0020-sign-in-providers-pictures-are-not-shown.md)
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0037 — A problem report is public, so it carries no place finer than a one-kilometre square](decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 38 (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 38

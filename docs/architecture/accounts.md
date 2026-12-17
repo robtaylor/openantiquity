@@ -318,4 +318,4 @@ The backend's tests are in `backend/tests/auth/` and `backend/tests/people/`, wi
 - [Decision 0020 — Sign-in providers' pictures are not shown](decisions/0020-sign-in-providers-pictures-are-not-shown.md)
 - [Decision 0022 — Signed-out drafts belong to the tab that made them](decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.md)
 - [Decision 0024 — Drafts taken over at sign-in wait to be sent](decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 4 to 11 and 35 (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 4 to 11 and 35

@@ -134,12 +134,11 @@ The area docs were written from the code on 2026-11-30, and every decision recor
 **Where the code differs from a decision:**
 
 - **Decision 0018, points 6 and 10.** The Terraform, `bootstrap.sh` and `add-defra-secrets.sh` are still in the repository, and the Google project `fieldclub-uk` still runs, held back. WS8 of [`v1-england.md`](v1-england.md) takes it down. See [Layout and conventions](../architecture/layout-and-conventions.md).
-- **Decision 0001, point 3.** `safe_fetch` keeps a guarded HTTP client of its own, and one connector builds a client for its certificate. Both are deliberate, and no record holds why: [the plan of decisions to write](decisions-to-write.md) asks for a successor record. See [The API](../architecture/api.md).
 - **Decision 0003, point 5.** An archaeologist finder's own "same as" link to a record makes their finding `known` with nobody else's input, and pays them the point. See [Confidence and second looks](../architecture/confidence.md).
-- **Decision 0006, points 1 and 4.** The default view is `multi_shade`, not the combined blend, and no layer says which survey a height came from. See [Terrain](../architecture/terrain.md).
 - **Decision 0007.** Some live sources are withheld from the interface, the Archaeology Data Service catalogue and Know Your Place among them. No route fills in the context links built from a record's own id, Heritage Gateway's and the Portable Antiquities Scheme's among them. See [Records and search](../architecture/records.md).
 - **Decision 0027, point 2.** With `FIELDCLUB_TERRAIN_API_FETCH` off, the API still runs its background fetcher. The first request each minute for a tile the mirror lacks is answered `elevation_preparing`, and only the later ones `elevation_unavailable`. The live mirror is complete, so no visitor meets this today. The setting's description in `config.py` and `infra/README.md` says what the decision intended. See [Terrain](../architecture/terrain.md).
 - **Decision 0039, point 5.** Followers hear of an accepted suggestion only when it extends the line, as for a keeper's own change. See [Findings](../architecture/findings.md).
+- **Decision 0049, point 4.** Per-survey provenance is the decision's aim and isn't built: a tile carries only the years its surveys were flown, and no layer says which survey a height came from. See [Terrain](../architecture/terrain.md).
 
 **Where the privacy guard has a gap:**
 
@@ -182,5 +181,5 @@ When all of these are true, this plan closes:
 
 - [`v1-england.md`](v1-england.md): WS7, the interface work this plan follows.
 - [`architecture/README.md`](../architecture/README.md): the area docs.
-- [`decisions-to-write.md`](decisions-to-write.md): the reasons the build contract held that no decision record holds yet.
+- [`archive/decisions-to-write.md`](archive/decisions-to-write.md): the finished plan that listed the reasons the build contract held. Decision 0047 holds them now.
 - [libgeos/geos#1604](https://github.com/libgeos/geos/issues/1604): the earlier upstream report, fixed by pull request 1607. The project's guards against it stay.

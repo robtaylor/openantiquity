@@ -1,6 +1,6 @@
 # Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one
 
-**Status:** Proposed. Would supersede Decision 0001.
+**Status:** Accepted (2026-12-17). It supersedes Decision 0001.
 
 **Current architecture:** [The API, "How the app is built"](../api.md#how-the-app-is-built).
 

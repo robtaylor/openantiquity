@@ -309,4 +309,4 @@ Every date on the page is written by `formatDate` in `describe.ts`, as the day i
 - [Decision 0010 — People who answered are named only to those who may see answers](decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.md)
 - [Decision 0013 — Moderators hide what others posted and every moderation route needs the welcome step](decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.md)
 - [Decision 0019 — Answers and votes keep the weight they were given with](decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 13, 15, 20, 23 and 24 (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 13, 15, 20, 23 and 24

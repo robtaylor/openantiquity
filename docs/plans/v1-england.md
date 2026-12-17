@@ -62,7 +62,7 @@ One audited rename from the working name to `fieldclub` across directories, impo
 
 **Status:** Shipped 2026-11-11. The exit criteria are met: the synthetic-terrain and seam tests pass, Avebury's bank and ditch are clear with no seams in every view in the running app, and a cached tile is served from the cache alone. Two things remain and are tracked elsewhere: the whole-country copy into a bucket (WS8), and the 351 km² gap over the North York Moors, which needs Defra's post-2022 tiles and is deferred.
 
-England's elevation behind one interface, the visualisations, and the tile endpoints. See Decision 0006 and `sources/lidar.md`.
+England's elevation behind one interface, the visualisations, and the tile endpoints. See Decision 0049 and `sources/lidar.md`.
 
 **Deliverables:**
 
@@ -213,7 +213,7 @@ The security and privacy review ran on 2026-11-12 over the whole of `main`: sign
 
 The area docs were written on 2026-11-30: seventeen new ones under [`architecture/`](../architecture/README.md), and `findings.md` extended. Each was written from the code by one author, who took the build contract's sentences as claims to check and not as text. A second reader then checked each doc's tables, numbers and names against the code, and the build contract's lines for anything lost, and the author applied what held. `docs/ARCHITECTURE.md` was removed in the same change, and every comment, area doc and live plan that cited it now cites the area doc that holds the rule. Decision records keep their wording.
 
-Every decision record was checked against the code point by point on the same day. Thirty-six are Accepted. Seven are Accepted (partial): 0001, 0003, 0006, 0007, 0018, 0027 and 0039. Each one's gap is a row under Implementation status in its area doc, and [the interface leftovers plan](interface-leftovers.md) lists them with the other places where the code was found to differ from a decision or from what a page says.
+Every decision record was checked against the code point by point on the same day. Thirty-six were Accepted. Seven were Accepted (partial): 0001, 0003, 0006, 0007, 0018, 0027 and 0039. Each one's gap was a row under Implementation status in its area doc, and [the interface leftovers plan](interface-leftovers.md) listed them with the other places where the code was found to differ from a decision or from what a page says. Decisions 0048 and 0049 superseded 0001 and 0006 on 2026-12-17.
 
 The whole loop ran on a clean database on 2026-11-30. One real source was ingested into a new database, 47 registered battlefields from Historic England. The API served the record, its tile and the refresh report, and three accounts took a finding marked beside the record from Spotted to Seen by others to Corroborated, with both steps in the feed. A server with no elevation supply refused the terrain tile and said why, as [Terrain](../architecture/terrain.md) describes. The browser journeys in `frontend/e2e-full/` make the same loop through the interface on a clean database in CI on every push to `main` and every pull request, and passed on the commit that landed this.
 

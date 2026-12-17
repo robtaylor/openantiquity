@@ -306,7 +306,7 @@ Thematic 1:633,600 national maps. The research judged them low value at site sca
 
 ## NLS RVT multi-direction hillshade
 
-Three-band RGB hillshades made with the Relief Visualization Toolbox from public sector LIDAR, lit from 315, 15 and 75 degrees at 35 degrees elevation for England. NLS listed the England and Wales URLs as offered for reuse. Decision 0006 renders OpenAntiquity's own visualisations, so these serve as comparison layers.
+Three-band RGB hillshades made with the Relief Visualization Toolbox from public sector LIDAR, lit from 315, 15 and 75 degrees at 35 degrees elevation for England. NLS listed the England and Wales URLs as offered for reuse. Decision 0049 renders OpenAntiquity's own visualisations, so these serve as comparison layers.
 
 | | England | Wales | Scotland |
 |---|---|---|---|

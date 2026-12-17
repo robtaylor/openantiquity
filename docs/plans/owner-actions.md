@@ -6,12 +6,12 @@
 
 Get the permissions, accounts and legal steps that only the project owner can provide, in the order the build needs them. Agents never send anything. This plan holds the drafts, and the owner sends them, signs them and records the replies here.
 
-The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0002](../architecture/decisions/0002-accounts-required-to-save.md)), non-commercial status ([0004](../architecture/decisions/0004-field-club-is-non-commercial.md)), terrain ([0006](../architecture/decisions/0006-terrain-tiles-are-rendered-from-raw-elevation.md)), the record index ([0007](../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.md)) and age and messaging ([0009](../architecture/decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)).
+The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0002](../architecture/decisions/0002-accounts-required-to-save.md)), non-commercial status ([0004](../architecture/decisions/0004-field-club-is-non-commercial.md)), terrain ([0049](../architecture/decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md)), the record index ([0007](../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.md)) and age and messaging ([0009](../architecture/decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md)).
 
 ## Prerequisites
 
 - The research pass of 2026-11-10 is complete. Every fact below comes from it, written as it was observed that day.
-- Decisions 0002, 0004, 0006, 0007 and 0009 are Proposed. The letters describe OpenAntiquity as those decisions do.
+- The letters describe OpenAntiquity as Decisions 0002, 0004, 0007, 0009 and 0049 do.
 - The owner has a name, role and contact address to sign with. Every draft ends with a placeholder for them.
 - OpenAntiquity facts used in every draft: free, non-commercial, citizen-science, contributors aged 16 and over, no private messaging, contributions under CC BY 4.0, deployed on Google Cloud.
 
@@ -60,7 +60,7 @@ What the supply holds, and how it behaves in transfer, is recorded in `../source
 **Deliverables:**
 
 - Defra's reply to the three questions, recorded above.
-- The England supply route: the bulk supply, mirrored as Decision 0006 describes.
+- The England supply route: the bulk supply, mirrored as Decision 0049 describes.
 
 **Exit criteria:**
 
@@ -677,7 +677,7 @@ With thanks,
 
 **Status:** To do.
 
-**What it unblocks.** The attribution line on the map for the two nations Decision 0006 mirrors next.
+**What it unblocks.** The attribution line on the map for the two nations the mirror is to hold next (Decision 0049, point 4).
 
 **Wales.** Contact: data@gov.wales, the address on the Welsh Government LIDAR map page. The two DataMapWales pages that publish the national file said "Open Government Licence for Public Sector Information (OGL)". The tile catalogue layer and its catalogue record said "Not Specified: The original author did not specify a licence". No attribution string was given anywhere.
 
@@ -754,7 +754,7 @@ With thanks,
 
 **Contact.** NLS, address to find.
 
-**What it unblocks.** Historic map layers, and the comparison layer in Decision 0006. The NLS copyright page showed CC BY 4.0 for "commercial, non-commercial, educational and private purposes", with the credit "Reproduced with the permission of the National Library of Scotland". The old non-commercial exception for OS maps was still in the page source inside an HTML comment. The S3 tilesets are the viewer's internal addresses and not a published API. The research recommended asking before launch.
+**What it unblocks.** Historic map layers, and the comparison layer in Decision 0049. The NLS copyright page showed CC BY 4.0 for "commercial, non-commercial, educational and private purposes", with the credit "Reproduced with the permission of the National Library of Scotland". The old non-commercial exception for OS maps was still in the page source inside an HTML comment. The S3 tilesets are the viewer's internal addresses and not a published API. The research recommended asking before launch.
 
 | Tiles | Reuse class | Suggested access now | Ask |
 |---|---|---|---|
@@ -1139,7 +1139,7 @@ When all of these are true, this plan closes:
 
 - [Decision 0002](../architecture/decisions/0002-accounts-required-to-save.md) — accounts and sign-in providers
 - [Decision 0004](../architecture/decisions/0004-field-club-is-non-commercial.md) — non-commercial status and reuse classes
-- [Decision 0006](../architecture/decisions/0006-terrain-tiles-are-rendered-from-raw-elevation.md) — terrain, mirroring and the on-demand path
+- [Decision 0049](../architecture/decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) — terrain, mirroring and the on-demand path
 - [Decision 0007](../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.md) — access modes for records
 - [Decision 0009](../architecture/decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md) — minimum age and no private messaging
 - [v1-england.md](v1-england.md) — the build plan these actions unblock

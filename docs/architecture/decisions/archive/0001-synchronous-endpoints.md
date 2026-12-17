@@ -1,8 +1,8 @@
 # Decision 0001 — Plain synchronous endpoints
 
-**Status:** Accepted (partial) (2026-11-30). The terrain tile routes are an exception to its first and fourth points (Decision 0016).
+**Status:** Superseded by Decision 0048 (2026-12-17).
 
-**Current architecture:** [The API, "How the app is built"](../api.md#how-the-app-is-built).
+**Current architecture:** [The API, "How the app is built"](../../api.md#how-the-app-is-built), under [Decision 0048](../0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md).
 
 **TL;DR.** In the context of an API whose work is SQL, upstream HTTP and numpy rendering, facing async SQLAlchemy's failure modes across many parallel contributors, we chose plain synchronous endpoints on FastAPI's thread pool to keep the code simple and keep CPU work off the event loop, accepting that each in-flight request holds a thread.
 

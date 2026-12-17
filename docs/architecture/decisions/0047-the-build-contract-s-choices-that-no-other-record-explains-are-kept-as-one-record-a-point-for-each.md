@@ -1,6 +1,6 @@
 # Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each
 
-**Status:** Proposed.
+**Status:** Accepted (2026-12-17).
 
 **Current architecture:** [The architecture reference](../README.md). Each point links to the area doc that says what the code does now.
 
@@ -22,7 +22,7 @@ Proposed, open the Context with one line on what the code does today.
 
 Each of the 24 drafts these points came from stated that the code did what it described, and two readers checked that when the drafts were written on 2026-12-05. After the drafts became points on 2026-12-15, a third reader checked each point against the code at commit `4348fd8`, and each still held. On 2026-12-16 a fourth reader checked the points against what the code had changed since that commit. Each still held, and points 11 and 26 were reworded to match the code more closely. The area doc each point links to says what the code does now.
 
-The build contract, `docs/ARCHITECTURE.md`, set out the rules the code was built to, with the reasons for many of them. The area docs replaced it on 2026-11-30, and its last version is at commit `d57a830`. The plan [Decisions to write](../../plans/decisions-to-write.md) kept 35 entries whose reason no decision record held, and quotes each by its line at `d57a830`. This record holds those reasons, a numbered point for each rule. Cite one as "Decision 0047, point 12". To change one rule, write a new record that supersedes that point, and say so in this record's status line.
+The build contract, `docs/ARCHITECTURE.md`, set out the rules the code was built to, with the reasons for many of them. The area docs replaced it on 2026-11-30, and its last version is at commit `d57a830`. The plan [Decisions to write](../../plans/archive/decisions-to-write.md) kept 35 entries whose reason no decision record held, and quotes each by its line at `d57a830`. This record holds those reasons, a numbered point for each rule. Cite one as "Decision 0047, point 12". To change one rule, write a new record that supersedes that point, and say so in this record's status line.
 
 The rules were written by the agents that built the site, as they built it. The words each point quotes from the contract were first written between 2026-11-10 and 2026-11-13, except point 38's, which were written on 2026-11-29. Point 15 quotes a commit, because the contract gave its rule no reason. Of the other 37, 4 were in the contract's first commit, `8c85b74`, and 33 came in commits whose trailer named Opus or Sonnet, the models the sessions gave their sub-agents. Of the 315 commits made between 2026-11-10 and 15:38 on 2026-11-12, 265 carried such a trailer. A point whose rule changed later names the commit that changed it. No alternative was recorded for a point unless the point names one. The contract, the commits and the earlier records these points were written from show no choice put to the owner. No transcript was kept of the sessions before 15:38 on 2026-11-12, when the earliest one held when this record was written began, and 34 of the 37 lines were older than that. The lines of points 26, 27 and 38 were later. The transcripts kept from before each was written were searched on 2026-12-16 for the words of its rule: nothing the owner typed named it, and no question put to the owner through the sessions' question tool was about it. The lines of points 26 and 27 each followed a finding of a review. By accepting this record the owner adopted the rules as they stood.
 
@@ -135,6 +135,6 @@ Where the contract or the commit history names what a rule replaced or turned do
 
 ## Links
 
-- [Decisions to write](../../plans/decisions-to-write.md) — the plan that lists the contract's sentences and their lines.
+- [Decisions to write](../../plans/archive/decisions-to-write.md) — the plan that lists the contract's sentences and their lines.
 - Decision 0048 — would supersede Decision 0001, with the terrain tiles and two outbound clients as exceptions.
 - Decision 0049 — would supersede Decision 0006, with the map opening on Multi-direction shade.

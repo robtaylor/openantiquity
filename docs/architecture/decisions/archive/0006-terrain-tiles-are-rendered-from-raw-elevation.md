@@ -1,8 +1,8 @@
 # Decision 0006 — Terrain tiles are rendered from raw elevation
 
-**Status:** Accepted (partial) (2026-11-30).
+**Status:** Superseded by Decision 0049 (2026-12-17).
 
-**Current architecture:** [Terrain, "Styles and rendering"](../terrain.md#styles-and-rendering).
+**Current architecture:** [Terrain, "Styles and rendering"](../../terrain.md#styles-and-rendering), under [Decision 0049](../0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md).
 
 **TL;DR.** In the context of showing earthworks a few centimetres high across four nations with different LIDAR publishers, facing ready-made hillshades that hide faint features and a browser renderer that quantises slope, we chose to render our own archaeological visualisations on the server from raw elevation, to control exactly how the ground is shown, accepting that we must source, cache and eventually mirror about half a terabyte of elevation data.
 

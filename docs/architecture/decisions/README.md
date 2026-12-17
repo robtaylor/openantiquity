@@ -38,12 +38,12 @@ Write all three in the same present tense and a reader can't tell *why we did it
 
 | # | Title | Status |
 |---|---|---|
-| [0001](0001-synchronous-endpoints.md) | Plain synchronous endpoints | Accepted (partial) (2026-11-30) |
+| [0001](archive/0001-synchronous-endpoints.md) | Plain synchronous endpoints | Superseded by Decision 0048 (2026-12-17) |
 | [0002](0002-accounts-required-to-save.md) | Accounts are required to save | Accepted (2026-11-30) |
 | [0003](0003-confidence-ladder.md) | Confidence is a ladder of rules | Accepted (partial) (2026-11-30) |
 | [0004](0004-field-club-is-non-commercial.md) | Field Club is non-commercial | Accepted (2026-11-30) |
 | [0005](0005-sensitive-findings-are-generalised-by-viewer.md) | Sensitive findings are generalised by viewer | Accepted (2026-11-30) |
-| [0006](0006-terrain-tiles-are-rendered-from-raw-elevation.md) | Terrain tiles are rendered from raw elevation | Accepted (partial) (2026-11-30) |
+| [0006](archive/0006-terrain-tiles-are-rendered-from-raw-elevation.md) | Terrain tiles are rendered from raw elevation | Superseded by Decision 0049 (2026-12-17) |
 | [0007](0007-the-record-index-stores-only-what-licences-allow.md) | The record index stores only what licences allow | Accepted (partial) (2026-11-30) |
 | [0008](0008-second-looks-are-blind.md) | Second looks are blind | Accepted (2026-11-30) |
 | [0009](0009-contributors-are-16-or-over-and-there-is-no-private-messaging.md) | Contributors are 16 or over and there is no private messaging | Accepted (2026-11-30) |
@@ -84,9 +84,9 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0044](0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md) | The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind | Accepted (2026-11-30) |
 | [0045](0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) | A maintainer's pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one | Accepted (2026-12-06) |
 | [0046](archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.md) | A preview of an agent's branch that someone other than a maintainer opened needs a maintainer's approval naming its head | Superseded by Decision 0055 (2026-12-15) |
-| [0047](0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md) | The build contract's choices that no other record explains are kept as one record, a point for each | Proposed |
-| [0048](0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md) | Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one | Proposed |
-| [0049](0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) | Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade | Proposed |
+| [0047](0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md) | The build contract's choices that no other record explains are kept as one record, a point for each | Accepted (2026-12-17) |
+| [0048](0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md) | Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one | Accepted (2026-12-17) |
+| [0049](0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) | Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade | Accepted (partial) (2026-12-17) |
 | [0050](0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md) | A fix run's pull request is opened by the machine account, and CI on it waits for the owner's approval | Accepted (2026-12-15) |
 | [0051](archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md) | The docs site is built by main's script and settings, and a pull request's documents are data | Superseded by Decision 0056 (2026-12-15), before acceptance: a pull request's own builder builds its preview, and a job from `main` publishes it. |
 | [0052](0052-github-deploys-the-jobs-app-with-a-deploy-token-of-its-own-after-the-site.md) | GitHub deploys the jobs app with a deploy token of its own, after the site | Accepted (2026-12-15) |

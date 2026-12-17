@@ -33,7 +33,7 @@ Both names are reserved as handles and as display names (`RESERVED` and `RESERVE
 | Checks | ruff and pyright for the backend, Biome and `tsc` for the frontend. pytest against a real PostGIS, Vitest with jsdom, Playwright for end-to-end ([Testing](testing.md)) |
 | Packaging | uv for the backend (`uv_build`, the `dev` dependency group on by default), pnpm for the frontend. One container image for the service and every job (`infra/Dockerfile`) |
 
-Endpoints are plain `def` functions that FastAPI runs in its thread pool. Only the event stream and the two terrain tile routes are `async`, and the photo upload's body is read by an `async` dependency while its endpoint stays `def`. The tiles are drawn on threads of their own (`terrain/workers.py`). [API](api.md) holds the rule, and the reasons are in [Decision 0001](decisions/0001-synchronous-endpoints.md) and [Decision 0016](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md).
+Endpoints are plain `def` functions that FastAPI runs in its thread pool. Only the event stream and the two terrain tile routes are `async`, and the photo upload's body is read by an `async` dependency while its endpoint stays `def`. The tiles are drawn on threads of their own (`terrain/workers.py`). [API](api.md) holds the rule, and the reasons are in [Decision 0048](decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md) and [Decision 0016](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md).
 
 ## Layout
 
@@ -539,7 +539,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 
 ## Decisions behind this
 
-- [Decision 0001 — Plain synchronous endpoints](decisions/0001-synchronous-endpoints.md)
+- [Decision 0001 — Plain synchronous endpoints](decisions/archive/0001-synchronous-endpoints.md), superseded by Decision 0048
 - [Decision 0004 — Field Club is non-commercial](decisions/0004-field-club-is-non-commercial.md)
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
 - [Decision 0017 — The public name is OpenAntiquity and internal identifiers stay fieldclub](decisions/0017-the-public-name-is-open-antiquity-and-internal-identifiers-stay-fieldclub.md)
@@ -552,6 +552,7 @@ The settings are tested in `backend/tests/test_config.py`, the errors in `test_e
 - [Decision 0026 — The code is published under the AGPL version 3](decisions/0026-the-code-is-published-under-the-agpl-version-3.md)
 - [Decision 0033 — A version passes over stored values a later one added](decisions/0033-a-version-passes-over-stored-values-a-later-one-added.md)
 - [Decision 0035 — A version reads a stored class it has no name for as not sure](decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 26 to 28 (Proposed)
-- [Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data](decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 26 to 28
+- [Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one](decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.md)
+- [Decision 0051 — The docs site is built by main's script and settings, and a pull request's documents are data](decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.md), superseded by Decision 0056
 - [Decision 0056 — The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish](decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md)

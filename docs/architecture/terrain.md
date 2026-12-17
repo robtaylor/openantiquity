@@ -2,7 +2,7 @@
 
 *Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under [Implementation status](#implementation-status). Present tense means "true today". If a claim here is stale, the code moved and this doc didn't.*
 
-Terrain is OpenAntiquity's own drawing of the ground: England's 1 m LIDAR elevation, held in a mirror of cloud-optimised GeoTIFFs, rendered on the server into archaeological visualisations and Terrarium elevation tiles, and read for point heights, height profiles and a coverage layer ([Decision 0006](decisions/0006-terrain-tiles-are-rendered-from-raw-elevation.md)). The backend's code is `backend/src/fieldclub/terrain/`, with the routes in `api/tiles.py`, `api/terrain.py` and `api/geo_point.py`, and the terrain views of the layer catalogue in `layers.py`. The sources themselves are catalogued in [LIDAR sources](../sources/lidar.md) and [England LIDAR bulk supply](../sources/lidar-england-bulk-supply.md). [Map](map.md) holds how the map draws terrain, its notices and its terrain tools, the height profile panel among them. The full route list, the error envelope and the rate limiter are in [API](api.md). Where the mirror is hosted is in [infra/README.md](../../infra/README.md).
+Terrain is OpenAntiquity's own drawing of the ground: England's 1 m LIDAR elevation, held in a mirror of cloud-optimised GeoTIFFs, rendered on the server into archaeological visualisations and Terrarium elevation tiles, and read for point heights, height profiles and a coverage layer ([Decision 0049](decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md)). The backend's code is `backend/src/fieldclub/terrain/`, with the routes in `api/tiles.py`, `api/terrain.py` and `api/geo_point.py`, and the terrain views of the layer catalogue in `layers.py`. The sources themselves are catalogued in [LIDAR sources](../sources/lidar.md) and [England LIDAR bulk supply](../sources/lidar-england-bulk-supply.md). [Map](map.md) holds how the map draws terrain, its notices and its terrain tools, the height profile panel among them. The full route list, the error envelope and the rate limiter are in [API](api.md). Where the mirror is hosted is in [infra/README.md](../../infra/README.md).
 
 ## The catalogue
 
@@ -12,7 +12,7 @@ The catalogue's edition is `england-dtm-2022` (`ENGLAND_EDITION`), and it is par
 
 ## The mirror
 
-Elevation is read only from the mirror (`terrain/mirror.py`, Decision 0006 point 4). It is a folder of `<tile>.tif` files: a local directory in development, or `s3://bucket/prefix`, which GDAL reads through `/vsis3/`. Each file is a COG made by `cog.to_cog`:
+Elevation is read only from the mirror (`terrain/mirror.py`, Decision 0049 point 4). It is a folder of `<tile>.tif` files: a local directory in development, or `s3://bucket/prefix`, which GDAL reads through `/vsis3/`. Each file is a COG made by `cog.to_cog`:
 
 - 512-pixel blocks (`BLOCK_SIZE`);
 - LERC_ZSTD with a maximum error of 1 cm (`MAX_Z_ERROR_M = 0.01`), or lossless ZSTD with predictor 3 where the installed GDAL can't write LERC (`lerc_supported`);
@@ -104,7 +104,7 @@ A low-zoom read is cacheable when the build holds every 5 km tile it touches, wi
 
 ### Visualisations
 
-`terrain/visualise.py` holds pure numpy reimplementations of the Relief Visualization Toolbox's algorithms and presets: `hillshade`, `multi_hillshade`, `slope`, `local_relief`, `sky_view_and_openness`, the blends `blend_multiply`, `blend_overlay` and `blend_luminosity`, `vat` with the `VAT_GENERAL` and `VAT_FLAT` presets, and `combined_vat`. Each takes elevation in metres and the ground resolution per row, and returns an array of the input's shape. Stretches are fixed and linear and never depend on a tile's own values, so neighbouring tiles match (Decision 0006 point 3).
+`terrain/visualise.py` holds pure numpy reimplementations of the Relief Visualization Toolbox's algorithms and presets: `hillshade`, `multi_hillshade`, `slope`, `local_relief`, `sky_view_and_openness`, the blends `blend_multiply`, `blend_overlay` and `blend_luminosity`, `vat` with the `VAT_GENERAL` and `VAT_FLAT` presets, and `combined_vat`. Each takes elevation in metres and the ground resolution per row, and returns an array of the input's shape. Stretches are fixed and linear and never depend on a tile's own values, so neighbouring tiles match (Decision 0049 point 3).
 
 `terrain/styles.py` defines the served styles. Kernel radii are in ground metres and become pixels per zoom at the reference latitude of 52.5° N (`grid.nominal_ground_resolution`), with a floor in pixels.
 
@@ -258,7 +258,7 @@ A profile across a tile that isn't mirrored is refused as a map tile is, with `e
 
 ## Coverage: `GET /terrain/coverage`
 
-`GET /api/v1/terrain/coverage?bbox=` (`terrain/coverage.py`) is a GeoJSON FeatureCollection with the catalogue's `edition` and one square per 5 km tile that touches the box, or every tile without one (Decision 0006 point 7). Each feature's id is its tile name, and its properties are `tile`, `capture` (`2022 composite`), `resolution_m` (1), `years` and `mirrored`, whether the mirror holds it yet.
+`GET /api/v1/terrain/coverage?bbox=` (`terrain/coverage.py`) is a GeoJSON FeatureCollection with the catalogue's `edition` and one square per 5 km tile that touches the box, or every tile without one (Decision 0049 point 7). Each feature's id is its tile name, and its properties are `tile`, `capture` (`2022 composite`), `resolution_m` (1), `years` and `mirrored`, whether the mirror holds it yet.
 
 `years` are the years the surveys behind the tile were flown, oldest first, empty where the survey index has none. They come from `terrain/data/england-dtm-2022-years.tsv`, which `fieldclub-terrain years build` writes from the Environment Agency's survey index (`terrain/years.py`). A survey that spans several tiles counts for each it overlaps by more than 1,000 m² (`MIN_OVERLAP_M2`). Nothing is fetched when the route is asked.
 
@@ -356,18 +356,17 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 
 | Part | Gap | Tracking |
 |---|---|---|
-| Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
+| Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone, where Decision 0049 point 4 has one mosaic for each nation as the aim | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
 | The North York Moors | 351 km² with no data, drawn at sea level by the DEM, until Defra's post-2022 tiles fill it | [Plan: v1 England](../plans/v1-england.md), WS2 |
 | A profile's length limit | `MAX_PROFILE_M` isn't in `/meta`; the interface doesn't check a line's length, and the server's 400 says it is too long | [Interface leftovers](../plans/interface-leftovers.md) |
 | A server that adds nothing | It answers a missing tile `elevation_preparing` once a minute before `elevation_unavailable`, where Decision 0027 point 2 has `elevation_unavailable` alone | [Interface leftovers](../plans/interface-leftovers.md) |
-| Per-survey provenance | Each 5 km tile carries only the years its surveys were flown (`years.py`), not which survey each pixel came from, where Decision 0006 point 4 has per-survey provenance | [Interface leftovers](../plans/interface-leftovers.md) |
-| The default view | The map opens on `multi_shade` (`styles.DEFAULT_STYLE`), where Decision 0006 point 1 has the combined blend, `composite` | [Interface leftovers](../plans/interface-leftovers.md) |
+| Per-survey provenance | Each 5 km tile carries only the years its surveys were flown (`years.py`), not which survey each pixel came from, where Decision 0049 point 4 has per-survey provenance as the aim | [Interface leftovers](../plans/interface-leftovers.md) |
 
 ## Decisions behind this
 
-- [Decision 0006 — Terrain tiles are rendered from raw elevation](decisions/0006-terrain-tiles-are-rendered-from-raw-elevation.md)
+- [Decision 0006 — Terrain tiles are rendered from raw elevation](decisions/archive/0006-terrain-tiles-are-rendered-from-raw-elevation.md), superseded by Decision 0049
 - [Decision 0012 — The national overview is built from our own mirror](decisions/0012-the-national-overview-is-built-from-our-own-mirror.md)
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
 - [Decision 0027 — The web app never fetches elevation, and a deploy checks the mirror first](decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.md)
-- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 3 (Proposed)
-- [Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade](decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md) (Proposed)
+- [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 3
+- [Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade](decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md)
