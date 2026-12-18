@@ -144,7 +144,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import quote
 
 # The linter's reading of a markdown link and of code, and its lists of root
@@ -362,16 +362,38 @@ def read_nav(source: Path) -> Nav:
     return nav
 
 
-def site_files(source: Path) -> list[Path]:
+def is_diagram(rel: Path) -> bool:
+    """A diagram is a .d2 file whose name doesn't start with "_"; one that
+    does is a shared piece that diagrams import."""
+    return rel.suffix == ".d2" and not rel.name.startswith("_")
+
+
+class SiteFiles(NamedTuple):
+    """What a build takes from the source, repo-relative and in order: the
+    files the site carries, and every file under docs/ d2 may read for a
+    diagram, which goes nowhere else."""
+
+    carried: list[Path]
+    drawn_from: list[Path]
+
+    @property
+    def diagrams(self) -> list[Path]:
+        return [rel for rel in self.drawn_from if is_diagram(rel)]
+
+
+def site_files(source: Path) -> SiteFiles:
     """Repo-relative paths of everything the site is built from: the root
     docs, then what docs/ holds that the site carries, without its scripts,
-    its scaffolding templates and nav.toml. nav.toml doesn't decide what is
-    in the site, only its order. Raises SourceError naming every symbolic
-    link, every name outside the safe set and everything that is neither a
-    regular file nor a folder among what it takes, or at once on the first
-    thing over a cap."""
+    its scaffolding templates and nav.toml, and beside them each .d2 and
+    image under docs/ that d2 may read. nav.toml doesn't decide what is in
+    the site, only its order. Raises SourceError naming every symbolic link,
+    every name outside the safe set and everything that is neither a regular
+    file nor a folder among what it takes, or at once on the first thing over
+    a cap. A file only d2 reads is read, and its size checked, only by a
+    build that renders a diagram."""
     problems: list[str] = []
     files: list[Path] = []
+    drawn_from: list[Path] = []
     taken = 0
 
     def refuse(rel: Path, kind: str) -> None:
@@ -424,6 +446,8 @@ def site_files(source: Path) -> list[Path]:
             elif kind == "file":
                 if name not in TEMPLATE_NAMES and child.suffix in CARRIED:
                     take_file(child, size)
+                if child.suffix in DIAGRAM_INPUTS:
+                    drawn_from.append(child)
             else:
                 refuse(child, kind)
 
@@ -436,33 +460,7 @@ def site_files(source: Path) -> list[Path]:
         refuse(DOCS, kind)
     if problems:
         raise SourceError(problems)
-    return files
-
-
-def diagram_sources(source: Path) -> tuple[list[Path], list[Path]]:
-    """The diagrams under docs/, each a .d2 file whose name doesn't start
-    with "_", and every file d2 may be given beside them: each .d2, shared
-    pieces included, and each image. Repo-relative, in order. site_files has
-    walked docs/ first and refused what it would, so this walk skips only
-    what that one skips and reads no file."""
-    found: list[Path] = []
-
-    def walk(rel: Path) -> None:
-        assert len(rel.parts) <= MAX_DEPTH, "site_files refuses a deeper tree"
-        for name in sorted(entry.name for entry in (source / rel).iterdir()):
-            child = rel / name
-            if name.startswith(".") or child == DOCS / "scripts" or not fit_name(name):
-                continue
-            kind, _ = classify(source / child)
-            if kind == "dir":
-                walk(child)
-            elif kind == "file" and child.suffix in DIAGRAM_INPUTS:
-                found.append(child)
-
-    if classify(source / DOCS)[0] == "dir":
-        walk(DOCS)
-    drawn = [rel for rel in found if rel.suffix == ".d2" and not rel.name.startswith("_")]
-    return drawn, found
+    return SiteFiles(carried=files, drawn_from=drawn_from)
 
 
 def unfit_target(target: str) -> str | None:
@@ -905,7 +903,6 @@ def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str
     not a diagram uses it. Raises DiagramError naming every diagram that
     fails, and writes nothing into `src` unless every one rendered and
     passed svg_problems."""
-    assert set(drawn) <= set(inputs), "every diagram is among what d2 is given"
     rendered: dict[Path, bytes] = {}
     problems: list[str] = []
     with tempfile.TemporaryDirectory(prefix="build-book-diagrams-") as work:
@@ -966,18 +963,11 @@ def write_marker(out: Path) -> None:
         file.write("Made by docs/scripts/build-book.py, which clears and rewrites what it built here.\n")
 
 
-def build(
-    how: Build,
-    source: Path,
-    files: list[Path],
-    texts: dict[Path, str],
-    summary: str,
-    diagrams: tuple[list[Path], list[Path]],
-) -> int:
+def build(how: Build, source: Path, tree: SiteFiles, texts: dict[Path, str], summary: str) -> int:
     """Assemble mdBook's source, render the diagrams into it, run mdBook, and
-    check the site. `texts` holds each page's text, read once, and `diagrams`
-    what diagram_sources gave. A site that fails a check is removed."""
-    drawn, inputs = diagrams
+    check the site. `tree` is what site_files gave, and `texts` holds each
+    page's text, read once. A site that fails a check is removed."""
+    drawn = tree.diagrams
     out = how.src.parent
     out.mkdir(parents=True, exist_ok=True)
     write_marker(out)
@@ -985,14 +975,14 @@ def build(
         shutil.rmtree(folder, ignore_errors=True)
     if drawn:
         assert how.d2 is not None, "run finds d2 when there is a diagram"
-        render_diagrams(source, drawn, inputs, how.d2, how.src)
+        render_diagrams(source, drawn, tree.drawn_from, how.d2, how.src)
 
     # A diagram's SVG is among the paths the site holds before any link is
     # rewritten, so a link to one stays relative whatever lies beside its
     # source. It isn't among the files copied from the source.
-    staged = set(files) | {rel.with_suffix(".svg") for rel in drawn}
+    staged = set(tree.carried) | {rel.with_suffix(".svg") for rel in drawn}
     probe = functools.cache(functools.partial(unfollowed_kind, source))
-    for rel in files:
+    for rel in tree.carried:
         dest = how.src / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         if rel in texts:
@@ -1081,8 +1071,8 @@ def run(args: argparse.Namespace) -> int:
     config = tomllib.loads((REPO / "book.toml").read_text(encoding="utf-8"))
     folders = None if args.check else output_folders(config, args.out.resolve(), source)
 
-    files = site_files(source)
-    texts = {page: read_text(source, page) for page in files if page.suffix == ".md"}
+    tree = site_files(source)
+    texts = {page: read_text(source, page) for page in tree.carried if page.suffix == ".md"}
     problems = [problem for page, text in texts.items() for problem in page_problems(page, text)]
     if problems:
         raise SourceError(problems)
@@ -1102,11 +1092,11 @@ def run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
-    diagrams = diagram_sources(source)
-    d2 = shutil.which("d2") if diagrams[0] else None
-    if diagrams[0] and d2 is None:
+    drawn = tree.diagrams
+    d2 = shutil.which("d2") if drawn else None
+    if drawn and d2 is None:
         raise DiagramError(
-            [f"{shown(rel)} is a diagram, and d2 isn't installed (https://d2lang.com)" for rel in diagrams[0]]
+            [f"{shown(rel)} is a diagram, and d2 isn't installed (https://d2lang.com)" for rel in drawn]
         )
     src, site = folders
     repo_url = config["output"]["html"]["git-repository-url"].rstrip("/")
@@ -1119,7 +1109,7 @@ def run(args: argparse.Namespace) -> int:
         title=args.title,
         d2=str(Path(d2).absolute()) if d2 else None,
     )
-    return build(how, source, files, texts, summary, diagrams)
+    return build(how, source, tree, texts, summary)
 
 
 if __name__ == "__main__":

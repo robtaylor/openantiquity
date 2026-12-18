@@ -313,13 +313,14 @@ BUILDER_INPUTS = [
 
 def test_every_file_the_builder_reads_counts_as_a_change_to_the_docs() -> None:
     """The rule is a list of names that `main` holds, so it is held here to what the builder takes from
-    this checkout: every file it copies into the site, and its own inputs."""
+    this checkout: every file it copies into the site or gives d2, and its own inputs."""
     scripts = REPO_ROOT / "docs" / "scripts"
     # The builder imports doctool from beside itself, as `uv run` gives it.
     if str(scripts) not in sys.path:
         sys.path.insert(0, str(scripts))
     builder = load_script(scripts / "build-book.py")
-    copied = [path.as_posix() for path in builder.site_files(REPO_ROOT)]
+    taken = builder.site_files(REPO_ROOT)
+    copied = [path.as_posix() for path in {*taken.carried, *taken.drawn_from}]
     assert len(copied) > 100, "the builder copied fewer files than the site has"
     assert all((REPO_ROOT / name).is_file() for name in BUILDER_INPUTS)
     missed = [name for name in [*copied, *BUILDER_INPUTS] if not docs_preview.builds_the_site(name)]

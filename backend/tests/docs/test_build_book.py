@@ -187,7 +187,7 @@ def listing(root: Path) -> list[tuple[str, bool]]:
 
 
 def titles_of(source: Path) -> dict[Path, str]:
-    pages = [f for f in book.site_files(source) if f.suffix == ".md"]
+    pages = [f for f in book.site_files(source).carried if f.suffix == ".md"]
     return {page: book.title_of((source / page).read_text(), page) for page in pages}
 
 
@@ -252,7 +252,7 @@ def test_a_nav_whose_titles_are_a_list_fails_the_check_naming_the_key(tmp_path: 
 
 def test_the_sidebar_brings_every_page_of_a_directory_and_leaves_templates_out(tmp_path: Path) -> None:
     source = make_tree(tmp_path)
-    files = book.site_files(source)
+    files = book.site_files(source).carried
     assert Path("docs/decisions/0000-template.md") not in files
     assert Path("docs/decisions/archive/.gitkeep") not in files
     assert Path("docs/scripts/tool.py") not in files
@@ -312,7 +312,7 @@ def test_check_passes_on_the_repository_as_it_is() -> None:
 
 def test_every_page_the_site_stages_is_one_the_linter_checks() -> None:
     """The site adds only the root documents doctool.py's upstream list lacks, and names them."""
-    staged = {f for f in book.site_files(REPO_ROOT) if f.suffix == ".md"}
+    staged = {f for f in book.site_files(REPO_ROOT).carried if f.suffix == ".md"}
     layout = doctool.Layout(root=REPO_ROOT, docs=REPO_ROOT / "docs")
     linted = {p.relative_to(REPO_ROOT) for p in layout.markdown_files()}
     extra = {Path(name) for name in book.SITE_ROOT_DOCS if name not in doctool.ROOT_DOCS}
@@ -453,7 +453,7 @@ def test_what_isnt_raw_html_passes(tmp_path: Path, text: str) -> None:
 
 
 def rewrite(source: Path, page: str, text: str, ref: str = "main") -> str:
-    staged = set(book.site_files(source))
+    staged = set(book.site_files(source).carried)
     return book.rewrite_links(text, Path(page), staged, source, REPO_URL, ref)
 
 
@@ -486,7 +486,7 @@ def test_a_link_to_a_file_the_site_carries_is_kept(tmp_path: Path) -> None:
 
 def test_a_json_file_is_not_carried_and_a_link_to_it_points_at_github(tmp_path: Path) -> None:
     source = make_tree(tmp_path, {"docs/vectors.json": "[]\n"})
-    assert Path("docs/vectors.json") not in book.site_files(source)
+    assert Path("docs/vectors.json") not in book.site_files(source).carried
     assert (
         rewrite(source, "docs/guide.md", "[v](vectors.json)")
         == f"[v]({REPO_URL}/blob/main/docs/vectors.json)"

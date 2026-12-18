@@ -112,9 +112,9 @@ def test_the_diagrams_are_the_d2_files_under_docs_but_shared_pieces_and_d2_reads
             "outside.d2": DIAGRAM,
         },
     )
-    drawn, inputs = book.diagram_sources(source)
-    assert drawn == [Path("docs/diagrams/flow.d2"), Path("docs/other/deep/steps.d2")]
-    assert inputs == [
+    found = book.site_files(source)
+    assert found.diagrams == [Path("docs/diagrams/flow.d2"), Path("docs/other/deep/steps.d2")]
+    assert found.drawn_from == [
         Path("docs/diagrams/_style.d2"),
         Path("docs/diagrams/flow.d2"),
         Path("docs/diagrams/icon.png"),
@@ -128,16 +128,16 @@ def test_a_tree_of_shared_pieces_and_images_lists_no_diagram_and_each_file_d2_co
     tmp_path: Path,
 ) -> None:
     source = make_tree(tmp_path, {"docs/map.png": "png", "docs/diagrams/_style.d2": "# shared\n"})
-    drawn, inputs = book.diagram_sources(source)
-    assert drawn == []
-    assert inputs == [Path("docs/diagrams/_style.d2"), Path("docs/map.png")]
+    found = book.site_files(source)
+    assert found.diagrams == []
+    assert found.drawn_from == [Path("docs/diagrams/_style.d2"), Path("docs/map.png")]
 
 
 def test_the_site_carries_no_d2_source_and_no_svg_from_the_source(tmp_path: Path) -> None:
     source = make_tree(
         tmp_path, {"docs/diagrams/flow.d2": DIAGRAM, "docs/diagrams/flow.svg": STRAY, "docs/map.svg": STRAY}
     )
-    carried = book.site_files(source)
+    carried = book.site_files(source).carried
     assert not [rel for rel in carried if rel.suffix in (".d2", ".svg")]
 
 
@@ -877,12 +877,12 @@ def test_an_ordinary_diagram_d2_renders_passes_the_check(tmp_path: Path) -> None
 
 @needs_d2
 def test_every_diagram_in_the_docs_renders_and_passes_the_check(tmp_path: Path) -> None:
-    drawn, inputs = book.diagram_sources(REPO_ROOT)
-    assert drawn, "the docs hold at least one diagram, so the path is used"
-    found = shutil.which("d2")
-    assert found is not None
-    book.render_diagrams(REPO_ROOT, drawn, inputs, str(Path(found).absolute()), tmp_path)
-    for rel in drawn:
+    found = book.site_files(REPO_ROOT)
+    assert found.diagrams, "the docs hold at least one diagram, so the path is used"
+    d2 = shutil.which("d2")
+    assert d2 is not None
+    book.render_diagrams(REPO_ROOT, found.diagrams, found.drawn_from, str(Path(d2).absolute()), tmp_path)
+    for rel in found.diagrams:
         assert (tmp_path / rel.with_suffix(".svg")).is_file(), rel
 
 
