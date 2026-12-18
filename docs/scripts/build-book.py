@@ -130,8 +130,9 @@ from doctool import (
 REPO = Path(__file__).resolve().parents[2]
 DOCS = Path("docs")
 NAV = DOCS / "nav.toml"
-# doctool.py is a copy of an upstream file, kept as upstream has it, and its
-# list of root documents has no SECURITY.md.
+# doctool.py is a copy of an upstream file, kept as upstream has it but for
+# is_rendered_diagram and its one use, as the owner's tortok repository has
+# them (Decision 0058). Its list of root documents has no SECURITY.md.
 SITE_ROOT_DOCS = (*ROOT_DOCS, "SECURITY.md")
 CARRIED = frozenset({".md", ".png", ".jpg", ".jpeg", ".gif", ".webp"})
 MAX_FILE_BYTES = 1 << 20

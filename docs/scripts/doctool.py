@@ -305,12 +305,19 @@ class Report:
             print(f"{self.layout.rel(f.path)}:{f.line}: {f.severity} {f.code} {f.message}")
 
 
+def is_rendered_diagram(target: Path) -> bool:
+    """A diagram's .svg is rendered from the .d2 beside it by the docs build
+    and isn't committed, so a link to one holds when its source is there. A
+    .d2 whose name starts with "_" is a shared piece, and is not rendered."""
+    return target.suffix == ".svg" and not target.name.startswith("_") and target.with_suffix(".d2").is_file()
+
+
 def lint_markdown(layout: Layout, report: Report) -> None:
     """Broken relative links, and table headers with no rows (e.g. a duplicated header)."""
     for path in layout.markdown_files():
         text = layout.text(path)
         for span, target in local_links(text, path.parent):
-            if not target.exists():
+            if not target.exists() and not is_rendered_diagram(target):
                 report.add(path, line_of(text, span.start), "L001", f"broken link: {span.text}")
         lines = text.splitlines()
         _, in_fence = code_mask(text)
