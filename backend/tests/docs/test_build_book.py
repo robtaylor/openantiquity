@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 
+from tests.docs.tools import REQUIRED, needs_d2, needs_mdbook
 from tests.infra.support import REPO_ROOT, install_stand_in, load_script, run_main
 
 SCRIPTS = REPO_ROOT / "docs" / "scripts"
@@ -34,64 +35,50 @@ book: Any = load_script(SCRIPT)
 doctool: Any = load_script(SCRIPTS / "doctool.py")
 
 REPO_URL = tomllib.loads((REPO_ROOT / "book.toml").read_text())["output"]["html"]["git-repository-url"]
-REQUIRE_MDBOOK = "DOCS_REQUIRE_MDBOOK"
 
 
-@pytest.fixture
-def mdbook_installed() -> None:
-    """Skips the test where mdBook isn't installed, and fails it where the run says it must be.
-
-    Both are read as the test starts, not when this file is loaded. CI's Docs job installs mdBook and
-    sets the variable to `1`, so a missing mdBook fails that job. No other value counts.
-    """
-    if shutil.which("mdbook") is not None:
-        return
-    if os.environ.get(REQUIRE_MDBOOK) == "1":
-        pytest.fail(f"mdbook isn't on the PATH, and {REQUIRE_MDBOOK}=1 says this run must have it")
-    pytest.skip("mdbook isn't installed here, so the checks only a full build makes go untested")
-
-
-needs_mdbook = pytest.mark.usefixtures("mdbook_installed")
-
-
+@pytest.mark.parametrize("program", sorted(REQUIRED))
 @pytest.mark.parametrize(
     ("found", "require", "outcome"),
     [
         (True, None, "runs"),
         (True, "1", "runs"),
-        (False, None, "skipped: mdbook isn't installed here"),
+        (False, None, "skipped: {program} isn't installed here"),
         # Only the value `1` requires it.
-        (False, "0", "skipped: mdbook isn't installed here"),
-        (False, "true", "skipped: mdbook isn't installed here"),
-        (False, " 1", "skipped: mdbook isn't installed here"),
-        # CI's Docs job, should its install step stop putting mdBook on the path.
-        (False, "1", "failed: mdbook isn't on the PATH, and DOCS_REQUIRE_MDBOOK=1 says"),
+        (False, "0", "skipped: {program} isn't installed here"),
+        (False, "true", "skipped: {program} isn't installed here"),
+        (False, " 1", "skipped: {program} isn't installed here"),
+        # CI's Docs job, should its install step stop putting the program on the path.
+        (False, "1", "failed: {program} isn't on the PATH, and {variable}=1 says"),
     ],
 )
-def test_a_test_that_needs_mdbook_runs_skips_or_fails_by_where_it_is(
+def test_a_test_that_needs_a_program_runs_skips_or_fails_by_where_it_is(
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    program: str,
     found: bool,
     require: str | None,
     outcome: str,
 ) -> None:
-    """What the mark does to a test, with or without `mdbook` on the path and the variable.
+    """What a tool's mark does to a test, with or without the program on the path and its variable.
 
     A skip and a failure are both caught here and named, so a mark that skipped where it should fail
     can't show as a skip of this test.
     """
+    variable = REQUIRED[program]
     folder = tmp_path / "bin"
     folder.mkdir()
     if found:
-        install_stand_in(folder, "mdbook", "#!/bin/sh\n")
+        install_stand_in(folder, program, "#!/bin/sh\n")
     monkeypatch.setenv("PATH", str(folder))
     if require is None:
-        monkeypatch.delenv(REQUIRE_MDBOOK, raising=False)
+        monkeypatch.delenv(variable, raising=False)
     else:
-        monkeypatch.setenv(REQUIRE_MDBOOK, require)
-    assert needs_mdbook.mark.name == "usefixtures"
-    (named,) = needs_mdbook.mark.args
+        monkeypatch.setenv(variable, require)
+    mark = {"mdbook": needs_mdbook, "d2": needs_d2}[program].mark
+    assert mark.name == "usefixtures"
+    (named,) = mark.args
 
     try:
         request.getfixturevalue(named)
@@ -102,7 +89,7 @@ def test_a_test_that_needs_mdbook_runs_skips_or_fails_by_where_it_is(
     else:
         did = "runs"
 
-    assert did.startswith(outcome), did
+    assert did.startswith(outcome.format(program=program, variable=variable)), did
 
 
 NAV = """\

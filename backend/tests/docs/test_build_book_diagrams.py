@@ -20,16 +20,8 @@ from typing import Any
 
 import pytest
 
-from tests.docs.test_build_book import (
-    book,
-    build,
-    check,
-    doctool,
-    fake_mdbook,
-    make_tree,
-    mdbook_installed,  # noqa: F401 -- the fixture `needs_mdbook` names
-    needs_mdbook,
-)
+from tests.docs.test_build_book import book, build, check, doctool, fake_mdbook, make_tree
+from tests.docs.tools import needs_d2, needs_mdbook
 from tests.infra.support import REPO_ROOT, install_stand_in
 
 DIAGRAM = "a: Alpha\nb: Beta\na -> b: goes to\n"
@@ -189,74 +181,6 @@ def test_a_link_to_a_diagram_stays_relative_whatever_lies_beside_its_source(
 
 
 # The builder renders (WS5, step 3)
-
-REQUIRE_D2 = "DOCS_REQUIRE_D2"
-
-
-@pytest.fixture
-def d2_installed() -> None:
-    """Skips the test where d2 isn't installed, and fails it where the run says it must be.
-
-    Both are read as the test starts. CI's Docs job installs d2 and sets the variable to `1`, so a
-    missing d2 fails that job. No other value counts.
-    """
-    if shutil.which("d2") is not None:
-        return
-    if os.environ.get(REQUIRE_D2) == "1":
-        pytest.fail(f"d2 isn't on the PATH, and {REQUIRE_D2}=1 says this run must have it")
-    pytest.skip("d2 isn't installed here, so the tests that render a diagram go untested")
-
-
-needs_d2 = pytest.mark.usefixtures("d2_installed")
-
-
-@pytest.mark.parametrize(
-    ("found", "require", "outcome"),
-    [
-        (True, None, "runs"),
-        (True, "1", "runs"),
-        (False, None, "skipped: d2 isn't installed here"),
-        # Only the value `1` requires it.
-        (False, "0", "skipped: d2 isn't installed here"),
-        (False, "true", "skipped: d2 isn't installed here"),
-        (False, " 1", "skipped: d2 isn't installed here"),
-        # CI's Docs job, should its install step stop putting d2 on the path.
-        (False, "1", "failed: d2 isn't on the PATH, and DOCS_REQUIRE_D2=1 says"),
-    ],
-)
-def test_a_test_that_needs_d2_runs_skips_or_fails_by_where_it_is(
-    request: pytest.FixtureRequest,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    found: bool,
-    require: str | None,
-    outcome: str,
-) -> None:
-    """A skip and a failure are both caught here and named, so a mark that skipped where it should fail
-    can't show as a skip of this test."""
-    folder = tmp_path / "bin"
-    folder.mkdir()
-    if found:
-        install_stand_in(folder, "d2", "#!/bin/sh\n")
-    monkeypatch.setenv("PATH", str(folder))
-    if require is None:
-        monkeypatch.delenv(REQUIRE_D2, raising=False)
-    else:
-        monkeypatch.setenv(REQUIRE_D2, require)
-    assert needs_d2.mark.name == "usefixtures"
-    (named,) = needs_d2.mark.args
-
-    try:
-        request.getfixturevalue(named)
-    except pytest.skip.Exception as skipped:
-        did = f"skipped: {skipped.msg}"
-    except pytest.fail.Exception as failed:
-        did = f"failed: {failed.msg}"
-    else:
-        did = "runs"
-
-    assert did.startswith(outcome), did
-
 
 ELK = [
     "--layout=elk",
