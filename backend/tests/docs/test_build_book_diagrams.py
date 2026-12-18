@@ -781,15 +781,8 @@ def test_an_ordinary_diagram_d2_renders_passes_the_check(tmp_path: Path) -> None
     )
     found = shutil.which("d2")
     assert found is not None
-    written = tmp_path / "flow.svg"
-    done = subprocess.run(
-        [found, *ELK, str(diagrams / "flow.d2"), str(written)],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert done.returncode == 0, done.stderr
+    written = tmp_path / "rendered" / "flow.svg"
+    assert book.run_d2(found, tmp_path, FLOW, written) is None, "the builder's own call of d2"
     assert book.svg_problems(FLOW, written.read_bytes()) == []
 
 
