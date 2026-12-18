@@ -25,10 +25,46 @@ things it doesn't have:
     link to something the site doesn't hold (code, LICENSE, the JSON
     work-lists) is pointed at GitHub, at --ref.
 
-The site holds the markdown pages and raster images under docs/, and the root
-documents in SITE_ROOT_DOCS. Other files under docs/ are linked on GitHub,
-where they can be read with their history. An SVG is left out, because a
-browser runs the script one may hold.
+The site holds the markdown pages and raster images under docs/, the root
+documents in SITE_ROOT_DOCS, and the SVG the build renders for each diagram.
+Other files under docs/ are linked on GitHub, where they can be read with
+their history. An SVG from the source is left out, because a browser runs the
+script one may hold.
+
+Diagrams (Decision 0058). A diagram is a .d2 file under docs/ whose name
+doesn't start with "_"; one that does is a shared piece that diagrams import.
+A build renders each with d2 (https://d2lang.com) to <name>.svg beside where
+the diagram is in mdBook's source, and a page shows it as an image with that
+target. d2 reads copies of every .d2 and image under docs/, each read as a
+page is, in a temporary folder, and is given --bundle=false: an icon or an
+image is a file under docs/ named by a path relative to its diagram, which d2
+embeds, and nothing is fetched. d2 is found on the PATH and run by its full
+path with an environment of PATH and HOME alone, D2_SECONDS for each diagram,
+and the ELK layout with ELK_FLAGS. It writes into a second temporary folder,
+and an SVG reaches mdBook's source only once every diagram has rendered and
+passed the check below. A diagram is one board: one with layers, scenarios
+or steps, for which d2 writes a folder of SVGs, fails the build. A tree with
+no diagram needs no d2.
+
+The rendered SVG is the only SVG the site carries, because the build checks
+it. Opened at its own address an SVG is a document, and a browser runs what
+it holds. The check reads it with html.parser, as the built pages are read,
+names of elements and attributes in lower case, and fails the build for an
+SVG:
+
+  - over MAX_FILE_BYTES, or not UTF-8;
+  - with a script element, its name read without any prefix;
+  - with an attribute whose name begins "on";
+  - with an href or xlink:href that begins "javascript:" once its entities
+    are decoded, its white space and control characters removed and its
+    letters lowercased;
+  - with an image element whose href or xlink:href isn't a data: address,
+    such as an icon named by a web address, which d2 leaves as it is.
+
+html.parser isn't a parser of SVG: the check is a guard on what d2 0.9.0 was
+seen to write. d2 opens any file an import or an icon names by an absolute
+path, or by enough ".." to leave the temporary folder, so the copies bound
+what this script reads and not what d2 does.
 
 The checks. --check runs all of them and needs no mdbook; CI runs it on every
 pull request. A build runs them before mdBook does.
@@ -153,8 +189,10 @@ ELK_FLAGS = (
     "--elk-padding=[top=44,left=20,bottom=20,right=20]",
 )
 D2_SECONDS = 60
-# How many lines of d2's own messages a failed render shows.
+# How many lines of d2's own messages a failed render shows, and how much of
+# an image's address a refusal shows.
 D2_LINES = 10
+MAX_ADDRESS_SHOWN = 100
 # Written into --out by a build, so that a later one clears only a folder this
 # script made.
 MARKER = ".build-book"
@@ -764,10 +802,61 @@ def mdbook_env(src: Path, site: Path, title: str | None = None) -> dict[str, str
     return env
 
 
-def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> list[str]:
-    """Render the diagram at `rel` among `copies` to `svg`, and say why not
-    when d2 fails. d2's messages name its copies, which are shown by their
-    path in the source."""
+def squeezed(address: str) -> str:
+    """An address with its white space and control characters taken out and
+    its letters lowercased, as the check of an SVG compares it."""
+    return "".join(c for c in address if c.isprintable() and not c.isspace()).lower()
+
+
+class SvgCheck(HTMLParser):
+    """What an SVG d2 wrote holds that the site won't carry, one reason each.
+    The parser gives names of elements and attributes in lower case, and
+    attribute values with their entities decoded."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        element = tag.rpartition(":")[2]
+        if element == "script":
+            self.found.append("holds a script element")
+        for name, value in attrs:
+            if name.startswith("on"):
+                self.found.append(f"holds an attribute that handles an event: {name}")
+            if name not in ("href", "xlink:href"):
+                continue
+            address = squeezed(value or "")
+            if address.startswith("javascript:"):
+                self.found.append("holds a javascript: address")
+            elif element == "image" and not address.startswith("data:"):
+                given = (value or "")[:MAX_ADDRESS_SHOWN]
+                self.found.append(
+                    f"has an image named by {given if given.isprintable() else ascii(given)}, which d2 "
+                    "doesn't fetch: keep it as a file under docs/, named by a path relative to the diagram"
+                )
+
+
+def svg_problems(diagram: Path, data: bytes) -> list[str]:
+    """Why the site won't carry the SVG d2 wrote for `diagram`, a line for
+    each reason naming the diagram, or nothing when it may."""
+    if len(data) > MAX_FILE_BYTES:
+        return [f"{shown(diagram)}: the SVG d2 wrote is over {MAX_FILE_BYTES} bytes"]
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return [f"{shown(diagram)}: the SVG d2 wrote isn't UTF-8"]
+    check = SvgCheck()
+    check.feed(text)
+    check.close()
+    return [f"{shown(diagram)}: the SVG d2 wrote {why}" for why in check.found]
+
+
+def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> str | None:
+    """Render the diagram at `rel` among `copies` to `svg`, or say why not:
+    one problem, with up to D2_LINES of d2's own messages beneath it,
+    indented, and a count of any left out. d2's messages name its copies,
+    which are shown by their path in the source."""
     shown_rel = shown(rel)
     try:
         done = subprocess.run(
@@ -781,11 +870,18 @@ def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> list[str]:
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return [f"{shown_rel} took more than {D2_SECONDS} seconds to render"]
+        return f"{shown_rel} took more than {D2_SECONDS} seconds to render"
     if done.returncode == 0:
         if svg.is_file():
-            return []
-        return [f"{shown_rel}: d2 wrote no SVG"]
+            return None
+        if svg.with_suffix("").is_dir():
+            # d2 writes <name>/index.svg and an SVG for each board in place of
+            # <name>.svg when a diagram has layers, scenarios or steps.
+            return (
+                f"{shown_rel}: d2 wrote a folder of boards, not one SVG: "
+                "a diagram is one board, without layers, scenarios or steps"
+            )
+        return f"{shown_rel}: d2 wrote no SVG"
     said = []
     for line in (done.stderr or "").splitlines():
         # The real name first: the other can be a part of it, as /var/… is of
@@ -793,8 +889,11 @@ def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> list[str]:
         for prefix in (f"{copies.resolve()}{os.sep}", f"{copies}{os.sep}"):
             line = line.replace(prefix, "")
         if line.strip():
-            said.append(f"{shown_rel}: d2: {line if line.isprintable() else ascii(line)}")
-    return [f"{shown_rel} didn't render: d2 exited {done.returncode}", *said[:D2_LINES]]
+            said.append(f"    d2: {line if line.isprintable() else ascii(line)}")
+    left = len(said) - D2_LINES
+    if left > 0:
+        said[D2_LINES:] = [f"    … and {left} more line{'s' if left > 1 else ''} from d2"]
+    return "\n".join([f"{shown_rel} didn't render: d2 exited {done.returncode}", *said])
 
 
 def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str, src: Path) -> None:
@@ -804,7 +903,8 @@ def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str
     copied from the source and nothing is followed out of it. Each input is
     read as a page is, and one over MAX_FILE_BYTES fails the build whether or
     not a diagram uses it. Raises DiagramError naming every diagram that
-    fails, and writes nothing into `src` unless every one rendered."""
+    fails, and writes nothing into `src` unless every one rendered and
+    passed svg_problems."""
     assert set(drawn) <= set(inputs), "every diagram is among what d2 is given"
     rendered: dict[Path, bytes] = {}
     problems: list[str] = []
@@ -817,11 +917,16 @@ def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str
         for rel in drawn:
             svg = written / rel.with_suffix(".svg")
             svg.parent.mkdir(parents=True, exist_ok=True)
-            why = run_d2(d2, copies, rel, svg)
-            if why:
-                problems += why
-            else:
-                rendered[rel.with_suffix(".svg")] = svg.read_bytes()
+            failed = run_d2(d2, copies, rel, svg)
+            if failed:
+                problems.append(failed)
+                continue
+            with svg.open("rb") as file:
+                data = file.read(MAX_FILE_BYTES + 1)
+            why = svg_problems(rel, data)
+            if not why:
+                rendered[rel.with_suffix(".svg")] = data
+            problems += why
     if problems:
         raise DiagramError(problems)
     for rel, data in rendered.items():
