@@ -1,6 +1,6 @@
 # Plan — Issue agent: a maintainer's label sends an issue to an agent, and a preview shows the fix before it lands
 
-**Status:** Active. The settings, the labels, the issue forms and both credentials are in place. The look run and previews run from `main` are live, and their first runs on GitHub passed on the night of 2026-12-06. A self-test of the agent's lockdown passed on GitHub's runner on 2026-12-07. The fix run is on `main` since 2026-12-10. Its sandbox, key proxy and probe ran on GitHub's runner in trials on 2026-12-09 and 2026-12-10, and its first three runs, on two test issues on 2026-12-10, did what the design says.
+**Status:** Active. The settings, the labels, the issue forms and both credentials are in place. The look run and previews run from `main` are live, and their first runs on GitHub passed on the night of 2026-12-06. A self-test of the agent's lockdown passed on GitHub's runner on 2026-12-07. The fix run is on `main` since 2026-12-10. Its sandbox, key proxy and probe ran on GitHub's runner in trials on 2026-12-09 and 2026-12-10, and its first three runs, on two test issues on 2026-12-10, did what the design says. On 2026-12-18 the owner asked for the flow to be changed before it is run again: WS5, which is designed and not built.
 
 <!--
 Status lifecycle:
@@ -15,9 +15,9 @@ so links to and from it are repointed.
 
 ## Goal
 
-A bug or an enhancement raised on GitHub is looked at by an agent once a maintainer labels it. The agent confirms a bug with a failing test before it fixes it, and agrees the approach to an enhancement in the issue before it builds it. It pushes a branch, and for finished work opens the pull request as the project's machine account once the owner has stored that account's token. A maintainer reads the change and sends a review of its head whose first line is `/preview`, or approves it; CI and the preview then run, and the preview lets the reporter check the change before it lands.
+A bug or an enhancement raised on GitHub is looked at by an agent once a maintainer labels it. The agent confirms a bug with a failing test before it fixes it, and agrees the approach to an enhancement before it builds it: in the issue, or once WS5 is built on its plan PR. It pushes a branch, and for finished work opens the pull request as the project's machine account once the owner has stored that account's token. A maintainer reads the change and sends a review of its head whose first line is `/preview`, or approves it; CI and the preview then run, and the preview lets the reporter check the change before it lands.
 
-[Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) records what was chosen and why. It was written on 2026-12-18, and the owner accepted it that day.
+[Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) records what was chosen and why. It was written on 2026-12-18, and the owner accepted it that day. [Decision 0060](../architecture/decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) and [Decision 0061](../architecture/decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md), both proposed on 2026-12-18, add three things: a feature starts with a plan PR, the session runs `/simplify` before it commits, and it runs `/code-review` before it reports. WS5 builds them.
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ A bug or an enhancement raised on GitHub is looked at by an agent once a maintai
 - WS2 Previews run from `main`: live since the night of 2026-12-06. Every case one account can stage behaved as designed, and on 2026-12-10 a pull request from a fork, by an account with no access, deployed nothing. Its exit criteria are met. Decision 0045's condition was met on 2026-12-09.
 - WS3 The look run: live since 2026-12-06. Three test issues were answered as designed and a re-run was refused. The lockdown self-test passed on GitHub's runner on 2026-12-07. The first real issue, 56, was answered on 2026-12-09. One exit criterion is open: a run with debug logging on hasn't been tried, and it needs a repository setting.
 - WS4 The fix run: in flight. The workflow, its scripts and their tests are on `main` since 2026-12-10. After two reviews of the design that ran the agent as a Unix user of its own, every command of the agent's runs in a transient systemd unit and the key stays in a proxy on the runner's side. A third review found a way out of that sandbox through the runner's SSH server, which a trial confirmed and the hardening now closes. The fix job's steps ran end to end on GitHub's runner in a trial on 2026-12-09, with a scripted session and no secret. Six of its ten exit criteria are met, five of them by its first real runs on 2026-12-10. A seventh is met but for one part: the run opens its pull request as the machine account, and CI's jobs starting on the owner's go-ahead haven't been seen. Three are open. Since 2026-12-15 a fix run's push gets no CI and no preview until a maintainer's go-ahead names its head ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)). The `preview` label, and its wait for an unfinished fix run, which a run showed on 2026-12-10, are retired. The run on a comment on a pull request isn't built.
-- WS5 Checks and review on the agent's branch: not started.
+- WS5 The session's tools, the review and plan before code: designed on 2026-12-18, and not built. Decisions 0060 and 0061 are proposed and wait for the owner's reading. Fix runs on issues 88 and 27 that day opened pull requests 115 and 116 as the machine account. Neither had been simplified or reviewed, and the run on issue 27, an enhancement, wrote code with no plan PR first. The owner had both closed unmerged, to have WS5 before the flow is run again.
 
 ## What the review of 2026-12-06 changed
 
@@ -67,14 +67,16 @@ An independent review read the first draft of this plan against GitHub's, Fly's 
 
 1. A reporter opens an issue with the bug form.
 2. A maintainer reads it and adds `agent:look`. The agent reads the issue and the code, and answers in one comment: what it thinks is wrong, or what it needs to know. The maintainer adds the label again after the reporter replies.
-3. A maintainer adds `agent:fix`. The agent writes a test that fails for the reason the issue gives. If it can't make one fail, it says so and stops. Otherwise it fixes the code, runs the backend and frontend suites, pushes a branch under `claude/`, opens the pull request as the machine account, and leaves a comment that links it. Without the machine account's token, the comment has the link that opens the pull request instead.
+3. A maintainer adds `agent:fix`. The agent writes a test that fails for the reason the issue gives. If it can't make one fail, it says so and stops. Otherwise it fixes the code, runs the backend and frontend suites, and, once WS5 is built, runs `/simplify` on the change and `/code-review` on the branch, fixing what they raise. The run pushes a branch under `claude/`, opens the pull request as the machine account, and leaves a comment that links it. Without the machine account's token, the comment has the link that opens the pull request instead.
 4. A maintainer reads the diff and sends a review of the pull request's head whose first line is `/preview`. CI runs on that commit and its preview is made. Once the change is right, the maintainer approves it, which is a go-ahead too. A push by anyone but a maintainer waits for another go-ahead, on a pull request a maintainer opened by hand as on the machine account's. The reporter is asked to check the preview.
 5. If the reporter says it isn't right, a maintainer asks the agent again on the pull request. The agent pushes. A maintainer reads the new commit and sends another go-ahead, a `/preview` review or an approval, which starts CI on it and makes its preview.
 6. A maintainer lands the pull request as now.
 
 An enhancement follows the same steps, with one difference at step 2. The agent proposes an approach and its open questions, and `agent:fix` waits until the reporter and a maintainer have agreed the approach in the issue.
 
-**Models.** Sonnet 5.5 does the look and the fix. Opus 5.5 reviews the pull request. Fable isn't used.
+Once WS5 is built, an enhancement's approach is agreed on its plan PR instead. `agent:fix` on an issue labelled `enhancement` writes the plan alone and opens a PR of it, and `main`'s script holds every run on the issue to documents until that PR has landed. A maintainer reads the plan. To have it changed, the maintainer writes on the issue what to change and adds the label again. When it is right, the maintainer lands the plan PR, and the label after that starts the run that builds what the plan says, in a code PR of its own. A look run is still there for talking an idea over first.
+
+**Models.** Sonnet 5.5 does the look and the fix, and once WS5 is built the fix run's own review. Fable isn't used.
 
 **Every comment the agent writes says an AI wrote it.** The Usage Policy requires an agent that talks to people outside to say so.
 
@@ -95,7 +97,7 @@ The review left three questions. The owner answered yes, yes, and "whichever you
 
 ## Waiting on the owner
 
-Nothing that stops the work. The owner made a workspace and a key in the Claude Console on 2026-12-06, and the session piped the key to the `agent` environment as `ANTHROPIC_API_KEY` without reading it. The owner confirmed on 2026-12-10 that the workspace carries a spending limit, which can't be seen from here. The key never enters the sandbox, so it can't leak from a session, but a steered session can still spend through the proxy, and that limit is the one bound on how much.
+Decisions 0060 and 0061 wait for the owner's reading, and WS5 isn't built until they have read them. Until WS5's fourth step is built, `agent:fix` isn't added to an enhancement: `main`'s `CLAUDE.md` tells the agent to open a plan PR first, and the run has no outcome for that yet. Until its second step is built, a fix run can call neither skill that `CLAUDE.md` names. Nothing else stops the work. The owner made a workspace and a key in the Claude Console on 2026-12-06, and the session piped the key to the `agent` environment as `ANTHROPIC_API_KEY` without reading it. The owner confirmed on 2026-12-10 that the workspace carries a spending limit, which can't be seen from here. The key never enters the sandbox, so it can't leak from a session, but a steered session can still spend through the proxy, and that limit is the one bound on how much.
 
 One exit criterion needs something only the owner has. A look run with debug logging on needs the repository's debug setting turned on for one run, which makes every workflow's log fuller while it is on. The two that needed a second account were seen on 2026-12-10, with the machine account that [AI-written work under a machine account](ai-written-work-under-a-machine-account.md) plans, before it was given any access.
 
@@ -263,16 +265,46 @@ A workflow on `issues: labeled` for `agent:fix`, and on a maintainer's `@claude`
 - Without the machine account's token, the run opens no pull request, and its comment carries the link that does. Seen on 2026-12-10: no run opened one, and the comment after each push carried the link. With the token, the run opens the pull request as the machine account, and CI on it waits for the owner's approving review of its head. Seen on 2026-12-15, once the owner had stored the token: the fix run for issue 88 opened pull request 89 as the machine account from `claude/issue-88`, CI's `gate` passed on it and every other job was skipped. Not yet seen: CI's jobs starting on the owner's go-ahead.
 - An issue the agent can't reproduce gets a comment that says so, and no branch. Met on 2026-12-10, by issue 66.
 
-### WS5 — Checks and review on the agent's branch
+### WS5 — The session's tools, the review and plan before code
 
-**Status:** Not started.
+**Status:** Designed, not built. [Decision 0060](../architecture/decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) and [Decision 0061](../architecture/decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) are proposed, and the owner hasn't read them yet. [A spike](../architecture/decisions/spikes/can-the-fix-run-s-session-call-a-skill-and-start-sub-agents-through-the-key-proxy.md) is open on whether the session can be given the tools at all.
 
-CI for the agent's later pushes waits for a maintainer to approve it, which GitHub offers on the pull request. Nothing has to be built for that. A review by Opus 5.5 runs when the pull request opens and leaves its findings as comments. It reads the diff and runs none of it.
+The fix run's session has six tools, runs neither `/simplify` nor `/code-review`, and a run on an enhancement writes code at once. The two decisions change all three. The work comes in this order, and each step lands with its tests.
+
+1. **The spike.** Its questions come first, cheapest first: whether a version the run can pin gives a restricted session the two tools and the two skills, whether the session can be held to those skills, what such a session sends and what its log holds, whether it all holds in the sandbox on GitHub's runner, and what `/code-review` costs at its lower levels. Its decision matrix says what happens when one fails.
+2. **The session's tools and prompt.** `TOOLS` gains the two, under the names the init message gives them, and `push` holds the session to the new list and to the two skills. The prompt orders `/simplify` on a change to code after the suites pass, and `/code-review` on the branch before the report, with what they raise fixed. The proxy's lists and its count of requests take what the spike recorded.
+3. **What the run says.** `pack` reads the log for the two skills' calls, and the record hands on which ran. The report gains the agent's account of what the review raised. The comment and the pull request's body say whether the work was simplified and reviewed, and give that account under the AI notice. The log gives the session's cost.
+4. **Plan before code.** `brief` and `push` each read the issue's labels from the event the run started on, which needs no token. Each also needs to know whether a pull request from the issue's plan branch, `claude/issue-N-plan`, has been merged. On an issue labelled `enhancement` with none merged, the run is a plan run, and the brief tells the agent. The report gains the outcome `plan`. `push` pushes a plan run to the plan branch alone, holds everything pushed there to documents as CI's gate counts them, with the docs site's `docs/nav.toml`, whatever the run's outcome, and takes `plan` as its one finished outcome. `open` opens the plan PR with a body that says it is part of the issue. Once a pull request from the plan branch has been merged, a run builds from `main` on `claude/issue-N`, as a fix run does today, and until then `push` refuses that branch for the issue.
+5. **Check, then run.** The check's scripted session uses the new tools. A trial on GitHub's runner runs the whole job with scripted sessions and no secret. Then the owner adds `agent:fix` to issues 88 and 27 again.
+
+**What the build has to settle.** The documents leave these open:
+
+- `SESSION_FIELDS` keeps the tools, the MCP servers and the permission mode. Holding the session to two skills needs the skills read and checked too.
+- `session_of` and `how_it_ended` each expect one init message in the session's log. If sub-agents add their own, each has to tell them apart.
+- The scripted stand-in answers with a Bash call and a report. It has to learn a skill's call and a sub-agent's, and to answer a sub-agent's own requests.
+- `fixed` is named in five places: the `open` job's condition in the workflow, and `handed_report`, `closing_lines`, `pushed_lines` and the schema's `title` in the scripts. Each needs to know `plan`. `OUTCOMES` needs it as an outcome that may carry commits, and the rule that refuses finished work with a handoff needs to cover it.
+- The comment and the pull request's body share one limit of 60,000 bytes between the agent's summary and its account of the review.
+- The proxy passes Sonnet 5.5 and any model whose name starts `claude-haiku-`. Whether the skills' sub-agents ask for another model is for the spike to see.
+- How `brief` and `push` learn whether a pull request from the plan branch has been merged. The `fix` job's token reads the repository's contents and its issues, and `push`'s writes contents. Either each is let read pull requests, or `push` takes the answer from a step of `fix` that ended before the session started.
+- The scripts take an issue's branch from one function, `branch_of`, which `branch`, `brief`, `checked_work`, `handed_report`, `already_open`, `opened_or_found`, `look_first`, `compare_link`, `pushed_lines` and `closing_lines` each call. Each has to know the plan branch, which the ruleset's exception for `claude/` branches already covers.
+- What counts as landed: a merged pull request whose base is `main` and whose head is the plan branch in this repository. A pull request into another branch, or from a fork, doesn't count. GitHub marks one merged when its button is used or when `main` is moved to its own head, and not when a rebase elsewhere has changed the commits.
+- The answer must not change under a run, since a maintainer can land the plan while a plan run is going. The run is held to the answer read before its session started.
+- The level of `/code-review` the prompt names. The skill's own notes keep its two highest levels for when a person or the project's instructions ask for them.
+- The session's limit of 50 minutes now covers what both skills start. The spike's last question says whether it is enough.
+- What a run does when the branch already holds finished work, and what a build does when `claude/issue-N` holds commits older than the plan, as it can on an issue first labelled as a bug.
 
 **Exit criteria:**
 
-- After the agent's second push to an open pull request and a maintainer's approval, CI's result for the new commit shows on the pull request.
-- The review's comments appear on a test pull request and carry the AI notice.
+- The spike is resolved. Decision 0061 stays Proposed until then, and is rewritten first where the spike's decision matrix says so.
+- On GitHub's runner, in the sandbox, the pinned Claude Code runs `/simplify` and `/code-review` through the proxy.
+- On a real issue, the comment and the pull request say from the log that both skills ran, and give the agent's account of the review under the AI notice.
+- A scripted run whose log holds no review still pushes its work, and its comment and pull request say the work wasn't reviewed.
+- A run on an issue labelled `enhancement`, with no plan landed, writes a plan alone and opens a PR that doesn't close the issue. A scripted run of that kind that changes code is refused by `push` whatever it reports, and so is one that reports `fixed`.
+- After a maintainer has landed the plan PR, a second run builds what the plan says from `main`, and its code PR closes the issue.
+- A scripted run on such an issue is still a plan run when the only merged pull request from its plan branch went into a branch other than `main`.
+- The job's log gives the session's cost, and the first real runs' costs are written here.
+- After the agent's second push to an open pull request and a maintainer's go-ahead, CI's result for the new commit shows on the pull request.
+- Decision 0059's Status line names Decision 0061, once the fix run has moved from its point 10.
 
 ## Follow-ups, not built
 
@@ -283,7 +315,7 @@ CI for the agent's later pushes waits for a maintainer to approve it, which GitH
 - **`push` without the runner.** `agent_fix.py` takes the rules from `agent_rules.py`, and still imports `agent_runner.py` for the record `pack` writes and for delivering the brief, so the `push` job loads the code that starts processes though it starts none with it. The record's constants would sit beside the rules, and `brief --deliver` would import the runner where it needs it.
 - **A maintainer's review of the fix run's pull request reaching the agent.** A fix run is given the issue and its comments, and never the pull request's reviews or comments. So a request for changes reaches the next run only when a maintainer writes it on the issue before adding `agent:fix` again. The agent's own questions go to the issue too: a look run's answer says whether it needs the reporter or a maintainer, and a fix run can end with `needs_answer` and push nothing. The owner asked about this on 2026-12-15, and nothing is decided.
 - **A preview of the commit a maintainer read.** Built on 2026-12-13 as approve-then-label, and replaced on 2026-12-15 by the go-ahead ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)): a maintainer's review of the head that approves it or whose first line is `/preview` starts CI and the preview of that commit, and the `preview` label is retired. A maintainer's own push deploys on any branch, so a maintainer who pushes on top of agent commits they haven't read deploys those too. A go-ahead sent from a page loaded before a push names the newer commit, so a maintainer reloads first. The new path was first seen on GitHub on 2026-12-15, on the owner's own pull request 98, and not yet on an agent's: [`infra/README.md`](../../infra/README.md), "What can only be checked on the real platform", says what was seen and what is still to see. [AI-written work under a machine account](ai-written-work-under-a-machine-account.md) has the earlier rule as its WS4 and the go-ahead as its WS6.
-- **Claude Code's `--safe-mode`.** It loads no `CLAUDE.md`, skill, plugin, hook, MCP server, custom command or agent, whatever a file is called, where the path rule has to name each file. It hasn't been tried in the sandbox, and the agent would then get `main`'s `CLAUDE.md` from the prompt alone, as it does now.
+- **Claude Code's `--safe-mode`.** It loads no `CLAUDE.md`, skill, plugin, hook, MCP server, custom command or agent, whatever a file is called, where the path rule has to name each file. It hasn't been tried in the sandbox, and the agent would then get `main`'s `CLAUDE.md` from the prompt alone, as it does now. It would also take away the skills WS5 gives the session, so it no longer fits as it stands.
 - **The check provokes a compaction.** The check's session is two requests, so a beta value that only a compaction carries isn't seen there. A stand-in that reports about a million input tokens on its first answer had 2.1.337 compact, in the correctness review's run.
 - **A checker the agent can run on its commit messages.** The agent reads its messages against the rule's words. `push`'s own check as a command in the sandbox would tell it for certain.
 - **`reported` only with the unit's status 0.** `reported` is read from the session's log, which a command of the agent's may be able to write a line into. The unit's own status is on the runner's side.
@@ -301,6 +333,8 @@ CI for the agent's later pushes waits for a maintainer to approve it, which GitH
 - **The look run's comment quoted as the fix run's is.** The fix run's comment quotes the agent's summary and escapes it, so no link, image, HTML tag, mention, bare address or issue reference can form. The look run's answer isn't treated that way yet.
 - **Claude Code and pnpm pinned by hash.** The fix run installs both from npm at pinned versions, and checks no hash of what it fetched.
 - **A maintainer deleting the agent's branch during a run.** The run's push is then checked as a first run's, from `main`, and makes the branch again.
+- **The rule in `claude-project-discipline`.** The owner means to merge this project's process and agent flow with another of their projects' into the discipline both follow, which is why the rule of Decision 0060 keeps that project's words. Nothing is proposed there until the owner asks.
+- **mdBook and `d2` in the sandbox.** Neither is installed there, so a plan run can run the two checks of the docs and can't build the site or render a diagram. CI's Docs job does both once a maintainer's go-ahead names the head.
 - **A label that a refused gate leaves on.** When the gate says no, nothing removes `agent:look`, and a maintainer takes it off before adding it again.
 
 ## Phase exit criteria
@@ -308,7 +342,7 @@ CI for the agent's later pushes waits for a maintainer to approve it, which GitH
 When all of these are true, this plan closes:
 
 - [ ] One real bug has gone from an issue to a landed pull request by these steps, and its reporter or the owner checked the fix on the preview.
-- [ ] One enhancement has had its approach agreed in its issue before any code was written.
+- [ ] One enhancement has had its approach agreed by a maintainer before any code was written: in its issue, or once WS5 is built on its plan PR.
 - [x] Decision 0045's condition on who can push is met.
 - [x] The decision record is accepted, and an area doc describes the workflows as built. Met on 2026-12-18: the owner accepted Decision 0059, and [the area doc](../architecture/issue-agent.md) describes the look run and the fix run.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
@@ -316,6 +350,9 @@ When all of these are true, this plan closes:
 ## References
 
 - [Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) — what was chosen for the agent, and why
+- [Decision 0060](../architecture/decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) — which changes get a plan PR before a code PR
+- [Decision 0061](../architecture/decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) — the session's tools, `/simplify`, `/code-review`, and the plan PR in the fix run
+- [Spike](../architecture/decisions/spikes/can-the-fix-run-s-session-call-a-skill-and-start-sub-agents-through-the-key-proxy.md) — whether the session can call a skill and start sub-agents through the key proxy
 - [Decision 0045](../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — previews, and the two conditions this plan meets or waits on
 - [Pull-request previews](pull-request-previews.md) — the plan that built previews
 - [Owner actions](owner-actions.md) — the owner's list
