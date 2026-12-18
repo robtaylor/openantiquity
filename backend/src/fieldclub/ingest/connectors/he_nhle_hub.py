@@ -13,11 +13,14 @@ to it. This module registers no connector of its own.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
+
+import shapely
 
 from fieldclub.ingest.adapters import UpstreamFormatError, cache_dir
 from fieldclub.ingest.adapters.common import Feature, json_ready
@@ -98,6 +101,9 @@ class NhleLayer(Connector):
     extra_fields: ClassVar[tuple[str, ...]] = ()
     # An OGR SQL filter, for a layer where only some rows are wanted.
     where: ClassVar[str | None] = None
+    # True where the export gives one area as several rows, a part in each, with one id.
+    # The rows are joined into one record. Left False, a repeated id is an error.
+    parts_share_an_id: ClassVar[bool] = False
 
     @property
     def required_fields(self) -> tuple[str, ...]:
@@ -117,6 +123,9 @@ class NhleLayer(Connector):
                 f"geometry {info.get('geometry_type')}, missing {missing}."
             )
         self.prepare(path, info)
+        if self.parts_share_an_id:
+            yield from self.joined_parts(read_vector(path, where=self.where, bbox=bbox, info=info))
+            return
         seen: set[str] = set()
         for feature in read_vector(path, where=self.where, bbox=bbox, info=info):
             record = self.to_record(feature)
@@ -126,6 +135,15 @@ class NhleLayer(Connector):
                 )
             seen.add(record.external_id)
             yield record
+
+    def joined_parts(self, features: Iterator[Feature]) -> Iterator[RecordIn]:
+        """One record per id, in id order, so the result doesn't depend on the order of the rows."""
+        parts: dict[str, list[RecordIn]] = {}
+        for feature in features:
+            record = self.to_record(feature)
+            parts.setdefault(record.external_id, []).append(record)
+        for external_id in sorted(parts):
+            yield join_parts(parts[external_id])
 
     def prepare(self, path: Path, info: dict[str, Any]) -> None:
         """Run before the rows are read, for a layer that needs the whole file to name a row."""
@@ -163,3 +181,19 @@ class NhleLayer(Connector):
     def updated(self, properties: dict[str, Any]) -> datetime | None:
         dates = [properties[name] for name in self.date_fields if isinstance(properties[name], datetime)]
         return max(dates) if dates else None
+
+
+def join_parts(parts: list[RecordIn]) -> RecordIn:
+    """One record for rows that are parts of one area.
+
+    The shape is the union of the parts, normalised. The other fields come from
+    the part whose `raw` text sorts first, and the date is the latest of the parts,
+    so the record is the same in whatever order the parts arrive.
+    """
+    first = min(parts, key=lambda part: json.dumps(part.raw, sort_keys=True))
+    if len(parts) == 1:
+        return first
+    dates = [part.source_updated_at for part in parts if part.source_updated_at is not None]
+    first.geom = shapely.normalize(shapely.union_all([part.geom for part in parts]))
+    first.source_updated_at = max(dates) if dates else None
+    return first

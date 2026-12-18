@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import respx
+import shapely
 from geoalchemy2.shape import to_shape
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -42,7 +43,7 @@ def test_rows_sharing_an_id_are_one_record_whose_shape_holds_every_part(db: Sess
     assert len(records) == 6
     (frampton,) = [r for r in records if r.name == "Frampton"]
     # Aldbourne and Avebury are kilometres apart, so both stay as separate members.
-    assert len(to_shape(frampton.geom).geoms) == 2
+    assert shapely.get_num_geometries(to_shape(frampton.geom)) == 2
 
 
 def test_the_stored_data_does_not_depend_on_the_order_of_the_rows(db: Session, tmp_path: Path) -> None:

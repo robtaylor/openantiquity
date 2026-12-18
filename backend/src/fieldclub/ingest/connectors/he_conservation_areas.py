@@ -4,6 +4,8 @@ Work-list key `he-conservation-areas`. 8,749 polygons in EPSG:27700, 72 MB,
 collected by Historic England from the local planning authorities. It is a
 separate Hub item from the NHLE, with its own fields and no list entry pages,
 so it shares `NhleLayer` but not the NHLE's licence text, attribution or links.
+Rows with the same id are parts of one area, and are stored as one record
+whose shape holds every part.
 The count is below Historic England's own estimate of about 10,000.
 
 The layer's `UID` is not an identifier. It is 0 for 91 areas and 1 for 36
@@ -60,6 +62,8 @@ class ConservationAreas(NhleLayer):
     name_field: ClassVar[str] = "NAME"
     date_fields: ClassVar[tuple[str, ...]] = ()
     extra_fields: ClassVar[tuple[str, ...]] = ("DATE_OF_DE", "LPA")
+    # The export gives some areas as several rows, a part in each, such as Frampton in Boston.
+    parts_share_an_id: ClassVar[bool] = True
 
     def external_id(self, properties: dict[str, Any]) -> str:
         authority = str(properties["LPA"] or "").strip().lower()
