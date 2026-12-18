@@ -134,7 +134,11 @@ NAV = DOCS / "nav.toml"
 # is_rendered_diagram and its one use, as the owner's tortok repository has
 # them (Decision 0058). Its list of root documents has no SECURITY.md.
 SITE_ROOT_DOCS = (*ROOT_DOCS, "SECURITY.md")
-CARRIED = frozenset({".md", ".png", ".jpg", ".jpeg", ".gif", ".webp"})
+RASTER = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp"})
+CARRIED = frozenset({".md"}) | RASTER
+# What d2 may read beside a diagram: every .d2, shared pieces included, and
+# every image under docs/, an SVG among them. None of it goes into the site.
+DIAGRAM_INPUTS = frozenset({".d2", ".svg"}) | RASTER
 MAX_FILE_BYTES = 1 << 20
 MAX_FILES = 5000
 MAX_DEPTH = 32
@@ -378,6 +382,32 @@ def site_files(source: Path) -> list[Path]:
     if problems:
         raise SourceError(problems)
     return files
+
+
+def diagram_sources(source: Path) -> tuple[list[Path], list[Path]]:
+    """The diagrams under docs/, each a .d2 file whose name doesn't start
+    with "_", and every file d2 may be given beside them: each .d2, shared
+    pieces included, and each image. Repo-relative, in order. site_files has
+    walked docs/ first and refused what it would, so this walk skips only
+    what that one skips and reads no file."""
+    found: list[Path] = []
+
+    def walk(rel: Path) -> None:
+        assert len(rel.parts) <= MAX_DEPTH, "site_files refuses a deeper tree"
+        for name in sorted(entry.name for entry in (source / rel).iterdir()):
+            child = rel / name
+            if name.startswith(".") or child == DOCS / "scripts" or not fit_name(name):
+                continue
+            kind, _ = classify(source / child)
+            if kind == "dir":
+                walk(child)
+            elif kind == "file" and child.suffix in DIAGRAM_INPUTS:
+                found.append(child)
+
+    if classify(source / DOCS)[0] == "dir":
+        walk(DOCS)
+    drawn = [rel for rel in found if rel.suffix == ".d2" and not rel.name.startswith("_")]
+    return drawn, found
 
 
 def unfit_target(target: str) -> str | None:
@@ -745,16 +775,22 @@ def write_marker(out: Path) -> None:
         file.write("Made by docs/scripts/build-book.py, which clears and rewrites what it built here.\n")
 
 
-def build(how: Build, source: Path, files: list[Path], texts: dict[Path, str], summary: str) -> int:
+def build(
+    how: Build, source: Path, files: list[Path], texts: dict[Path, str], summary: str, drawn: list[Path]
+) -> int:
     """Assemble mdBook's source, run mdBook, and check the site. `texts` holds
-    each page's text, read once. A site that fails a check is removed."""
+    each page's text, read once, and `drawn` the diagrams. A site that fails a
+    check is removed."""
     out = how.src.parent
     out.mkdir(parents=True, exist_ok=True)
     write_marker(out)
     for folder in (how.src, how.site):
         shutil.rmtree(folder, ignore_errors=True)
 
-    staged = set(files)
+    # A diagram's SVG is among the paths the site holds before any link is
+    # rewritten, so a link to one stays relative whatever lies beside its
+    # source. It isn't among the files copied from the source.
+    staged = set(files) | {rel.with_suffix(".svg") for rel in drawn}
     probe = functools.cache(functools.partial(unfollowed_kind, source))
     for rel in files:
         dest = how.src / rel
@@ -876,7 +912,8 @@ def run(args: argparse.Namespace) -> int:
         ref=args.ref,
         title=args.title,
     )
-    return build(how, source, files, texts, summary)
+    drawn, _ = diagram_sources(source)
+    return build(how, source, files, texts, summary, drawn)
 
 
 if __name__ == "__main__":
