@@ -375,6 +375,7 @@ The agent's summary is quoted, every line behind `>`, under a line that says it 
 - The artifact, `report.json` and the bundle, is uploaded before `push` checks it, and any signed-in GitHub user can download it for a day. With no key in the sandbox, it carries nothing secret.
 - The agent's branch is a stranger's code. A maintainer who checks it out and runs `pnpm install` or `uv sync` runs whatever its manifests say, as with any contributor's branch. CI runs the branch's own installs and tests. On a pull request with a branch under `claude/`, it runs once the owner's go-ahead names the head ([Testing](testing.md), "CI"), so the diff to read before sending one includes `package.json`, `pyproject.toml` and the lockfiles. On one the owner opened by hand, CI runs at once on the owner's own pushes, and waits for a go-ahead on anyone else's.
 - No unit has a memory limit, so a runaway command can exhaust the runner and end the job with no report. It ends its own run only.
+- Nothing simplifies or reviews the agent's work before the pull request opens. The session has no tool that calls a skill or starts a sub-agent, and its prompt orders the suites with the lint and type checks and no more. A run on an enhancement writes its test and its change at once, with no plan PR first. [Decision 0060](decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) and [Decision 0061](decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md), both proposed, change this, and the plan's WS5 builds them.
 
 ## The issue forms
 
@@ -444,13 +445,14 @@ The tests of `agent_runner.py` are four files, `backend/tests/infra/test_agent_r
 |---|---|---|
 | The fix run on GitHub | Three runs on 2026-12-10, on two test issues a maintainer wrote. What they showed, and what no run has shown yet, is listed below | [Plan: issue agent](../plans/issue-agent.md), WS4 |
 | The fix run on a pull request | A maintainer's `@claude` comment on the agent's pull request starts nothing | [Plan: issue agent](../plans/issue-agent.md), WS4 |
-| The machine account's token | `AGENT_PR_TOKEN` isn't set yet, so `open` opens nothing and the comment links to opening the pull request by hand. No run has opened a pull request or run CI's gate on GitHub | [`infra/README.md`](../../infra/README.md), "The machine account's token" |
 | A database role that isn't a superuser | The agent reaches the database as `fieldclub`, its superuser, so it can run a program in the container | [Plan: issue agent](../plans/issue-agent.md), follow-ups |
 | A network namespace of the sandbox's own | A unit shares the machine's, so each service listening there has to be found and stopped | [Plan: issue agent](../plans/issue-agent.md), follow-ups |
 | A bound on spending in the proxy | The proxy counts requests and not tokens, so the workspace's limit is the one bound on the amount | [Plan: issue agent](../plans/issue-agent.md), follow-ups |
 | A memory limit on the agent's units | No unit has one, so a runaway command can end the job with no report | [Plan: issue agent](../plans/issue-agent.md), follow-ups |
 | The look run's comment | The look run's answer isn't quoted the way the fix run's summary is | [Plan: issue agent](../plans/issue-agent.md), follow-ups |
-| The decision record | No decision record covers the issue agent | [Plan: issue agent](../plans/issue-agent.md), WS0 |
+| `/simplify`, `/code-review` and sub-agents in the session | The session has six tools, so it can call no skill and start no sub-agent, and its prompt names no such step. [Decision 0061](decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md), proposed, adds both | [Plan: issue agent](../plans/issue-agent.md), WS5 |
+| A review before the pull request opens | Nothing reviews the agent's work before `open`. Decision 0061 has the session run `/code-review` before it reports | [Plan: issue agent](../plans/issue-agent.md), WS5 |
+| A plan PR first for a feature | A run on an enhancement writes code at once, and the report has no outcome for a plan alone. The scripts read none of the issue's labels but the agent's own two. [Decision 0060](decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md), proposed, gives the rule, and Decision 0061 how the fix run follows it | [Plan: issue agent](../plans/issue-agent.md), WS5 |
 
 ### What GitHub's runner shows
 
@@ -505,6 +507,8 @@ What hasn't been seen on a run of the workflow itself:
 - [Decision 0037 — A problem report is public, so it carries no place finer than a one-kilometre square](decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.md), which the bug form follows.
 - [Decision 0059 — The issue agent runs in GitHub Actions on a maintainer's label, and only main's workflows read a secret](decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md): who starts a run, which workflows read a secret, the agent's token, the sandbox, the credentials and where the agent runs.
 - [Decision 0050 — A fix run's pull request is opened by the machine account, and CI on it waits for the owner's approval](decisions/0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md). Its CI rule was changed by Decision 0055.
+- [Decision 0060 — New functionality gets a plan PR before a code PR, for sessions and agents alike](decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md), which is proposed. The fix run doesn't follow it yet.
+- [Decision 0061 — The fix run's session has a session's tools and skills, and a feature starts with a plan PR](decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md), which is proposed and not built.
 - [Decision 0055 — A maintainer's go-ahead review naming the head starts a preview and CI, and the preview label is retired](decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md), which the fix run's pull request and its later pushes fall under.
 
 Reviews are read in two places: `go_ahead` in `infra/preview_pr.py`, for a preview, and CI's gate in `.github/workflows/ci.yml`, which reads the review event itself ([Testing](testing.md), "CI").

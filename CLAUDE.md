@@ -43,6 +43,8 @@ pnpm e2e
 ## Rules
 
 - Write the test first. Backend tests run against real PostGIS, never a mock database.
+- New functionality, and the other changes listed under "Plan before code" below, get a plan PR before a code PR.
+- Run `/simplify` before committing a change, and `/code-review` before opening a PR. Fix the fragility they raise rather than noting it.
 - Routers stay thin. Logic lives in `services/` and is tested without HTTP where it can be.
 - Keep to the file layout in `docs/architecture/layout-and-conventions.md`. A new top-level module needs a line there.
 - Every external dataset needs a `sources` row with licence and attribution before any of its data is stored or shown.
@@ -97,6 +99,16 @@ dated `## Amendment` blocks.
 
 Status is a claim about the code: verify it against the implementation
 before setting it.
+
+### Plan before code
+
+These changes get a plan PR before a code PR: new functionality or architecture changes, new dependencies, API or stable-contract changes, and changes that touch more than one subsystem. Bug fixes, and refactors contained in one module, go straight to a code PR. When a task meets that bar:
+
+- Write the plan, plus a Proposed decision record if it makes a choice, then stop and ask the user to approve it before writing implementation code.
+- A spike to answer an open question is fine before approval. Its results go in the plan PR; its code goes beside the spike doc or on a branch, never in `src/`.
+- Keep the plan PR and the code PR separate. The code PR links the plan and records in it where the implementation departed from it.
+
+A sub-agent whose task meets the bar stops after the plan commit and reports to its session. The issue agent opens the plan PR and stops there, as [Decision 0061](docs/architecture/decisions/0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) says. [Decision 0060](docs/architecture/decisions/0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) has the reasons.
 
 ### Plans stay true
 
