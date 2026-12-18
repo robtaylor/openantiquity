@@ -427,6 +427,7 @@ def test_a_diagram_d2_fails_on_fails_the_build_naming_it_and_keeps_nothing(
     environ, calls = stand_ins(tmp_path, monkeypatch, render=failing_d2)
     status, output = build(source, out, environ=environ)
     assert status == 1
+    assert "2 problem(s) with the diagrams" in output, "one for each diagram, whatever d2 said"
     assert "docs/diagrams/flow.d2" in output
     assert "partial render written) docs/diagrams/flow.d2: failed to bundle" in output, (
         "d2's message names the diagram by its path in the source, not the temporary folder's"
@@ -434,6 +435,26 @@ def test_a_diagram_d2_fails_on_fails_the_build_naming_it_and_keeps_nothing(
     assert not list(out.rglob("*.svg"))
     assert "PARTIAL" not in "".join(p.read_text() for p in out.rglob("*") if p.is_file())
     assert [Path(args[0]).name for args, _ in calls] == ["d2", "d2"], "mdBook never runs"
+
+
+def test_a_diagram_that_fails_is_one_problem_with_d2_s_lines_beneath_and_a_count_of_any_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def talkative(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        said = "".join(f"err: line {n}\n" for n in range(1, book.D2_LINES + 4))
+        return subprocess.CompletedProcess(args, 1, "", said)
+
+    source = make_tree(tmp_path / "repo", {"docs/guide.md": SHOWS, "docs/diagrams/flow.d2": DIAGRAM})
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=talkative)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    shown = [f"    d2: err: line {n}" for n in range(1, book.D2_LINES + 1)]
+    assert output.splitlines() == [
+        "build-book: 1 problem(s) with the diagrams:",
+        "  docs/diagrams/flow.d2 didn't render: d2 exited 1",
+        *shown,
+        "    … and 3 more lines from d2",
+    ]
 
 
 def test_a_diagram_d2_takes_too_long_over_fails_the_build_naming_it(
@@ -490,11 +511,51 @@ def test_d2_s_messages_name_a_diagram_by_its_path_in_the_source_when_its_folder_
         work = link / f"build-book-diagrams-{n:02d}"
         (work / "copies" / FLOW).parent.mkdir(parents=True)
         (work / "copies" / FLOW).write_text(DIAGRAM)
-        problems = book.run_d2("/stand-in/d2", work / "copies", FLOW, work / "rendered" / "flow.svg")
-        said = [line for line in problems if "connection missing" in line]
-        assert said == [
-            "docs/diagrams/flow.d2: d2: err: docs/diagrams/flow.d2:1:1: connection missing destination"
-        ], (n, said)
+        problem = book.run_d2("/stand-in/d2", work / "copies", FLOW, work / "rendered" / "flow.svg")
+        assert problem == (
+            "docs/diagrams/flow.d2 didn't render: d2 exited 1\n"
+            "    d2: err: docs/diagrams/flow.d2:1:1: connection missing destination"
+        ), (n, problem)
+
+
+BOARDS = "a -> b\nlayers: {\n  two: {\n    c -> d\n  }\n}\n"
+ONE_BOARD = "a diagram is one board, without layers, scenarios or steps"
+
+
+def test_a_diagram_d2_writes_a_folder_of_boards_for_fails_the_build_saying_why(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """d2 0.9.0 writes `<name>/index.svg` and an SVG for each board in place of `<name>.svg`."""
+
+    def boards(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        folder = (Path(kwargs.get("cwd") or ".") / args[-1]).with_suffix("")
+        folder.mkdir(parents=True)
+        for name in ("index.svg", "two.svg"):
+            (folder / name).write_text(PLAIN_SVG)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    source = make_tree(tmp_path / "repo", {"docs/guide.md": SHOWS, "docs/diagrams/flow.d2": BOARDS})
+    out = tmp_path / "out"
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=boards)
+    status, output = build(source, out, environ=environ)
+    assert status == 1
+    assert f"docs/diagrams/flow.d2: d2 wrote a folder of boards, not one SVG: {ONE_BOARD}" in output
+    assert not list(out.rglob("*.svg"))
+
+
+@needs_d2
+def test_d2_writes_a_folder_for_a_diagram_with_layers_and_the_builder_says_why_it_fails(
+    tmp_path: Path,
+) -> None:
+    copies = tmp_path / "copies"
+    (copies / FLOW).parent.mkdir(parents=True)
+    (copies / FLOW).write_text(BOARDS)
+    found = shutil.which("d2")
+    assert found is not None
+    problem = book.run_d2(found, copies, FLOW, tmp_path / "rendered" / "flow.svg")
+    assert problem is not None
+    assert ONE_BOARD in problem
+    assert (tmp_path / "rendered" / "flow" / "index.svg").is_file(), "as d2 0.9.0 was seen to write it"
 
 
 def test_a_file_d2_may_read_over_a_megabyte_fails_the_build_though_no_diagram_uses_it(
@@ -626,3 +687,186 @@ def test_a_diagram_with_an_icon_and_an_image_from_files_under_docs_and_a_link_sh
     shown = (out / "html" / "docs" / "diagrams" / "flow.svg").read_text()
     assert shown.count('<image href="data:image/png;base64,') == 2
     assert 'href="https://example.invalid/a"' in shown
+
+
+# The builder checks what d2 wrote (WS5, step 4)
+
+
+def svg(body: str, attributes: str = "") -> bytes:
+    return (
+        f'<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" '
+        f'xmlns:xlink="http://www.w3.org/1999/xlink"{attributes}>{body}</svg>\n'
+    ).encode()
+
+
+@pytest.mark.parametrize(
+    ("data", "why"),
+    [
+        pytest.param(svg("<script>alert(1)</script>"), "a script element", id="a script"),
+        pytest.param(svg('<SCRIPT href="x.js"/>'), "a script element", id="a script in capitals"),
+        pytest.param(svg("<svg:script>alert(1)</svg:script>"), "a script element", id="a prefixed script"),
+        pytest.param(svg("", ' onload="alert(1)"'), "an attribute that handles an event", id="onload"),
+        pytest.param(svg('<g ONCLICK="alert(1)"/>'), "an attribute that handles an event", id="ONCLICK"),
+        pytest.param(
+            svg("<rect onmouseover=alert(1) />"), "an attribute that handles an event", id="unquoted"
+        ),
+        pytest.param(svg('<a href="javascript:alert(1)"/>'), "a javascript: address", id="javascript"),
+        pytest.param(
+            svg('<a xlink:href="JaVaScRiPt:alert(1)"/>'), "a javascript: address", id="xlink, mixed"
+        ),
+        pytest.param(svg('<a href=" \tjava\nscript:x"/>'), "a javascript: address", id="white space"),
+        pytest.param(svg('<a href="&#106;avascript:x"/>'), "a javascript: address", id="an entity"),
+        pytest.param(svg('<a href="java&#x09;script:x"/>'), "a javascript: address", id="an entity tab"),
+        pytest.param(svg('<a href="javascript&colon;x"/>'), "a javascript: address", id="a named colon"),
+        pytest.param(svg('<a href="\x01java\x7fscript:x"/>'), "a javascript: address", id="controls"),
+        pytest.param(
+            svg('<image href="https://example.invalid/icon.png"/>'), "an image named by", id="a web address"
+        ),
+        pytest.param(
+            svg('<image xlink:href="http://example.invalid/i.png"/>'), "an image named by", id="xlink"
+        ),
+        pytest.param(svg('<image href="//example.invalid/i.png"/>'), "an image named by", id="no scheme"),
+        pytest.param(svg('<image href="icon.png"/>'), "an image named by", id="a relative path"),
+        pytest.param(
+            svg("<IMAGE HREF='https://example.invalid/i.png'/>"), "an image named by", id="capitals"
+        ),
+        pytest.param(
+            svg("x" * (book.MAX_FILE_BYTES + 1 - len(svg("")))),
+            f"over {book.MAX_FILE_BYTES} bytes",
+            id="one byte too big",
+        ),
+        pytest.param(b"<svg>\xff</svg>", "isn't UTF-8", id="not UTF-8"),
+    ],
+)
+def test_the_check_refuses_an_svg_that_holds_script_or_names_an_image_by_address(
+    data: bytes, why: str
+) -> None:
+    problems = book.svg_problems(FLOW, data)
+    assert len(problems) == 1, problems
+    assert problems[0].startswith("docs/diagrams/flow.d2: ")
+    assert why in problems[0]
+
+
+def test_an_image_named_by_a_web_address_is_refused_with_how_to_keep_it_as_a_file() -> None:
+    [problem] = book.svg_problems(FLOW, svg('<image href="https://example.invalid/icon.png"/>'))
+    assert "https://example.invalid/icon.png" in problem
+    assert "keep it as a file under docs/" in problem
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(
+            svg(
+                '<a href="https://example.invalid/a" xlink:href="https://example.invalid/a">'
+                "<text>on = true, onload and javascript: in a label</text></a>"
+            ),
+            id="a link and a label",
+        ),
+        pytest.param(svg('<image href="data:image/png;base64,AAAA" x="1"/>'), id="an embedded image"),
+        pytest.param(svg('<image xlink:href=" DATA:image/svg+xml;base64,AAAA"/>'), id="an embedded svg"),
+        pytest.param(svg('<a href="../guide.html#top"/><a href="#x"/><use href="#shape"/>'), id="relative"),
+        pytest.param(svg("<style>.on { fill: red } a:hover { }</style>", ' font-family="x"'), id="a style"),
+        pytest.param(svg('<g data-onwards="x" button="y" class="onion"/>'), id="names that only hold on"),
+        pytest.param(svg("x" * (book.MAX_FILE_BYTES - len(svg("")))), id="exactly the largest"),
+    ],
+)
+def test_the_check_passes_an_svg_with_links_labels_and_embedded_images(data: bytes) -> None:
+    assert book.svg_problems(FLOW, data) == []
+
+
+def test_an_svg_that_fails_the_check_fails_the_build_and_nothing_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def scripted(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        written = Path(kwargs.get("cwd") or ".") / args[-1]
+        written.parent.mkdir(parents=True, exist_ok=True)
+        written.write_bytes(svg("<script>SCRIPTED</script>") if "flow" in args[-2] else PLAIN_SVG.encode())
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    environ, calls = stand_ins(tmp_path, monkeypatch, render=scripted)
+    status, output = build(source, out, environ=environ)
+    assert status == 1
+    assert "docs/diagrams/flow.d2: the SVG d2 wrote holds a script element" in output
+    assert not list(out.rglob("*.svg")), "not even the diagram that passed"
+    assert [Path(args[0]).name for args, _ in calls] == ["d2", "d2"], "mdBook never runs"
+
+
+def test_an_svg_over_the_size_a_carried_file_may_be_fails_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def huge(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        written = Path(kwargs.get("cwd") or ".") / args[-1]
+        written.parent.mkdir(parents=True, exist_ok=True)
+        written.write_bytes(svg("x" * (2 * book.MAX_FILE_BYTES)))
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=huge)
+    status, output = build(source, out, environ=environ)
+    assert status == 1
+    assert f"docs/diagrams/flow.d2: the SVG d2 wrote is over {book.MAX_FILE_BYTES} bytes" in output
+    assert not list(out.rglob("*.svg"))
+
+
+@needs_mdbook
+@needs_d2
+@pytest.mark.parametrize(
+    ("diagram", "why"),
+    [
+        pytest.param(
+            'a: Alpha {link: "JaVaScRiPt:alert(1)"}\n', "a javascript: address", id="a javascript link"
+        ),
+        pytest.param(
+            "a: Alpha {icon: https://example.invalid/icon.png}\n",
+            "keep it as a file under docs/",
+            id="an icon named by a web address",
+        ),
+    ],
+)
+def test_a_diagram_that_reaches_a_refusal_through_d2_fails_the_build(
+    tmp_path: Path, diagram: str, why: str
+) -> None:
+    """The two refusals a source can reach: d2 writes a `javascript:` link as given, and leaves an icon's
+    web address as it is, since it is told to fetch nothing."""
+    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.d2": diagram})
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 1
+    assert "docs/diagrams/flow.d2: the SVG d2 wrote" in output
+    assert why in output
+    assert not (out / "html").exists()
+    assert not list(out.rglob("*.svg"))
+
+
+@needs_d2
+def test_an_ordinary_diagram_d2_renders_passes_the_check(tmp_path: Path) -> None:
+    """Containers, a Markdown label, a table, a sequence and a class from a shared piece, with an icon
+    from a file and a link, as d2 0.9.0 writes them."""
+    diagrams = tmp_path / "docs" / "diagrams"
+    diagrams.mkdir(parents=True)
+    (diagrams / "_style.d2").write_text("classes: {ours: {style: {fill: '#e3f0ff'; stroke: '#2f6fbd'}}}\n")
+    (diagrams / "mark.png").write_bytes(png())
+    (diagrams / "flow.d2").write_text(
+        "...@_style\n"
+        "site: Site {\n  page: Page {class: ours}\n  note: |md\n    A **Markdown** label\n  |\n}\n"
+        "rows: {\n  shape: sql_table\n  id: int {constraint: primary_key}\n  name: text\n}\n"
+        "talk: {\n  shape: sequence_diagram\n  a: Alice\n  b: Bob\n  a -> b: hello\n}\n"
+        'mark: Mark {icon: mark.png; link: "https://example.invalid/x"}\n'
+        "site.page -> rows: reads\n"
+    )
+    found = shutil.which("d2")
+    assert found is not None
+    written = tmp_path / "flow.svg"
+    done = subprocess.run(
+        [found, *ELK, str(diagrams / "flow.d2"), str(written)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert book.svg_problems(FLOW, written.read_bytes()) == []
