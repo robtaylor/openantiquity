@@ -6,10 +6,10 @@ the branch with the workflow's own token. `preview` runs when CI's run ends, dec
 `infra/docs_preview.py` whether the pull request's site may be published, fetches the site CI built as
 data, checks it, and publishes it under `pr-preview/pr-N/` or takes it away (Decision 0057). Both can
 write to the repository, so these tests hold what each may do: what starts it, what it is given, its
-steps in order and what each runs. `publish`'s install of mdBook is a copy of the Docs job's step in
-`ci.yml`, and is compared with that step, read from `ci.yml` each time. The rules every workflow keeps,
-pinned actions, no `${{ }}` in a `run` and no cache in a job that can write, are in `test_workflows.py`
-and `test_workflow_caches.py`.
+steps in order and what each runs. `publish`'s installs of mdBook and d2 are copies of the Docs job's
+steps in `ci.yml`, and are compared with those steps, read from `ci.yml` each time. The rules every
+workflow keeps, pinned actions, no `${{ }}` in a `run` and no cache in a job that can write, are in
+`test_workflows.py` and `test_workflow_caches.py`.
 """
 
 from __future__ import annotations
@@ -186,10 +186,10 @@ def test_publish_runs_for_a_push_or_by_hand_on_main_alone(contexts: dict[str, An
 
 
 def test_publish_s_steps_are_these_in_this_order_and_it_runs_no_other_script() -> None:
-    """The checkout, mdBook, uv and the list of closed pull requests are each compared whole below, so
-    none of them holds a `run` of its own. Neither the build nor the publish can be skipped, fail
+    """The checkout, mdBook, d2, uv and the list of closed pull requests are each compared whole below,
+    so none of them holds a `run` of its own. Neither the build nor the publish can be skipped, fail
     unnoticed, or run in another folder or shell."""
-    checkout, _mdbook, uv, build, closed, publish = publish_steps()
+    checkout, _mdbook, _d2, uv, build, closed, publish = publish_steps()
     assert str(checkout["uses"]).startswith("actions/checkout@")
     assert str(uv["uses"]).startswith("astral-sh/setup-uv@")
     assert build["run"] == BUILD
@@ -216,8 +216,13 @@ def test_the_mdbook_step_is_the_docs_job_s_word_for_word() -> None:
     assert publish_steps()[1] == ci_docs_step("Install mdBook")
 
 
+def test_the_d2_step_is_the_docs_job_s_word_for_word() -> None:
+    """`publish` renders `main`'s diagrams, with the d2 the Docs job renders a pull request's with."""
+    assert publish_steps()[2] == ci_docs_step("Install d2")
+
+
 def test_uv_is_ci_s_with_its_cache_off() -> None:
-    uv = publish_steps()[2]
+    uv = publish_steps()[3]
     ci_uv = ci_docs_step("astral-sh/setup-uv@")
     assert uv == {
         "uses": ci_uv["uses"],

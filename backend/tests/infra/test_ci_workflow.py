@@ -543,13 +543,16 @@ def test_the_docs_job_runs_the_tests_that_read_documents() -> None:
     assert ("uv sync --locked", "backend") in runs
     assert ("uv run pytest tests/docs", "backend") in runs
     assert "services" not in docs, "the tests that read documents need no database"
+    # mdBook and then d2 are installed first, so the tests that build a site and render a diagram run.
+    assert docs_step("Install mdBook")[0] + 1 == docs_step("Install d2")[0] < docs_step(DOCS_TESTS["run"])[0]
 
 
-# --- the Docs job's mdBook ------------------------------------------------------------------------
+# --- the Docs job's mdBook and d2 -----------------------------------------------------------------
 #
 # The Docs job installs a pinned mdBook, checked by its hash, so the tests that build a site run there
-# (the plan for the docs site, WS4). The step's lines are held exactly, and are run below as GitHub runs
-# them, against a stand-in for `curl`.
+# (the plan for the docs site, WS4), and a pinned d2 the same way, so the tests that render a diagram
+# do (WS5, Decision 0058). Each step's lines are held exactly, and are run below as GitHub runs them,
+# against a stand-in for `curl`.
 
 INSTALL_MDBOOK = r"""mkdir "$RUNNER_TEMP/mdbook-bin"
 curl --fail --silent --show-error --location \
@@ -563,10 +566,24 @@ tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
 "$RUNNER_TEMP/mdbook-bin/mdbook" --version
 echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
 """
+INSTALL_D2 = r"""mkdir "$RUNNER_TEMP/d2-bin"
+curl --fail --silent --show-error --location \
+  --proto '=https' --proto-redir '=https' --max-redirs 5 \
+  --max-time 60 --retry 2 --retry-delay 5 --max-filesize 25000000 \
+  --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+  --output "$RUNNER_TEMP/d2.tar.gz" \
+  "https://github.com/terrastruct/d2/releases/download/v${D2_VERSION}/d2-v${D2_VERSION}-linux-amd64.tar.gz"
+echo "${D2_SHA256}  ${RUNNER_TEMP}/d2.tar.gz" | sha256sum --check --strict -
+tar -xzf "$RUNNER_TEMP/d2.tar.gz" -C "$RUNNER_TEMP/d2-bin" --strip-components=2 "d2-v${D2_VERSION}/bin/d2"
+"$RUNNER_TEMP/d2-bin/d2" --version
+echo "$RUNNER_TEMP/d2-bin" >> "$GITHUB_PATH"
+"""
+# The size GitHub's record of the release gave on 2026-12-16 for d2-v0.9.0-linux-amd64.tar.gz.
+D2_ARCHIVE_BYTES = 18_020_287
 DOCS_TESTS = {
     "run": "uv run pytest tests/docs",
     "working-directory": "backend",
-    "env": {"DOCS_REQUIRE_MDBOOK": "1"},
+    "env": {"DOCS_REQUIRE_MDBOOK": "1", "DOCS_REQUIRE_D2": "1"},
 }
 
 
@@ -585,6 +602,14 @@ def names_mdbook(value: Any) -> bool:
     return any("mdbook" in text.lower() for text in strings(value))
 
 
+# d2 as a word of its own: in `D2_VERSION`, `d2-bin` or `DOCS_REQUIRE_D2`, and not inside a hash.
+D2_WORD = re.compile(r"(?<![0-9a-z])d2(?![0-9a-z])", re.IGNORECASE)
+
+
+def names_d2(value: Any) -> bool:
+    return any(D2_WORD.search(text) for text in strings(value))
+
+
 def test_the_docs_job_installs_a_pinned_mdbook_before_the_tests_that_read_documents() -> None:
     at, step = docs_step("Install mdBook")
     # No `if` and no `continue-on-error`: it always runs, and a failure of it fails the job.
@@ -598,23 +623,64 @@ def test_the_docs_job_installs_a_pinned_mdbook_before_the_tests_that_read_docume
     assert at < docs_step(DOCS_TESTS["run"])[0]
 
 
-def test_the_docs_job_s_tests_must_have_mdbook() -> None:
-    """With the variable, a test that builds a site fails there, not skips, when mdBook is missing. The
-    step has no `if` and no `continue-on-error` either."""
+def test_the_docs_job_installs_a_pinned_d2_right_after_mdbook() -> None:
+    at, step = docs_step("Install d2")
+    assert step.keys() == {"name", "shell", "env", "run"}
+    assert step["shell"] == "bash"
+    assert step["run"] == INSTALL_D2
+    assert step["env"].keys() == {"D2_VERSION", "D2_SHA256"}
+    assert re.fullmatch(r"\d+\.\d+\.\d+", step["env"]["D2_VERSION"])
+    assert re.fullmatch(r"[0-9a-f]{64}", step["env"]["D2_SHA256"])
+    assert at == docs_step("Install mdBook")[0] + 1
+
+
+def test_the_d2_step_s_limit_on_a_download_fits_the_release_s_archive() -> None:
+    """d2's archive is 18 MB, so its step has a limit of its own, with room for a later release."""
+    words = docs_step("Install d2")[1]["run"].split()
+    limit = int(words[words.index("--max-filesize") + 1])
+    assert D2_ARCHIVE_BYTES < limit <= 2 * D2_ARCHIVE_BYTES
+
+
+def test_the_docs_job_s_tests_must_have_mdbook_and_d2() -> None:
+    """With the variables, a test that builds a site or renders a diagram fails there, not skips, when
+    mdBook or d2 is missing. The step has no `if` and no `continue-on-error` either."""
     assert docs_step(DOCS_TESTS["run"])[1] == DOCS_TESTS
 
 
-def test_nothing_else_in_ci_installs_mdbook_or_requires_it() -> None:
-    """No other step does, and neither do a job's or the workflow's own settings, which reach every
-    step under them."""
-    ours = {docs_step("Install mdBook")[0], docs_step(DOCS_TESTS["run"])[0]}
-    assert not names_mdbook({key: value for key, value in workflow().items() if key != "jobs"})
+def outside_its_steps(names: Any, ours: set[int]) -> None:
+    """No step of CI but the Docs job's at `ours` holds what `names` finds, and neither do a job's or the
+    workflow's own settings, which reach every step under them."""
+    assert not names({key: value for key, value in workflow().items() if key != "jobs"})
     for name, job in jobs(workflow()).items():
-        assert not names_mdbook({key: value for key, value in job.items() if key != "steps"}), name
+        assert not names({key: value for key, value in job.items() if key != "steps"}), name
         for at, step in enumerate(steps(workflow(), name)):
             if name == "docs" and at in ours:
                 continue
-            assert not names_mdbook(step), (name, at)
+            assert not names(step), (name, at)
+
+
+def test_nothing_else_in_ci_installs_mdbook_or_requires_it() -> None:
+    outside_its_steps(names_mdbook, {docs_step("Install mdBook")[0], docs_step(DOCS_TESTS["run"])[0]})
+
+
+def test_nothing_else_in_ci_installs_d2_or_requires_it() -> None:
+    outside_its_steps(names_d2, {docs_step("Install d2")[0], docs_step(DOCS_TESTS["run"])[0]})
+
+
+@pytest.mark.parametrize(
+    ("text", "named"),
+    [
+        ("D2_VERSION", True),
+        ("$RUNNER_TEMP/d2-bin", True),
+        ("DOCS_REQUIRE_D2", True),
+        ("Install d2", True),
+        ("actions/checkout@3d2c42e5aac5ba805825da76410c181273ba90b1", False),
+        ("a0d2", False),
+        ("d21", False),
+    ],
+)
+def test_the_reader_of_d2_finds_the_word_and_not_a_hash(text: str, named: bool) -> None:
+    assert names_d2(text) is named
 
 
 def test_the_docs_job_caches_no_mdbook() -> None:
@@ -762,6 +828,9 @@ exit "${CURL_STATUS:-0}"
 """
 STAND_IN_MDBOOK = "#!/bin/sh\necho 'mdbook v1.2.3 (a stand-in)'\n"
 BROKEN_MDBOOK = "#!/bin/sh\nexit 1\n"
+STAND_IN_D2 = "#!/bin/sh\necho 'v1.2.3 (a stand-in d2)'\n"
+# Each install step by its name: the folder it makes under RUNNER_TEMP, and the start of its pins' names.
+INSTALLS = {"Install mdBook": ("mdbook-bin", "MDBOOK"), "Install d2": ("d2-bin", "D2")}
 
 
 def archive(members: dict[str, str]) -> bytes:
@@ -777,6 +846,15 @@ def archive(members: dict[str, str]) -> bytes:
 
 
 GOOD_ARCHIVE = archive({"mdbook": STAND_IN_MDBOOK})
+# d2's release holds the program at d2-v<version>/bin/d2, beside its manual and scripts.
+D2_RELEASE = archive(
+    {
+        "d2-v1.2.3/README.md": "# d2\n",
+        "d2-v1.2.3/bin/d2": STAND_IN_D2,
+        "d2-v1.2.3/man/d2.1": "d2\n",
+        "d2-v1.2.3/scripts/install.sh": "#!/bin/sh\n",
+    }
+)
 
 
 class Ran(NamedTuple):
@@ -786,16 +864,23 @@ class Ran(NamedTuple):
     temp: Path
     # The words `curl` was given, or None when it was never run.
     asked: list[str] | None
-    # The names in the folder for mdBook, or None when there is no folder.
+    # The names in the folder the step makes, or None when there is no folder.
     holds: list[str] | None
     path_lines: str
 
 
 def run_install_step(
-    tmp_path: Path, served: bytes | None, *, sha256: str | None = None, curl_status: int = 0
+    tmp_path: Path,
+    served: bytes | None,
+    *,
+    sha256: str | None = None,
+    curl_status: int = 0,
+    step: str = "Install mdBook",
 ) -> Ran:
-    """Run the step's own text as GitHub runs a step whose shell is `bash`, with a stand-in `curl` that
-    hands over `served`. The pin is `sha256`, or the hash of `served` when none is given."""
+    """Run the Docs job's install step named `step`, its own text, as GitHub runs a step whose shell is
+    `bash`, with a stand-in `curl` that hands over `served`. The version is 1.2.3, and the pin is
+    `sha256`, or the hash of `served` when none is given."""
+    folder_name, pin = INSTALLS[step]
     if shutil.which("sha256sum") is None:
         pytest.skip("sha256sum isn't installed here; GitHub's runners have it")
     bin_dir = tmp_path / "bin"
@@ -811,15 +896,14 @@ def run_install_step(
         sha256 = hashlib.sha256(served or b"").hexdigest()
     github_path = tmp_path / "github-path"
     script = tmp_path / "step.sh"
-    script.write_text(docs_step("Install mdBook")[1]["run"])
+    script.write_text(docs_step(step)[1]["run"])
     done = subprocess.run(
         ["bash", "--noprofile", "--norc", "-eo", "pipefail", str(script)],
         env=script_env(
             bin_dir,
             RUNNER_TEMP=str(temp),
             GITHUB_PATH=str(github_path),
-            MDBOOK_VERSION="1.2.3",
-            MDBOOK_SHA256=sha256,
+            **{f"{pin}_VERSION": "1.2.3", f"{pin}_SHA256": sha256},
             CURL_LOG=str(log),
             CURL_ARCHIVE=str(handed) if served is not None else "",
             CURL_STATUS=str(curl_status),
@@ -829,7 +913,7 @@ def run_install_step(
         check=False,
         timeout=60,
     )
-    folder = temp / "mdbook-bin"
+    folder = temp / folder_name
     return Ran(
         done=done,
         temp=temp,
@@ -889,6 +973,60 @@ def test_the_step_refuses_a_folder_that_is_already_there(tmp_path: Path) -> None
     planted.write_text("#!/bin/sh\n")
 
     step = run_install_step(tmp_path, GOOD_ARCHIVE)
+
+    assert step.done.returncode != 0, step.done
+    assert step.path_lines == ""
+    assert step.asked is None, "nothing was downloaded"
+    assert step.holds == ["git"]
+
+
+def test_the_d2_step_unpacks_the_one_program_into_a_folder_of_its_own_and_puts_that_on_the_path(
+    tmp_path: Path,
+) -> None:
+    """The release's manual and scripts stay in the archive."""
+    step = run_install_step(tmp_path, D2_RELEASE, step="Install d2")
+
+    assert step.done.returncode == 0, step.done
+    assert step.holds == ["d2"]
+    assert step.path_lines == f"{step.temp}/d2-bin\n"
+    assert "v1.2.3 (a stand-in d2)" in step.done.stdout, "the log records the version that runs"
+    assert step.asked is not None
+    assert step.asked[-1] == (
+        "https://github.com/terrastruct/d2/releases/download/v1.2.3/d2-v1.2.3-linux-amd64.tar.gz"
+    )
+    assert step.asked[step.asked.index("--output") + 1] == f"{step.temp}/d2.tar.gz"
+
+
+@pytest.mark.parametrize(
+    ("served", "sha256", "curl_status", "holds"),
+    [
+        pytest.param(D2_RELEASE, "0" * 64, 0, [], id="another hash: nothing is unpacked"),
+        pytest.param(None, None, 22, [], id="curl fails and gives nothing"),
+        pytest.param(D2_RELEASE, None, 18, [], id="curl fails after the whole archive arrived"),
+        pytest.param(archive({"d2": STAND_IN_D2}), None, 0, [], id="the program at the archive's top"),
+        pytest.param(archive({"d2-v9.9.9/bin/d2": STAND_IN_D2}), None, 0, [], id="another version's folder"),
+        pytest.param(
+            archive({"d2-v1.2.3/bin/d2": BROKEN_MDBOOK}), None, 0, ["d2"], id="a program that can't run"
+        ),
+    ],
+)
+def test_the_d2_step_fails_and_puts_nothing_on_the_path(
+    tmp_path: Path, served: bytes | None, sha256: str | None, curl_status: int, holds: list[str]
+) -> None:
+    step = run_install_step(tmp_path, served, sha256=sha256, curl_status=curl_status, step="Install d2")
+
+    assert step.done.returncode != 0, step.done
+    assert step.path_lines == ""
+    assert step.holds == holds
+    assert step.asked is not None, "it got as far as the download"
+
+
+def test_the_d2_step_refuses_a_folder_that_is_already_there(tmp_path: Path) -> None:
+    planted = tmp_path / "runner temp" / "d2-bin" / "git"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("#!/bin/sh\n")
+
+    step = run_install_step(tmp_path, D2_RELEASE, step="Install d2")
 
     assert step.done.returncode != 0, step.done
     assert step.path_lines == ""
