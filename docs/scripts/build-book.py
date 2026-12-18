@@ -280,6 +280,12 @@ def shown(path: Path) -> str:
     return text if all(fit_name(part) for part in path.parts) else ascii(text)
 
 
+def printable(text: str) -> str:
+    """Text as a message can print it: as it is, or quoted when a character
+    in it isn't printable."""
+    return text if text.isprintable() else ascii(text)
+
+
 def read_regular(source: Path, rel: Path) -> bytes:
     """The bytes of the regular file at `rel` under `source`. The file itself
     is opened without following a symbolic link and checked once open, which
@@ -724,7 +730,7 @@ def site_problems(site: Path, pages: list[Path]) -> list[str]:
         where = page.relative_to(site)
         for attribute, value in parser.found:
             unsafe = [a for a in addresses(attribute, value) if unsafe_address(a)]
-            problems += [f"unsafe address in {where}: {a if a.isprintable() else ascii(a)}" for a in unsafe]
+            problems += [f"unsafe address in {where}: {printable(a)}" for a in unsafe]
         for link in (value for attribute, value in parser.found if attribute in ("href", "src")):
             target = local_target(link, page.parent)
             if target is None:
@@ -830,7 +836,7 @@ class SvgCheck(HTMLParser):
             elif element == "image" and not address.startswith("data:"):
                 given = (value or "")[:MAX_ADDRESS_SHOWN]
                 self.found.append(
-                    f"has an image named by {given if given.isprintable() else ascii(given)}, which d2 "
+                    f"has an image named by {printable(given)}, which d2 "
                     "doesn't fetch: keep it as a file under docs/, named by a path relative to the diagram"
                 )
 
@@ -869,29 +875,29 @@ def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> str | None:
         )
     except subprocess.TimeoutExpired:
         return f"{shown_rel} took more than {D2_SECONDS} seconds to render"
-    if done.returncode == 0:
-        if svg.is_file():
-            return None
-        if svg.with_suffix("").is_dir():
-            # d2 writes <name>/index.svg and an SVG for each board in place of
-            # <name>.svg when a diagram has layers, scenarios or steps.
-            return (
-                f"{shown_rel}: d2 wrote a folder of boards, not one SVG: "
-                "a diagram is one board, without layers, scenarios or steps"
-            )
-        return f"{shown_rel}: d2 wrote no SVG"
-    said = []
-    for line in (done.stderr or "").splitlines():
-        # The real name first: the other can be a part of it, as /var/… is of
-        # /private/var/… on macOS, and taking that out first would leave the rest.
-        for prefix in (f"{copies.resolve()}{os.sep}", f"{copies}{os.sep}"):
-            line = line.replace(prefix, "")
-        if line.strip():
-            said.append(f"    d2: {line if line.isprintable() else ascii(line)}")
-    left = len(said) - D2_LINES
-    if left > 0:
-        said[D2_LINES:] = [f"    … and {left} more line{'s' if left > 1 else ''} from d2"]
-    return "\n".join([f"{shown_rel} didn't render: d2 exited {done.returncode}", *said])
+    if done.returncode:
+        said = []
+        for line in done.stderr.splitlines():
+            # The real name first: the other can be a part of it, as /var/… is of
+            # /private/var/… on macOS, and taking that out first would leave the rest.
+            for prefix in (f"{copies.resolve()}{os.sep}", f"{copies}{os.sep}"):
+                line = line.replace(prefix, "")
+            if line.strip():
+                said.append(f"    d2: {printable(line)}")
+        left = len(said) - D2_LINES
+        if left > 0:
+            said[D2_LINES:] = [f"    … and {left} more line{'s' if left > 1 else ''} from d2"]
+        return "\n".join([f"{shown_rel} didn't render: d2 exited {done.returncode}", *said])
+    if svg.is_file():
+        return None
+    if svg.with_suffix("").is_dir():
+        # d2 writes <name>/index.svg and an SVG for each board in place of
+        # <name>.svg when a diagram has layers, scenarios or steps.
+        return (
+            f"{shown_rel}: d2 wrote a folder of boards, not one SVG: "
+            "a diagram is one board, without layers, scenarios or steps"
+        )
+    return f"{shown_rel}: d2 wrote no SVG"
 
 
 def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str, src: Path) -> None:
