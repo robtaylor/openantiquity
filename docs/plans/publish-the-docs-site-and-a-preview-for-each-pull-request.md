@@ -188,7 +188,7 @@ Not seen on GitHub: the step ending on an archive that doesn't match the pin, an
 
 ### WS5 — Diagrams
 
-**Status:** Designed on 2026-12-16 in [Decision 0058](../architecture/decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.md), which is proposed, and not built. A pull request of its own, once WS2 is on `main`, because it changes the same two workflows.
+**Status:** Designed on 2026-12-16 in [Decision 0058](../architecture/decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.md), which is proposed. All seven steps were built on 2026-12-18, tests first, on the branch `docs-diagrams`, and are held by tests run on a laptop with d2 0.9.0 and mdBook 0.5.2. None of it has run on GitHub. The diagram tests are in `backend/tests/docs/test_build_book_diagrams.py`, beside `test_build_book.py`, which was near the size a source file may be.
 
 A diagram is written in [D2](https://d2lang.com), kept as text beside the docs, and rendered to an SVG by the build. Nothing rendered is committed. The conventions are tortok's: where a diagram lives, the shared pieces, the layout flags, the release of d2 and how the linter treats a link to a diagram. What differs is that the builder renders, into the source it assembles, and checks what d2 wrote.
 
@@ -213,12 +213,12 @@ The owner made one choice on 2026-12-17. The design had refused every icon, imag
 
 **Exit criteria:**
 
-- A D2 file among the docs shows as a diagram in the site, and one that doesn't compile fails the build.
-- An SVG that an author committed is still left out, and one lying beside a diagram's source doesn't change where the page's image points.
-- A diagram with an icon from a file under `docs/` and a link shows in the site.
-- The check fails an SVG that holds a script, an attribute that handles an event, a `javascript:` address or an image named by a web address, and a diagram whose link is a `javascript:` address or whose icon is a web address fails the build.
-- No `.d2` file is in the site.
-- `doctool.py lint` and `build-book.py --check` pass on a page that shows a diagram, on a machine without d2.
+- A D2 file among the docs shows as a diagram in the site, and one that doesn't compile fails the build. Met on a laptop: `test_a_diagram_shows_in_the_site_and_no_source_does` and `test_a_diagram_that_doesn_t_compile_fails_the_build_naming_it`, and a full build of the docs on 2026-12-18, which put `docs-preview.svg` beside "Layout and conventions" in the site. Not seen on GitHub.
+- An SVG that an author committed is still left out, and one lying beside a diagram's source doesn't change where the page's image points. Met: `test_the_site_carries_no_d2_source_and_no_svg_from_the_source`, `test_a_link_to_a_diagram_stays_relative_whatever_lies_beside_its_source` and `test_a_stray_svg_beside_the_source_is_left_out_and_the_rendered_one_shown`.
+- A diagram with an icon from a file under `docs/` and a link shows in the site. Met: `test_a_diagram_with_an_icon_and_an_image_from_files_under_docs_and_a_link_shows_in_the_site`.
+- The check fails an SVG that holds a script, an attribute that handles an event, a `javascript:` address or an image named by a web address, and a diagram whose link is a `javascript:` address or whose icon is a web address fails the build. Met: `test_the_check_refuses_an_svg_that_holds_script_or_names_an_image_by_address`, on SVGs written in the test, and `test_a_diagram_that_reaches_a_refusal_through_d2_fails_the_build`, through d2.
+- No `.d2` file is in the site. Met: the build tests above, and the full build of the docs on 2026-12-18.
+- `doctool.py lint` and `build-book.py --check` pass on a page that shows a diagram, on a machine without d2. Met: `test_the_linter_and_the_check_pass_a_page_that_shows_a_diagram_without_d2`, with nothing on the path.
 
 ## Phase exit criteria
 
