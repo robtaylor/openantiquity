@@ -163,7 +163,6 @@ How long Fly keeps backups wasn't found, and no restore has been tried. `fly mpg
 
 ### 8. What the report form left (minutes to hours each)
 
-- The email link shows once `fly.toml`'s `FIELDCLUB_REPORT_EMAIL` is deployed. It was set on 2026-12-18, when the owner said that `help@openantiquity.org` takes mail.
 - Fly's seven days of searchable log is its documented figure and hasn't been tried on this account. The first real report is the test: search the log for one of its request ids.
 - A report too long for an address is also copied as the issue opens. No automated test can show that copy outliving the move to the other tab, since a page under test always counts as focused. Try it once by hand in Chrome, Firefox and Safari.
 - The outline of the island of Ireland is drawn twice, in `services/gridref.py` and in the frontend's `map/gridref.ts`, and the two differ by a few hundredths of a degree along edges that look like open sea. A report's square and a protected finding's public square should come from one outline, with a test that sets them side by side.

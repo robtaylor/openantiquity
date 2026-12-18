@@ -164,6 +164,8 @@ These need a person's details, so the research didn't create them.
 
 **Meanwhile.** The browser queries ADS directly and OpenAntiquity stores only record identifiers and addresses, as Decision 0007 sets out. The research flagged that this exposes users' IP addresses and queries to ADS, which needs a line in the privacy notice in WS16.
 
+**The contact since.** The letter asked whether requests that carry the project's name and contact address could be let through. Since the deploy of 2026-12-18 the `User-Agent` carries `help@openantiquity.org`, which wasn't the contact when the letter went. A reply that allows requests by what their agent says is to be read against the new one.
+
 **Draft.** Sent on 2026-11-11:
 
 ```text
@@ -531,7 +533,7 @@ With thanks,
 
 ### WS9 — Record holders in Scotland, Wales, Northern Ireland and the islands
 
-**Status:** In progress. The letter to Historic Environment Scotland was sent on 2026-11-11 and awaits a reply. The others aren't sent.
+**Status:** In progress. The letter to Historic Environment Scotland was sent on 2026-11-11 and awaits a reply. It asked for a link-checker allow-list, and the `User-Agent`'s contact has changed since: WS5, "The contact since", says how to read a reply. The others aren't sent.
 
 **What it unblocks.** All three nations' national indexes and designations are open and need no letter. The asks below cover the gaps around them.
 

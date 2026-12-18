@@ -1,6 +1,6 @@
 # Decision 0017 — The public name is OpenAntiquity and internal identifiers stay fieldclub
 
-**Status:** Accepted (2026-11-30). In its fourth point, cloud resource names no longer hold: on Fly they carry the public name (Decision 0018).
+**Status:** Accepted (2026-11-30). In its fourth point, cloud resource names no longer hold: on Fly they carry the public name (Decision 0018). The wait in its seventh point ended on 2026-12-18: the contact is `help@openantiquity.org`.
 
 **Current architecture:** [Layout and conventions, "Names"](../layout-and-conventions.md#names).
 
