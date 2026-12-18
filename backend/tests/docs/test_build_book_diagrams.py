@@ -30,7 +30,7 @@ from tests.docs.test_build_book import (
     mdbook_installed,  # noqa: F401 -- the fixture `needs_mdbook` names
     needs_mdbook,
 )
-from tests.infra.support import install_stand_in
+from tests.infra.support import REPO_ROOT, install_stand_in
 
 DIAGRAM = "a: Alpha\nb: Beta\na -> b: goes to\n"
 SHOWS = "# Guide\n\n![Alpha goes to Beta](diagrams/flow.svg)\n"
@@ -870,3 +870,24 @@ def test_an_ordinary_diagram_d2_renders_passes_the_check(tmp_path: Path) -> None
     )
     assert done.returncode == 0, done.stderr
     assert book.svg_problems(FLOW, written.read_bytes()) == []
+
+
+# The repository's own diagrams (WS5, step 6)
+
+
+@needs_d2
+def test_every_diagram_in_the_docs_renders_and_passes_the_check(tmp_path: Path) -> None:
+    drawn, inputs = book.diagram_sources(REPO_ROOT)
+    assert drawn, "the docs hold at least one diagram, so the path is used"
+    found = shutil.which("d2")
+    assert found is not None
+    book.render_diagrams(REPO_ROOT, drawn, inputs, str(Path(found).absolute()), tmp_path)
+    for rel in drawn:
+        assert (tmp_path / rel.with_suffix(".svg")).is_file(), rel
+
+
+def test_docs_previews_shows_how_a_preview_is_built_as_a_diagram() -> None:
+    text = (REPO_ROOT / "docs" / "architecture" / "layout-and-conventions.md").read_text(encoding="utf-8")
+    section = text.split("\n### Docs previews\n", 1)[1].split("\n## ", 1)[0]
+    assert "](diagrams/docs-preview.svg)" in section
+    assert (REPO_ROOT / "docs" / "architecture" / "diagrams" / "docs-preview.d2").is_file()
