@@ -143,7 +143,7 @@ Not seen: a collaborator dismissing the owner's approval, and who GitHub lists a
 
 ### WS5 — The record
 
-**Status:** Not started. Decisions 0050 and 0055 record the fix run's pull request and the go-ahead. What is left is the account itself and WS1's rule that a maintainer is the owner: Decision 0059, proposed on 2026-12-18 in pull request 110, says no record covers that rule yet.
+**Status:** Not started. Decisions 0050 and 0055 record the fix run's pull request and the go-ahead. What is left is the account itself and WS1's rule that a maintainer is the owner: Decision 0059, accepted on 2026-12-18, says no record covers that rule yet.
 
 A decision record, the issue agent's area doc and runbook, and the plan's line that says no personal token is made.
 

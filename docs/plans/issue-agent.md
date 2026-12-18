@@ -17,7 +17,7 @@ so links to and from it are repointed.
 
 A bug or an enhancement raised on GitHub is looked at by an agent once a maintainer labels it. The agent confirms a bug with a failing test before it fixes it, and agrees the approach to an enhancement in the issue before it builds it. It pushes a branch, and for finished work opens the pull request as the project's machine account once the owner has stored that account's token. A maintainer reads the change and sends a review of its head whose first line is `/preview`, or approves it; CI and the preview then run, and the preview lets the reporter check the change before it lands.
 
-No decision record covers this yet. WS0 writes one.
+[Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) records what was chosen and why. It was written on 2026-12-18, and the owner accepted it that day.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ No decision record covers this yet. WS0 writes one.
 
 ## Where things stand (2026-12-18)
 
-- WS0 The decision record: drafted on 2026-12-18 as a proposed record, in pull request 110, which waits for the owner to read it.
+- WS0 The decision record: done. Decision 0059 was written on 2026-12-18, and the owner accepted it that day.
 - WS1 Settings, labels and forms: three rulesets, the `agent` environment, the event policy and the three labels are made. The owner's login token and an API key are in the `agent` environment. The issue forms are in `.github/ISSUE_TEMPLATE/`. The `preview` environment takes runs from `main` alone, and a trial branch that named both environments was refused them. One exit criterion is unseen: a push to `main` from a token other than the owner's hasn't been tried.
 - WS2 Previews run from `main`: live since the night of 2026-12-06. Every case one account can stage behaved as designed, and on 2026-12-10 a pull request from a fork, by an account with no access, deployed nothing. Its exit criteria are met. Decision 0045's condition was met on 2026-12-09.
 - WS3 The look run: live since 2026-12-06. Three test issues were answered as designed and a re-run was refused. The lockdown self-test passed on GitHub's runner on 2026-12-07. The first real issue, 56, was answered on 2026-12-09. One exit criterion is open: a run with debug logging on hasn't been tried, and it needs a repository setting.
@@ -116,14 +116,14 @@ The owner can still use Claude Code on the web by hand. WS0's record carries thi
 
 ### WS0 — The decision record
 
-**Status:** In flight. Drafted on 2026-12-18 as a proposed record, in pull request 110, which waits for the owner to read it.
+**Status:** Written on 2026-12-18 as [Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md), which the owner accepted that day. Done.
 
 One record for what was chosen and why: every run starts with a maintainer, only `main`'s workflows read a secret, the agent pushes with `GITHUB_TOKEN`, previews run from `main`, which credential pays, and why the agent runs in GitHub Actions and not in Claude Code on the web. Pull request 37 landed on 2026-12-16 with Decisions 0047 to 0049, so nothing holds the record up, and it takes the next free number.
 
 **Exit criteria:**
 
-- The record is accepted and the index lists it.
-- Decision 0045's forward-link names the area doc that describes previews run from `main`.
+- The record is accepted and the index lists it. Met on 2026-12-18: the owner accepted it, and the index lists it as accepted.
+- Decision 0045's forward-link names the area doc that describes previews run from `main`. Met: it names `infra/README.md`, "Previews", which describes the workflow as it runs from `main`.
 
 ### WS1 — Settings, labels and forms
 
@@ -310,11 +310,12 @@ When all of these are true, this plan closes:
 - [ ] One real bug has gone from an issue to a landed pull request by these steps, and its reporter or the owner checked the fix on the preview.
 - [ ] One enhancement has had its approach agreed in its issue before any code was written.
 - [x] Decision 0045's condition on who can push is met.
-- [ ] The decision record is accepted, and an area doc describes the workflows as built.
+- [x] The decision record is accepted, and an area doc describes the workflows as built. Met on 2026-12-18: the owner accepted Decision 0059, and [the area doc](../architecture/issue-agent.md) describes the look run and the fix run.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
 
 ## References
 
+- [Decision 0059](../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) — what was chosen for the agent, and why
 - [Decision 0045](../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md) — previews, and the two conditions this plan meets or waits on
 - [Pull-request previews](pull-request-previews.md) — the plan that built previews
 - [Owner actions](owner-actions.md) — the owner's list

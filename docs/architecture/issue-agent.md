@@ -503,6 +503,7 @@ What hasn't been seen on a run of the workflow itself:
 ## Decisions behind this
 
 - [Decision 0037 — A problem report is public, so it carries no place finer than a one-kilometre square](decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.md), which the bug form follows.
+- [Decision 0059 — The issue agent runs in GitHub Actions on a maintainer's label, and only main's workflows read a secret](decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md): who starts a run, which workflows read a secret, the agent's token, the sandbox, the credentials and where the agent runs.
 - [Decision 0050 — A fix run's pull request is opened by the machine account, and CI on it waits for the owner's approval](decisions/0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.md). Its CI rule was changed by Decision 0055.
 - [Decision 0055 — A maintainer's go-ahead review naming the head starts a preview and CI, and the preview label is retired](decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md), which the fix run's pull request and its later pushes fall under.
 
