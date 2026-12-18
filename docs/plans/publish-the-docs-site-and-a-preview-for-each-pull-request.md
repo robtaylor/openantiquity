@@ -23,10 +23,10 @@ so links to and from it are repointed.
 - The build exists: `docs/scripts/build-book.py`, described in [Layout and conventions, "The docs as a site"](../architecture/layout-and-conventions.md#the-docs-as-a-site)
 - The owner's word to turn on GitHub Pages for the repository, and to leave the `gh-pages` branch out of the ruleset that lets only the owner update a branch: given on 2026-12-15, for when WS1 was ready to land. Both were made that night.
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-18)
 
 - The build and its checks run locally. CI runs `build-book.py --check`, which needs no mdBook.
-- `main`'s docs have been published at `https://robtaylor.github.io/openantiquity/` since 2026-12-15 (WS1). A pull request's preview and what guards it are built and tested (WS2 and WS3), as [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md) says, which stays proposed until the owner has read it. No preview has run on GitHub. `/preview`, which it waited for, has been on `main` since 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)).
+- `main`'s docs have been published at `https://robtaylor.github.io/openantiquity/` since 2026-12-15 (WS1). A pull request's preview and what guards it have been on `main` since 2026-12-18 (WS2 and WS3), as [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md) says, which is proposed. The first preview was published that day, for pull request 68. `/preview`, which it waited for, has been on `main` since 2026-12-15 ([Decision 0055](../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.md)).
 - The tests that need mdBook run in CI's Docs job, which installs it (WS4). Two guards are held only by those tests: `runnable = false`, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps `{{#include}}` from reading a file. So is the check of links in the built pages, which only a full build makes. CI's Docs job builds the docs on a pull request's run and on a review's, for the preview, and the workflow that publishes the site builds them on each push to `main`.
 
 ## Where the site is served, and why that comes first
@@ -88,7 +88,7 @@ The last check mattered because GitHub's documentation says a commit pushed with
 
 ### WS2 — A preview for each pull request that changes the docs
 
-**Status:** Steps 1 to 5 were built on 2026-12-16, with WS3, in one pull request. Step 6 and the exit criteria wait for it to reach `main`: none of it has run on GitHub. Designed in [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md), which is proposed.
+**Status:** Steps 1 to 5 were built on 2026-12-16, with WS3, in one pull request, 102, which reached `main` on 2026-12-18 as `93773a3`. Step 6 was seen in part that day, and so was the first exit criterion for a maintainer's pull request. Designed in [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md), which is proposed.
 
 A pull request's own builder builds its docs in CI's Docs job, which can only read, and saves the site as an artifact. A second job of `docs-site.yml`, taken from `main` and started by GitHub when CI's run ends, decides from GitHub's own record whether the head may be published, fetches the artifact, checks it and publishes it under `pr-preview/pr-N/`. It runs nothing from the pull request. An agent's pull request gets its pages on `/preview`, because CI builds nothing for it before a go-ahead and the publishing job asks for the same go-ahead.
 
@@ -99,7 +99,7 @@ In order:
 3. **`infra/docs_preview.py`, which only `main`'s copy runs.** `plan` takes the CI run's event, head commit, the pull request its record names, who started the run and who started the attempt, and prints `publish`, `remove` or `none`, with the pull request's number for the first two. The number counts only when GitHub lists that pull request as the one open one into `main` with that head. It prints `remove` only when the `gh-pages` branch holds a preview for that pull request, so a pull request that never changed the docs costs no fetch of the branch. It finds the pull request and reads a go-ahead with `infra/preview_pr.py`'s own functions, so there is one copy of each rule. `check <folder>` refuses a folder that holds anything but regular files and folders, a name that begins `.git` in any case, more than 5,000 files or 100 MB, or no `index.html`. `comment` writes or edits the one comment. Its tests run it against a stand-in for `gh`, as the previews' tests do.
 4. **`docs-site.yml` gains the trigger and the job.** `workflow_run` for CI, type `completed`. The job `preview` acts for a run that a pull request or a review started from a branch of this repository and whose record names a pull request, and for a review's run only when the owner sent the review and started the attempt, as `preview.yml`'s `decide` does. It holds `contents: write`, `actions: read`, `pull-requests: write` and `pages: read`, the last for the site's address in the comment. Its steps: check out `main`'s scripts, `plan`, fetch the artifact with `actions/download-artifact` into the runner's temporary space when the plan is `publish` and the run has one, `check`, `publish-site.sh preview` or `remove`, `comment`. A `workflow_run` run's ref is `main` whatever started it, so `publish` gains `github.event_name != 'workflow_run'` in its condition, or it would publish `main`'s site after every CI run, and the workflow's concurrency rule moves to the `publish` job. Both jobs fill `PREVIEW_CLOSED` in a step, with tortok's one request for the hundred closed pull requests most recently updated, and `publish` gains `pull-requests: read` for it. A failed request leaves `PREVIEW_CLOSED` empty, says so in the run's log, and the publish goes on: the next one sweeps. `backend/tests/infra/test_docs_site_workflow.py` holds the job and its steps exactly and changes with them, and the note beside `KNOWN_TRIGGERS` in `test_workflows.py` gains what `docs-site.yml` does with `workflow_run`.
 5. **The runbook and the area doc** say what runs when, how to read a run that published nothing, and how to take a preview away by hand.
-6. **See it on GitHub.** The trigger works only once it is on `main`. The first check is the push that lands it: when CI's run for that push ends, a run of `docs-site.yml` should start in which neither job does anything, which shows whether GitHub starts the workflow on `workflow_run` with the policy on events as it is. The first preview is for the first pull request opened after that.
+6. **See it on GitHub.** The trigger works only once it is on `main`. The first check is the push that lands it: when CI's run for that push ends, a run of `docs-site.yml` should start in which neither job does anything, which shows whether GitHub starts the workflow on `workflow_run` with the policy on events as it is. The first preview is for the first pull request opened after that. Seen on 2026-12-18. CI's run for the landing push ended, and GitHub started a run of `docs-site.yml` on `workflow_run` in which both jobs were skipped, with the policy on events as it was. Pull request 68, a maintainer's draft of documents alone, was pushed next. CI's run took 64 seconds, the run it started published `pr-preview/pr-68/` and wrote the comment within 25 seconds more, and GitHub Pages served the page within two minutes of that. The preview's title named the pull request, it held the pull request's own page, and `main`'s site stayed as it was.
 
 The session's choices in that design, which the owner hasn't made and can change:
 
@@ -110,13 +110,13 @@ The session's choices in that design, which the owner hasn't made and can change
 
 **Exit criteria:**
 
-- A maintainer's pull request gets a preview on a push that changes the docs, an agent's gets one on `/preview`, and a fork's gets none.
-- A change to the script or `book.toml` in a pull request shows in that pull request's preview. A change to the publishing workflow doesn't change how it is published.
-- A pull request that stops changing the docs loses its preview, and a merged one loses it with the push to `main` or the publish after.
+- A maintainer's pull request gets a preview on a push that changes the docs, an agent's gets one on `/preview`, and a fork's gets none. Seen on GitHub for a maintainer's, on 2026-12-18 on pull request 68. Not seen there: an agent's, and a fork's.
+- A change to the script or `book.toml` in a pull request shows in that pull request's preview. A change to the publishing workflow doesn't change how it is published. Not seen on GitHub.
+- A pull request that stops changing the docs loses its preview, and a merged one loses it with the push to `main` or the publish after. Not seen on GitHub.
 
 ### WS3 — What the publishing job guards
 
-**Status:** Built with WS2 on 2026-12-16, and held by tests. Nothing of it has run on GitHub. The boundary was chosen on 2026-12-15, and [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md), which is proposed, says how the job keeps it.
+**Status:** Built with WS2 on 2026-12-16, held by tests, and on `main` since 2026-12-18. On GitHub its checks have passed one site, pull request 68's, and have refused none. The boundary was chosen on 2026-12-15, and [Decision 0057](../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md), which is proposed, says how the job keeps it.
 
 A preview can hold script, so nothing is built between a page and a reader's browser. What stands between a pull request and the site is the publishing job, which reads the artifact as data:
 
@@ -225,7 +225,7 @@ The owner made one choice on 2026-12-17. The design had refused every icon, imag
 When all of these are true, this plan closes:
 
 - [x] `main`'s docs are published.
-- [ ] A pull request that changes the docs gets a preview built by its own script and published by `main`'s workflow.
+- [x] A pull request that changes the docs gets a preview built by its own script and published by `main`'s workflow. Seen on 2026-12-18, on pull request 68.
 - [ ] The publishing job's guards are built, and Decision 0056 is accepted in full.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.
 
