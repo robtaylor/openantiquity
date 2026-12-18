@@ -1,6 +1,6 @@
 # Decision 0056 — The docs site is served from a gh-pages branch, and a pull request's own builder builds its preview for a job from main to publish
 
-**Status:** Accepted (partial) (2026-12-15). The owner accepted it that day, and `main`'s site has been live since then (points 1 to 4). Pull requests get no preview yet (points 5 to 9). Diagrams (point 10) are built as Decision 0058 says, and haven't run on GitHub.
+**Status:** Accepted (2026-12-15). The owner accepted it that day, and `main`'s site has been live since then (points 1 to 4). Pull requests have had previews since 2026-12-18, built and published as Decision 0057 says (points 5 to 9), and diagrams have been rendered since that day, as Decision 0058 says (point 10). Those two records are proposed.
 
 **Current architecture:** [Layout and conventions, "The docs as a site"](../layout-and-conventions.md#the-docs-as-a-site).
 
