@@ -208,6 +208,11 @@ DIAGRAMS = {
 }
 
 
+def one_diagram(text: str) -> dict[str, str]:
+    """A tree's files with one diagram, `docs/diagrams/flow.d2`, which the guide shows, so d2 runs once."""
+    return {"docs/guide.md": SHOWS, "docs/diagrams/flow.d2": text}
+
+
 class Seen:
     """What the stand-in for d2 saw on each call: the folder of copies it was given, where in it it was
     told to read and where to write, and every file in that folder."""
@@ -563,11 +568,11 @@ def test_a_stray_svg_beside_the_source_is_left_out_and_the_rendered_one_shown(tm
 @needs_mdbook
 @needs_d2
 def test_a_diagram_that_doesn_t_compile_fails_the_build_naming_it(tmp_path: Path) -> None:
-    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/more/steps.d2": "a -> \n{{{\n"})
+    source = make_tree(tmp_path / "repo", one_diagram("a -> \n{{{\n"))
     out = tmp_path / "out"
     status, output = build(source, out)
     assert status == 1
-    assert "docs/more/steps.d2" in output
+    assert "docs/diagrams/flow.d2" in output
     assert not (out / "html").exists()
     assert not list(out.rglob("*.svg"))
 
@@ -584,7 +589,7 @@ def test_a_diagram_that_doesn_t_compile_fails_the_build_naming_it(tmp_path: Path
 def test_an_icon_whose_file_isn_t_among_the_copies_fails_the_build_naming_the_diagram(
     tmp_path: Path, icon: str
 ) -> None:
-    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.d2": f"a: {{icon: {icon}}}\n"})
+    source = make_tree(tmp_path / "repo", one_diagram(f"a: {{icon: {icon}}}\n"))
     (source / "frontend").mkdir()
     (source / "frontend" / "mark.png").write_bytes(png())
     out = tmp_path / "out"
@@ -753,7 +758,7 @@ def test_a_diagram_that_reaches_a_refusal_through_d2_fails_the_build(
 ) -> None:
     """The two refusals a source can reach: d2 writes a `javascript:` link as given, and leaves an icon's
     web address as it is, since it is told to fetch nothing."""
-    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.d2": diagram})
+    source = make_tree(tmp_path / "repo", one_diagram(diagram))
     out = tmp_path / "out"
     status, output = build(source, out)
     assert status == 1
