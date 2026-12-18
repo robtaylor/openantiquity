@@ -1,0 +1,49 @@
+# How a pull request's docs preview is built, published and taken away
+# (Decision 0057). Shown in layout-and-conventions.md, "Docs previews",
+# whose prose says the same without it. The build renders this file;
+# nothing rendered is committed (Decision 0058).
+
+direction: down
+
+pr: A pull request\nfrom a branch of this repository
+
+ci: CI's run, ci.yml {
+  label.near: top-left
+  docs: Docs job\nbuilds the site with the pull request's own build-book.py\nits token only reads
+  artifact: Artifact docs-site\n.book/html, kept a day {
+    shape: page
+  }
+  docs -> artifact: saves
+}
+
+record: GitHub's record\nthe one open pull request with that head\nmaintainers and go-ahead reviews {
+  shape: cylinder
+}
+
+preview: docs-site.yml's preview job\nfrom main {
+  label.near: bottom-center
+  plan: plan\ndecides from GitHub's record:\npublish, remove, or none and stop
+  fetch: Fetch the artifact\ninto the runner's temporary space
+  check: check\nregular files, within the caps, index.html
+  publish: publish-site.sh preview
+  remove: publish-site.sh remove\nthe pull request no longer changes the docs
+  comment: One comment, written on the pull request\nthe preview's address, or that it was taken away
+
+  plan -> fetch: publish
+  plan -> remove: remove
+  fetch -> check
+  check -> publish
+  publish -> comment
+  remove -> comment
+}
+
+pages: gh-pages branch\npr-preview/pr-N/ {
+  shape: cylinder
+}
+
+pr -> ci.docs: a push, or a go-ahead review
+ci -> preview.plan: when CI's run ends
+record -> preview.plan: read
+ci.artifact -> preview.fetch
+preview.publish -> pages: writes
+preview.remove -> pages: takes away
