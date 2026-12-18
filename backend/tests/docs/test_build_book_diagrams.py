@@ -133,6 +133,17 @@ def test_the_site_carries_no_d2_source_and_no_svg_from_the_source(tmp_path: Path
     assert not [rel for rel in carried if rel.suffix in (".d2", ".svg")]
 
 
+def d2_wrote(
+    args: list[str], kwargs: dict[str, Any], content: str | bytes, status: int = 0, said: str = ""
+) -> subprocess.CompletedProcess[str]:
+    """What a stand-in for d2 leaves: `content` written where d2 was told to write, which is relative to
+    the folder it was run from, and an exit status and messages."""
+    written = Path(kwargs.get("cwd") or ".") / args[-1]
+    written.parent.mkdir(parents=True, exist_ok=True)
+    written.write_bytes(content.encode() if isinstance(content, str) else content)
+    return subprocess.CompletedProcess(args, status, "", said)
+
+
 def stand_ins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, d2: bool = True, render: Any = None
 ) -> tuple[dict[str, str], list[tuple[list[str], dict[str, Any]]]]:
@@ -149,10 +160,7 @@ def stand_ins(
     calls: list[tuple[list[str], dict[str, Any]]] = []
 
     def write_plain(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
-        svg = Path(kwargs.get("cwd") or ".") / args[-1]
-        svg.parent.mkdir(parents=True, exist_ok=True)
-        svg.write_text(PLAIN_SVG)
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return d2_wrote(args, kwargs, PLAIN_SVG)
 
     def stand_in(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         calls.append((list(args), kwargs))
@@ -214,9 +222,7 @@ class Seen:
         root = Path(*given.parts[: len(given.parts) - len(rel.parts)])
         held = sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
         self.calls.append((root, given, svg, held))
-        svg.parent.mkdir(parents=True, exist_ok=True)
-        svg.write_text(PLAIN_SVG)
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return d2_wrote(args, kwargs, PLAIN_SVG)
 
 
 def test_d2_is_run_by_its_full_path_once_for_each_diagram_with_the_flags_and_nothing_inherited(
@@ -335,12 +341,9 @@ def test_a_missing_d2_fails_the_build_naming_each_diagram(
 
 def failing_d2(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
     """d2 as it fails on a missing icon: part of an SVG written, a message naming its own paths, exit 1."""
-    where = Path(kwargs.get("cwd") or ".")
-    given, svg = where / args[-2], where / args[-1]
-    svg.parent.mkdir(parents=True, exist_ok=True)
-    svg.write_text("<svg><text>PARTIAL</text>")
+    given = Path(kwargs.get("cwd") or ".") / args[-2]
     said = f"err: failed to fully compile (partial render written) {given}: failed to bundle local images\n"
-    return subprocess.CompletedProcess(args, 1, "", said)
+    return d2_wrote(args, kwargs, "<svg><text>PARTIAL</text>", status=1, said=said)
 
 
 def test_a_diagram_d2_fails_on_fails_the_build_naming_it_and_keeps_nothing(
@@ -703,10 +706,7 @@ def test_an_svg_that_fails_the_check_fails_the_build_and_nothing_is_kept(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def scripted(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
-        written = Path(kwargs.get("cwd") or ".") / args[-1]
-        written.parent.mkdir(parents=True, exist_ok=True)
-        written.write_bytes(svg("<script>SCRIPTED</script>") if "flow" in args[-2] else PLAIN_SVG.encode())
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return d2_wrote(args, kwargs, svg("<script>SCRIPTED</script>") if "flow" in args[-2] else PLAIN_SVG)
 
     source = make_tree(tmp_path / "repo", DIAGRAMS)
     out = tmp_path / "out"
@@ -722,10 +722,7 @@ def test_an_svg_over_the_size_a_carried_file_may_be_fails_the_build(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def huge(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
-        written = Path(kwargs.get("cwd") or ".") / args[-1]
-        written.parent.mkdir(parents=True, exist_ok=True)
-        written.write_bytes(svg("x" * (2 * book.MAX_FILE_BYTES)))
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return d2_wrote(args, kwargs, svg("x" * (2 * book.MAX_FILE_BYTES)))
 
     source = make_tree(tmp_path / "repo", DIAGRAMS)
     out = tmp_path / "out"
