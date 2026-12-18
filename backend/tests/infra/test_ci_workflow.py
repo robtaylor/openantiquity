@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tarfile
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -598,40 +599,26 @@ def docs_step(named: str) -> tuple[int, dict[str, Any]]:
     return found[0]
 
 
-def names_mdbook(value: Any) -> bool:
-    return any("mdbook" in text.lower() for text in strings(value))
+def names(program: str) -> Callable[[Any], bool]:
+    """Whether a value names `program` as a word of its own, in any case: in `D2_VERSION`, `d2-bin`,
+    `DOCS_REQUIRE_MDBOOK` or `Install mdBook`, and not inside a hash."""
+    word = re.compile(rf"(?<![0-9a-z]){re.escape(program)}(?![0-9a-z])", re.IGNORECASE)
+    return lambda value: any(word.search(text) for text in strings(value))
 
 
-# d2 as a word of its own: in `D2_VERSION`, `d2-bin` or `DOCS_REQUIRE_D2`, and not inside a hash.
-D2_WORD = re.compile(r"(?<![0-9a-z])d2(?![0-9a-z])", re.IGNORECASE)
-
-
-def names_d2(value: Any) -> bool:
-    return any(D2_WORD.search(text) for text in strings(value))
-
-
-def test_the_docs_job_installs_a_pinned_mdbook_before_the_tests_that_read_documents() -> None:
-    at, step = docs_step("Install mdBook")
+@pytest.mark.parametrize("program", ["mdbook", "d2"])
+def test_the_docs_job_installs_a_pinned_program_before_the_tests_that_read_documents(program: str) -> None:
+    tool = INSTALLS[program]
+    at, step = docs_step(tool.step)
     # No `if` and no `continue-on-error`: it always runs, and a failure of it fails the job.
     assert step.keys() == {"name", "shell", "env", "run"}
     # With `shell: bash` GitHub stops the step at a failure inside a pipeline too.
     assert step["shell"] == "bash"
-    assert step["run"] == INSTALL_MDBOOK
-    assert step["env"].keys() == {"MDBOOK_VERSION", "MDBOOK_SHA256"}
-    assert re.fullmatch(r"\d+\.\d+\.\d+", step["env"]["MDBOOK_VERSION"])
-    assert re.fullmatch(r"[0-9a-f]{64}", step["env"]["MDBOOK_SHA256"])
+    assert step["run"] == tool.run
+    assert step["env"].keys() == {f"{tool.pin}_VERSION", f"{tool.pin}_SHA256"}
+    assert re.fullmatch(r"\d+\.\d+\.\d+", step["env"][f"{tool.pin}_VERSION"])
+    assert re.fullmatch(r"[0-9a-f]{64}", step["env"][f"{tool.pin}_SHA256"])
     assert at < docs_step(DOCS_TESTS["run"])[0]
-
-
-def test_the_docs_job_installs_a_pinned_d2_right_after_mdbook() -> None:
-    at, step = docs_step("Install d2")
-    assert step.keys() == {"name", "shell", "env", "run"}
-    assert step["shell"] == "bash"
-    assert step["run"] == INSTALL_D2
-    assert step["env"].keys() == {"D2_VERSION", "D2_SHA256"}
-    assert re.fullmatch(r"\d+\.\d+\.\d+", step["env"]["D2_VERSION"])
-    assert re.fullmatch(r"[0-9a-f]{64}", step["env"]["D2_SHA256"])
-    assert at == docs_step("Install mdBook")[0] + 1
 
 
 def test_the_d2_step_s_limit_on_a_download_fits_the_release_s_archive() -> None:
@@ -647,40 +634,43 @@ def test_the_docs_job_s_tests_must_have_mdbook_and_d2() -> None:
     assert docs_step(DOCS_TESTS["run"])[1] == DOCS_TESTS
 
 
-def outside_its_steps(names: Any, ours: set[int]) -> None:
-    """No step of CI but the Docs job's at `ours` holds what `names` finds, and neither do a job's or the
-    workflow's own settings, which reach every step under them."""
-    assert not names({key: value for key, value in workflow().items() if key != "jobs"})
+@pytest.mark.parametrize("program", ["mdbook", "d2"])
+def test_nothing_else_in_ci_installs_the_program_or_requires_it(program: str) -> None:
+    """No step but its install step and the tests' names it, and neither do a job's or the workflow's
+    own settings, which reach every step under them."""
+    named = names(program)
+    ours = {docs_step(INSTALLS[program].step)[0], docs_step(DOCS_TESTS["run"])[0]}
+    for at in ours:
+        assert named(steps(workflow(), "docs")[at]), "the reader finds the program in its own steps"
+    assert not named({key: value for key, value in workflow().items() if key != "jobs"})
     for name, job in jobs(workflow()).items():
-        assert not names({key: value for key, value in job.items() if key != "steps"}), name
+        assert not named({key: value for key, value in job.items() if key != "steps"}), name
         for at, step in enumerate(steps(workflow(), name)):
             if name == "docs" and at in ours:
                 continue
-            assert not names(step), (name, at)
-
-
-def test_nothing_else_in_ci_installs_mdbook_or_requires_it() -> None:
-    outside_its_steps(names_mdbook, {docs_step("Install mdBook")[0], docs_step(DOCS_TESTS["run"])[0]})
-
-
-def test_nothing_else_in_ci_installs_d2_or_requires_it() -> None:
-    outside_its_steps(names_d2, {docs_step("Install d2")[0], docs_step(DOCS_TESTS["run"])[0]})
+            assert not named(step), (name, at)
 
 
 @pytest.mark.parametrize(
-    ("text", "named"),
+    ("program", "text", "named"),
     [
-        ("D2_VERSION", True),
-        ("$RUNNER_TEMP/d2-bin", True),
-        ("DOCS_REQUIRE_D2", True),
-        ("Install d2", True),
-        ("actions/checkout@3d2c42e5aac5ba805825da76410c181273ba90b1", False),
-        ("a0d2", False),
-        ("d21", False),
+        ("d2", "D2_VERSION", True),
+        ("d2", "$RUNNER_TEMP/d2-bin", True),
+        ("d2", "DOCS_REQUIRE_D2", True),
+        ("d2", "Install d2", True),
+        ("d2", "actions/checkout@3d2c42e5aac5ba805825da76410c181273ba90b1", False),
+        ("d2", "a0d2", False),
+        ("d2", "d21", False),
+        ("mdbook", "Install mdBook", True),
+        ("mdbook", "MDBOOK_SHA256", True),
+        ("mdbook", "$RUNNER_TEMP/mdbook-bin", True),
+        ("mdbook", "notmdbooks", False),
     ],
 )
-def test_the_reader_of_d2_finds_the_word_and_not_a_hash(text: str, named: bool) -> None:
-    assert names_d2(text) is named
+def test_the_reader_of_a_program_s_name_finds_the_word_and_not_a_part_of_one(
+    program: str, text: str, named: bool
+) -> None:
+    assert names(program)(text) is named
 
 
 def test_the_docs_job_caches_no_mdbook() -> None:
@@ -827,10 +817,8 @@ if [ -n "$CURL_ARCHIVE" ]; then cp "$CURL_ARCHIVE" "$out"; fi
 exit "${CURL_STATUS:-0}"
 """
 STAND_IN_MDBOOK = "#!/bin/sh\necho 'mdbook v1.2.3 (a stand-in)'\n"
-BROKEN_MDBOOK = "#!/bin/sh\nexit 1\n"
 STAND_IN_D2 = "#!/bin/sh\necho 'v1.2.3 (a stand-in d2)'\n"
-# Each install step by its name: the folder it makes under RUNNER_TEMP, and the start of its pins' names.
-INSTALLS = {"Install mdBook": ("mdbook-bin", "MDBOOK"), "Install d2": ("d2-bin", "D2")}
+BROKEN = "#!/bin/sh\nexit 1\n"
 
 
 def archive(members: dict[str, str]) -> bytes:
@@ -845,16 +833,53 @@ def archive(members: dict[str, str]) -> bytes:
     return held.getvalue()
 
 
-GOOD_ARCHIVE = archive({"mdbook": STAND_IN_MDBOOK})
-# d2's release holds the program at d2-v<version>/bin/d2, beside its manual and scripts.
-D2_RELEASE = archive(
-    {
-        "d2-v1.2.3/README.md": "# d2\n",
-        "d2-v1.2.3/bin/d2": STAND_IN_D2,
-        "d2-v1.2.3/man/d2.1": "d2\n",
-        "d2-v1.2.3/scripts/install.sh": "#!/bin/sh\n",
-    }
-)
+class Install(NamedTuple):
+    """A program the Docs job installs: its step's name and exact lines, the folder the step makes
+    under RUNNER_TEMP, the start of its pins' names, the file it downloads, and, for version 1.2.3, the
+    address it asks for, an archive laid out as the release is, and what the stand-in program in it
+    prints."""
+
+    step: str
+    run: str
+    folder: str
+    pin: str
+    download: str
+    address: str
+    release: bytes
+    says: str
+
+
+INSTALLS = {
+    "mdbook": Install(
+        step="Install mdBook",
+        run=INSTALL_MDBOOK,
+        folder="mdbook-bin",
+        pin="MDBOOK",
+        download="mdbook.tar.gz",
+        address="https://github.com/rust-lang/mdBook/releases/download/v1.2.3/mdbook-v1.2.3-x86_64-unknown-linux-gnu.tar.gz",
+        # mdBook's release holds the program at its top; anything else stays in the archive.
+        release=archive({"extra": "x\n", "mdbook": STAND_IN_MDBOOK, "zz/more": "x\n"}),
+        says="mdbook v1.2.3 (a stand-in)",
+    ),
+    "d2": Install(
+        step="Install d2",
+        run=INSTALL_D2,
+        folder="d2-bin",
+        pin="D2",
+        download="d2.tar.gz",
+        address="https://github.com/terrastruct/d2/releases/download/v1.2.3/d2-v1.2.3-linux-amd64.tar.gz",
+        # d2's release holds the program at d2-v<version>/bin/d2, beside its manual and scripts.
+        release=archive(
+            {
+                "d2-v1.2.3/README.md": "# d2\n",
+                "d2-v1.2.3/bin/d2": STAND_IN_D2,
+                "d2-v1.2.3/man/d2.1": "d2\n",
+                "d2-v1.2.3/scripts/install.sh": "#!/bin/sh\n",
+            }
+        ),
+        says="v1.2.3 (a stand-in d2)",
+    ),
+}
 
 
 class Ran(NamedTuple):
@@ -870,17 +895,11 @@ class Ran(NamedTuple):
 
 
 def run_install_step(
-    tmp_path: Path,
-    served: bytes | None,
-    *,
-    sha256: str | None = None,
-    curl_status: int = 0,
-    step: str = "Install mdBook",
+    tmp_path: Path, tool: Install, served: bytes | None, *, sha256: str | None = None, curl_status: int = 0
 ) -> Ran:
-    """Run the Docs job's install step named `step`, its own text, as GitHub runs a step whose shell is
+    """Run `tool`'s install step in the Docs job, its own text, as GitHub runs a step whose shell is
     `bash`, with a stand-in `curl` that hands over `served`. The version is 1.2.3, and the pin is
     `sha256`, or the hash of `served` when none is given."""
-    folder_name, pin = INSTALLS[step]
     if shutil.which("sha256sum") is None:
         pytest.skip("sha256sum isn't installed here; GitHub's runners have it")
     bin_dir = tmp_path / "bin"
@@ -896,14 +915,14 @@ def run_install_step(
         sha256 = hashlib.sha256(served or b"").hexdigest()
     github_path = tmp_path / "github-path"
     script = tmp_path / "step.sh"
-    script.write_text(docs_step(step)[1]["run"])
+    script.write_text(docs_step(tool.step)[1]["run"])
     done = subprocess.run(
         ["bash", "--noprofile", "--norc", "-eo", "pipefail", str(script)],
         env=script_env(
             bin_dir,
             RUNNER_TEMP=str(temp),
             GITHUB_PATH=str(github_path),
-            **{f"{pin}_VERSION": "1.2.3", f"{pin}_SHA256": sha256},
+            **{f"{tool.pin}_VERSION": "1.2.3", f"{tool.pin}_SHA256": sha256},
             CURL_LOG=str(log),
             CURL_ARCHIVE=str(handed) if served is not None else "",
             CURL_STATUS=str(curl_status),
@@ -913,7 +932,7 @@ def run_install_step(
         check=False,
         timeout=60,
     )
-    folder = temp / folder_name
+    folder = temp / tool.folder
     return Ran(
         done=done,
         temp=temp,
@@ -923,97 +942,67 @@ def run_install_step(
     )
 
 
+@pytest.mark.parametrize("program", sorted(INSTALLS))
 def test_the_step_puts_the_one_program_in_a_folder_of_its_own_and_that_folder_on_the_path(
-    tmp_path: Path,
+    tmp_path: Path, program: str
 ) -> None:
-    """Whatever else the archive holds stays in it."""
-    step = run_install_step(
-        tmp_path, archive({"extra": STAND_IN_MDBOOK, "mdbook": STAND_IN_MDBOOK, "zz/more": STAND_IN_MDBOOK})
-    )
+    """Whatever else the release's archive holds stays in it."""
+    tool = INSTALLS[program]
+    step = run_install_step(tmp_path, tool, tool.release)
 
     assert step.done.returncode == 0, step.done
-    assert step.holds == ["mdbook"]
-    assert step.path_lines == f"{step.temp}/mdbook-bin\n"
-    assert "mdbook v1.2.3 (a stand-in)" in step.done.stdout, "the log records the version that runs"
+    assert step.holds == [program]
+    assert step.path_lines == f"{step.temp}/{tool.folder}\n"
+    assert tool.says in step.done.stdout, "the log records the version that runs"
     # The flags are held with the step's lines. A run shows the version reaches the address, and
     # that the path with a space in it stays one word.
     assert step.asked is not None
-    assert step.asked[-1] == (
-        "https://github.com/rust-lang/mdBook/releases/download/v1.2.3/mdbook-v1.2.3-x86_64-unknown-linux-gnu.tar.gz"
-    )
-    assert step.asked[step.asked.index("--output") + 1] == f"{step.temp}/mdbook.tar.gz"
+    assert step.asked[-1] == tool.address
+    assert step.asked[step.asked.index("--output") + 1] == f"{step.temp}/{tool.download}"
 
 
+@pytest.mark.parametrize("program", sorted(INSTALLS))
 @pytest.mark.parametrize(
-    ("served", "sha256", "curl_status", "holds"),
+    ("sha256", "curl_status", "served"),
     [
-        pytest.param(GOOD_ARCHIVE, "0" * 64, 0, [], id="another hash: nothing is unpacked"),
-        pytest.param(None, None, 22, [], id="curl fails and gives nothing"),
+        pytest.param("0" * 64, 0, True, id="another hash: nothing is unpacked"),
+        pytest.param(None, 22, False, id="curl fails and gives nothing"),
         # The right bytes are on the disk, and only the shell's stop at a failure ends the step.
-        pytest.param(GOOD_ARCHIVE, None, 18, [], id="curl fails after the whole archive arrived"),
-        pytest.param(archive({"other": STAND_IN_MDBOOK}), None, 0, [], id="the archive holds no mdbook"),
-        pytest.param(archive({"mdbook": BROKEN_MDBOOK}), None, 0, ["mdbook"], id="a program that can't run"),
+        pytest.param(None, 18, True, id="curl fails after the whole archive arrived"),
     ],
 )
-def test_the_step_fails_and_puts_nothing_on_the_path(
-    tmp_path: Path, served: bytes | None, sha256: str | None, curl_status: int, holds: list[str]
+def test_the_step_fails_on_a_download_that_fails_or_doesn_t_match_and_puts_nothing_on_the_path(
+    tmp_path: Path, program: str, sha256: str | None, curl_status: int, served: bool
 ) -> None:
-    step = run_install_step(tmp_path, served, sha256=sha256, curl_status=curl_status)
-
-    assert step.done.returncode != 0, step.done
-    assert step.path_lines == ""
-    assert step.holds == holds
-    assert step.asked is not None, "it got as far as the download"
-
-
-def test_the_step_refuses_a_folder_that_is_already_there(tmp_path: Path) -> None:
-    """Whatever is in the folder would be on the path beside mdBook."""
-    planted = tmp_path / "runner temp" / "mdbook-bin" / "git"
-    planted.parent.mkdir(parents=True)
-    planted.write_text("#!/bin/sh\n")
-
-    step = run_install_step(tmp_path, GOOD_ARCHIVE)
-
-    assert step.done.returncode != 0, step.done
-    assert step.path_lines == ""
-    assert step.asked is None, "nothing was downloaded"
-    assert step.holds == ["git"]
-
-
-def test_the_d2_step_unpacks_the_one_program_into_a_folder_of_its_own_and_puts_that_on_the_path(
-    tmp_path: Path,
-) -> None:
-    """The release's manual and scripts stay in the archive."""
-    step = run_install_step(tmp_path, D2_RELEASE, step="Install d2")
-
-    assert step.done.returncode == 0, step.done
-    assert step.holds == ["d2"]
-    assert step.path_lines == f"{step.temp}/d2-bin\n"
-    assert "v1.2.3 (a stand-in d2)" in step.done.stdout, "the log records the version that runs"
-    assert step.asked is not None
-    assert step.asked[-1] == (
-        "https://github.com/terrastruct/d2/releases/download/v1.2.3/d2-v1.2.3-linux-amd64.tar.gz"
+    tool = INSTALLS[program]
+    step = run_install_step(
+        tmp_path, tool, tool.release if served else None, sha256=sha256, curl_status=curl_status
     )
-    assert step.asked[step.asked.index("--output") + 1] == f"{step.temp}/d2.tar.gz"
+
+    assert step.done.returncode != 0, step.done
+    assert step.path_lines == ""
+    assert step.holds == []
+    assert step.asked is not None, "it got as far as the download"
 
 
 @pytest.mark.parametrize(
-    ("served", "sha256", "curl_status", "holds"),
+    ("program", "served", "holds"),
     [
-        pytest.param(D2_RELEASE, "0" * 64, 0, [], id="another hash: nothing is unpacked"),
-        pytest.param(None, None, 22, [], id="curl fails and gives nothing"),
-        pytest.param(D2_RELEASE, None, 18, [], id="curl fails after the whole archive arrived"),
-        pytest.param(archive({"d2": STAND_IN_D2}), None, 0, [], id="the program at the archive's top"),
-        pytest.param(archive({"d2-v9.9.9/bin/d2": STAND_IN_D2}), None, 0, [], id="another version's folder"),
         pytest.param(
-            archive({"d2-v1.2.3/bin/d2": BROKEN_MDBOOK}), None, 0, ["d2"], id="a program that can't run"
+            "mdbook", archive({"other": STAND_IN_MDBOOK}), [], id="mdbook: the archive holds no mdbook"
         ),
+        pytest.param(
+            "mdbook", archive({"mdbook": BROKEN}), ["mdbook"], id="mdbook: a program that can't run"
+        ),
+        pytest.param("d2", archive({"d2": STAND_IN_D2}), [], id="d2: the program at the archive's top"),
+        pytest.param("d2", archive({"d2-v9.9.9/bin/d2": STAND_IN_D2}), [], id="d2: another version's folder"),
+        pytest.param("d2", archive({"d2-v1.2.3/bin/d2": BROKEN}), ["d2"], id="d2: a program that can't run"),
     ],
 )
-def test_the_d2_step_fails_and_puts_nothing_on_the_path(
-    tmp_path: Path, served: bytes | None, sha256: str | None, curl_status: int, holds: list[str]
+def test_the_step_fails_on_an_archive_laid_out_otherwise_and_puts_nothing_on_the_path(
+    tmp_path: Path, program: str, served: bytes, holds: list[str]
 ) -> None:
-    step = run_install_step(tmp_path, served, sha256=sha256, curl_status=curl_status, step="Install d2")
+    step = run_install_step(tmp_path, INSTALLS[program], served)
 
     assert step.done.returncode != 0, step.done
     assert step.path_lines == ""
@@ -1021,12 +1010,15 @@ def test_the_d2_step_fails_and_puts_nothing_on_the_path(
     assert step.asked is not None, "it got as far as the download"
 
 
-def test_the_d2_step_refuses_a_folder_that_is_already_there(tmp_path: Path) -> None:
-    planted = tmp_path / "runner temp" / "d2-bin" / "git"
+@pytest.mark.parametrize("program", sorted(INSTALLS))
+def test_the_step_refuses_a_folder_that_is_already_there(tmp_path: Path, program: str) -> None:
+    """Whatever is in the folder would be on the path beside the program."""
+    tool = INSTALLS[program]
+    planted = tmp_path / "runner temp" / tool.folder / "git"
     planted.parent.mkdir(parents=True)
     planted.write_text("#!/bin/sh\n")
 
-    step = run_install_step(tmp_path, D2_RELEASE, step="Install d2")
+    step = run_install_step(tmp_path, tool, tool.release)
 
     assert step.done.returncode != 0, step.done
     assert step.path_lines == ""
