@@ -137,7 +137,7 @@ These need a person's details, so the research didn't create them.
 
 **Meanwhile.** Every feature above has a keyless fallback or can wait.
 
-**Also the owner's, and not from the research:** a forward for `help@openantiquity.org`, made at Gandi. The email route for problem reports waits for it ([the plan](report-a-problem.md), "Decided by the owner").
+**Also the owner's, and not from the research:** a forward for `help@openantiquity.org`, made at Gandi. Done: the owner said on 2026-12-18 that it works, and that it counts as the mailbox the site's contact address waited for. The email route for problem reports waited for it ([the plan](report-a-problem.md), "Decided by the owner").
 
 **Deliverables:**
 
@@ -957,6 +957,7 @@ The drafts in `frontend/src/features/about/notices.tsx` make statements the owne
 - The privacy notice says the stored form of an internet address is "made with a secret key so it can't be read back without it". It is an HMAC keyed with the server secret, so anyone holding the key could recover an IPv4 address by trying every address.
 - The takedown notice says members can delete their own comments, evidence and mentions from a finding's page.
 - The deadlines (48 hours for an intimate image, 48 hours and five days for defamation) and the one-month reply to a data request.
+- The privacy notice says an emailed problem report goes to the report address, that the people who run the site read it, and that it shows them the sender's address. It doesn't say how long such a message is kept, or that it passes through the domain's mail host to the owner's own mailbox.
 
 Once pull-request previews are built, the notice also has to cover them, or they have to change. A preview holds a copy of the whole live database, email addresses included, and runs code nobody has reviewed at a public address ([Decision 0045](../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)). The owner agreed on 2026-12-05 to settle this before anyone else has an account: either the privacy notice says that copies are made for testing, or the nightly copy leaves out what the site serves to nobody.
 

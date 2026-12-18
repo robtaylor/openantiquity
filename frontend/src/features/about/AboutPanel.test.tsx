@@ -191,6 +191,16 @@ describe("the notices", () => {
     expect(panel.getByText(/the words of an error the page didn't catch/)).toBeInTheDocument();
     expect(panel.getByText(/the one-kilometre square the map was centred on/)).toBeInTheDocument();
     expect(panel.getByText(/sent nowhere unless you use "Report a problem"/)).toBeInTheDocument();
+    expect(panel.queryByText(/A report you send by email/)).toBeNull();
+  });
+
+  it("says in the privacy notice where an emailed report goes, when the site takes one", async () => {
+    serve({ ...metaFixture, app: { ...metaFixture.app, report_email: "reports@openantiquity.example" } });
+    const panel = await openPanel("/about/privacy", "Privacy notice");
+    expect(
+      panel.getByText(/A report you send by email goes to reports@openantiquity\.example\. The people who run/),
+    ).toBeInTheDocument();
+    expect(panel.getByText(/it shows them your email address/)).toBeInTheDocument();
   });
 
   it("says in the privacy notice what is kept, including the age band and the email from a provider", async () => {

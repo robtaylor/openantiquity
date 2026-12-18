@@ -340,6 +340,9 @@ function Privacy({ meta }: { meta: Meta }) {
           first. It adds where the map was only if you ask, and then only the one-kilometre square the map was centred
           on and how far in it was zoomed. A report you open as a GitHub issue is public, and GitHub's own privacy terms
           cover it.
+          {meta.app.report_email
+            ? ` A report you send by email goes to ${meta.app.report_email}. The people who run the site read it, and it shows them your email address.`
+            : null}
         </p>
       </More>
 

@@ -74,6 +74,13 @@ def test_the_web_app_s_settings_start_the_service(machine: pytest.MonkeyPatch) -
     assert config.storage_backend == "s3"
     assert config.s3_namespace_buckets == {"media": "openantiquity-photos"}
     assert "openantiquity.org" not in config.redirect_hosts
+    assert config.report_email == "help@openantiquity.org"
+
+
+def test_every_app_gives_the_contact_on_the_site_s_own_domain() -> None:
+    # The about page shows it, and every fetch from an upstream service carries it.
+    contacts = {env["FIELDCLUB_CONTACT"] for env in (WEB["env"], JOBS["env"], PREVIEW["env"])}
+    assert contacts == {"help@openantiquity.org"}
 
 
 def test_every_job_s_settings_start(machine: pytest.MonkeyPatch) -> None:

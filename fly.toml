@@ -47,9 +47,12 @@ kill_timeout = 10
   FIELDCLUB_PUBLIC_URL = "https://openantiquity.org"
   # Answered 308 to the same path on FIELDCLUB_PUBLIC_URL (fieldclub.redirects).
   FIELDCLUB_REDIRECT_HOSTS = '["www.openantiquity.org", "openantiquity.com", "www.openantiquity.com", "openantiquity.co.uk", "www.openantiquity.co.uk"]'
-  # Shown on the about page and sent to the services the site fetches from. It
-  # stays this address until a mailbox on the site's own domain exists (Decision 0017).
-  FIELDCLUB_CONTACT = "fieldclub@shape.build"
+  # Shown on the about page and sent to the services the site fetches from. A
+  # role address on the site's own domain that forwards to the owner, so none
+  # of theirs is shown. The jobs and the previews give the same one.
+  FIELDCLUB_CONTACT = "help@openantiquity.org"
+  # Where the "Report a problem" form's email link writes.
+  FIELDCLUB_REPORT_EMAIL = "help@openantiquity.org"
   # The contributor terms the welcome step asks people to accept. Point it at
   # the real terms before the site is opened.
   FIELDCLUB_TERMS_URL = "/about#terms"

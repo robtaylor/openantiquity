@@ -44,7 +44,9 @@ kill_timeout = 10
 [env]
   FIELDCLUB_ENV = "prod"
   FIELDCLUB_LOG_LEVEL = "INFO"
-  FIELDCLUB_CONTACT = "fieldclub@shape.build"
+  # The live site's contact. A preview names no FIELDCLUB_REPORT_EMAIL, so its
+  # report form offers GitHub and copying alone.
+  FIELDCLUB_CONTACT = "help@openantiquity.org"
   FIELDCLUB_TERMS_URL = "/about#terms"
   FIELDCLUB_CLIENT_IP_HEADER = "Fly-Client-IP"
   # One bucket for every preview, which the live site never reads. Each pull

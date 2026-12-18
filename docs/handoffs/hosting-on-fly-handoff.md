@@ -163,7 +163,7 @@ How long Fly keeps backups wasn't found, and no restore has been tried. `fly mpg
 
 ### 8. What the report form left (minutes to hours each)
 
-- The email link stays hidden until `FIELDCLUB_REPORT_EMAIL` is set on the web app, which waits for `help@openantiquity.org` to take mail.
+- The email link shows once `fly.toml`'s `FIELDCLUB_REPORT_EMAIL` is deployed. It was set on 2026-12-18, when the owner said that `help@openantiquity.org` takes mail.
 - Fly's seven days of searchable log is its documented figure and hasn't been tried on this account. The first real report is the test: search the log for one of its request ids.
 - A report too long for an address is also copied as the issue opens. No automated test can show that copy outliving the move to the other tab, since a page under test always counts as focused. Try it once by hand in Chrome, Firefox and Safari.
 - The outline of the island of Ireland is drawn twice, in `services/gridref.py` and in the frontend's `map/gridref.ts`, and the two differ by a few hundredths of a degree along edges that look like open sea. A report's square and a protected finding's public square should come from one outline, with a test that sets them side by side.
@@ -190,7 +190,7 @@ Each question is written once, in its plan, with a recommendation. Nothing below
 - [`say-more-about-a-heritage-record.md`](../plans/say-more-about-a-heritage-record.md), "Open questions for the owner": three.
 - [`junior-accounts.md`](../plans/junior-accounts.md), "Open questions for the owner": five that the readings of 2026-11-14 added. Its workstreams 2 to 5 also wait for the two assessments in [`owner-actions.md`](../plans/owner-actions.md).
 - [`lines-phase-2.md`](../plans/lines-phase-2.md): whether a keeper who isn't the finder may give a second look. It is built as "no". The answer goes into the plan, and into Decision 0038 while that is still Proposed, and the plan is then archived.
-- [`report-a-problem.md`](../plans/report-a-problem.md): whether a report keeps its option to send the map's one-kilometre square, and word that `help@openantiquity.org` takes mail (follow-up 8).
+- [`report-a-problem.md`](../plans/report-a-problem.md): whether a report keeps its option to send the map's one-kilometre square.
 - Not written anywhere else: whether to drop the National Library of Scotland's three-light hillshade from the layers. It is the same technique as Multi-direction shade over the same survey, drawn by someone else, and its description says so since 2026-11-13.
 
 ## Critical context
