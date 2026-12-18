@@ -8,6 +8,8 @@ Status lifecycle:
   (also: Deferred; Withdrawn (YYYY-MM-DD) if dropped)
 The first word must be one of these; doctool.py lint checks it.
 Update in place; don't stack past states.
+This line and "Where things stand" summarise the workstreams below:
+change them in the same commit as a workstream's status.
 When Implemented or Withdrawn, move this file to docs/plans/archive/ with
   uv run docs/scripts/doctool.py archive docs/plans/<this-file>.md
 so links to and from it are repointed.

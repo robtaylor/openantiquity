@@ -98,6 +98,33 @@ dated `## Amendment` blocks.
 Status is a claim about the code: verify it against the implementation
 before setting it.
 
+### Plans stay true
+
+A plan's status lines are claims, as a decision's status is. When work
+lands, or something a plan tracks changes, update the plan in the same
+change:
+
+- the workstream's `**Status:**`. Mark each exit criterion the change
+  meets as met, with the date and how it was seen, and tick each phase
+  box it meets;
+- the plan's top `**Status:**` line and its "Where things stand". They
+  summarise the workstreams and must agree with them. Set the date in
+  that heading to the day you change the section;
+- every other plan that says how far the same work has got, or waits on
+  it. Search `docs/plans/` for the workstream, the pull request's number
+  and the thing itself before calling the work done.
+
+Some things can only be seen once a change is live, such as a deploy.
+They go into the plan as soon as they are seen.
+
+A plan that depends on another plan's work links to that workstream and
+says what it waits for. Each sentence that also says how far the other
+has got is one more place to update, so write few of them.
+
+When every phase exit criterion is met, set the plan Implemented and
+archive it. If the plan has to wait for something more, that is an exit
+criterion: add it.
+
 ### Tooling
 
 `docs/scripts/doctool.py` (stdlib only, run with `uv run`):
@@ -130,6 +157,20 @@ proceeding:
 - **A plan says Implemented but sits in `docs/plans/`** → archive it.
 - **A plan hasn't been updated in months but the work has evolved** →
   update it in place; past states live in `git log`.
+- **A plan's top status line or "Where things stand" disagrees with one
+  of its own workstreams, or an entry under "Where things stand" is dated
+  later than its heading** → the summary is stale. Correct it from the
+  workstreams and date it.
+- **A workstream's status says an exit criterion is met, and the
+  criterion or its phase box still reads as open** → mark it, with the
+  date.
+- **Two plans disagree about the same piece of work** → one is stale.
+  Correct it from the plan whose workstream did the work, and link to
+  that plan.
+- **A plan waits on something that has already happened** → say what
+  happened, and move the plan on.
+- **Every phase exit criterion is met but the plan is still Active** →
+  archive it, or add the criterion it is waiting on.
 
 ### Handoff write/read protocol
 
@@ -141,7 +182,8 @@ Keep **one handoff per active thread of work**, not one globally.
    session's diffs and discussion for any architectural decision not yet
    recorded. Write the record *now*, while the rationale is fresh. If it
    changes an existing decision, write a superseding record. Then check
-   that the area docs describe what the code now does.
+   that the area docs describe what the code now does, and that each
+   plan the session's work touched says what is now true.
 2. **Then write the handoff** at `docs/handoffs/<topic>-handoff.md`
    using `docs/handoffs/_template.md`: goal, next-up,
    done-this-session, open follow-ups, critical context, verification
