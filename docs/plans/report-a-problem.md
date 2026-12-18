@@ -110,7 +110,7 @@ Asked on 2026-11-13 with a recommendation for each, the owner replied: "sounds g
 
 When all of these are true, this plan closes:
 
-- [ ] WS1 and WS2 shipped.
+- [x] WS1 and WS2 shipped. Both have been live since 2026-11-14.
 - [ ] WS3 shipped, or dropped because GitHub's own duplicate suggestions serve.
 - [ ] Every open question above is answered here or in a decision record.
 

@@ -1,6 +1,6 @@
 # Plan — Interface leftovers: routes for what the interface still holds, the small faults wave f3 turned up, and what the check of the code found
 
-**Status:** Proposed.
+**Status:** Active. WS3 is done, WS1 and WS2 are under way, and WS4 hasn't started.
 
 <!--
 Status lifecycle:

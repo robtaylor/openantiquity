@@ -169,7 +169,7 @@ Every screen over the map. See `UI.md`.
 
 ### WS8 — Deployment
 
-**Status:** In progress, moving from Google Cloud to Fly.io.
+**Status:** In progress. The site has been live on Fly.io, at openantiquity.org and open to anyone, since 2026-11-12. Three of the four exit criteria are met. Left: taking the Google project down, and the sign-in providers that aren't registered.
 
 On Google Cloud: the owner gave standing permission for the deployment on 2026-11-11, and steps 1 to 7 of the Google runbook (now `git show 28488dd:infra/README.md`) were carried out that day in the project `fieldclub-uk`. Billing is linked, the database login and the six required secrets have values, the schema job created the 28 tables, and the image built from the renamed code runs as the service and the jobs. The service is held back from the public with `service_public = false`: an anonymous request gets 403, and the owner's gets the API and the interface. The elevation copy (step 8) was started at 19:23 on 2026-11-11 and finished at 01:58 UTC the next morning, with all 5,877 tiles, 126.4 GB, under `gs://fieldclub-uk-elevation/england/mirror/`. The domains are registered and their DNS is managed from `infra/dns.toml`; nothing points at the service yet. The exit criterion of that deployment, `terraform plan` succeeding against the named project with nothing applied without the owner's go-ahead, was met for the first stage that day. A plan shows the volumes of two jobs changing order on every run, which changes nothing and goes with the Terraform.
 
@@ -189,7 +189,7 @@ On 2026-11-27 the owner signed in with Google the whole way, and had the deploy 
 
 The refresh of 2026-11-29 was the first to be written down, and that morning's scheduled check closed the issue. The owner had asked for the sources to be refreshed less often once the check was seen working, and chose a week for all of them, where thirteen had been fetched every night. That went out the same morning in `a3f5eed`, to the web app and the hourly machine, together with wave f3 of the interface (WS7). The refresh job still runs every night and is written down whether or not a source is due.
 
-Left: the sign-in providers' credentials (`owner-actions.md`, WS3), registered with the openantiquity.org redirect address; taking the Google project down with `infra/terraform` once the site on Fly has passed its checks; and opening the site, which waits on the owner.
+Left, as of 2026-12-18: the sign-in providers that aren't registered (`owner-actions.md`, WS3), which are Apple, Microsoft, Facebook and the emailed link, with Google and OpenStreetMap on; and taking the Google project down with `infra/terraform`, which is still in the repository. The site was opened on 2026-11-12, when the domains were pointed at it.
 
 **Deliverables:**
 
@@ -200,10 +200,10 @@ Left: the sign-in providers' credentials (`owner-actions.md`, WS3), registered w
 
 **Exit criteria:**
 
-- The web app answers `/healthz` on openantiquity.org, and the other names redirect to it.
-- The mirror in Tigris holds all 5,877 tiles and the national overview is built from it.
-- CI runs both check suites and the docs lint on every push.
-- The Google project is taken down, with nothing of the application left running there.
+- The web app answers `/healthz` on openantiquity.org, and the other names redirect to it. Met on 2026-11-12, and checked again on 2026-12-18.
+- The mirror in Tigris holds all 5,877 tiles and the national overview is built from it. Met on 2026-11-12.
+- CI runs both check suites and the docs lint on every push. Met: CI runs them on every push to `main`, and on a pull request unless it changes documents alone ([Decision 0053](../architecture/decisions/0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.md)).
+- The Google project is taken down, with nothing of the application left running there. Open: nothing records it being taken down, and `infra/terraform` is still in the repository.
 
 ### WS9 — Verification
 
@@ -235,7 +235,7 @@ When all of these are true, this plan closes:
 
 - [ ] Someone can open the deployed site, explore England's LIDAR, sign in, save a finding and see it climb the ladder with help from two other accounts.
 - [ ] Every England source cleared for storage is indexed, with its licence and attribution shown.
-- [ ] Both check suites and the docs lint pass in CI.
+- [x] Both check suites and the docs lint pass in CI. Seen again on 2026-12-18, on `main` at `153ad5f`.
 - [ ] All workstreams are shipped or explicitly deferred to a successor plan.
 
 Deferred to a successor plan: LIDAR and records for Wales, Scotland and Northern Ireland, the surface-model comparison layer, calibration against known monuments, and automatic feature suggestions.

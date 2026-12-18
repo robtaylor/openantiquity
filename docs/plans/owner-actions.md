@@ -1,6 +1,6 @@
 # Plan — Owner actions: permissions, letters and accounts
 
-**Status:** Active. WS1 was done on 2026-11-10. Everything else is to do.
+**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter and one of WS9's are sent and await replies, and WS20 has one check left. Everything else is to do.
 
 ## Goal
 
@@ -18,8 +18,8 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 ## Where things stand (2026-11-11)
 
 - WS1 England LIDAR: done on 2026-11-10. Defra supplied the 2022 composite in bulk with no time limit, ticket DSP3-11967.
-- WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`; pointing it at the service waits on the site opening.
-- WS3 Sign-in credentials: to do. Only OpenStreetMap and Google were looked at by the research.
+- WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`, and the three names have pointed at the site on Fly since 2026-11-12.
+- WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren't registered, and the research looked at none of them.
 - WS4 Other keys and accounts: to do. None is needed for the first build.
 - WS5 Archaeology Data Service: letter sent on 2026-11-11. Awaiting a reply.
 - WS6 to WS8 Historic England, the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.
@@ -28,7 +28,7 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - WS13 Browser checklist: to do.
 - WS14 to WS18 Legal steps before launch: to do. The operating entity isn't chosen yet, and several steps wait on it.
 - WS19 Courtesy notices: to do.
-- WS20 Pull-request previews: in progress. On 2026-12-06 the owner confirmed three grants, set the storage key's role and made the previews' sign-in clients. One check and one step with no date are left.
+- WS20 Pull-request previews: in progress. On 2026-12-06 the owner confirmed three grants, set the storage key's role and made the previews' sign-in clients. One check is left: the step that had no date was done that night.
 - WS21 Issue agent: the owner's steps were taken on 2026-12-06, and every setting agreed that day is made.
 
 ## How to use this plan
@@ -68,7 +68,7 @@ What the supply holds, and how it behaves in transfer, is recorded in `../source
 
 ### WS2 — Google Cloud project
 
-**Status:** Done. On 2026-11-11 the owner approved the project `fieldclub-uk`, a budget alert of £75 a month and the contact address `fieldclub@shape.build`, freed places on the billing account, and gave standing permission for the deployment. The same day the owner registered `openantiquity.org`, `openantiquity.com` and `openantiquity.co.uk` at Gandi and made a token for their DNS (Decision 0017). What has been deployed is recorded in `v1-england.md`, WS8. Pointing the domain at the service is step 11 of `infra/README.md` and waits on the site opening.
+**Status:** Done. On 2026-11-11 the owner approved the project `fieldclub-uk`, a budget alert of £75 a month and the contact address `fieldclub@shape.build`, freed places on the billing account, and gave standing permission for the deployment. The same day the owner registered `openantiquity.org`, `openantiquity.com` and `openantiquity.co.uk` at Gandi and made a token for their DNS (Decision 0017). What has been deployed is recorded in `v1-england.md`, WS8. The domains have pointed at the site on Fly since 2026-11-12, which was step 11 of `infra/README.md`.
 
 **Who.** The owner, in their own Google Cloud account. The research created nothing in it.
 
@@ -93,7 +93,7 @@ What the supply holds, and how it behaves in transfer, is recorded in `../source
 
 ### WS3 — Sign-in provider credentials
 
-**Status:** To do. Waiting on WS2 for the production redirect address.
+**Status:** Part done. The owner registered Google and OpenStreetMap on 2026-11-12, with the openantiquity.org redirect address, and sign-in with each has been on since. Apple, Microsoft, Facebook and a sender for the emailed link aren't registered: the site's `/meta` gave each as off on 2026-12-18.
 
 **Who.** The owner registers OpenAntiquity with each provider named in Decision 0002: Google, Apple, Microsoft, Facebook and OpenStreetMap, plus a sender for the emailed one-time link. Decision 0002 offers a provider only when its credentials are configured, so each one can arrive separately.
 
@@ -1073,7 +1073,7 @@ With thanks,
 
 ### WS20 — Pull-request previews: one check, and one step with no date
 
-**Status:** In progress. The owner's three steps were taken on 2026-12-06. One check and one step with no date are left.
+**Status:** In progress. The owner's three steps were taken on 2026-12-06. One check is left. The step that had no date was done on the night of 2026-12-06.
 
 A pull request from a branch of the repository gets a preview of the whole site ([Decision 0045](../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)). Three of its steps were the owner's.
 
@@ -1085,7 +1085,7 @@ Done on 2026-12-06:
 
 One check is left. An OpenStreetMap sign-in on a preview hasn't been seen to open an account that was already on the live site, because the copy held none of the owner's. It can be tried on a preview made after a nightly copy that holds such an account.
 
-One more step has no date. Before anyone but the owner can push a branch to the repository, the previews' workflow has to change, because it runs the pull request's own script with every preview token. Decision 0045 gives the two ways to do it. [The issue agent's plan](issue-agent.md), WS2, takes the second way, since an agent that pushes branches is such a day.
+One more step had no date, and was done on the night of 2026-12-06. Before anyone but the owner could push a branch to the repository, the previews' workflow had to change, because it ran the pull request's own script with every preview token. Decision 0045 gave the two ways to do it. [The issue agent's plan](issue-agent.md), WS2, took the second way, since an agent that pushes branches was such a day. The workflow has run from `main` since then (`819af49`).
 
 **Deliverables:**
 
@@ -1126,8 +1126,8 @@ The login token is ended on claude.ai, under Settings and then Claude Code. Dele
 
 When all of these are true, this plan closes:
 
-- [ ] Defra has answered DSP3-11967 and the England supply route is chosen.
-- [ ] The Google Cloud project is named and at least two sign-in providers are registered.
+- [x] Defra has answered DSP3-11967 and the England supply route is chosen. Met on 2026-11-10: Defra answered the same day, and its bulk supply is the route.
+- [x] The Google Cloud project is named and at least two sign-in providers are registered. Met on 2026-11-12: the project is `fieldclub-uk`, and Google and OpenStreetMap are registered.
 - [ ] ADS, Historic England, PAS, HES and NLS have each answered or been chased once, and every affected source has a reuse class and access mode set from the answer.
 - [ ] Items 1 to 12 of the browser checklist are answered.
 - [ ] The operator and responsible person are named, the three Online Safety Act assessments are written, and the terms, privacy notice, complaints route and contributor terms are published.

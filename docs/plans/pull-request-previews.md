@@ -1,6 +1,6 @@
 # Plan — Pull-request previews: a maintainer's pull request deploys a preview of the whole site
 
-**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. Two things are open: no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and WS8, the go-ahead review in place of the `preview` label, isn't on `main`.
+**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. Two things are open: no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and WS8, the go-ahead review in place of the `preview` label, has been on `main` since 2026-12-15 with none of its exit criteria met yet.
 
 <!--
 Status lifecycle:
