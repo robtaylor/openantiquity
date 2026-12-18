@@ -371,16 +371,42 @@ jobs:
           tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
           "$RUNNER_TEMP/mdbook-bin/mdbook" --version
           echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
+      # The tests that render a diagram need d2, installed the same way:
+      # one release archive, checked against the hash GitHub's record of
+      # the release gave, and the one program, d2-v<version>/bin/d2 in it,
+      # unpacked into a folder of its own. Its archive is 18 MB, so its
+      # limit on a download's size is its own. docs-site.yml's `publish`
+      # holds a copy, and a test keeps the two the same. A new d2 is a new
+      # version and hash here and there.
+      - name: Install d2
+        shell: bash
+        env:
+          D2_VERSION: "0.9.0"
+          D2_SHA256: "5669ddc46b99e942cc96078f4a4e36d5e62103348f4c05179ede27802fdd87a9"
+        run: |
+          mkdir "$RUNNER_TEMP/d2-bin"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-time 60 --retry 2 --retry-delay 5 --max-filesize 25000000 \
+            --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+            --output "$RUNNER_TEMP/d2.tar.gz" \
+            "https://github.com/terrastruct/d2/releases/download/v${D2_VERSION}/d2-v${D2_VERSION}-linux-amd64.tar.gz"
+          echo "${D2_SHA256}  ${RUNNER_TEMP}/d2.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/d2.tar.gz" -C "$RUNNER_TEMP/d2-bin" --strip-components=2 "d2-v${D2_VERSION}/bin/d2"
+          "$RUNNER_TEMP/d2-bin/d2" --version
+          echo "$RUNNER_TEMP/d2-bin" >> "$GITHUB_PATH"
       # The backend's tests that read documents, which run here on every
       # change, a change to documents alone included. They need no database.
       # With DOCS_REQUIRE_MDBOOK a test that builds a site fails here, where
-      # elsewhere it skips, when mdBook is missing.
+      # elsewhere it skips, when mdBook is missing, and with DOCS_REQUIRE_D2
+      # a test that renders a diagram fails when d2 is.
       - run: uv sync --locked
         working-directory: backend
       - run: uv run pytest tests/docs
         working-directory: backend
         env:
           DOCS_REQUIRE_MDBOOK: "1"
+          DOCS_REQUIRE_D2: "1"
       # A pull request's preview of its docs (Decision 0057). The pull
       # request's own builder builds them here, where the token only reads,
       # and the site is saved for docs-site.yml's `preview` job, which `main`

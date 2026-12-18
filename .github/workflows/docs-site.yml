@@ -124,6 +124,25 @@ jobs:
           tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
           "$RUNNER_TEMP/mdbook-bin/mdbook" --version
           echo "$RUNNER_TEMP/mdbook-bin" >> "$GITHUB_PATH"
+      # The Docs job's d2 step, copied as mdBook's is: the build renders
+      # main's diagrams with it (Decision 0058).
+      - name: Install d2
+        shell: bash
+        env:
+          D2_VERSION: "0.9.0"
+          D2_SHA256: "5669ddc46b99e942cc96078f4a4e36d5e62103348f4c05179ede27802fdd87a9"
+        run: |
+          mkdir "$RUNNER_TEMP/d2-bin"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-time 60 --retry 2 --retry-delay 5 --max-filesize 25000000 \
+            --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+            --output "$RUNNER_TEMP/d2.tar.gz" \
+            "https://github.com/terrastruct/d2/releases/download/v${D2_VERSION}/d2-v${D2_VERSION}-linux-amd64.tar.gz"
+          echo "${D2_SHA256}  ${RUNNER_TEMP}/d2.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/d2.tar.gz" -C "$RUNNER_TEMP/d2-bin" --strip-components=2 "d2-v${D2_VERSION}/bin/d2"
+          "$RUNNER_TEMP/d2-bin/d2" --version
+          echo "$RUNNER_TEMP/d2-bin" >> "$GITHUB_PATH"
       # No cache: a job that can write restores none.
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
