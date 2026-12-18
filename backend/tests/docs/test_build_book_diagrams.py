@@ -9,13 +9,27 @@ the check is also tested on an SVG written here, which needs no d2.
 
 from __future__ import annotations
 
+import os
+import shutil
+import struct
 import subprocess
+import tempfile
+import zlib
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from tests.docs.test_build_book import book, build, check, doctool, fake_mdbook, make_tree
+from tests.docs.test_build_book import (
+    book,
+    build,
+    check,
+    doctool,
+    fake_mdbook,
+    make_tree,
+    mdbook_installed,  # noqa: F401 -- the fixture `needs_mdbook` names
+    needs_mdbook,
+)
 from tests.infra.support import install_stand_in
 
 DIAGRAM = "a: Alpha\nb: Beta\na -> b: goes to\n"
@@ -168,3 +182,443 @@ def test_a_link_to_a_diagram_stays_relative_whatever_lies_beside_its_source(
     assert status == 1, output
     assert "mdbook build failed" in output
     assert (out / "src" / "docs" / "guide.md").read_text() == SHOWS
+
+
+# The builder renders (WS5, step 3)
+
+REQUIRE_D2 = "DOCS_REQUIRE_D2"
+
+
+@pytest.fixture
+def d2_installed() -> None:
+    """Skips the test where d2 isn't installed, and fails it where the run says it must be.
+
+    Both are read as the test starts. CI's Docs job installs d2 and sets the variable to `1`, so a
+    missing d2 fails that job. No other value counts.
+    """
+    if shutil.which("d2") is not None:
+        return
+    if os.environ.get(REQUIRE_D2) == "1":
+        pytest.fail(f"d2 isn't on the PATH, and {REQUIRE_D2}=1 says this run must have it")
+    pytest.skip("d2 isn't installed here, so the tests that render a diagram go untested")
+
+
+needs_d2 = pytest.mark.usefixtures("d2_installed")
+
+
+@pytest.mark.parametrize(
+    ("found", "require", "outcome"),
+    [
+        (True, None, "runs"),
+        (True, "1", "runs"),
+        (False, None, "skipped: d2 isn't installed here"),
+        # Only the value `1` requires it.
+        (False, "0", "skipped: d2 isn't installed here"),
+        (False, "true", "skipped: d2 isn't installed here"),
+        (False, " 1", "skipped: d2 isn't installed here"),
+        # CI's Docs job, should its install step stop putting d2 on the path.
+        (False, "1", "failed: d2 isn't on the PATH, and DOCS_REQUIRE_D2=1 says"),
+    ],
+)
+def test_a_test_that_needs_d2_runs_skips_or_fails_by_where_it_is(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    found: bool,
+    require: str | None,
+    outcome: str,
+) -> None:
+    """A skip and a failure are both caught here and named, so a mark that skipped where it should fail
+    can't show as a skip of this test."""
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    if found:
+        install_stand_in(folder, "d2", "#!/bin/sh\n")
+    monkeypatch.setenv("PATH", str(folder))
+    if require is None:
+        monkeypatch.delenv(REQUIRE_D2, raising=False)
+    else:
+        monkeypatch.setenv(REQUIRE_D2, require)
+    assert needs_d2.mark.name == "usefixtures"
+    (named,) = needs_d2.mark.args
+
+    try:
+        request.getfixturevalue(named)
+    except pytest.skip.Exception as skipped:
+        did = f"skipped: {skipped.msg}"
+    except pytest.fail.Exception as failed:
+        did = f"failed: {failed.msg}"
+    else:
+        did = "runs"
+
+    assert did.startswith(outcome), did
+
+
+ELK = [
+    "--layout=elk",
+    "--elk-nodeNodeBetweenLayers=40",
+    "--elk-edgeNodeBetweenLayers=20",
+    "--elk-padding=[top=44,left=20,bottom=20,right=20]",
+    "--bundle=false",
+]
+FLOW = Path("docs/diagrams/flow.d2")
+DIAGRAMS = {
+    "docs/guide.md": SHOWS,
+    "docs/diagrams/flow.d2": "...@_style\n" + DIAGRAM,
+    "docs/diagrams/_style.d2": "classes: {ours: {style.fill: '#e3f0ff'}}\n",
+    "docs/diagrams/mark.svg": STRAY,
+    "docs/map.png": "png",
+    "docs/more/steps.d2": DIAGRAM,
+}
+
+
+class Seen:
+    """What the stand-in for d2 saw on each call: the folder of copies it was given, where in it it was
+    told to read and where to write, and every file in that folder."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[Path, Path, Path, list[str]]] = []
+
+    def render(self, args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        where = Path(kwargs.get("cwd") or ".")
+        given, svg = where / args[-2], where / args[-1]
+        rel = next(Path(*given.parts[at:]) for at in range(len(given.parts)) if given.parts[at] == "docs")
+        root = Path(*given.parts[: len(given.parts) - len(rel.parts)])
+        held = sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
+        self.calls.append((root, given, svg, held))
+        svg.parent.mkdir(parents=True, exist_ok=True)
+        svg.write_text(PLAIN_SVG)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+
+def test_d2_is_run_by_its_full_path_once_for_each_diagram_with_the_flags_and_nothing_inherited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    seen = Seen()
+    environ, calls = stand_ins(tmp_path, monkeypatch, render=seen.render)
+    environ["D2_LAYOUT"] = "dagre"
+    status, output = build(source, out, environ=environ)
+    assert status == 1, output
+    assert "mdbook build failed" in output
+    renders = [(args, kwargs) for args, kwargs in calls if Path(args[0]).name == "d2"]
+    assert len(renders) == 2
+    for args, kwargs in renders:
+        assert args[0] == str(tmp_path / "bin" / "d2")
+        assert args[1:-2] == ELK
+        assert kwargs["env"] == {"PATH": environ["PATH"], "HOME": str(tmp_path)}
+        assert kwargs["timeout"] == 60
+    assert sorted(str(given.relative_to(root)) for root, given, _, _ in seen.calls) == [
+        "docs/diagrams/flow.d2",
+        "docs/more/steps.d2",
+    ]
+
+
+def test_d2_reads_copies_of_the_d2_files_and_images_apart_from_the_source_and_writes_elsewhere(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    seen = Seen()
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=seen.render)
+    assert build(source, out, environ=environ)[0] == 1
+    assert len(seen.calls) == 2
+    for root, given, svg, held in seen.calls:
+        assert held == [
+            "docs/diagrams/_style.d2",
+            "docs/diagrams/flow.d2",
+            "docs/diagrams/mark.svg",
+            "docs/map.png",
+            "docs/more/steps.d2",
+        ]
+        for path in (root, svg):
+            assert not path.is_relative_to(source)
+            assert not path.is_relative_to(out)
+        assert not svg.is_relative_to(root), "d2 writes apart from its copies"
+        # The temporary folders are gone once the build is done with them.
+        assert not given.exists()
+        assert not svg.exists()
+
+
+def test_each_svg_goes_where_the_pages_expect_it_and_nothing_d2_was_given_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    environ, _ = stand_ins(tmp_path, monkeypatch)
+    assert build(source, out, environ=environ)[0] == 1
+    src = out / "src"
+    assert (src / "docs" / "diagrams" / "flow.svg").read_text() == PLAIN_SVG
+    assert (src / "docs" / "more" / "steps.svg").read_text() == PLAIN_SVG
+    assert sorted(str(p.relative_to(src)) for p in src.rglob("*.svg")) == [
+        "docs/diagrams/flow.svg",
+        "docs/more/steps.svg",
+    ]
+    assert not list(src.rglob("*.d2"))
+
+
+def test_a_tree_with_no_diagram_needs_no_d2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = make_tree(tmp_path / "repo", {"docs/diagrams/_style.d2": "# shared\n", "docs/map.png": "png"})
+    environ, calls = stand_ins(tmp_path, monkeypatch, d2=False)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1, output
+    assert "mdbook build failed" in output
+    assert [Path(args[0]).name for args, _ in calls] == ["mdbook"]
+
+
+def test_a_tree_with_no_diagram_never_looks_for_d2_and_copies_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A d2 on the path changes nothing: the build neither looks for it nor makes a folder of copies."""
+    source = make_tree(tmp_path / "repo", {"docs/diagrams/_style.d2": "# shared\n", "docs/map.png": "png"})
+    environ, calls = stand_ins(tmp_path, monkeypatch)
+    looked: list[str] = []
+    which = shutil.which
+
+    def noting(name: str, *args: Any, **kwargs: Any) -> str | None:
+        looked.append(name)
+        return which(name, *args, **kwargs)
+
+    def no_folder(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a tree with no diagram made a temporary folder")
+
+    monkeypatch.setattr(shutil, "which", noting)
+    monkeypatch.setattr(tempfile, "TemporaryDirectory", no_folder)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1, output
+    assert "mdbook build failed" in output
+    assert looked == ["mdbook"]
+    assert [Path(args[0]).name for args, _ in calls] == ["mdbook"]
+
+
+def test_a_missing_d2_fails_the_build_naming_each_diagram(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    environ, calls = stand_ins(tmp_path, monkeypatch, d2=False)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    assert "docs/diagrams/flow.d2" in output
+    assert "docs/more/steps.d2" in output
+    assert "d2 isn't installed" in output
+    assert calls == []
+
+
+def failing_d2(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+    """d2 as it fails on a missing icon: part of an SVG written, a message naming its own paths, exit 1."""
+    where = Path(kwargs.get("cwd") or ".")
+    given, svg = where / args[-2], where / args[-1]
+    svg.parent.mkdir(parents=True, exist_ok=True)
+    svg.write_text("<svg><text>PARTIAL</text>")
+    said = f"err: failed to fully compile (partial render written) {given}: failed to bundle local images\n"
+    return subprocess.CompletedProcess(args, 1, "", said)
+
+
+def test_a_diagram_d2_fails_on_fails_the_build_naming_it_and_keeps_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    environ, calls = stand_ins(tmp_path, monkeypatch, render=failing_d2)
+    status, output = build(source, out, environ=environ)
+    assert status == 1
+    assert "docs/diagrams/flow.d2" in output
+    assert "partial render written) docs/diagrams/flow.d2: failed to bundle" in output, (
+        "d2's message names the diagram by its path in the source, not the temporary folder's"
+    )
+    assert not list(out.rglob("*.svg"))
+    assert "PARTIAL" not in "".join(p.read_text() for p in out.rglob("*") if p.is_file())
+    assert [Path(args[0]).name for args, _ in calls] == ["d2", "d2"], "mdBook never runs"
+
+
+def test_a_diagram_d2_takes_too_long_over_fails_the_build_naming_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def too_long(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=too_long)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    assert "docs/diagrams/flow.d2 took more than 60 seconds" in output
+
+
+def test_a_diagram_d2_wrote_nothing_for_fails_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def nothing(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    environ, _ = stand_ins(tmp_path, monkeypatch, render=nothing)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    assert "docs/diagrams/flow.d2" in output
+
+
+def linked_folder(tmp_path: Path) -> Path:
+    """A folder reached through a symbolic link whose path is a part of the folder's real path, as
+    macOS's /var/folders/… is a part of /private/var/folders/…."""
+    link = tmp_path / "l"
+    real = tmp_path / "r" / str(link).lstrip("/")
+    real.mkdir(parents=True)
+    link.symlink_to(real, target_is_directory=True)
+    assert str(link) in str(link.resolve()) != str(link)
+    return link
+
+
+def test_d2_s_messages_name_a_diagram_by_its_path_in_the_source_when_its_folder_is_a_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """d2 names a file by its real path. Taking the folder's unresolved name out of that first left
+    `/private` before `docs/`. Which of the two names went first followed a set's order, so this tries
+    two dozen folders, each with a set of its own, and fails the old code whatever the hash seed."""
+
+    def resolved(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        given = (Path(kwargs["cwd"]) / args[-2]).resolve()
+        return subprocess.CompletedProcess(args, 1, "", f"err: {given}:1:1: connection missing destination\n")
+
+    monkeypatch.setattr(subprocess, "run", resolved)
+    link = linked_folder(tmp_path)
+    for n in range(24):
+        work = link / f"build-book-diagrams-{n:02d}"
+        (work / "copies" / FLOW).parent.mkdir(parents=True)
+        (work / "copies" / FLOW).write_text(DIAGRAM)
+        problems = book.run_d2("/stand-in/d2", work / "copies", FLOW, work / "rendered" / "flow.svg")
+        said = [line for line in problems if "connection missing" in line]
+        assert said == [
+            "docs/diagrams/flow.d2: d2: err: docs/diagrams/flow.d2:1:1: connection missing destination"
+        ], (n, said)
+
+
+def test_a_file_d2_may_read_over_a_megabyte_fails_the_build_though_no_diagram_uses_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    (source / "docs" / "diagrams" / "big.svg").write_bytes(b"<svg>" + b" " * book.MAX_FILE_BYTES)
+    environ, calls = stand_ins(tmp_path, monkeypatch)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    assert f"docs/diagrams/big.svg is over {book.MAX_FILE_BYTES} bytes" in output
+    assert calls == []
+
+
+def test_a_file_d2_may_read_with_another_hard_link_fails_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    outside = tmp_path / "outside.svg"
+    outside.write_text(STRAY)
+    os.link(outside, source / "docs" / "diagrams" / "linked.svg")
+    environ, calls = stand_ins(tmp_path, monkeypatch)
+    status, output = build(source, tmp_path / "out", environ=environ)
+    assert status == 1
+    assert "docs/diagrams/linked.svg has another hard link" in output
+    assert calls == []
+
+
+def png() -> bytes:
+    """A PNG of one grey pixel."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(b"\0\x80"))
+        + chunk(b"IEND", b"")
+    )
+
+
+def site_svgs(site: Path) -> list[str]:
+    """The SVGs in a built site but mdBook's own favicon."""
+    return sorted(str(p.relative_to(site)) for p in site.rglob("*.svg") if not p.name.startswith("favicon"))
+
+
+@needs_mdbook
+@needs_d2
+def test_a_diagram_shows_in_the_site_and_no_source_does(tmp_path: Path) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS)
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 0, output
+    site = out / "html"
+    assert site_svgs(site) == ["docs/diagrams/flow.svg", "docs/more/steps.svg"]
+    assert "Alpha" in (site / "docs" / "diagrams" / "flow.svg").read_text()
+    assert (
+        '<img src="diagrams/flow.svg" alt="Alpha goes to Beta"' in (site / "docs" / "guide.html").read_text()
+    )
+    assert not list(site.rglob("*.d2"))
+
+
+@needs_mdbook
+@needs_d2
+def test_a_stray_svg_beside_the_source_is_left_out_and_the_rendered_one_shown(tmp_path: Path) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.svg": STRAY})
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 0, output
+    shown = (out / "html" / "docs" / "diagrams" / "flow.svg").read_text()
+    assert "STRAY" not in shown
+    assert "Alpha" in shown
+    assert 'src="diagrams/flow.svg"' in (out / "html" / "docs" / "guide.html").read_text()
+
+
+@needs_mdbook
+@needs_d2
+def test_a_diagram_that_doesn_t_compile_fails_the_build_naming_it(tmp_path: Path) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/more/steps.d2": "a -> \n{{{\n"})
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 1
+    assert "docs/more/steps.d2" in output
+    assert not (out / "html").exists()
+    assert not list(out.rglob("*.svg"))
+
+
+@needs_mdbook
+@needs_d2
+@pytest.mark.parametrize(
+    "icon",
+    [
+        pytest.param("gone.png", id="a file that isn't there"),
+        pytest.param("../../frontend/mark.png", id="a file outside docs/"),
+    ],
+)
+def test_an_icon_whose_file_isn_t_among_the_copies_fails_the_build_naming_the_diagram(
+    tmp_path: Path, icon: str
+) -> None:
+    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.d2": f"a: {{icon: {icon}}}\n"})
+    (source / "frontend").mkdir()
+    (source / "frontend" / "mark.png").write_bytes(png())
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 1
+    assert "docs/diagrams/flow.d2" in output
+    assert not list(out.rglob("*.svg"))
+
+
+@needs_mdbook
+@needs_d2
+def test_a_diagram_with_an_icon_and_an_image_from_files_under_docs_and_a_link_shows_in_the_site(
+    tmp_path: Path,
+) -> None:
+    text = (
+        "...@_style\n"
+        'a: Alpha {class: ours; icon: ../map.png; link: "https://example.invalid/a"}\n'
+        "pic: {shape: image; icon: mark.png}\n"
+        "a -> pic\n"
+    )
+    source = make_tree(tmp_path / "repo", DIAGRAMS | {"docs/diagrams/flow.d2": text})
+    (source / "docs" / "map.png").write_bytes(png())
+    (source / "docs" / "diagrams" / "mark.png").write_bytes(png())
+    out = tmp_path / "out"
+    status, output = build(source, out)
+    assert status == 0, output
+    shown = (out / "html" / "docs" / "diagrams" / "flow.svg").read_text()
+    assert shown.count('<image href="data:image/png;base64,') == 2
+    assert 'href="https://example.invalid/a"' in shown
