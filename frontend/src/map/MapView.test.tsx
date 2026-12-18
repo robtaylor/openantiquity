@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FakeMap } from "../test/fakeMapLibre.js";
 import { metaFixture } from "../test/fixtures/meta.js";
 import { liveMaps, mapReady, metaResponse, renderShell, setUpShellTests } from "../test/shellHarness.js";
+import { useToastStore } from "../ui/toastStore.js";
 import { TERRAIN_SETTLE_MS } from "./MapPane.js";
 import { SWIPE_MARGIN } from "./MapView.js";
 import { LIMITS } from "./permalink.js";
@@ -349,5 +350,40 @@ describe("zoom buttons and the compass", () => {
     expect(sun()).toBe("translate(50 13)");
     // What the light does to the ground has not changed, so neither has what a screen reader is told.
     expect(screen.getByRole("slider", { name: "Sun direction" })).toHaveAttribute("aria-valuenow", "90");
+  });
+});
+
+describe("the button for jumping to the current location", () => {
+  function stubGeolocation(getCurrentPosition: (ok: PositionCallback, fail: PositionErrorCallback) => void) {
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition }, configurable: true });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "geolocation");
+  });
+
+  it("moves the map to where the device says it is", async () => {
+    stubGeolocation((ok) => ok({ coords: { longitude: -2.5, latitude: 51.4 } } as GeolocationPosition));
+    const user = userEvent.setup();
+    renderShell();
+    const map = await mapReady();
+    await user.click(screen.getByRole("button", { name: "Go to my location" }));
+    expect(map.easeTo).toHaveBeenLastCalledWith(expect.objectContaining({ center: [-2.5, 51.4] }), expect.anything());
+    expect(useMapStore.getState().camera).toMatchObject({ lng: -2.5, lat: 51.4 });
+  });
+
+  it("leaves the map alone and says so when the device refuses", async () => {
+    stubGeolocation((_ok, fail) => fail({ code: 1, message: "denied" } as GeolocationPositionError));
+    const user = userEvent.setup();
+    renderShell();
+    const map = await mapReady();
+    const before = useMapStore.getState().camera;
+    map.easeTo.mockClear();
+    await user.click(screen.getByRole("button", { name: "Go to my location" }));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    expect(useMapStore.getState().camera).toEqual(before);
+    expect(useToastStore.getState().toasts).toEqual([
+      expect.objectContaining({ kind: "error", message: expect.stringMatching(/location/i) }),
+    ]);
   });
 });
