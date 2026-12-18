@@ -1,6 +1,6 @@
 # Plan — v1 England: from LIDAR to corroborated findings
 
-**Status:** Active.
+**Status:** Active. WS0 to WS7 and WS9 are shipped. WS8, the deployment, is in progress: the site has been live on Fly.io since 2026-11-12, and the Google project is still to be taken down.
 
 ## Goal
 
@@ -12,7 +12,7 @@ A deployed OpenAntiquity covering England. People explore 1 m LIDAR in archaeolo
 - Decisions 0001 to 0009 are written. Each stays Proposed until its code is built and checked.
 - The build contract, `docs/ARCHITECTURE.md`, described the tables, API and confidence rules to build. The area docs under `architecture/` replaced it on 2026-11-30.
 
-## Where things stand (2026-11-12)
+## Where things stand (2026-12-18)
 
 - WS0 and WS1 are shipped in the first commits on `main`.
 - The whole backend is on `main`: terrain, sign-in, findings with the confidence engine, the record index with its connectors, the collaboration and moderation routes, and the scheduled jobs. Its suite stood at 5,793 tests on 2026-11-12. Each track was built in its own worktree, reviewed adversarially, fixed, and rebased onto `main`, and the places where tracks meet were reviewed twice more.
@@ -21,7 +21,7 @@ A deployed OpenAntiquity covering England. People explore 1 m LIDAR in archaeolo
 - Decisions 0010 to 0024 were written during the build, each from a review finding, a seam between tracks or an owner's choice. WS9 checked every decision against the code on 2026-11-30: 36 are Accepted and seven are Accepted (partial), each with its gap in an area doc.
 - The security and privacy review of the finished code ran on 2026-11-12, and its fixes are on `main` (WS9). The area docs were written from the code on 2026-11-30, one for each area, and replaced the build contract.
 - The project was renamed from Field Club to OpenAntiquity on 2026-11-11, and `openantiquity.org` was registered (Decision 0017). The internal identifier is still `fieldclub`.
-- The Google Cloud project `fieldclub-uk` runs the service and its jobs, held back from the public (`service_public = false`), since 2026-11-11. The tables exist, and the whole-country elevation copy finished at 01:58 UTC on 2026-11-12: 5,877 converted tiles, 126.4 GB. The deployment is moving to Fly.io (WS8), and an image built from `main` no longer runs on Google. On Fly, since 2026-11-12, the web app answers on openantiquity.org with its database, and the elevation and the national overview are in their Tigris bucket. OpenStreetMap sign-in is on.
+- The site has been live on Fly.io since 2026-11-12, at openantiquity.org and open to anyone (WS8). The web app answers there with its database. The elevation and the national overview are in their Tigris bucket: 5,877 converted tiles, 126.4 GB. Sign-in with Google and with OpenStreetMap is on, and the providers that aren't registered are in `owner-actions.md`, WS3. Left of WS8: taking down the Google Cloud project `fieldclub-uk`. The service first ran there on 2026-11-11, held back from the public. Nothing records the project being taken down, and an image built from `main` can no longer run there.
 - Defra supplied England's 2022 composite DTM in bulk on the day it was asked, ticket DSP3-11967. See `owner-actions.md` and `../sources/lidar-england-bulk-supply.md`. Eleven tiles around Avebury and Stonehenge are in the local mirror folder for development.
 
 ## Workstreams
@@ -60,7 +60,7 @@ One audited rename from the working name to `fieldclub` across directories, impo
 
 ### WS2 — Terrain
 
-**Status:** Shipped 2026-11-11. The exit criteria are met: the synthetic-terrain and seam tests pass, Avebury's bank and ditch are clear with no seams in every view in the running app, and a cached tile is served from the cache alone. Two things remain and are tracked elsewhere: the whole-country copy into a bucket (WS8), and the 351 km² gap over the North York Moors, which needs Defra's post-2022 tiles and is deferred.
+**Status:** Shipped 2026-11-11. The exit criteria are met: the synthetic-terrain and seam tests pass, Avebury's bank and ditch are clear with no seams in every view in the running app, and a cached tile is served from the cache alone. The whole-country copy into a bucket was made on 2026-11-12 (WS8). One thing remains and is deferred: the 351 km² gap over the North York Moors, which needs Defra's post-2022 tiles.
 
 England's elevation behind one interface, the visualisations, and the tile endpoints. See Decision 0049 and `sources/lidar.md`.
 
@@ -80,7 +80,7 @@ England's elevation behind one interface, the visualisations, and the tile endpo
 
 ### WS3 — Accounts
 
-**Status:** Shipped 2026-11-11. Each provider flow passes against a mocked provider, and `frontend/e2e-full/findings.spec.ts` marks a finding signed out, signs in through the development sign-in and finds the draft saved once. Provider credentials are an owner action, so no real provider has been exercised.
+**Status:** Shipped 2026-11-11. Each provider flow passes against a mocked provider, and `frontend/e2e-full/findings.spec.ts` marks a finding signed out, signs in through the development sign-in and finds the draft saved once. Provider credentials are an owner action (`owner-actions.md`, WS3). The owner signed in on the live site with OpenStreetMap on 2026-11-12 and with Google on 2026-11-27 (WS8), and no other provider is registered.
 
 Provider sign-in, the emailed link, the welcome sheet and account deletion. See Decisions 0002 and 0009.
 
@@ -169,7 +169,7 @@ Every screen over the map. See `UI.md`.
 
 ### WS8 — Deployment
 
-**Status:** In progress. The site has been live on Fly.io, at openantiquity.org and open to anyone, since 2026-11-12. Three of the four exit criteria are met. Left: taking the Google project down, and the sign-in providers that aren't registered.
+**Status:** In progress. The site has been live on Fly.io, at openantiquity.org and open to anyone, since 2026-11-12. Three of the four exit criteria are met. Left: taking the Google project down. The sign-in providers that aren't registered are the owner's to register (`owner-actions.md`, WS3).
 
 On Google Cloud: the owner gave standing permission for the deployment on 2026-11-11, and steps 1 to 7 of the Google runbook (now `git show 28488dd:infra/README.md`) were carried out that day in the project `fieldclub-uk`. Billing is linked, the database login and the six required secrets have values, the schema job created the 28 tables, and the image built from the renamed code runs as the service and the jobs. The service is held back from the public with `service_public = false`: an anonymous request gets 403, and the owner's gets the API and the interface. The elevation copy (step 8) was started at 19:23 on 2026-11-11 and finished at 01:58 UTC the next morning, with all 5,877 tiles, 126.4 GB, under `gs://fieldclub-uk-elevation/england/mirror/`. The domains are registered and their DNS is managed from `infra/dns.toml`; nothing points at the service yet. The exit criterion of that deployment, `terraform plan` succeeding against the named project with nothing applied without the owner's go-ahead, was met for the first stage that day. A plan shows the volumes of two jobs changing order on every run, which changes nothing and goes with the Terraform.
 
@@ -189,7 +189,7 @@ On 2026-11-27 the owner signed in with Google the whole way, and had the deploy 
 
 The refresh of 2026-11-29 was the first to be written down, and that morning's scheduled check closed the issue. The owner had asked for the sources to be refreshed less often once the check was seen working, and chose a week for all of them, where thirteen had been fetched every night. That went out the same morning in `a3f5eed`, to the web app and the hourly machine, together with wave f3 of the interface (WS7). The refresh job still runs every night and is written down whether or not a source is due.
 
-Left, as of 2026-12-18: the sign-in providers that aren't registered (`owner-actions.md`, WS3), which are Apple, Microsoft, Facebook and the emailed link, with Google and OpenStreetMap on; and taking the Google project down with `infra/terraform`, which is still in the repository. The site was opened on 2026-11-12, when the domains were pointed at it.
+Left, as of 2026-12-18: taking the Google project down with `infra/terraform`, which is still in the repository. That is WS8's one open exit criterion. Apple, Microsoft, Facebook and the emailed link aren't registered, with Google and OpenStreetMap on. Registering them is the owner's (`owner-actions.md`, WS3), and no exit criterion of WS8 waits for it. The site was opened on 2026-11-12, when the domains were pointed at it.
 
 **Deliverables:**
 

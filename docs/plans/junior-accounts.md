@@ -1,6 +1,6 @@
 # Plan — Junior accounts tied to a parent's
 
-**Status:** Proposed.
+**Status:** Proposed. WS1, the readings, was done on 2026-11-14. Nothing is built.
 
 ## Goal
 

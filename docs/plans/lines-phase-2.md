@@ -238,6 +238,7 @@ Build in this order. Each step is test first, against real PostGIS.
 - [x] An admin can take back an orphaned marking's shape, and nothing else on the finding changes.
 - [x] No pending suggestion reaches a signed-out reader of any finding.
 - [x] All workstreams shipped or deferred to a successor plan.
+- [ ] The owner has answered the open question on a keeper's second looks, under "Open questions for the owner".
 
 ## Decisions written
 

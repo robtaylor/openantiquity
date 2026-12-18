@@ -1,6 +1,6 @@
 # Plan — Pull-request previews: a maintainer's pull request deploys a preview of the whole site
 
-**Status:** Active. Previews have run since 2026-12-06, for every pull request from 36 on that changed code. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. Two things are open: no OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site, and WS8, the go-ahead review in place of the `preview` label, has been on `main` since 2026-12-15 with none of its exit criteria met yet.
+**Status:** Active. Previews have run since 2026-12-06. A maintainer's own pull request that changes code gets one, another's from a branch of the repository waits for a maintainer's go-ahead, and one from a fork gets none. Sign-in has worked on a preview since that evening, and the workflow has run from `main` since that night. The nightly copy has run by itself each night since 2026-12-07. WS7's exit criteria have all been seen on GitHub, the last on 2026-12-09. Three things are open. No OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site. The morning check has never found a stale template, so its warning to the owner hasn't been seen on GitHub. And WS8, the go-ahead review in place of the `preview` label, has been on `main` since 2026-12-15 with none of its exit criteria met yet.
 
 <!--
 Status lifecycle:
@@ -23,7 +23,7 @@ A pull request from a branch of the repository gets a preview of the whole site 
 - [The spike](../architecture/decisions/spikes/pull-request-previews-on-fly.md) is resolved, with every question answered.
 - Every step on Fly, Tigris, GitHub's secrets and the sign-in providers is taken in the main session, never by a sub-agent, and each step that touches production waits for the owner's word (WS5).
 
-## Where things stand (2026-12-06)
+## Where things stand (2026-12-18)
 
 - WS1 The rest of the trial: done, except one check. Terrain and sign-in were each seen on a preview on 2026-12-06, and the spike is resolved. No OpenStreetMap sign-in has yet opened an account that was already on the live site. One thing wasn't measured: what the template's turned-down write-ahead logging saves on the restore.
 - WS2 The template and the nightly copy: built, landed and scheduled. Three whole copies ran on 2026-12-05 and 2026-12-06, two started by hand and one by `schedule`, and the daily machine `copy` exists. The morning check ran on its own schedule for the first time on 2026-12-06 and found the template 6.5 hours old. The copy it found was the one `schedule` started at 01:20 UTC when it made the machine: Fly had not then started `copy` by itself. It has since, on three nights running. The morning checks of 2026-12-07, 2026-12-08 and 2026-12-09 each found a template copied at 01:20 UTC that day, and the machine's events show the last two starts, each ending about 19 minutes later.
@@ -32,6 +32,7 @@ A pull request from a branch of the repository gets a preview of the whole site 
 - WS5 Set-up: done. On 2026-12-06 the owner confirmed the three grants, gave the storage key its role on the elevation bucket and made the two sign-in clients, whose values went on the ten apps the same day.
 - WS6 Documents: done.
 - WS7 Previews that commits nobody with write access pushed can't start: live since the night of 2026-12-06. All seven of its exit criteria have been seen on GitHub, the last on 2026-12-09, so Decision 0045's condition about who can push a branch is met.
+- WS8 A maintainer's go-ahead review in place of the label: in flight. On `main` since the night of 2026-12-15, and seen on GitHub then on the owner's own pull request 98. None of its four exit criteria has been seen on GitHub yet.
 
 ## Workstreams
 
@@ -233,7 +234,7 @@ When all of these are true, this plan closes:
 - [x] A pull request from a branch of the repository gets a preview's address as a comment, and the preview has the pull request's build and yesterday's live data.
 - [ ] Signing in on a preview with Google or OpenStreetMap works, and lands the owner in their own account. Seen on 2026-12-06 for Google. OpenStreetMap signed the owner in to a new account, because the copy of the live database held none of theirs by OpenStreetMap. Still to see: an OpenStreetMap sign-in that opens an account already on the live site.
 - [x] Closing the pull request removes the preview's machines and database and leaves its app.
-- [ ] The template is refreshed each night, and the owner is told when it isn't. Fly has started the copy by itself on three nights running, from 2026-12-07.
+- [ ] The template is refreshed each night, and the owner is told when it isn't. Fly has started the copy by itself on three nights running, from 2026-12-07. Still to see: the morning check raising its issue. No issue has carried its label `template-stale`, checked on 2026-12-18.
 - [x] GitHub's `preview` environment holds no token that can deploy to production. The criterion first said that GitHub held none at all. It names the environment because the `production` environment has held the live site's deploy token since 2026-11-27.
 - [x] Decision 0045's condition about who can push a branch is met: each of WS7's exit criteria has been seen on GitHub, the last on 2026-12-09.
 - [ ] All workstreams shipped or explicitly deferred to a successor plan.

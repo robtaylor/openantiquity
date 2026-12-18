@@ -11,15 +11,19 @@ Someone who hits a fault can report it in under a minute, and the report carries
 - The repository is public and takes issues (Decision 0026).
 - Nothing else. The first workstream stands alone and is worth doing without the button.
 
-## Where things stand (2026-11-12)
+## Where things stand (2026-12-18)
 
-Nothing is built. Three gaps were found by reading the code that day, and each would make any report less useful:
+- WS1 What a report needs from the app: live since 2026-11-14.
+- WS2 The button and the prefilled issue: live since 2026-11-14. Its email link waits for the owner to make the `help@openantiquity.org` forward.
+- WS3 Finding duplicates: not started.
 
-- `/api/v1/meta` gives the version as `0.1.0` and no commit, so a report can't say which build it came from.
-- No request carries an identifier. A search of `backend/src` for a request, correlation or trace id found none, so a failure in the browser can't be matched to a line in the server's log.
-- The interface links to neither the source nor the issue tracker. A search of `frontend/src` and `frontend/index.html` for `github` found nothing outside tests.
+WS1 closed three gaps found by reading the code on 2026-11-12, each of which made any report less useful:
 
-Fly keeps only a short log. On 2026-11-12, when the owner reported that "Save finding" did nothing, the buffer held about 90 seconds and the failed presses were gone, so the cause was found from the code alone.
+- `/api/v1/meta` gave the version as `0.1.0` and no commit, so a report couldn't say which build it came from.
+- No request carried an identifier. A search of `backend/src` for a request, correlation or trace id found none, so a failure in the browser couldn't be matched to a line in the server's log.
+- The interface linked to neither the source nor the issue tracker. A search of `frontend/src` and `frontend/index.html` for `github` found nothing outside tests.
+
+On 2026-11-12, when the owner reported that "Save finding" did nothing, the buffer of Fly's log held about 90 seconds and the failed presses were gone, so the cause was found from the code alone.
 
 ## Workstreams
 

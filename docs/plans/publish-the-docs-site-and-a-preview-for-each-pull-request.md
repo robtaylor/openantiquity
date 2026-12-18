@@ -1,6 +1,6 @@
 # Plan — Publish the docs site and a preview for each pull request: main's docs on the web, and each pull request's beside them
 
-**Status:** Active.
+**Status:** Active. All five workstreams are on `main`, the last since 2026-12-18. Some of their exit criteria haven't been seen on GitHub yet, and each workstream says which. The plan also waits for the owner to say whether Decisions 0057 and 0058 are accepted.
 
 <!--
 Status lifecycle:
@@ -132,7 +132,7 @@ A preview can hold script, so nothing is built between a page and a reader's bro
 
 **Exit criteria:**
 
-- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) is accepted in full, and the publishing job's limits are in the area doc.
+- [Decision 0056](../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.md) is accepted in full, and the publishing job's limits are in the area doc. Met on 2026-12-18, when the record's status was set.
 - An unpacked artifact that holds a symbolic link, a name that begins `.git`, more than the caps or no `index.html` is refused, and nothing of it is published.
 - A run that no maintainer stands behind fetches nothing.
 
@@ -230,7 +230,8 @@ When all of these are true, this plan closes:
 - [x] `main`'s docs are published.
 - [x] A pull request that changes the docs gets a preview built by its own script and published by `main`'s workflow. Seen on 2026-12-18, on pull request 68.
 - [x] The publishing job's guards are built, and Decision 0056 is accepted in full. Its last points, the previews and the diagrams, have been on `main` since 2026-12-18.
-- [ ] All workstreams shipped or explicitly deferred to a successor plan. All five have been on `main` since 2026-12-18. The plan stays open until the owner has said whether Decisions 0057 and 0058 are accepted, which is the session's choice.
+- [ ] All workstreams shipped or explicitly deferred to a successor plan. All five are on `main`, the last since 2026-12-18. Some of their exit criteria haven't been seen on GitHub yet, and each workstream says which.
+- [ ] The owner has said whether Decisions 0057 and 0058 are accepted. Keeping the plan open for this is the session's choice.
 
 ## References
 

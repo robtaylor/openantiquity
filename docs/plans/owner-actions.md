@@ -15,7 +15,7 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - The owner has a name, role and contact address to sign with. Every draft ends with a placeholder for them.
 - OpenAntiquity facts used in every draft: free, non-commercial, citizen-science, contributors aged 16 and over, no private messaging, contributions under CC BY 4.0, deployed on Google Cloud.
 
-## Where things stand (2026-11-11)
+## Where things stand (2026-12-18)
 
 - WS1 England LIDAR: done on 2026-11-10. Defra supplied the 2022 composite in bulk with no time limit, ticket DSP3-11967.
 - WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`, and the three names have pointed at the site on Fly since 2026-11-12.
@@ -136,6 +136,8 @@ These need a person's details, so the research didn't create them.
 | MapTiler key | Only if the coloured 1:25,000 of 1937 to 1961 or the one-inch Seventh Series are wanted. Free tier 100,000 tile requests a month, non-commercial only. Never reuse the key embedded in the NLS viewer | Two historic map series |
 
 **Meanwhile.** Every feature above has a keyless fallback or can wait.
+
+**Also the owner's, and not from the research:** a forward for `help@openantiquity.org`, made at Gandi. The email route for problem reports waits for it ([the plan](report-a-problem.md), "Decided by the owner").
 
 **Deliverables:**
 
