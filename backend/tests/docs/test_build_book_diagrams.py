@@ -144,12 +144,16 @@ def test_the_site_carries_no_d2_source_and_no_svg_from_the_source(tmp_path: Path
 def stand_ins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, d2: bool = True, render: Any = None
 ) -> tuple[dict[str, str], list[tuple[list[str], dict[str, Any]]]]:
-    """An environment whose PATH finds stand-ins for mdBook and, when `d2`, for d2, and a stand-in for
-    `subprocess.run` that records each call. A call of d2 runs `render(args, kwargs)`, by default writing
-    PLAIN_SVG where d2 was told to write; mdBook fails, so a build ends once its source is assembled."""
+    """An environment whose PATH finds stand-ins for mdBook and, when `d2`, for d2, and no d2 at all
+    otherwise, and a stand-in for `subprocess.run` that records each call. A call of d2 runs
+    `render(args, kwargs)`, by default writing PLAIN_SVG where d2 was told to write. mdBook fails, so a
+    build ends once its source is assembled."""
     environ, _ = fake_mdbook(tmp_path)
     if d2:
         install_stand_in(tmp_path / "bin", "d2", "#!/bin/sh\nexit 9\n")
+    else:
+        # Only the stand-ins' folder, so a d2 installed here isn't found.
+        environ["PATH"] = str(tmp_path / "bin")
     calls: list[tuple[list[str], dict[str, Any]]] = []
 
     def write_plain(args: list[str], kwargs: dict[str, Any]) -> subprocess.CompletedProcess[str]:

@@ -101,6 +101,7 @@ import stat
 import string
 import subprocess
 import sys
+import tempfile
 import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Callable
@@ -144,6 +145,16 @@ MAX_FILES = 5000
 MAX_DEPTH = 32
 MAX_TITLE = 72
 MAX_SHOWN = 50
+# tortok's flags for ELK, whose default gaps leave a diagram mostly white
+# space. d2's in-file config can't set them.
+ELK_FLAGS = (
+    "--elk-nodeNodeBetweenLayers=40",
+    "--elk-edgeNodeBetweenLayers=20",
+    "--elk-padding=[top=44,left=20,bottom=20,right=20]",
+)
+D2_SECONDS = 60
+# How many lines of d2's own messages a failed render shows.
+D2_LINES = 10
 # Written into --out by a build, so that a later one clears only a folder this
 # script made.
 MARKER = ".build-book"
@@ -183,6 +194,12 @@ class UsageError(BuildError):
     """An argument the build won't take."""
 
     what = "the arguments"
+
+
+class DiagramError(BuildError):
+    """A diagram that can't be rendered, or whose SVG the site won't carry."""
+
+    what = "the diagrams"
 
 
 @dataclass(frozen=True)
@@ -728,21 +745,88 @@ def output_folders(config: dict[str, Any], out: Path, source: Path) -> tuple[Pat
     return src, site
 
 
+def child_env() -> dict[str, str]:
+    """PATH and HOME from this process's environment, and nothing else."""
+    env = {"PATH": os.environ.get("PATH", os.defpath)}
+    if home := os.environ.get("HOME"):
+        env["HOME"] = home
+    return env
+
+
 def mdbook_env(src: Path, site: Path, title: str | None = None) -> dict[str, str]:
     """mdBook's whole environment: no MDBOOK_ setting from outside reaches it.
     A title, when there is one, goes as a JSON string, so mdBook never reads it
     as a number, a list or a table."""
-    env = {
-        "PATH": os.environ.get("PATH", os.defpath),
-        "MDBOOK_BOOK__SRC": str(src),
-        "MDBOOK_BUILD__BUILD_DIR": str(site),
-    }
+    env = child_env() | {"MDBOOK_BOOK__SRC": str(src), "MDBOOK_BUILD__BUILD_DIR": str(site)}
     if title is not None:
         assert not unfit_title(title), "the title was checked with the arguments"
         env["MDBOOK_BOOK__TITLE"] = json.dumps(title)
-    if home := os.environ.get("HOME"):
-        env["HOME"] = home
     return env
+
+
+def run_d2(d2: str, copies: Path, rel: Path, svg: Path) -> list[str]:
+    """Render the diagram at `rel` among `copies` to `svg`, and say why not
+    when d2 fails. d2's messages name its copies, which are shown by their
+    path in the source."""
+    shown_rel = shown(rel)
+    try:
+        done = subprocess.run(
+            [d2, "--layout=elk", *ELK_FLAGS, "--bundle=false", str(rel), str(svg)],
+            env=child_env(),
+            cwd=copies,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=D2_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [f"{shown_rel} took more than {D2_SECONDS} seconds to render"]
+    if done.returncode == 0:
+        if svg.is_file():
+            return []
+        return [f"{shown_rel}: d2 wrote no SVG"]
+    said = []
+    for line in (done.stderr or "").splitlines():
+        # The real name first: the other can be a part of it, as /var/… is of
+        # /private/var/… on macOS, and taking that out first would leave the rest.
+        for prefix in (f"{copies.resolve()}{os.sep}", f"{copies}{os.sep}"):
+            line = line.replace(prefix, "")
+        if line.strip():
+            said.append(f"{shown_rel}: d2: {line if line.isprintable() else ascii(line)}")
+    return [f"{shown_rel} didn't render: d2 exited {done.returncode}", *said[:D2_LINES]]
+
+
+def render_diagrams(source: Path, drawn: list[Path], inputs: list[Path], d2: str, src: Path) -> None:
+    """Render each diagram in `drawn` with d2 and write its SVG into `src`
+    beside where its source is in the tree. d2 reads copies of `inputs` in a
+    temporary folder and writes into another, so a render never meets an SVG
+    copied from the source and nothing is followed out of it. Each input is
+    read as a page is, and one over MAX_FILE_BYTES fails the build whether or
+    not a diagram uses it. Raises DiagramError naming every diagram that
+    fails, and writes nothing into `src` unless every one rendered."""
+    assert set(drawn) <= set(inputs), "every diagram is among what d2 is given"
+    rendered: dict[Path, bytes] = {}
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="build-book-diagrams-") as work:
+        copies, written = Path(work) / "copies", Path(work) / "rendered"
+        for rel in inputs:
+            data = read_regular(source, rel)
+            (copies / rel).parent.mkdir(parents=True, exist_ok=True)
+            (copies / rel).write_bytes(data)
+        for rel in drawn:
+            svg = written / rel.with_suffix(".svg")
+            svg.parent.mkdir(parents=True, exist_ok=True)
+            why = run_d2(d2, copies, rel, svg)
+            if why:
+                problems += why
+            else:
+                rendered[rel.with_suffix(".svg")] = svg.read_bytes()
+    if problems:
+        raise DiagramError(problems)
+    for rel, data in rendered.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_bytes(data)
 
 
 @dataclass(frozen=True)
@@ -756,6 +840,8 @@ class Build:
     repo_url: str
     ref: str
     title: str | None = None
+    # d2's full path, when there is a diagram to render.
+    d2: str | None = None
 
 
 def write_marker(out: Path) -> None:
@@ -776,16 +862,25 @@ def write_marker(out: Path) -> None:
 
 
 def build(
-    how: Build, source: Path, files: list[Path], texts: dict[Path, str], summary: str, drawn: list[Path]
+    how: Build,
+    source: Path,
+    files: list[Path],
+    texts: dict[Path, str],
+    summary: str,
+    diagrams: tuple[list[Path], list[Path]],
 ) -> int:
-    """Assemble mdBook's source, run mdBook, and check the site. `texts` holds
-    each page's text, read once, and `drawn` the diagrams. A site that fails a
-    check is removed."""
+    """Assemble mdBook's source, render the diagrams into it, run mdBook, and
+    check the site. `texts` holds each page's text, read once, and `diagrams`
+    what diagram_sources gave. A site that fails a check is removed."""
+    drawn, inputs = diagrams
     out = how.src.parent
     out.mkdir(parents=True, exist_ok=True)
     write_marker(out)
     for folder in (how.src, how.site):
         shutil.rmtree(folder, ignore_errors=True)
+    if drawn:
+        assert how.d2 is not None, "run finds d2 when there is a diagram"
+        render_diagrams(source, drawn, inputs, how.d2, how.src)
 
     # A diagram's SVG is among the paths the site holds before any link is
     # rewritten, so a link to one stays relative whatever lies beside its
@@ -902,6 +997,12 @@ def run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
+    diagrams = diagram_sources(source)
+    d2 = shutil.which("d2") if diagrams[0] else None
+    if diagrams[0] and d2 is None:
+        raise DiagramError(
+            [f"{shown(rel)} is a diagram, and d2 isn't installed (https://d2lang.com)" for rel in diagrams[0]]
+        )
     src, site = folders
     repo_url = config["output"]["html"]["git-repository-url"].rstrip("/")
     how = Build(
@@ -911,9 +1012,9 @@ def run(args: argparse.Namespace) -> int:
         repo_url=repo_url,
         ref=args.ref,
         title=args.title,
+        d2=str(Path(d2).absolute()) if d2 else None,
     )
-    drawn, _ = diagram_sources(source)
-    return build(how, source, files, texts, summary, drawn)
+    return build(how, source, files, texts, summary, diagrams)
 
 
 if __name__ == "__main__":
