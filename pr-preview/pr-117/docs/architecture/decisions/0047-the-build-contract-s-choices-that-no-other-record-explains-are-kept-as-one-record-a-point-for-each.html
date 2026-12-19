@@ -1,0 +1,404 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>0047 The build contract&#x27;s choices that no other record explains are… - OpenAntiquity (pull request 117)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../searchindex-5d0cd548.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../toc-0c216d34.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 117)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="decision-0047--the-build-contracts-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each"><a class="header" href="#decision-0047--the-build-contracts-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a></h1>
+<p><strong>Status:</strong> Accepted (2026-12-17).</p>
+<p><strong>Current architecture:</strong> <a href="../README.html">The architecture reference</a>. Each point links to the area doc that says what the code does now.</p>
+<!--
+Status words and their meaning: see README.md § Status legend.
+
+This record is immutable once accepted. Only the Status line and the
+Current architecture link change. When the code moves, edit the area doc.
+When the decision changes, write a new record and archive this one:
+  uv run docs/scripts/doctool.py archive docs/architecture/decisions/NNNN-<name>.md
+
+Write the body in past tense, as the state at decision time. While this is
+Proposed, open the Context with one line on what the code does today.
+-->
+<p><strong>TL;DR.</strong> In the context of the build contract, <code>docs/ARCHITECTURE.md</code>, which held the reasons for rules that no decision record held, after its replacement by the area docs, which hold no reasons, we chose to keep those rules and their reasons as one record with a numbered point for each, to lose none of them, accepting that a later change to one rule is a new record that supersedes one point.</p>
+<h2 id="context"><a class="header" href="#context">Context</a></h2>
+<p>Each of the 24 drafts these points came from stated that the code did what it described, and two readers checked that when the drafts were written on 2026-12-05. After the drafts became points on 2026-12-15, a third reader checked each point against the code at commit <code>4348fd8</code>, and each still held. On 2026-12-16 a fourth reader checked the points against what the code had changed since that commit. Each still held, and points 11 and 26 were reworded to match the code more closely. The area doc each point links to says what the code does now.</p>
+<p>The build contract, <code>docs/ARCHITECTURE.md</code>, set out the rules the code was built to, with the reasons for many of them. The area docs replaced it on 2026-11-30, and its last version is at commit <code>d57a830</code>. The plan <a href="../../plans/archive/decisions-to-write.html">Decisions to write</a> kept 35 entries whose reason no decision record held, and quotes each by its line at <code>d57a830</code>. This record holds those reasons, a numbered point for each rule. Cite one as “Decision 0047, point 12”. To change one rule, write a new record that supersedes that point, and say so in this record’s status line.</p>
+<p>The rules were written by the agents that built the site, as they built it. The words each point quotes from the contract were first written between 2026-11-10 and 2026-11-13, except point 38’s, which were written on 2026-11-29. Point 15 quotes a commit, because the contract gave its rule no reason. Of the other 37, 4 were in the contract’s first commit, <code>8c85b74</code>, and 33 came in commits whose trailer named Opus or Sonnet, the models the sessions gave their sub-agents. Of the 315 commits made between 2026-11-10 and 15:38 on 2026-11-12, 265 carried such a trailer. A point whose rule changed later names the commit that changed it. No alternative was recorded for a point unless the point names one. The contract, the commits and the earlier records these points were written from show no choice put to the owner. No transcript was kept of the sessions before 15:38 on 2026-11-12, when the earliest one held when this record was written began, and 34 of the 37 lines were older than that. The lines of points 26, 27 and 38 were later. The transcripts kept from before each was written were searched on 2026-12-16 for the words of its rule: nothing the owner typed named it, and no question put to the owner through the sessions’ question tool was about it. The lines of points 26 and 27 each followed a finding of a review. By accepting this record the owner adopted the rules as they stood.</p>
+<p>Two accepted records named rules the code had since moved on from, and each has a successor drafted beside this record: Decision 0048 would supersede Decision 0001, and Decision 0049 would supersede Decision 0006. The plan’s entry for line 520 has no point, for the reason the plan gives.</p>
+<h2 id="decision"><a class="header" href="#decision">Decision</a></h2>
+<p>Each point gives the rule, what it guarded against, what was chosen as the contract stood at its last version, <code>d57a830</code>, the contract’s reason, and the area doc that describes it now.</p>
+<h3 id="security-and-abuse"><a class="header" href="#security-and-abuse">Security and abuse</a></h3>
+<ol>
+<li>
+<p><strong>The service binds <code>0.0.0.0</code>.</strong> The bind address kept every request on the path where the caller’s address can’t be forged. The service bound <code>0.0.0.0</code>, set as <code>FIELDCLUB_HOST</code> in the image, and wasn’t to bind <code>::</code>, <code>fly-local-6pn</code> or any private-network address while <code>Fly-Client-IP</code> was believed from any sender. The contract’s line 248 gave the reason: the header “is believed from any sender, so it is safe only because every request comes through the proxy”, and “Fly’s private network, which is IPv6 and bypasses the proxy, reaches only a service bound to the machine’s private address. Binding <code>::</code> or <code>fly-local-6pn</code> would let another machine in the organisation choose its own address.” Now: <a href="../api.html#the-callers-address">The API, “The caller’s address”</a>.</p>
+</li>
+<li>
+<p><strong>An answer is private unless its route says otherwise.</strong> This kept a shared cache from handing one viewer’s answer to another. An answer whose route set no cache policy was sent <code>private, no-cache</code> with <code>Vary: Cookie</code>, and one that set a cookie was sent <code>private, no-store</code>. Only answers that were the same for everyone, such as tiles and record search, were publicly cacheable. The contract’s line 256 gave the reason: “because most answers depend on who is asking.” The middleware’s docstring gave the reason for a default: “A route that forgets <code>deps.private</code> must not let a shared cache hand one viewer’s answer to another”. Commit <code>5617503</code> added the reason for <code>no-store</code> to the same docstring: a shared cache that kept such an answer “would hand that session to the next visitor.” Now: <a href="../api.html#caching">The API, “Caching”</a>.</p>
+</li>
+<li>
+<p><strong>Each address may ask for 2,400 tiles a minute.</strong> The limit stopped one client holding every tile thread by asking for tiles nobody had drawn, without refusing a busy household. Each address could ask for 2,400 terrain tiles and 2,400 record tiles a minute, counted by address alone without a session. The guard on drawing stayed the tile threads’ bounded queue from Decision 0016. The contract’s line 285 gave the reason: “One map panned hard asks for about 1,200 a minute, and several people can share an address; the tile threads’ queue is what keeps drawing within the server’s means”. Commit <code>5617503</code> first set 600, and <code>fa71fd9</code> raised it. Now: <a href="../api.html#tiles-and-health">The API, “Tiles and health”</a>.</p>
+</li>
+<li>
+<p><strong>A provider sign-in keeps its flow in a signed cookie.</strong> This stopped a callback address being replayed into someone else’s browser. The state, nonce and PKCE verifier of one provider sign-in travelled in an HMAC-signed, HttpOnly cookie that lasted ten minutes, scoped to that provider’s callback path and cleared by the callback. No row was written for a flow. The contract’s line 307 gave the reason: “A cookie rather than a server-side row binds the flow to the browser that started it, which stops a callback address being replayed into someone else’s browser, and costs no write per click.” Now: <a href="../accounts.html#signing-in-with-a-provider">Accounts and drafts, “Signing in with a provider”</a>.</p>
+</li>
+<li>
+<p><strong>Accounts are linked only by addresses a provider vouches for.</strong> This kept a person from reaching another’s account through an address nobody had checked. Only Google’s and Apple’s verified addresses counted as verified, and Microsoft’s only with the domain-owner flag <code>xms_edov</code>. OpenStreetMap was asked for no address and Facebook never said one was verified, so neither linked accounts. An address went on an account only when it was verified and nobody else held it. The contract’s line 307 gave the reason for Microsoft: “a Microsoft directory can set any address.” Now: <a href="../accounts.html#signing-in-with-a-provider">Accounts and drafts, “Signing in with a provider”</a>.</p>
+</li>
+<li>
+<p><strong>A matched address must differ in nothing but ASCII case.</strong> This kept an address with a non-ASCII capital from reaching an account with a plain ASCII one. Two addresses the database matched counted as the same only when they differed in nothing but ASCII case. Otherwise a link answered <code>email_unavailable</code>, and a provider identity got an account of its own without the address. The contract’s line 307 gave the reason: “Postgres <code>lower()</code> folds a few non-ASCII capitals to ASCII letters (<code>İ</code> to <code>i</code>)”. The first build, <code>c92a60b</code>, took CITEXT’s match as it came, and commit <code>559291d</code> added the ASCII-case comparison. Now: <a href="../accounts.html#signing-in-with-a-provider">Accounts and drafts, “Signing in with a provider”</a>.</p>
+</li>
+<li>
+<p><strong>An emailed link never says whether an account exists.</strong> This kept strangers from learning who has an account. <code>POST /auth/email/start</code> sent a link for any well-formed address without looking it up, and stored only a SHA-256 of the token. The contract’s line 311 gave the reason: it “stores a SHA-256 of a fresh token and emails the link for any well-formed address, without looking the address up, so the answer never says whether an account has it.” Now: <a href="../accounts.html#signing-in-with-an-emailed-link">Accounts and drafts, “Signing in with an emailed link”</a>.</p>
+</li>
+<li>
+<p><strong>The emailed token is in the link’s fragment.</strong> This kept sign-in tokens out of the server’s logs. The emailed link carried its token in the fragment, and the interface read it from there and took the fragment out of the address bar. The contract’s line 311 gave the reason: “The token is in the link’s fragment, so it stays out of server logs.” Now: <a href="../accounts.html#signing-in-with-an-emailed-link">Accounts and drafts, “Signing in with an emailed link”</a>.</p>
+</li>
+<li>
+<p><strong>Emailed links are limited in layers.</strong> This kept strangers from locking an address’s owner out. Links were limited to three an hour per mailbox for each caller, an IPv6 caller counted by its /48, twenty per mailbox from all callers, and ten per caller. A mailbox was its address without any <code>+tag</code>. A browser that had signed in by link before had ten of its own. The contract’s line 311 gave the reasons: “so one stranger can’t use up an address’s budget and lock its owner out”, and “so strangers on many addresses can’t lock it out either”. Commit <code>5617503</code> made the per-address budget from <code>b2e7608</code> count each caller separately. Now: <a href="../accounts.html#signing-in-with-an-emailed-link">Accounts and drafts, “Signing in with an emailed link”</a>.</p>
+</li>
+<li>
+<p><strong>A link opened in another browser needs the address typed in full.</strong> This stopped login cross-site request forgery, where someone sends a victim a link for the sender’s own address. A link signed in at once only in the browser that asked for it, known by a cookie. Anywhere else it signed in only when posted again with the address the person typed, which had to be the one the link went to, and the page never filled it in. The contract’s line 311 gave the reason a masked address wasn’t enough: “anyone can choose an address that masks the same as the victim’s.” Commits <code>5617503</code> and <code>a32624a</code> replaced the masked confirmation. Now: <a href="../accounts.html#following-a-link">Accounts and drafts, “Following a link”</a>.</p>
+</li>
+<li>
+<p><strong>A handle given up is never anyone else’s to take.</strong> The contract’s rule was a hold of a year. A handle given up, by a change or by deleting the account, was held back from everyone else for a year. Whoever gave it up could take it back, and an account held back only its latest three. The hold kept old <code>@mentions</code> and links to <code>/u/&lt;handle&gt;</code> from passing to a stranger at once, as the module’s docstring said. The contract’s line 315 gave a reason for the cap alone: “so changing name again and again can’t reserve names.” It gave none for the year. Commit <code>fa71fd9</code> added the cap to the hold <code>5617503</code> brought in. On 2026-12-15 the owner chose to end the year, so that a handle given up was never free again. A year had only put off the day an old mention or link led to a stranger. Whoever gave a handle up could still take back one of their latest three. An older one stayed held back and was tied to nobody, so changing name again and again built no store of names to go back to. Two other rules were weighed and not chosen. A limit on how many new handles an account could take in a year needed a new refusal and its message, where the cap used what was there. Keeping only a hash of a deleted account’s handle hid a name that stayed in what other people had written. The rule’s costs were accepted. A deleted account’s handle was kept for good, tied to nobody, and the Terms and the Privacy notice were changed to say so. Nothing but its former holder taking it back freed a held-back handle, so any account could put a free name out of use by taking it and giving it up, as fast as the budget of five changes a day in each server process allowed. Only the handle itself was held, so a look-alike of a given-up handle stayed free. Now: <a href="../accounts.html#handles-and-display-names">Accounts and drafts, “Handles and display names”</a>.</p>
+</li>
+<li>
+<p><strong>A client’s shape is checked before GEOS sees it.</strong> This kept a shape from ending the API process. GEOS treated a polygon with an empty hole as valid and then crashed, as <a href="https://github.com/libgeos/geos/issues/1604">libgeos/geos#1604</a> records. Every geometry a client sent had its structure checked first: every part non-empty, a line of two positions or more, a ring of four or more that closed, a position of two or three finite numbers. The check was to stay whatever GEOS was installed. Ingest had a guard of its own, <code>ingest.base.without_empty_parts</code>, which stripped empty members and holes from publishers’ shapes. The contract’s line 410 gave the reason: “GEOS can crash the process on a polygon with an empty hole.” Now: <a href="../api.html#rules-every-route-follows">The API, “Rules every route follows”</a>.</p>
+</li>
+<li>
+<p><strong>A fetch of an address a member chose is kept apart.</strong> This kept a stranger’s slow server from taking the shared HTTP client’s connections or a database connection. Every fetch of an address someone else chose went through <code>safe_fetch.fetch</code> on a client of its own with eight connections. A route that made one ended the request’s transaction first, and read what it needed again afterwards. The contract’s line 472 gave the reasons: “so they never take the shared client’s”, and “so no database connection waits on a stranger’s server.” Commits <code>725b049</code> and <code>b008a09</code> moved the fetches off the shared client and the transaction. Now: <a href="../evidence-and-discussion.html#the-safe-fetch">Evidence and discussion, “The safe fetch”</a>.</p>
+</li>
+<li>
+<p><strong>Notes are read by a Markdown parser of our own in linear time.</strong> This kept a member’s note from carrying markup into a reader’s page or holding the reader’s tab. The project’s own code parsed headings, paragraphs, lists, strong, emphasis and links into plain data rendered as React elements, and a link became one only for an http or https address. Each search for a closer or a link’s <code>](</code> was remembered for the rest of the paragraph, every look ahead drew on one budget, and nesting and addresses were capped. The contract’s line 563 gave the reason: “Notes come from other members and are read signed out, so the parse takes time in proportion to the note’s length whatever it holds”. Commit <code>5bc15e7</code> gave the first parser its budget. Now: <a href="../investigations.html#the-page">Investigations and scanning, “The page”</a>.</p>
+</li>
+<li>
+<p><strong>One photo is decoded at a time in a process.</strong> This kept a small file that claims a huge picture from exhausting a small machine’s memory. Each process decoded one upload at a time, and refused one that waited more than 30 seconds with <code>uploads_busy</code>. A JPEG was decoded at a half, a quarter or an eighth of its size where that left at least 3,072 pixels across, and a picture over 4,096 by 4,096 pixels needed at least one byte of file for every 200 pixels. The contract’s line 448 gave no reason. Commit <code>9a0e41a</code>, which replaced decoding several at once at full size, gave one: “A 48 KB flat PNG claiming 7000 by 7000 pixels took about 480 MB to clean, and several at once could exhaust a small instance.” Now: <a href="../evidence-and-discussion.html#uploading">Evidence and discussion, “Uploading”</a>.</p>
+</li>
+<li>
+<p><strong>One address holds few event streams.</strong> This kept a few addresses from taking every stream a process has. One address could hold <code>FIELDCLUB_EVENTS_MAX_PER_ADDRESS</code> streams, 8 unless set, and never more than a quarter of <code>FIELDCLUB_EVENTS_MAX_STREAMS</code>. The contract’s line 460 gave the reason: “so a few addresses can’t take a process’s every stream”. The cap was 4 in commit <code>3718ede</code>. Commit <code>8e4b2fd</code> raised it to 50, because a browser refused with 429 never retries and many people share one address. Commit <code>5617503</code> then set it to 8. Now: <a href="../activity.html#the-live-stream">Activity, notifications and live events, “The live stream”</a>.</p>
+</li>
+</ol>
+<h3 id="privacy"><a class="header" href="#privacy">Privacy</a></h3>
+<ol start="17">
+<li>
+<p><strong>Findings reach the map as GeoJSON for each viewer, never as tiles.</strong> What a viewer was sent of a finding depended on who they were: its position under Decision 0005, whether answers show under Decision 0008, and whether a moderator can open a hidden one. This kept a cache from handing one viewer’s findings to another. Findings reached the map from <code>GET /findings?bbox=&amp;format=geojson</code>, answered for each viewer, and never as cacheable tiles. The contract’s line 418 gave the reason: “because the answer depends on the viewer.” Now: <a href="../sensitivity.html#findings-on-the-map">Location sensitivity, “Findings on the map”</a>.</p>
+</li>
+<li>
+<p><strong>A record names only the findings the viewer sees exactly.</strong> This kept a record from placing a protected finding as closely as the record is placed. A record’s linked findings left out withdrawn ones, hidden ones for all but their finder and moderators, and every finding the viewer didn’t see exactly, whose page left the record out for them. The contract’s line 283 gave the reason: “because naming the record would place the finding as closely as the record is placed”. Commit <code>9443943</code> gave the list a route of its own rather than the record’s page, which is the same for everyone. Now: <a href="../records.html#a-record-and-its-findings">Records and search, “A record and its findings”</a>.</p>
+</li>
+<li>
+<p><strong>A title search reads the title with its positions hidden.</strong> This kept a search from reading a hidden position out of a title. For every finding the reader didn’t see exactly, a title search matched <code>title_public</code>, the title with its positions hidden. The contract’s line 416 gave the reason: “A title search matches <code>title_public</code> for them, so it can’t read a hidden position out a figure at a time.” Now: <a href="../sensitivity.html#queries-for-a-reader-who-sees-only-the-square">Location sensitivity, “Queries for a reader who sees only the square”</a>.</p>
+</li>
+<li>
+<p><strong>A distance is given only for an exact position.</strong> This kept a finding’s page from looking more exact than the square the reader is shown. The distance to the nearest named place was given only for an exact position, and a square’s nearest place was named without one. The contract’s line 525 gave the reason: “one measured from the middle of a square would look more exact than the square is.” Before commit <code>a018d17</code>, a square’s place came with a distance. Now: <a href="../evidence-and-discussion.html#the-page-in-the-interface">Evidence and discussion, “The page in the interface”</a>.</p>
+</li>
+<li>
+<p><strong>Scan coverage isn’t reconciled with findings.</strong> The risk was that a square stayed marked after the finding marked there was hidden, withdrawn or deleted. Coverage counted each result as it was given and wasn’t reconciled with findings. The contract’s line 170 gave the reason that was judged safe: “because a survey keeps only a count of findings. It shows no more than that somebody marked something in a public 1 km square.” Now: <a href="../investigations.html#scan-coverage">Investigations and scanning, “Scan coverage”</a>.</p>
+</li>
+<li>
+<p><strong>A step a vote caused names no evidence item.</strong> This kept how a person voted private. A <code>tier_changed</code> event caused by adding, removing or verifying an evidence item named it as <code>details.evidence_id</code>. One caused by a vote named no item, and kept the voter as its actor. The contract’s line 454 gave the reason: “because with the voter as actor it would say how they voted on it, and an item gives its votes only as counts.” Until commit <code>3da2899</code>, such a step carried the voter and the item. Now: <a href="../activity.html#who-a-step-or-a-change-of-state-names">Activity, notifications and live events, “Who a step or a change of state names”</a>.</p>
+</li>
+<li>
+<p><strong>A mention keeps a thumbnail only from YouTube’s and Vimeo’s image hosts.</strong> This kept a site a member chose from learning who read a finding. A mention kept a thumbnail only on https and only from those two image hosts, and a page’s own image was never kept. The contract’s line 470 gave the reason: “a page’s own image is never kept, because the member chose its site and it would learn who looked at the finding.” The first build kept a page’s Open Graph image, until commit <code>b008a09</code>. Now: <a href="../evidence-and-discussion.html#previews">Evidence and discussion, “Previews”</a>.</p>
+</li>
+<li>
+<p><strong>Every photo is drawn again into a new file.</strong> This kept a GPS position or other metadata in an upload from giving a protected place away. Every upload’s pixels were copied into a new image, turned the way the EXIF orientation said, scaled to at most 4,096 pixels across, and saved as a JPEG, or a PNG when it had transparency. Nothing else of the file was kept. The contract’s line 448 gave the reason: “so no EXIF, GPS, XMP, ICC profile or text survives.” The module’s docstring tied it to Decision 0005. Now: <a href="../evidence-and-discussion.html#uploading">Evidence and discussion, “Uploading”</a>.</p>
+</li>
+<li>
+<p><strong>A live event carries ids alone and only what the signed-out feed lists.</strong> This kept the event stream, which every open page listens to, from saying more than the API lets each viewer see. A client received the activity’s id and kind, with the public ids of the finding, investigation and actor, and refetched what it showed through the API. The hub announced only events a signed-out visitor’s feed listed. The contract’s line 460 gave the reasons: “The square never leaves the server”, and “An event the hub can’t check is skipped, never announced unchecked.” Its line 580 added: “An event is a hint, never data to show”. Now: <a href="../activity.html#the-live-stream">Activity, notifications and live events, “The live stream”</a>.</p>
+</li>
+</ol>
+<h3 id="schema-and-ingest"><a class="header" href="#schema-and-ingest">Schema and ingest</a></h3>
+<ol start="26">
+<li>
+<p><strong>The schema is built at each deploy, with no migration history.</strong> This was how a schema that changed as the site was built reached the live database. Each deploy’s release command ran <code>create_schema</code>, which created what the database lacked from the models and <code>models/extras.sql</code> while the old version still served. Running it again changed nothing. The contract’s line 97 said “There’s no migration history.” and gave no reason, because no one had chosen this over a migration tool. The contract’s first version, at commit <code>8c85b74</code>, planned Alembic from the first deploy, and Alembic was never installed. Commit <code>b3113c0</code> wrote the Fly configuration on 2026-11-11 with the schema builder, <code>python -m fieldclub.db</code>, as its release command. Commit <code>16b9bc7</code> made the builder safe to run on a live database the next day. Commit <code>793ae4e</code> then replaced the contract’s sentence with what the code did. No record shows the owner being asked to choose between the two. Up to this record the schema step had only created what was missing, redefined its functions and triggers, and rebuilt a vocabulary’s check when its values changed. It had never dropped, renamed or retyped a column or a table. On 2026-12-15 the owner chose to keep the schema builder, and to bring in a migration tool when a change first needs a column or a table dropped, renamed or retyped. Now: <a href="../data-model.html#creating-the-schema">Data model, “Creating the schema”</a>.</p>
+</li>
+<li>
+<p><strong>The schema step waits at most 5 seconds for a lock.</strong> This kept the site answering through a deploy. Each wait for a lock was limited to 5 seconds, so a deploy that couldn’t get its locks failed and changed nothing. An <code>ALTER TABLE</code> adding columns ran only when one was missing, because commit <code>16b9bc7</code> found that it “takes an ACCESS EXCLUSIVE lock even when the columns exist”. A changed vocabulary check was added again <code>NOT VALID</code>, and a second transaction validated it. The contract’s line 97 gave the reason for the last: it “scans no rows, and a second transaction validates it, which lets reads and writes go on.” Commit <code>16b9bc7</code> brought in the timeout, after a long query made every query on a table queue behind the deploy. Now: <a href="../data-model.html#creating-the-schema">Data model, “Creating the schema”</a>.</p>
+</li>
+<li>
+<p><strong>Ingest fails a run rather than store rows it doubts.</strong> This kept rows built on a wrong guess about a publisher’s payload out of the index. A connector asserted what it assumed about a payload and raised when that didn’t hold. The runner refused a record that broke the rules for <code>records</code>, a full run that saw nothing, and one that would remove more than the shrink limit allowed. A failed run recorded its error, deleted none of the source’s rows, and raised. The contract’s line 100 gave the reason: “A wrong assumption about an upstream payload should fail loudly in ingest, not write bad rows.” Now: <a href="../ingest.html#the-runner">Ingest, the refresh and jobs, “The runner”</a>.</p>
+</li>
+<li>
+<p><strong>A record is one thing on the ground.</strong> This kept search, nearby results and suggestions to one entry for each site. Where a source published several features for one thing, its connector joined them into one record. York’s monuments were one record per <code>MonUID</code>, and an undesignated park’s parts of one name and HER within 2 km of each other were one record. The contract’s line 494 stated the rule as “A record is a thing, not a feature.” It gave York’s count of about 5,200 records for 9,662 features, and no further reason. Now: <a href="../ingest.html#a-record-is-a-thing">Ingest, the refresh and jobs, “A record is a thing”</a>.</p>
+</li>
+<li>
+<p><strong>Only one layer of a points-and-polygons pair is enabled.</strong> This kept a designation from being found twice. Where a layer came as points and as polygons of the same entries, only one was enabled. The listed buildings kept their points, which cover every entry, and the building preservation notices and certificates of immunity kept their polygons. The other layer was registered disabled, and its records, stored only when someone ran it by hand, were left out of search, lists and tiles. The contract’s line 492 gave the reason: “only one is enabled, so no designation is found twice.” Now: <a href="../ingest.html#the-national-heritage-list-layers">Ingest, the refresh and jobs, “The National Heritage List layers”</a>.</p>
+</li>
+<li>
+<p><strong>Landscape datasets are map layers, not records.</strong> This kept search, nearby results and suggestions free of polygons that aren’t sites. Three datasets had no connector: CRoW access land with 42,054 polygons, the Historic Landscape Characterisation grid with 2.1 million cells, and the woodland opportunity map with 552,503 cells. The contract’s line 496 gave the reason: they “hold no sites to find. They belong in the map layer catalogue, not in <code>records</code>, where they would fill search, nearby results and suggestions with polygons that are not sites.” Now: <a href="../ingest.html#what-isnt-a-connector">Ingest, the refresh and jobs, “What isn’t a connector”</a>.</p>
+</li>
+<li>
+<p><strong>A feature with no identifier is keyed on its own grid coordinates.</strong> This kept Historic England’s records from being renumbered when PROJ or its datum grids changed. A layer with no identifier of its own got a key from <code>FeatureKeys</code>: a hash of the fields that name the feature and its shape in the source’s own British National Grid coordinates, to a tenth of a metre. The contract’s line 502 gave the reason: “so a change of PROJ or datum grid doesn’t renumber it.” Commit <code>3e16e07</code> replaced a hash of the shape in WGS84, from <code>9e8ef4e</code>, because a reprojection moves with the PROJ version and datum grids. Now: <a href="../ingest.html#a-record-is-a-thing">Ingest, the refresh and jobs, “A record is a thing”</a>.</p>
+</li>
+<li>
+<p><strong>The detailed mapping comes from the Hub’s export.</strong> This got every feature of the Aerial Investigation and Mapping detailed mapping into the index. It was read from the Hub’s 4.7 GB GeoPackage export, and an exact repeat was skipped. The contract’s line 502 gave the reason: the detailed mapping “is the Hub’s 4.7 GB GeoPackage export because its FeatureServer pages time out near object id 400,000”. Commit <code>f3583c6</code> dropped reading it page by page from the FeatureServer, after two full runs by that route stalled. Now: <a href="../ingest.html#the-national-heritage-list-layers">Ingest, the refresh and jobs, “The National Heritage List layers”</a>.</p>
+</li>
+</ol>
+<h3 id="tiles-accounts-moderation-scanning-and-the-interface"><a class="header" href="#tiles-accounts-moderation-scanning-and-the-interface">Tiles, accounts, moderation, scanning and the interface</a></h3>
+<ol start="34">
+<li>
+<p><strong>Tile endpoints sit outside <code>/api/v1</code>.</strong> This let a CDN cache tiles by their address. The terrain and record tile routes were mounted at the root rather than under <code>/api/v1</code>. The contract’s line 285 gave the reason: “Tile endpoints sit outside <code>/api/v1</code> so a CDN can cache them by path.” Decision 0001 noted that the same mounting would let terrain split off as a service of its own with no change to the API. Now: <a href="../api.html#how-the-app-is-built">The API, “How the app is built”</a>.</p>
+</li>
+<li>
+<p><strong>Deleting an account keeps what was contributed, credited to a former member.</strong> This honoured a deletion without breaking the work others build on. Deleting an account removed the address, identities, sessions, follows, notifications and the file of every photo the person uploaded. Their contributions stayed, credited to “former member”. A refused or hidden photo’s row stayed, and files were deleted only after the deletion committed. The contract’s line 329 gave the reasons: “they were published under an open licence and other people’s work builds on them”, the row stays “so that the same image stays refused to everyone”, and “a failure leaves orphaned files rather than rows without one.” Now: <a href="../accounts.html#deleting-an-account">Accounts and drafts, “Deleting an account”</a>.</p>
+</li>
+<li>
+<p><strong>Reports the law gives 48 hours carry a due time.</strong> This was to meet two 48-hour limits that <a href="spikes/platform-duties-and-age.html">the research on platform duties</a> found, under the Online Safety Act 2023, as amended by the Crime and Policing Act 2026, and the Defamation (Operators of Websites) Regulations 2013. An open report for an intimate image or an untrue statement about a person carried <code>due_at</code>, 48 hours after it was made. The interface’s queue put such reports first, soonest due first. The contract’s line 440 gave the reason: “because the law gives that long.” Now: <a href="../moderation.html#the-report-queue-1">Moderation, “The report queue”</a>.</p>
+</li>
+<li>
+<p><strong>The next square is drawn at random from the eight best, inside England.</strong> This spread people out, and kept a square whose centre lay at sea, in Wales or in Scotland from being handed out. The next square was picked at random among the eight best near the person that they hadn’t done, ranked by how many people had had them, then by distance. Its centre had to be inside England’s boundary. The contract’s line 170 gave the reasons: “so people asking at once are spread out”, and “the tile alone would hand out squares at sea or in Wales and Scotland”, because the catalogue lists partial tiles at the coast and the borders. Commit <code>36dde2e</code> added the boundary. Now: <a href="../investigations.html#the-next-square">Investigations and scanning, “The next square”</a>.</p>
+</li>
+<li>
+<p><strong>The interface refuses a <code>/meta</code> it can’t read, asks once more, and then doesn’t start.</strong> This made the interface fail plainly rather than half work. <code>parseMeta</code> refused an answer that lacked a field the interface couldn’t work without. A refused answer was asked for once more with <code>cache: "reload"</code>, and a second refusal stopped the whole app at start-up. The contract’s line 506 gave the reason: “That is accepted on purpose: the interface and the API ship in one image, so a rollback takes both back together.” Commit <code>cec9754</code> added the second ask. Now: <a href="../api.html#reading-meta">The API, “Reading <code>/meta</code>”</a>.</p>
+</li>
+</ol>
+<h2 id="alternatives-considered"><a class="header" href="#alternatives-considered">Alternatives considered</a></h2>
+<ul>
+<li><strong>A record for each rule, or for each topic</strong> — drafted first, as 26 records of about 17,800 words. The owner found them too heavy to read. Many could only say that no alternative was written down.</li>
+</ul>
+<p>Where the contract or the commit history names what a rule replaced or turned down, the point quotes it or names the commit. No point records alternatives weighed beyond those.</p>
+<h2 id="consequences"><a class="header" href="#consequences">Consequences</a></h2>
+<ul>
+<li>Each rule in the plan’s list has its reason, or the fact that none was written, in one place, cited by point.</li>
+<li>A point can be superseded alone. The rest of the record stays as it is.</li>
+<li>A point gives the reason and a short account of the rule. The area doc it links to gives the detail.</li>
+</ul>
+<h2 id="walk-back-options"><a class="header" href="#walk-back-options">Walk-back options</a></h2>
+<ul>
+<li><strong>If one rule changes</strong> — write a new record that supersedes that point, and add it to this record’s status line.</li>
+<li><strong>If one point grows into a choice of its own, with alternatives weighed</strong> — give it a full record that supersedes the point.</li>
+</ul>
+<h2 id="links"><a class="header" href="#links">Links</a></h2>
+<ul>
+<li><a href="../../plans/archive/decisions-to-write.html">Decisions to write</a> — the plan that lists the contract’s sentences and their lines.</li>
+<li>Decision 0048 — would supersede Decision 0001, with the terrain tiles and two outbound clients as exceptions.</li>
+<li>Decision 0049 — would supersede Decision 0006, with the map opening on Multi-direction shade.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../docs/architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../docs/architecture/decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../docs/architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../docs/architecture/decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../highlight-abc7f01d.js"></script>
+        <script src="../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

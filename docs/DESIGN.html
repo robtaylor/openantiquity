@@ -1,0 +1,321 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Product design - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="openantiquity-product-design"><a class="header" href="#openantiquity-product-design">OpenAntiquity: product design</a></h1>
+<p>OpenAntiquity is a shared map for finding and checking archaeological earthworks in UK LIDAR data. You open it and you’re looking at terrain processed to show banks, ditches and mounds a few centimetres high. You mark what you see. Other people check it, add evidence from old maps, aerial photos and heritage records, and the finding’s confidence rises as independent people and independent sources agree.</p>
+<p>The name says what it is. An antiquity is the old word, still used on Ordnance Survey maps, for something left by the past that survives in the ground. “Open” is how the work is done: anyone can look at the map, anyone aged 16 or over can take part, and what people add is published under an open licence. It follows the Victorian field clubs, societies of amateurs who went out together to look at antiquities.</p>
+<h2 id="who-uses-it"><a class="header" href="#who-uses-it">Who uses it</a></h2>
+<p>Someone with five minutes on a phone wants to look at something interesting and do one useful thing. A regular hobbyist wants to scan their own patch, post what they find and see what others make of it. A serious investigator, who might be an amateur writing up a parish, a Historic Environment Record officer or a YouTube presenter researching an episode, wants every relevant record, map and paper for an area in one place, and a way to keep working notes.</p>
+<p>The tool has to serve all three without making the first one read a manual or the third one feel they’re playing a game.</p>
+<h2 id="principles"><a class="header" href="#principles">Principles</a></h2>
+<ol>
+<li>Looking comes first. The map opens on LIDAR with no sign-up wall, and you can try marking before you join. Saving needs an account, so everything shared has a real person behind it.</li>
+<li>A finding is a claim, and a claim needs evidence. The tool records who saw what, in which data, and what they think it is. It never treats a pin on a map as a discovery.</li>
+<li>Every finding says what would raise its confidence next. Those open steps are the tasks offered to everyone else. Helping is always concrete and small.</li>
+<li>Known sites count. Spotting a scheduled barrow you didn’t know about shows your eye is good. The tool says so and links the record.</li>
+<li>Credit is specific. A finding lists who spotted it, who confirmed it, and who found the 1888 map that shows it.</li>
+<li>Sites come before stars. Where publishing an exact location could invite damage, the location is coarsened for most people.</li>
+<li>Open data in, open data out. Everything indexed carries its licence and attribution. Everything contributed can be exported in a form a Historic Environment Record can use.</li>
+</ol>
+<h2 id="the-map"><a class="header" href="#the-map">The map</a></h2>
+<p>LIDAR is the base layer, drawn in visualisations made for archaeology, not the single-direction hillshade most viewers offer. See <code>docs/sources/lidar.md</code> for where the elevation comes from.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Layer</th><th>What it’s good for</th></tr>
+</thead>
+<tbody>
+<tr><td>Composite</td><td>A blend of sky-view factor, openness, slope and hillshade that shows most earthworks without choosing a light direction</td></tr>
+<tr><td>Local relief</td><td>Removes the hills and keeps the small stuff. Best for ploughed-down features on flat ground</td></tr>
+<tr><td>Sky-view</td><td>Ditches and hollows go dark, banks go bright. Good for enclosures and hollow ways</td></tr>
+<tr><td>Multi-direction shade</td><td>The default. Three lights in red, green and blue from different directions. Nothing hides parallel to the sun</td></tr>
+<tr><td>Slope</td><td>Sharp edges of platforms, lynchets and quarries</td></tr>
+<tr><td>Raking light</td><td>Drawn in the browser from elevation tiles. You drag the sun round and watch faint ridges appear</td></tr>
+</tbody>
+</table>
+</div>
+<p>Over or beside the LIDAR you can show aerial imagery, historic Ordnance Survey maps, the OpenStreetMap standard map, and geology. An OpenStreetMap overlay draws roads, paths, water and place names as thin lines on top of the terrain, so you always know where you are. Any two layers can be compared with a swipe handle. The terrain can be tilted into 3D with exaggerated height.</p>
+<p>The map shows the grid reference, coordinates and ground height under the pointer. A line tool draws a height profile across a bank or ditch. Every view has a link that reopens it exactly, including layer and sun position.</p>
+<p>Records from the heritage index appear as map layers by kind: designations, monument records, finds, fieldwork and reports, community data, and antiquities labelled on old maps.</p>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<p>Marking a finding takes about ten seconds. You click the feature, pick what you think it is from a short list of pictured types, and save. A note and a period guess are optional. The finding stores the layer, zoom and light you were using, so the next person sees what you saw.</p>
+<p>A finding can be a spot, a line or a shape. One click marks a spot. Keep clicking and it becomes a line, straight or curved through the points you choose, and clicking the first point closes it into a shape such as an enclosure. A line can be as long as a Roman road, and whoever marked it can carry it on from either end later, or move its points. Second looks given before stay, and the page says how much has been added since anyone looked, inviting fresh looks at the new part. Once others have looked, most of what they looked at has to stay where it was.</p>
+<p>The feature list is short on purpose: enclosure, hillfort, round barrow or mound, long barrow, hut circle, settlement earthworks, building or ruin, field system, ridge and furrow, linear bank or ditch, trackway or hollow way, road, moat, motte or castle earthwork, platform, pond or water management, pit or quarry, industrial, military, ritual monument, garden earthworks, and “not sure”. Each maps to a term in the national monument-type thesaurus, so exports speak the language records officers use.</p>
+<p>As soon as you save, the tool lists heritage records near the spot and asks whether your finding is one of them. One tap links it. If it’s the same thing, the finding becomes “matches a known record”, which is a good result and is shown as one.</p>
+<h2 id="the-confidence-ladder"><a class="header" href="#the-confidence-ladder">The confidence ladder</a></h2>
+<p>Confidence is a ladder of named steps. Each step has a rule anyone can read. The exact thresholds are in <a href="architecture/confidence.html">Confidence and second looks</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>Plain meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Spotted</td><td>One person has marked it</td></tr>
+<tr><td>Seen by others</td><td>At least two other people can see it too, and few can’t</td></tr>
+<tr><td>Corroborated</td><td>It shows up in two more kinds of evidence, such as an aerial photo and an old map, and people agree what it is</td></tr>
+<tr><td>Probable</td><td>Reviewers have ruled out modern, natural and data-processing explanations, and an experienced reviewer agrees</td></tr>
+<tr><td>Checked on the ground</td><td>Someone has visited or surveyed it and what they found supports it</td></tr>
+<tr><td>On record</td><td>A Historic Environment Record, a designation or a publication now includes it</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two rules keep the ladder honest. Agreement is weighted, so a trusted regular counts for one and a half members and a recognised archaeologist counts for three. And the evidence has to be independent: a finder can’t corroborate their own finding by attaching five screenshots.</p>
+<p>A finding can also leave the ladder. If most people can’t see it, or agree it’s a modern drain, a golf bunker or a processing stripe, it’s marked as explained, with the reason. That’s a useful result. It stays visible so the next person doesn’t mark the same thing.</p>
+<p>The finding page shows a meter, the current step, and a checklist of what’s missing for the next one. “One more person needs to confirm they can see it.” “Nobody has checked the 1888 map yet.” Each line is a button that takes you to do exactly that.</p>
+<p>When a finding moves up, everyone who helped gets told, by name. That moment is the reward the product is built around.</p>
+<h2 id="five-minutes-at-a-time"><a class="header" href="#five-minutes-at-a-time">Five minutes at a time</a></h2>
+<p>Three modes need no preparation.</p>
+<p>Second look shows you findings waiting for another pair of eyes, one at a time, in the view the finder used. You answer “I see it”, “not sure” or “can’t see it”, and optionally say what you think it is. Findings that are one answer away from moving up come first, so your answer often tips one over while you watch.</p>
+<p>Scan a square sends you to a one-kilometre grid square that few people have looked at. You look it over, mark anything you see, or press “nothing obvious”. The map keeps a coverage layer showing how many people have scanned each square. Empty squares matter: they’re how we know an area was checked and not just ignored.</p>
+<p>Help wanted lists open steps by kind, so you can do the sort of work you like. Map detectives check old maps. Sky checkers look for cropmarks. Record matchers link findings to the index.</p>
+<h2 id="serious-work"><a class="header" href="#serious-work">Serious work</a></h2>
+<p>An investigation is a shared notebook tied to the map. It collects findings, records, saved map views, height profiles, references and written notes, in an order you choose. A private investigation has one member, you. To invite collaborators, make it public or unlisted first. Publish it when you’re ready. It exports as GeoJSON, as a spreadsheet using Historic Environment Record field names, and as a printable report.</p>
+<p>The record index is searchable by name, type, period, source and area. A record page shows its source, licence, and a link to the original. For any spot on the map, “open elsewhere” offers one-click links to the same place in external viewers that we can’t embed.</p>
+<h2 id="mentions-and-follow-ups"><a class="header" href="#mentions-and-follow-ups">Mentions and follow-ups</a></h2>
+<p>Finds get talked about. Anyone can attach a mention to a finding: a YouTube video at a timestamp, an article, a podcast, a paper. The tool fetches the title, channel and thumbnail. The finder and everyone who helped are told that their find was discussed. A feed shows recent mentions across the whole map.</p>
+<p>Presenters who link to a finding’s page in a video description don’t need to do anything else. The tool watches a list of channels and adds those mentions itself.</p>
+<p>What happens on the ground is recorded the same way. A site visit, a geophysics survey, an excavation, a new Historic Environment Record entry or a scheduling each becomes a dated entry on the finding’s timeline with who did it and a link. These entries are also evidence, and they drive the top two steps of the ladder.</p>
+<h2 id="credit-and-reputation"><a class="header" href="#credit-and-reputation">Credit and reputation</a></h2>
+<p>People earn points when their findings climb, when their second looks match the eventual outcome, and when others endorse evidence they added. Every point is itemised. Points do one thing: at fifty, a member can be made “trusted” by a moderator, which gives their reviews more weight and lets their downloads carry protected findings’ exact positions. A moderator makes the call because a few accounts working together could otherwise earn it. There are no penalties for findings that get explained away, because marking doubtful things is how the doubtful things get checked.</p>
+<p>There’s no global leaderboard. Profiles show what someone has found and helped with.</p>
+<h2 id="protecting-sites"><a class="header" href="#protecting-sites">Protecting sites</a></h2>
+<p>Most earthworks visible in public LIDAR are at little extra risk from a pin on a public map, because the data is already public. Some are not: anything suggesting burials, hoards or rich Roman occupation could attract illegal metal detecting. Every finding is open or protected. An open finding shows its exact position to everyone. A protected finding shows its exact position to people who’ve signed in, and a one-kilometre square to everyone else. A download gives a protected finding’s exact position only to its finder, trusted members, archaeologists and moderators, and its square to other members. Some kinds of finding, such as round barrows, start protected. Its finder, a trusted member or a moderator can protect a finding, and only a moderator can make it open again. A moderator can also hide a finding altogether, and then only its finder and moderators can find it.</p>
+<p>Before logging a site visit, the tool reminds people of the rules that apply where the finding is: get the landowner’s permission, never dig, never use a metal detector on a scheduled monument, and report finds to the Portable Antiquities Scheme or Treasure Trove.</p>
+<p>Every finding, comment and piece of evidence has a report button. Moderators can hide content.</p>
+<h2 id="joining"><a class="header" href="#joining">Joining</a></h2>
+<p>You can explore everything without an account. You can also mark a finding, answer a second look or scan a square. That work is kept in your browser as a draft, labelled “not saved yet”. Someone who uses the browser after you sees that a draft is there, but not what it says or where, and it is never saved to their account unless they say it’s theirs.</p>
+<p>Saving needs an account. Anonymous contributions would fill the map with marks nobody stands behind, and regular users would have to wade through them. An account also means your findings, your credit and your notifications follow you between devices.</p>
+<p>Joining takes one tap: Google, Apple, Microsoft or Facebook, with OpenStreetMap for people who already map there and an emailed link for anyone who uses none of them. There are no passwords. After you sign in from the same tab your drafts wait for you to press send, without re-entering anything, so nothing someone else left in an open tab is saved as yours. You get a generated name such as “QuietBarrow42”, which you can keep or change.</p>
+<h2 id="left-out-of-the-first-version"><a class="header" href="#left-out-of-the-first-version">Left out of the first version</a></h2>
+<p>Automatic feature detection by machine learning is out. So are private messaging, mobile apps, and editing of third-party records. Local Historic Environment Records that aren’t published as open data are linked, not indexed.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../README.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../docs/architecture/README.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../README.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../docs/architecture/README.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

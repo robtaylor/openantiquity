@@ -1,0 +1,494 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The interface - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="the-interface"><a class="header" href="#the-interface">The interface</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>The interface is a single-page app in <code>frontend/</code>: React, React Router, TanStack Query for what the server sends and Zustand for state that stays in the browser. This doc covers the app as a whole: how it starts, the shell and its routes, the conventions for links, requests and state that every feature follows, the UI kit in <code>src/ui/</code>, the guide, the about page and its notices, and “Report a problem”. The API client, its generated types and the parser for what <code>GET /meta</code> answers are in <a href="api.html">API</a>. The map itself, <code>src/map/</code>, is in <a href="map.html">Map</a>. The interface’s rules and design tokens are fixed in <a href="../UI.html"><code>docs/UI.md</code></a>, which this doc links and doesn’t repeat.</p>
+<h2 id="start-up"><a class="header" href="#start-up">Start-up</a></h2>
+<p><code>index.html</code> holds one <code>#root</code> element, a dark background and the title “OpenAntiquity”, and loads <code>src/main.tsx</code>. Before React renders anything, <code>main.tsx</code>:</p>
+<ol>
+<li>loads <code>ui/tokens.css</code> and <code>ui/base.css</code>, then the map’s worker and tile protocol, so they are in place before a map is made;</li>
+<li>calls <code>captureEmailLinkToken()</code>, which takes an emailed sign-in link’s token out of the address bar before anything else can read it (<a href="accounts.html">Accounts</a>);</li>
+<li>calls <code>watchUncaughtErrors(window)</code>, which keeps uncaught errors for a problem report (see <a href="#report-a-problem">Report a problem</a>);</li>
+<li>in fixture mode (<code>VITE_USE_FIXTURES=1</code>, <code>pnpm dev:fixtures</code>) loads a stand-in draft saver for the end-to-end tests.</li>
+</ol>
+<p>It then renders <code>&lt;App /&gt;</code> in <code>StrictMode</code>. <code>App.tsx</code> makes one <code>QueryClient</code>, with <code>refetchOnWindowFocus: false</code> as its only default, and wraps the shell in <code>QueryClientProvider</code> and <code>BrowserRouter</code>.</p>
+<p>The shell asks for <code>/meta</code> first (<code>useMeta</code>, <a href="api.html">API</a>). While it loads, <code>BootScreen</code> shows the brand and a skeleton. When it fails, <code>BootScreen</code> shows “The map couldn’t start” with the error’s message, “Try again” and “Report a problem”. Once <code>/meta</code> has come, the map store is initialised from it and from the permalink in the address’s hash, and <code>ReadyShell</code> draws the app.</p>
+<h3 id="build-and-development"><a class="header" href="#build-and-development">Build and development</a></h3>
+<p><code>vite.config.ts</code> serves the app on port 5173 in development and 4173 in preview, both with <code>strictPort</code>, and proxies <code>/api</code> and <code>/tiles</code> to <code>FIELDCLUB_API_URL</code>, or <code>http://localhost:8000</code> when it is unset. The build targets <code>es2022</code> and writes no source maps. MapLibre and React each get their own chunk. Unit tests run under Vitest in <code>jsdom</code> on <code>src/**/*.test.{ts,tsx}</code>, with <code>src/test/setup.ts</code>.</p>
+<p><code>package.json</code>’s scripts are <code>dev</code>, <code>dev:fixtures</code>, <code>build</code> (type check, then <code>vite build</code>), <code>preview</code>, <code>typecheck</code>, <code>lint</code> and <code>format</code> (Biome), <code>test</code> and <code>test:watch</code> (Vitest), <code>e2e</code>, <code>e2e:full</code> and <code>shots</code> (Playwright), and <code>gen:api</code>. How the suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="the-shell"><a class="header" href="#the-shell">The shell</a></h2>
+<p><code>features/shell/Shell.tsx</code> is the app’s frame. The map is always mounted and every panel is drawn over it. <code>Shell</code> provides <code>ErrorReportContext</code> with <code>ReportProblemButton</code>, so every error state inside offers “Report a problem” (see <a href="#the-ui-kit">The UI kit</a>).</p>
+<p><code>ReadyShell</code> always draws, whatever the route:</p>
+<ul>
+<li>on a preview of a pull request, when <code>/meta</code> gives <code>app.preview_pull_request</code>, <code>PreviewBanner</code> first: a strip fixed across the top of the window, a region named “Test copy”. The shell carries <code>data-preview</code> and starts below the strip, <code>--preview-height</code> down, which is 28 px, or 40 px on a phone where the words take two lines. The live site draws no strip and the shell fills the window;</li>
+<li>a visually hidden <code>h1</code> with <code>/meta</code>’s <code>app.name</code>, and <code>NotificationAnnouncer</code>;</li>
+<li>the mode rail on a desktop (<code>ModeRail.tsx</code>) or the tab bar on a phone (<code>TabBar.tsx</code>);</li>
+<li>in <code>&lt;main&gt;</code>: <code>MapView</code> and the map layers of Explore, marking, second looks and scanning (<code>ExploreLayer</code>, <code>MarkLayer</code>, <code>ReviewLayer</code>, <code>ScanLayer</code>);</li>
+<li>the stage over the map: the search field or the drawing guide in its place (<code>SearchOrGuide</code>), the floating buttons (Layers, “Tilt into 3D”, the camera controls), the map’s notices, the drafts bar, the raking-light control and the primary action, <code>MarkButton</code>;</li>
+<li>the status bar;</li>
+<li>the panel for the route, inside <code>PanelEnvironmentProvider</code>;</li>
+<li><code>AccountLayer</code>, <code>LiveEvents</code> and <code>ToastViewport</code>.</li>
+</ul>
+<h3 id="phone-and-desktop"><a class="header" href="#phone-and-desktop">Phone and desktop</a></h3>
+<p>The phone layout applies under 720 px wide (<code>PHONE_MAX_WIDTH</code> and <code>PHONE_QUERY</code> in <code>ui/tokens.ts</code>, read by <code>useIsPhone</code>). A window 480 px high or less (<code>SHORT_MAX_HEIGHT</code>) gets a compact rail that scrolls. The sizes the shell needs in script mirror the CSS tokens in <code>LAYOUT</code>: a 56 px rail, a 400 px panel, a 56 px tab bar and a 28 px status bar. <code>tokens.test.ts</code> fails when <code>tokens.ts</code> and <code>tokens.css</code> disagree.</p>
+<p>On a phone the panel is a bottom sheet with three stops, <code>peek</code>, <code>half</code> and <code>full</code> (<code>ui/Sheet.tsx</code>). A sheet opens at <code>half</code>, except Explore and marking, which open at <code>peek</code>. The shell keeps the stop with the panel it belongs to, so a different panel starts at its own stop. The floating controls ride above the sheet. A full sheet hides the floating buttons and makes them, the map’s notices and the drafts bar <code>inert</code>. A full sheet, or one that leaves less than 232 px of map (<code>MIN_STAGE_ROOM</code>), also hides the raking-light control, the primary action and the status bar and makes them <code>inert</code>, so the keyboard can’t reach what is hidden. The shell tells map tools how much of each edge is covered (<code>useMapCover</code>), so “the middle of the map” means the middle of what shows.</p>
+<p>The sheet’s stops, the room left for the stage and every framing of the map take the window’s size from <code>appViewport</code> (<code>ui/viewport.ts</code>), which is the browser’s window less a preview’s strip, and never read <code>window.innerHeight</code> themselves. <code>useWindowHeight</code> reads it again once the shell is on screen. The chooser is placed against the browser’s window, so it keeps to <code>window.innerWidth</code> and <code>window.innerHeight</code>. The hover hint reads neither: it is placed at <code>hint.at</code>, the pointer’s point in the browser window’s coordinates. The strip’s 40 px on a phone goes by the same media query as <code>PHONE_QUERY</code>, so a resize across the breakpoint reads its new height. The shell’s <code>--top-inset</code> is what its top edge clears: the notch, <code>env(safe-area-inset-top)</code>, on the live site, and nothing on a preview, where the strip above takes the notch. The stage, the drawing tool’s cross and the lists capped by <code>100dvh</code> read it.</p>
+<h3 id="panels-and-focus"><a class="header" href="#panels-and-focus">Panels and focus</a></h3>
+<p>Every route’s page renders <code>PanelFrame</code> (<code>features/shell/PanelFrame.tsx</code>), which puts its content in the side panel on a desktop and the sheet on a phone. Its close button goes to the bare map, <code>/?panel=none</code> (<code>BARE_MAP_PATH</code>), unless the page gives its own <code>onClose</code>. <code>usePanelEnvironment</code> gives a page the layout, the sheet’s height and stop, and the shell’s focus rules. It throws when a panel is rendered outside the shell.</p>
+<p>A route with an id in it, such as <code>/f/:id</code>, keeps its page component across a move to another id, and React would keep the state below it too. So each page draws what belongs to one thing under a <code>key</code> of that thing’s id: <code>FindingPage</code> (<code>/f/:id</code>), <code>NotebookBody</code> (<code>/i/:id</code>), <code>RecordBody</code> (<code>/r/:id</code>), <code>ProfilePage</code> (<code>/u/:handle</code>) and the admin’s <code>Removal</code> (<code>/mod/markings/:publicId</code>). A move to another one already in the cache, as Back and Forward make, then draws it afresh: an open dialog or form closes, and what was typed in it goes, rather than being saved to the other. Anything else a page holds in its own state goes too, such as the tab a person’s page is on. What should outlive a page, such as a finding draft or a second look’s answer, is kept in a store or in the browser’s storage, not in a page’s state. The member lookup keys <code>PersonCard</code> by the handle for the same reason. Marking, changing a shape and suggesting a change keep their work in <code>useMarkStore</code>, which names the finding or draft it belongs to.</p>
+<p>A panel that opens takes keyboard focus on its title, and closing one hands focus back to the control that opened it, or to the map’s canvas when that control has gone. Two cases leave focus alone: a panel already on screen when the page loads, and a page showing again only because the layer panel over it closed, where focus stays on the Layers button.</p>
+<h3 id="the-layer-panel-and-arrivals"><a class="header" href="#the-layer-panel-and-arrivals">The layer panel and arrivals</a></h3>
+<p>The layer panel is a query parameter, <code>?panel=layers</code>, so it opens over any route and the address still says what is on screen. While it is open it replaces the route’s panel. Closing it goes back to the page it was opened over, with the rest of the query kept, or to the bare map when it was opened from there. <code>searchWithPanel</code> in <code>navigation.ts</code> sets or removes the parameter.</p>
+<p>Closing the layer panel mounts the page under it again. What a page does once on arriving, such as moving the map to a record, is remembered by address in <code>features/shell/arrival.ts</code>: <code>firstArrival(pathname, what)</code> is true once per visit to an address, and the shell calls <code>leftFor</code> whenever the path changes and <code>beginVisits</code> as it starts.</p>
+<h3 id="modes-and-reference-pages"><a class="header" href="#modes-and-reference-pages">Modes and reference pages</a></h3>
+<p><code>navigation.ts</code> lists the modes in rail order in <code>MODES</code>: Explore (<code>/</code>), Second look (<code>/review</code>), Scan a square (<code>/scan</code>), Help wanted (<code>/help</code>), Investigations (<code>/investigations</code>), Activity (<code>/activity</code>) and Account (<code>/account</code>). Each mode also owns some path prefixes, so the rail marks it active there: Explore owns <code>/f/</code>, <code>/r/</code>, <code>/records</code>, <code>/elsewhere</code> and <code>/profile</code>, Investigations owns <code>/i/</code>, Activity owns <code>/mentions</code>, and Account owns <code>/u/</code> and <code>/mod</code> (<code>isModeActive</code>).</p>
+<p><code>REFERENCE</code> holds the guide and the about page. On a desktop they sit at the foot of the rail, then the link to the source code, then Account, which carries the unread notification count. On a phone the tab bar shows the first four modes (<code>TAB_BAR_MODES</code>) and “More”, whose menu holds the other modes, the guide, the about page and the source link. “More” carries the unread count while Account is inside it, and Escape closes the menu and gives focus back to its button.</p>
+<p>The source link shows GitHub’s mark (<code>ui/GitHubMark.tsx</code>), opens the address <code>sourceUrl</code> gives (<code>features/problem/repository.ts</code>) in another tab, and tells a screen reader so (“Source code on GitHub (opens in a new tab)”). <code>sourceUrl</code> reads <code>/meta</code>’s <code>app.source_url</code>, as given and not normalised, since a preview adds <code>/pull/N</code> to it, and falls back to <code>SOURCE_URL</code> when the server is older than the field or sends something <code>safeHref</code> refuses (<a href="decisions/0026-the-code-is-published-under-the-agpl-version-3.html">Decision 0026</a>). The about page’s link to the source and a preview’s link to its pull request use the same address. The link to the issues stays on <code>SOURCE_URL</code>.</p>
+<h2 id="routes"><a class="header" href="#routes">Routes</a></h2>
+<p>Every route is a <code>&lt;Route&gt;</code> in <code>Shell.tsx</code>. A path held in a constant is named here by its value.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>Page</th><th>Feature folder</th><th>Covered in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code></td><td>Explore, the findings in view (<code>ExplorePanel</code>)</td><td><code>explore</code></td><td><a href="marking-and-explore.html">Marking and Explore</a></td></tr>
+<tr><td><code>/?panel=none</code></td><td>The bare map, no panel</td><td><code>shell</code></td><td>This doc</td></tr>
+<tr><td><code>?panel=layers</code>, over any path</td><td>The layer panel (<code>map/LayerPanel</code>)</td><td><code>map/</code></td><td><a href="map.html">Map</a></td></tr>
+<tr><td><code>/mark</code>, <code>/mark/:draftId</code></td><td>Marking a finding, or a finding draft (<code>MarkPanel</code>, route <code>/mark/:draftId?</code>)</td><td><code>mark</code></td><td><a href="marking-and-explore.html">Marking and Explore</a></td></tr>
+<tr><td><code>/mark/finding/:publicId</code></td><td>Changing a finding’s shape (<code>ChangeShapePanel</code>)</td><td><code>mark</code></td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>/mark/suggest/:publicId</code></td><td>Suggesting a change to it (<code>SuggestPanel</code>)</td><td><code>mark</code></td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>/f/:id</code></td><td>A finding (<code>FindingPanel</code>)</td><td><code>finding</code></td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>/review</code></td><td>Second looks (<code>ReviewPanel</code>)</td><td><code>review</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>/help</code></td><td>Help wanted (<code>HelpPanel</code>)</td><td><code>help</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>/help/:kind</code></td><td>One kind of help wanted (<code>HelpKindPanel</code>)</td><td><code>help</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>/scan</code></td><td>Scan a square (<code>ScanPanel</code>)</td><td><code>scan</code></td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>/activity</code></td><td>The activity feed (<code>ActivityPanel</code>)</td><td><code>activity</code></td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>/mentions</code></td><td>The recent mentions across the map (<code>RecentMentionsPanel</code>)</td><td><code>mentions</code></td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>/account</code></td><td>The signed-in person’s own details (<code>AccountPage</code>)</td><td><code>account</code></td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>/signin/email</code></td><td>Where an emailed sign-in link lands (<code>EmailLinkPage</code>)</td><td><code>account</code></td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>/u/:handle</code></td><td>A person’s profile (<code>people/ProfilePanel</code>)</td><td><code>people</code></td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>/mod/:section?</code></td><td>Moderation (<code>ModerationPanel</code>)</td><td><code>moderation</code></td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>/mod/markings/:publicId</code></td><td>An admin’s removal of an orphaned marking (<code>RemoveMarkingPanel</code>)</td><td><code>moderation</code></td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>/r/:id</code></td><td>A record (<code>RecordPage</code>)</td><td><code>records</code></td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>/records</code></td><td>Record search (<code>RecordSearchPanel</code>)</td><td><code>records</code></td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>/elsewhere</code></td><td>Opening the place in another service (<code>OpenElsewherePanel</code>)</td><td><code>records</code></td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>/profile</code></td><td>A height profile (<code>layers/profile/ProfilePanel</code>)</td><td><code>layers</code></td><td><a href="map.html">Map</a>, with the heights in <a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>/investigations</code></td><td>The list of investigations (<code>InvestigationsPanel</code>)</td><td><code>investigations</code></td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>/i/:id</code></td><td>An investigation (<code>InvestigationPage</code>)</td><td><code>investigations</code></td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>/guide</code></td><td>The guide (<code>GuidePanel</code>)</td><td><code>guide</code></td><td>This doc</td></tr>
+<tr><td><code>/about</code></td><td>The about page (<code>AboutPanel</code>)</td><td><code>about</code></td><td>This doc</td></tr>
+<tr><td><code>/about/:notice</code></td><td>A notice: <code>terms</code>, <code>privacy</code>, <code>reporting</code> or <code>takedown</code> (<code>NoticePanel</code>)</td><td><code>about</code></td><td>This doc</td></tr>
+<tr><td><code>/_ui</code></td><td>The component gallery, in development builds only (<code>ui/Gallery.tsx</code>)</td><td><code>ui/</code></td><td>This doc</td></tr>
+<tr><td>any other</td><td>“Page not found” (<code>NotFoundPanel</code>)</td><td><code>features/placeholders.tsx</code></td><td>This doc</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>features/placeholders.tsx</code> holds what every page shares: <code>APP_NAME</code> (“OpenAntiquity”), <code>useDocumentTitle</code>, which sets the window title to “<em>title</em> · OpenAntiquity” while a page shows, <code>BackToMap</code>, and <code>NotFoundPanel</code>, which says “There’s nothing at this address” and offers “Back to the map”. An unknown notice at <code>/about/:notice</code> is answered with the same panel.</p>
+<p><code>PAGE_PATTERNS</code> in <code>features/problem/report.ts</code> lists every route’s pattern, and <code>report.test.ts</code> reads <code>Shell.tsx</code>’s source and fails when the two lists differ. A new route has to be added there too.</p>
+<h2 id="links-drawn-from-data"><a class="header" href="#links-drawn-from-data">Links drawn from data</a></h2>
+<p>Every link drawn from data goes through <code>safeHref</code> in <code>map/safeHref.ts</code>, which keeps an absolute <code>http</code> or <code>https</code> address and refuses anything else, or <code>safeLinkHref</code>, which also keeps a path on this site, or <code>mentionHref</code> for a mention (<a href="evidence-and-discussion.html">Evidence and discussion</a>). A refused address is drawn as words: <code>OutLink</code> (<code>features/about/OutLink.tsx</code>) and <code>Attribution</code> show the text with no link. <code>src/test/linkSinks.test.ts</code> reads the app’s source and fails on an <code>href</code> taken straight from a field named <code>url</code>, <code>homepage</code>, <code>licenceUrl</code>, <code>licence_url</code>, <code>canonical_url</code> or <code>href</code>. Its allow-list names the two parsers that check their links as they parse (<code>Markdown.tsx</code>, <code>attribution.tsx</code>) and the two report addresses built here from a fixed origin. <code>map/safeHref.ts</code> has no JSX, so the browser tests’ configuration (<code>tsconfig.node.json</code>) can type-check a module that imports it, such as <code>features/problem/repository.ts</code>.</p>
+<p>A link that leaves the site opens in another tab with <code>rel="noopener noreferrer"</code>, and says so to a screen reader in words. <code>OutLink</code> adds an icon as well.</p>
+<p>People are shown by their name and initials on a colour of their own (<code>ui/Avatar.tsx</code>), never a picture (<a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020</a>). Nothing the interface loads may come from a host the backend’s <code>Content-Security-Policy</code> doesn’t name (<a href="api.html">API</a>). <code>pnpm e2e:full</code> serves the built interface with that policy and fails a test on any violation.</p>
+<h2 id="requests-and-state"><a class="header" href="#requests-and-state">Requests and state</a></h2>
+<h3 id="query-keys"><a class="header" href="#query-keys">Query keys</a></h3>
+<p>Every request for server data goes through TanStack Query, with the client in <a href="api.html">API</a>. Each feature keeps its query keys in one object, <code>&lt;feature&gt;Keys</code>, in its <code>keys.ts</code>, or in its <code>api.ts</code> for records, search and the account. Most objects have an <code>all</code> key that every other key in it starts with, so invalidating <code>&lt;feature&gt;Keys.all</code> refreshes them all. <code>findingPageKeys</code>, <code>mentionKeys</code>, <code>searchKeys</code> and <code>accountKeys</code> have no <code>all</code>. A finding page’s own keys and <code>mentionKeys.forFinding</code> sit under <code>findingKeys.detail(id)</code>, and <code>scanKeys.ownFindings</code> sits under <code>findingKeys.all</code>. The map keeps one key of its own in <code>src/map/</code>, <code>["geo", "point", …]</code>. The newer copy of <code>/meta</code> is under <code>["meta", "newer"]</code> (<code>newerMetaQuery</code> in <code>src/api/useMeta.ts</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Object</th><th>Head</th><th>File</th></tr>
+</thead>
+<tbody>
+<tr><td><code>findingKeys</code></td><td><code>"findings"</code></td><td><code>features/findings/keys.ts</code></td></tr>
+<tr><td><code>findingPageKeys</code></td><td>under <code>findingKeys.detail(id)</code></td><td><code>features/finding/keys.ts</code></td></tr>
+<tr><td><code>mentionKeys</code></td><td><code>"mentions"</code>, and under a finding’s detail for its own</td><td><code>features/mentions/keys.ts</code></td></tr>
+<tr><td><code>investigationKeys</code></td><td><code>"investigations"</code></td><td><code>features/investigations/keys.ts</code></td></tr>
+<tr><td><code>recordKeys</code></td><td><code>"records"</code></td><td><code>features/records/api.ts</code></td></tr>
+<tr><td><code>terrainKeys</code></td><td><code>"terrain"</code></td><td><code>features/layers/keys.ts</code></td></tr>
+<tr><td><code>activityKeys</code></td><td><code>"activity"</code></td><td><code>features/activity/keys.ts</code></td></tr>
+<tr><td><code>notificationKeys</code></td><td><code>"notifications"</code></td><td><code>features/notifications/keys.ts</code></td></tr>
+<tr><td><code>scanKeys</code></td><td><code>"squares"</code></td><td><code>features/scan/keys.ts</code></td></tr>
+<tr><td><code>searchKeys</code></td><td><code>"search"</code></td><td><code>features/search/api.ts</code></td></tr>
+<tr><td><code>peopleKeys</code></td><td><code>"people"</code></td><td><code>features/people/keys.ts</code></td></tr>
+<tr><td><code>reviewKeys</code></td><td><code>"review"</code></td><td><code>features/review/keys.ts</code></td></tr>
+<tr><td><code>helpKeys</code></td><td><code>"help"</code></td><td><code>features/help/keys.ts</code></td></tr>
+<tr><td><code>moderationKeys</code></td><td><code>"moderation"</code></td><td><code>features/moderation/keys.ts</code></td></tr>
+<tr><td><code>accountKeys</code></td><td><code>"auth"</code></td><td><code>features/account/api.ts</code></td></tr>
+<tr><td><code>META_QUERY_KEY</code></td><td><code>"meta"</code></td><td><code>api/useMeta.ts</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A finding page’s keys sit under <code>["findings", "detail", id]</code>, so a save that invalidates <code>findingKeys.all</code> refreshes the map, the Explore list and any open page with all its parts.</p>
+<p>What the server sends depends on who asks (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>). When the signed-in person changes, <code>features/account/session.ts</code> resets every query except those whose answer is the same for everyone: every key that starts with <code>"meta"</code>, and those that start with <code>["auth", "me"]</code> or <code>["auth", "handle-suggestion"]</code> (<code>viewerIndependent</code>). A feature that keeps something one viewer was allowed to see outside the query cache forgets it in a listener given to <code>onPersonChanged</code>. A new query key whose answer doesn’t depend on the viewer is still reset unless it is added to <code>viewerIndependent</code>.</p>
+<h3 id="retries"><a class="header" href="#retries">Retries</a></h3>
+<p>The client’s only default is <code>refetchOnWindowFocus: false</code>, so a query left alone keeps TanStack Query’s own retries. About half the queries set <code>retry</code> to try once more only when <code>isTransient(error)</code> holds, that is no answer or a status of 500 or more (<code>api/client.ts</code>), and others set <code>retry: false</code>.</p>
+<h3 id="state-that-stays-in-the-browser"><a class="header" href="#state-that-stays-in-the-browser">State that stays in the browser</a></h3>
+<p>State the server doesn’t hold lives in Zustand stores made with <code>create</code>, one or more in each feature that needs them, such as <code>useMarkStore</code> (<code>features/mark/markStore.ts</code>) and <code>useReviewStore</code>. The map’s own state is <code>useMapStore</code> in <code>map/store.ts</code> (<a href="map.html">Map</a>). The shell’s own state is the address: the route, the <code>panel</code> parameter and the permalink in the hash.</p>
+<h3 id="dates"><a class="header" href="#dates">Dates</a></h3>
+<p>A date shown as a day is the day in Britain, whatever the reader’s own time zone. <code>dayText</code> in <code>ui/dates.ts</code> formats it in <code>en-GB</code> in <code>Europe/London</code> (<code>BRITISH_TIME</code>), and every day on a page goes through it: <code>formatDate</code> in <code>features/finding/describe.ts</code> for a finding’s page, its byline, evidence, comments, timeline, shape changes, suggestions and keeping, mention cards, a person’s page, the photo queue, the moderation screens and <code>whenWords</code> in <code>features/activity/time.ts</code> for anything over a week old; <code>dateText</code> in <code>features/investigations/describe.ts</code> for an investigation’s start, its items and the list’s “changed”; and a record’s “copied” and “changed” dates (<code>ingested_at</code>, <code>source_updated_at</code>) on its page. <code>JOINED</code> in <code>features/people/describe.ts</code> gives the month a person joined in the same zone.</p>
+<p>A source that gives a date with no time is stored as midnight UTC: <code>he_turning_the_plough_2.record_date</code> does this for <code>source_updated_at</code>. Midnight UTC falls on the same day in Britain in summer and in winter, so the day shown is the day the source wrote. A time between midnight and one in the morning in British Summer Time shows as the British day, not the UTC one.</p>
+<p>The printable report and the downloads of an investigation follow the same rule (<code>british_day</code> and <code>day_text</code> in <code>services/investigation_exports.py</code>, <a href="investigations.html">Investigations</a>).</p>
+<p>Exact times with the hour, <code>FULL</code> in <code>features/activity/time.ts</code> and <code>DUE</code> in <code>features/moderation/describe.ts</code>, are in the browser’s own zone.</p>
+<h2 id="the-ui-kit"><a class="header" href="#the-ui-kit">The UI kit</a></h2>
+<p><code>src/ui/</code> holds the shared components that <a href="../UI.html"><code>docs/UI.md</code></a> under “Components” requires, and the helpers they use. Features build on these and don’t make their own.</p>
+<ul>
+<li><strong>Components.</strong> <code>Button</code>, <code>IconButton</code>, <code>Chip</code> and <code>ChipGroup</code>, <code>Panel</code> and <code>Sheet</code>, <code>Tabs</code> and <code>TabPanel</code>, <code>Field</code>, <code>Slider</code>, <code>Switch</code>, <code>Meter</code>, <code>TierBadge</code>, <code>Avatar</code>, <code>Toast</code> with <code>ToastViewport</code>, <code>Dialog</code>, <code>Chooser</code>, <code>EmptyState</code>, <code>Skeleton</code>, <code>FeatureIcon</code> (<code>featureIcons.tsx</code>) and <code>GitHubMark</code>.</li>
+<li><strong>Tokens.</strong> <code>tokens.css</code> is the source of truth for colours and sizes. <code>tokens.ts</code> copies what script needs, <code>COLOURS</code>, <code>TIER_COLOURS</code>, <code>STATE_COLOURS</code>, <code>LAYOUT</code> and the phone and short queries, chiefly for the MapLibre style. <code>tierColour</code> and <code>tierVar</code> fall back to the <code>spotted</code> colour for a tier the build doesn’t know, and <code>stateVar</code> gives <code>null</code> for a state with no colour.</li>
+<li><strong>Helpers.</strong> <code>toast()</code> in <code>toastStore.ts</code> shows a toast from anywhere. <code>copyText</code> and <code>copyWithToast</code> in <code>clipboard.ts</code>, <code>listWords</code>, <code>useDismiss</code>, <code>useFocusLater</code>, <code>useRovingFocus</code>, <code>useDebounced</code>, <code>prefersReducedMotion</code> and <code>scrollBehaviour</code> in <code>motion.ts</code>, and <code>clamp</code> and the angle helpers in <code>math.ts</code>.</li>
+<li><strong>Error states.</strong> <code>EmptyState</code> with <code>tone="error"</code> is an alert, and after its own action it renders whatever component <code>ErrorReportContext</code> (<code>errorReport.ts</code>) holds. The shell sets it to <code>ReportProblemButton</code>. Outside the shell, in the gallery and in tests of <code>ui/</code> alone, nothing is offered.</li>
+<li><strong>Dialogs.</strong> <code>Dialog</code> is the native <code>&lt;dialog&gt;</code>. It puts focus on its title, keeps Tab inside, closes on Escape, and gives focus back where it came from, also when it is taken out of the page while open.</li>
+</ul>
+<p>The gallery, <code>ui/Gallery.tsx</code>, shows every component fed from the live <code>/meta</code> at <code>/_ui</code>, and is left out of production builds. <code>ui/ui.test.tsx</code> tests the kit.</p>
+<h2 id="the-guide"><a class="header" href="#the-guide">The guide</a></h2>
+<p>The guide, at <code>/guide</code>, is <code>features/guide/GuidePanel.tsx</code>. It has four sections, each reached from a list of jumps at the top that scrolls to the section and puts focus on its heading:</p>
+<ol>
+<li><strong>The views.</strong> A card for each view in <code>/meta</code>’s <code>layers.views</code> whose <code>group</code> is <code>lidar</code> (<code>viewNotesFor</code> in <code>places.ts</code>). A view with an entry in <code>VIEW_NOTES</code> gets its two sentences, and a picture when the entry has one. Every view OpenAntiquity draws has a picture. The two hillshades other publishers serve, <code>ea_hillshade</code> and <code>nls_hillshade</code>, have sentences taken from what <code>docs/sources/</code> records of each and no picture. A view with no entry gets <code>/meta</code>’s description and no picture. Every card has “Show <em>view</em> on the map”. The view pictures show the same piece of Fyfield Down, and the raking-light one Silbury Hill.</li>
+<li><strong>Real or not?</strong> <code>PAIRS</code> in <code>places.ts</code>: a real earthwork beside the thing most often mistaken for it, with “Telling them apart”. Each example names the heritage records that say what it is, with a link to the entry through <code>safeHref</code>. Examples no record names are marked <code>judgement</code>, and their cards say it is the guide’s own judgement. Two of those, the pipeline and the stripes left where two LIDAR strips meet, have no picture, and their cards say why (<code>noPicture</code>). One pair is two kinds of earthwork: an example with a feature class in place of an explanation is tagged as an earthwork. A picture whose contrast was stretched says so on its card.</li>
+<li><strong>How a finding climbs.</strong> The ladder from <code>/meta</code>’s tiers and states, with the weight of each role’s answer from <code>ladder.weights</code> and each step’s rule in the numbers of <code>/meta</code>’s <code>ladder</code> (<code>features/guide/ladder.ts</code>). A share is written as a fraction only when it is one exactly, and otherwise as a percentage (<code>shareWords</code>). Two shares in one sentence are written alike (<code>shareRangeWords</code>). A count under ten is a word (<code>smallCountWords</code>), and a margin of two is “twice” (<code>timesWords</code>). A step or state <code>ladder.ts</code> has no words for gets its description alone. The ladder itself is in <a href="confidence.html">Confidence</a>.</li>
+<li><strong>On the ground.</strong> What to do and not do on a visit, then each nation’s rules from <code>notices.field_visit</code>, with a link to its scheme from <code>notices.find_reporting</code>, and the extra line for members aged 16 or 17 when the minimum age allows them. Nation names are made from their ids (<code>nations.ts</code>).</li>
+</ol>
+<p>The pictures are 480 × 300 WebP files in <code>features/guide/pictures/</code>, made from OpenAntiquity’s own terrain tiles. Their <code>README.md</code> says where each place is, which view and zoom it uses, and which record names it.</p>
+<p>“Show … on the map” calls <code>showPlace</code> (<code>features/guide/showPlace.ts</code>). On a phone it first drops the sheet to <code>peek</code>. Once the stage has settled, it turns off every overlay of type <code>records</code>, <code>findings</code> or <code>coverage</code>, which would sit on the feature the card describes, says in a toast which were hidden and how to turn them back on, and moves the map to the place in that view, flat and facing north, with <code>seeViewAt</code>. The button’s words name the example, so its accessible name is what it shows.</p>
+<h2 id="the-about-page-and-the-notices"><a class="header" href="#the-about-page-and-the-notices">The about page and the notices</a></h2>
+<p>The about page, at <code>/about</code>, is <code>features/about/AboutPanel.tsx</code>. It says what OpenAntiquity is and what its name means, links to the guide, and has these sections:</p>
+<ul>
+<li><strong>Who runs it.</strong> Volunteers, how to reach them (<code>ReachUs</code>), and that it is free and non-commercial.</li>
+<li><strong>How sites are protected.</strong> <code>/meta</code>’s <code>notices.sensitivity</code>.</li>
+<li><strong>Who can join.</strong> The minimum age, from <code>auth.age_bands</code> (<code>minimumAge</code> in <code>facts.ts</code>), and why there are no private messages.</li>
+<li><strong>The rules.</strong> Links to the four notices.</li>
+<li><strong>Where the data comes from.</strong> The contribution licence, then the credits.</li>
+<li><strong>The code.</strong> The AGPL, with links to the source and the list of known problems on GitHub, each in another tab.</li>
+<li><strong>When something goes wrong.</strong> “Report a problem”.</li>
+</ul>
+<p>The page ends with the version and the first seven characters of <code>app.commit</code> (<code>shortCommit</code>).</p>
+<h3 id="the-credits"><a class="header" href="#the-credits">The credits</a></h3>
+<p><code>Credits.tsx</code> lists every source the API names, grouped and searchable, from <code>creditGroups</code> in <code>creditList.ts</code>:</p>
+<ul>
+<li><strong>Map layers.</strong> The views, the elevation model and the overlays, one credit per attribution and licence. Layers that share one are named together. Two credits that would carry the same name say which is the map and which is drawn over the terrain.</li>
+<li><strong>The record sources</strong> in <code>/meta</code>’s <code>sources</code>, one group per category in the order of <code>/meta</code>’s <code>record_categories</code>.</li>
+<li><strong>Looked up from your browser.</strong> The services from <code>GET /context/live-sources</code>, asked for separately so the rest shows at once, with its own loading line and its own “Try again”.</li>
+</ul>
+<p>The search matches every word typed against a credit’s name, publisher, licence and credit line, or against a group’s title. Groups start closed, and are open while a search is typed. Live sources are described in <a href="records.html">Records</a>.</p>
+<h3 id="the-notices"><a class="header" href="#the-notices">The notices</a></h3>
+<p>The notices are pages at <code>/about/:notice</code>, written in <code>features/about/notices.tsx</code> from what the code stores and does: <code>terms</code> (contributor terms), <code>privacy</code>, <code>reporting</code> and <code>takedown</code>. Each opens with <code>DraftBanner</code>, which says the words haven’t been settled yet, and ends with links to the others and to the about page. The terms and the privacy notice open with five lines “In short”, with the detail in closed sections below. The minimum age and the age bands come from <code>auth.age_bands</code>, the sign-in providers named are the enabled ones in <code>auth.providers</code>, and the licence is <code>app.contribution_licence</code>, linked to <code>app.contribution_licence_url</code> by <code>Licence</code>. The privacy notice says where an emailed problem report goes when <code>app.report_email</code> is set, and nothing about email when it isn’t. <code>Licence</code> is also used by the welcome sheet and the account page (<a href="accounts.html">Accounts</a>).</p>
+<p>A link to <code>/about#terms</code>, which is <code>/meta</code>’s default <code>terms.url</code> (<code>FIELDCLUB_TERMS_URL</code>), or to any notice by its id in the hash, is replaced by that notice’s own page (<code>useNoticeFromHash</code>).</p>
+<p>The about page and the notices tell people to write to <code>app.contact</code>. An address starting <code>https://</code> opens in another tab through <code>OutLink</code>, and anything else is a <code>mailto:</code> link. While <code>app.contact</code> is empty they say to use “Report a problem” or to open an issue on GitHub, and add that an issue is public. The about page points to its own button below, and the notices link to the about page. They promise no address.</p>
+<h2 id="report-a-problem"><a class="header" href="#report-a-problem">Report a problem</a></h2>
+<p>“Report a problem” builds the text of a report in the browser and lets the person send it as a GitHub issue, by email, or by copying it. Nothing is stored or sent by OpenAntiquity. The dialog’s look and words are fixed in <a href="../UI.html"><code>docs/UI.md</code></a> under “Reporting a problem”. A report never carries a place finer than a one-kilometre square (<a href="decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.html">Decision 0037</a>).</p>
+<h3 id="kept-failures"><a class="header" href="#kept-failures">Kept failures</a></h3>
+<p><code>api/failures.ts</code> keeps the last ten failures of the page in memory (<code>MAX_KEPT</code>), the oldest dropped first, and sends nothing.</p>
+<ul>
+<li><strong>A failed request.</strong> <code>apiFetch</code> and <code>apiUpload</code> keep every failure except an aborted request and, for <code>apiFetch</code>, a status the caller names in <code>expected</code>. Each is <code>{kind: "request", at, method, path, status, code, requestId}</code>. <code>at</code> is an ISO time in UTC. <code>path</code> is the backend’s template for the path, such as <code>/findings/{public_id}/comments</code>, from <code>api/paths.ts</code>, which <code>pnpm gen:api</code> writes from the OpenAPI schema, with no query string (<code>pathPattern</code>). A path no template fits keeps only the API’s own words and writes every other segment as <code>{…}</code>. <code>status</code> is 0 when no answer came. <code>requestId</code> is the server’s <code>X-Request-ID</code>, from the error body or the header.</li>
+<li><strong>What isn’t kept.</strong> <code>fetchMe</code> passes <code>expected: [401]</code>, so a signed-out visit doesn’t fill the slots. A 404, 405 or 501 that <code>isEndpointMissing</code> lets a page pass over quietly is kept.</li>
+<li><strong>An uncaught error.</strong> <code>watchUncaughtErrors</code> keeps each uncaught error and unhandled rejection as <code>{kind: "error", at, message}</code>. A rejection with an <code>ApiError</code> is left to the client. The message has anything between double quotes, every word holding a figure or a slash, and anything shaped like a public id written as <code>#</code>. Every <code>@</code> is removed, its white space is run into single spaces, and it is cut to 200 characters (<code>MESSAGE_MAX</code>).</li>
+</ul>
+<p>No body, header or stack trace is kept.</p>
+<h3 id="the-form"><a class="header" href="#the-form">The form</a></h3>
+<p><code>features/problem/ReportProblem.tsx</code> is the button and the dialog. <code>EmptyState</code> offers the button after an error’s own action, the boot screen’s error included, and the about page has it under “When something goes wrong”. The button reads the page from the router, or from the address bar outside one, <code>/meta</code> from the map store and the session from the query cache, so it works before the map has started.</p>
+<p>Everything is gathered once, when the form opens, so moving the map or going to another page under the open form changes nothing. <code>report.ts</code> builds the text (<code>reportText</code>):</p>
+<ul>
+<li>the version and commit;</li>
+<li>the page as its route pattern, never its address (<code>pagePattern</code>, from <code>PAGE_PATTERNS</code>), or “another page”;</li>
+<li>phone or desktop, the browser’s name and major version (<code>browserName</code>), and the window’s size;</li>
+<li>the main and comparison views, the overlays switched on and 3D, or “not started”;</li>
+<li>signed in, not, or not known;</li>
+<li>where the map was, only when the person ticks for it;</li>
+<li>the kept failures. An error’s message is written as a code span with its backticks taken out.</li>
+</ul>
+<p>The title is the first line of what the person wrote, cut to 70 characters, or “A problem on <em>page</em>”.</p>
+<h3 id="where-the-map-was"><a class="header" href="#where-the-map-was">Where the map was</a></h3>
+<p>A report never holds coordinates. When the person ticks “Add where the map is looking”, it adds the one-kilometre grid square the map was centred on and the zoom as a whole number, such as <code>SK 23 88 at zoom 16</code> (<code>positionOf</code>). The option is offered only on the pages <code>offersPosition</code> lists: <code>/</code>, <code>/help</code>, <code>/help/:kind</code>, <code>/activity</code>, <code>/account</code>, <code>/u/:handle</code>, <code>/signin/email</code>, <code>/r/:id</code>, <code>/records</code>, <code>/elsewhere</code>, <code>/profile</code>, <code>/mentions</code>, <code>/investigations</code>, <code>/guide</code>, <code>/about</code> and <code>/about/:notice</code>. None shows a finding, a draft or an investigation of its own. Every other page, a page added later and “another page” included, never offers it, to anyone. Nor is it offered before the map has started, or where the centre is on neither national grid.</p>
+<h3 id="sending-it"><a class="header" href="#sending-it">Sending it</a></h3>
+<ul>
+<li><strong>“Open a GitHub issue”</strong> links in another tab to the repository’s new-issue form (<code>NEW_ISSUE_URL</code>) with <code>title</code> and <code>body</code>. The address is kept under 6,000 characters (<code>ADDRESS_MAX</code>) by cutting the body by characters and ending it with <code>CUT_NOTE</code> (<code>githubIssueUrl</code>). Pressing a cut one also copies the whole text, and a note in the form says to paste it over what the issue holds.</li>
+<li><strong>“Email it”</strong> is a <code>mailto:</code> link to <code>app.report_email</code>, shown only when that is set. The address is encoded but for its <code>@</code>, so it can’t add a recipient or a header, and the body is cut and copied the same way (<code>emailUrl</code>). The setting is <code>FIELDCLUB_REPORT_EMAIL</code>. The backend refuses one that isn’t a single address with a dot in its domain, or that holds white space, <code>?</code>, <code>&amp;</code>, <code>%</code>, <code>,</code>, <code>;</code>, <code>&lt;</code> or <code>&gt;</code> (<code>_EMAIL</code> in <code>config.py</code>).</li>
+<li><strong>“Copy the details”</strong> copies the text and says so in a status line, or says how to copy it by hand when the browser refuses.</li>
+</ul>
+<h3 id="tests"><a class="header" href="#tests">Tests</a></h3>
+<p><code>features/problem/privacy.test.tsx</code> builds the report through the real form beside a protected finding, with failures kept that name its id and place and the map pointed at it. It does this as a member who sees it exactly, on its page, a second look, a change of its shape, a suggested change to it, an admin’s removal of its marking and an investigation holding it, and as a signed-out visitor on its page and on that investigation. It searches every route out, the text shown, copied, and in the issue’s and the email’s addresses, for the ids, the finding’s grid references at six, eight and ten figures, its coordinates to two places and any number with three decimal places. On <code>/</code> with the map centred on it and the box ticked, the text holds its four-figure square and nothing finer. <code>report.test.ts</code> tests the text, the cutting and the list of pages, and <code>ReportProblem.test.tsx</code> the dialog.</p>
+<h2 id="feature-folders"><a class="header" href="#feature-folders">Feature folders</a></h2>
+<p>The table of every folder under <code>frontend/src/features/</code>, with the area doc that covers each, is in <a href="layout-and-conventions.html">Layout and conventions</a>. This doc covers <code>about</code>, <code>guide</code>, <code>problem</code> and <code>shell</code>. <code>features/placeholders.tsx</code> sits beside them and is covered here, under <a href="#routes">Routes</a>.</p>
+<h2 id="tests-1"><a class="header" href="#tests-1">Tests</a></h2>
+<p>Unit tests sit beside the code: <code>features/shell/Shell.test.tsx</code>, <code>panelFocus.test.tsx</code>, <code>phoneLayout.test.tsx</code>, <code>arrival.test.ts</code> and <code>sourceLink.test.tsx</code> for the shell, the tests in <code>features/about/</code>, <code>features/guide/</code> and <code>features/problem/</code>, <code>ui/ui.test.tsx</code> and <code>ui/tokens.test.ts</code>, <code>api/failures.test.ts</code>, and <code>src/test/linkSinks.test.ts</code>. The browser tests for this area are <code>e2e/smoke.spec.ts</code> (the shell, every mode’s panel, the phone’s tab bar, sheet and “More”), <code>e2e/reference.spec.ts</code> and <code>e2e/about.spec.ts</code> (the guide, the about page and the notices), <code>e2e/report.spec.ts</code> (copying a report too long for the address) and <code>e2e/accessibility.spec.ts</code> (focus, landmarks and keyboard reach, the report form’s included). How they run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>The phone layout starts under 720 px wide. The compact rail starts at 480 px high or less.</li>
+<li>A new route has to be added to <code>PAGE_PATTERNS</code> in <code>features/problem/report.ts</code>, or <code>report.test.ts</code> fails. It offers a report the map’s square only once it is added to <code>offersPosition</code>’s list too.</li>
+<li>A query whose answer doesn’t depend on the viewer is still reset when the person changes, unless it is named in <code>viewerIndependent</code> in <code>features/account/session.ts</code>.</li>
+<li>An <code>href</code> taken from data must go through <code>safeHref</code>, <code>safeLinkHref</code> or <code>mentionHref</code>, or <code>linkSinks.test.ts</code> fails.</li>
+<li>A page that shows one thing by an id in its route draws it under a <code>key</code> of that id, so nothing begun on one is kept for another.</li>
+<li>At most ten failures are kept for a report, each error message at most 200 characters. A report’s address is under 6,000 characters, and its description under 2,000.</li>
+<li>A fork that runs its own copy sets <code>FIELDCLUB_SOURCE_URL</code>. The issues link and the source link’s words (“on GitHub”) are still the interface’s own.</li>
+<li>The notices are drafts, and each says so at its top (<code>DraftBanner</code>).</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Start-up and the query client</td><td><code>frontend/src/main.tsx</code>, <code>App.tsx</code></td></tr>
+<tr><td>The shell, routes, panels, focus, modes and the layer parameter</td><td><code>frontend/src/features/shell/</code></td></tr>
+<tr><td>The page title and “Page not found”</td><td><code>frontend/src/features/placeholders.tsx</code></td></tr>
+<tr><td>The UI kit and tokens</td><td><code>frontend/src/ui/</code></td></tr>
+<tr><td>Safe links</td><td><code>frontend/src/map/safeHref.ts</code>, <code>src/test/linkSinks.test.ts</code></td></tr>
+<tr><td>The guide</td><td><code>frontend/src/features/guide/</code></td></tr>
+<tr><td>The about page, credits and notices</td><td><code>frontend/src/features/about/</code></td></tr>
+<tr><td>Kept failures</td><td><code>frontend/src/api/failures.ts</code></td></tr>
+<tr><td>“Report a problem”</td><td><code>frontend/src/features/problem/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>The notices</td><td>Their words are drafts, not yet settled with legal advice</td><td><a href="../plans/owner-actions.html">Owner actions</a>, WS16</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020 — Sign-in providers’ pictures are not shown</a></li>
+<li><a href="decisions/0026-the-code-is-published-under-the-agpl-version-3.html">Decision 0026 — The code is published under the AGPL version 3</a></li>
+<li><a href="decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.html">Decision 0037 — A problem report is public, so it carries no place finer than a one-kilometre square</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, point 38</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/layout-and-conventions.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/map.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/layout-and-conventions.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/map.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

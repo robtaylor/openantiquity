@@ -1,0 +1,1148 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Map layer sources - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="map-layer-sources"><a class="header" href="#map-layer-sources">Map layer sources</a></h1>
+<p>This page covers basemaps and overlays, historic maps, aerial imagery, geology and land layers. The research pass of 2026-11-10 found a key-free, legally clean stack: OpenFreeMap for roads and labels, National Library of Scotland (NLS) historic maps under CC-BY, British Geological Survey (BGS) geology under open terms, and Environment Agency aerial photography under the Open Government Licence. Esri World Imagery and Wayback, the best cropmark imagery, load without a key but their terms expect an ArcGIS account. Google, Bing and Mapbox imagery cannot be used. The Historic England, Cambridge and Britain from Above photo archives are open to look up but not to copy.</p>
+<p>Every observation was made on 2026-11-10 and is written in the past tense. Nothing here has been built. The research recorded status codes and content types but not sizes or timings, so “Tested” rows give status and type only. Reuse classes and modes follow <a href="../architecture/decisions/0004-field-club-is-non-commercial.html">Decision 0004</a> and <a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>. A mode of <code>live</code> means the browser fetches the layer from the publisher at view time. A layer’s facts table has a “Key needed” row only where a key was required. Where the row is absent, the research used the layer with no key. In CORS rows, Wildcard means <code>Access-Control-Allow-Origin: *</code>, and Origin reflected means the server echoed the request’s Origin.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Coverage</th><th>Licence</th><th>Reuse</th><th>Mode</th><th>Records</th></tr>
+</thead>
+<tbody>
+<tr><td>OpenFreeMap vector tiles</td><td>OpenFreeMap</td><td>Global</td><td>MIT service, ODbL data</td><td>share_alike</td><td>live</td><td>z0-14</td></tr>
+<tr><td>NLS six-inch 2nd edition</td><td>NLS</td><td>GB</td><td>CC-BY 4.0</td><td>open</td><td>live</td><td>z1-17</td></tr>
+<tr><td>NLS 25-inch</td><td>NLS</td><td>GB by county</td><td>CC-BY</td><td>open</td><td>live</td><td>About 56 tilesets</td></tr>
+<tr><td>NLS six-inch 1st edition</td><td>NLS</td><td>Eng, Wales by county; Scotland</td><td>CC-BY</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td>NLS 1:25,000 outline</td><td>NLS</td><td>GB</td><td>CC-BY</td><td>open</td><td>live</td><td>z1-16</td></tr>
+<tr><td>NLS small scales</td><td>NLS</td><td>GB</td><td>CC-BY</td><td>open</td><td>live</td><td>z1-14</td></tr>
+<tr><td>NLS Bartholomew half-inch</td><td>NLS</td><td>GB</td><td>CC-BY</td><td>open</td><td>live</td><td>Two editions</td></tr>
+<tr><td>NLS air photo mosaics</td><td>NLS</td><td>Selected areas</td><td>CC-BY</td><td>open</td><td>live</td><td>z16 max</td></tr>
+<tr><td>NLS ten-mile maps</td><td>NLS</td><td>GB</td><td>CC-BY</td><td>open</td><td>live</td><td>z1-12</td></tr>
+<tr><td>NLS RVT hillshade, England</td><td>NLS</td><td>England</td><td>OGL data</td><td>open</td><td>live</td><td>z1-18</td></tr>
+<tr><td>NLS RVT hillshade, Wales</td><td>NLS</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>live</td><td>z1-18</td></tr>
+<tr><td>NLS RVT hillshade, Scotland</td><td>NLS</td><td>Scotland, partial</td><td>Per phase</td><td>open, unchecked</td><td>live</td><td>7 tilesets</td></tr>
+<tr><td>BGS Geology 50k WMS</td><td>BGS</td><td>GB</td><td>OGL</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td>BGS Geology 625k WMS</td><td>BGS</td><td>UK</td><td>Open, no resale</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td>BGS OGC API Features 625k</td><td>BGS</td><td>UK</td><td>As 625k WMS</td><td>open</td><td>bulk</td><td>4 collections</td></tr>
+<tr><td>Historic England AIM</td><td>HE</td><td>England, part</td><td>OGL</td><td>open</td><td>bulk</td><td>498,295 polygons</td></tr>
+<tr><td>EA Vertical Aerial Photography</td><td>EA</td><td>England, patchy</td><td>OGL</td><td>open</td><td>bulk</td><td>79,607 polygons</td></tr>
+<tr><td>Natural England CRoW access</td><td>Natural England</td><td>England</td><td>OGL v3</td><td>open</td><td>bulk</td><td>42,054 polygons</td></tr>
+<tr><td>Council rights of way</td><td>Councils</td><td>Eng, Wales, partial</td><td>Mostly OGL</td><td>open</td><td>bulk</td><td>149 authorities</td></tr>
+<tr><td>OS Open Zoomstack</td><td>OS</td><td>GB</td><td>OGL</td><td>open</td><td>bulk</td><td>Version 2026-06</td></tr>
+<tr><td>Protomaps planet build</td><td>Protomaps</td><td>Global</td><td>ODbL</td><td>share_alike</td><td>bulk</td><td>62 builds</td></tr>
+<tr><td>Historic England oblique photos</td><td>HE</td><td>England</td><td>None stated</td><td>link_only</td><td>live</td><td>468,176 points</td></tr>
+<tr><td>Historic England vertical photos</td><td>HE</td><td>England</td><td>None stated</td><td>link_only</td><td>live</td><td>103,185 footprints</td></tr>
+<tr><td>CUCAP</td><td>Cambridge</td><td>UK, Ireland</td><td>None open</td><td>link_only</td><td>live</td><td>Not counted</td></tr>
+<tr><td>Esri World Imagery</td><td>Esri</td><td>Global</td><td>Esri MLA</td><td>link_only</td><td>live, account</td><td>z0-23</td></tr>
+<tr><td>Esri World Imagery Wayback</td><td>Esri</td><td>Global</td><td>Esri terms</td><td>link_only</td><td>live, account</td><td>198 releases</td></tr>
+<tr><td>Esri capture-date lookup</td><td>Esri</td><td>Global</td><td>Esri terms</td><td>link_only</td><td>live</td><td>JSON identify</td></tr>
+<tr><td>Soilscapes</td><td>Cranfield, Defra</td><td>England, Wales</td><td>Unconfirmed</td><td>link_only, tentative</td><td>live</td><td>n/a</td></tr>
+<tr><td>EOX Sentinel-2, 2016 and 2017</td><td>EOX</td><td>Global</td><td>CC BY 4.0</td><td>open</td><td>live</td><td>z14 max</td></tr>
+<tr><td>EOX Sentinel-2, 2018 onward</td><td>EOX</td><td>Global</td><td>CC BY-NC-SA 4.0</td><td>non_commercial</td><td>live</td><td>z14 max</td></tr>
+<tr><td>EOX transparent OSM overlay</td><td>EOX</td><td>Global</td><td>Attribution</td><td>share_alike</td><td>live</td><td>n/a</td></tr>
+<tr><td>OS Maps API OpenData styles</td><td>OS</td><td>GB</td><td>OGL data</td><td>open</td><td>live, key</td><td>z7-16 open</td></tr>
+<tr><td>NLS Combined VAT</td><td>NLS</td><td>England</td><td>OGL data</td><td>open</td><td>deeplink</td><td>z1-16</td></tr>
+<tr><td>NLS terrarium elevation</td><td>NLS</td><td>England, Wales</td><td>OGL data</td><td>open</td><td>deeplink</td><td>z4-16</td></tr>
+<tr><td>NLS Historic Maps API on MapTiler</td><td>NLS, MapTiler</td><td>GB</td><td>CC BY 3.0</td><td>non_commercial</td><td>live, key</td><td>8 layers</td></tr>
+<tr><td>OpenStreetMap standard tiles</td><td>OSMF</td><td>Global</td><td>ODbL, tile usage policy</td><td>share_alike</td><td>live, dev only</td><td>z0-19</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sources that can only be opened by a link are in “Deep link only”. Sources the research judged unusable are in “Layers to avoid”.</p>
+<h2 id="layers-the-research-judged-clean-without-a-key"><a class="header" href="#layers-the-research-judged-clean-without-a-key">Layers the research judged clean without a key</a></h2>
+<p>OpenFreeMap; the NLS historic maps, all CC-BY, though NLS had not confirmed in writing that a public app may hot-link its S3 tilesets; BGS Geology 50k and 625k; Environment Agency vertical aerial photography, which is download only; Historic England AIM and Natural England CRoW access, both OGL; OS Open Zoomstack as a wholly OGL fallback basemap; and the NLS RVT multi-hillshade tiles for England and Wales, which NLS listed as offered for reuse. The research judged Esri imagery, Soilscapes, EOX mosaics from 2018 and every Google, Bing and Mapbox layer not clean.</p>
+<h2 id="openfreemap-vector-tiles"><a class="header" href="#openfreemap-vector-tiles">OpenFreeMap vector tiles</a></h2>
+<p>OpenStreetMap vector tiles in the OpenMapTiles schema with hosted styles, glyphs and sprites. The research judged it the best default overlay over LIDAR.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>TileJSON https://tiles.openfreemap.org/planet. Styles https://tiles.openfreemap.org/styles/{liberty, bright, positron, dark or fiord}</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json for TileJSON and styles. 200 application/vnd.mapbox-vector-tile for a tile</td></tr>
+<tr><td>Format and CRS</td><td>MVT .pbf, z0-14, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>Homepage: “Is commercial usage allowed? Yes” and “The license of this project is MIT”. Data is OpenStreetMap under ODbL</td></tr>
+<tr><td>Attribution</td><td>“OpenFreeMap © OpenMapTiles Data from OpenStreetMap”, from the TileJSON. The homepage said “Attribution is required”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live, with a self-hosted fallback</td></tr>
+<tr><td>Paging and limits</td><td>“there are no limits on the number of map views or requests”. Terms: offline downloads at most 3,000 tiles or 50 MB, at most 4 parallel requests, a unique User-Agent. No SLA: “may discontinue it at any time without notice”</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "vector",
+  "url": "https://tiles.openfreemap.org/planet",
+  "attribution": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
+}
+</code></pre>
+<pre><code>https://tiles.openfreemap.org/planet/20261101_080013_pt/14/8107/5453.pbf
+</code></pre>
+<h3 id="notes"><a class="header" href="#notes">Notes</a></h3>
+<ul>
+<li>The tile path carried a dated build id, 20261101_080013_pt, so the TileJSON <code>url</code> is the stable address. Glyphs: <code>https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf</code>. Sprite: <code>https://tiles.openfreemap.org/sprites/ofm_f384/ofm</code>.</li>
+<li>The Avebury z14 tile held transportation subclass footway 22 and bridleway 3, and the poi layer had gate 50 and stile 8. The source was donation funded.</li>
+<li>Suggested use: draw only line and symbol layers on transportation, transportation_name, place, boundary, waterway and water_name, with no fill, above the LIDAR. Keep the style JSON in the repository. MapLibre overzooms the z14 tiles cleanly to z20.</li>
+</ul>
+<h2 id="nls-tilesets-shared-terms"><a class="header" href="#nls-tilesets-shared-terms">NLS tilesets: shared terms</a></h2>
+<p>The NLS tilesets below share a host, a licence and a credit line. This section states them once, and each series section gives only what differs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Host</td><td>https://mapseries-tilesets.s3.amazonaws.com, a public S3 bucket. No SLA and no usage limit stated</td></tr>
+<tr><td>Format and CRS</td><td>PNG 256 px in EPSG:3857, unless a section says otherwise</td></tr>
+<tr><td>Licence</td><td>CC-BY (NLS). Sheet pages showed “Re-use: CC-BY (NLS)”. The copyright page allowed “commercial, non-commercial, educational and private purposes” under CC-BY</td></tr>
+<tr><td>Attribution</td><td>“Reproduced with the permission of the National Library of Scotland”, with a link to https://maps.nls.uk/</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>CORS</td><td>Wildcard. Missing tiles inside coverage returned 404 with CORS headers</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="tested-tile-requests"><a class="header" href="#tested-tile-requests">Tested tile requests</a></h3>
+<pre><code>https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-wiltshire/15/16215/10907.png
+https://mapseries-tilesets.s3.amazonaws.com/os/25000_outline/15/16215/10907.png
+https://mapseries-tilesets.s3.amazonaws.com/api/nls/14/8107/5453.jpg
+https://mapseries-tilesets.s3.amazonaws.com/bartholomew_great_britain/15/16215/10907.png
+https://mapseries-tilesets.s3.amazonaws.com/air-photos-10560/16/32430/21815.png
+https://mapseries-tilesets.s3.amazonaws.com/ten_mile/geological/12/2026/1363.png
+</code></pre>
+<h3 id="notes-1"><a class="header" href="#notes-1">Notes</a></h3>
+<ul>
+<li>NLS’s copyright page once carried a “CC-BY-NC-SA (OS)” exception for OS six-inch and 25-inch England and Wales, 1:25,000 1937-61, the Seventh Series and the ten-mile maps. On 2026-11-10 that clause sat inside an HTML comment and was not displayed. A third-party MapTiler page still described commercial limits on some series. Other exceptions included British Library material such as Roy. The research recommended written confirmation from NLS.</li>
+<li>Several URLs come from NLS’s own viewer script, <code>explore-layers-ol6.js</code>, and are not on NLS’s published list of 32 layers. NLS moved its public API to MapTiler in March 2022. The old host <code>nls-0.tileserver.com</code> served a placeholder image reading “NLS maps upgraded: maptiler.com/nls” and must not be used. The viewer script path was dated <code>scripts/20251109/</code> and was expected to change.</li>
+<li>Suggested use: email NLS before launch to confirm hot-linking from a public app, and offer to mirror the tiles to Cloud Storage under CC-BY if they prefer. Set <code>maxzoom</code> per source from the observed values below, so MapLibre overzooms instead of requesting 404s. Each JSON gives the credit line without link markup, and MapLibre can carry the link as an HTML anchor.</li>
+</ul>
+<h2 id="nls-six-inch-2nd-edition-1888-1913"><a class="header" href="#nls-six-inch-2nd-edition-1888-1913">NLS six-inch 2nd edition, 1888-1913</a></h2>
+<p>Continuous georeferenced OS six-inch mapping at 1:10,560 for Great Britain. The research called it the standard layer for earthwork annotation.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/os/6inchsecond/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/png at z15, z16 and z17 over Avebury. 404 at z18</td></tr>
+<tr><td>Licence</td><td>CC-BY 4.0 (NLS)</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/os/6inchsecond/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 17,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<pre><code>https://mapseries-tilesets.s3.amazonaws.com/os/6inchsecond/15/16215/10907.png
+</code></pre>
+<p>The sample tile showed “The Temple, Stone Circle” at Avebury. NLS stated a maximum zoom of 16. Its published brief layers list pointed to MapTiler layer uk-osgb10k1888 for this series.</p>
+<h2 id="nls-25-inch-1841-1952"><a class="header" href="#nls-25-inch-1841-1952">NLS 25-inch, 1841-1952</a></h2>
+<p>OS 25-inch mapping at 1:2,500, the most detailed historic mapping the research found, as one tileset per county and edition.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/25_inch/{county}/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td><code>25_inch/wiltshire</code>: 200 at z15, z16 and z18, 404 at z19. <code>25_inch/wiltshire2nd</code>: 200 at z15, 404 at z16 to z18 at that spot</td></tr>
+<tr><td>Licence</td><td>CC-BY (NLS), shown on the sheet page for Wiltshire II.11. Undocumented for reuse beyond that</td></tr>
+<tr><td>Records</td><td>About 56 tileset names under <code>25_inch/</code> in the viewer script</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/25_inch/wiltshire/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 18,
+  "bounds": [-2.37245, 50.90840, -1.47408, 51.69208],
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<pre><code>https://mapseries-tilesets.s3.amazonaws.com/25_inch/wiltshire/18/129721/87261.png
+</code></pre>
+<p>Each county needs its own source with <code>bounds</code> from the NLS script. Only the Wiltshire bounds were recorded. Generate the rest from https://maps.nls.uk/geo/scripts/20251109/explore-layers-ol6.js. The script listed about 56 names, including wiltshire, wiltshire2nd, wales, scotland_1 and scotland_2. The single-layer alternative, MapTiler <code>uk-osgb1888</code>, needs a key.</p>
+<h2 id="nls-six-inch-1st-edition-1840s-1880s"><a class="header" href="#nls-six-inch-1st-edition-1840s-1880s">NLS six-inch 1st edition, 1840s-1880s</a></h2>
+<p>The earliest large-scale OS survey, as one tileset per county for England and Wales and one mosaic for Scotland.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-{county}/{z}/{x}/{y}.png. Scotland: https://mapseries-tilesets.s3.amazonaws.com/os/6inchfirst/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td><code>os/six-inch-wiltshire</code>: 200 at z15 and z17. <code>os/6inchfirst</code>: 200 over Edinburgh, 404 over Avebury</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-wiltshire/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 17,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<p>Wiltshire’s maxzoom 17 was observed. The Scotland mosaic uses the <code>os/6inchfirst</code> address with <code>"maxzoom": 16</code>, the published value. Only the Scotland layer was on NLS’s published list. County names came from the viewer script. Bounds were not recorded.</p>
+<h2 id="nls-125000-outline-1945-1965"><a class="header" href="#nls-125000-outline-1945-1965">NLS 1:25,000 outline, 1945-1965</a></h2>
+<p>The post-war 1:25,000 Provisional outline edition, continuous for Great Britain.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/os/25000_outline/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 at z15 and z16, 404 at z17</td></tr>
+<tr><td>Format</td><td>z1-16. On the published layers list</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/os/25000_outline/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 16,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<p>The coloured 1:25,000 1937-61 series was available only through MapTiler as <code>uk-osgb25k1937</code>.</p>
+<h2 id="nls-small-scales-1920s-1940s"><a class="header" href="#nls-small-scales-1920s-1940s">NLS small scales, 1920s-1940s</a></h2>
+<p>Continuous one-inch and smaller OS mapping of Great Britain. The research named it the free one-inch option for England.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/api/nls/{z}/{x}/{y}.jpg</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/jpeg at z14, 404 at z15</td></tr>
+<tr><td>Format and CRS</td><td>JPEG 256 px, z1-14, EPSG:3857</td></tr>
+<tr><td>Format</td><td>On the published layers list</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/api/nls/{z}/{x}/{y}.jpg"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 14,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<p>Other Scotland-only layers tested 200: <code>os/1inch_pop_nat_grid</code> and <code>popular_outline</code>.</p>
+<h2 id="nls-bartholomew-half-inch"><a class="header" href="#nls-bartholomew-half-inch">NLS Bartholomew half-inch</a></h2>
+<p>Bartholomew layer-coloured half-inch maps of Great Britain, in editions 1897-1907 and 1940-1947.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/bartholomew_great_britain/{z}/{x}/{y}.png and https://mapseries-tilesets.s3.amazonaws.com/bartholomew/great_britain_1940s/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>1897-1907: 200 at z15. 1940s: 200 at z14, 404 at z15</td></tr>
+<tr><td>Format</td><td>On the published layers list</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/bartholomew_great_britain/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 15,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<p>The 1940s edition uses the second address with <code>"maxzoom": 14</code>.</p>
+<h2 id="nls-air-photo-mosaics-1944-1950"><a class="header" href="#nls-air-photo-mosaics-1944-1950">NLS air photo mosaics, 1944-1950</a></h2>
+<p>Georeferenced OS air photo mosaics at 1:10,560 from RAF photography, with place names overprinted, for selected areas of England, Wales and Scotland. The research judged them useful for features since ploughed out.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/air-photos-10560/{z}/{x}/{y}.png for England and Wales. https://mapseries-tilesets.s3.amazonaws.com/air-photo/{z}/{x}/{y}.png for Scotland, from the viewer script</td></tr>
+<tr><td>Tested on 2026-11-10</td><td><code>air-photos-10560</code>: 200 at z12, z15 and z16 over Avebury, 404 at z17. The published https://geo.nls.uk/maps/air-photos/ URL returned 404 at Avebury and Edinburgh</td></tr>
+<tr><td>Format</td><td>On the layers list</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/air-photos-10560/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 16,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<p>The Avebury tile showed the henge with an “AVEBURY” overprint. The Scotland name <code>air-photo</code> was not tested. <code>air-photos-1250</code>, for towns, returned 404 at Avebury.</p>
+<h2 id="nls-ten-mile-planning-maps-1944-1957"><a class="header" href="#nls-ten-mile-planning-maps-1944-1957">NLS ten-mile planning maps, 1944-1957</a></h2>
+<p>Thematic 1:633,600 national maps. The research judged them low value at site scale and possible as an overview layer.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/ten_mile/{general, geological, land_utilisation, land_classification, physical, farming, limestone, admin, coal_iron, iron_steel, railway, rainfall, roads_46 or roads_56}/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 for general and geological at z12. 404 at z13</td></tr>
+<tr><td>Format</td><td>z1-12. On the published layers list</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/ten_mile/geological/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 12,
+  "attribution": "Reproduced with the permission of the National Library of Scotland"
+}
+</code></pre>
+<h2 id="nls-rvt-multi-direction-hillshade"><a class="header" href="#nls-rvt-multi-direction-hillshade">NLS RVT multi-direction hillshade</a></h2>
+<p>Three-band RGB hillshades made with the Relief Visualization Toolbox from public sector LIDAR, lit from 315, 15 and 75 degrees at 35 degrees elevation for England. NLS listed the England and Wales URLs as offered for reuse. Decision 0049 renders OpenAntiquity’s own visualisations, so these serve as comparison layers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>England</th><th>Wales</th><th>Scotland</th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>…/lidar/england/{z}/{x}/{y}.png</td><td>…/lidar/wales/{z}/{x}/{y}.png</td><td>…/lidar/rgb/phase{1..6}/{z}/{x}/{y}.png, …/lidar/rgb/hebrides/</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/png</td><td>200 image/png</td><td>200 for phases 1, 3, 4, 5. 404 outside coverage</td></tr>
+<tr><td>Format</td><td>Paletted, z1-18</td><td>Paletted, z1-18</td><td>RGBA. Maxzoom 16, or 17 for phases 5 and 6</td></tr>
+<tr><td>Licence</td><td>Environment Agency data under OGL</td><td>“Contains public sector information licensed under the Open Government Licence v3.0.”</td><td>Per-phase Crown copyright, phase licences not checked</td></tr>
+<tr><td>Attribution</td><td>“(c) Environment Agency copyright and/or database right 2022. All rights reserved.” Also credit NLS and RVT</td><td>As the licence line</td><td>Phase 1: “Crown copyright Scottish Government, SEPA and Scottish Water (2012)”. Hebrides: “Copyright SEPA (2019)”. Other phases per the NLS guide</td></tr>
+</tbody>
+</table>
+</div>
+<p>All three use the host and CORS terms above, with reuse class open and suggested mode live. The research reports disagreed on whether the LIDAR tiles answer a third-party origin. A recheck on 2026-11-11 of an England tile at z14, sent with <code>Origin: https://fieldclub.example</code>, got 200 with <code>Access-Control-Allow-Origin: *</code> and <code>Vary: Origin</code>. For Scotland the class holds only if each phase’s own licence is open. The addresses are relative to the NLS host.</p>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/lidar/england/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 18,
+  "bounds": [-6.4665, 49.8506, 1.7782, 55.8782],
+  "attribution": "(c) Environment Agency copyright and/or database right 2022. All rights reserved. National Library of Scotland, processed with RVT"
+}
+</code></pre>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/lidar/wales/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "minzoom": 1,
+  "maxzoom": 18,
+  "bounds": [-5.3026, 51.3662, -2.6361, 53.4469],
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0"
+}
+</code></pre>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://mapseries-tilesets.s3.amazonaws.com/lidar/rgb/phase1/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 16,
+  "attribution": "Crown copyright Scottish Government, SEPA and Scottish Water (2012)"
+}
+</code></pre>
+<pre><code>curl -L -H 'Origin: https://example.org' https://mapseries-tilesets.s3.amazonaws.com/lidar/england/16/32318/22028.png
+curl -L https://mapseries-tilesets.s3.amazonaws.com/lidar/wales/15/15981/10678.png
+curl -L https://mapseries-tilesets.s3.amazonaws.com/lidar/rgb/phase1/15/16044/10229.png
+</code></pre>
+<h3 id="notes-2"><a class="header" href="#notes-2">Notes</a></h3>
+<p>Richard Pearson processed England, and tiles were last modified between November 2024 and January 2025. The England and Wales bounds came from <code>metadata.json</code>. Scotland bounds were not recorded. The England attribution string is composed from the credits the research recorded and is not an NLS-approved form.</p>
+<h2 id="bgs-geology-50k-wms"><a class="header" href="#bgs-geology-50k-wms">BGS Geology 50k WMS</a></h2>
+<p>The BGS Detailed Geology service at 1:50,000: bedrock, superficial deposits, artificial ground, mass movement and linear features.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://map.bgs.ac.uk/arcgis/services/BGS_Detailed_Geology/MapServer/WMSServer</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>GetCapabilities 200 text/xml. GetMap 200 image/png. GetFeatureInfo 200 application/geo+json</td></tr>
+<tr><td>Format and CRS</td><td>PNG, jpeg, svg. Maximum 4096 px. Native EPSG:27700, also 3857, 4326 and 4258</td></tr>
+<tr><td>Licence</td><td>Capabilities: “These data are delivered under the terms of the Open Government Licence …, subject to the following acknowledgement accompanying the reproduced BGS materials: Contains British Geological Survey materials copyright UKRI [year].” Fees: none</td></tr>
+<tr><td>Attribution</td><td>“Contains British Geological Survey materials © UKRI 2026”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live, with GetFeatureInfo on click</td></tr>
+<tr><td>Paging and limits</td><td>MaxScaleDenominator 94,495. A z12 tile came back blank and z14 rendered</td></tr>
+<tr><td>CORS</td><td>Origin reflected</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://map.bgs.ac.uk/arcgis/services/BGS_Detailed_Geology/MapServer/WMSServer?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;layers=BGS.50k.Superficial.deposits&amp;styles=&amp;format=image/png&amp;transparent=true&amp;crs=EPSG:3857&amp;width=256&amp;height=256&amp;bbox={bbox-epsg-3857}"],
+  "tileSize": 256,
+  "minzoom": 13,
+  "attribution": "Contains British Geological Survey materials © UKRI 2026"
+}
+</code></pre>
+<pre><code>https://map.bgs.ac.uk/arcgis/services/BGS_Detailed_Geology/MapServer/WMSServer?service=WMS&amp;version=1.3.0&amp;request=GetFeatureInfo&amp;layers=BGS.50k.Bedrock,BGS.50k.Superficial.deposits&amp;query_layers=BGS.50k.Bedrock,BGS.50k.Superficial.deposits&amp;styles=&amp;info_format=application/geo%2Bjson&amp;crs=EPSG:3857&amp;width=256&amp;height=256&amp;bbox=-207908.716935,6696942.671643,-205462.732030,6699388.656549&amp;i=128&amp;j=128
+</code></pre>
+<h3 id="notes-3"><a class="header" href="#notes-3">Notes</a></h3>
+<p>Layers: BGS.50k.Bedrock, BGS.50k.Superficial.deposits, BGS.50k.Artificial.ground, BGS.50k.Mass.movement and BGS.50k.Linear.features. GetFeatureInfo at Avebury returned LEX_RCS_D “Zig Zag Chalk Formation-Chalk” and BROAD_D “chalk”. The 50k vector data was not an open download. The OGL statement covered this view service.</p>
+<h2 id="bgs-geology-625k-wms"><a class="header" href="#bgs-geology-625k-wms">BGS Geology 625k WMS</a></h2>
+<p>1:625,000 bedrock and superficial geology of the UK, on a different host from the 50k service.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://ogc.bgs.ac.uk/cgi-bin/BGS_Bedrock_and_Superficial_Geology/wms</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>GetCapabilities 200 text/xml. GetMap 200 image/png</td></tr>
+<tr><td>Format and CRS</td><td>PNG, jpeg and MVT listed. Maximum 3072 px. Native EPSG:27700, also 3857, 4326 and 4258</td></tr>
+<tr><td>Licence</td><td>Capabilities: “The 1:625k DiGMap data is made available for all uses - including commercial use, however the British Geological Survey (BGS) at all times retains the copyright in this material and you are not permitted, without an appropriate licence, to set up a service selling on this material.” Fees: none</td></tr>
+<tr><td>Attribution</td><td>“Contains British Geological Survey materials © UKRI 2026”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live, below z13</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://ogc.bgs.ac.uk/cgi-bin/BGS_Bedrock_and_Superficial_Geology/wms?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;layers=GBR_BGS_625k_BLS&amp;styles=&amp;format=image/png&amp;transparent=true&amp;crs=EPSG:3857&amp;width=256&amp;height=256&amp;bbox={bbox-epsg-3857}"],
+  "tileSize": 256,
+  "maxzoom": 12,
+  "attribution": "Contains British Geological Survey materials © UKRI 2026"
+}
+</code></pre>
+<pre><code>https://ogc.bgs.ac.uk/cgi-bin/BGS_Bedrock_and_Superficial_Geology/wms?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;layers=GBR_BGS_625k_BLS&amp;styles=&amp;format=image/png&amp;transparent=true&amp;crs=EPSG:3857&amp;width=256&amp;height=256&amp;bbox=-234814.550892,6692356.699946,-195678.792410,6731492.458428
+</code></pre>
+<p>Layers: GBR_BGS_625k_BLT, GBR_BGS_625k_BLS and GBR_BGS_625k_BA for bedrock, and GBR_BGS_625k_SLT and GBR_BGS_625k_SLS for superficial deposits.</p>
+<h2 id="bgs-ogc-api-features-geology-625k"><a class="header" href="#bgs-ogc-api-features-geology-625k">BGS OGC API Features, geology 625k</a></h2>
+<p>The 625k bedrock, superficial, dykes and faults as queryable vector features.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://ogcapi.bgs.ac.uk/collections/{bgsgeology625kbedrock, bgsgeology625ksuperficial, bgsgeology625kdykes or bgsgeology625kfaults}/items</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, EPSG:4326 output</td></tr>
+<tr><td>Licence</td><td>The 625k WMS statement: “made available for all uses - including commercial use”. The OGC API licence page was not read separately</td></tr>
+<tr><td>Attribution</td><td>“Contains British Geological Survey materials © UKRI 2026”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>The sample bbox returned numberMatched 3. Geometries were large, 474 KB for 2 features</td></tr>
+<tr><td>CORS</td><td>Origin reflected</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://ogcapi.bgs.ac.uk/collections/bgsgeology625kbedrock/items?f=json&amp;limit=2&amp;bbox=-1.9,51.4,-1.8,51.45
+</code></pre>
+<p>The same dataset was a 12 MB shapefile from the OS Downloads API, product BGS_Geology_625k. Suggested use: ingest once rather than query per view. This is not a tile source, so no MapLibre definition applies.</p>
+<h2 id="historic-england-aerial-investigation-and-mapping"><a class="header" href="#historic-england-aerial-investigation-and-mapping">Historic England Aerial Investigation and Mapping</a></h2>
+<p>Archaeological features mapped by Historic England and partners from aerial photographs and LIDAR, with period, monument type, evidence and source photo references.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/HE_AIM_data/FeatureServer</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON. EPSG:27700. <code>outSR=4326</code> worked</td></tr>
+<tr><td>Licence</td><td>Service copyrightText: “© Historic England 2026. Released under OGL.”</td></tr>
+<tr><td>Attribution</td><td>“© Historic England 2026. Released under OGL.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>Layer 0 Detailed_Mapping 498,295. Layer 1 Monument_Extents 197,372. Layer 2 Project_Area 163</td></tr>
+<tr><td>Paging and limits</td><td>maxRecordCount 2000. Capabilities Query and Extract</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/HE_AIM_data/FeatureServer/0/query?where=1%3D1&amp;geometry=-1.862,51.424,-1.846,51.433&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;resultRecordCount=2&amp;f=geojson
+</code></pre>
+<p>Fields included LAYER, PERIOD, MONUMENT_TYPE, EVIDENCE_1, SOURCE_1, HE_UID and HE_URL1, a Heritage Gateway link. SOURCE_1 cited photos, for example “CUCAP RC8KnBB 222-3 25-APR-1988”.</p>
+<h2 id="environment-agency-vertical-aerial-photography"><a class="header" href="#environment-agency-vertical-aerial-photography">Environment Agency Vertical Aerial Photography</a></h2>
+<p>EA orthophotography at 10 to 50 cm in RGB, near infra-red and RGBN, flown project by project since 2006. It was the only high-resolution imagery the research found that can be self-hosted and traced from under the OGL.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>Index WFS https://environment.data.gov.uk/spatialdata/survey-index-files/wfs, typeName <code>dataset-9f0fa3fc-a860-4729-adc9-47fe53f658d0:Vertical_photography_index_catalogue</code>. Downloads at https://environment.data.gov.uk/DefraDataDownload/?Mode=survey, as ECW in 5 km zips. No imagery WMS or WMTS</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>WFS GetCapabilities 200 application/xml. GetFeature 200 application/json. WMS GetCapabilities 200 text/xml. Guessed imagery WMS paths returned 404</td></tr>
+<tr><td>Format and CRS</td><td>Index in GeoJSON or GML. Imagery in ECW. EPSG:27700</td></tr>
+<tr><td>Licence</td><td>Open Government Licence. The data.gov.uk record: “There are no public access constraints to this data. Use of this data is subject to the licence identified.”</td></tr>
+<tr><td>Attribution</td><td>“© Environment Agency copyright and/or database right [year]. All rights reserved.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk, where the index shows coverage</td></tr>
+<tr><td>Records</td><td>79,607 index polygons. 0 at Avebury. 47 in a 2 km box at Oxford</td></tr>
+<tr><td>CORS</td><td>Wildcard on the WFS and WMS</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://environment.data.gov.uk/spatialdata/survey-index-files/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=dataset-9f0fa3fc-a860-4729-adc9-47fe53f658d0:Vertical_photography_index_catalogue&amp;outputFormat=application/json&amp;count=3&amp;bbox=450000,205000,452000,207000,urn:ogc:def:crs:EPSG::27700
+</code></pre>
+<p>Index fields included filename, sd_flown, ed_flown, type such as IRRGB, resolution and bands. A bbox in EPSG:4326 axis order returned nothing, so use EPSG:27700. Coverage was patchy: river corridors, coasts and incident response. Suggested use: query the index by bbox, convert the ECW downloads to cloud-optimised GeoTIFF and tile them to Cloud Storage, if coverage justifies it. Coverage of the user base was not measured.</p>
+<h2 id="natural-england-crow-access-layer"><a class="header" href="#natural-england-crow-access-layer">Natural England CRoW access layer</a></h2>
+<p>Open access land in England: open country, registered common land and Section 16 dedicated land. It tells users where they may legally walk to check a feature.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/CRoW_Act_2000_Access_Layer/FeatureServer/0</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. EPSG:27700</td></tr>
+<tr><td>Licence</td><td>Item licenceInfo: “There are no public access constraints to this data. Use of this data is subject to the Open Government Licence” version 3</td></tr>
+<tr><td>Attribution</td><td>“© Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right 2024.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>42,054 polygons, data version v52</td></tr>
+<tr><td>Paging and limits</td><td>maxRecordCount 2000</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/CRoW_Act_2000_Access_Layer/FeatureServer/0/query?where=1%3D1&amp;geometry=-2.0,51.3,-1.6,51.6&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;resultRecordCount=2&amp;f=geojson
+</code></pre>
+<p>Fields: Descrip, OC, RCL, S16, Map_Area and Version. Sibling services on the same host cover the CRoW sections. Wales and Scotland equivalents were not tested.</p>
+<h2 id="public-rights-of-way-from-councils"><a class="header" href="#public-rights-of-way-from-councils">Public rights of way from councils</a></h2>
+<p>Rights of way are published authority by authority, and no national dataset exists. The rowmaps site indexes open releases.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>Index https://www.rowmaps.com/datasets/. Example https://maps.wiltshire.gov.uk/arcgis/rest/services/OpenData/PublicRightsofWay/FeatureServer/0</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>rowmaps 200 text/html. Wiltshire FeatureServer 200 application/json. Query 200 application/geo+json</td></tr>
+<tr><td>Format and CRS</td><td>Shapefile, KML, GPX, GeoJSON via rowmaps. GeoJSON from the FeatureServer. EPSG:27700</td></tr>
+<tr><td>Licence</td><td>Varies by authority, mostly OGL with an OS acknowledgement. rowmaps: “Rights of way data for 149 authorities in England and Wales have been released with an open licence.” The Wiltshire service stated no licence</td></tr>
+<tr><td>Attribution</td><td>Per authority, typically “© [Council]. Contains OS data © Crown copyright and database right [year]”</td></tr>
+<tr><td>Reuse class</td><td>open, per authority. Wiltshire unconfirmed</td></tr>
+<tr><td>Suggested mode</td><td>bulk, one authority at a time, with the licence recorded per dataset</td></tr>
+<tr><td>Records</td><td>149 authorities released. Coverage incomplete</td></tr>
+<tr><td>Paging and limits</td><td>Wiltshire maxRecordCount 11000</td></tr>
+<tr><td>CORS</td><td>Origin reflected on the Wiltshire server</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://maps.wiltshire.gov.uk/arcgis/rest/services/OpenData/PublicRightsofWay/FeatureServer/0/query?where=1%3D1&amp;geometry=-1.87,51.42,-1.84,51.44&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;resultRecordCount=2&amp;f=geojson
+</code></pre>
+<p>The research called OSM transportation, with subclass footway and bridleway in the OpenFreeMap tiles, the practical national layer. It warned that showing a path as a legal right of way from OSM or stale council data could mislead users about access.</p>
+<h2 id="os-open-zoomstack"><a class="header" href="#os-open-zoomstack">OS Open Zoomstack</a></h2>
+<p>The Ordnance Survey open vector basemap of Great Britain, downloadable without a key. The research suggested it as a wholly OGL fallback basemap with no OSM share-alike.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://api.os.uk/downloads/v1/products/OpenZoomstack/downloads?area=GB&amp;format=Vector+Tiles&amp;subformat=%28MBTiles%29&amp;redirect</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>307, then 206 application/octet-stream on a range request. The file header was SQLite 3</td></tr>
+<tr><td>Format and CRS</td><td>MBTiles vector tiles, 2,852,712,448 bytes. GeoPackage zip 4,301 MB, EPSG:27700. The MBTiles projection was not confirmed, and Web Mercator was believed</td></tr>
+<tr><td>Licence</td><td>Open Government Licence. The OS page was not directly readable. Confirmed through a search of the OS support page</td></tr>
+<tr><td>Attribution</td><td>“Contains OS data © Crown copyright and database right 2026”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>Product version 2026-06. Updated June and December</td></tr>
+<tr><td>CORS</td><td>Origin reflected on the API JSON</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -r 0-4095 'https://api.os.uk/downloads/v1/products/OpenZoomstack/downloads?area=GB&amp;format=Vector+Tiles&amp;subformat=%28MBTiles%29&amp;redirect'
+</code></pre>
+<p>Suggested use: convert with <code>pmtiles convert</code> and host on Cloud Storage. The same API listed 25 open products without a key.</p>
+<h2 id="protomaps-planet-build"><a class="header" href="#protomaps-planet-build">Protomaps planet build</a></h2>
+<p>A daily single-file planet vector basemap built from OpenStreetMap, which can be cut by bounding box for self-hosting.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://build.protomaps.com/{YYYYMMDD}.pmtiles. Index https://build-metadata.protomaps.dev/builds.json</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>206 application/octet-stream on range 0-16383. builds.json 200</td></tr>
+<tr><td>Format and CRS</td><td>PMTiles v3, gzip MVT, z0-15, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>Data © OpenStreetMap contributors under ODbL. The Protomaps licence page was not re-read</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors”, plus a Protomaps credit per their documentation, which was not re-read</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>62 builds. The latest, 20261110.pmtiles, was 139,416,504,818 bytes with 1,431,655,765 addressed tiles</td></tr>
+<tr><td>CORS</td><td>No <code>Access-Control-Allow-Origin</code> header. A download host, not for hot-linking</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -r 0-16383 https://build.protomaps.com/20261110.pmtiles
+</code></pre>
+<p>A Great Britain extract would load through the pmtiles protocol with a source of <code>type</code> vector and <code>url</code> <code>pmtiles://https://{our-bucket}/gb.pmtiles</code>. The bucket does not exist yet, so no definition is recorded.</p>
+<p>Suggested workflow: <code>pmtiles extract &lt;build url&gt; gb.pmtiles --bbox=-8.7,49.8,1.8,60.9</code>, upload to Cloud Storage with a CORS policy allowing GET and the Range header, and load through the pmtiles protocol. A public Cloud Storage object returned 206 with <code>accept-ranges: bytes</code>. Protomaps uses its own schema, not OpenMapTiles.</p>
+<h2 id="historic-england-aerial-photo-indexes"><a class="header" href="#historic-england-aerial-photo-indexes">Historic England aerial photo indexes</a></h2>
+<p>Two public ArcGIS services list Historic England Archive photographs: oblique photographs as points and vertical photographs, including 1940s RAF sorties, as footprint polygons.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Oblique</th><th>Vertical</th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/Obliques_update_20250304_view/FeatureServer/0</td><td>The same host, <code>New_Verticals_20250304_view</code></td></tr>
+<tr><td>Key needed</td><td>No</td><td>No</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json</td><td>200 application/json</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON. EPSG:27700, <code>outSR=4326</code> worked</td><td>JSON, GeoJSON. EPSG:27700</td></tr>
+<tr><td>Licence</td><td>None on the service, as copyrightText was empty. Per-record copyright, for example “© Historic England”. Not stated as OGL</td><td>None on the service. Per-record copyright, for example “Source Historic England Archive (RAF photography)” or “© Historic England”</td></tr>
+<tr><td>Attribution</td><td>“© Historic England Archive”</td><td>“Source Historic England Archive”</td></tr>
+<tr><td>Reuse class</td><td>link_only</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>live</td><td>live</td></tr>
+<tr><td>Records</td><td>468,176 in the current <code>Obliques_20260529_Full_view</code>. The service tested held 453,090. 257 within about 1 km of Avebury</td><td>103,185 in the current <code>Verticals_20260529_poly_Full_view</code>. The service tested held 96,190. 102 at Avebury</td></tr>
+<tr><td>Paging and limits</td><td>maxRecordCount 15, Query only</td><td>maxRecordCount 15</td></tr>
+<tr><td>CORS</td><td>Wildcard</td><td>Same</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/Obliques_update_20250304_view/FeatureServer/0/query?where=1%3D1&amp;geometry=-1.862,51.424,-1.846,51.433&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;resultRecordCount=2&amp;f=geojson
+</code></pre>
+<p>The vertical query uses <code>New_Verticals_20250304_view</code> in place of the oblique service name.</p>
+<h3 id="notes-4"><a class="header" href="#notes-4">Notes</a></h3>
+<ul>
+<li>Two reports disagreed on the counts. The completeness review settled it: they were two date-stamped services, the 20260529 pair current and the 20250304 pair stale. The layer path under the current names was not recorded.</li>
+<li>The 15-record limit looked like a deliberate anti-harvest setting. Suggested use: query per viewport, cache briefly, link out and do not bulk copy. Service names carry dates and will be replaced.</li>
+</ul>
+<h2 id="cambridge-university-collection-of-aerial-photography"><a class="header" href="#cambridge-university-collection-of-aerial-photography">Cambridge University Collection of Aerial Photography</a></h2>
+<p>CUCAP is a catalogue of Cambridge air photos, heavily used in archaeology, with a public GeoJSON points-of-interest API.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://www.cambridgeairphotos.com/api/v2/pois?limit=250&amp;size=200&amp;bbox={w},{s},{e},{n}</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 application/json. The record page also returned 200</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, EPSG:4326, with eastings and northings in properties</td></tr>
+<tr><td>Licence</td><td>No open licence. The per-record copyright field read “Subject to confirmation”</td></tr>
+<tr><td>Attribution</td><td>“Cambridge University Collection of Aerial Photography”</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Paging and limits</td><td><code>limit=250</code>, which the site’s own map used</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://www.cambridgeairphotos.com/api/v2/pois?limit=5&amp;size=200&amp;bbox=-1.87,51.42,-1.84,51.44
+</code></pre>
+<p>Properties included id such as RC8knBB223, photoDate, type, eastings, northings and copyright. AIM SOURCE_1 strings cite CUCAP frame ids, so links can be cross-built. The record page pattern is on the deep links page.</p>
+<h2 id="esri-world-imagery-and-wayback"><a class="header" href="#esri-world-imagery-and-wayback">Esri World Imagery and Wayback</a></h2>
+<p>World Imagery is a global mosaic, 0.3 to 0.5 m over England. Wayback archives every release since 2014 so older vintages can be chosen. The research judged them among the best cropmark tools.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>World Imagery</th><th>Wayback</th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}</td><td>https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{releaseNum}/{z}/{y}/{x}</td></tr>
+<tr><td>Key needed</td><td>No technically. Terms require an ArcGIS account or Esri software</td><td>Same</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/jpeg at z17 and z19 over Avebury</td><td>200 image/jpeg for releases 10 and 43291. Config 200 application/json</td></tr>
+<tr><td>Format and CRS</td><td>JPEG 256 px, z0-23, EPSG:3857</td><td>JPEG 256 px, EPSG:3857</td></tr>
+<tr><td>Records</td><td>Not counted</td><td>198 releases, 2014-02-20 to 2026-10-29</td></tr>
+<tr><td>CORS</td><td>Wildcard</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<p>Both share one licence, the Esri Master License Agreement. The terms summary, last updated April 21, 2025, said “Use with Esri software and comply with its terms of use. If you do not have Esri software, you must purchase an ArcGIS Online subscription.” It prohibited “Systematically harvest basemap tiles”, “Redistribute basemap tiles” and “Download, redistribute or self-host any content hosted by Esri”. Attribution: “Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community”. Reuse class link_only. Suggested mode live, only if an ArcGIS Location Platform account is registered, with no proxy or cache. With an account, basemap tiles cost “2M free then $0.15 per 1,000 tiles”.</p>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+  "tileSize": 256,
+  "maxzoom": 19,
+  "attribution": "Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community"
+}
+</code></pre>
+<p>For Wayback, use the Wayback address in <code>tiles</code> with <code>tileSize</code> 256 and the same attribution. A maximum zoom was not recorded.</p>
+<pre><code>https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/43630/64860
+https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/17/43630/64860
+</code></pre>
+<h3 id="notes-5"><a class="header" href="#notes-5">Notes</a></h3>
+<ul>
+<li>The tiles loaded with no key. Use from a non-Esri app without an account was outside the stated terms, and Esri could block the referrer. Esri’s “Uses Permitted” document gave ArcGIS app users tracing rights for vector data, with public sharing allowed. It did not clearly extend to users of a third-party app, so tracing findings from it was unresolved.</li>
+<li>The tile path takes row before column, so the placeholders read <code>{z}/{y}/{x}</code>.</li>
+<li>Wayback needs one source per chosen release. The config at https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json mapped releaseNum to itemTitle, itemURL and metadataLayerUrl. Release numbers were not in date order, so sort by the date in itemTitle.</li>
+<li>A separate Esri metadata service gave the capture date at a point. It returned 200 application/json with a wildcard CORS header, under Esri terms and reuse class link_only. Fields: SRC_DATE2, SRC_DATE, NICE_DESC, SRC_DESC, SRC_RES, SRC_ACC and NICE_NAME. At Avebury the 2014-02 and 2016-06 releases showed 2011-09-28 and 2024-06 onward showed 2023-06-04. Tested request:</li>
+</ul>
+<pre><code>https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r10/MapServer/identify?f=json&amp;geometry=-1.8542,51.4286&amp;geometryType=esriGeometryPoint&amp;sr=4326&amp;tolerance=1&amp;mapExtent=-1.86,51.42,-1.85,51.43&amp;imageDisplay=400,400,96&amp;layers=all&amp;returnGeometry=false
+</code></pre>
+<h2 id="soilscapes"><a class="header" href="#soilscapes">Soilscapes</a></h2>
+<p>A 1:250,000 simplified soil map of England and Wales with 27 classes, served by Cranfield University through the UK Soil Observatory.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>Tiles https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/tile/{z}/{y}/{x}. WMS https://www.landis.org.uk/arcgis/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/WmsServer, layer 0</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>Tile 200 image/png at z12 and z14. WMS GetMap 200 image/png. Identify 200 JSON</td></tr>
+<tr><td>Format and CRS</td><td>PNG 256 px, cache levels 0-19, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>Unclear for this endpoint. Service copyrightText: “Copyright © Cranfield University, 2018”. landis.org.uk said Soilscapes “is now available for free via the LandIS Portal”, whose EULA, dated 1 March 2026, let Public Data be copied, adapted and exploited “commercially and non-commercially”. Whether Soilscapes was Public Data was not confirmed</td></tr>
+<tr><td>Attribution</td><td>“Data originated from the Cranfield University, Land Information System LandIS® Portal [source data file name or report including publication date] as Public Data [year of data access], subject to the Open Licence”, if Soilscapes is Public Data</td></tr>
+<tr><td>Reuse class</td><td>link_only, provisional until confirmed</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>CORS</td><td>Origin reflected</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/tile/{z}/{y}/{x}"],
+  "tileSize": 256,
+  "maxzoom": 14,
+  "attribution": "Copyright © Cranfield University, 2018"
+}
+</code></pre>
+<pre><code>https://www.landis.org.uk/arcgis/rest/services/UKSoilObservatory/Soilscapes_Cranfield/MapServer/identify?f=json&amp;geometry=-1.8542,51.4286&amp;geometryType=esriGeometryPoint&amp;sr=4326&amp;tolerance=1&amp;mapExtent=-1.86,51.42,-1.85,51.43&amp;imageDisplay=400,400,96&amp;layers=all&amp;returnGeometry=false
+</code></pre>
+<p>Identify at Avebury returned SOILSCAPE “Shallow lime-rich soils over chalk or limestone”. Cranfield and Defra opened the LandIS portal on 28 April 2026. Its Open Licence is not the OGL and is accepted by click-through.</p>
+<h2 id="eox-sentinel-2-cloudless-and-osm-overlay"><a class="header" href="#eox-sentinel-2-cloudless-and-osm-overlay">EOX Sentinel-2 cloudless and OSM overlay</a></h2>
+<p>Annual global cloud-free Sentinel-2 mosaics at 10 m. At that scale they resolve field patterns only, not cropmarks or earthworks, so they serve as a small-scale backdrop.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>2016 and 2017</th><th>2018 onward</th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://tiles.maps.eox.at/wmts/1.0.0/{layer}/default/g/{z}/{y}/{x}.jpg, layer <code>s2cloudless_3857</code> for 2016 and <code>s2cloudless-2017_3857</code> for 2017</td><td>Same pattern, layers <code>s2cloudless-2018_3857</code> to <code>s2cloudless-2025_3857</code></td></tr>
+<tr><td>Key needed</td><td>No</td><td>No</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/jpeg for the 2016, 2020, 2024 and 2025 layers. Capabilities 200 application/xml</td><td>Covered by the same tests</td></tr>
+<tr><td>Format and CRS</td><td>JPEG 256 px, EPSG:3857, also WGS84 layers</td><td>Same</td></tr>
+<tr><td>Licence</td><td>Creative Commons Attribution 4.0 International</td><td>Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. “For commercial usage please see” EOX</td></tr>
+<tr><td>Attribution</td><td>“Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)”</td><td>The 2018 onward wording was not recorded</td></tr>
+<tr><td>Reuse class</td><td>open</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>live</td><td>live</td></tr>
+<tr><td>CORS</td><td>Origin reflected</td><td>Same</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
+  "tileSize": 256,
+  "maxzoom": 14,
+  "attribution": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)"
+}
+</code></pre>
+<pre><code>https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/14/5453/8107.jpg
+</code></pre>
+<p>EOX also served a transparent OSM overlay, https://tiles.maps.eox.at/wmts/1.0.0/overlay_3857/default/g/{z}/{y}/{x}.png and <code>overlay_bright_3857</code>, which returned 200 image/png RGBA at 256 px. Its capabilities said “Proper attribution is required for any usage.” The attribution is “Overlay { Data © OpenStreetMap contributors, Rendering © EOX and MapServer }”, the reuse class is share_alike, the mode is live as a fallback only, and CORS was Origin reflected. The tile was sparse at z14 with no footpaths, so the research judged the vector overlay far better. The tested request was https://tiles.maps.eox.at/wmts/1.0.0/overlay_3857/default/g/14/5453/8107.png.</p>
+<p>The research advised using only the 2016 and 2017 layers if the app might be commercial. Decision 0004 proposes that OpenAntiquity is non-commercial, which would admit the later layers, though they also carry share-alike terms.</p>
+<h2 id="os-maps-api-opendata-styles"><a class="header" href="#os-maps-api-opendata-styles">OS Maps API OpenData styles</a></h2>
+<p>OS-hosted raster basemap tiles, Outdoor, Road and Light, with open data at z7 to z16 in Web Mercator.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://api.os.uk/maps/raster/v1/zxy/{Outdoor_3857, Road_3857 or Light_3857}/{z}/{x}/{y}.png?key=KEY</td></tr>
+<tr><td>Key needed</td><td>Yes</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>401 text/xml. No key was used, by instruction. CORS could not be observed</td></tr>
+<tr><td>Format and CRS</td><td>PNG 256 px. EPSG:3857 and EPSG:27700</td></tr>
+<tr><td>Licence</td><td>OS OpenData plan: “free and unlimited usage” for open data zoom levels, z7 to z16 in 3857. z17 to z20 are premium, using MasterMap</td></tr>
+<tr><td>Attribution</td><td>“Contains OS data © Crown copyright and database right 2026”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live, with a key</td></tr>
+<tr><td>Paging and limits</td><td>600 transactions per minute per API per project live. 50 in development. HTTP 429 when exceeded</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/{z}/{x}/{y}.png?key=KEY"],
+  "tileSize": 256,
+  "minzoom": 7,
+  "maxzoom": 16,
+  "attribution": "Contains OS data © Crown copyright and database right 2026"
+}
+</code></pre>
+<pre><code>https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/14/8107/5453.png
+</code></pre>
+<p>The key shows in the browser, so it needs a referrer restriction or a proxy. Capping maxzoom at 16 avoids premium charges.</p>
+<h2 id="nls-combined-vat-and-terrarium-tiles"><a class="header" href="#nls-combined-vat-and-terrarium-tiles">NLS Combined VAT and terrarium tiles</a></h2>
+<p>Two NLS tilesets NLS did not list as offered for reuse. Combined VAT is a greyscale Combined Visualization for Archaeological Topography, rendered with <code>rvt_py</code> from the Environment Agency 1 m DTM in 5 km tiles with a 50 m buffer. The terrarium set holds Terrarium-encoded DTM tiles behind the NLS “Live computed LiDAR / SLRM” layer.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Combined VAT, England</th><th>Terrarium, England and Wales</th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://mapseries-tilesets.s3.amazonaws.com/CVAT/{z}/{x}/{y}.png</td><td>https://mapseries-tilesets.s3.amazonaws.com/slrm_england_wales/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/png at z10, z14 and z16. 404 at z17</td><td>200 image/png at z8, z12, z14, z15 and z16. 404 at z17</td></tr>
+<tr><td>Format and CRS</td><td>Paletted greyscale PNG, 256 px, z1-16, about 1.5 m per pixel in southern England, EPSG:3857</td><td>PNG RGBA, 512 px, full 1/256 m precision, z4-16, about 0.76 m per pixel at z16 in Dorset, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>Underlying data OGL. Tileset not offered for reuse</td><td>Underlying data OGL, from the Environment Agency and DataMapWales. Tileset not offered for reuse</td></tr>
+<tr><td>Attribution</td><td>Viewer credit: “(c) Environment Agency copyright 2022. With thanks to Richard Pearson for processing using RVT”</td><td>Viewer credit: “LiDAR DTM: Environment Agency, DataMapWales, Open Government Licence”</td></tr>
+<tr><td>Reuse class</td><td>open for the data</td><td>open for the data</td></tr>
+<tr><td>Suggested mode</td><td>deeplink until NLS agrees</td><td>deeplink until NLS agrees</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L https://mapseries-tilesets.s3.amazonaws.com/CVAT/16/32318/22028.png
+curl -L https://mapseries-tilesets.s3.amazonaws.com/slrm_england_wales/16/32318/22028.png
+</code></pre>
+<h3 id="notes-6"><a class="header" href="#notes-6">Notes</a></h3>
+<p>No source definition is given until NLS replies. CVAT bounds were -6.5277, 49.8120, 1.8364, 55.9231, and its tiles were last modified 2026-09-21. The viewer titled it “Eng, Wales” but the methodology text described England only. A terrarium definition would be a <code>raster-dem</code> source with <code>encoding</code> set to <code>terrarium</code> and <code>tileSize</code> 512, and none was loaded during the research. Decoded elevation at Maiden Castle ran from 73.8 to 132.7 m with all 256 blue values present. Terrarium tiles were last modified 2026-10-26, were about 260 KB at z16 and carried alpha-0 no-data at low zoom. The NLS viewer code for this layer is proprietary and a UX reference only.</p>
+<h2 id="nls-historic-maps-api-on-maptiler"><a class="header" href="#nls-historic-maps-api-on-maptiler">NLS Historic Maps API on MapTiler</a></h2>
+<p>Eight continuous NLS layers hosted by MapTiler, including the coloured 1:25,000 1937-61 and the one-inch 7th series.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://api.maptiler.com/tiles/{uk-osgb10k1888, uk-osgb1888, uk-osgb63k1885, uk-osgb25k1937, uk-osgb63k1955, uk-osgb1919, uk-oslondon1k1893 or uk-baire250k1940}/{z}/{x}/{y}.jpg?key=KEY. TileJSON at <code>.../tiles.json?key=</code></td></tr>
+<tr><td>Key needed</td><td>Yes</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>403 text/plain without a key: “Missing key - Get your FREE key at https://cloud.maptiler.com/account/keys/”. Not tested with a key</td></tr>
+<tr><td>Format and CRS</td><td>JPEG or PNG, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>NLS API page: “Creative Commons Attribution 3.0 Unported Licence”, plus MapTiler Cloud terms</td></tr>
+<tr><td>Attribution</td><td>National Library of Scotland with a link to its website, plus the MapTiler attribution</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>live, with a key, only if the two layers with no free equivalent are needed</td></tr>
+<tr><td>Paging and limits</td><td>“There is a free tier for all non-commercial subscribers using 100,000 tile requests per month or less”</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://api.maptiler.com/tiles/uk-osgb25k1937/{z}/{x}/{y}.jpg?key=KEY"],
+  "tileSize": 256,
+  "attribution": "National Library of Scotland, MapTiler"
+}
+</code></pre>
+<p>Only <code>uk-osgb25k1937</code>, the coloured 1:25,000 1937-61, and <code>uk-osgb63k1955</code>, the one-inch 7th series 1955-61, had no free S3 equivalent. <code>uk-baire250k1940</code> covered Ireland and <code>uk-oslondon1k1893</code> covered London. The NLS viewer embedded NLS’s own MapTiler key, which the research said must not be reused. The JSON is composed from the address and has no recorded zoom limits.</p>
+<h2 id="openstreetmap-standard-tiles"><a class="header" href="#openstreetmap-standard-tiles">OpenStreetMap standard tiles</a></h2>
+<p>Raster tiles of the default OSM Carto style, run by the OpenStreetMap Foundation. The research judged them fine for development or as a low-volume optional layer, and not a production dependency.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Address</td><td>https://tile.openstreetmap.org/{z}/{x}/{y}.png</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 image/png</td></tr>
+<tr><td>Format and CRS</td><td>PNG 256 px, z0-19, EPSG:3857</td></tr>
+<tr><td>Licence</td><td>Data ODbL. Use governed by the OSMF Tile Usage Policy</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors”, visible on the map. The policy said “Do not hide attribution beneath UI, behind toggles, or off-screen”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live, for development only</td></tr>
+<tr><td>Paging and limits</td><td>“Availability is best-effort: there is no SLA or guarantee”. “We may block access, without notice”. Bulk and offline fetching prohibited. Browsers must send a valid Referer</td></tr>
+<tr><td>CORS</td><td>Wildcard</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-json">{
+  "type": "raster",
+  "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+  "tileSize": 256,
+  "maxzoom": 19,
+  "attribution": "© OpenStreetMap contributors"
+}
+</code></pre>
+<pre><code>https://tile.openstreetmap.org/15/16215/10907.png
+</code></pre>
+<p>The tiles are opaque, so they cannot serve as a transparent overlay. The policy advised “Avoid hard-coding the tile URL”.</p>
+<h2 id="deep-link-only"><a class="header" href="#deep-link-only">Deep link only</a></h2>
+<p>These sources were not read by script, or must not be fetched or copied. The deep links page gives each pattern with its verification status.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Licence</th><th>Reuse</th><th>Link pattern</th></tr>
+</thead>
+<tbody>
+<tr><td>NLS Georeferenced Maps viewer</td><td>NLS</td><td>n/a</td><td>link_only</td><td>https://maps.nls.uk/geo/explore/#zoom={zoom}&amp;lat={lat}&amp;lon={lon}&amp;layers={mosaic_id}&amp;b=1</td></tr>
+<tr><td>NLS Roy Military Survey, 1747-55</td><td>NLS, British Library</td><td>“CC-BY (BL)”: “This map is owned by the British Library, and their permission must be sought for any reproduction.”</td><td>link_only</td><td>NLS viewer link</td></tr>
+<tr><td>NLS Sherwood Forest 16 cm LIDAR</td><td>NLS, Miner2Major</td><td>“(c) 2021 Miner2Major Veiled Landscape Project”, no open licence</td><td>link_only</td><td>NLS viewer link</td></tr>
+<tr><td>Historic England Aerial Photo Explorer</td><td>Historic England</td><td>n/a</td><td>link_only</td><td>https://historicengland.maps.arcgis.com/apps/webappviewer/index.html?id=2626ed0c37484d96b8954dd33187084e&amp;center={lon},{lat}&amp;level={zoom}</td></tr>
+<tr><td>Britain from Above</td><td>Historic England, RCAHMW, HES</td><td>Free use “is limited to personal, individual and educational use”</td><td>link_only</td><td>https://www.britainfromabove.org.uk/en/map?country=global&amp;view=map#{zoom_index},{easting},{northing}</td></tr>
+<tr><td>NCAP Air Photo Finder</td><td>HES</td><td>Commercial archive. Terms at https://www.ncap.org/licence-terms</td><td>link_only</td><td>https://airphotofinder.ncap.org/map?c={northing_3857}:{easting_3857}&amp;z={zoom}</td></tr>
+<tr><td>Google Earth web</td><td>Google</td><td>Terms forbid tracing</td><td>link_only</td><td>https://earth.google.com/web/@{lat},{lon},{alt}a,{distance}d,35y,0h,0t,0r</td></tr>
+<tr><td>Know Your Place</td><td>Bristol City Council and partners</td><td>Mixed third-party rights</td><td>link_only</td><td>https://maps.bristol.gov.uk/kyp/?edition={edition}&amp;layer={layer}&amp;x={easting}&amp;y={northing}&amp;extent={metres}</td></tr>
+<tr><td>Old Maps Online</td><td>Klokan Technologies, MapTiler</td><td>n/a</td><td>link_only</td><td>https://www.oldmapsonline.org/en/#position={zoom}/{lat}/{lon}</td></tr>
+<tr><td>David Rumsey Map Collection</td><td>David Rumsey, Stanford</td><td>Not checked</td><td>link_only</td><td>https://www.davidrumsey.com/</td></tr>
+<tr><td>Vision of Britain through Time</td><td>University of Portsmouth</td><td>Not confirmed</td><td>link_only</td><td>https://www.visionofbritain.org.uk/</td></tr>
+<tr><td>Places of Wales</td><td>National Library of Wales</td><td>Not checked</td><td>link_only</td><td>https://places.library.wales/</td></tr>
+</tbody>
+</table>
+</div>
+<p>None of these patterns was run in a browser, so each is “not tested” in the sense of the deep links page. Roy tiles at …/roy/highlands/{z}/{x}/{y}.png and …/roy/lowlands/{z}/{x}/{y}.png on the NLS host returned 200 image/png at z13 near Stirling, but need British Library permission before a public app embeds them. Sherwood Forest tiles at …/lidar/sherwood/dtm/{z}/{x}/{y}.png also returned 200 and are not to be embedded. The NLS viewer carries LIDAR SLRM and RVT layers, so it overlaps OpenAntiquity’s purpose. Britain from Above had a JSON spatial service that returned 18 records in a 2.5 by 2 km box at Avebury, but it is same-origin for its own site. The research advised linking out and not copying images. Old Maps Online returned 403 to scripts, and its pattern was from memory.</p>
+<h2 id="layers-to-avoid"><a class="header" href="#layers-to-avoid">Layers to avoid</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>OS Maps API Leisure, 1:50k and 1:25k</td><td>Ordnance Survey</td><td>Needs a key and exists only in EPSG:27700, which MapLibre cannot add as a native source. Re-tiling would cache premium data, which the API terms probably forbid. z0-5 open, z6-9 premium. Mode: none</td></tr>
+<tr><td>Google Map Tiles API</td><td>Google</td><td>Not tested, as it needs a key and billing. Terms: “don’t trace or digitize features from satellite imagery” and “you must not pre-fetch, index, store, or cache any Content”. That conflicts with marking findings from what users see. Link to Google Earth instead</td></tr>
+<tr><td>Bing Maps imagery</td><td>Microsoft</td><td>The discontinued-APIs page redirected with 301 to Azure Maps, which needs a subscription key. rowmaps.com: “Microsoft withdrew free use of their Bing Maps API in July 2025.”</td></tr>
+<tr><td>Mapbox Satellite</td><td>Mapbox</td><td>Not tested. Needs a token. Tracing terms were not retrievable. A paid dependency with nothing over Esri for cropmarks</td></tr>
+<tr><td>Aerial Photography for Great Britain</td><td>APGB</td><td>Not open. Data “is available to APGB members through a web delivery portal”. It would be the best cropmark source but is not available to a public project</td></tr>
+<tr><td>DataMapWales LiDAR tiles</td><td>Welsh Government, NRW</td><td>https://datamapwales.azureedge.net/imagery/lidar/dtm1m/{z}/{x}/{y}.png returned 200 image/png with no CORS header, so MapLibre cannot load it from another origin without a proxy. OGL v3.0 as credited by NLS, not checked on the publisher’s page</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cross-cutting-notes"><a class="header" href="#cross-cutting-notes">Cross-cutting notes</a></h2>
+<ul>
+<li><strong>Tracing.</strong> Google forbids tracing outright, and Esri’s grant is unclear for third-party apps. The research suggested a layer registry with licence, attribution text and a <code>tracing_allowed</code> flag, and recording which layers were visible when a finding was drawn. It also suggested building the attribution control from that registry. OSM policy requires attribution to be visible, not behind a toggle.</li>
+<li><strong>Proxying.</strong> The research suggested a small proxy only where the licence permits caching: NLS, BGS and OSM-derived tiles. It would turn 404s into transparent tiles. It advised against proxying or caching Esri or Google tiles.</li>
+<li><strong>Datum.</strong> EA LIDAR and most English datasets use EPSG:27700, while OSM, NLS tiles and imagery use Web Mercator. The research said that reprojecting without the OSTN15 grid falls back to a Helmert transform with errors of several metres. It was not measured. Suggested use: install the OSTN15 grid in the PostGIS and GDAL images.</li>
+</ul>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>Will NLS confirm in writing that a public app may hot-link the <code>mapseries-tilesets</code> layers, including the 25-inch county sets, CVAT and terrarium, or would it prefer a mirror in Cloud Storage? Does British Library permission for Roy extend to NLS’s tiles in a third-party app?</li>
+<li>Should an ArcGIS Location Platform account be registered, and do Esri’s terms then let users trace findings from World Imagery and Wayback?</li>
+<li>Is Soilscapes Public Data under the LandIS Portal Open Licence, and is there a downloadable version on portal.landis.org.uk?</li>
+<li>Does the OS Open Zoomstack MBTiles use a Web Mercator grid? It was believed so and not read from the file’s metadata table.</li>
+<li>Which licence applies to each Scottish LIDAR phase tileset? How much of the likely user area has EA vertical photography?</li>
+<li>Which Welsh and Scottish equivalents are needed for access land, rights of way and imagery? The completeness review found no historic map layer for Northern Ireland, and noted that OpenDataNI listed 12 OGL datasets of the Historical Six Inch to One Mile County Series, unassessed. The Historic England National Mapping Programme raster tiles are in the England heritage report, not here.</li>
+<li>Is the OpenFreeMap or the Protomaps schema the better long-term base for the overlay style, given that OpenAntiquity may switch between hosted and self-hosted sources?</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/sources/lidar.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/sources/monument-type-kinds.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/sources/lidar.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/sources/monument-type-kinds.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

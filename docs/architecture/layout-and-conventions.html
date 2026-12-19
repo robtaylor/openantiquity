@@ -1,0 +1,875 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Layout and conventions - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="layout-and-conventions"><a class="header" href="#layout-and-conventions">Layout and conventions</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>This doc covers what every part of OpenAntiquity shares: the stack, where each module and folder lives, how settings are read, the conventions every module follows, the licence, and where hosting is described. Its code is the repository root, <code>backend/pyproject.toml</code>, the top-level modules of <code>backend/src/fieldclub/</code> (<code>__init__.py</code>, <code>config.py</code>, <code>errors.py</code>, <code>db.py</code>, <code>vocab.py</code>, <code>http.py</code>, <code>release.py</code>, <code>main.py</code>), and the frontend’s <code>package.json</code>, <code>vite.config.ts</code> and <code>tsconfig</code> files. The rules every route follows are in <a href="api.html">API</a>, the tables and how the schema is made in <a href="data-model.html">Data model</a>, and how each suite runs in <a href="testing.html">Testing</a>.</p>
+<h2 id="names"><a class="header" href="#names">Names</a></h2>
+<p>The product is called OpenAntiquity wherever a person outside can see it, and the code calls it <code>fieldclub</code> (<a href="decisions/0017-the-public-name-is-open-antiquity-and-internal-identifiers-stay-fieldclub.html">Decision 0017</a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>OpenAntiquity</th><th><code>fieldclub</code></th></tr>
+</thead>
+<tbody>
+<tr><td>The interface, the API’s title and text, emails</td><td>The Python package <code>fieldclub</code> and the frontend package <code>fieldclub-frontend</code></td></tr>
+<tr><td><code>APP_NAME</code> in <code>fieldclub/__init__.py</code> and in <code>frontend/src/features/placeholders.tsx</code></td><td>The <code>FIELDCLUB_*</code> settings</td></tr>
+<tr><td>The outbound <code>User-Agent</code>, <code>OpenAntiquity/&lt;version&gt;</code> with <code> (+&lt;contact&gt;)</code> when <code>FIELDCLUB_CONTACT</code> is set (<code>Settings.outbound_user_agent</code>)</td><td>The commands <code>fieldclub-api</code>, <code>fieldclub-ingest</code>, <code>fieldclub-jobs</code>, <code>fieldclub-openapi</code>, <code>fieldclub-release</code> and <code>fieldclub-terrain</code></td></tr>
+<tr><td>The cookies <code>__Host-openantiquity_session</code> (<code>openantiquity_session</code> over plain http), <code>openantiquity_oauth</code>, <code>openantiquity_email_link</code> and <code>openantiquity_email_known</code></td><td>The CSS class prefix <code>fc-</code></td></tr>
+<tr><td>The request header <code>X-OpenAntiquity-Client</code> (<code>CLIENT_HEADER</code> in <code>config.py</code>)</td><td>The browser storage keys, which start <code>fieldclub.</code>, such as <code>fieldclub.drafts</code></td></tr>
+<tr><td>Download names, such as <code>openantiquity-photo-&lt;id&gt;.&lt;ext&gt;</code>, and an export’s id column <code>openantiquity_id</code> (<code>services/exports.py</code>)</td><td>The local database, its user and its Compose project, and the event channel <code>fieldclub_events</code> (<code>services/activity.py</code>)</td></tr>
+<tr><td>The site’s address, <code>https://openantiquity.org</code> (<code>FIELDCLUB_PUBLIC_URL</code> in <code>fly.toml</code>)</td><td>The image’s user and its folders, such as <code>/tmp/fieldclub/var</code> (<code>infra/Dockerfile</code>), and the Google Cloud project <code>fieldclub-uk</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>On Fly the cloud resources carry the public name. The organisation is <code>openantiquity</code>, the two apps are <code>openantiquity</code> and <code>openantiquity-jobs</code> (<code>fly.toml</code>, <code>infra/fly/jobs.toml</code>), the buckets are <code>openantiquity-cache</code>, <code>openantiquity-photos</code> and <code>openantiquity-elevation</code>, and the database cluster is <code>openantiquity</code> (<a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018</a>). The internal name <code>fieldclub</code> holds for the package, the settings prefix, the commands, the CSS prefix, the browser’s storage keys, the local database and the event channel.</p>
+<p>Both names are reserved as handles and as display names (<code>RESERVED</code> and <code>RESERVED_DISPLAY_NAMES</code> in <code>auth/handles.py</code>). The site’s other names, <code>www.openantiquity.org</code> and the <code>.com</code> and <code>.co.uk</code> names with and without <code>www.</code>, are answered 308 to the same path on the site’s address (<code>FIELDCLUB_REDIRECT_HOSTS</code> in <code>fly.toml</code>, <code>redirects.py</code>). The contact address sent with the <code>User-Agent</code> and shown on the about page is <code>help@openantiquity.org</code>, a role address that forwards to the owner (<code>FIELDCLUB_CONTACT</code> in <code>fly.toml</code>, and the same in the jobs’ and the previews’ files).</p>
+<h2 id="stack"><a class="header" href="#stack">Stack</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>What it uses</th></tr>
+</thead>
+<tbody>
+<tr><td>Backend</td><td>Python 3.12 (<code>requires-python = "&gt;=3.12,&lt;3.13"</code>), FastAPI, uvicorn, SQLAlchemy 2 with a synchronous engine on psycopg 3, GeoAlchemy2, Pydantic 2 and pydantic-settings, shapely, pyproj, httpx, boto3 for S3, paramiko for Defra’s SFTP supply, joserfc for sign-in tokens, Pillow for photos, feedparser, pyogrio, email-validator and python-multipart</td></tr>
+<tr><td>Database</td><td>PostgreSQL 17 with PostGIS, and the extensions <code>postgis</code>, <code>pg_trgm</code> and <code>citext</code> (<code>EXTENSIONS</code> in <code>db.py</code>). Locally and in CI the <code>imresamu/postgis:17-3.5</code> image, locally on port 54329 (<code>infra/docker-compose.yml</code>). The production cluster’s PostGIS version is in <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a></td></tr>
+<tr><td>Terrain</td><td>numpy, scipy, rasterio and rio-tiler. Tiles are drawn on demand and cached (<a href="terrain.html">Terrain</a>)</td></tr>
+<tr><td>Frontend</td><td>TypeScript 5.9 in strict mode, React 19, React Router 8, Vite 8, MapLibre GL JS 6.17.0, TanStack Query 5, Zustand 5, lucide-react icons</td></tr>
+<tr><td>Checks</td><td>ruff and pyright for the backend, Biome and <code>tsc</code> for the frontend. pytest against a real PostGIS, Vitest with jsdom, Playwright for end-to-end (<a href="testing.html">Testing</a>)</td></tr>
+<tr><td>Packaging</td><td>uv for the backend (<code>uv_build</code>, the <code>dev</code> dependency group on by default), pnpm for the frontend. One container image for the service and every job (<code>infra/Dockerfile</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Endpoints are plain <code>def</code> functions that FastAPI runs in its thread pool. Only the event stream and the two terrain tile routes are <code>async</code>, and the photo upload’s body is read by an <code>async</code> dependency while its endpoint stays <code>def</code>. The tiles are drawn on threads of their own (<code>terrain/workers.py</code>). <a href="api.html">API</a> holds the rule, and the reasons are in <a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048</a> and <a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016</a>.</p>
+<h2 id="layout"><a class="header" href="#layout">Layout</a></h2>
+<p>The tables below list every top-level module and folder. A new top-level module, package or folder in any of these places gets a row here in the same change.</p>
+<h3 id="the-repository-root"><a class="header" href="#the-repository-root">The repository root</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>backend/</code></td><td>The API, the terrain renderer, ingest and the jobs</td></tr>
+<tr><td><code>frontend/</code></td><td>The interface</td></tr>
+<tr><td><code>infra/</code></td><td>The deployment, its scripts and the local database</td></tr>
+<tr><td><code>docs/</code></td><td>Design, architecture, decisions, plans, handoffs and the source catalogue</td></tr>
+<tr><td><code>.github/workflows/</code></td><td><code>ci.yml</code> on pushes to <code>main</code> and on pull requests, skipping its three slow jobs on a pull request into <code>main</code> that changes documents alone; <code>deploy.yml</code>, run by hand, deploys the web app to Fly, then builds the jobs app’s image and moves its hourly machine; <code>preview.yml</code> on <code>pull_request_target</code>, and on CI’s run for a review through <code>workflow_run</code>, runs <code>main</code>‘s <code>infra/preview_pr.py</code> and <code>infra/fly_previews.py</code> in four jobs to deploy a pull request’s preview; <code>refresh-check.yml</code> runs <code>infra/refresh_issue.py</code> every morning at 10:23 UTC; <code>credential-check.yml</code> runs <code>infra/credential_issue.py</code> every morning at 08:41 UTC; <code>template-check.yml</code> asks <code>infra/fly_snapshot.py</code> the previews’ template’s age every morning at 07:47 UTC; <code>agent-look.yml</code> has the issue agent answer an issue a maintainer labels <code>agent:look</code>; <code>agent-lockdown-check.yml</code>, run by hand, checks on GitHub’s runner that the issue agent can’t read outside the checkout or under <code>.git</code>; <code>agent-fix.yml</code> has the issue agent, run in sandboxes systemd makes, write a failing test and the change for an issue a maintainer labels <code>agent:fix</code>, and a second job check the work and push it to <code>claude/issue-N</code> (<a href="issue-agent.html">Issue agent</a>); <code>docs-site.yml</code>, on pushes to <code>main</code> and by hand, builds <code>main</code>’s docs and runs <code>docs/scripts/publish-site.sh</code> to put them on the <code>gh-pages</code> branch, and when CI’s run for a pull request or a review ends, runs <code>main</code>’s <code>infra/docs_preview.py</code> to publish the site that run built as the pull request’s docs preview (<a href="#publishing">Publishing</a>)</td></tr>
+<tr><td><code>.github/ISSUE_TEMPLATE/</code></td><td>The issue forms for a bug and an idea, and <code>config.yml</code>, which keeps blank issues open for “Report a problem”</td></tr>
+<tr><td><code>fly.toml</code></td><td>The web app on Fly.io. <code>fly deploy</code> runs from the root and reads it there</td></tr>
+<tr><td><code>book.toml</code></td><td>mdBook’s settings for the docs site (<a href="#the-docs-as-a-site">The docs as a site</a>)</td></tr>
+<tr><td><code>LICENSE</code></td><td>The GNU AGPL version 3, which the project’s own code is under</td></tr>
+<tr><td><code>README.md</code></td><td>What the project is, how to run it, and which licence covers what</td></tr>
+<tr><td><code>CLAUDE.md</code></td><td>The rules and commands for contributors and agents</td></tr>
+<tr><td><code>CHANGELOG.md</code></td><td>What each dated release changed</td></tr>
+<tr><td><code>SECURITY.md</code></td><td>How to report a security problem privately</td></tr>
+<tr><td><code>.gitignore</code>, <code>.dockerignore</code>, <code>.tldrignore</code></td><td>What git, the image build and the <code>tldr</code> tool leave out. <code>var/</code>, the runtime data, and <code>.book/</code>, the docs site’s build, are ignored by git</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="backend"><a class="header" href="#backend"><code>backend/</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pyproject.toml</code></td><td>The uv project: dependencies, the six commands, and the pytest, coverage, ruff and pyright settings</td></tr>
+<tr><td><code>uv.lock</code>, <code>.python-version</code></td><td>The locked dependencies and the Python version</td></tr>
+<tr><td><code>.env.example</code></td><td>Every setting with its default and what it does. Never a real <code>.env</code></td></tr>
+<tr><td><code>src/fieldclub/</code></td><td>The package, below</td></tr>
+<tr><td><code>tests/</code></td><td>The tests, grouped by area. <code>conftest.py</code> owns the database fixtures, <code>test_routes.py</code> lists every route, <code>tests/infra/</code> covers the scripts in <code>infra/</code>, <code>tests/docs/</code> holds every test that reads a document, the docs site’s build among them, <code>document_guard.py</code> fails any other test that opens one, and <code>README.md</code> says how to run them</td></tr>
+</tbody>
+</table>
+</div>
+<p>The top-level modules of <code>backend/src/fieldclub/</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Module</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>__init__.py</code></td><td><code>APP_NAME</code> and <code>__version__</code>, read from the installed package</td></tr>
+<tr><td><code>config.py</code></td><td><code>Settings</code>, read from <code>FIELDCLUB_*</code> variables, and the Defra SFTP credentials (<code>DefraSftpSettings</code>)</td></tr>
+<tr><td><code>db.py</code></td><td>The engine, <code>SessionLocal</code>, the <code>get_db</code> dependency, <code>Base</code>, and <code>create_schema()</code>, which <code>python -m fieldclub.db</code> runs. <a href="data-model.html">Data model</a> describes each</td></tr>
+<tr><td><code>errors.py</code></td><td>The <code>AppError</code> hierarchy shared by more than one module, and the JSON error handlers</td></tr>
+<tr><td><code>main.py</code></td><td><code>create_app()</code>, with routers found in <code>fieldclub.api</code> and the middleware, and the <code>fieldclub-api</code> and <code>fieldclub-openapi</code> commands</td></tr>
+<tr><td><code>release.py</code></td><td><code>fieldclub-release</code>, what a deploy runs first: the mirror check, then the schema</td></tr>
+<tr><td><code>vocab.py</code></td><td>Every stored enumeration with the words shown for it, <code>stored_class</code>, and the contribution licence</td></tr>
+<tr><td><code>http.py</code></td><td>The one shared outbound <code>httpx.Client</code></td></tr>
+<tr><td><code>safe_fetch.py</code></td><td>Fetching an address someone else chose, guarded against request forgery, on a client of its own</td></tr>
+<tr><td><code>security.py</code></td><td>The security headers and Content-Security-Policy on every answer, and the request body limit</td></tr>
+<tr><td><code>request_ids.py</code></td><td>Each request’s id: the <code>X-Request-ID</code> header, the error body’s <code>request_id</code>, and the id on log lines</td></tr>
+<tr><td><code>redirects.py</code></td><td>The site’s other names, answered 308 to <code>FIELDCLUB_PUBLIC_URL</code></td></tr>
+<tr><td><code>ratelimit.py</code></td><td>In-memory token buckets as FastAPI dependencies</td></tr>
+<tr><td><code>storage.py</code></td><td>The <code>Storage</code> protocol, local disk and S3, and the process’s one S3 client</td></tr>
+<tr><td><code>layers.py</code></td><td>The map layer catalogue the API serves in <a href="api.html#the-meta-document"><code>GET /meta</code></a></td></tr>
+<tr><td><code>credits.py</code></td><td>Each source’s short licence name and the credit line shown beside the map</td></tr>
+<tr><td><code>gridref.py</code></td><td>British and Irish grid references, to and from WGS84</td></tr>
+</tbody>
+</table>
+</div>
+<p>The packages of <code>backend/src/fieldclub/</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Package</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>api/</code></td><td>One router module per domain, each exposing <code>router</code>, plus <code>deps.py</code> for shared dependencies. A module that sets <code>MOUNT_AT_ROOT = True</code> is mounted at the root, and one with a <code>dev_router</code> has it mounted only for the development sign-in</td></tr>
+<tr><td><code>schemas/</code></td><td>Pydantic request and response models, one file per domain, with the bases <code>ApiModel</code> and <code>RequestModel</code> in <code>common.py</code></td></tr>
+<tr><td><code>services/</code></td><td>Business logic, with no FastAPI imports</td></tr>
+<tr><td><code>models/</code></td><td>The tables, one file per domain, all imported by <code>models/__init__.py</code>, and <code>extras.sql</code> for what the models can’t declare</td></tr>
+<tr><td><code>auth/</code></td><td>Accounts, sessions, cookies, the welcome step, handles, provider sign-in and the emailed link (<a href="accounts.html">Accounts</a>)</td></tr>
+<tr><td><code>terrain/</code></td><td>Elevation sources, the mirror, visualisations, tile rendering and its caches, the national overview, and <code>fieldclub-terrain</code> (<a href="terrain.html">Terrain</a>)</td></tr>
+<tr><td><code>ingest/</code></td><td>The connector base, registry, runner and <code>fieldclub-ingest</code>, with <code>adapters/</code>, <code>connectors/</code> and <code>reference/</code>, the gazetteer and boundary loaders (<a href="ingest.html">Ingest</a>)</td></tr>
+<tr><td><code>jobs/</code></td><td><code>fieldclub-jobs</code>: the channel scan, the source refresh, <code>due</code>, which the hourly machine runs, <code>purge-sign-ins</code> and <code>add-channel</code></td></tr>
+<tr><td><code>data/</code></td><td><code>live_sources.json</code> and <code>deep_links.json</code>, generated from <code>docs/sources/worklists/</code> by <code>tests/records/context_data.py</code> and never edited by hand</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="frontend"><a class="header" href="#frontend"><code>frontend/</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>package.json</code>, <code>pnpm-lock.yaml</code></td><td>Dependencies and the scripts: <code>dev</code>, <code>dev:fixtures</code>, <code>build</code>, <code>preview</code>, <code>typecheck</code>, <code>lint</code>, <code>format</code>, <code>test</code>, <code>test:watch</code>, <code>e2e</code>, <code>e2e:full</code>, <code>shots</code>, <code>gen:api</code></td></tr>
+<tr><td><code>.env.example</code></td><td>The dev server’s one switch, <code>VITE_USE_FIXTURES</code>, copied to <code>.env.local</code>. Nothing in it is secret</td></tr>
+<tr><td><code>vite.config.ts</code></td><td>The dev server on 5173 and the preview on 4173, both proxying <code>/api</code> and <code>/tiles</code> to the API, the build, and Vitest’s settings</td></tr>
+<tr><td><code>tsconfig.json</code>, <code>tsconfig.node.json</code>, <code>tsconfig.schema.json</code></td><td>Type checking for <code>src</code>, for the configuration files and browser tests, and for <code>scripts/schema-compat.ts</code></td></tr>
+<tr><td><code>biome.json</code></td><td>Lint and format rules</td></tr>
+<tr><td><code>index.html</code>, <code>public/</code></td><td>The page shell and <code>favicon.svg</code></td></tr>
+<tr><td><code>scripts/</code></td><td><code>gen-api.mjs</code>, which writes <code>src/api/schema.d.ts</code> and <code>src/api/paths.ts</code> from the backend’s OpenAPI document, and <code>schema-compat.ts</code>, which fails when <code>/meta</code> no longer fits the interface’s types</td></tr>
+<tr><td><code>e2e/</code>, <code>e2e-full/</code>, <code>playwright*.config.ts</code></td><td>Browser tests against fixtures, browser tests against a real backend, and design screenshots (<a href="testing.html">Testing</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>frontend/src/</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>main.tsx</code>, <code>App.tsx</code></td><td>The entry point, which loads the tokens and base styles, and the app with its query client and router</td></tr>
+<tr><td><code>vite-env.d.ts</code></td><td>The types of Vite’s environment variables</td></tr>
+<tr><td><code>api/</code></td><td>The API client, the generated <code>schema.d.ts</code> and <code>paths.ts</code>, the <code>/meta</code> reader and how failures are kept (<a href="api.html">API</a>)</td></tr>
+<tr><td><code>map/</code></td><td>MapLibre setup, the layer panel, compare, terrain controls, markers and tile notices (<a href="map.html">Map</a>)</td></tr>
+<tr><td><code>ui/</code></td><td>Shared components, hooks and the design tokens (<code>tokens.css</code>, <code>tokens.ts</code>)</td></tr>
+<tr><td><code>test/</code></td><td>Test helpers, fakes and fixtures</td></tr>
+<tr><td><code>features/</code></td><td>One folder per feature, below</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>frontend/src/features/</code> holds one folder per feature. The table names the area doc that covers each.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Folder</th><th>What it holds</th><th>Area doc</th></tr>
+</thead>
+<tbody>
+<tr><td><code>shell/</code></td><td>The frame, the mode rail, the tab bar and navigation</td><td><a href="interface.html">Interface</a></td></tr>
+<tr><td><code>placeholders.tsx</code></td><td><code>APP_NAME</code>, the window title, and the panel for an address that leads nowhere</td><td><a href="interface.html">Interface</a></td></tr>
+<tr><td><code>explore/</code></td><td>The list of findings in view</td><td><a href="marking-and-explore.html">Marking and Explore</a></td></tr>
+<tr><td><code>findings/</code></td><td>The findings data the map and the lists share</td><td><a href="marking-and-explore.html">Marking and Explore</a></td></tr>
+<tr><td><code>mark/</code></td><td>Marking a finding and changing its shape</td><td><a href="marking-and-explore.html">Marking and Explore</a>, with shapes, keeping and suggestions in <a href="findings.html">Findings</a></td></tr>
+<tr><td><code>finding/</code></td><td>A finding’s page</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a>, and <a href="confidence.html">Confidence</a> for the second look on a finding’s page</td></tr>
+<tr><td><code>drafts/</code></td><td>Drafts kept in the browser, signed in or out</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>review/</code></td><td>Second looks</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>help/</code></td><td>Help wanted</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>mentions/</code></td><td>Mentions and their cards</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>photos/</code></td><td>Photo upload and display</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>records/</code></td><td>Records, their page, search, live sources and each source’s credit line</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>search/</code></td><td>The search box</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>layers/</code></td><td>Terrain tools, coverage and the height profile</td><td><a href="map.html">Map</a></td></tr>
+<tr><td><code>scan/</code></td><td>Scanning a square</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>investigations/</code></td><td>Investigations and their notes</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>account/</code></td><td>Sign-in, the welcome step and the account page</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>people/</code></td><td>People’s pages</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>activity/</code></td><td>The activity feed and the live stream</td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>notifications/</code></td><td>Notifications</td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>reports/</code></td><td>Reporting a post</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>moderation/</code></td><td>The moderation queues, the log and members</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>guide/</code></td><td>The guide</td><td><a href="interface.html">Interface</a></td></tr>
+<tr><td><code>about/</code></td><td>The about page and credits</td><td><a href="interface.html">Interface</a></td></tr>
+<tr><td><code>problem/</code></td><td>“Report a problem”</td><td><a href="interface.html">Interface</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="infra"><a class="header" href="#infra"><code>infra/</code></a></h3>
+<p><a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a> describes each file in this folder in its own table, and is the runbook for what they do.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>README.md</code></td><td>The deployment runbook, with sizing and cost</td></tr>
+<tr><td><code>Dockerfile</code></td><td>One image for the service and every job: the frontend built, then the backend serving it</td></tr>
+<tr><td><code>docker-compose.yml</code></td><td>The local PostGIS on port 54329</td></tr>
+<tr><td><code>fly/jobs.toml</code></td><td>The jobs app’s settings, read by <code>fly_jobs.py</code>. It isn’t a <code>fly.toml</code></td></tr>
+<tr><td><code>fly_jobs.py</code></td><td>Builds the jobs app’s image, starts each job as a Fly machine, and keeps the hourly one on the current image</td></tr>
+<tr><td><code>fly/preview.toml</code></td><td>The web app’s configuration for a pull request’s preview, deployed by <code>fly_previews.py</code></td></tr>
+<tr><td><code>fly/preview-slots.toml</code></td><td>The ten preview slots and their database machines, read by <code>fly_previews.py</code>. It isn’t a <code>fly.toml</code></td></tr>
+<tr><td><code>fly_previews.py</code></td><td>Gives a pull request one of ten preview slots, deploys it there and gives the slot up, for <code>.github/workflows/preview.yml</code> and by hand. The workflow runs <code>main</code>’s copy and hands it the pull request’s checkout as a folder to build</td></tr>
+<tr><td><code>preview_pr.py</code></td><td>Decides, for <code>.github/workflows/preview.yml</code>, whether a run deploys, releases, waits for a maintainer’s go-ahead or does nothing, and writes the preview’s comment</td></tr>
+<tr><td><code>docs_preview.py</code></td><td>Decides, for the <code>preview</code> job of <code>.github/workflows/docs-site.yml</code>, whether the site a CI run built becomes its pull request’s docs preview, checks the built site, and writes the docs preview’s comment. It imports <code>preview_pr.py</code> from beside itself for the rules the two share (<a href="#docs-previews">Docs previews</a>)</td></tr>
+<tr><td><code>ci_changes.py</code></td><td>Says whether a CI run’s change touches documents alone, for the gate in <code>.github/workflows/ci.yml</code>, which runs <code>main</code>’s copy for a pull request into <code>main</code> (<a href="testing.html#a-change-to-documents-alone">Testing</a>)</td></tr>
+<tr><td><code>fly/snapshot.sh</code>, <code>fly/snapshot.toml</code>, <code>fly_snapshot.py</code></td><td>The nightly copy of the live database into the previews’ template: the copy, run in the PostGIS image, its settings, and the script that keeps its daily machine and reads the template’s age</td></tr>
+<tr><td><code>fly-secrets.sh</code></td><td>Sets an app’s secrets on Fly without showing them</td></tr>
+<tr><td><code>refresh_issue.py</code></td><td>Keeps one GitHub issue open while the nightly refresh is behind</td></tr>
+<tr><td><code>credentials.toml</code></td><td>When each credential the workflows use expires, with its environment, its secret names and where the runbook says how to renew it</td></tr>
+<tr><td><code>credential_issue.py</code></td><td>Keeps one GitHub issue open while a credential in <code>credentials.toml</code> expires within 21 days or has expired</td></tr>
+<tr><td><code>kept_issue.py</code></td><td>Keeps one issue open under a label while something is wrong. <code>refresh_issue.py</code> and <code>credential_issue.py</code> import it from beside themselves</td></tr>
+<tr><td><code>agent_issue.py</code></td><td>Gates the issue agent’s look, writes the issue’s text for it to read, checks its answer and posts it, for <code>.github/workflows/agent-look.yml</code>, and plants and judges the lockdown self-test for <code>.github/workflows/agent-lockdown-check.yml</code></td></tr>
+<tr><td><code>agent_fix.py</code></td><td>Chooses the branch for the issue agent’s fix, writes its brief, checks the bundle of the agent’s commits as a stranger’s and pushes it to <code>claude/issue-N</code>, and posts the comment, for <code>.github/workflows/agent-fix.yml</code>. It imports <code>agent_issue.py</code>, <code>agent_rules.py</code> and <code>agent_runner.py</code> from beside itself</td></tr>
+<tr><td><code>agent_runner.py</code></td><td>Runs every command of the fix run’s agent as the user <code>agent</code> in a transient systemd unit: installs its tools, stops the services found listening on the runner, checks the sandbox with <code>agent_probe.py</code>, clones and installs, runs Claude Code with the key held in <code>agent_api.py</code>’s proxy, and packs the work</td></tr>
+<tr><td><code>agent_rules.py</code></td><td>What the fix run’s agent is told and what its work is held to: the prompt, the report’s schema, the paths and the messages a commit may hold, the name its commits carry, and the files that decide what the installs bring. <code>agent_runner.py</code> and <code>agent_fix.py</code> import it, and it imports neither</td></tr>
+<tr><td><code>agent_api.py</code></td><td>The fix run’s <code>KeyProxy</code>, which holds the API key on the runner’s side and passes on requests for a message alone, with only the fields, tools, headers and beta values Claude Code sends, and <code>ScriptedApi</code>, a stand-in for the API that plays one Bash call. Imported by <code>agent_runner.py</code></td></tr>
+<tr><td><code>agent_probe.py</code></td><td>What a command in the fix run’s sandbox can see, write and reach, printed as JSON. <code>agent_runner.py check</code> runs it as the agent’s user, and it refuses to run anywhere else</td></tr>
+<tr><td><code>dns.py</code>, <code>dns.toml</code></td><td>The DNS record sets managed at Gandi, and the tool that applies them</td></tr>
+<tr><td><code>jobs/</code></td><td><code>mirror_shard.py</code>, shares of the elevation copy, and <code>cache_lifecycle.py</code>, the tile cache’s expiry rule, both run inside the image</td></tr>
+<tr><td><code>terraform/</code>, <code>bootstrap.sh</code>, <code>add-defra-secrets.sh</code></td><td>The Google Cloud deployment, held back from the public. Its removal is under <a href="#implementation-status">Implementation status</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="docs"><a class="header" href="#docs"><code>docs/</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DESIGN.md</code></td><td>What the product does and why</td></tr>
+<tr><td><code>UI.md</code></td><td>The interface rules and design tokens</td></tr>
+<tr><td><code>prose-style.md</code></td><td>How the docs are written</td></tr>
+<tr><td><code>handoff-discipline.md</code></td><td>Where a handoff’s contents go when it is resolved</td></tr>
+<tr><td><code>architecture/</code></td><td>The area docs, mapped by <code>architecture/README.md</code>, and the decision records and spikes in <code>architecture/decisions/</code></td></tr>
+<tr><td><code>architecture/diagrams/</code></td><td>The docs’ diagrams, as D2 sources the docs site’s build renders. A name that starts with <code>_</code> is a shared piece</td></tr>
+<tr><td><code>sources/</code></td><td>The source catalogue, and the work-lists in <code>sources/worklists/</code> that <code>backend/src/fieldclub/data/</code> is generated from</td></tr>
+<tr><td><code>plans/</code></td><td>Plans, with finished ones in <code>plans/archive/</code></td></tr>
+<tr><td><code>handoffs/</code></td><td>One handoff for each thread of work in flight</td></tr>
+<tr><td><code>nav.toml</code></td><td>The docs site’s sidebar, in reading order</td></tr>
+<tr><td><code>scripts/doctool.py</code></td><td>The docs linter and the tool that makes and archives records</td></tr>
+<tr><td><code>scripts/build-book.py</code></td><td>Builds the docs as a site with mdBook, and with <code>--check</code> checks the sidebar</td></tr>
+<tr><td><code>scripts/publish-site.sh</code></td><td>Puts a built site on the <code>gh-pages</code> branch, for <code>.github/workflows/docs-site.yml</code>. Run with <code>bash</code></td></tr>
+<tr><td><code>scripts/site.css</code></td><td>The docs site’s few rules on top of mdBook’s stylesheet</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="how-the-backend-is-put-together"><a class="header" href="#how-the-backend-is-put-together">How the backend is put together</a></h2>
+<p><code>create_app()</code> in <code>main.py</code> builds the FastAPI app. It imports every module in <code>fieldclub.api</code> (<code>discover_routers</code>) and mounts each <code>router</code> under <code>/api/v1</code>, or at the root when the module sets <code>MOUNT_AT_ROOT</code>. It adds the middleware, the error handlers and <code>/healthz</code>, and serves the built frontend from <code>FIELDCLUB_FRONTEND_DIST</code> when it has an <code>index.html</code>. <a href="api.html">API</a> describes the middleware and the routes.</p>
+<p>The commands are the <code>[project.scripts]</code> of <code>backend/pyproject.toml</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fieldclub-api</code></td><td><code>main.run</code>: uvicorn serving <code>create_app</code></td></tr>
+<tr><td><code>fieldclub-openapi</code></td><td><code>main.print_openapi</code>: the OpenAPI document on stdout, with the development routes always in it, for <code>pnpm gen:api</code></td></tr>
+<tr><td><code>fieldclub-release</code></td><td><code>release.main</code>: <code>fieldclub-terrain check</code>, then the schema</td></tr>
+<tr><td><code>fieldclub-ingest</code></td><td><code>ingest.cli.main</code> (<a href="ingest.html">Ingest</a>)</td></tr>
+<tr><td><code>fieldclub-jobs</code></td><td><code>jobs.cli.main</code> (<a href="ingest.html">Ingest</a>)</td></tr>
+<tr><td><code>fieldclub-terrain</code></td><td><code>terrain.cli.main</code> (<a href="terrain.html">Terrain</a>)</td></tr>
+<tr><td><code>python -m fieldclub.db</code></td><td><code>db.main</code>: <code>create_schema()</code> in the configured database</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="settings"><a class="header" href="#settings">Settings</a></h2>
+<h3 id="how-settings-are-read"><a class="header" href="#how-settings-are-read">How settings are read</a></h3>
+<p><code>config.py</code> reads every setting into one <code>Settings</code> object, a pydantic-settings model with <code>env_prefix="FIELDCLUB_"</code>. <code>get_settings()</code> builds it once and caches it, and <code>reset_settings()</code> forgets it so the next call reads the environment again. Variables override a <code>.env</code> file in the working directory. <code>FIELDCLUB_ENV_FILE</code> names another file, or, set to an empty string, no file at all. It works only as a real environment variable. The tests and the image set it empty. <code>backend/.env.example</code> documents each setting.</p>
+<p>A relative <code>FIELDCLUB_VAR_DIR</code> is resolved against the repository root, and so is a relative local terrain folder (<code>Settings.terrain_path</code>). Each terrain folder left unset sits under <code>var_dir</code> (<code>_TERRAIN_UNDER_VAR</code>). <code>database_url</code> is turned into the address to connect with by <code>database_address</code>: <code>postgres://</code> and <code>postgresql://</code> become <code>postgresql+psycopg://</code>, and Fly’s pooled host <code>pgbouncer.&lt;cluster&gt;.flympg.net</code> becomes <code>direct.&lt;cluster&gt;.flympg.net</code>. Any other scheme or driver raises <code>ConfigError</code>.</p>
+<h3 id="fieldclub_-settings"><a class="header" href="#fieldclub_-settings"><code>FIELDCLUB_*</code> settings</a></h3>
+<p>Running the server:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_ENV</code></td><td><code>dev</code></td><td><code>dev</code>, <code>test</code> or <code>prod</code>. Outside <code>dev</code> the session cookie is Secure and the schema isn’t built at start-up. <code>prod</code> turns on the checks below</td></tr>
+<tr><td><code>FIELDCLUB_LOG_LEVEL</code></td><td><code>INFO</code></td><td>The logging level for the API and the commands</td></tr>
+<tr><td><code>FIELDCLUB_HOST</code></td><td><code>127.0.0.1</code></td><td>The address <code>fieldclub-api</code> listens on. The image sets <code>0.0.0.0</code></td></tr>
+<tr><td><code>FIELDCLUB_PORT</code></td><td>8000</td><td>The port <code>fieldclub-api</code> listens on. When it’s unset, <code>PORT</code> is read, which the image sets to 8080</td></tr>
+<tr><td><code>FIELDCLUB_PUBLIC_URL</code></td><td><code>http://localhost:5173</code></td><td>Where people reach the site. Links in emails, sign-in redirects and the canonical-name redirect are built from it</td></tr>
+<tr><td><code>FIELDCLUB_REDIRECT_HOSTS</code></td><td><code>[]</code></td><td>A JSON list of the site’s other host names, each answered 308 to the same path on <code>FIELDCLUB_PUBLIC_URL</code></td></tr>
+<tr><td><code>FIELDCLUB_FRONTEND_DIST</code></td><td><code>frontend/dist</code> in the checkout</td><td>The built frontend, served when it has an <code>index.html</code></td></tr>
+<tr><td><code>FIELDCLUB_TRUSTED_PROXY_HOPS</code></td><td>0</td><td>How many reverse proxies sit in front of the API, for reading the caller’s address from <code>X-Forwarded-For</code></td></tr>
+<tr><td><code>FIELDCLUB_CLIENT_IP_HEADER</code></td><td>unset</td><td>A header the proxy sets to the caller’s address, such as <code>Fly-Client-IP</code>. When set, it’s read in place of <code>X-Forwarded-For</code></td></tr>
+<tr><td><code>FIELDCLUB_SHUTDOWN_GRACE_S</code></td><td>5</td><td>Whole seconds <code>fieldclub-api</code> waits for open requests after it’s told to stop</td></tr>
+</tbody>
+</table>
+</div>
+<p>The live event stream (<a href="activity.html">Activity</a>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_EVENTS_QUEUE_SIZE</code></td><td>64</td><td>Events a client may fall behind by before it’s dropped, 1 to 10,000</td></tr>
+<tr><td><code>FIELDCLUB_EVENTS_MAX_PER_ADDRESS</code></td><td>8</td><td>Streams one address may hold open in one process. At most a quarter of <code>FIELDCLUB_EVENTS_MAX_STREAMS</code></td></tr>
+<tr><td><code>FIELDCLUB_EVENTS_MAX_STREAMS</code></td><td>1000</td><td>Streams one process serves at once</td></tr>
+<tr><td><code>FIELDCLUB_EVENTS_HEARTBEAT_S</code></td><td>15</td><td>Seconds between keep-alive comments</td></tr>
+<tr><td><code>FIELDCLUB_EVENTS_MAX_STREAM_S</code></td><td>1800</td><td>The longest one stream lasts, in seconds</td></tr>
+</tbody>
+</table>
+</div>
+<p>The database:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_DATABASE_URL</code></td><td><code>postgresql+psycopg://fieldclub:fieldclub@localhost:54329/fieldclub</code></td><td>The PostGIS database. On a Fly machine, when it’s unset, Fly’s <code>DATABASE_URL</code> is read instead (<code>_fly_database_url</code>). Anywhere else <code>DATABASE_URL</code> is ignored</td></tr>
+<tr><td><code>FIELDCLUB_DB_POOL_SIZE</code></td><td>5</td><td>Connections each process keeps open</td></tr>
+<tr><td><code>FIELDCLUB_DB_MAX_OVERFLOW</code></td><td>5</td><td>How many more it may open in a burst</td></tr>
+<tr><td><code>FIELDCLUB_AUTO_CREATE_SCHEMA</code></td><td>unset</td><td>Whether the API builds the schema at start-up. Unset means only in <code>dev</code> (<code>Settings.should_create_schema</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sessions, abuse limits and the welcome step (<a href="accounts.html">Accounts</a>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_SECRET_KEY</code></td><td>unset</td><td>Signs the sign-in flow and keys the hashes of addresses kept with sessions. Outside production a placeholder stands in. The API refuses to start in production without one</td></tr>
+<tr><td><code>FIELDCLUB_SESSION_DAYS</code></td><td>90</td><td>Days a session lasts without being used</td></tr>
+<tr><td><code>FIELDCLUB_SESSION_MAX_DAYS</code></td><td>365</td><td>Days a session lasts from sign-in however much it’s used</td></tr>
+<tr><td><code>FIELDCLUB_COOKIE_SECURE</code></td><td>unset</td><td>Forces the Secure flag on the session cookie on or off. Unset means Secure everywhere but <code>dev</code></td></tr>
+<tr><td><code>FIELDCLUB_RATELIMIT_ENABLED</code></td><td>true</td><td>Whether the rate limits apply</td></tr>
+<tr><td><code>FIELDCLUB_DEV_LOGIN</code></td><td>false</td><td>Mounts <code>POST /api/v1/auth/dev-login</code>, which signs anyone in by name, in <code>dev</code> and <code>test</code> only</td></tr>
+<tr><td><code>FIELDCLUB_MIN_AGE</code></td><td>16</td><td>The youngest a contributor may be, 16 to 18</td></tr>
+<tr><td><code>FIELDCLUB_TERMS_SUMMARY</code></td><td>a short summary</td><td>The terms summary <code>/meta</code> gives the welcome step, up to 1,000 characters</td></tr>
+<tr><td><code>FIELDCLUB_TERMS_URL</code></td><td><code>/about#terms</code></td><td>Where the full contributor terms are: a path on the site or an <code>https://</code> address</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sign-in providers and the emailed link. A provider is offered only when all of its settings are present.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_GOOGLE_CLIENT_ID</code>, <code>FIELDCLUB_GOOGLE_CLIENT_SECRET</code></td><td>unset</td><td>Google sign-in</td></tr>
+<tr><td><code>FIELDCLUB_MICROSOFT_CLIENT_ID</code>, <code>FIELDCLUB_MICROSOFT_CLIENT_SECRET</code></td><td>unset</td><td>Microsoft sign-in</td></tr>
+<tr><td><code>FIELDCLUB_MICROSOFT_TENANT</code></td><td><code>common</code></td><td><code>common</code>, <code>organizations</code>, <code>consumers</code> or one directory’s tenant id</td></tr>
+<tr><td><code>FIELDCLUB_APPLE_CLIENT_ID</code>, <code>FIELDCLUB_APPLE_TEAM_ID</code>, <code>FIELDCLUB_APPLE_KEY_ID</code>, <code>FIELDCLUB_APPLE_PRIVATE_KEY</code></td><td>unset</td><td>Apple sign-in</td></tr>
+<tr><td><code>FIELDCLUB_FACEBOOK_APP_ID</code>, <code>FIELDCLUB_FACEBOOK_APP_SECRET</code></td><td>unset</td><td>Facebook sign-in</td></tr>
+<tr><td><code>FIELDCLUB_FACEBOOK_GRAPH_VERSION</code></td><td><code>v23.0</code></td><td>The Graph API version called</td></tr>
+<tr><td><code>FIELDCLUB_OSM_CLIENT_ID</code>, <code>FIELDCLUB_OSM_CLIENT_SECRET</code></td><td>unset</td><td>OpenStreetMap sign-in</td></tr>
+<tr><td><code>FIELDCLUB_OSM_URL</code></td><td><code>https://www.openstreetmap.org</code></td><td>The OpenStreetMap server signed in to</td></tr>
+<tr><td><code>FIELDCLUB_MAIL_BACKEND</code></td><td>unset</td><td>Unset turns the emailed link off. <code>log</code> writes links to the log. <code>smtp</code> sends through the server below</td></tr>
+<tr><td><code>FIELDCLUB_MAIL_FROM</code></td><td>unset</td><td>The sender of the emailed link</td></tr>
+<tr><td><code>FIELDCLUB_SMTP_HOST</code>, <code>FIELDCLUB_SMTP_PORT</code>, <code>FIELDCLUB_SMTP_USERNAME</code>, <code>FIELDCLUB_SMTP_PASSWORD</code></td><td>port 587, the rest unset</td><td>The mail relay</td></tr>
+<tr><td><code>FIELDCLUB_SMTP_SECURITY</code></td><td><code>starttls</code></td><td><code>starttls</code>, <code>ssl</code> or <code>none</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Runtime data and storage:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_VAR_DIR</code></td><td><code>var</code></td><td>Where runtime data goes: the local store, ingest caches and, unless set, the terrain folders</td></tr>
+<tr><td><code>FIELDCLUB_STORAGE_BACKEND</code></td><td><code>local</code></td><td><code>local</code> keeps blobs under <code>FIELDCLUB_VAR_DIR</code>. <code>s3</code> keeps them in a bucket with the S3 interface</td></tr>
+<tr><td><code>FIELDCLUB_S3_BUCKET</code></td><td>unset</td><td>The bucket, required with <code>s3</code></td></tr>
+<tr><td><code>FIELDCLUB_S3_PREFIX</code></td><td>empty</td><td>A folder inside the bucket</td></tr>
+<tr><td><code>FIELDCLUB_S3_NAMESPACE_BUCKETS</code></td><td><code>{}</code></td><td>JSON mapping a namespace to a bucket of its own, such as <code>{"media": "&lt;photos bucket&gt;"}</code>. Only with <code>s3</code></td></tr>
+<tr><td><code>FIELDCLUB_REPORT_EMAIL</code></td><td>unset</td><td>The address the “Report a problem” form’s email link writes to. Unset, the form offers GitHub and copying the text</td></tr>
+<tr><td><code>FIELDCLUB_PREVIEW</code></td><td>unset</td><td>The number of the pull request this deployment is a preview of, as digits, such as <code>123</code>. Set, every page shows the preview banner, every answer carries <code>X-Robots-Tag: noindex</code>, no mail is sent whatever <code>FIELDCLUB_MAIL_BACKEND</code> says, so the emailed link isn’t offered, and <code>/meta</code> gives the number as <code>app.preview_pull_request</code>. Unset or empty on the live site</td></tr>
+</tbody>
+</table>
+</div>
+<p>Outbound HTTP and ingest:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_CONTACT</code></td><td>empty</td><td>A URL or email address added to the outbound <code>User-Agent</code></td></tr>
+<tr><td><code>FIELDCLUB_USER_AGENT</code></td><td>unset</td><td>Replaces the whole outbound <code>User-Agent</code></td></tr>
+<tr><td><code>FIELDCLUB_HTTP_TIMEOUT_S</code></td><td>20</td><td>Seconds to wait for an upstream service. Connecting waits at most 10</td></tr>
+<tr><td><code>FIELDCLUB_INGEST_BATCH_SIZE</code></td><td>500</td><td>Records written per database round trip, 1 to 4,000</td></tr>
+<tr><td><code>FIELDCLUB_INGEST_MAX_SHRINK</code></td><td>0.25</td><td>The share of a source’s stored records a full run may find missing before it refuses to delete them</td></tr>
+</tbody>
+</table>
+</div>
+<p>Terrain (<a href="terrain.html">Terrain</a>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_TERRAIN_MIRROR</code></td><td><code>&lt;FIELDCLUB_VAR_DIR&gt;/lidar/england/mirror</code></td><td>The mirror of cloud-optimised elevation tiles: a local folder or <code>s3://bucket/prefix</code></td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_SOURCE_DIR</code></td><td><code>&lt;FIELDCLUB_VAR_DIR&gt;/lidar/england/dtm-2022</code></td><td>Defra’s source tiles already on disk. Empty fetches everything</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_NATIONAL</code></td><td><code>&lt;FIELDCLUB_VAR_DIR&gt;/lidar/england/national</code></td><td>The national overview for zoom 12 and below: a local folder or <code>s3://bucket/prefix</code></td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_WORK_DIR</code></td><td><code>&lt;FIELDCLUB_VAR_DIR&gt;/lidar/england/work</code></td><td>Where downloads and conversions are staged</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_FETCH_CONCURRENCY</code></td><td>2</td><td>Downloads from the bulk supply one process runs at once, 1 to 8</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_API_FETCH</code></td><td>true</td><td>Whether the API adds missing tiles to the mirror. The commands always fetch</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_CHECK_ALLOW_MISSING</code></td><td>0</td><td>Catalogue tiles that may be missing before <code>fieldclub-terrain check</code> fails</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_RENDER_WORKERS</code></td><td>4</td><td>Terrain map tiles drawn at once in one process, 1 to 32</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_RENDER_QUEUE</code></td><td>64</td><td>Tiles that may wait for a turn before one is answered 503 <code>tiles_busy</code>, 0 to 1,000</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_LOCK_STALE_S</code></td><td>90</td><td>Seconds after which a tile’s lock in a bucket mirror is taken to be left by a dead process</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_LOCK_WAIT_S</code></td><td>120</td><td>The longest a request waits for another server’s fetch of a tile</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="variables-read-without-the-prefix"><a class="header" href="#variables-read-without-the-prefix">Variables read without the prefix</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variable</th><th>Read by</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PORT</code></td><td><code>Settings.port</code></td><td>The port, when <code>FIELDCLUB_PORT</code> is unset</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td><code>Settings._fly_database_url</code></td><td>The database Fly attaches, read only on a Fly machine and only when <code>FIELDCLUB_DATABASE_URL</code> is unset</td></tr>
+<tr><td><code>FLY_IMAGE_REF</code></td><td><code>Settings.commit</code></td><td>The image a Fly machine started from. The commit <code>/meta</code> gives problem reports is read from its tag</td></tr>
+<tr><td><code>FLY_APP_NAME</code>, <code>FLY_MACHINE_ID</code></td><td><code>config.on_fly</code></td><td>Both set means the process runs on Fly</td></tr>
+<tr><td><code>K_SERVICE</code>, <code>CLOUD_RUN_JOB</code></td><td><code>Settings._check_consistency</code></td><td>Either set means the process runs on Cloud Run</td></tr>
+<tr><td><code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code></td><td><code>storage.py</code>, <code>terrain/blobs.py</code></td><td>The S3 store’s credentials and endpoint. <code>AWS_REGION</code> is <code>auto</code> when unset</td></tr>
+<tr><td><code>DEFRA_SFTP_HOST</code>, <code>DEFRA_SFTP_USER</code>, <code>DEFRA_SFTP_PASSWORD</code>, <code>DEFRA_SFTP_PORT</code>, <code>DEFRA_SFTP_KNOWN_HOSTS</code></td><td><code>config.DefraSftpSettings</code></td><td>Defra’s bulk supply login, its port (22) and the pinned host key (<code>var/defra_known_hosts</code>). Read from the environment, then from <code>.env</code> in the working directory, then from <code>.env</code> at the repository root. When <code>FIELDCLUB_ENV_FILE</code> is set, from that file alone, or from no file when it’s empty</td></tr>
+</tbody>
+</table>
+</div>
+<p>The frontend’s dev server reads <code>FIELDCLUB_API_URL</code>, the API it proxies to, <code>http://localhost:8000</code> when unset (<code>vite.config.ts</code>). <code>VITE_USE_FIXTURES=1</code>, set by <code>pnpm dev:fixtures</code> or in <code>frontend/.env.local</code>, serves the <code>/meta</code> fixture from <code>src/test/fixtures/meta.ts</code> so the dev server runs with no backend (<code>api/useMeta.ts</code>), and loads a stand-in kind of draft the end-to-end tests use (<code>features/drafts/fixtureSaver.ts</code>). The Playwright configurations read their own ports and folders, which <a href="testing.html">Testing</a> lists.</p>
+<h3 id="what-the-settings-refuse"><a class="header" href="#what-the-settings-refuse">What the settings refuse</a></h3>
+<p>Settings refuse to load a bad combination, so a process with one never starts. <code>Settings._check_consistency</code> raises <code>ConfigError</code> for these:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Refused</th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td>A <code>FIELDCLUB_SECRET_KEY</code> shorter than 32 characters, with fewer than 10 different characters, or equal to the placeholder</td><td>In <code>prod</code></td></tr>
+<tr><td><code>FIELDCLUB_COOKIE_SECURE=false</code></td><td>In <code>prod</code></td></tr>
+<tr><td><code>FIELDCLUB_DEV_LOGIN=true</code></td><td>In <code>prod</code></td></tr>
+<tr><td>Neither <code>FIELDCLUB_TRUSTED_PROXY_HOPS</code> nor <code>FIELDCLUB_CLIENT_IP_HEADER</code> set</td><td>In <code>prod</code></td></tr>
+<tr><td><code>FIELDCLUB_MAIL_BACKEND=log</code></td><td>In <code>prod</code></td></tr>
+<tr><td><code>FIELDCLUB_TERMS_URL</code> left at its default</td><td>In <code>prod</code></td></tr>
+<tr><td><code>FIELDCLUB_ENV</code> other than <code>prod</code>, or no <code>FIELDCLUB_CLIENT_IP_HEADER</code></td><td>On Fly</td></tr>
+<tr><td><code>FIELDCLUB_ENV</code> other than <code>prod</code>, or <code>FIELDCLUB_TRUSTED_PROXY_HOPS</code> below 1 for a service</td><td>On Cloud Run</td></tr>
+<tr><td><code>FIELDCLUB_EVENTS_MAX_PER_ADDRESS</code> more than a quarter of <code>FIELDCLUB_EVENTS_MAX_STREAMS</code>, rounded down and at least 1</td><td>Always</td></tr>
+<tr><td><code>FIELDCLUB_SESSION_DAYS</code> longer than <code>FIELDCLUB_SESSION_MAX_DAYS</code></td><td>Always</td></tr>
+<tr><td>The site’s own host in <code>FIELDCLUB_REDIRECT_HOSTS</code></td><td>Always</td></tr>
+<tr><td><code>s3</code> storage without <code>FIELDCLUB_S3_BUCKET</code>, or namespace buckets without <code>s3</code></td><td>Always</td></tr>
+<tr><td>A terrain mirror or overview that isn’t a local path or <code>s3://</code>, or the two folders the same or one inside the other</td><td>Always</td></tr>
+<tr><td>Anything kept in S3 without <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> and <code>AWS_ENDPOINT_URL_S3</code></td><td>Always</td></tr>
+<tr><td><code>smtp</code> mail without <code>FIELDCLUB_SMTP_HOST</code> and <code>FIELDCLUB_MAIL_FROM</code></td><td>Always</td></tr>
+</tbody>
+</table>
+</div>
+<p>A value outside its field’s range or pattern fails pydantic’s validation instead. That covers a <code>FIELDCLUB_REPORT_EMAIL</code> that isn’t one plain address, a <code>FIELDCLUB_PREVIEW</code> that isn’t digits with no leading zero, and the patterns on <code>FIELDCLUB_REDIRECT_HOSTS</code>, <code>FIELDCLUB_TERMS_URL</code>, <code>FIELDCLUB_MICROSOFT_TENANT</code>, <code>FIELDCLUB_FACEBOOK_GRAPH_VERSION</code> and <code>FIELDCLUB_CLIENT_IP_HEADER</code>. <code>database_address</code> raises <code>ConfigError</code> for a database URL that isn’t PostgreSQL on psycopg.</p>
+<p><code>create_app()</code> also calls <code>Settings.require_signing_key()</code>, so the API won’t serve in production without a key, while a job that signs nothing starts without one.</p>
+<h2 id="conventions"><a class="header" href="#conventions">Conventions</a></h2>
+<h3 id="layers"><a class="header" href="#layers">Layers</a></h3>
+<ul>
+<li>Routers stay thin: they read the request, call a service, commit, and shape the reply. A router defines no error class.</li>
+<li>Services take a <code>Session</code> and plain values, and return models or dataclasses. They never import FastAPI or Starlette. They flush and don’t commit: the caller that owns the unit of work commits, whether a router, a command or a job. The backfills that <code>python -m fieldclub.services.shapes backfill</code> runs, in <code>services/shapes.py</code>, <code>services/looked_at.py</code> and <code>services/sensitivity.py</code>, commit their own batches.</li>
+<li>Database access goes through sessions from <code>SessionLocal</code>, or <code>get_db</code> inside a request, which rolls back when the request fails. Queries are explicit <code>select()</code> statements. The models declare no <code>relationship()</code>, so nothing is lazy-loaded.</li>
+<li>Imports are absolute. Ruff bans relative imports (<code>ban-relative-imports = "all"</code>), and <code>pyogrio</code> is imported only through <code>fieldclub.ingest.adapters.ogr</code>.</li>
+</ul>
+<h3 id="errors"><a class="header" href="#errors">Errors</a></h3>
+<p>Every error raised on purpose is a subclass of <code>AppError</code> with a stable <code>code</code>, a <code>status_code</code> and a default <code>message</code>. The handlers in <code>errors.py</code> turn it into <code>{"error": {"code", "message", "details"?, "request_id"?}}</code>, and <a href="api.html">API</a> lists the codes.</p>
+<p>An error raised by one module is defined in that module. One raised by more than one lives in <code>errors.py</code>, or in its package’s own errors module: <code>terrain/errors.py</code>, <code>ingest/errors.py</code> or <code>auth/failures.py</code>. A module an error has moved out of imports it back under its own name, as <code>ingest/runner.py</code> does with <code>ConnectorNotConfiguredError</code>, so imports from the old place still work.</p>
+<h3 id="response-models"><a class="header" href="#response-models">Response models</a></h3>
+<p>A response model takes an <code>Out</code> suffix only when it would otherwise share a name with a type the code already uses: a model, a service or vocabulary type, another schema, or a library type. So <code>RecordOut</code> and <code>SourceOut</code> sit beside the <code>Record</code> and <code>Source</code> models, while <code>LiveSource</code> and <code>Location</code> have no suffix. Renaming a model renames the generated client’s type, so <code>pnpm gen:api</code> follows the change.</p>
+<h3 id="stored-vocabularies"><a class="header" href="#stored-vocabularies">Stored vocabularies</a></h3>
+<p>Every stored enumeration is a <code>StrEnum</code> in <code>vocab.py</code>, stored as <code>TEXT</code> and kept in range by a <code>CHECK</code> from <code>models.common.enum_check</code>. There are no native PostgreSQL enums. A <code>StrEnum</code> defined elsewhere, such as <code>config.Environment</code>, is never a column’s type.</p>
+<p>A version reads values a later version added without failing, for these vocabularies:</p>
+<ul>
+<li><strong>Activity kinds and next steps</strong> it has no name for are passed over. The shared filter <code>feed._listed</code> keeps only known kinds for the feed, notifications, the unread count and the event stream’s check, and <code>confidence._known_steps</code> drops unknown steps from a stored assessment before any field is read (<a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033</a>). The moderation log leaves out, in its query, a row whose action or kind of target it has no name for, so its pages stay full (<code>moderation.list_actions</code>).</li>
+<li><strong>A feature class</strong> it has no name for reads as <code>unknown</code>, “Not sure” (<a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035</a>). Every reader of a stored class goes through <code>vocab.stored_class</code>, and every response field that carries a class is typed <code>ShownClass</code> (<code>schemas/common.py</code>), which reads through the same function. Only <code>stored_class</code> and the two places that take a class a person sent, <code>create_finding</code> and <code>update_finding</code> in <code>services/findings.py</code>, call <code>FeatureClass(...)</code>. A stored assessment drops support given to an unknown class (<code>confidence._known_support</code>). An edit or a second look’s answer is compared with the class this version shows, so “Not sure” sent back for an unknown class leaves the stored class alone. The interface shows a class id its <code>/meta</code> doesn’t list as “Not sure” (<code>shownClass</code> and <code>classLabel</code> in <code>features/finding/describe.ts</code>), with the “Not sure” icon (<code>FeatureIcon</code> in <code>ui/featureIcons.tsx</code>).</li>
+<li><strong>Any other stored vocabulary</strong> is read strictly: tiers, states, strands, checks and evidence kinds among them. A new value in one of them, or a new field on a stored next step, needs a new <code>ASSESSMENT_VERSION</code> (<code>services/confidence.py</code>) or a deploy of its own first.</li>
+</ul>
+<p>The schema step widens a vocabulary’s check and never narrows one, except for a value named in <code>_DROPPED_VALUES</code> in <code>db.py</code>, whose rows it first moves to the value that replaced it (<code>_move_dropped_values</code>, <code>_sync_enum_checks</code>). A check that admits a value this version has no name for keeps it. <a href="data-model.html">Data model</a> describes the step.</p>
+<h3 id="keys-places-and-times"><a class="header" href="#keys-places-and-times">Keys, places and times</a></h3>
+<ul>
+<li>A table with a row id of its own uses <code>IdPk</code>, a <code>BIGINT</code> identity primary key (<code>models/common.py</code>). Link tables use composite keys of their foreign keys. <code>sources</code> is keyed by its text <code>key</code>, <code>released_handles</code> by its <code>citext</code> <code>handle</code>, and <code>record_cell_counts</code> by <code>(level, cx, cy, category, source_key)</code>.</li>
+<li>Public URLs use <code>findings.public_id</code>, <code>investigations.public_id</code> and <code>users.handle</code>, never a row id.</li>
+<li>All geometry is stored in EPSG:4326 (<code>SRID</code> in <code>models/common.py</code>). Distance queries cast to <code>geography</code>, and <a href="data-model.html">Data model</a> lists the indexes that make those casts indexable.</li>
+<li>Timestamps are <code>timestamptz</code> and UTC. Ruff’s <code>DTZ</code> rules refuse a datetime without a time zone. A plain date, such as evidence’s <code>occurred_on</code>, is a <code>date</code> column.</li>
+</ul>
+<h3 id="the-schema-and-deploys"><a class="header" href="#the-schema-and-deploys">The schema and deploys</a></h3>
+<p>There’s no migration history. Every deploy runs <code>fieldclub-release</code> once, before any machine is replaced (<code>release_command</code> in <code>fly.toml</code>). It runs <code>fieldclub-terrain check</code> first and stops, with the schema untouched, when that fails. Then it runs <code>python -m fieldclub.db</code>, whose <code>create_schema()</code> creates what the database lacks, on the live database while the old version still serves. Each wait for a table lock is limited to <code>SCHEMA_LOCK_TIMEOUT_MS</code>, 5 seconds. <a href="data-model.html">Data model</a> describes the steps.</p>
+<h3 id="logging"><a class="header" href="#logging">Logging</a></h3>
+<p>Code logs through <code>logging</code>, never <code>print</code>. Ruff’s <code>T20</code> rule enforces it, with <code>print</code> allowed only in the command modules (<code>ingest/cli.py</code>, <code>terrain/cli.py</code>, <code>main.py</code>, <code>db.py</code> and <code>release.py</code>). <code>fieldclub-api</code> writes every line, uvicorn’s included, through one handler whose <code>request_ids.RequestIdFilter</code> puts the request’s id in each, in the format <code>%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s</code> (<code>request_ids.LOG_FORMAT</code>), with <code>-</code> outside a request.</p>
+<h3 id="outbound-http"><a class="header" href="#outbound-http">Outbound HTTP</a></h3>
+<p>Every request to an upstream service uses the shared client from <code>fieldclub.http.get_client()</code>, which sets a timeout from <code>FIELDCLUB_HTTP_TIMEOUT_S</code> and the project’s <code>User-Agent</code>. An address that a person or a feed chose goes through <code>safe_fetch.fetch()</code>, which has its own client and refuses private and internal addresses (<a href="evidence-and-discussion.html">Evidence and discussion</a>). Caching, delays and caps on loops are each caller’s to add.</p>
+<h3 id="assertions"><a class="header" href="#assertions">Assertions</a></h3>
+<p>Code asserts what it assumes. A wrong assumption about an upstream payload fails the ingest run rather than writing bad rows, and the source checks in <code>ingest/base.py</code> assert a known reuse class.</p>
+<h3 id="code-style"><a class="header" href="#code-style">Code style</a></h3>
+<ul>
+<li><strong>Backend.</strong> Ruff with a line length of 110 and the rule sets listed in <code>pyproject.toml</code>, ruff’s formatter, and pyright in <code>standard</code> mode over <code>src</code> and <code>tests</code>. pytest treats a warning as a failure (<code>filterwarnings = ["error"]</code>) and deselects the <code>live</code> marker by default.</li>
+<li><strong>Frontend.</strong> <code>tsconfig.json</code> targets ES2022 with Node16 modules and resolution, so relative imports name their <code>.js</code> file. It turns on <code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>noUnusedLocals</code>, <code>noUnusedParameters</code> and <code>verbatimModuleSyntax</code>. Biome lints and formats. The build has no source maps, and MapLibre and React get chunks of their own (<code>vite.config.ts</code>).</li>
+<li>Copy and docs are in British English. Docs follow <a href="../prose-style.html">the prose style</a>.</li>
+</ul>
+<h2 id="licence"><a class="header" href="#licence">Licence</a></h2>
+<p>The project’s own code and documents are under the GNU Affero General Public License, version 3 only (<a href="decisions/0026-the-code-is-published-under-the-agpl-version-3.html">Decision 0026</a>). The text is in <code>LICENSE</code>, both <code>backend/pyproject.toml</code> and <code>frontend/package.json</code> declare <code>AGPL-3.0-only</code>, and the about page says so. <a href="../../README.html#licence"><code>README.md</code></a> carries the copyright line, “the OpenAntiquity contributors”, and the three things outside the licence:</p>
+<ul>
+<li>What people add on the site is published under CC BY 4.0 (<code>CONTRIBUTION_LICENCE</code> in <code>vocab.py</code>). <code>/meta</code> serves it, and the finding and investigation exports state it.</li>
+<li>Data from other publishers keeps its publisher’s licence, the test fixtures included. The lost villages fixture is CC BY-NC-SA 4.0.</li>
+<li>The terrain views reimplement the Relief Visualization Toolbox, under Apache-2.0, which <code>terrain/visualise.py</code> credits.</li>
+</ul>
+<p>OpenAntiquity is a non-commercial service (<a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004</a>). Every source records a reuse class, <code>open</code>, <code>share_alike</code>, <code>non_commercial</code> or <code>link_only</code> (<code>SourceReuse</code> in <code>vocab.py</code>, the <code>sources.reuse</code> column), which a connector must give up front (<code>ingest/base.py</code>). A record is served with its source’s licence, attribution and reuse class (<code>SourceRef</code> in <code>schemas/records.py</code>), and an investigation’s exports give each record’s source licence and attribution (<code>services/investigation_exports.py</code>). <a href="records.html">Records</a> describes the credits shown beside the map.</p>
+<h2 id="hosting"><a class="header" href="#hosting">Hosting</a></h2>
+<p>The deployed system is described in <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, the deployment runbook: the Fly apps and machines, the database, the buckets, the secrets, how a deploy and a rollback run, and what the service costs. The reasons are in <a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018</a> and <a href="decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.html">Decision 0025</a>.</p>
+<p>The deploys and the issue agent run on tokens kept as secrets in GitHub’s environments. <code>infra/credentials.toml</code> records when each expires, or why it has no date. <code>.github/workflows/credential-check.yml</code> runs <code>infra/credential_issue.py</code> every morning, with the workflow’s own token and no secret, and keeps one issue open, labelled <code>credential-expiring</code>, while a dated credential expires within 21 days or has expired. <code>tests/infra/test_credential_issue.py</code> fails when a workflow names a secret the file doesn’t list. <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “Credentials that expire”, says what to do when the issue appears.</p>
+<h2 id="the-docs-as-a-site"><a class="header" href="#the-docs-as-a-site">The docs as a site</a></h2>
+<p><code>uv run docs/scripts/build-book.py</code> builds the docs as a site with <a href="https://rust-lang.github.io/mdBook/">mdBook</a>. It copies <code>docs/</code> and the root documents into <code>.book/src</code>, laid out as they are in the repository, writes the sidebar there as <code>SUMMARY.md</code>, renders each diagram there with d2, and has mdBook write the site to <code>.book/html</code>. The root documents are those <code>doctool.py</code> names in <code>ROOT_DOCS</code>, and <code>SECURITY.md</code>, which that list lacks (<code>SITE_ROOT_DOCS</code>). Git ignores <code>.book/</code>. A build needs <code>mdbook</code> on the <code>PATH</code>. It has been run with mdBook 0.5.2 on a laptop, and CI’s Docs job installs mdBook 0.5.4 for the tests that build a site (<a href="testing.html#ci">Testing</a>). Once the docs hold a diagram, a build needs <a href="https://d2lang.com">d2</a> on the <code>PATH</code> too. It has been run with d2 0.9.0, which CI’s Docs job installs. The linter and <code>--check</code> need neither. <code>mdbook serve</code> works once a build has run. A Rust code block gets no Run button.</p>
+<ul>
+<li><strong><code>docs/nav.toml</code> is the sidebar: a reading order, not the directory tree.</strong> A directory named there brings every page in it, so a new decision, spike, plan, handoff or source page needs no entry. A new page anywhere else does. A title in the sidebar is cut to 72 characters, at a space, with an ellipsis.</li>
+<li><strong>A link out of the site still leads somewhere.</strong> A link to a folder goes to that folder’s <code>README.md</code> when the site has one. A link to anything else the site doesn’t hold goes to GitHub at <code>--ref</code>: code, <code>LICENSE</code>, <code>infra/README.md</code>, <code>curve-vectors.json</code> and the JSON work-lists in <code>docs/sources/worklists/</code>. The site holds the markdown pages and raster images under <code>docs/</code>, and the SVG the build renders for each diagram. Templates, hidden files such as <code>.gitkeep</code>, and <code>docs/scripts/</code> are left out.</li>
+<li><strong>A diagram is a D2 file the build renders</strong> (<a href="decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.html">Decision 0058</a>). It is a <code>.d2</code> file under <code>docs/</code> whose name doesn’t start with <code>_</code>, kept by convention in <code>docs/architecture/diagrams/</code> as the owner’s tortok repository keeps them. A file there whose name starts with <code>_</code> is a shared piece that diagrams import with <code>...@_name</code>. To add one, write <code>docs/architecture/diagrams/&lt;name&gt;.d2</code> and show it in a page as an image whose target is <code>&lt;name&gt;.svg</code> from where the page is, such as <code>diagrams/&lt;name&gt;.svg</code> from an area doc, with text that says what it shows, since GitHub shows a broken image there. The prose has to stand without it. A diagram is one board: one with <code>layers</code>, <code>scenarios</code> or <code>steps</code> fails the build, since d2 writes a folder of SVGs for it in place of <code>&lt;name&gt;.svg</code>. <code>doctool.py lint</code> lets the link to a diagram stand when the <code>.d2</code> is beside it, and no SVG is committed. To see one while writing it, render it outside the repository, as <code>d2 --layout=elk x.d2 /tmp/x.svg</code>. The build copies every <code>.d2</code> and image under <code>docs/</code> into a temporary folder, each read as a page is, and runs d2 on the copies once for each diagram, by its full path, with <code>--layout=elk</code>, tortok’s three ELK flags and <code>--bundle=false</code>, an environment of <code>PATH</code> and <code>HOME</code> alone, and 60 seconds for each. An icon or a picture in a diagram is a file under <code>docs/</code>, named by a path relative to the diagram, which d2 embeds. A link in a diagram is kept as written, and isn’t followed from a page, which shows the diagram as an image. d2 writes into a second temporary folder, and each SVG reaches <code>.book/src</code> beside where its source is only once every diagram has rendered and passed the check below. A diagram that doesn’t compile, an icon whose file isn’t among the copies, a missing d2 and a render over 60 seconds each fail the build and name the diagram. A <code>.d2</code> file outside <code>docs/</code> isn’t rendered, so a link to its SVG passes the linter and fails a full build. No <code>.d2</code> file and no SVG from the source reaches the site.</li>
+<li><strong><code>--title</code> gives one build another title.</strong> It takes one line of at most 72 printable characters, and mdBook is given it as a JSON string, so it is never read as anything but text. CI’s Docs job uses it to name the pull request in a preview. Without it the title is <code>book.toml</code>’s.</li>
+<li><strong><code>--source</code> builds another tree’s documents with this checkout’s script and settings, and <code>--out</code> moves <code>.book/</code>.</strong> The script’s docstring is the one statement of the contract for both: what is read from the source, what mdBook is given, and which folders a build may clear. <a href="decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html">Decision 0051</a>, since superseded, gives the reasons for both.</li>
+</ul>
+<h3 id="what-the-check-refuses"><a class="header" href="#what-the-check-refuses">What the check refuses</a></h3>
+<p><code>uv run docs/scripts/build-book.py --check</code> runs every check below and needs no mdBook. CI runs it beside the linter (<a href="testing.html">Testing</a>). A build runs the same checks before mdBook does. It fails, naming each offender, on:</p>
+<ul>
+<li>a page that has no place in <code>docs/nav.toml</code>, or has two, and a title there or a page’s own title that isn’t a line of printable text;</li>
+<li>a symbolic link anywhere among what the build would copy, or anything that is neither a regular file nor a folder;</li>
+<li>a page with another hard link, which git can’t store and so can only have been planted;</li>
+<li>a name under <code>docs/</code> that isn’t letters and digits of any script, <code>-</code>, <code>_</code> and <code>.</code>, or that starts with <code>-</code>. A name that starts with <code>.</code> is skipped;</li>
+<li>a file the site carries over 1 MB, more than 5,000 files and folders under <code>docs/</code>, hidden ones included, or a folder more than 32 deep, at the first one over;</li>
+<li>a link or image whose address isn’t a fragment, a relative path, or an <code>http</code>, <code>https</code> or <code>mailto</code> address, read with its entities decoded, or that holds a space, a control character or a backslash. This reads links with <code>doctool.py</code>’s regular expressions, and is an early warning for authors: mdBook’s parser reads links these miss, such as one whose text holds nested brackets or a reference defined inside a quote or a list;</li>
+<li>raw HTML outside code: a <code>&lt;</code> followed by a letter, <code>/</code>, <code>!</code> or <code>?</code>. An autolink to an <code>http</code>, <code>https</code> or <code>mailto</code> address and a closed HTML comment are allowed;</li>
+<li>a <code>--ref</code> with a character outside letters, digits, <code>.</code>, <code>_</code>, <code>-</code> and <code>/</code>, or an empty, <code>.</code> or <code>..</code> segment.</li>
+</ul>
+<p>A full build also checks each SVG d2 wrote before the site carries it, and fails, naming the diagram, on one over 1 MB or not UTF-8, one with a <code>script</code> element, one with an attribute whose name begins <code>on</code>, one with an <code>href</code> or <code>xlink:href</code> that begins <code>javascript:</code> once its entities are decoded, its white space and control characters removed and its letters lowercased, and one with an <code>image</code> whose <code>href</code> or <code>xlink:href</code> isn’t a <code>data:</code> address, such as an icon named by a web address. It reads the SVG with Python’s parser of HTML, as it reads the built pages, so it is a guard on what d2 0.9.0 was seen to write and not a parser of SVG. Opened at its own address an SVG is a document, and a browser runs what it holds.</p>
+<p>Every ASCII punctuation character in a sidebar title is escaped. A file the site carries is read only if it has one name, so an image with another hard link fails the build when it is read.</p>
+<p>After mdBook has run, a build also fails, and removes the site it wrote, on a page that wasn’t rendered, on a relative link that leads to no file in the site, and on any <code>href</code>, <code>src</code>, <code>srcset</code>, <code>action</code>, <code>formaction</code>, <code>xlink:href</code> or <code>poster</code> in a built page that a browser would read as anything but a relative path, a fragment or an <code>http</code>, <code>https</code> or <code>mailto</code> address. That check of the built pages is the guarantee for links. Only a full build makes it, and <code>--check</code> doesn’t. CI’s Docs job runs the tests that build small sites with mdBook, but doesn’t build the docs themselves, so it doesn’t make that check of the real pages yet.</p>
+<p><code>infra/preview_pr.py</code>’s <code>is_document</code> answers a different question: whether a changed file can change the app’s image. It isn’t this list.</p>
+<h3 id="what-the-build-doesnt-guard-against"><a class="header" href="#what-the-build-doesnt-guard-against">What the build doesn’t guard against</a></h3>
+<p>The raw HTML check is for authors. It reads a page through <code>doctool.py</code>’s mask of code, which isn’t mdBook’s parser, so a page can be written that passes it and still puts HTML and script in the site, in a <code>&lt;script&gt;</code> element or an event attribute that no address check sees. mdBook passes raw HTML through. Links are checked in the built pages, but only by a full build, and CI doesn’t build the docs themselves. The build is safe to run over a stranger’s documents, but its output isn’t yet safe to publish from one. d2 opens any file a diagram’s import or icon names by an absolute path, or by enough <code>..</code> to leave the temporary folder, so the copies bound what the builder reads and not what d2 does. <a href="../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html">Publish the docs site and a preview for each pull request</a> holds that boundary and the other open points.</p>
+<p>The comments in <code>book.toml</code> and <code>docs/nav.toml</code> and the script’s docstring say how each step works. <code>backend/tests/docs/test_build_book.py</code> tests the script, and <code>test_build_book_diagrams.py</code> beside it its diagrams. Its tests that build a site skip where mdBook isn’t installed, and those that render a diagram where d2 isn’t. CI’s Docs job installs both and sets <code>DOCS_REQUIRE_MDBOOK=1</code> and <code>DOCS_REQUIRE_D2=1</code>, so there they run, and fail if either is missing.</p>
+<h3 id="publishing"><a class="header" href="#publishing">Publishing</a></h3>
+<p><code>.github/workflows/docs-site.yml</code> publishes <code>main</code>’s site on GitHub Pages, served from the root of the <code>gh-pages</code> branch at <code>https://robtaylor.github.io/openantiquity/</code> (<a href="decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a>). Its job <code>publish</code> runs on every push to <code>main</code> and by hand, with no <code>paths</code> filter. It holds <code>contents: write</code> and <code>pull-requests: read</code> and nothing more, runs only when the ref is <code>main</code> and the event isn’t <code>workflow_run</code>, and checks out <code>main</code> by name. It installs mdBook and d2 with copies of the Docs job’s steps, builds with <code>build-book.py --ref main</code>, which renders <code>main</code>’s diagrams, asks GitHub for the hundred closed pull requests most recently updated, and runs <code>bash docs/scripts/publish-site.sh site .book/html</code> as <code>github-actions[bot]</code>. That build is a full one, so it makes the check of links in the built pages that CI doesn’t, and a build that fails publishes nothing. A newer run of <code>publish</code> on the same ref cancels an older one. That rule is the job’s and not the workflow’s, so the end of a CI run cancels no publish. The workflow’s second job, <code>preview</code>, publishes a pull request’s docs (<a href="#docs-previews">Docs previews</a>).</p>
+<p><code>publish-site.sh</code> is the script of the owner’s tortok repository, with the comment that names its tests and one change to how it stages a site. Staging is two commands, each of which stops the script when it fails, and it ignores the checkout’s sparse settings. In tortok’s, both commands share one command substitution, so when git refuses a file the script goes on and publishes what was staged, and from a sparse checkout it leaves out every path outside the cone. <code>site &lt;dir&gt;</code> puts a built site at the branch’s root and keeps whatever is under <code>pr-preview/</code>. It refuses a site with no <code>index.html</code> or with a <code>pr-preview</code> of its own, writes <code>.nojekyll</code>, and pushes nothing when the branch already holds the same tree. The branch is one commit with no history. Each attempt builds its commit in a temporary index on the branch as just fetched, and pushes it with <code>--force-with-lease</code> on that commit. When the branch has moved, it tries again, up to ten times. It makes the branch when there is none. <code>preview &lt;number&gt; &lt;dir&gt;</code> and <code>remove &lt;number&gt;</code> write and take away <code>pr-preview/pr-&lt;number&gt;/</code>, for the <code>preview</code> job. Whatever it is run to do, it also takes away the preview of each pull request named in <code>PREVIEW_CLOSED</code>, in the same push. Both jobs fill that with the closed pull requests GitHub listed, and when GitHub lists none the step says so and the publish goes on without it.</p>
+<p><code>backend/tests/docs/test_publish_site.py</code> runs the script against bare repositories made in the test, and <code>backend/tests/infra/test_docs_site_workflow.py</code> reads the workflow. Publishing rests on two settings on GitHub, made by hand on 2026-12-15: <code>gh-pages</code> left out of the branch ruleset, and Pages turned on for the branch’s root. <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “The docs site”, says how, and how to check the site and turn it off.</p>
+<h3 id="docs-previews"><a class="header" href="#docs-previews">Docs previews</a></h3>
+<p>A pull request from a branch of this repository that changes the docs gets a preview of the whole docs site at <code>https://robtaylor.github.io/openantiquity/pr-preview/pr-&lt;number&gt;/</code> (<a href="decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a>). The pull request’s own builder builds it, and a job from <code>main</code> decides whether to publish it and publishes it. A preview waits for the whole of CI’s run: about a minute for a change to documents alone, and twenty minutes or more when the suites run, which a change to the builder or to <code>book.toml</code> makes them do.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="diagrams/docs-preview.svg" alt="How a pull request’s docs preview is built, published and taken away: CI’s Docs job builds the site with the pull request’s own build-book.py and saves it as the artifact docs-site; when CI’s run ends, the preview job of docs-site.yml, taken from main, decides from GitHub’s record to publish, to remove or to do nothing; to publish, it fetches the artifact, checks it and writes it under pr-preview/pr-N/ on the gh-pages branch; to remove, which it does when the pull request no longer changes the docs, it takes that preview away; either way one comment on the pull request gives the preview’s address or says it was taken away"><span class="img-wrapper"><img src="diagrams/docs-preview.svg" alt="How a pull request’s docs preview is built, published and taken away: CI’s Docs job builds the site with the pull request’s own build-book.py and saves it as the artifact docs-site; when CI’s run ends, the preview job of docs-site.yml, taken from main, decides from GitHub’s record to publish, to remove or to do nothing; to publish, it fetches the artifact, checks it and writes it under pr-preview/pr-N/ on the gh-pages branch; to remove, which it does when the pull request no longer changes the docs, it takes that preview away; either way one comment on the pull request gives the preview’s address or says it was taken away"></span></label></p>
+<ul>
+<li><strong>CI builds the site.</strong> On a pull request’s run and on a review’s run, the Docs job’s last two steps build the docs from the checkout the job has, with <code>build-book.py --ref &lt;head commit&gt; --title "OpenAntiquity (pull request &lt;number&gt;)"</code>, and save <code>.book/html</code> as the artifact <code>docs-site</code>, kept for a day. They run whether or not the docs changed, and the build renders the pull request’s diagrams with the pull request’s own builder, in a job whose token only reads. CI’s gate runs the Docs job for a review only when the owner’s go-ahead names the head of a pull request whose head or base branch is under <code>claude/</code> (<a href="testing.html#ci">Testing</a>), so that is the one review whose run has a site to publish.</li>
+<li><strong><code>preview</code> starts when CI’s run ends</strong>, whatever its conclusion, on <code>workflow_run</code>. GitHub runs <code>main</code>’s copy of the workflow for that event. The job acts only for a run a pull request or a review started from a branch of this repository whose record names a pull request, and for a review’s run only when the repository’s owner sent the review and started that attempt. It holds <code>contents: write</code>, <code>actions: read</code>, <code>pull-requests: write</code> and <code>pages: read</code>, with no environment and no secret, and checks out <code>main</code>.</li>
+<li><strong><code>main</code>’s <code>infra/docs_preview.py plan</code> decides</strong>, from GitHub’s record and from nothing the pull request wrote. It counts the pull request only when GitHub lists it as the one open pull request into <code>main</code> from this repository with the run’s head commit. A file builds the site when it is under <code>docs/</code> or <code>theme/</code>, is <code>book.toml</code>, or is a Markdown file at the top of the repository, and a list of changed files that GitHub may have cut short counts as a change. When no changed file builds the site, a preview the pull request has is taken away, and a pull request with none is left alone. Otherwise, for a pull request’s run the site is published only when the pull request’s author, whoever started the run and whoever started that attempt are all maintainers, and for a review’s run only on a maintainer’s go-ahead that names the head. Those two rules and who is a maintainer are <code>preview_pr.py</code>’s, as the app’s previews use them. Last, CI’s run must hold an unexpired artifact <code>docs-site</code>. Any doubt publishes nothing.</li>
+<li><strong>The built site is data.</strong> It is fetched only once <code>plan</code> has said to publish, into the runner’s temporary space and never the checkout. <code>docs_preview.py check</code> refuses it unless it holds regular files and folders alone, no name that begins <code>.git</code>, at most 5,000 files and 100 MB in all, and an <code>index.html</code> at its top. Nothing in it is run, put on the <code>PATH</code> or read as settings.</li>
+<li><strong><code>publish-site.sh preview &lt;number&gt; &lt;dir&gt;</code> publishes it</strong>, and <code>docs_preview.py comment</code> writes one comment on the pull request as <code>github-actions[bot]</code>, giving the preview’s address and the head commit it was built for. Later runs edit that comment. The address is the Pages site’s own, read from GitHub.</li>
+<li><strong>A preview goes</strong> at the first publish, of <code>main</code>’s site or of any preview, that finds its pull request among the closed ones GitHub lists. For a merge that is the publish the push to <code>main</code> starts, provided GitHub lists the pull request as closed by then. It also goes when a later run finds that the pull request no longer changes the docs, and the comment then says so. Nothing runs on the close itself.</li>
+<li><strong>A preview stays as it was when the head moves on and the new head publishes none</strong>, such as a further push to an agent’s branch that waits for a go-ahead. Its comment names the commit it was built for.</li>
+<li><strong>A fork’s pull request gets no preview and no comment.</strong></li>
+</ul>
+<p><code>backend/tests/infra/test_docs_preview.py</code> runs <code>docs_preview.py</code> against a stand-in <code>gh</code> and folders made in the test. <code>test_docs_site_workflow.py</code> and <code>test_ci_workflow.py</code> read the two workflows (<a href="testing.html#ci">Testing</a>). <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “The docs site”, says how to read a run that published nothing and how to take a preview away by hand.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The settings are tested in <code>backend/tests/test_config.py</code>, the errors in <code>test_errors.py</code>, the schema step in <code>test_db.py</code>, the release in <code>test_release.py</code>, the app factory in <code>test_main.py</code>, the shared client in <code>test_http.py</code>, the vocabularies in <code>test_vocab.py</code>, and request ids in <code>test_request_ids.py</code>. <code>test_stored_class_is_never_read_strictly.py</code> fails on any strict read of a stored class and gives every response model’s class field a class from a later version. <code>tests/infra/test_fly_config.py</code> loads the settings from <code>fly.toml</code>, <code>infra/fly/jobs.toml</code> and <code>infra/fly/preview.toml</code> as a Fly machine would see them.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>Python 3.12 only (<code>&gt;=3.12,&lt;3.13</code>).</li>
+<li>The settings load once per process. A change to the environment needs <code>reset_settings()</code> or a restart.</li>
+<li><code>FIELDCLUB_ENV_FILE</code> works only as a real environment variable, never inside a <code>.env</code> file.</li>
+<li>The rate limits and the event stream’s limits are counted in each process, not across machines.</li>
+<li>Only activity kinds, next steps, moderation log rows and feature classes tolerate a value from a later version. A new value in any other stored vocabulary needs a deploy of its own first.</li>
+<li>A vocabulary check is never narrowed except by a value named in <code>_DROPPED_VALUES</code>.</li>
+<li>A renamed response model changes the generated client, so <code>pnpm gen:api</code> has to run in the same change.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Settings and their checks</td><td><code>backend/src/fieldclub/config.py</code></td></tr>
+<tr><td>The error hierarchy and handlers</td><td><code>backend/src/fieldclub/errors.py</code></td></tr>
+<tr><td>Engine, sessions and the schema step</td><td><code>backend/src/fieldclub/db.py</code></td></tr>
+<tr><td>The app factory and commands</td><td><code>backend/src/fieldclub/main.py</code>, <code>release.py</code>, <code>backend/pyproject.toml</code></td></tr>
+<tr><td>Stored vocabularies and <code>stored_class</code></td><td><code>backend/src/fieldclub/vocab.py</code>, <code>schemas/common.py</code></td></tr>
+<tr><td>Passing over later activity kinds, next steps and log rows</td><td><code>services/feed.py</code>, <code>services/confidence.py</code>, <code>services/moderation.py</code></td></tr>
+<tr><td>The shared outbound client</td><td><code>backend/src/fieldclub/http.py</code></td></tr>
+<tr><td>The public name and its reserved handles</td><td><code>fieldclub/__init__.py</code>, <code>config.py</code>, <code>auth/cookies.py</code>, <code>auth/handles.py</code>, <code>fly.toml</code></td></tr>
+<tr><td>The licence</td><td><code>LICENSE</code>, <code>README.md</code>, <code>backend/pyproject.toml</code>, <code>frontend/package.json</code></td></tr>
+<tr><td>Credential expiry: the record of dates and the daily check</td><td><code>infra/credentials.toml</code>, <code>infra/credential_issue.py</code>, <code>infra/kept_issue.py</code>, <code>.github/workflows/credential-check.yml</code></td></tr>
+<tr><td>The docs as a site: its build, its sidebar, the sidebar’s check in CI, and the workflow and scripts that publish <code>main</code>’s site and a pull request’s preview</td><td><code>book.toml</code>, <code>docs/nav.toml</code>, <code>docs/scripts/build-book.py</code>, <code>docs/scripts/site.css</code>, <code>docs/scripts/publish-site.sh</code>, <code>infra/docs_preview.py</code>, <code>.github/workflows/ci.yml</code>, <code>.github/workflows/docs-site.yml</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Removing Terraform (<a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018</a>, point 6)</td><td><code>infra/terraform/</code>, <code>bootstrap.sh</code> and <code>add-defra-secrets.sh</code> are still in the repository, CI still checks the Terraform, and <code>config.py</code> still checks for Cloud Run</td><td><a href="../plans/v1-england.html">Plan: v1 England</a>, WS8. The checklist is in <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “Taking the Google project down”</td></tr>
+<tr><td>Taking down the Google Cloud project (Decision 0018, point 10)</td><td>The project <code>fieldclub-uk</code> still runs the service and its jobs, held back from the public</td><td><a href="../plans/v1-england.html">Plan: v1 England</a>, WS8; the steps are in <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “Taking the Google project down”</td></tr>
+<tr><td>The copyright holder</td><td>The copyright line names the contributors until an operating entity is chosen</td><td><a href="../plans/owner-actions.html">Owner actions</a>, WS14</td></tr>
+<tr><td>The docs site on GitHub, and previews (<a href="decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a>)</td><td><code>main</code>’s site has been live since 2026-12-15 (points 1 to 4). A pull request’s preview is built as <a href="decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a> says, which is proposed, and has been on <code>main</code> since 2026-12-18. Seen on GitHub that day: that GitHub starts the workflow when CI’s run ends, with neither job acting for a push to <code>main</code>, a maintainer’s preview published with its comment, on pull request 68, and a merged pull request’s preview taken away by the publish its landing push started, on pull request 106. Not seen there: a preview taken away because its pull request stopped changing the docs, a go-ahead’s preview, a fork’s run, and a run with no artifact. Diagrams (point 10) are rendered and checked by the build, and d2 is installed in CI’s Docs job and in <code>publish</code>, as <a href="decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.html">Decision 0058</a> says, which is proposed, and have been on <code>main</code> since 2026-12-18. Seen on GitHub that day: the step taking <code>d2-v0.9.0/bin/d2</code> from the archive it had checked, and d2 printing <code>v0.9.0</code>, in under a second in both jobs, a diagram in a preview, on pull request 107, and the same diagram in <code>main</code>’s site, whose <code>publish</code> took 18 seconds, within the 9 to 20 of the three before it. Not seen there: a diagram that fails a build. Not seen on GitHub for <code>main</code>’s site: a failed build, a run started again, a run started by hand, and a push that leaves the docs as they were</td><td><a href="../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html">Publish the docs site</a>, WS1’s exit criteria, and WS2’s and WS3’s for previews</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/archive/0001-synchronous-endpoints.html">Decision 0001 — Plain synchronous endpoints</a>, superseded by Decision 0048</li>
+<li><a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004 — Field Club is non-commercial</a></li>
+<li><a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own</a></li>
+<li><a href="decisions/0017-the-public-name-is-open-antiquity-and-internal-identifiers-stay-fieldclub.html">Decision 0017 — The public name is OpenAntiquity and internal identifiers stay fieldclub</a></li>
+<li><a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018 — Hosting moves to Fly.io with Managed Postgres and Tigris</a></li>
+<li><a href="decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.html">Decision 0025 — Spend on Fly is watched by hand each week and bounded by limits</a></li>
+<li><a href="decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045 — A maintainer’s pull request gets a preview at one of ten fixed addresses, with a database forked from a nightly copy of the live one</a></li>
+<li><a href="decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055 — A maintainer’s go-ahead review naming the head starts a preview and CI, and the preview label is retired</a>, which <code>infra/preview_pr.py</code> follows for a push and for a review.</li>
+<li><a href="decisions/0052-github-deploys-the-jobs-app-with-a-deploy-token-of-its-own-after-the-site.html">Decision 0052 — GitHub deploys the jobs app with a deploy token of its own, after the site</a></li>
+<li><a href="decisions/0054-a-push-that-changes-only-documents-since-the-commit-a-preview-serves-keeps-that-preview.html">Decision 0054 — A push that changes only documents since the commit a preview serves keeps that preview</a>, which <code>.github/workflows/preview.yml</code> follows in its <code>slots</code> job.</li>
+<li><a href="decisions/0026-the-code-is-published-under-the-agpl-version-3.html">Decision 0026 — The code is published under the AGPL version 3</a></li>
+<li><a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033 — A version passes over stored values a later one added</a></li>
+<li><a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035 — A version reads a stored class it has no name for as not sure</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 26 to 28</li>
+<li><a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one</a></li>
+<li><a href="decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html">Decision 0051 — The docs site is built by main’s script and settings, and a pull request’s documents are data</a>, superseded by Decision 0056</li>
+<li><a href="decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056 — The docs site is served from a gh-pages branch, and a pull request’s own builder builds its preview for a job from main to publish</a></li>
+<li><a href="decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057 — A pull request’s docs preview is built in CI’s Docs job and published by the docs site’s workflow when CI’s run ends</a>, proposed and not built</li>
+<li><a href="decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.html">Decision 0058 — The build renders D2 diagrams itself, and a rendered SVG is the only SVG the site carries</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/README.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/interface.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/README.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/interface.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

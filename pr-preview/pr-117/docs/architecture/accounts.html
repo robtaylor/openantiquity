@@ -1,0 +1,526 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Accounts and drafts - OpenAntiquity (pull request 117)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-5d0cd548.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0c216d34.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 117)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="accounts-and-drafts"><a class="header" href="#accounts-and-drafts">Accounts and drafts</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>Anyone can read everything public without signing in. Every write needs a session, and every session belongs to a real account: there are no guest accounts (<a href="decisions/0002-accounts-required-to-save.html">Decision 0002</a>). This doc covers signing in by provider and by emailed link, sessions, the welcome step and the minimum age, handles and display names, changing and deleting an account, people’s pages, the interface’s session, and the drafts that carry signed-out work through a sign-in. The backend’s code is <code>backend/src/fieldclub/auth/</code> with its routes in <code>api/auth.py</code>, and people’s pages are <code>api/users.py</code> and <code>services/people.py</code>. The interface’s is <code>frontend/src/features/account/</code>, <code>features/drafts/</code> and <code>features/people/</code>. The <code>users</code>, <code>auth_identities</code>, <code>user_sessions</code>, <code>magic_links</code> and <code>released_handles</code> tables are described in <a href="data-model.html">Data model</a>. The <code>X-OpenAntiquity-Client</code> header every write must carry, paging and the general rate limits are <a href="api.html">API</a>’s. Bans and roles are <a href="moderation.html">Moderation</a>’s.</p>
+<h2 id="who-may-do-what"><a class="header" href="#who-may-do-what">Who may do what</a></h2>
+<p><code>auth/deps.py</code> holds the FastAPI dependencies every route uses to know who is asking.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Dependency</th><th>Gives</th><th>Refuses</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OptionalUser</code></td><td>The signed-in user, or <code>None</code></td><td>Never. A banned user is <code>None</code></td></tr>
+<tr><td><code>CurrentUser</code></td><td>The signed-in user</td><td>401 <code>unauthorised</code> when nobody is signed in, 403 <code>banned</code> for a banned account</td></tr>
+<tr><td><code>Contributor</code></td><td>The user once the welcome step is done</td><td>403 <code>onboarding_required</code>, or 403 <code>below_minimum_age</code></td></tr>
+<tr><td><code>require_role(...)</code></td><td>The user if they hold one of the roles</td><td>403 <code>forbidden</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Every route that stores a contribution takes <code>Contributor</code>. A deleted account’s sessions resolve to nothing, so it is signed out everywhere. Resolving a session that hasn’t been touched for an hour (<code>TOUCH_INTERVAL</code>) extends it, commits, and sends the cookie again with a fresh <code>FIELDCLUB_SESSION_DAYS</code> lifetime. Near the maximum the browser’s copy outlives the server’s session, which then resolves to nothing.</p>
+<p>The caller’s address comes from <code>client_ip</code>, described in <a href="api.html">API</a>.</p>
+<h2 id="signing-in-with-a-provider"><a class="header" href="#signing-in-with-a-provider">Signing in with a provider</a></h2>
+<p>Sign-in is by provider, with no passwords. Google, Apple, Microsoft, Facebook and OpenStreetMap are offered, and an emailed one-time link is the fallback. A provider is offered only when every setting it needs is present (<code>OAuthProvider.is_configured</code>), and the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> lists every provider with <code>enabled</code> (<code>auth/providers.py</code>, <code>provider_statuses</code>). Every provider runs a server-side authorisation-code flow with <code>state</code> and PKCE S256 (Decision 0002).</p>
+<h3 id="the-flow"><a class="header" href="#the-flow">The flow</a></h3>
+<ol>
+<li><strong>Start.</strong> <code>GET /auth/oauth/{provider}/start?next=</code> checks <code>next</code> (see <a href="#where-a-sign-in-lands">Where a sign-in lands</a>), makes a fresh <code>state</code>, OpenID Connect <code>nonce</code> and a 64-character PKCE verifier (<code>auth/flow.py</code>, <code>new_flow</code>), and redirects 302 to the provider.</li>
+<li><strong>The flow cookie.</strong> The state, nonce, verifier, provider and <code>next</code> travel in <code>openantiquity_oauth</code>, an HMAC-signed, HttpOnly cookie that lasts ten minutes (<code>FLOW_LIFETIME_S = 600</code>). Its key is derived from <code>FIELDCLUB_SECRET_KEY</code>. It is signed, not encrypted, and is at most 3,800 characters (<code>MAX_COOKIE_LENGTH</code>). It is scoped to the provider’s callback path, <code>/api/v1/auth/oauth/{provider}/callback</code>.</li>
+<li><strong>Callback.</strong> The provider returns by GET, or for Apple by a cross-site POST (<code>response_mode=form_post</code>). The callback refuses with <code>state_mismatch</code> unless the cookie is valid, is for this provider, and its <code>state</code> matches. It then completes the provider’s exchange, finds or makes the account (<code>signin.user_for_identity</code>), starts a session and redirects 303 to <code>next</code> on this site. Every outcome is a redirect, and every callback to a provider that is offered clears the flow cookie.</li>
+<li><strong>Apple.</strong> Apple’s POST can’t carry the client header, so <code>POST /api/v1/auth/oauth/apple/callback</code> is the one path exempt from it, for POST only (<code>oauth.FORM_POST_CALLBACK_PATHS</code>, <code>CLIENT_HEADER_EXEMPT</code> in <code>main.py</code>). Its flow cookie is SameSite=None and Secure. The session cookie is SameSite=Lax and doesn’t reach that POST, so the flow also holds the SHA-256 of the session the browser presented at the start (<code>presented_session</code>), and the callback ends that session too.</li>
+</ol>
+<p>Every sign-in, by any route, issues a new session and ends any session the browser presented (<code>signin.begin_session</code>). A session token planted before sign-in never becomes a signed-in one.</p>
+<h3 id="the-providers"><a class="header" href="#the-providers">The providers</a></h3>
+<p>Google, Microsoft, Apple and OpenStreetMap go through one OpenID Connect client (<code>auth/oidc.py</code>). It caches each provider’s discovery document and key set for a day, fetches the key set again when a token names an unknown key at most once a minute (<code>JWKS_MIN_REFRESH_S = 60</code>), and accepts only RS256 and ES256 signatures (<code>ALLOWED_ALGORITHMS</code>). It checks <code>iss</code>, <code>aud</code>, <code>azp</code>, <code>exp</code> and <code>iat</code> with a minute’s leeway, and the flow’s <code>nonce</code>. Facebook is plain OAuth 2 with a profile call signed by <code>appsecret_proof</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Provider</th><th>Asks for</th><th>Name from</th><th>Address counts as verified</th></tr>
+</thead>
+<tbody>
+<tr><td>Google</td><td><code>openid email profile</code></td><td><code>name</code></td><td>When <code>email_verified</code> is true</td></tr>
+<tr><td>Microsoft</td><td><code>openid email profile</code></td><td><code>name</code></td><td>Only with the domain-owner flag <code>xms_edov</code>. The issuer is the tenant template filled from the token’s <code>tid</code></td></tr>
+<tr><td>Apple</td><td><code>name email</code></td><td>The <code>user</code> form field, sent on the first sign-in only</td><td>When <code>email_verified</code> is true or <code>"true"</code>. Only the identity token’s address is read, never the form’s</td></tr>
+<tr><td>OpenStreetMap</td><td><code>openid</code></td><td><code>preferred_username</code></td><td>Never: no address is asked for</td></tr>
+<tr><td>Facebook</td><td><code>public_profile email</code>, then the fields <code>id,name,email</code> from the profile call</td><td><code>name</code></td><td>Never</td></tr>
+</tbody>
+</table>
+</div>
+<p>Apple’s client secret is an ES256 token signed with <code>FIELDCLUB_APPLE_PRIVATE_KEY</code>, lasting five minutes (<code>apple_client_secret</code>). No picture is asked for, read or stored, and no response carries one (<a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020</a>). <code>users.avatar_url</code> is never written except to empty it, which every sign-in does. The page’s <code>Content-Security-Policy</code> names no provider’s image host (<code>security.py</code>).</p>
+<h3 id="finding-or-making-the-account"><a class="header" href="#finding-or-making-the-account">Finding or making the account</a></h3>
+<p><code>signin.user_for_identity</code> decides whose account a provider identity signs in to:</p>
+<ol>
+<li>An identity already known by provider and subject signs in its account.</li>
+<li>Otherwise, when the provider asserts a verified address and an account holds that address verified, the identity is linked to that account.</li>
+<li>Otherwise a new account is made (<code>accounts.create_user</code>) with a generated handle and the provider’s name. The address goes on it only when it is verified and nobody else holds it, so nobody can claim an address they haven’t proved.</li>
+</ol>
+<p>Addresses are CITEXT, and Postgres <code>lower()</code> folds a few non-ASCII capitals to ASCII letters (<code>İ</code> to <code>i</code>). An address the database matches counts as the same only when the two differ in nothing but ASCII case (<code>same_address</code>). Otherwise an emailed link is refused with <code>email_unavailable</code>, and a provider identity gets an account of its own, without the address. Deleted and banned accounts can’t sign in by any route (<code>check_can_sign_in</code>). Two requests signing the same new person in at once are settled by the unique constraints, with one retry.</p>
+<h3 id="failures"><a class="header" href="#failures">Failures</a></h3>
+<p>A sign-in that fails at the start or the callback redirects 303 to the <code>next</code> path with <code>?signin_error=</code> and a short code (<code>auth/failures.py</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>Means</th></tr>
+</thead>
+<tbody>
+<tr><td><code>state_mismatch</code></td><td>The flow cookie is missing, forged, expired, for another provider, or its <code>state</code> doesn’t match</td></tr>
+<tr><td><code>invalid_token</code></td><td>The identity token failed verification</td></tr>
+<tr><td><code>provider_error</code></td><td>The provider refused the code or answered in a shape not accepted</td></tr>
+<tr><td><code>cancelled</code></td><td>The person cancelled at the provider (<code>access_denied</code>)</td></tr>
+<tr><td><code>banned</code></td><td>The account is banned</td></tr>
+<tr><td><code>account_deleted</code></td><td>The account is deleted</td></tr>
+<tr><td><code>provider_unavailable</code></td><td>A provider that isn’t offered</td></tr>
+<tr><td><code>config_error</code></td><td>A provider’s settings can’t be used, such as an Apple key that isn’t an EC key in PEM form</td></tr>
+<tr><td><code>email_unavailable</code></td><td>See <a href="#finding-or-making-the-account">Finding or making the account</a></td></tr>
+<tr><td><code>signin_failed</code></td><td>Anything unexpected</td></tr>
+</tbody>
+</table>
+</div>
+<p>The start and the callback each allow 30 requests in ten minutes per caller. A caller over that limit gets the usual JSON 429 in the browser’s window, not a redirect, and the callback then leaves the flow cookie.</p>
+<h3 id="where-a-sign-in-lands"><a class="header" href="#where-a-sign-in-lands">Where a sign-in lands</a></h3>
+<p><code>next</code> comes from the browser, so <code>auth/redirects.py</code> (<code>safe_next</code>) accepts it only when it is printable ASCII starting with exactly one slash, at most 2,000 characters, and still starts that way, with no backslash, no <code>.</code> or <code>..</code> segment and no control or invisible character, after up to three rounds of percent-decoding. Anything else becomes <code>/</code>. The redirect is always built as <code>FIELDCLUB_PUBLIC_URL</code> plus the path (<code>app_url</code>). The interface’s <code>features/account/next.ts</code> applies the same rules.</p>
+<h2 id="signing-in-with-an-emailed-link"><a class="header" href="#signing-in-with-an-emailed-link">Signing in with an emailed link</a></h2>
+<p>The emailed one-time link is for people who use none of the providers (<code>auth/email_link.py</code>). It is offered when <code>FIELDCLUB_MAIL_BACKEND</code> is set: <code>log</code> writes each message to the log and keeps the last 50 in memory, for development and tests only, and <code>smtp</code> sends through <code>FIELDCLUB_SMTP_HOST</code> (<code>auth/mailer.py</code>). Settings refuse <code>log</code> in production. A link that can’t be sent answers 502 <code>mail_not_sent</code>.</p>
+<h3 id="asking-for-a-link"><a class="header" href="#asking-for-a-link">Asking for a link</a></h3>
+<p><code>POST /auth/email/start</code> <code>{email, next}</code> answers 202 with the same body for any well-formed address. It never looks the address up, so the answer never says whether an account has it. It stores the SHA-256 of a fresh token on a <code>magic_links</code> row and emails <code>&lt;FIELDCLUB_PUBLIC_URL&gt;/signin/email?next=…#token=…</code>. The token is in the fragment, so it stays out of server logs and <code>Referer</code> headers.</p>
+<p><code>start</code> sets <code>openantiquity_email_link</code>, an HttpOnly cookie scoped to <code>/api/v1/auth/email</code> that lasts as long as the link. It holds a random value whose hash is stored on the link, and a browser keeps its value across asks. Asking again from the same browser spends the unspent links that browser asked for before for that address, so only its newest works. A stranger asking for the same address spends none of them.</p>
+<p>The budgets, counted on the mailbox an address delivers to (<code>rate_key</code>: casefolded, <code>ann+tag@</code> counted as <code>ann@</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Budget</th><th>Limit</th><th>Key</th></tr>
+</thead>
+<tbody>
+<tr><td>Per mailbox for each caller</td><td>3 an hour</td><td>The mailbox and the caller. An IPv6 caller is counted by its /48 (<code>IPV6_SITE_PREFIX</code>)</td></tr>
+<tr><td>Per mailbox from all callers</td><td>20 an hour</td><td>The mailbox</td></tr>
+<tr><td>Per mailbox from browsers that have signed in to it by link</td><td>10 an hour, in place of the two above</td><td>The mailbox</td></tr>
+<tr><td>Per caller, on the route</td><td>10 an hour</td><td>The caller</td></tr>
+</tbody>
+</table>
+</div>
+<p>A browser that has signed in to a mailbox by link is known by <code>openantiquity_email_known</code>, scoped like the link cookie and kept a year. It holds a keyed hash of each of the last four mailboxes the browser signed in to (<code>KNOWN_MAILBOXES_MAX</code>), and nobody can make one without the server’s key. Such a browser asks from the known-browser budget, so strangers using up the shared one from many addresses can’t lock its owner out. <code>FIELDCLUB_RATELIMIT_ENABLED=false</code> switches every budget off.</p>
+<h3 id="following-a-link"><a class="header" href="#following-a-link">Following a link</a></h3>
+<p><code>POST /auth/email/verify</code> <code>{token, email?}</code> spends the link with one conditional update: a link works once, within fifteen minutes (<code>LINK_LIFETIME</code>), and an unknown, spent or expired link all fail with 400 <code>link_invalid</code>.</p>
+<ul>
+<li><strong>In the browser that asked.</strong> When the link cookie comes back, verify signs in at once.</li>
+<li><strong>In any other browser.</strong> Verify answers 409 <code>confirmation_required</code> with <code>details.email</code> masked (<code>a***@example.org</code>) and spends nothing. It signs in only when posted again with the address the person types as <code>email</code>, which must be the one the link was sent to, ignoring case. Another address is 409 <code>email_mismatch</code>, and spends nothing either. The interface never shows the masked address (<a href="decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.html">Decision 0022</a>).</li>
+</ul>
+<p>A followed link proves the address. <code>signin.user_for_email</code> signs in to the account that holds it, marking it verified if it wasn’t, or makes one with that address. The answer is the person, as <code>GET /auth/me</code> gives them, with <code>asked_here</code>: false when the link was asked for in another browser, and the interface then takes no signed-out drafts over. Verify clears the link cookie and adds the mailbox to the known cookie.</p>
+<h2 id="the-development-sign-in"><a class="header" href="#the-development-sign-in">The development sign-in</a></h2>
+<p><code>POST /auth/dev-login</code> <code>{handle, role?, display_name?}</code> signs in as a named test user, made if need be, through the same <code>begin_session</code> as every other sign-in, so it ends the session the browser presented. Given a role, the user ends up with it. A handle that was given up is refused, 409 <code>handle_held_back</code>, as it is everywhere else. <code>GET /auth/dev-outbox?to=</code> lists, newest first, the messages the log mailer sent to that address, each sign-in link apart. Both are on <code>dev_router</code>, mounted only when <code>FIELDCLUB_ENV</code> is <code>dev</code> or <code>test</code> and <code>FIELDCLUB_DEV_LOGIN</code> is on, and each checks again and answers 404 otherwise. <code>/meta</code> says so as <code>auth.dev_login</code>. They are how local development and the end-to-end tests get a session. Settings refuse <code>FIELDCLUB_DEV_LOGIN</code> in production.</p>
+<h2 id="sessions"><a class="header" href="#sessions">Sessions</a></h2>
+<p>A session is an opaque 32-byte random token (<code>auth/tokens.py</code>). The browser holds it in <code>__Host-openantiquity_session</code>, HttpOnly, SameSite=Lax, Secure and path <code>/</code>, or <code>openantiquity_session</code> without Secure in local development over http. The database holds only its SHA-256, with the user agent cut to 400 characters and a keyed hash of the address (<code>auth/sessions.py</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>Means</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_SESSION_DAYS</code></td><td>90</td><td>A session ends this long after it was last used</td></tr>
+<tr><td><code>FIELDCLUB_SESSION_MAX_DAYS</code></td><td>365</td><td>A session ends this long after sign-in however much it is used. Settings refuse a value below <code>FIELDCLUB_SESSION_DAYS</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Each use, at most once an hour, pushes the expiry out again, never past the maximum. <code>POST /auth/logout</code> ends this session and is safe to call signed out. <code>POST /auth/logout-everywhere</code> ends every session the person has. A ban ends every session of the banned person (<code>services/moderation.py</code>). Expired sessions, and sign-in links spent or expired over a day ago (<code>LINK_KEPT</code>), are deleted by <code>sessions.purge</code>, which the <code>fieldclub-jobs purge-sign-ins</code> job runs (see <a href="ingest.html">Ingest</a>).</p>
+<p><code>GET /auth/me</code> gives the signed-in person as <code>Me</code>, or 401 when nobody is, and 403 <code>banned</code> for a banned account. <code>GET /auth/session</code> gives <code>Me</code> or null, so a signed-out page load is no error. <code>Me</code> carries the stored display name, the address, <code>email_verified</code>, the full reputation, the settings, <code>age_band</code>, <code>terms_accepted_at</code>, <code>needs_welcome</code> and the account’s own <code>id</code>. The id never changes, so the browser can tell whose drafts are whose after a change of handle. <code>PublicUser</code> never carries it, but it isn’t secret: the moderation routes name a reported or acted-on person by it.</p>
+<h2 id="the-welcome-step-and-the-minimum-age"><a class="header" href="#the-welcome-step-and-the-minimum-age">The welcome step and the minimum age</a></h2>
+<p>Contributors must be 16 or over (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>). A first sign-in makes an account with no <code>age_band</code> and no <code>terms_accepted_at</code>, and <code>Me.needs_welcome</code> is true until both are set. Until then every route that stores a contribution refuses with 403 <code>onboarding_required</code> (<code>auth/onboarding.py</code>, <code>check_contributor</code>). The account routes stay open, so the person can finish the step, change their details, sign out or delete the account.</p>
+<p><code>POST /auth/welcome</code> <code>{age_band, accept_terms, handle?, display_name?}</code> stores both, once. Done again it is 409 <code>already_welcomed</code>. <code>accept_terms</code> other than true is 422 <code>terms_not_accepted</code>. Everything is checked before anything changes, so a refusal leaves the account as it was.</p>
+<ul>
+<li><strong>The bands</strong> are <code>16_17</code> and <code>18_plus</code> (<code>vocab.AgeBand</code>). The minimum age is <code>FIELDCLUB_MIN_AGE</code>, 16 to 18, default 16. A band is accepted only when its youngest age is at least that (<code>allowed_age_bands</code>), so at 17 or 18 only <code>18_plus</code> is. <code>/meta</code> lists the accepted bands as <code>auth.age_bands</code>. A band outside them is 403 <code>below_minimum_age</code>, and an account already in a lower band is refused the same way on every contribution.</li>
+<li><strong>Handle only.</strong> An account in the 16 to 17 band shows only its handle, never a provider name, and so does an account that hasn’t chosen a band (<code>User.shows_handle_only</code>). <code>PublicUser</code> gives the handle as its <code>display_name</code> for them, and refuses to be built from anything but a <code>User</code>, so the rule can’t be skipped. Welcoming into the 16 to 17 band without a chosen display name sets the display name to the handle.</li>
+<li><strong>A bio counts.</strong> A bio is public free text, so <code>PATCH /auth/me</code> refuses a non-empty <code>bio</code> with <code>onboarding_required</code> until the welcome step is done, and with <code>below_minimum_age</code> for an account in a band the minimum age doesn’t allow. Changing handle, display name or settings, and clearing a bio, stay open.</li>
+<li><strong>Field visits.</strong> <code>/meta</code> serves <code>notices.field_visit_16_17</code>, which the evidence form adds for someone in the 16 to 17 band, telling them to go with an adult.</li>
+</ul>
+<p>There is no private messaging and no private channel between members (Decision 0009). A person’s page says so and offers only a report button. A private investigation has exactly one member (<a href="investigations.html">Investigations</a>), and an uploaded photo is shown to other people only after a moderator or trusted member approves it (<a href="evidence-and-discussion.html">Evidence and discussion</a>).</p>
+<h2 id="handles-and-display-names"><a class="header" href="#handles-and-display-names">Handles and display names</a></h2>
+<p>A handle is the unique name in <code>/u/&lt;handle&gt;</code>. A display name is free text shown beside contributions. <code>auth/handles.py</code> holds the rules for both, so the welcome sheet, <code>PATCH /auth/me</code>, a provider’s name and the development sign-in all apply the same ones.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Handle</th><th>Display name</th></tr>
+</thead>
+<tbody>
+<tr><td>Shape</td><td>3 to 30 characters, a letter then letters, digits, <code>-</code> or <code>_</code> (<code>HANDLE_PATTERN</code>)</td><td>1 to 60 characters on one line, runs of spaces closed up, NFC. No control, format, surrogate, private-use or unassigned character</td></tr>
+<tr><td>Refused with</td><td>422 <code>invalid_handle</code></td><td>422 <code>invalid_display_name</code></td></tr>
+<tr><td>Reserved words</td><td><code>RESERVED</code>: admin, administrator, anonymous, eligible, guest, fieldclub, me, mod, moderator, openantiquity, root, staff, system</td><td>The same less <code>me</code> and <code>eligible</code>, plus “Former member”</td></tr>
+</tbody>
+</table>
+</div>
+<p>Nobody may pass for the project, its staff or a deleted account. Names are compared by their <code>skeleton</code>: NFKC, casefolded, marks dropped, Cyrillic and Greek letters drawn like Latin ones read as those, digits used as letters read as letters (<code>0</code> as <code>o</code>, <code>1</code> as <code>i</code>), anything but letters and digits removed, and <code>rn</code> read as <code>m</code> and <code>vv</code> as <code>w</code>. A number at the end is also set aside. A name whose skeleton holds either project name is refused (<code>PROJECT_NAMES</code>), and so is a staff word with at most two generic words from <code>STAFF_AFFIXES</code> on either side of it. The staff words are admin, administrator, moderator, mod, staff, system, root and official (<code>STAFF_WORDS</code>). So <code>Open-Antiquity</code>, <code>Open Antiquities</code>, <code>Admin-Team</code>, <code>Site Moderator</code> and <code>Аdmin</code> with a Cyrillic A are refused, and <code>Badminton</code> and <code>Staffordshire</code> aren’t. A name that starts like a deleted account’s label (<code>Former member (deleted)</code>) is refused, and so is a handle starting <code>Former-</code>.</p>
+<p>A new account gets a generated handle such as <code>QuietBarrow42</code>, an adjective and an archaeological noun with two digits, or four after four taken tries, at most ten tries (<code>generate_handle</code>, <code>accounts.create_user</code>). Its display name is the provider’s name when that passes the rules, and the handle otherwise. <code>GET /auth/handle-suggestion</code> offers a free generated handle for the welcome sheet. The unique constraint <code>uq_users_handle</code> decides who gets a name, inside a savepoint (<code>claim_handle</code>), and a taken one is 409 <code>handle_taken</code>.</p>
+<p>A handle given up, by a change or by deleting the account, is never anyone else’s to take (the <code>released_handles</code> table), and asking for it is 409 <code>handle_held_back</code>. The handle an account was given when it was made counts, once its holder chooses another. Whoever gave a handle up may take it back, but only one of their latest three (<code>MAX_TAKE_BACK_PER_ACCOUNT</code>). An older one stays held back and is tied to nobody, so it is refused to them too, and changing name again and again builds no store of names to go back to. A handle taken back leaves the table, so it isn’t one of the three. Every write of a handle goes through <code>claim_handle</code> in <code>auth/handles.py</code>, which reads the hold after it has written the name and undoes the write when the name is held back. Someone else’s request that was waiting for a name while its holder gave it up is refused that way, and so is the development login. A change to an account’s details, the welcome step and the account’s deletion each lock the account’s row and read it again first (<code>lock_account</code>), after writing out anything set on it and not yet saved. So of two requests from one account at the same moment, the second gives up the handle the first left the account with, a second welcome finds the step done, and a change that waited for the account’s deletion is refused as signed out. Each change of handle, on the welcome sheet or the account page, is counted against a budget of five a day for the account in each server process (<code>auth_handle_change</code> in <code>api/auth.py</code>), which slows how fast one account can take names out of use. A change of case alone gives nothing up. While a display name is still the handle, changing the handle changes it too.</p>
+<h2 id="changing-your-details"><a class="header" href="#changing-your-details">Changing your details</a></h2>
+<p><code>PATCH /auth/me</code> <code>{handle?, display_name?, bio?, settings?}</code> changes the fields sent (<code>auth/profile.py</code>, <code>update_profile</code>). Null for handle, display name or settings means “leave it”. An empty or null bio clears it. A bio is at most 1,000 characters (<code>MAX_BIO</code>) with no control character. <code>settings</code> is merged into what is stored one top-level key at a time, a key set to null is removed, and the result must be plain JSON at most 8,192 bytes and six levels deep. Everything is checked before anything changes.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Limit per caller</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PATCH /auth/me</code></td><td>120 an hour</td></tr>
+<tr><td>A change of handle, counted once it succeeds</td><td>5 a day</td></tr>
+<tr><td><code>POST /auth/welcome</code></td><td>30 an hour</td></tr>
+<tr><td><code>DELETE /auth/me</code></td><td>10 an hour</td></tr>
+<tr><td><code>POST /auth/logout</code>, <code>/auth/logout-everywhere</code></td><td>60 an hour, shared</td></tr>
+<tr><td><code>GET /auth/handle-suggestion</code></td><td>120 an hour</td></tr>
+<tr><td><code>POST /auth/email/verify</code></td><td>30 an hour</td></tr>
+<tr><td><code>POST /auth/dev-login</code></td><td>600 an hour</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="deleting-an-account"><a class="header" href="#deleting-an-account">Deleting an account</a></h2>
+<p><code>DELETE /auth/me</code> deletes the account at its owner’s request and clears the session cookie (<code>accounts.delete_account</code>).</p>
+<ul>
+<li><strong>What goes:</strong> the address, the provider identities, every session, the sign-in links for the account or its address, the bio, settings and picture column, the person’s follows and notifications, their private investigations, their memberships and invitations elsewhere, and the file of every photo they uploaded. A shared investigation they own passes to an editor (<code>investigations.forget_account</code>, <a href="investigations.html">Investigations</a>). A photo’s row goes with its file, except for a refused or hidden photo, whose row stays so that the same image stays refused to everyone, and which nobody can download any more (<code>media.forget_account</code>). The files are deleted only after the deletion commits, so a failure leaves orphaned files rather than rows without one.</li>
+<li><strong>What stays:</strong> findings, second looks, evidence, votes, comments, mentions, square surveys and investigation items, credited to “Former member”. So do reports they made or that are about them, the moderation log, and their role, reputation and its events.</li>
+<li><strong>The row</strong> stays, marked <code>deleted_at</code>, with the display name “Former member” and a handle of <code>Former-</code> and a random code. The old handle is held back for good, tied to nobody, and handles they gave up before stay held back, tied to nobody.</li>
+<li><strong>Markings they kept</strong> stay kept by the account, so each is orphaned. Offers of the keeping to them or on what they kept are cleared, their pending suggestions are withdrawn, and each admin is told how many (<code>keeping.forget_keeping</code>, see <a href="findings.html#keeping-and-suggestions">Findings</a>).</li>
+</ul>
+<p><code>backend/tests/auth/test_account_deletion.py</code> lists what deletion does to every column that refers to <code>users</code>, and fails for a new one until it is listed.</p>
+<h2 id="peoples-pages"><a class="header" href="#peoples-pages">People’s pages</a></h2>
+<h3 id="the-routes"><a class="header" href="#the-routes">The routes</a></h3>
+<p><code>api/users.py</code> serves a person’s page and its lists, and <code>services/people.py</code> holds the logic. Every answer depends on the viewer, so each is <code>Cache-Control: private</code> with <code>Vary: Cookie</code>. An unknown, deleted or banned handle is 404 <code>user_not_found</code>, whatever it was. Handles match without regard to case.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Gives</th><th>To whom</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /users/{handle}</code></td><td><code>ProfileOut</code>: handle, display name, role, bio, <code>joined_at</code>, public <code>reputation</code>, <code>reputation_total</code>, <code>counts</code> and <code>is_me</code></td><td>Anyone. <code>reputation_total</code> and <code>counts.second_looks</code> are null for everyone but the person</td></tr>
+<tr><td><code>GET /users/{handle}/findings</code></td><td>Their findings, newest first, as <code>GET /findings?author=</code> lists them for this viewer, as <code>FindingSummary</code></td><td>Anyone</td></tr>
+<tr><td><code>GET /users/{handle}/contributions</code></td><td>Evidence, comments and mentions together, newest first, each with its finding and kind</td><td>Anyone</td></tr>
+<tr><td><code>GET /users/{handle}/contributions?kind=second_look</code></td><td>The findings they took a second look at, newest finding first, with no id, date or answer</td><td>The person. Everyone else gets an empty page</td></tr>
+<tr><td><code>GET /users/{handle}/points</code></td><td>Each reputation event, newest first, with its finding where they may still see it</td><td>The person. Anyone else is 403 <code>points_are_private</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The lists are paged by cursor (see <a href="api.html">API</a>). An account that shows only its handle (see <a href="#the-welcome-step-and-the-minimum-age">The welcome step and the minimum age</a>) arrives with the handle as its name and no bio.</p>
+<p>What a page counts and lists follows the viewer. Findings that are withdrawn or hidden from the viewer, and anything deleted, are left out. A hidden comment or mention is left out for everyone but moderators and the person themselves, and hidden evidence for everyone. Second looks are counted and listed only to the person, without dates, and the public <code>reputation</code> leaves out the points answers earn (<code>reputation.ANSWER_REASONS</code>), so nobody can read from someone’s page how they answered (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>, <a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010</a>). How reputation is earned is <a href="confidence.html">Confidence and second looks</a>’s.</p>
+<h3 id="the-page-in-the-interface"><a class="header" href="#the-page-in-the-interface">The page in the interface</a></h3>
+<p><code>/u/:handle</code> (<code>features/people/ProfilePanel.tsx</code>) shows <code>GET /users/{handle}</code> as the server sends it. The panel’s title is the display name, with <code>@handle</code> beneath when the two differ, so an account that shows only its handle shows it once. The picture is the person’s initials (<code>ui/Avatar.tsx</code>). The head gives the role and the month they joined, and a sentence on what the role means for any role but member. Then come the bio and the four counts.</p>
+<p>Two tabs, “Found” and “Helped”, list what they found and what they helped with, 20 at a time with “Show more” (<code>PEOPLE_PAGE_SIZE</code>). The person’s own page adds “Second looks”, which never says how they answered, and “Points”, with the total and where each point came from. Neither is asked for on anyone else’s page. Someone else’s page says that OpenAntiquity has no private messages and offers only a report button, and to a moderator or admin a “Moderate” link to that person in <code>/mod/members</code>. An unknown, deleted or banned handle reads “There’s nobody here”.</p>
+<p>The words for roles come from the API, as <code>vocab.roles</code> in what <a href="api.html#the-meta-document"><code>GET /meta</code></a> answers (<code>roleWords(roles, role)</code> in <code>people/roles.ts</code>, given the vocabulary by its caller through <code>useRoles()</code>, which says only the role’s id, with no hint, for a server that gives none), and the words for point reasons from <code>vocab.point_reasons</code> in the same answer (<code>pointWords</code> in <code>people/describe.ts</code>, which takes the sentence to the member or about them to a moderator; for a server that gives none it names a tier from <code>vocab.tiers</code> and says any other reason by its code, spelt out, with no id). There is no leaderboard.</p>
+<h2 id="the-interfaces-session"><a class="header" href="#the-interfaces-session">The interface’s session</a></h2>
+<h3 id="who-is-signed-in"><a class="header" href="#who-is-signed-in">Who is signed in</a></h3>
+<p><code>features/account/session.ts</code> is the only place that knows who is signed in. <code>useSession()</code> answers from <code>GET /auth/me</code>, held in TanStack Query under <code>accountKeys.me</code> and kept until something changes it: <code>status</code> is <code>loading</code>, <code>signed-out</code>, <code>signed-in</code>, or <code>unknown</code> when the server couldn’t be asked. It also gives <code>me</code>, <code>role</code>, <code>needsWelcome</code>, and <code>ready</code> for someone signed in and through the welcome step. <code>signedIn(client, me)</code> and <code>signedOut(client)</code> are how a sign-in, a sign-out, a deletion or a saved change of details tells the whole app.</p>
+<p><code>useSessionSync()</code>, mounted once by <code>AccountLayer.tsx</code>, keeps the answer true:</p>
+<ul>
+<li>A 401 from any request signs the whole interface out, and someone who was signed in is told so with “Sign in” (<code>onUnauthorised</code> in <code>api/client.ts</code>).</li>
+<li>A 403 <code>onboarding_required</code> from any request asks for the session again and opens the welcome sheet (<code>onForbidden</code>).</li>
+<li>A sign-in or sign-out in another tab is picked up through the <code>localStorage</code> key <code>fieldclub.session-changed</code>, whose value is only a nonce.</li>
+<li>Whenever the person changes, told apart by <code>accountIdentity(me)</code> (<code>person:</code> and the account’s id), every query whose answer depends on the viewer is dropped and asked again, and every listener given to <code>onPersonChanged</code> is told, so a feature can forget what it keeps outside the cache. The finding last chosen, a marking’s saved drafts, the saved answers of second looks, the review queue’s state and photos waiting for approval are forgotten this way.</li>
+</ul>
+<h3 id="asking-for-an-account"><a class="header" href="#asking-for-an-account">Asking for an account</a></h3>
+<p>A feature gates a save with <code>useRequireAccount()</code> from <code>features/account/requireAccount.ts</code>. The function it returns resolves at once with the person when they are ready. Otherwise it opens the sign-in sheet, or the welcome sheet, over the current view, and resolves when they are ready or rejects with <code>AccountRequiredError</code> if they close it. When the session isn’t known and the server can’t be asked, it says so in a toast and rejects with <code>SessionUnknownError</code>, a kind of <code>AccountRequiredError</code>, rather than treating the person as signed out. A provider sign-in is a full-page round trip, so the promise never settles for it, and work that has to survive it is a draft.</p>
+<h3 id="the-sign-in-sheet"><a class="header" href="#the-sign-in-sheet">The sign-in sheet</a></h3>
+<p>The sign-in sheet (<code>SignInSheet.tsx</code>) offers each provider <code>/meta</code> lists as enabled, in the provider’s own style (<code>ProviderButton.tsx</code>), then “Email me a link” when the emailed link is enabled, and the development sign-in when <code>auth.dev_login</code> is true. A provider button is a link to <code>/api/v1/auth/oauth/{provider}/start?next=</code>, with <code>next</code> set to the current path and map position read from the map itself (<code>returnPath.ts</code>), or to where the opener chose. <code>next.ts</code> checks every <code>next</code> by the rules in <a href="#where-a-sign-in-lands">Where a sign-in lands</a>, and the app follows one only through the router, never by assigning it to <code>location</code>.</p>
+<p>A <code>signin_error</code> in the address opens the sign-in sheet with a message for its code and is then removed (<code>signinErrors.ts</code>). An unknown code gets the general message, and the code itself is never shown.</p>
+<h3 id="the-emailed-links-page"><a class="header" href="#the-emailed-links-page">The emailed link’s page</a></h3>
+<p>The emailed link’s token is taken out of the address before the app renders (<code>captureEmailLinkToken</code> in <code>emailLink.ts</code>, called from <code>main.tsx</code>), held in memory only, and sent nowhere but <code>POST /auth/email/verify</code>, at most once for each token and typed address. <code>/signin/email</code> (<code>EmailLinkPage.tsx</code>) exchanges it and follows the link’s <code>next</code>.</p>
+<p>A link opened in a browser that didn’t ask for it asks the person to type the address they asked for it with, in a field that is empty and never filled in, and shows no masked address. “It isn’t mine” forgets the token and signs nobody in. A different address is <code>email_mismatch</code>, and the page says that someone else’s link would sign them in to that person’s account and offers to ask for their own. A spent or expired link offers a new one with the same <code>next</code>. After a sign-in with <code>asked_here: false</code> the page forgets the sign-in this tab noted, so no drafts are taken over.</p>
+<h3 id="the-welcome-sheet-and-the-account-page"><a class="header" href="#the-welcome-sheet-and-the-account-page">The welcome sheet and the account page</a></h3>
+<p>The welcome sheet (<code>WelcomeSheet.tsx</code>) opens by itself once for someone who owes the welcome step, and whenever a save needs it. It asks for a handle, offering “Suggest another”, an age band and acceptance of the contributor terms. It offers “Under” the minimum age, then each band <code>/meta</code>’s <code>auth.age_bands</code> accepts that the interface has a name for, youngest first (<code>bandChoices</code>, with <code>knownBands</code> and <code>minimumAge</code> in <code>features/about/facts.ts</code>): “Under 16”, “16 or 17” and “18 and over” at the default minimum, and “Under 18” and “18 and over” at 17 or 18, each band in the words the about page uses. Every minimum age the settings take leaves <code>18_plus</code> accepted, so the list is never empty. Its hint says contributors must be the minimum age or over. “Under” stores nothing and offers to delete the sign-in just made. A <code>/meta</code> from a server older than <code>auth.age_bands</code> gives both bands, as the backend’s default does. A server that still refuses the band chosen has its <code>below_minimum_age</code> message shown beside it.</p>
+<p><code>/account</code> (<code>AccountPage.tsx</code>) shows the person’s name, handle, a link to their page, the moderation link for their role, their notifications, a form for display name, handle and bio, a sentence on pictures, and “Sign out”, “Sign out everywhere” and “Delete my account”. The bio is closed until the welcome step is done. Signing out with drafts in the browser asks whether to keep them, and deleting the account discards them unless told not to.</p>
+<p>Both forms check a handle against the pattern in <code>account/handles.ts</code> before sending it, as a hint only, and show the server’s own message for <code>invalid_handle</code> and <code>handle_held_back</code>, so a reserved name and one that was given up are explained in its words. The client keeps no list of reserved names.</p>
+<h2 id="drafts-made-signed-out"><a class="header" href="#drafts-made-signed-out">Drafts made signed out</a></h2>
+<p>Marking a finding, answering a second look and scanning a square all work signed out. The result is a draft kept in the browser, and drafts never reach the server until they are saved through their kind’s saver (Decision 0002). Drafts live in <code>localStorage</code>, which survives a provider’s full-page round trip.</p>
+<h3 id="the-store"><a class="header" href="#the-store">The store</a></h3>
+<p><code>features/drafts/store.ts</code> keeps drafts under <code>fieldclub.drafts</code> as <code>{version: 3, drafts: [...]}</code>. A draft is <code>{id, kind, data, owner, createdAt, updatedAt, state}</code>, with <code>held</code> on a draft taken over at sign-in and <code>failure</code> on one that failed. <code>kind</code> is one of <code>DRAFT_KINDS</code> (<code>finding</code>, <code>observation</code>, <code>square</code>), and <code>data</code> is the owning feature’s JSON, at most 100,000 characters (<code>MAX_DRAFT_CHARS</code>). <code>state</code> is <code>waiting</code>, <code>saving</code> while a tab holds a claim on it, or <code>failed</code> with its reason.</p>
+<p>A feature defines its kind once with <code>defineDraftKind&lt;T&gt;({kind, label, parse, save, describe})</code> from <code>features/drafts/savers.ts</code>, which registers the saver and returns <code>put(data: T, id?)</code> and <code>read(draft)</code> bound to that kind. <code>useKindDrafts(draftKind)</code> reads that kind’s drafts in a component with typed data, and <code>DraftBadge</code> goes beside anything drawn from one. <code>put</code> throws <code>DraftTooLargeError</code> for data too big to keep and <code>DraftBusyError</code> while the draft is being saved. Marking registers <code>finding</code> (<code>features/mark/findingDrafts.ts</code>), second looks register <code>observation</code> (<code>features/finding/secondLook/answerDrafts.ts</code>) and scanning registers <code>square</code> (<code>features/scan/squareDrafts.ts</code>). Fixture mode registers one stand-in kind, <code>fixture_probe</code>, for the end-to-end tests. A finding draft’s id goes as the finding’s <code>client_ref</code>, so one draft sent twice makes one finding (see <a href="findings.html">Findings</a>).</p>
+<p>Reading survives damage. An unreadable store is copied aside under <code>fieldclub.drafts.unreadable.&lt;time&gt;</code>, at most three copies, and reading starts empty. An older version is migrated: version 2’s browser-wide epoch is dropped, so its signed-out drafts are nobody’s until claimed. A newer build’s store is left alone, and the page keeps its drafts in memory. When the browser won’t store everything, what it refuses stays in memory and the rest, removals above all, is still stored. The drafts bar then says the drafts will go when the page closes.</p>
+<h3 id="whose-a-draft-is"><a class="header" href="#whose-a-draft-is">Whose a draft is</a></h3>
+<p>A browser can be shared, so <code>owner</code> records who made each draft (<a href="decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.html">Decision 0022</a>). It is <code>{account}</code> with <code>accountIdentity(me)</code> for someone signed in, or <code>{signedOut: visit}</code> for someone who wasn’t. A visit is a random value in the tab’s <code>sessionStorage</code> (<code>fieldclub.drafts.visit</code>), so a signed-out draft belongs to the browser tab that made it. A reload and a provider’s round trip keep the visit, and a new tab, window or browser doesn’t. It starts afresh whenever a signed-in person leaves the tab: a sign-out, a ban, the session running out or another account (<code>setDraftsViewer</code>).</p>
+<p><code>useDrafts</code>, <code>listDrafts</code> and <code>useKindDrafts</code> give only the viewer’s own drafts (<code>isViewersDraft</code>): the signed-in account’s, or, signed out, this visit’s made in the last 24 hours (<code>VISIT_DRAFT_MAX_AGE_MS</code>). So the map, “Your marks”, <code>/mark/:draftId</code>, the scan and the second-look cards never show anyone else’s. <code>useAllDrafts</code> and <code>listAllDrafts</code> give every draft in the browser, for the drafts bar, the account page and the scan’s layout. Drafts whose owner is the account’s former identity, its creation time (<code>formerAccountIdentity</code>), become the person’s own when they sign in (<code>adoptFormerDrafts</code>).</p>
+<h3 id="taking-drafts-over-at-sign-in"><a class="header" href="#taking-drafts-over-at-sign-in">Taking drafts over at sign-in</a></h3>
+<p>The sign-in sheet notes in <code>sessionStorage</code> (<code>fieldclub.drafts.signin</code>) that a sign-in started in this tab, from which visit and how: a provider’s button, an emailed link asked for, or the development sign-in (<code>noteSignInStarted</code>). Only a sign-in that finishes in the same tab, the same way, within 30 minutes takes over that visit’s drafts (<code>SIGN_IN_MAX_MS</code> and <code>adoptDraftsAfterSignIn</code> in <code>store.ts</code>, called from <code>useDraftAutoSave.ts</code>). A provider’s comes back as the page loading signed in, and the others finish in the page (<code>onSignedInHere</code> in <code>session.ts</code>). Reading the note forgets it. The emailed link’s page forgets it when the server answers <code>asked_here: false</code>. A page that loads already signed in without a note, or hears of a sign-in from another tab, takes over nothing.</p>
+<p>Every draft taken over at sign-in is <code>held</code>, whatever its kind (<a href="decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.html">Decision 0024</a>). It waits until the person presses “Send” on it or “Send all” in the drafts bar, “Send it and see how it compares” on a second look’s card or in the review queue, or “Save finding” on the draft’s own form (<code>sendHeldDraft</code>). Changing a held draft keeps it held. A toast says how many drafts from before the sign-in are waiting, with “Show”, and the drafts bar says the same with the reason: they were made in this tab before the sign-in, and someone else may have used it first.</p>
+<h3 id="saving"><a class="header" href="#saving">Saving</a></h3>
+<p>Once the person is ready, every waiting draft of theirs with a saver that isn’t held is saved exactly once (<code>saveWaitingDrafts</code>): one run at a time in a page, a Web Lock (<code>fieldclub.drafts.save</code>) across tabs, and a claim on each draft in storage, which another tab may take over after two minutes (<code>CLAIM_LEASE_MS</code>). A saved draft is removed, unless it was changed while it was being sent, when it waits to be sent again. A failed one stays with its reason and can be tried again. A 401 or <code>onboarding_required</code> stops the run and leaves the rest waiting. A toast says how many were saved, and how many failed.</p>
+<p>Drafts that aren’t the viewer’s own are never saved unasked. The drafts bar (<code>DraftsBar.tsx</code>) shows them by kind alone, without their description, and offers “Save as mine” to someone signed in and “Discard” to anyone (<code>claimDraftsAsOwn</code>). A discard can be undone from its toast.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>A visit is a tab, not a person. Whoever sits down at a tab someone left open sees that person’s signed-out drafts as their own, and only the hold on taken-over drafts stands between them and sending them.</li>
+<li>Drafts made in one tab and signed in from another, or before an emailed link opened elsewhere, have to be claimed with “Save as mine”.</li>
+<li>A session lasts at most <code>FIELDCLUB_SESSION_MAX_DAYS</code> from sign-in, and a deleted account can never sign in again.</li>
+<li>An account’s address is set only from a verified address nobody else holds. OpenStreetMap and Facebook never put an address on an account or link one.</li>
+<li>The emailed link works only within fifteen minutes and once. Asking from a browser that has never signed in to the mailbox shares a budget of 20 links an hour with every stranger.</li>
+<li>A provider sign-in is a full-page round trip, so nothing in memory survives it.</li>
+<li>Nothing frees a handle that was given up, short of its former holder taking it back. No admin action removes a row from <code>released_handles</code>, so a name taken and given up by mistake, or taken to keep it from someone, stays out of use. Any account can do that to a free name, at the rate the budget for handle changes allows.</li>
+<li>The budget for handle changes is counted in the route, from the handle the request loaded before the lock. Of two requests from one account at the same moment, the second can be counted for a change the first made, and its own change goes uncounted when it ends on the handle it loaded. Either way the miscount is one of that account’s five for the day, and no handle is freed.</li>
+<li>Only the handle itself is held back, compared without case. A look-alike of a given-up handle, such as <code>Barr0wBeth</code> for <code>BarrowBeth</code>, is free to take.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Sessions, the dependencies, tokens, cookies</td><td><code>backend/src/fieldclub/auth/sessions.py</code>, <code>deps.py</code>, <code>tokens.py</code>, <code>cookies.py</code></td></tr>
+<tr><td>Provider sign-in and the flow cookie</td><td><code>backend/src/fieldclub/auth/oauth.py</code>, <code>oidc.py</code>, <code>flow.py</code>, <code>signin.py</code>, <code>redirects.py</code>, <code>failures.py</code></td></tr>
+<tr><td>The emailed link</td><td><code>backend/src/fieldclub/auth/email_link.py</code>, <code>mailer.py</code></td></tr>
+<tr><td>Accounts, handles, details, the welcome step</td><td><code>backend/src/fieldclub/auth/accounts.py</code>, <code>handles.py</code>, <code>profile.py</code>, <code>onboarding.py</code></td></tr>
+<tr><td>The routes</td><td><code>backend/src/fieldclub/api/auth.py</code>, <code>api/users.py</code></td></tr>
+<tr><td>People’s pages</td><td><code>backend/src/fieldclub/services/people.py</code>, <code>schemas/people.py</code>, <code>frontend/src/features/people/</code></td></tr>
+<tr><td>The interface’s session, sheets and pages</td><td><code>frontend/src/features/account/</code></td></tr>
+<tr><td>Drafts</td><td><code>frontend/src/features/drafts/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The backend’s tests are in <code>backend/tests/auth/</code> and <code>backend/tests/people/</code>, with fake providers in <code>tests/auth/fakes.py</code>. The interface’s unit tests sit beside each file. The browser tests are <code>frontend/e2e/account.spec.ts</code> and <code>drafts.spec.ts</code> against a stubbed server, and <code>frontend/e2e-full/account.spec.ts</code> and <code>email-link.spec.ts</code> against the real one. How each runs is <a href="testing.html">Testing</a>’s.</p>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Provider sign-in over its rate limit</td><td>The start and the callback answer a JSON 429 in the browser’s window instead of redirecting with <code>signin_error</code>, and the callback leaves the flow cookie</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0002-accounts-required-to-save.html">Decision 0002 — Accounts are required to save</a></li>
+<li><a href="decisions/0008-second-looks-are-blind.html">Decision 0008 — Second looks are blind</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010 — People who answered are named only to those who may see answers</a></li>
+<li><a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020 — Sign-in providers’ pictures are not shown</a></li>
+<li><a href="decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.html">Decision 0022 — Signed-out drafts belong to the tab that made them</a></li>
+<li><a href="decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.html">Decision 0024 — Drafts taken over at sign-in wait to be sent</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 4 to 11 and 35</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/records.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/findings.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/records.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/findings.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

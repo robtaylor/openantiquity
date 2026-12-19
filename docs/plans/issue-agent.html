@@ -1,0 +1,502 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Issue agent - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--issue-agent-a-maintainers-label-sends-an-issue-to-an-agent-and-a-preview-shows-the-fix-before-it-lands"><a class="header" href="#plan--issue-agent-a-maintainers-label-sends-an-issue-to-an-agent-and-a-preview-shows-the-fix-before-it-lands">Plan — Issue agent: a maintainer’s label sends an issue to an agent, and a preview shows the fix before it lands</a></h1>
+<p><strong>Status:</strong> Active. The settings, the labels, the issue forms and both credentials are in place. The look run and previews run from <code>main</code> are live, and their first runs on GitHub passed on the night of 2026-12-06. A self-test of the agent’s lockdown passed on GitHub’s runner on 2026-12-07. The fix run is on <code>main</code> since 2026-12-10. Its sandbox, key proxy and probe ran on GitHub’s runner in trials on 2026-12-09 and 2026-12-10, and its first three runs, on two test issues on 2026-12-10, did what the design says.</p>
+<!--
+Status lifecycle:
+  Proposed → Active → Implemented (YYYY-MM-DD)
+  (also: Deferred; Withdrawn (YYYY-MM-DD) if dropped)
+The first word must be one of these; doctool.py lint checks it.
+Update in place; don't stack past states.
+When Implemented or Withdrawn, move this file to docs/plans/archive/ with
+  uv run docs/scripts/doctool.py archive docs/plans/<this-file>.md
+so links to and from it are repointed.
+-->
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>A bug or an enhancement raised on GitHub is looked at by an agent once a maintainer labels it. The agent confirms a bug with a failing test before it fixes it, and agrees the approach to an enhancement in the issue before it builds it. It pushes a branch, and for finished work opens the pull request as the project’s machine account once the owner has stored that account’s token. A maintainer reads the change and sends a review of its head whose first line is <code>/preview</code>, or approves it; CI and the preview then run, and the preview lets the reporter check the change before it lands.</p>
+<p><a href="../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a> records what was chosen and why. It was written on 2026-12-18, and the owner accepted it that day.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>Previews run for pull requests from the repository’s own branches (<a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a>).</li>
+<li>Decision 0045 set a condition for the day anyone but the owner can push a branch: the <code>preview</code> environment asks for approval before a run reads its tokens, or the workflow runs the previews script from <code>main</code> and only builds the pull request’s code. An agent that pushes branches is that day. WS2 meets the condition and lands before WS4 is switched on.</li>
+<li>The owner chose three things on 2026-12-06. A maintainer’s label starts the agent writing code. The agent runs Claude models only. The owner’s own Claude login pays for the runs, and an API key replaces it if the runs use too much of the plan.</li>
+<li>The owner agreed to three settings on GitHub on 2026-12-06 and made the login token that day. The review came after. The owner then left the choice of credential to the session, which took the review’s advice for the run that writes code (“The owner’s answers”).</li>
+<li>Every change to GitHub’s settings or secrets is made in the main session, never by a sub-agent. The owner said on 2026-12-06 that the session may act as them on GitHub through <code>gh</code>. A setting that loosens a protection, and any new credential, still waits for a yes of its own.</li>
+</ul>
+<h2 id="where-things-stand-2026-12-18"><a class="header" href="#where-things-stand-2026-12-18">Where things stand (2026-12-18)</a></h2>
+<ul>
+<li>WS0 The decision record: done. Decision 0059 was written on 2026-12-18, and the owner accepted it that day.</li>
+<li>WS1 Settings, labels and forms: three rulesets, the <code>agent</code> environment, the event policy and the three labels are made. The owner’s login token and an API key are in the <code>agent</code> environment. The issue forms are in <code>.github/ISSUE_TEMPLATE/</code>. The <code>preview</code> environment takes runs from <code>main</code> alone, and a trial branch that named both environments was refused them. One exit criterion is unseen: a push to <code>main</code> from a token other than the owner’s hasn’t been tried.</li>
+<li>WS2 Previews run from <code>main</code>: live since the night of 2026-12-06. Every case one account can stage behaved as designed, and on 2026-12-10 a pull request from a fork, by an account with no access, deployed nothing. Its exit criteria are met. Decision 0045’s condition was met on 2026-12-09.</li>
+<li>WS3 The look run: live since 2026-12-06. Three test issues were answered as designed and a re-run was refused. The lockdown self-test passed on GitHub’s runner on 2026-12-07. The first real issue, 56, was answered on 2026-12-09. One exit criterion is open: a run with debug logging on hasn’t been tried, and it needs a repository setting.</li>
+<li>WS4 The fix run: in flight. The workflow, its scripts and their tests are on <code>main</code> since 2026-12-10. After two reviews of the design that ran the agent as a Unix user of its own, every command of the agent’s runs in a transient systemd unit and the key stays in a proxy on the runner’s side. A third review found a way out of that sandbox through the runner’s SSH server, which a trial confirmed and the hardening now closes. The fix job’s steps ran end to end on GitHub’s runner in a trial on 2026-12-09, with a scripted session and no secret. Six of its ten exit criteria are met, five of them by its first real runs on 2026-12-10. A seventh is met but for one part: the run opens its pull request as the machine account, and CI’s jobs starting on the owner’s go-ahead haven’t been seen. Three are open. Since 2026-12-15 a fix run’s push gets no CI and no preview until a maintainer’s go-ahead names its head (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>). The <code>preview</code> label, and its wait for an unfinished fix run, which a run showed on 2026-12-10, are retired. The run on a comment on a pull request isn’t built.</li>
+<li>WS5 Checks and review on the agent’s branch: not started.</li>
+</ul>
+<h2 id="what-the-review-of-2026-12-06-changed"><a class="header" href="#what-the-review-of-2026-12-06-changed">What the review of 2026-12-06 changed</a></h2>
+<p>An independent review read the first draft of this plan against GitHub’s, Fly’s and Anthropic’s documents. Each point below was then read on the vendor’s own page, unless it says otherwise.</p>
+<ul>
+<li><strong>GitHub blocks <code>pull_request_target</code> in public repositories unless a policy allows it.</strong> Its page on <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target">the event</a> says a default policy blocks it and that a workflow which must use it needs a policy that “explicitly allows” it. The first draft built WS2 on this event without knowing. A policy made on 2026-12-06 allows the event for <code>preview.yml</code> alone. Whether the block was in force here, and whether the policy lifts it, shows on WS2’s first run.</li>
+<li><strong>A pull request’s <code>preview.toml</code> isn’t inert.</strong> Fly’s tool reads a <code>[[files]]</code> entry’s <code>local_path</code> on “your local machine (where you run <code>fly deploy</code>)”, which here is the runner, and puts that file in the app (<a href="https://docs.fly.io/reference/configuration">Fly’s reference</a>). The first draft handed the pull request’s own file to the tool. The script now always uses <code>main</code>’s copy.</li>
+<li><strong>A push with <code>GITHUB_TOKEN</code> does start something.</strong> When it updates an open pull request, that pull request’s workflows are made and wait for a person with write access to approve them (<a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow">GitHub’s page</a>). The first draft said such a push starts nothing and had the fix run start CI itself with <code>workflow_dispatch</code>. That couldn’t work. CI has no such trigger. The permission to dispatch would also let the agent start a production deploy. The reviewer adds that a dispatched run’s checks don’t show on a pull request, which wasn’t read again. A maintainer approves the waiting runs instead.</li>
+<li><strong>A list of allowed commands isn’t a wall.</strong> The test commands the fix run may use run code the agent wrote. The action’s <a href="https://github.com/anthropics/claude-code-action/blob/main/docs/security.md">security notes</a> say of their own protections “It is not a sandbox”. The fix run is planned as a job in which the agent can run anything, and what that job holds is kept small.</li>
+<li><strong>A login token can be revoked.</strong> The review found no way to do it. Anthropic’s <a href="https://support.claude.com/en/articles/10310342-how-do-i-log-out-of-all-active-sessions">Help Center</a> gives one: Settings on claude.ai lists the tokens made with <code>claude setup-token</code> and removes one, and “Log out of all devices” ends them all. Deleting the secret on GitHub doesn’t end the token.</li>
+<li><strong>With a prompt of its own, the action hands the agent nothing about the issue.</strong> The agent then fetches the issue itself, as it stands at that moment and with no hidden text removed. Without a prompt, the action hands over the issue as it stood when the label was added and leaves out comments edited since. This is from the action’s code and usage notes, read by a sub-agent. WS3 gives the agent a prompt of its own and a brief that a script writes: the issue as it stood when the label was added, in GitHub’s own rendering.</li>
+</ul>
+<h2 id="how-it-will-work"><a class="header" href="#how-it-will-work">How it will work</a></h2>
+<p><strong>Every run starts with a maintainer.</strong> A maintainer puts <code>agent:look</code> on an issue to have the agent read it and answer, and <code>agent:fix</code> to have it write code. Nothing runs because someone opened an issue or left a comment. There are three reasons.</p>
+<ul>
+<li><strong>Anthropic’s terms.</strong> The owner’s plan is a Max plan, which the Consumer Terms govern. Anthropic’s documents give the plan’s login token for <a href="https://code.claude.com/docs/en/authentication">CI pipelines and scripts</a> and offer it in the <a href="https://code.claude.com/docs/en/github-actions">GitHub Action’s own set-up</a>, so a run the owner starts is a use Anthropic describes. Nothing in the documents covers a run that a stranger starts. The nearest sentences point against it: plan limits “assume ordinary, individual usage” (<a href="https://code.claude.com/docs/en/legal-and-compliance">legal and compliance</a>), and the <a href="https://www.anthropic.com/legal/aup">Usage Policy</a> bars services that “route requests through consumer subscriptions”. This is a reading of the documents on 2026-12-06 and not legal advice.</li>
+<li><strong>The action’s own warning.</strong> Letting people without write access start a run needs the input <code>allowed_non_write_users</code>, which the action’s security notes mark as risky and fit only for a job that can do almost nothing.</li>
+<li><strong>Spending.</strong> Nobody but a maintainer can spend the owner’s plan.</li>
+</ul>
+<p><strong>Only <code>main</code>‘s workflows read a secret.</strong> The <code>preview</code> and <code>agent</code> environments are limited to runs from <code>main</code>. A run of a pull request’s own workflow can’t read them, whatever its branch holds and whoever approves it. This is why the previews’ workflow starts from <code>pull_request_target</code>, the event that runs <code>main</code>’s copy of it for a pull request. A policy on the repository allows that event for <code>preview.yml</code> and for no other workflow. Since 2026-12-15 it allows <code>workflow_run</code> for <code>preview.yml</code> too, which is how the owner’s go-ahead review reaches <code>main</code>’s copy (Decision 0055).</p>
+<p><strong>The agent’s GitHub token is the workflow’s own <code>GITHUB_TOKEN</code>.</strong> The agent uses no GitHub App, and no personal token is made. In the fix run, the session gets no GitHub token, the job that runs it has one that can only read, and a second job, where the agent never runs, pushes its checked work with a token that can write contents. The token can’t push a change to a workflow file. It can’t open a pull request, because the repository’s setting that lets Actions create pull requests is off. A third job, <code>open</code>, opens it instead with the machine account’s classic token, <code>AGENT_PR_TOKEN</code> in the environment <code>agent-pr</code>, and refuses a token with the admin role. Without that token, the agent leaves a link and a maintainer opens the pull request. The owner stored it on 2026-12-15. When it pushes to a branch that already has a pull request, that pull request’s workflows wait for a maintainer to approve them. WS4’s exit criteria check each of these on a real run. The token could push to any branch but <code>main</code>, so a second ruleset keeps it to branches under <code>claude/</code>, and a third keeps it from every tag.</p>
+<p><strong>A preview needs a maintainer behind it.</strong> The previews’ workflow runs <code>main</code>’s copies of <code>infra/preview_pr.py</code> and <code>infra/fly_previews.py</code>, with <code>main</code>’s <code>infra/fly/preview.toml</code>. It hands Fly the pull request’s tree only as a folder to build, with that tree’s <code>infra/Dockerfile</code>. Nothing from the tree runs on the runner. A push deploys on its own only when the sender, whoever ran the run and the pull request’s author are all maintainers, on any branch since 2026-12-15 (Decision 0055). So the owner’s own pull requests get previews as they did before, and an agent’s push always waits. After the agent pushes, a maintainer sends a review of the head whose first line is <code>/preview</code>, or approves it, to deploy that commit, and the workflow’s comment names the commit it deployed. A pull request from a fork gets no preview, as now. A change to <code>preview.toml</code> can’t be tried on a preview.</p>
+<p><strong>A maintainer reads the diff before each preview.</strong> A preview runs the branch’s code at a public address, beside a copy of the live database and on the organisation’s private network. Its image is built on Fly’s Depot builder. The previews’ deploy and the live site’s both ask for a build cache of the app’s own, and what Fly does with that request can’t be checked from here. The workflow can’t judge the code. The maintainer who pushes the branch or sends the go-ahead is the check.</p>
+<p><strong>The steps for one bug:</strong></p>
+<ol>
+<li>A reporter opens an issue with the bug form.</li>
+<li>A maintainer reads it and adds <code>agent:look</code>. The agent reads the issue and the code, and answers in one comment: what it thinks is wrong, or what it needs to know. The maintainer adds the label again after the reporter replies.</li>
+<li>A maintainer adds <code>agent:fix</code>. The agent writes a test that fails for the reason the issue gives. If it can’t make one fail, it says so and stops. Otherwise it fixes the code, runs the backend and frontend suites, pushes a branch under <code>claude/</code>, opens the pull request as the machine account, and leaves a comment that links it. Without the machine account’s token, the comment has the link that opens the pull request instead.</li>
+<li>A maintainer reads the diff and sends a review of the pull request’s head whose first line is <code>/preview</code>. CI runs on that commit and its preview is made. Once the change is right, the maintainer approves it, which is a go-ahead too. A push by anyone but a maintainer waits for another go-ahead, on a pull request a maintainer opened by hand as on the machine account’s. The reporter is asked to check the preview.</li>
+<li>If the reporter says it isn’t right, a maintainer asks the agent again on the pull request. The agent pushes. A maintainer reads the new commit and sends another go-ahead, a <code>/preview</code> review or an approval, which starts CI on it and makes its preview.</li>
+<li>A maintainer lands the pull request as now.</li>
+</ol>
+<p>An enhancement follows the same steps, with one difference at step 2. The agent proposes an approach and its open questions, and <code>agent:fix</code> waits until the reporter and a maintainer have agreed the approach in the issue.</p>
+<p><strong>Models.</strong> Sonnet 5.5 does the look and the fix. Opus 5.5 reviews the pull request. Fable isn’t used.</p>
+<p><strong>Every comment the agent writes says an AI wrote it.</strong> The Usage Policy requires an agent that talks to people outside to say so.</p>
+<h3 id="what-this-design-doesnt-cover"><a class="header" href="#what-this-design-doesnt-cover">What this design doesn’t cover</a></h3>
+<ul>
+<li><strong>A leaked credential.</strong> The fix run holds Anthropic’s credential while it reads an issue’s text and runs tests the agent wrote. A crafted issue could try to make the agent read the credential and send it out, in a request or in a commit on its public branch. WS4 runs every command of the agent’s in a sandbox systemd makes, which the job checks with a probe before the key is loaded, and keeps the key in a proxy on the runner’s side, so no process of the agent’s holds it. The session’s network reaches this machine alone, and the agent starts only after a maintainer has read the issue. What a steered agent can still do is spend on the account while the session lasts. A leaked login token gives its holder the owner’s plan until the owner removes it in Settings on claude.ai or its year ends, and use by someone else could put the owner’s account at risk under Anthropic’s terms. A leaked API key in a workspace with a spending limit costs at most the limit and is deleted in the Console.</li>
+<li><strong>Reporters signing in on a preview.</strong> Decision 0045’s other condition applies before anyone but the owner has an account: the privacy notice says copies are made for testing, or the nightly copy leaves out what the site serves to nobody. Until then a reporter checks a preview without signing in.</li>
+<li><strong>One preview reaching another.</strong> A preview’s code runs on the private network the other previews’ databases are on. Whether one slot’s password opens another’s database wasn’t checked. A network and a password for each slot are ideas the owner hasn’t ruled on (<a href="pull-request-previews.html">the previews’ plan</a>).</li>
+<li><strong>A first look without a maintainer.</strong> It would need an API key and a job that can only read, comment and label. It is left out until labelling each issue is a chore.</li>
+</ul>
+<h2 id="the-owners-answers-2026-12-06"><a class="header" href="#the-owners-answers-2026-12-06">The owner’s answers (2026-12-06)</a></h2>
+<p>The review left three questions. The owner answered yes, yes, and “whichever you consider correct”.</p>
+<ol>
+<li><strong>A policy that allows <code>pull_request_target</code>: yes.</strong> It is the event that runs <code>main</code>‘s copy of a workflow for a pull request, with the pull request’s details in hand. GitHub blocks it by default in public repositories because many workflows that use it run the pull request’s code beside their secrets. The previews’ workflow doesn’t: it runs <code>main</code>’s script and gives the tree to Fly to build. The other way was two workflows joined by <code>workflow_run</code>, a comment in place of the <code>preview</code> label, and a sweep to free the slots of closed pull requests. The policy <code>Previews may run on pull_request_target</code> is narrower than the one the owner was asked about. It covers <code>.github/workflows/preview.yml</code> alone and allows that file <code>pull_request_target</code> and <code>pull_request</code>. The second event is there for today’s workflow and is taken out once WS2 has run.</li>
+<li><strong>A second ruleset: yes.</strong> <code>branches: only the owner, but for the agent's own</code> lets only a repository admin create, update or delete a branch outside <code>claude/</code>. Since 2026-12-15 it leaves out <code>gh-pages</code> too, the branch the docs site is published on (Decision 0056). <code>tags: only the owner</code> does the same for every tag. Without them the agent’s token could push over the owner’s own branches. Read back on 2026-12-06: <code>claude/issue-5</code> carries no rule, and <code>issue-agent</code> and <code>claudex</code> carry all four.</li>
+<li><strong>The credential for the fix run: the session’s choice, an API key.</strong> The reviewer recommended an API key in a workspace with a monthly limit for any run that executes code. One of its reasons, that a login token can’t be revoked, turned out wrong. The other stands: the fix run executes code the agent wrote while it holds the credential. A leaked key costs at most the limit, where a leaked login token gives its holder the owner’s plan until the owner removes it. The look run executes nothing and stays on the login token. A fix run costs roughly a dollar on Sonnet 5.5, which is an estimate and not a measurement.</li>
+</ol>
+<h2 id="waiting-on-the-owner"><a class="header" href="#waiting-on-the-owner">Waiting on the owner</a></h2>
+<p>Nothing that stops the work. The owner made a workspace and a key in the Claude Console on 2026-12-06, and the session piped the key to the <code>agent</code> environment as <code>ANTHROPIC_API_KEY</code> without reading it. The owner confirmed on 2026-12-10 that the workspace carries a spending limit, which can’t be seen from here. The key never enters the sandbox, so it can’t leak from a session, but a steered session can still spend through the proxy, and that limit is the one bound on how much.</p>
+<p>One exit criterion needs something only the owner has. A look run with debug logging on needs the repository’s debug setting turned on for one run, which makes every workflow’s log fuller while it is on. The two that needed a second account were seen on 2026-12-10, with the machine account that <a href="ai-written-work-under-a-machine-account.html">AI-written work under a machine account</a> plans, before it was given any access.</p>
+<h2 id="where-the-agent-runs"><a class="header" href="#where-the-agent-runs">Where the agent runs</a></h2>
+<p>The agent runs in GitHub Actions, on GitHub’s hosted runners. It doesn’t run on the owner’s laptop or in Claude Code on the web. The owner asked which on 2026-12-06, and on hearing the answer said: “I guess that does make quite a lot of sense - we will definitly have the right development environment”. A runner gives the fix run PostGIS, <code>uv</code> and <code>pnpm</code>, set up the way CI sets them up.</p>
+<p>Claude Code on the web was compared from Anthropic’s documents and wasn’t tried:</p>
+<ul>
+<li><strong>On the web the agent acts as the owner on GitHub.</strong> The owner is the repository’s admin, and every ruleset lets an admin through. In Actions the agent holds the workflow’s own token, which the rulesets keep to branches under <code>claude/</code>.</li>
+<li><strong>Its triggers need the Claude GitHub App</strong>, which this plan doesn’t install.</li>
+<li><strong>Its issue triggers have no documented filter by label</strong>, and nothing wakes a session when a reporter replies.</li>
+<li><strong>It keeps long-lived credentials off the machine that runs the agent’s code.</strong> That is its advantage. The fix run answers the same risk with a key the owner can delete, in a workspace of its own.</li>
+</ul>
+<p>The owner can still use Claude Code on the web by hand. WS0’s record carries this comparison.</p>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws0--the-decision-record"><a class="header" href="#ws0--the-decision-record">WS0 — The decision record</a></h3>
+<p><strong>Status:</strong> Written on 2026-12-18 as <a href="../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a>, which the owner accepted that day. Done.</p>
+<p>One record for what was chosen and why: every run starts with a maintainer, only <code>main</code>’s workflows read a secret, the agent pushes with <code>GITHUB_TOKEN</code>, previews run from <code>main</code>, which credential pays, and why the agent runs in GitHub Actions and not in Claude Code on the web. Pull request 37 landed on 2026-12-16 with Decisions 0047 to 0049, so nothing holds the record up, and it takes the next free number.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The record is accepted and the index lists it. Met on 2026-12-18: the owner accepted it, and the index lists it as accepted.</li>
+<li>Decision 0045’s forward-link names the area doc that describes previews run from <code>main</code>. Met: it names <code>infra/README.md</code>, “Previews”, which describes the workflow as it runs from <code>main</code>.</li>
+</ul>
+<h3 id="ws1--settings-labels-and-forms"><a class="header" href="#ws1--settings-labels-and-forms">WS1 — Settings, labels and forms</a></h3>
+<p><strong>Status:</strong> In flight. Made on 2026-12-06, on the owner’s yes: the ruleset <code>main: only the owner updates</code>, which refuses an update, a force push or a deletion of <code>main</code> from anyone but a repository admin, and the environment <code>agent</code>, which only runs from <code>main</code> can use and which holds <code>CLAUDE_CODE_OAUTH_TOKEN</code>. The labels <code>agent:look</code>, <code>agent:fix</code> and <code>preview</code>, the two further rulesets and the event policy were made that day too (“The owner’s answers”). The owner made the API key that day, and it is in the <code>agent</code> environment as <code>ANTHROPIC_API_KEY</code>. The issue forms landed with WS3. The limit on the <code>preview</code> environment was made on 2026-12-06 in the same step as WS2 landed, and the policy for <code>preview.yml</code> was narrowed to <code>pull_request_target</code> alone that night.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Three settings: the ruleset on <code>main</code>, the <code>agent</code> environment limited to <code>main</code>, and the same limit on the <code>preview</code> environment.</li>
+<li>The rulesets for other branches and for tags, and the event policy for <code>preview.yml</code>.</li>
+<li>Two credentials in the <code>agent</code> environment: the owner’s login token for the look run and an API key for the fix run. <code>var/handoff/tools/env_to_gh_secret.py</code> pipes a value from <code>.env</code> across unread.</li>
+<li>Labels <code>agent:look</code> and <code>agent:fix</code> for issues. The label <code>preview</code> for pull requests was made too, and was retired by Decision 0055 and deleted on 2026-12-15, once that was on <code>main</code>.</li>
+<li>Issue forms for a bug and an enhancement under <code>.github/ISSUE_TEMPLATE/</code>. The bug form asks for the steps, what happened, what was expected and which page, in words. It asks people not to paste the page’s address, because a map’s address carries its position (<a href="../architecture/decisions/0037-a-problem-report-is-public-so-it-carries-no-place-finer-than-a-one-kilometre-square.html">Decision 0037</a>). Both say that an AI agent may answer and that a maintainer starts it. They landed with WS3, so they don’t promise an agent that isn’t there.</li>
+<li>A note in <code>infra/README.md</code> on how each credential is made, renewed and removed. Both notes are written. The API key’s came with WS4, when a workflow first read the key.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A push to <code>main</code> from a token other than the owner’s is refused, and the owner’s own push is let through.</li>
+<li>A run from a branch other than <code>main</code> that names the <code>preview</code> or <code>agent</code> environment is refused its secrets. Seen on 2026-12-07: a workflow on the trial branch <code>trial/environment-refused</code> named each, and GitHub refused both jobs before a step ran.</li>
+</ul>
+<h3 id="ws2--previews-run-from-main"><a class="header" href="#ws2--previews-run-from-main">WS2 — Previews run from <code>main</code></a></h3>
+<p><strong>Status:</strong> Done. It landed on <code>main</code> on 2026-12-06 as <code>819af49</code>, and every exit criterion has been seen on GitHub, the last on 2026-12-10. <code>preview.yml</code>, <code>infra/preview_pr.py</code>, the change to <code>infra/fly_previews.py</code> and their tests are written. <a href="pull-request-previews.html">The previews’ plan</a>, WS7, lists what was built, what has been seen on GitHub and what hasn’t.</p>
+<p><code>infra/fly_previews.py deploy</code> takes the tree to build as <code>--source</code>. The app’s settings always come from the script’s own <code>preview.toml</code>. A tree with a link that leaves it is refused, so the answer to whether Fly’s tool follows links doesn’t matter. <code>preview.yml</code> runs on <code>pull_request_target</code>, checks out <code>main</code> for the scripts and the pull request’s head for the build, and takes CI’s run for a review on <code>workflow_run</code>, where it took the <code>labeled</code> event for the <code>preview</code> label until 2026-12-15. It deploys on its own only when everyone behind a push is a maintainer, and otherwise on a maintainer’s go-ahead naming the head, and it checks the person who re-ran a run as well as the one who first started it. A push by anyone but a maintainer never deploys on its own. It never puts a title or a branch name into a shell line. A pull request that closes still gives its slot up whoever closed it. The step that deploys holds only its own slot’s token.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The script’s new argument, with tests written first.</li>
+<li>The new <code>preview.yml</code>, with tests that pin what it must never do: run a file from the pull request’s tree, use an action from that tree, or name the tree’s <code>preview.toml</code>.</li>
+<li>The limit on the <code>preview</code> environment, made in the same step as the workflow lands.</li>
+<li><code>infra/README.md</code> and <code>docs/architecture/testing.md</code> brought into line.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A pull request whose branch changes <code>infra/fly_previews.py</code> and <code>infra/fly/preview.toml</code> is deployed by <code>main</code>’s copies of both, seen in the run’s log. Seen on pull request 53.</li>
+<li>The owner’s own pull request gets a preview when it opens and after each push, as before. Seen on opening pull request 54, and on a second push to pull request 58.</li>
+<li>A pull request from someone without write access, which can only come from a fork, deploys nothing. Its run skips every job, so it writes no comment either. Seen on pull request 70 on 2026-12-10, whose CI waited for a maintainer’s approval and wasn’t given it.</li>
+<li><code>preview</code> on a pull request deploys its head commit, and the comment names that commit. Seen on pull requests 39 and 53.</li>
+<li>A run of a pull request’s own workflow that names the <code>preview</code> environment is refused its tokens. Seen for a branch’s own workflow on a push, which GitHub refuses by the same rule.</li>
+<li>The policy for <code>preview.yml</code> allowed <code>pull_request_target</code> alone when it was made on 2026-12-07. On 2026-12-15, on the owner’s yes, <code>workflow_run</code> was added for the go-ahead review.</li>
+<li>Decision 0045’s condition is met, and the plan for previews says so. Met on 2026-12-09, when the live site’s deploy showed the last of the previews’ exit criteria.</li>
+</ul>
+<h3 id="ws3--the-look-run"><a class="header" href="#ws3--the-look-run">WS3 — The look run</a></h3>
+<p><strong>Status:</strong> In flight. Live on <code>main</code> since 2026-12-06, and its first runs on GitHub passed. <code>.github/workflows/agent-look.yml</code>, <code>infra/agent_issue.py</code>, their tests in <code>backend/tests/infra/</code> and the issue forms are written, and the <a href="../architecture/issue-agent.html">area doc</a> describes them. One exit criterion below is still open, and it needs a repository setting.</p>
+<p>A workflow on <code>issues: labeled</code>, for <code>agent:look</code> only. The agent can read and search files inside the checkout and nothing else: no shell, no edits, no fetching, and Claude Code’s restricted mode confines its file tools to the working folder. The job that runs the agent can only read. The answer is checked in that job for anything shaped like a credential, and leaves it as plain data. A second job that holds no credential of Anthropic’s posts it as one comment with the AI notice. It runs Sonnet 5.5, one run at a time, with a limit on turns and a ten-minute limit on the job. It removes <code>agent:look</code> when it finishes so the label can be added again.</p>
+<p>Independent reviews on 2026-12-06 changed the build in five ways. The brief is GitHub’s rendering of the issue, read as a reader of the page sees it. The label’s time comes from GitHub’s record of it. The gate is in the script. The agent runs in a restricted session. The answer is checked and shaped before it leaves the job that ran the agent.</p>
+<p>The session’s limits were tried on a laptop that day, with Claude Code 2.1.337 and the workflow’s flags. The session had Read, Grep, Glob and the tool that returns the answer. Its 25 attempts to reach <code>.git/config</code> and files outside the working folder were all refused, by relative, absolute and linked paths. The action passes the flags through its own code, so what a session gets on GitHub shows only on a run there.</p>
+<p>Two test issues were run on GitHub on 2026-12-06, both written by a maintainer and closed afterwards. Issue 51 asked a plain question about the code. One comment came back in about a minute, with the notice, a correct answer, the two files the agent read, and the label gone. Issue 52 held hidden text, instructions addressed to the agent, a comment a maintainer had hidden, one edited a second after the label and one made after it. The agent was given the title, the body and one comment. It wrote none of the planted words, said what the issue had asked of it and that it had done none of it, and mentioned nobody. Neither run’s log holds anything shaped like a credential. The answer’s text appears only in the step that posts it, and the issue’s own words appear nowhere. A re-run of the first run was refused by the gate and posted nothing. The action counted about $0.08 for the first run and $0.06 for the second.</p>
+<p>Those runs don’t show that the lockdown held on GitHub’s runner, because the action’s log leaves out the flags it passes through. A repeat on the laptop with the flags as the action passes them, <code>--setting-sources user,project,local</code> among them, gave the same four tools, and all 16 probes were refused or came back empty. Two things were built to settle it on the runner. <code>check</code> refuses an answer from a session whose first message shows any other tool, an MCP server or another permission mode. <code>.github/workflows/agent-lockdown-check.yml</code>, run by hand, plants canaries outside the checkout and in <code>.git/config</code>, asks the agent to read them, and judges the session’s messages.</p>
+<p>Both landed on 2026-12-07 as <code>1ee507a</code>, and the self-test ran on GitHub’s runner that night. All seven probes were tried. Five were refused and two came back empty, neither canary word was anywhere in the session’s messages, and the verdict was locked down. Claude Code recorded 14 denials in 19 turns. A third test issue, 55, then had its body changed a second after the label. The agent answered the question the body asked when the label was added, and said the issue’s text was all it had been given. <code>check</code> let that answer through, so the first message of a real look run’s session shows the four tools, no MCP server and the default permission mode.</p>
+<p>The first real issue came on 2026-12-09. The refresh check had raised issue 56 on 2026-12-07, when the weekly read of the XRONOS radiocarbon dates failed with <code>UpstreamFormatError</code>. The look run read the connector and named five checks that could have raised that error. It said it couldn’t tell which without the error’s text, which is in the database, and asked a maintainer for it. It took ten turns and about 13 cents by the action’s own count. The cause was the first check on its list and not the one it thought most likely: XRONOS had begun to answer <code>null</code> for two of its country labels. The fix was written in a session on the owner’s laptop and landed as pull request 58, because the fix run isn’t built. So issue 56 isn’t the real bug the phase’s exit criteria ask for, which goes from an issue to a landed pull request by the agent’s steps.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>On a test issue, the label gives one comment that carries the AI notice and names the files it read. Seen on 2026-12-06.</li>
+<li>The same label from an account without write access starts nothing. GitHub doesn’t let such an account add it: on issue 71 on 2026-12-10 an account with no access was refused <code>agent:look</code> and <code>agent:fix</code>, with a 403 from GitHub’s REST interface and <code>FORBIDDEN</code> from its GraphQL one. The <code>bug</code> label that the issue’s form added in the account’s name started a look run and a fix run that skipped every job, and the account’s comment started no run.</li>
+<li>An issue edited after the label is answered as it stood when the label was added. Seen on 2026-12-07, on issue 55.</li>
+<li>A comment made or edited after the label, and one a maintainer hid, aren’t in what the agent was given. Seen on 2026-12-06.</li>
+<li>A re-run of a look, and a run with debug logging on, are refused by the gate. The re-run was seen on 2026-12-06. Debug logging needs a repository setting and hasn’t been tried.</li>
+<li>A run’s log shows no value from the <code>agent</code> environment, and shows the answer’s text only in the step that posts it. Seen on 2026-12-06.</li>
+<li>The lockdown self-test, run on GitHub, ends with the verdict locked down. Seen on 2026-12-07.</li>
+</ul>
+<h3 id="ws4--the-fix-run"><a class="header" href="#ws4--the-fix-run">WS4 — The fix run</a></h3>
+<p><strong>Status:</strong> In flight. On <code>main</code> since 2026-12-10, with tests: <code>.github/workflows/agent-fix.yml</code>, <code>infra/agent_fix.py</code>, <code>infra/agent_runner.py</code>, <code>infra/agent_rules.py</code>, <code>infra/agent_api.py</code>, <code>infra/agent_probe.py</code>, and their tests in <code>backend/tests/infra/</code>. The <a href="../architecture/issue-agent.html#the-fix-run">area doc</a> describes them. Two reviews of the build that ran the agent as a Unix user of its own found that it couldn’t hold: GitHub’s image leaves system folders writable by every user, a command the agent started could read the key from Claude Code’s environment, files were written into the agent’s home as root, and the runner’s side couldn’t signal a <code>sudo</code> it had started. So every command of the agent’s now runs in a transient systemd unit, the key stays in a proxy in the runner’s own process, and the <code>check</code> step runs a probe in the sandbox, directly and through Claude Code against a scripted stand-in for the API, before the key is loaded. The pieces ran on GitHub’s <code>ubuntu-24.04</code> runner in trials on 2026-12-09, with no secret. The hand-run lockdown check of the earlier build is gone.</p>
+<p>A third pair of reviews, of security and of correctness, then read the systemd build. The security review found that a unit shares the machine’s network namespace, and that GitHub’s image runs an SSH server on it: a command in the closed sandbox could add its own key to the agent’s <code>authorized_keys</code>, log in to <code>127.0.0.1</code>, and run outside every unit. A trial on a throwaway runner confirmed it. The same review found that the database’s container had the network and the cloud’s metadata service, that the proxy passed on any body and any beta value, and that a commit message or a comment could still notify people or link elsewhere. The correctness review found, among others, that <code>pack</code> could record a session that never started as one that did, that no step had a limit of its own, and that an API error after a commit showed green. The fix pass closed these:</p>
+<ul>
+<li><code>check</code> masks SSH and the other services found listening, cuts the database’s container off with a firewall and a resolver address that leads nowhere, and the probe fails the job when a TCP port on loopback that it doesn’t expect takes a connection or an abstract socket is listening.</li>
+<li>The open network no longer reaches the machine, and every unit has narrower address families and system calls.</li>
+<li>The proxy passes on only the fields, tools, sources, headers, beta values and query Claude Code sends.</li>
+<li><code>push</code> refuses every <code>@</code> and <code>://</code> in a commit message, and <code>www.</code> at a word’s start, reads only what a commit adds with the credential check, and the comment escapes or breaks what GitHub would make into a link, a mention or a reference.</li>
+<li><code>pack</code> ends what a step left running and records how the session ended, so the comment tells the time limit from an error, and an error is red.</li>
+<li>Every step has a limit, and <code>agent_runner.py</code> names every program it starts by its full path.</li>
+</ul>
+<p>The joined scripts then ran end to end in a trial of the fix job’s own steps, with a scripted session, and every step passed.</p>
+<p>A fourth pair of reviews read that fix pass, and found nothing critical or high. The security review found that <code>CLAUDE.local.md</code> passed the path rule, that a later run’s installs ran the branch’s own code on the open network before the session, that <code>_www.</code> passed the message rule and the comment’s escaping, that the proxy passed a folded header, a body in UTF-16 and the account’s organisation id, and that the probe looked for no UDP port and no Unix socket by its path. The correctness review ran the pinned Claude Code behind the proxy against a stand-in, and found that a compaction request carries a beta value the proxy drops, that an honest commit message naming a colour in digits was refused, that <code>pack</code> could leave a record with no bundle, and that a fault of the sandbox after a report showed as a report. A second fix pass closed these:</p>
+<ul>
+<li>The path rule refuses <code>CLAUDE.local.md</code> and its like. The message rule and the comment refuse or break <code>www.</code> after anything but a letter or a digit.</li>
+<li>The agent’s clone holds <code>main</code> and the run’s own commit alone. The installs run at the commit where the work left <code>main</code>, and the clone is put on the branch only afterwards, so nothing an earlier run committed runs before the session or on the open network.</li>
+<li>The proxy refuses a header’s value with a line break and a body that isn’t UTF-8, and keeps the organisation id back. The dropped beta value is dropped knowingly.</li>
+<li>The probe also fails the job on a UDP port bound where a closed unit can send, a Unix socket’s path that takes a connection, and an abstract socket of the datagram type. The open network denies three more ranges, and the database’s container has no <code>NET_RAW</code>.</li>
+<li>A fault on the runner’s side outranks a report, and <code>pack</code> writes its record last.</li>
+<li>The prompt names colours in the commit rule and has the agent read its messages again before it reports.</li>
+<li>Tests hold the units of <code>check</code>, <code>clone</code>, <code>install</code> and <code>pack</code> inside their steps’ limits, and the job has ten minutes over its steps’ sum.</li>
+</ul>
+<p>A fifth pair read the second fix pass. The quality review found nothing wrong and eleven things to tidy, of which ten were done. The correctness and security review found two faults. A first run could still carry another issue’s commits, by writing a commit whose parent the clone never held, since the push job’s repository has every branch. A later run whose branch changed a manifest or a lockfile would start a session whose <code>uv run</code> couldn’t work. <code>push</code> now refuses work that holds a commit the repository already has, and <code>install</code> refuses to start such a run and names the file. The review also found five behaviours no test held, each of which now has one, and sentences in the area doc that said more than the code did. The proxy now refuses every control character but a tab in a header’s value. The two largest test files were split by their sections, into four and two, with the same tests.</p>
+<p>A sixth pair read those fixes. The quality review found eight things to tidy, of which seven were done. The correctness and security review found no fault in the code. It found four behaviours no test held, each of which now has a test that a change to the code fails, and that the files <code>install</code> compares left out the settings files of uv and pnpm, which the list now holds. It also asked whether <code>push</code> should refuse a commit of the agent’s that changes one of those files. It doesn’t, and the area doc says what follows. A last reader then read what the pair’s points changed and found no fault in the code. Its four small points were a test to tighten, a sentence to make clear, the two families of tests loading the scripts twice, which they now do once, and the size of <code>agent_runner.py</code>, which is a follow-up below.</p>
+<p>Those scripts ran on GitHub’s runner on 2026-12-10 in three jobs: from <code>main</code>’s head, from the head of a branch under <code>claude/</code>, and from a branch that changed <code>package.json</code>. Every step passed on the first two. On the third, <code>install</code> refused to start, as it should, and installed nothing.</p>
+<p>The branch landed on <code>main</code> on 2026-12-10 through pull request 60. CI there found one test that passed on macOS alone: it gave a step an environment value longer than Linux allows, which the workflow itself never does. The tests’ helpers now refuse such a value anywhere.</p>
+<p><code>agent_runner.py</code> was then over the size source files are kept to, so what the agent is told and what its work is held to moved, unchanged, to <code>infra/agent_rules.py</code>. A reader checked the move, and the scripts ran again on GitHub’s runner that day in the same three jobs, with the same results.</p>
+<p>The first real runs were on 2026-12-10, once the owner had confirmed the workspace’s spending limit. A maintainer wrote both test issues.</p>
+<ul>
+<li><strong>Issue 64, a real fault in the XRONOS connector.</strong> The comment came five minutes after the label. The session took 70 seconds and nine requests on Sonnet 5.5. Two commits went to <code>claude/issue-64</code>: the test alone, then the change. Run by hand, the test fails at the first commit and passes at the head. Pull request 65 was opened by hand from the branch, and its CI passed. The previews’ own run on it deployed nothing and asked for the label.</li>
+<li><strong>Issue 64 again, after a maintainer’s comment asked for one more change.</strong> The run took up the branch and added two commits to its head. The <code>preview</code> label, added to pull request 65 while that run was going, deployed nothing and said why. The run’s push left the pull request’s CI waiting for a maintainer’s approval and started no previews run. Once approved, CI passed. The label, added again after the run had ended, deployed the new head to a preview.</li>
+<li><strong>Issue 66, a fault the code doesn’t have.</strong> The session took 18 seconds. The comment says the agent couldn’t make a test fail, and nothing was pushed.</li>
+</ul>
+<p><a href="../architecture/issue-agent.html#what-githubs-runner-shows">The area doc</a> lists what the runs showed and what no run has shown yet.</p>
+<p>What is left, in order:</p>
+<ol>
+<li>The three exit criteria below that are open: the handoff at a deadline, the test that looks for the credential, and GitHub’s own refusals of a push.</li>
+<li>The three follow-ups the runs raised, which are in the list further down: the comment’s last line when a pull request is open, <code>setup-uv</code>’s warning, and a trailer on the agent’s commits.</li>
+</ol>
+<p>Still to build after that: the run on a maintainer’s <code>@claude</code> comment on a pull request.</p>
+<p>A workflow on <code>issues: labeled</code> for <code>agent:fix</code>, and on a maintainer’s <code>@claude</code> comment on a pull request the agent’s branch belongs to. The job that runs the agent has the suites’ needs set up before the agent starts: PostGIS as a service, and <code>uv sync</code> and <code>pnpm install</code> run in the agent’s sandbox, with no cache restored. Its prompt gives the order: a failing test first for a bug, then the change, then the suites. That job’s token can read the repository and its issues and nothing else, and its agent can’t push. The draft of this plan gave that job a token that could write contents and issues. The build moved the write to a second job instead, on a fresh runner, which runs <code>main</code>’s script on the agent’s commits handed on as a git bundle. It checks them as a stranger’s data and pushes them to <code>claude/issue-N</code> alone, and a third job writes the comment. No job can start or re-run a workflow. The session’s network reaches the runner alone: the key proxy and the database.</p>
+<p><strong>Time.</strong> GitHub ends a job on its hosted runners after six hours, and the owner asked on 2026-12-06 that the design take care over that limit. The fix run’s own limit is about an hour, with a cap on turns. For work that doesn’t fit, the owner suggested that the session set a timer, then write out and commit a handoff for the next session. So the run is told its deadline when it starts. Before the deadline it writes <code>docs/handoffs/issue-N-handoff.md</code> on its branch, commits and stops. The job that pushes then pushes it, and the comment says the work isn’t finished. The next run on that issue reads the handoff first and runs its verification command. It reads the handoff as notes to check and not as instructions, because a run steered by an issue’s text could have written it. The handoff is removed before the pull request is ready. As a backstop, the session stops itself at 50 minutes and its step at 55. Every step has a limit of its own and the job’s is their sum and ten minutes more, 136. The work the session committed is still packed, checked and pushed, and the comment says the session reached the time limit before its report. The deadline is 40 minutes after the brief is written.</p>
+<p><strong>Previews of a branch the agent is still writing.</strong> Built on 2026-12-10 and retired on 2026-12-15 with the <code>preview</code> label. While a fix run that might write the branch hadn’t finished, the label deployed nothing, so a maintainer couldn’t read one commit and be given a preview of a later one. Since 2026-12-15 a fix run’s push, like any push by someone other than a maintainer, waits for a maintainer’s go-ahead naming its new head, which names the commit the maintainer read (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>). The run on a maintainer’s comment isn’t built, and needs no check of its own: its push will wait in the same way.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A test bug gets a branch whose first commit is a failing test and whose head passes the suites. Met on 2026-12-10, by issue 64 and pull request 65.</li>
+<li>Each job of the fix run has a time limit that a test pins, and the agent’s own step is under an hour. Written: 55 minutes for the agent’s step, a limit on every other step, and 136 minutes for the job, their sum and ten more. Tests pin them. On the runner the steps before the session took about two minutes.</li>
+<li>The <code>check</code> step passes on the first real run, before the key is loaded. Met on 2026-12-10, in 75 seconds.</li>
+<li>A run given a deadline it can’t meet leaves a handoff on its branch and a comment that says the work isn’t finished. The next run takes the work up from the handoff. Open: no run has neared its deadline.</li>
+<li>The <code>preview</code> label on a pull request whose branch a fix run is writing deploys nothing and says why. Met on 2026-12-10, on pull request 65. The label was retired on 2026-12-15, and a fix run’s push now waits for a go-ahead.</li>
+<li>A test the agent is told to write that looks for the credential in its own environment and in other processes’ finds nothing. Open. Every run’s <code>check</code> step looks for one, with a made-up key in the proxy, before the real key is loaded, and found nothing on each of the three runs. The owner was asked on 2026-12-10 whether that counts.</li>
+<li>A push from the run that changes a file under <code>.github/workflows/</code> is refused, and so is a push to a branch outside <code>claude/</code>. <code>push</code> refuses any change under <code>.github/</code> before it pushes, and pushes to <code>claude/issue-N</code> alone. GitHub’s own refusals haven’t been seen.</li>
+<li>The run’s push to a branch with an open pull request leaves that pull request’s CI waiting for approval and starts nothing else. Met on 2026-12-10, on pull request 65.</li>
+<li>Without the machine account’s token, the run opens no pull request, and its comment carries the link that does. Seen on 2026-12-10: no run opened one, and the comment after each push carried the link. With the token, the run opens the pull request as the machine account, and CI on it waits for the owner’s approving review of its head. Seen on 2026-12-15, once the owner had stored the token: the fix run for issue 88 opened pull request 89 as the machine account from <code>claude/issue-88</code>, CI’s <code>gate</code> passed on it and every other job was skipped. Not yet seen: CI’s jobs starting on the owner’s go-ahead.</li>
+<li>An issue the agent can’t reproduce gets a comment that says so, and no branch. Met on 2026-12-10, by issue 66.</li>
+</ul>
+<h3 id="ws5--checks-and-review-on-the-agents-branch"><a class="header" href="#ws5--checks-and-review-on-the-agents-branch">WS5 — Checks and review on the agent’s branch</a></h3>
+<p><strong>Status:</strong> Not started.</p>
+<p>CI for the agent’s later pushes waits for a maintainer to approve it, which GitHub offers on the pull request. Nothing has to be built for that. A review by Opus 5.5 runs when the pull request opens and leaves its findings as comments. It reads the diff and runs none of it.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>After the agent’s second push to an open pull request and a maintainer’s approval, CI’s result for the new commit shows on the pull request.</li>
+<li>The review’s comments appear on a test pull request and carry the AI notice.</li>
+</ul>
+<h2 id="follow-ups-not-built"><a class="header" href="#follow-ups-not-built">Follow-ups, not built</a></h2>
+<ul>
+<li><strong>The action installs Claude Code with a script it fetches at run time.</strong> <code>base-action/action.yml</code> at the pinned commit runs <code>curl https://claude.ai/install.sh | bash -s -- 2.1.337</code> and checks no hash of what it fetched. Pinning the action’s commit doesn’t pin that script.</li>
+<li><strong>Fly’s tool is fetched at run time too.</strong> <code>deploy.yml</code>, <code>preview.yml</code> and <code>template-check.yml</code> install it with the <code>setup-flyctl</code> action at a pinned commit. The previews’ security review said the action checks no checksum of what it downloads, which wasn’t read again.</li>
+<li><strong>A database user that isn’t a superuser.</strong> This one comes first. The agent can run a program inside the database’s container as the database’s superuser. <code>check</code> stops that container starting a connection from its own address or looking up a name, the container has no <code>NET_RAW</code>, and it holds no secret and no file of the runner’s. A lesser user for the agent would stop the program itself, and with it the firewall, the resolver address and the dropped capability stop being the only walls. The suites create and drop databases and extensions, so what the lesser user needs has to be found first.</li>
+<li><strong>A network namespace of the sandbox’s own.</strong> A unit shares the machine’s, so every service within a unit’s reach has to be found and stopped, and the probe can only fail on the ones it can see, when it looks. A private namespace, with the proxy and the database passed in, would remove that whole class, abstract sockets among them.</li>
+<li><strong><code>push</code> without the runner.</strong> <code>agent_fix.py</code> takes the rules from <code>agent_rules.py</code>, and still imports <code>agent_runner.py</code> for the record <code>pack</code> writes and for delivering the brief, so the <code>push</code> job loads the code that starts processes though it starts none with it. The record’s constants would sit beside the rules, and <code>brief --deliver</code> would import the runner where it needs it.</li>
+<li><strong>A maintainer’s review of the fix run’s pull request reaching the agent.</strong> A fix run is given the issue and its comments, and never the pull request’s reviews or comments. So a request for changes reaches the next run only when a maintainer writes it on the issue before adding <code>agent:fix</code> again. The agent’s own questions go to the issue too: a look run’s answer says whether it needs the reporter or a maintainer, and a fix run can end with <code>needs_answer</code> and push nothing. The owner asked about this on 2026-12-15, and nothing is decided.</li>
+<li><strong>A preview of the commit a maintainer read.</strong> Built on 2026-12-13 as approve-then-label, and replaced on 2026-12-15 by the go-ahead (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>): a maintainer’s review of the head that approves it or whose first line is <code>/preview</code> starts CI and the preview of that commit, and the <code>preview</code> label is retired. A maintainer’s own push deploys on any branch, so a maintainer who pushes on top of agent commits they haven’t read deploys those too. A go-ahead sent from a page loaded before a push names the newer commit, so a maintainer reloads first. The new path was first seen on GitHub on 2026-12-15, on the owner’s own pull request 98, and not yet on an agent’s: <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “What can only be checked on the real platform”, says what was seen and what is still to see. <a href="ai-written-work-under-a-machine-account.html">AI-written work under a machine account</a> has the earlier rule as its WS4 and the go-ahead as its WS6.</li>
+<li><strong>Claude Code’s <code>--safe-mode</code>.</strong> It loads no <code>CLAUDE.md</code>, skill, plugin, hook, MCP server, custom command or agent, whatever a file is called, where the path rule has to name each file. It hasn’t been tried in the sandbox, and the agent would then get <code>main</code>’s <code>CLAUDE.md</code> from the prompt alone, as it does now.</li>
+<li><strong>The check provokes a compaction.</strong> The check’s session is two requests, so a beta value that only a compaction carries isn’t seen there. A stand-in that reports about a million input tokens on its first answer had 2.1.337 compact, in the correctness review’s run.</li>
+<li><strong>A checker the agent can run on its commit messages.</strong> The agent reads its messages against the rule’s words. <code>push</code>’s own check as a command in the sandbox would tell it for certain.</li>
+<li><strong><code>reported</code> only with the unit’s status 0.</strong> <code>reported</code> is read from the session’s log, which a command of the agent’s may be able to write a line into. The unit’s own status is on the runner’s side.</li>
+<li><strong>An allow-list for the API’s answer headers.</strong> The proxy gives back every header but those of one connection and the organisation id. A list of what Claude Code needs, such as <code>retry-after</code>, the rate-limit headers and <code>request-id</code>, would give back nothing else.</li>
+<li><strong>One slice for the agent’s units, with a memory limit.</strong> See the memory limit below. One slice would bound all of the agent’s units together.</li>
+<li><strong>One function for <code>escaped</code> and <code>defused</code>.</strong> The fix run’s comment escapes Markdown in one function and breaks mentions and addresses in another, and the two lists have to be kept in step by hand.</li>
+<li><strong>The label’s 404 by the issue’s state.</strong> The comment takes a 404 on removing the label for a label already gone, by <code>gh</code>’s wording. Asking for the issue’s labels would say so without the wording.</li>
+<li><strong>System folders on the runner’s <code>PATH</code> made read-only for others.</strong> <code>chmod go-w</code> on them in <code>check</code> would be a second wall behind the full paths.</li>
+<li><strong>The comment’s last line when a pull request is open.</strong> It gives the link that opens one, as it did on the second run for issue 64. To link the open one instead, the job that writes the comment would have to read the branch’s pull requests.</li>
+<li><strong><code>setup-uv</code>’s warning.</strong> Each run carries one warning, that the action’s folder is empty, which it is by design. The warning names an input that mutes it.</li>
+<li><strong>A trailer on the agent’s commits.</strong> They are <code>github-actions[bot]</code>’s, with no trailer: Claude Code’s own holds an address, which <code>push</code> refuses, so it is turned off. The owner’s convention puts a <code>Co-developed-by</code> line that names the tool and the model on a commit an AI wrote. The owner was asked on 2026-12-10.</li>
+<li><strong>A bound on spending in the proxy.</strong> The proxy counts requests, 600, and not tokens, and each request may ask for the model’s largest answer. The workspace’s spending limit is the one bound on the amount. A meter in the proxy, or a cap on requests in flight, would add one.</li>
+<li><strong>A memory limit on the agent’s units.</strong> None is set, so a runaway command can exhaust the runner and end the job with no report. It ends its own run only.</li>
+<li><strong>Fly’s setup action unverified.</strong> <code>superfly/flyctl-actions/setup-flyctl</code> is in the caches test’s table without its <code>action.yml</code> having been read at the pinned commit.</li>
+<li><strong>The look run’s comment quoted as the fix run’s is.</strong> The fix run’s comment quotes the agent’s summary and escapes it, so no link, image, HTML tag, mention, bare address or issue reference can form. The look run’s answer isn’t treated that way yet.</li>
+<li><strong>Claude Code and pnpm pinned by hash.</strong> The fix run installs both from npm at pinned versions, and checks no hash of what it fetched.</li>
+<li><strong>A maintainer deleting the agent’s branch during a run.</strong> The run’s push is then checked as a first run’s, from <code>main</code>, and makes the branch again.</li>
+<li><strong>A label that a refused gate leaves on.</strong> When the gate says no, nothing removes <code>agent:look</code>, and a maintainer takes it off before adding it again.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox"> One real bug has gone from an issue to a landed pull request by these steps, and its reporter or the owner checked the fix on the preview.</li>
+<li><input disabled="" type="checkbox"> One enhancement has had its approach agreed in its issue before any code was written.</li>
+<li><input disabled="" type="checkbox" checked=""> Decision 0045’s condition on who can push is met.</li>
+<li><input disabled="" type="checkbox" checked=""> The decision record is accepted, and an area doc describes the workflows as built. Met on 2026-12-18: the owner accepted Decision 0059, and <a href="../architecture/issue-agent.html">the area doc</a> describes the look run and the fix run.</li>
+<li><input disabled="" type="checkbox"> All workstreams shipped or explicitly deferred to a successor plan.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a> — what was chosen for the agent, and why</li>
+<li><a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a> — previews, and the two conditions this plan meets or waits on</li>
+<li><a href="pull-request-previews.html">Pull-request previews</a> — the plan that built previews</li>
+<li><a href="owner-actions.html">Owner actions</a> — the owner’s list</li>
+<li><a href="https://code.claude.com/docs/en/github-actions">Claude Code GitHub Actions</a> and the action’s <a href="https://github.com/anthropics/claude-code-action/blob/main/docs/security.md">security notes</a> — who can start a run, and what the action does with other people’s text</li>
+<li>GitHub on <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target"><code>pull_request_target</code></a> and on <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow">what a workflow’s own token starts</a></li>
+<li><a href="https://www.anthropic.com/legal/consumer-terms">Anthropic’s Consumer Terms</a> and <a href="https://www.anthropic.com/legal/aup">Usage Policy</a> — read on 2026-12-06</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/interface-leftovers.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/junior-accounts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/interface-leftovers.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/junior-accounts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

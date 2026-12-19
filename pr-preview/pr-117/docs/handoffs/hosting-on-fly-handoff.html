@@ -1,0 +1,435 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Hosting on Fly.io - OpenAntiquity (pull request 117)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-5d0cd548.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0c216d34.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 117)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="handoff--hosting-on-flyio-answering-on-openantiquityorg-with-openstreetmap-and-google-sign-in"><a class="header" href="#handoff--hosting-on-flyio-answering-on-openantiquityorg-with-openstreetmap-and-google-sign-in">Handoff — Hosting on Fly.io (answering on openantiquity.org, with OpenStreetMap and Google sign-in)</a></h1>
+<p><strong>Created:</strong> 2026-11-12
+<strong>Working tree:</strong> clean
+<strong>Branch:</strong> main</p>
+<!--
+Reminder: a handoff is ephemeral. At resolution, every load-bearing piece
+below migrates into a docs/architecture/ (area doc, decision, spike) or
+docs/plans/ home, and this file is then `git rm`'d in the same commit as the migration.
+
+See docs/handoff-discipline.md for the migration table.
+-->
+<h2 id="goal--next-up"><a class="header" href="#goal--next-up">Goal &amp; next-up</a></h2>
+<p><strong>Goal of this thread:</strong> move the deployment from Google Cloud to Fly.io (Decision 0018). On 2026-11-12 steps 1 to 11 of the runbook were carried out. The web app runs on Fly and answers on <code>openantiquity.org</code>, with Managed Postgres, the whole elevation mirror and the national overview, and it draws terrain. The hourly machine runs, and its first nightly refresh, on 2026-11-13, loaded every bulk source but two. From 2026-11-21 to 2026-11-24 the nightly refresh failed, because the machine’s volume was full. The fix is on the hourly machine since 2026-11-24, and the refresh of 2026-11-25 completed on it: all 13 sources that were due refreshed, and the volume went from 9,437 MB used to 5,237. Since 2026-11-27 the site reports how the refresh is going, and a scheduled workflow raises a GitHub issue when it is behind (Decision 0044). The refresh of 2026-11-29 was the first to be written down, and that morning’s check closed the one issue raised, a false alarm. Every source is refreshed weekly since the same morning. The deploy workflow has its token since 2026-11-27 and has deployed the web app three times (step 12). OpenStreetMap and Google sign-in are on, and the owner has signed in the whole way with each.</p>
+<p><strong>Next session should pick up:</strong> the one read in follow-up 1 that hasn’t been made, of the weekly sources coming due again, which takes minutes. Then 2 and 3, which wait on the owner. Do every cloud step in the main session: sub-agents and workflow agents don’t touch Fly, Google or Gandi and don’t read <code>.env</code>.</p>
+<p><strong>Verification command:</strong></p>
+<pre><code class="language-sh">git status --short &amp;&amp; git log --oneline -1
+# Expect: clean, and a commit dated 2026-11-12 or later
+cd backend &amp;&amp; uv run pytest -q tests/infra tests/test_config.py tests/test_storage.py
+# Expect: all pass. tests/infra/test_fly_config.py starts the application with fly.toml's settings
+fly apps list --org openantiquity
+# Expect: openantiquity and openantiquity-jobs, and the twelve made for previews: openantiquity-previews-db, openantiquity-snapshot and openantiquity-preview-01 to -10
+fly machine list --app openantiquity
+# Expect: three machines in lhr, shared-cpu-2x with 2 GB, stopped, suspended or started, on the image of commit 73f27d7 or later
+fly ips list --app openantiquity
+# Expect: the private address, the shared IPv4 address 66.241.124.216 and the IPv6 address 2a09:8280:1::1fe:8e38:0
+fly machine list --app openantiquity-jobs
+# Expect: one machine, `due`, stopped, on the image of commit 73f27d7, with the schedule hourly and the volume jobs_var at /data
+curl -s https://openantiquity.org/api/v1/sources/refresh-state
+# Expect: the refresh `current` and every source `current`
+gh issue list --label refresh-failed --state open
+# Expect: none
+fly mpg list --org openantiquity
+# Expect: the cluster openantiquity, d2gznoqz2n8opkm8, ready, attached to both apps
+fly storage list --org openantiquity
+# Expect: openantiquity-elevation, openantiquity-cache, openantiquity-photos and openantiquity-previews
+uv run infra/fly_jobs.py --commit 73f27d7d147cb4d97c75366f2d2012d58c4fe6aa run fieldclub-terrain info
+fly logs --app openantiquity-jobs --no-tail | grep -e mirrored -e overview
+# Expect: mirrored 5877 tiles (100.00%), and overview c2a8a0e49f2f, 5877 tiles
+</code></pre>
+<p>The last pair names the jobs image that exists. <code>fly_jobs.py</code> looks for the image of the commit at <code>HEAD</code> unless told, and commits made since haven’t been built.</p>
+<h2 id="done-so-far"><a class="header" href="#done-so-far">Done so far</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Commit</th><th>Subject</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>28b794b</code> and the seven before it</td><td>The Fly move</td><td><code>S3Storage</code>, <code>S3Folder</code>, the object lock, <code>database_address()</code>, <code>Fly-Client-IP</code>, <code>fly.toml</code>, <code>infra/fly/jobs.toml</code>, <code>infra/fly_jobs.py</code>, <code>infra/fly-secrets.sh</code>, <code>deploy.yml</code>, the runbook. Built in a worktree, reviewed twice, fixed</td></tr>
+<tr><td><code>b7682bc</code></td><td>Send each Fly secret on standard input, and name the database flags</td><td><code>fly secrets import</code> strips a pair of quotes from around a value, so each secret goes through <code>fly secrets set NAME=-</code></td></tr>
+<tr><td><code>2a6f347</code></td><td>Join the security fixes to the Fly move, and widen the crash guard</td><td>The per-address stream limit Fly needs to start, and the hourly machine deleting old sign-ins</td></tr>
+<tr><td><code>c730199</code>, <code>b0f754a</code></td><td>Copy the elevation into Tigris, and record the spend check</td><td>Step 1, the elevation bucket and the copy of step 8. Decision 0025. The spike’s cluster, apps and bucket deleted</td></tr>
+<tr><td><code>85ad12a</code></td><td>Keep tiles inside a Fly machine’s soft limit, and give the jobs no session key</td><td>Two of the security review’s hosting items closed</td></tr>
+<tr><td><code>9041d2c</code></td><td>Publish the code under the AGPL version 3, with a README</td><td>The repository is public at <code>github.com/robtaylor/openantiquity</code>. Decision 0026</td></tr>
+<tr><td><code>e7c0794</code></td><td>Draw terrain on Fly, and check the mirror before each deploy</td><td>The first commit to draw terrain on Fly. Decision 0027</td></tr>
+<tr><td>The commit that last changed this file</td><td>Record step 10</td><td>The hourly machine, and what the deploy of <code>e7c0794</code> showed</td></tr>
+<tr><td><code>22ab922</code></td><td>Pass over an activity kind or next step a later version stored</td><td>Decision 0033, so a later version can be deployed beside it or rolled back to it</td></tr>
+<tr><td><code>7175a31</code></td><td>Keep an ingest run’s lock connection in use while records flow</td><td>Found by the first nightly refresh</td></tr>
+<tr><td><code>a0d74e6</code></td><td>Run the end-to-end tests on the real backend in CI</td><td><code>pnpm e2e:full</code> has a CI job of its own</td></tr>
+<tr><td><code>3958ced</code></td><td>Lines and curves, 115 commits</td><td>Its release added columns and a table, and the shapes backfill was run afterwards and found nothing to fill</td></tr>
+<tr><td><code>945e33a</code></td><td>The first point follows the chosen kind, and an index of shaped findings</td><td>The index steadies the map query’s plan, which had failed a plan test on one CI run</td></tr>
+<tr><td><code>de016fa</code></td><td>The restricted level’s code removed</td><td>The commit the hourly machine ran until 2026-11-13. Its release made the check on <code>findings.sensitivity</code> again with two values</td></tr>
+<tr><td><code>25a218d</code></td><td>Terrain tiles that wait, and the map switch first in the layer panel</td><td>The map asks again for a tile the server answers 503 with a <code>Retry-After</code>. Found by the owner on the live site</td></tr>
+<tr><td><code>db914b9</code></td><td>The drawing guide, midpoint dots, an unsaved marking kept, and a map that stays put</td><td>Frontend only</td></tr>
+<tr><td><code>d8f42e0</code></td><td>Large records passed over, and pages that arrive once</td><td>Frontend only</td></tr>
+<tr><td><code>416f8f7</code></td><td>Towns named again, Multi-direction shade as the view the map opens on, and a linked record that opens its source</td><td>A record of a source with no page for each record is served with the address of the viewer that holds its material</td></tr>
+<tr><td><code>d82679f</code></td><td>Read a stored class this version has no name for as “Not sure”</td><td>Decision 0035, released by itself. The schema step now only widens a vocabulary’s check, so going back to this commit or a later one doesn’t narrow one. Both apps ran it before the next release</td></tr>
+<tr><td><code>770cadc</code></td><td>A “Building or ruin” class</td><td>Its release added the value to the three class checks</td></tr>
+<tr><td><code>ac70989</code></td><td>Zoom in to 22, and a right-click left alone while a tool has the map</td><td>Frontend only</td></tr>
+<tr><td><code>3fd51cb</code></td><td>An unfinished marking kept in sight and asked about, not jumped to</td><td>Frontend only</td></tr>
+<tr><td><code>06bbdc6</code></td><td>The map puts findings first, and record counts are a switch</td><td>Decision 0036. Frontend only. With counts off, no record tile is asked for further out than zoom 12</td></tr>
+<tr><td><code>0f16806</code></td><td>“Change the shape” asks before it discards something unsaved, and focus is left where it has moved to</td><td>Frontend only</td></tr>
+<tr><td><code>170f381</code></td><td>A link to the code on GitHub at the foot of the rail and under “More”</td><td>Frontend only</td></tr>
+<tr><td><code>0eab403</code></td><td>“Report a problem”: a form that shows what it sends, a request id on every answer and log line, and the running commit in <code>/meta</code></td><td>Decision 0037. The web app’s log lines now come in the app’s own format, each with its request’s id</td></tr>
+<tr><td><code>64fbb0b</code></td><td>The moderation log leaves out a row a later version wrote</td><td>The first step of lines phase 2, released by itself ahead of the action that phase adds</td></tr>
+<tr><td><code>464d7ef</code></td><td>Lines phase 2, the backend: keepers, suggestions and an admin’s removal of an orphaned marking</td><td>The commit the hourly machine runs since 2026-11-14. Decisions 0038 to 0041. Its release added three columns to <code>findings</code> and the table <code>shape_suggestions</code>, and widened two vocabulary checks. The step was rehearsed first on a database built by the version before, and took half a second. The interface for it isn’t released yet, so nobody is a keeper but a finder and no suggestion exists. The hourly machine ran once on it at 07:45 UTC and exited 0</td></tr>
+<tr><td><code>4aba94d</code></td><td>Lines phase 2, the interface: the keeper’s byline, suggesting and deciding a change, handing a marking on, and the admins’ list and removal</td><td>The commit the web app runs since 2026-11-14. Decision 0042: nothing drawn and not sent is replaced without asking, which also changed “Change the shape”. Its one backend change is a comment, so the jobs image wasn’t rebuilt</td></tr>
+<tr><td><code>8be0564</code></td><td>The long line’s save is timed as the fastest of five</td><td>A test alone, after one red run of the Backend job on <code>main</code>. Nothing was released</td></tr>
+<tr><td><code>0f33f0f</code></td><td>A download removes the copy it replaces before it fetches, and what it fetched when the disk fills</td><td>Decision 0043, the owner’s choice of remedy for the full volume. Jobs code alone</td></tr>
+<tr><td><code>53493cf</code></td><td>The deploy workflow asks <code>/healthz</code> as its last step</td><td>The commit the hourly machine runs since 21:54 UTC on 2026-11-24. One source was run from its image first, on a machine of its own, and completed. The web app wasn’t deployed and still runs <code>4aba94d</code>: nothing it serves changed</td></tr>
+<tr><td><code>3ef1c7f</code></td><td>Step 12 is recorded: the deploy workflow’s environment and token</td><td>Made on 2026-11-27 at the owner’s word: the environment <code>production</code>, limited to <code>main</code>, and a 90-day deploy token for the web app alone, which expires on 2027-02-25. The workflow’s first run deployed <code>73f6f46</code>, and every step passed, the last one that wakes a machine among them</td></tr>
+<tr><td><code>32f62d6</code></td><td>The refresh writes down each of its runs, the site reports how it is going, and a scheduled workflow raises an issue when it is behind</td><td>Decision 0044, at the owner’s asking. The commit the web app ran from 2026-11-27 and the hourly machine from 19:05 UTC on 2026-11-28, both until 2026-11-29. Its release added the table <code>refresh_runs</code>. The deploy workflow deployed it</td></tr>
+<tr><td><code>56dd185</code></td><td>Wave f3: the interface reads from the API what it kept copies of</td><td>The interface and documents only. Released with the next row. <code>CHANGELOG.md</code> and WS7 of <a href="../plans/v1-england.html"><code>v1-england.md</code></a> say what changed</td></tr>
+<tr><td><code>a3f5eed</code></td><td>Every source is refreshed weekly</td><td>The commit the web app and the hourly machine ran from 2026-11-29 to 2026-12-05. The deploy workflow deployed it between 10:41 and 10:44 UTC, and the hourly machine was moved at 10:44. Its release changed nothing in the schema. It was merged only after that night’s refresh was seen written down and the scheduled check had closed issue 23</td></tr>
+<tr><td><code>5232567</code></td><td>A position written in an evidence item’s organisation is hidden from a reader who sees only the square</td><td>On <code>main</code> since 2026-12-01, and live since 2026-12-05, when the deploy workflow deployed <code>06fb9fb</code> between 23:12 and 23:16 UTC and the hourly machine was moved after it. It changes what a finding’s page sends and nothing in the schema. The commits after it on <code>main</code> change documents and comments only</td></tr>
+<tr><td><code>b5055db</code></td><td>Pull-request previews: the script, the workflow, and a preview that says it is one</td><td>The commit the web app and the hourly machine ran from 2026-12-06 to 2026-12-09. The deploy workflow deployed it between 01:07 and 01:10 UTC and the hourly machine was moved at 01:11. Its own schedule started it at 01:41, and it exited after eight seconds. With <code>FIELDCLUB_PREVIEW</code> unset, the live site sends nothing new. The commits after it on <code>main</code> that day change deployment scripts, tests and documents only</td></tr>
+<tr><td><code>73f27d7</code></td><td>XRONOS read again after it moved Britain’s dates under one label, and a kept JSON document read in one pass</td><td>The commit the web app and the hourly machine run since 2026-12-09. The deploy workflow deployed it between 19:22 and 19:26 UTC, the live site’s first build with the three cache flags, and the hourly machine was moved at 19:29. One run of <code>bern-xronos-radiocarbon</code> from the new image, on a machine of its own, stored 35,071 records in 39 seconds, and the refresh check then closed issue 56. The hourly machine’s own schedule started it at 19:41, and it exited after eight seconds with status 0</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="open-follow-ups-priority-ordered"><a class="header" href="#open-follow-ups-priority-ordered">Open follow-ups (priority-ordered)</a></h2>
+<h3 id="1-what-the-refreshs-first-weeks-left-minutes-to-hours-each"><a class="header" href="#1-what-the-refreshs-first-weeks-left-minutes-to-hours-each">1. What the refresh’s first weeks left (minutes to hours each)</a></h3>
+<p>The refresh check is seen working (Decision 0044, and <code>infra/README.md</code>, “What to watch”). The refresh of 2026-11-29 was the first to be written down. It ran from 03:41 to 05:26 UTC and left all 30 sources current. The scheduled check at 10:26 UTC that morning closed issue 23, the false alarm of the day before, with the workflow’s own comment. The row that a refresh stopped by hand had left on 2026-11-28 cleared with it: <code>he-aim-monument-extents</code> was refreshed at 04:43 UTC.</p>
+<p>Every source is refreshed weekly since the same morning. The owner asked for it on 2026-11-28 (“archeological records probably don’t change very often”) and chose a week for all of them, with none kept nightly. The refresh fetches each source a week after its last good run, where thirteen were fetched every night: the National Heritage List layers, the conservation areas, Pleiades, XRONOS, RIB and the Roman roads. A file a run kept is still reused for a day and no longer, so a run that failed on what it fetched reads a new file the next night. The job itself stays nightly and is written down each night, which is what the check counts on.</p>
+<p>A night with nothing due was seen on 2026-11-30. The refresh started at 03:41:13 UTC and was written down within a second, the site’s report said <code>current</code> with all 30 sources current, and the morning’s check at 10:28 UTC raised nothing. <code>select * from refresh_runs order by id desc limit 7</code> from a started web machine shows the refreshes (<code>infra/README.md</code>, “What to watch”).</p>
+<p>Not yet seen, and worth one look:</p>
+<ul>
+<li>The weekly sources coming due again. A source is due once a week has passed since its last good run ended, and the refresh has started at the same minute each night. So <code>he-aim-detailed-mapping</code> is due on the night of 2026-12-03, and the 24 sources refreshed on 2026-11-29 on the night of 2026-12-07, the eighth after. The Roman roads and XRONOS finished within a minute of that refresh starting, and may come due a night earlier.</li>
+</ul>
+<p>What this left:</p>
+<ul>
+<li>Seen in the review of that change and left as it is: <code>os-open-names</code>, the two ONS boundary sources and <code>portsmouth-gb1900-gazetteer</code> reuse a kept file for as long as their refresh interval, 30 or 180 days. A run of one of them that failed on what it fetched would read the same file every night until the file is removed by hand or grows that old.</li>
+<li><code>fly_jobs.py</code> has no job for a refresh by hand with the six hours a refresh gets. <code>run fieldclub-jobs refresh-sources</code> has one hour, which is enough only when no long source is due. A <code>refresh</code> job beside <code>ingest</code> would be a few lines and a test.</li>
+<li>The deploy token expires on 2027-02-25 (<code>infra/README.md</code>, step 12).</li>
+<li>One frontend test fails now and then on a busy machine: in <code>FindingPanel.test.tsx</code>, “reminds people of the rules before a site visit is logged”, which waits a second for the form’s heading to take focus. It failed twice running on 2026-11-27 with this Mac under load, and passed six times after, on <code>main</code> too.</li>
+</ul>
+<p>Also seen in the runs of 2026-11-13 to 2026-11-25:</p>
+<ul>
+<li><code>he-nhle-world-heritage-sites</code> failed on 2026-11-18 and 19 with <code>UpstreamFormatError</code>, because one entry had no Notes, and completed on the 20th. One odd record upstream stops the whole source.</li>
+<li><code>bern-xronos-radiocarbon</code> failed once, on 2026-11-18, when the publisher answered 522.</li>
+<li>The lock fix of <code>7175a31</code> held at the length that failed: <code>he-aim-monument-extents</code> completed on 2026-11-21 in 62 minutes, the first run of over an hour to complete on the hourly machine.</li>
+<li>A night that refreshes <code>he-aim-detailed-mapping</code> is a long one. On 2026-11-25 the refresh ran from 03:41 to 05:52 UTC, about an hour and a half of it on that source and half an hour on <code>he-nhle-listed-buildings-points</code>. The machine’s command allows six hours.</li>
+<li>One empty <code>.part.json</code> note is left on the volume, in <code>he-nhle-protected-wreck-sites</code>, from the nights that failed. That source was run on 2026-11-24 on a machine of its own, to try the new image, so its folder on the volume wasn’t touched. An empty note holds no room and is read as no note, and the source’s next refresh on the volume removes it.</li>
+</ul>
+<p>To run a source by hand: <code>uv run infra/fly_jobs.py --commit 73f27d7d147cb4d97c75366f2d2012d58c4fe6aa ingest &lt;key&gt;</code>, which downloads afresh on a disk of its own and doesn’t touch the volume.</p>
+<p>The hourly machine <code>due</code> wasn’t started by its schedule at 22:41 or 23:41 on 2026-11-12, after it was first moved to a new image. That was seen once and the reason isn’t known, so <code>schedule</code> now starts it once after updating it, and it has run every hour since. After the move to <code>53493cf</code> its schedule started it at 22:41 UTC on 2026-11-24, the first hour after. Starting it by hand to read the volume, at 06:18 UTC on 2026-11-25, didn’t put the schedule off: it started again at 06:41. After the move to <code>a3f5eed</code>, at 10:44 UTC on 2026-11-29, its schedule started it at 11:41, and the run exited 0 with nothing due.</p>
+<h3 id="2-sign-in-and-what-opening-to-the-public-still-needs-the-owner"><a class="header" href="#2-sign-in-and-what-opening-to-the-public-still-needs-the-owner">2. Sign-in, and what opening to the public still needs (the owner)</a></h3>
+<p>The domains were pointed at Fly on 2026-11-12 at the owner’s word (“noone will be looking yet”). The site answers on <code>openantiquity.org</code> and anyone can look at the map.</p>
+<ul>
+<li>OpenStreetMap and Google sign-in are on since 2026-11-12, so anyone with an account at either can join and post. The owner signed in the whole way with OpenStreetMap on 2026-11-12 and with Google on 2026-11-27.</li>
+<li>Both providers’ ids and secrets are in <code>.env</code>, as <code>OSM_AUTH2_ID</code>, <code>OSM_AUTH2_SECRET</code>, <code>GOOGLE_OAUTH2_ID</code> and <code>GOOGLE_OAUTH2_SECRET</code>, and were piped to the web app’s secrets by <code>var/handoff/tools/env_to_fly_secrets.py</code>, which shows none of them. Google’s application is in production in a Google project of its own, not <code>fieldclub-uk</code>, which is to be deleted.</li>
+<li>Since 2026-11-13 a finding is open or protected, and no request can set the restricted level (Decision 0032, <code>docs/plans/archive/two-sensitivity-levels.md</code>). The level’s code came out the same day (<code>de016fa</code>).</li>
+<li>The app has no gate. The owner was told on 2026-11-12, and that <a href="../plans/owner-actions.html"><code>owner-actions.md</code></a> holds a public launch until an operator is named and the terms, the privacy notice and the Online Safety Act assessment exist (WS14 to WS17). A setting that limits sign-up to named accounts was offered and not yet asked for.</li>
+<li>The other providers and the mail relay are in <code>owner-actions.md</code>, WS3.</li>
+</ul>
+<h3 id="3-take-the-google-project-down-an-hour"><a class="header" href="#3-take-the-google-project-down-an-hour">3. Take the Google project down (an hour)</a></h3>
+<p><code>infra/README.md</code>, “Taking the Google project down”, once the site on Fly has passed its checks. Its first check, that Tigris lacks none of Google’s tiles, was made on 2026-11-12. Then delete <code>infra/terraform</code> and the Google paragraphs of the runbook. Until then the Google deployment keeps image <code>2a3d8eee8b4b</code>: an image built from <code>main</code> can’t run there.</p>
+<h3 id="4-one-way-to-read-every-stored-vocabulary-a-day"><a class="header" href="#4-one-way-to-read-every-stored-vocabulary-a-day">4. One way to read every stored vocabulary (a day)</a></h3>
+<p>Decision 0033 passes over an activity kind or a next step this version has no name for, and Decision 0035 reads a feature class it has no name for as “Not sure”. Every other vocabulary stored as text is still read strictly, so a value added to one takes a release of its own first, as the building class did. A review on 2026-11-13 listed the strict reads: a second look’s <code>visible</code>, an evidence item’s kind and stance, a finding’s period, tier, state and level, a mention’s kind, a shape’s kind, an investigation item’s kind and a person’s role. The evidence kind, the mention kind, the shape kind and the investigation item kind are the likeliest to grow. One helper that reads a stored value with a rule chosen for its vocabulary, and the response type that <code>ShownClass</code> is for classes, would replace both mechanisms. Until then, a new value in any of these needs the two releases.</p>
+<h3 id="5-what-the-days-map-changes-left-hours-each"><a class="header" href="#5-what-the-days-map-changes-left-hours-each">5. What the day’s map changes left (hours each)</a></h3>
+<ul>
+<li>Multi-direction shade is three colour channels where Composite is one, so its tiles are about two and a half times the bytes: 360 to 450 KB against 140 to 170 KB, measured on the live site on 2026-11-13. It is now the view the map opens on. A palette or WebP encoding would cut that, and changes the pixels, so the style’s version goes up with it.</li>
+<li>Marking a finding doesn’t record itself as the tool that has the map (<code>map/tool.ts</code>), so each handler asks about marking in its own way: the records hook, the findings layer and the scan layer. Having the marking pages set the tool would leave one question to ask.</li>
+<li>A view zoomed out that holds more than 500 findings draws 500 and says so (Decision 0036). When that becomes usual, have the server count findings by area as the record tiles do.</li>
+<li>Terrain past zoom 16 was tried and gives a modest gain for Composite alone (<a href="../architecture/decisions/spikes/deeper-terrain-tiles.html">the spike</a>).</li>
+</ul>
+<h3 id="6-what-the-security-review-left-for-hosting"><a class="header" href="#6-what-the-security-review-left-for-hosting">6. What the security review left for hosting</a></h3>
+<ul>
+<li>Done: the jobs app’s Tigris key was put right by the owner on 2026-11-12. Tried from a jobs machine, it lists, reads and writes the elevation bucket and is refused all three on the cache and the photos.</li>
+<li>Done: the jobs app has no session key, and its jobs start without one. The tile render queue on Fly is 16, inside the soft limit.</li>
+<li>Open: one database login, <code>fly-user</code> with the role <code>schema_admin</code>, serves both apps. Managed Postgres offers the roles <code>schema_admin</code>, <code>writer</code> and <code>reader</code> (<code>fly mpg users create</code>). The web app’s release command creates the schema, so the web app’s login needs <code>schema_admin</code> as things are. Giving the web app <code>writer</code> means moving the schema command to the jobs app, a change to how a deploy runs. It can be done later without making the cluster again. The owner was told on 2026-11-12.</li>
+<li>Open: <code>timeout</code> stopping a job that runs past its limit hasn’t been seen on Fly.</li>
+</ul>
+<h3 id="7-check-managed-postgress-backups-before-relying-on-them-an-hour"><a class="header" href="#7-check-managed-postgress-backups-before-relying-on-them-an-hour">7. Check Managed Postgres’s backups before relying on them (an hour)</a></h3>
+<p>How long Fly keeps backups wasn’t found, and no restore has been tried. <code>fly mpg backup list d2gznoqz2n8opkm8</code>, then restore one into a new cluster, look, and destroy it. The owner kept Managed Postgres for its backups and failover, so this is worth doing before the site holds anything a member wrote.</p>
+<h3 id="8-what-the-report-form-left-minutes-to-hours-each"><a class="header" href="#8-what-the-report-form-left-minutes-to-hours-each">8. What the report form left (minutes to hours each)</a></h3>
+<ul>
+<li>Fly’s seven days of searchable log is its documented figure and hasn’t been tried on this account. The first real report is the test: search the log for one of its request ids.</li>
+<li>A report too long for an address is also copied as the issue opens. No automated test can show that copy outliving the move to the other tab, since a page under test always counts as focused. Try it once by hand in Chrome, Firefox and Safari.</li>
+<li>The outline of the island of Ireland is drawn twice, in <code>services/gridref.py</code> and in the frontend’s <code>map/gridref.ts</code>, and the two differ by a few hundredths of a degree along edges that look like open sea. A report’s square and a protected finding’s public square should come from one outline, with a test that sets them side by side.</li>
+<li>Nothing fails when <code>frontend/src/api/schema.d.ts</code> is stale against the backend. <code>paths.ts</code> has a test now. A step in CI that runs <code>pnpm gen:api</code> and fails on a difference would cover both.</li>
+<li>Finding duplicates among reports is the plan’s third workstream, and waits on whether GitHub’s own suggestions are on for the repository.</li>
+</ul>
+<h3 id="9-what-lines-phase-2-left-for-hosting-minutes-each"><a class="header" href="#9-what-lines-phase-2-left-for-hosting-minutes-each">9. What lines phase 2 left for hosting (minutes each)</a></h3>
+<ul>
+<li>Going back a version from <code>464d7ef</code> or later: the version before doesn’t know keepers, so a finder could again edit a marking they handed on and a keeper who isn’t the finder couldn’t. Nothing is sent to anyone who shouldn’t see it, and the earlier version’s schema step leaves the new columns and table alone. This was rehearsed on a scratch database on 2026-11-14.</li>
+<li>The hourly limits on suggestions and offers are counted on each machine, so with three machines serving the real ceiling is three times the figure.</li>
+<li>The owner’s answer on whether a keeper who isn’t the finder may give a second look is still open in <code>docs/plans/lines-phase-2.md</code>. It is built as “no”.</li>
+</ul>
+<h3 id="10-making-an-admin-is-done-by-hand-an-hour-if-a-command-is-wanted"><a class="header" href="#10-making-an-admin-is-done-by-hand-an-hour-if-a-command-is-wanted">10. Making an admin is done by hand (an hour, if a command is wanted)</a></h3>
+<ul>
+<li>The live site had no admin or moderator until 2026-11-20, so nobody could open the moderation screens or the admins’ list of markings without a keeper. The owner asked for their account to be made an admin that day, and it was. It was the only account: nobody else had signed in.</li>
+<li>Admins are made outside the API (<code>services.moderation.check_role_change</code>), and no command does it. The change was made on a web machine through <code>fly ssh console</code>, in one transaction: set the role, then run <code>services.moderation.reassess_standing</code> for that account, as a role change through the API does, because a person’s role weighs in the confidence of what they found. Setting the role alone would leave their findings scored at the old weight until each is next reassessed. It moved no score and added nothing to the feed.</li>
+<li>A second admin, or taking the role away, needs the same two steps. A <code>fieldclub-jobs</code> command with tests would make that one line.</li>
+</ul>
+<h3 id="11-answers-the-owner-owes-the-owner"><a class="header" href="#11-answers-the-owner-owes-the-owner">11. Answers the owner owes (the owner)</a></h3>
+<p>Each question is written once, in its plan, with a recommendation. Nothing below is to be built before its answer.</p>
+<ul>
+<li><a href="../plans/kinds-of-feature.html"><code>kinds-of-feature.md</code></a>, “Open questions for the owner”: whether to accept the 95 proposed kinds, all 18 classes at once, a kind under a class the thesaurus files it beside, and buildings by function.</li>
+<li><a href="../plans/say-more-about-a-heritage-record.html"><code>say-more-about-a-heritage-record.md</code></a>, “Open questions for the owner”: three.</li>
+<li><a href="../plans/junior-accounts.html"><code>junior-accounts.md</code></a>, “Open questions for the owner”: five that the readings of 2026-11-14 added. Its workstreams 2 to 5 also wait for the two assessments in <a href="../plans/owner-actions.html"><code>owner-actions.md</code></a>.</li>
+<li><a href="../plans/lines-phase-2.html"><code>lines-phase-2.md</code></a>: whether a keeper who isn’t the finder may give a second look. It is built as “no”. The answer goes into the plan, and into Decision 0038 while that is still Proposed, and the plan is then archived.</li>
+<li><a href="../plans/report-a-problem.html"><code>report-a-problem.md</code></a>: whether a report keeps its option to send the map’s one-kilometre square.</li>
+<li>Not written anywhere else: whether to drop the National Library of Scotland’s three-light hillshade from the layers. It is the same technique as Multi-direction shade over the same survey, drawn by someone else, and its description says so since 2026-11-13.</li>
+</ul>
+<h2 id="critical-context"><a class="header" href="#critical-context">Critical context</a></h2>
+<ul>
+<li>The Fly organisation is <code>openantiquity</code> and the region <code>lhr</code>. The <code>personal</code> organisation holds the owner’s unrelated apps: never list, name or touch them, and pass <code>--app</code> or <code>--org openantiquity</code> on every command.</li>
+<li>Never read, print, edit or delete <code>.env</code>. It holds Defra’s SFTP login and the Gandi token. The owner has allowed piping its values to this project’s own secret stores, on standard input only.</li>
+<li><code>fly storage create</code>, <code>fly mpg create</code> and <code>fly mpg attach</code> print a key or a connection string. Send their output through a filter that drops any line naming one.</li>
+<li>A new access grant or key on Google needs the owner’s word each time. The standing permission for gcloud didn’t cover the temporary read-only account the copy used: the owner allowed that one by name, and it has been deleted.</li>
+<li>The owner dislikes Terraform. <code>infra/terraform</code> stays only until Google is taken down, and nothing new is written in it.</li>
+<li>The application refuses to start when <code>FIELDCLUB_EVENTS_MAX_PER_ADDRESS</code> is more than a quarter of <code>FIELDCLUB_EVENTS_MAX_STREAMS</code>. <code>fly.toml</code> sets 6 and 26. Change the two together, with the request limits and the tile render queue.</li>
+<li><code>fieldclub-jobs due</code>, on the hourly machine, deletes expired sessions and old sign-in links every run. The privacy notice says they are deleted, so the hourly machine has to exist before the site opens.</li>
+<li>The site is public at <code>https://openantiquity.org</code>. The private address still works through <code>fly proxy 8443:443 openantiquity.flycast --app openantiquity</code> and <code>curl --resolve openantiquity.fly.dev:8443:127.0.0.1 https://openantiquity.fly.dev:8443/...</code>.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../plans/v1-england.html"><code>v1-england.md</code></a>, WS8: the workstream’s state</li>
+<li><a href="../architecture/decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html"><code>0018</code></a>: the decision to move</li>
+<li><a href="../architecture/decisions/0025-spend-on-fly-is-watched-by-hand-each-week-and-bounded-by-limits.html"><code>0025</code></a>: the spend check, in place of point 9 of 0018</li>
+<li><a href="../architecture/decisions/spikes/hosting-on-fly-io.html"><code>hosting-on-fly-io</code></a>: what the spike checked on the platform</li>
+<li><a href="../architecture/decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.html"><code>0027</code></a>: the web app never fetches, and a deploy checks the mirror first</li>
+</ul>
+<h2 id="migration-note"><a class="header" href="#migration-note">Migration note</a></h2>
+<ul>
+<li>The refresh, sign-in, the deploy workflow, opening to the public and taking Google down → <code>docs/plans/v1-england.md</code>, WS8, as each is done; corrections to commands → <code>infra/README.md</code></li>
+<li>The database roles → a decision record, and <code>infra/README.md</code> where a step changes</li>
+<li>Going back a version → <code>infra/README.md</code>, “Rolling back”</li>
+<li>Critical context → <code>infra/README.md</code> and the hosting area doc</li>
+<li>Then <code>git rm docs/handoffs/hosting-on-fly-handoff.md</code> in the migration commit</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/archive/two-sensitivity-levels.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/handoffs/issue-agent-and-github-flows-handoff.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/archive/two-sensitivity-levels.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/handoffs/issue-agent-and-github-flows-handoff.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

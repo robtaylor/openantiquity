@@ -1,0 +1,498 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Lines and shapes, phase 2 - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--lines-and-shapes-phase-2-suggestions-handing-a-marking-on-and-removing-orphaned-markings"><a class="header" href="#plan--lines-and-shapes-phase-2-suggestions-handing-a-marking-on-and-removing-orphaned-markings">Plan — Lines and shapes, phase 2: suggestions, handing a marking on, and removing orphaned markings</a></h1>
+<p><strong>Status:</strong> Active. Every workstream is live since 2026-11-14. One question for the owner is open, under “Open questions for the owner”.</p>
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>Someone other than a marking’s keeper can propose a change to its shape, which the keeper accepts or declines. A keeper can hand the marking on to another member. An admin can take back the shape of an orphaned marking that causes trouble. “Found by” stays the credit and never changes. This plan builds on Decisions 0005, 0028, 0029, 0032 and 0033, and replaces point 1 of Decision 0029 (“only the finder changes a shape”).</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>Lines and curves is live (<code>3958ced</code>, deployed 2026-11-13), and Decisions 0028 to 0031 are checked against it.</li>
+<li>A local PostGIS from <code>infra/docker-compose.yml</code> for the backend suite.</li>
+</ul>
+<h2 id="what-exists-2026-11-13"><a class="header" href="#what-exists-2026-11-13">What exists (2026-11-13)</a></h2>
+<p>Each claim was checked by reading the code on <code>main</code> on 2026-11-13, after lines and curves landed.</p>
+<ul>
+<li><strong>Who may change a finding.</strong> <code>findings.check_finder</code> (<code>services/findings.py</code>) refuses anyone whose id isn’t <code>finding.author_id</code> with 403 <code>not_finder</code>. <code>update_finding</code> calls it first, and so does <code>check_may_withdraw</code>. So one check today guards both editing and withdrawing.</li>
+<li><strong>How the interface asks.</strong> <code>services/actions.finding_actions</code> runs the route’s own checks and returns <code>edit</code> as <code>_action(lambda: findings.check_finder(finding, user))</code>. <code>FindingDetail.actions.edit</code> carries it. <code>Tools.tsx</code> shows “Edit” and “Change the shape” on <code>position.mayEdit</code>, which is <code>actions.edit.allowed</code> (<code>features/finding/describe.ts</code>). <code>ChangeShapePanel.tsx</code> opens the tool when <code>finding.actions.edit.allowed</code> and otherwise shows <code>NotYours</code>, whose copy says only the person who marked it can change it. <code>describe.ts</code> still works out <code>isFinder</code> by comparing handles. It uses it for the “Your finding” heading, the “Copy a link to ask others” step, and to leave the finder out of the step that asks others to endorse pending evidence.</li>
+<li><strong>Other powers tied to <code>author_id</code>.</strong> Seeing a hidden finding (<code>findings.may_see_hidden</code>, <code>shown_clause</code>), raising its level (<code>sensitivity.may_change_sensitivity</code>), downloading a protected finding exactly (<code>downloads_exact</code>), being refused a second look on it (<code>review.check_may_answer</code>, <code>own_finding</code>), and being the finder whose class counts in the assessment (<code>confidence.assess</code>, <code>inputs.author_id</code>).</li>
+<li><strong>Applying a change of shape.</strong> <code>shape_edits.change_shape(db, finding, by, *, path, outline, revision, placed)</code> doesn’t decide who may. It checks <code>revision</code> against <code>shape_revision</code> (409 <code>shape_changed</code>), holds the shape to the limits, places the anchor, runs <code>looked_at.check</code> (422 <code>looked_at_moved</code>), writes a <code>finding_shape_changes</code> row with <code>user_id = by.id</code>, raises the revision and calls <code>looked_at.refresh_added</code>. <code>change_shape</code> classifies the change itself (<code>shapes.classify_change</code>), and its caller can’t choose the kind. It places the anchor through <code>place_anchor</code>: an anchor the finder placed never moves, and a shape more than 1,000 m from it is 422 <code>outline_too_far</code>. An anchor the server placed stays while the shape passes within <code>shapes.ANCHOR_KEEP_M</code> of it, and otherwise moves to the nearest point of the new shape, which can be in another square. What follows a change lives in <code>update_finding</code>, not in <code>change_shape</code>: the reassessment when <code>added_since_looked_m</code> moved, the <code>shape_extended</code> activity for an extension or a reshape that carries a line on by 200 m or more, and <code>activity.relocate</code> when the anchor moved, which moves every activity row of the finding to the centre of its new square.</li>
+<li><strong><code>finding_shape_changes</code></strong> is unique on <code>(finding_id, revision)</code>, its <code>revision</code> is the revision after the change, and <code>kind</code> is checked against <code>ShapeChangeKind</code>. <code>path_before</code> is deferred and no route sends it. <code>sensitivity.visible_shape</code> turns change rows into page entries, and gives a reader who doesn’t see the finding exactly only <code>{"kind": "changed", "on": …}</code>.</li>
+<li><strong><code>sensitivity.visible_shape(finding, viewer, changes, *, may_change, whole)</code></strong> decides each reader’s view of a shape through <code>sees_exact</code>. <code>looked_at</code> goes only when <code>may_change</code> is true. Every signed-in member sees every finding exactly. A protected finding is a 1 km square for a signed-out visitor, and a hidden finding is seen only by its finder and moderators.</li>
+<li><strong>Deleting an account</strong> (<code>auth/accounts.delete_account</code>) strips personal data and keeps the user row, marked deleted and named “Former member”. Findings, second looks, evidence and comments stay. Follows and notifications go. Shared investigations pass to their longest-standing editor (<code>investigations.forget_account</code>). Nothing touches findings, so a deleted finder’s findings stay published and nobody can change them.</li>
+<li><strong>Banned and deleted accounts in public.</strong> <code>people.get_person</code> answers both as not found, so nobody outside moderation can tell a banned account from a deleted or unknown one. A deleted account’s handle is swapped for an anonymous one, so its old handle leads nowhere.</li>
+<li><strong>Banning</strong> (<code>moderation.ban</code>) ends sessions, treats the person as signed out, stops their evidence counting and drops their events from feeds. Their findings stay, and nobody can change them while the ban lasts.</li>
+<li><strong>What moderators can do to a finding.</strong> Hide and unhide it (<code>moderation.set_hidden</code>, not their own), and lower its level (<code>PUT /mod/findings/{id}/sensitivity</code>). Nothing deletes a finding or changes its shape. <code>ModerationActionKind</code> has nine values. <code>schemas/moderation.py</code> reads each logged action strictly with <code>ModerationActionKind(entry.action)</code>, and on this branch <code>moderation.list_actions</code> first leaves out a row whose action or kind of target it has no name for (WS-A step 1). <code>moderation.log_action</code> writes a row and also writes its <code>data</code> to the app’s log with <code>logger.info</code>, which goes to the host’s log service.</li>
+<li><strong>Telling people.</strong> <code>activity.record</code> writes an <code>activity</code> row, notifies followers except the actor, and sends ids on <code>fieldclub_events</code>. <code>activity.notify_invitation</code> is the one notification-only kind, with no free text (Decision 0009). The feed and notifications keep only kinds in <code>_KNOWN_KINDS</code> (Decision 0033), and <code>shape_extended</code> is listed only to readers who see the finding exactly (<code>services/feed.py</code>). A finder follows their own finding when they make it.</li>
+<li><strong>Limits on writes.</strong> <code>ratelimit.rate_limit</code> is an in-memory token bucket per process, keyed by user. <code>PATCH /findings/{id}</code> and <code>POST .../withdraw</code> share <code>findings_edit</code>, 120 an hour. Moderation writes share <code>moderation</code>, 600 an hour.</li>
+<li><strong>The drawing tool</strong> doesn’t know how its result is saved. <code>ChangeShapePanel</code> alone sends <code>PATCH</code> with the revision it began on, keyed by <code>editingKey</code> (<code>finding:&lt;id&gt;:&lt;revision&gt;</code>). <code>changeShapeId</code> reads <code>/mark/finding/&lt;id&gt;</code> and refuses any longer path.</li>
+</ul>
+<h2 id="decided-by-the-owner"><a class="header" href="#decided-by-the-owner">Decided by the owner</a></h2>
+<ul>
+<li>Someone else’s change to a marking is a suggestion that the marking’s keeper accepts or declines.</li>
+<li>A marking can be handed on to someone else.</li>
+<li>Admins can remove “orphaned markings that cause trouble”.</li>
+<li><strong>Found by</strong> is the credit and never changes. <strong>Kept by</strong> is who may edit, and is what transfers.</li>
+<li>The second phase mustn’t change how the first was built.</li>
+<li>Joining different people’s lines into one finding waits “until we actually hit the need”. It isn’t planned here.</li>
+<li>When a keeper’s account is deleted, the marking is orphaned and the admins are told. Asked on 2026-11-13 whether keeping should go back to the finder instead, the owner said: “lets just orphan, and alert the admin”.</li>
+<li>An admin can offer an orphaned marking’s keeping to a volunteer: “yes”.</li>
+<li>Removing is for admins alone: “admin - they can always pass it over to a moderator. we can adjust once we have real behaviour and issues to address”.</li>
+<li>Keeping covers the whole edit: a new keeper changes the title, the description, the kind of feature and the period as well as the shape, and the finder keeps only withdrawing. Asked on 2026-11-13 whether the finder should keep the words, with the whole edit recommended, the owner said: “i agree with your reccomendation”.</li>
+</ul>
+<h2 id="reviewed-before-building-2026-11-14"><a class="header" href="#reviewed-before-building-2026-11-14">Reviewed before building (2026-11-14)</a></h2>
+<p>An independent review read this plan against the protection rules and the code before any of it was built. It found places where the plan would have sent something to the wrong reader, and some claims about the code that weren’t so. The plan now differs from the version the owner agreed in these ways:</p>
+<ul>
+<li>Accepting a suggestion and removing a marking both go through <code>apply_shape_change</code>, which reassesses the finding and moves its events to its new square when the anchor moves.</li>
+<li>Removing a marking can move the finding’s anchor, and can be refused when an earlier shape lies too far from a point the finder placed.</li>
+<li>An offer to a banned account answers as one to an unknown account does.</li>
+<li>A banned person’s pending suggestions leave every list, and can’t be accepted.</li>
+<li>Every new route answers “not found” to anyone who can’t see a hidden finding.</li>
+<li>A suggester isn’t sent the ground second looks were given on. It stays the finder’s and the keeper’s.</li>
+<li>Pending suggestions go only to signed-in members, on open findings too.</li>
+<li>The moderation log row for a removal holds only the revisions, never a shape.</li>
+<li>An offer made again to the same person doesn’t notify them again.</li>
+<li>A keeper who isn’t the finder can’t give a second look on the marking they keep, which is asked of the owner below.</li>
+<li>The leak tests are named one by one, and a fourth decision record covers the admins’ shapes route.</li>
+</ul>
+<h2 id="design"><a class="header" href="#design">Design</a></h2>
+<h3 id="keeping"><a class="header" href="#keeping">Keeping</a></h3>
+<p><code>findings.keeper_id</code>, a nullable foreign key to <code>users</code>. Null means the finder keeps it, so nothing is backfilled and a version that doesn’t know the column goes on working. <code>findings.keeper_of(finding)</code> gives <code>keeper_id or author_id</code>.</p>
+<p><code>check_finder</code> splits in two, both in <code>services/findings.py</code>:</p>
+<ul>
+<li><code>check_keeper</code> guards <code>update_finding</code>, <code>actions.edit</code>, accepting and declining suggestions, and handing on. Refusal is 403 <code>not_keeper</code>. <code>not_finder</code> stays as a code for what the finder alone does.</li>
+<li><code>check_finder</code> keeps withdrawing. Withdrawing takes back the finder’s claim that something is there, which is the credit, not the marking.</li>
+</ul>
+<p>Everything else tied to <code>author_id</code> stays with the finder: seeing the finding while hidden, raising its level, exact downloads, being refused a second look, and the finder’s class in the assessment. A keeper who isn’t the finder sees a hidden finding no more than any member does, so they can’t change it until it is shown again. That keeps the hidden-finding rule in the one clause it is in now. Every new route answers 404 <code>finding_not_found</code> to anyone <code>may_see_hidden</code> refuses, as <code>get_finding</code> does, and never a code that says the finding is hidden.</p>
+<p><strong>A keeper’s second look.</strong> A keeper who isn’t the finder can’t give a second look on the marking they keep, just as the finder can’t on their own finding. <code>review.check_may_answer</code> refuses <code>keeper_of(finding)</code> as well as <code>author_id</code>, with 422 <code>own_marking</code>. An answer they gave before they became its keeper stands. Whoever can change a shape shouldn’t also confirm it. This is a rule added after review, and the owner is asked to confirm it below.</p>
+<p><strong>Handing on</strong> is an offer and an acceptance, because keeping is a duty and nobody should be given it unasked. <code>findings.keeping_offered_to</code> (nullable user id) and <code>keeping_offered_at</code> hold one offer at a time, and a new offer replaces it. An offer to someone with no account under that handle, a deleted account or a banned one is 404 <code>user_not_found</code> alike, so an offer can’t tell a member who is banned. <code>keeping_offered</code> tells the person offered once: an offer to the same person for the same marking, made again while theirs stands, doesn’t notify again. When the offer is taken up, <code>keeper_id</code> becomes that person, or null when it is the finder, the offer clears, and the new keeper follows the finding.</p>
+<p><strong>When the keeper’s account goes.</strong> <code>delete_account</code> calls <code>findings.forget_keeping</code>. Keeping stays with the deleted account, so every marking it kept is orphaned, whether or not its finder is still a member. Offers made by or to that person are cleared, and their pending suggestions are withdrawn. Each admin gets one notification for the deletion, saying how many markings it left without a keeper. A ban changes nothing stored: the banned keeper can’t act while it lasts, and lifting it gives everything back. Nobody is told of a ban’s orphans, since a moderator or an admin made it.</p>
+<p><strong>Orphaned</strong> means the keeper’s account is deleted or banned. An admin can offer an orphaned marking’s keeping to any member, its finder included, with the same offer and acceptance a keeper uses, and finds orphaned markings in a list of their own. Removal is for orphaned markings only, as the owner put it, and for admins only. A marking whose keeper is active and causing trouble is hidden by a moderator, and if the keeper is the trouble, banning them makes it orphaned.</p>
+<p>Nothing a non-admin is sent says a marking is orphaned, since that would say its keeper is banned. <code>actions.hand_on</code> checks <code>check_keeper</code> and then, only for an admin, that the marking is orphaned, so a member is refused with <code>not_keeper</code> whatever the state. <code>actions.remove_marking</code> checks <code>admins_only</code> first, then <code>not_orphaned</code>, then the finding’s revision, so a member only ever learns <code>admins_only</code>.</p>
+<h3 id="suggestions"><a class="header" href="#suggestions">Suggestions</a></h3>
+<p>A suggestion gets its own table, <code>shape_suggestions</code>. A row in <code>finding_shape_changes</code> with a state was weighed and rejected: that table is unique on the revision a change made, which a pending suggestion doesn’t have, and every reader of it (the page’s timeline, <code>visible_shape</code>, the newest 50) would need a new filter. That changes how the first phase was built.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Column</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>id</code>, <code>created_at</code></td><td></td></tr>
+<tr><td><code>finding_id</code></td><td>Cascade on delete</td></tr>
+<tr><td><code>user_id</code></td><td>Who suggested it. Credited on the change row if it is accepted</td></tr>
+<tr><td><code>base_revision</code></td><td>The finding’s <code>shape_revision</code> it was made on</td></tr>
+<tr><td><code>path</code> jsonb, deferred</td><td>The whole proposed path, as <code>shapes.Path.to_json</code> writes it</td></tr>
+<tr><td><code>outline_mid</code> Geometry, deferred</td><td>The derived shape simplified as <code>outline_mid</code> is, for drawing</td></tr>
+<tr><td><code>kind</code>, <code>length_m</code></td><td><code>shapes.classify_change</code> against the base, and the new length, for the list</td></tr>
+<tr><td><code>state</code></td><td><code>pending</code>, <code>accepted</code>, <code>declined</code> or <code>withdrawn</code> (<code>SuggestionState</code>, <code>enum_check</code>)</td></tr>
+<tr><td><code>decided_by</code>, <code>decided_at</code></td><td>The keeper who decided, and when</td></tr>
+<tr><td><code>applied_revision</code></td><td>The revision accepting made, which names its <code>finding_shape_changes</code> row</td></tr>
+</tbody>
+</table>
+</div>
+<p>A partial unique index allows one pending suggestion per person per finding. A new one from the same person withdraws the old. A finding holds at most <code>SUGGESTIONS_MAX_PENDING = 20</code> pending, so 20 paths of 5,000 points bound the storage.</p>
+<p><strong>Making one.</strong> Any contributor may suggest, except the keeper, who changes the shape directly. The finding must be open, not withdrawn, and seen exactly, which every member does. The path names <code>path_revision</code>, which must equal <code>shape_revision</code>. The suggestion is held to the same limits as an edit and to the anchor when it is made. It isn’t held to <code>looked_at.check</code> then: any member may suggest, and even a yes or a no would let shapes sent one after another map the ground second looks covered. The keeper meets that rule on accepting.</p>
+<p>A suggester isn’t sent <code>shape.looked_at</code>, which stays the finder’s and the keeper’s. It holds parts of earlier shapes since cut away, and it grows when second looks arrive. Second looks are blind (Decision 0008), and Decision 0010 keeps who answered, and when, from other members. Making a suggestion never answers <code>looked_at_moved</code>. Accepting one that breaks the rule does, with the figure, since the keeper may see that ground, and the suggestion stays pending.</p>
+<p><strong>A banned suggester.</strong> A banned person’s pending suggestions are left out of every list and every count, as <code>findings.standing_evidence_clause</code> leaves out their evidence, and come back when the ban is lifted. A suggestion left out can’t be reached to accept: accepting, declining and withdrawing it answer 404 <code>suggestion_not_found</code>.</p>
+<p><strong>Accepting.</strong> Under the finding’s lock, <code>suggestions.accept</code> checks <code>check_keeper</code>, that the finding isn’t withdrawn, that the suggestion is pending and listed, and that the request’s <code>shape_revision</code> equals the finding’s. It then calls the new <code>findings.apply_shape_change(db, finding, by=suggester, path=…, revision=finding.shape_revision)</code>. That function holds the whole of today’s shape tail of <code>update_finding</code>, moved out unchanged: <code>change_shape</code>, the reassessment, <code>shape_extended</code> with the suggester as actor, and <code>activity.relocate</code> when the anchor moved, so the finding’s events follow it to its new square. <code>update_finding</code> calls it too and keeps its own <code>relocate</code> only for a point moved without a change of shape. The change row credits the suggester, and the suggestion records the keeper as <code>decided_by</code>.</p>
+<p><strong>A suggestion made on an older shape.</strong> When the keeper has changed the shape since, <code>base_revision</code> is behind <code>shape_revision</code>. The keeper may still accept it, because they are shown it drawn against the shape as it is now and told that it replaces the changes since. The accept request names the revision they saw, so a change made while they looked is 409 <code>shape_changed</code>. Accepting holds it to the limits, the anchor and <code>looked_at.check</code> as they are now. A suggestion that was fine when made and breaks the rule now, because second looks since have grown <code>looked_at</code>, is refused with 422 <code>looked_at_moved</code> and stays pending. The keeper declines it, or the suggester withdraws it and makes another on the shape as it is.</p>
+<p><strong>Declining</strong> sets the state. There is no reason text, since a notification carries none (Decision 0009). Talk goes in the finding’s comments.</p>
+<h3 id="removing-an-orphaned-marking"><a class="header" href="#removing-an-orphaned-marking">Removing an orphaned marking</a></h3>
+<p>Hiding, withdrawing and deleting were weighed. Deleting the finding would take other people’s second looks, evidence and comments with it, which <code>delete_account</code> keeps on purpose because they were published under an open licence. Withdrawing is the finder’s claim, not an admin’s. Hiding already exists, and takes the whole finding off the map with everyone’s work on it.</p>
+<p>So removal takes back the marking alone. An admin puts the shape back to an earlier revision, or removes it so the finding is a spot at its anchor. The finding, its tier, every answer and all evidence stay. <code>change_shape</code> and <code>apply_shape_change</code> gain a keyword <code>held_to_looked_at: bool = True</code>. The admin’s removal goes through <code>apply_shape_change</code> with False, because an earlier shape may lie outside ground looked at since. It still works out how much lies beyond <code>looked_at</code> for <code>refresh_added</code>. <code>looked_at</code> itself is kept, so the finding stays held to what was looked at.</p>
+<p>Going through <code>apply_shape_change</code> means the finding is reassessed when what lies beyond <code>looked_at</code> changed, and its events follow its square. The anchor follows <code>place_anchor</code> as for any change. Removing the shape leaves it where it is. Putting back an earlier shape keeps an anchor the finder placed when that shape comes within 1,000 m of it. When it doesn’t, the put-back isn’t refused: the server places the point by the restored shape, as for a point nobody placed, so a marking whose point was dragged away can always be recovered. An anchor the server placed moves to the nearest point of the earlier shape when the shape no longer passes near it.</p>
+<p>The change row names the admin, with the kind <code>classify_change</code> gives, which can be any <code>ShapeChangeKind</code>. The moderation log records <code>remove_marking</code> with the reason and <code>data = {"from_revision": n, "to_revision": m}</code>, <code>to_revision</code> null for a removal. <code>data</code> never holds a path or any geometry, because <code>log_action</code> writes it to the host’s log.</p>
+<h3 id="the-api-contract"><a class="header" href="#the-api-contract">The API contract</a></h3>
+<p>All under <code>/api/v1</code>, with <code>X-OpenAntiquity-Client: web</code> on every mutating request. <code>Contributor</code> guards every route. Every route under <code>/findings/{id}</code> finds the finding through <code>get_finding</code>, so it answers 404 <code>finding_not_found</code> to anyone <code>may_see_hidden</code> refuses, and that comes before every other refusal. A suggestion that doesn’t exist, or whose suggester is banned, is 404 <code>suggestion_not_found</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Body</th><th>Answer</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /findings/{id}/suggestions</code></td><td><code>{path, path_revision}</code></td><td>201 <code>Suggestion</code></td><td>404 <code>finding_not_found</code>, 409 <code>finding_withdrawn</code>, 409 <code>shape_changed</code>, 422 <code>path_revision_required</code>, 422 <code>own_marking</code> (the keeper), 422 <code>suggestion_unchanged</code>, 409 <code>too_many_suggestions</code>, the path limits, 429</td></tr>
+<tr><td><code>DELETE /findings/{id}/suggestions/{sid}</code></td><td></td><td>204</td><td>404 <code>finding_not_found</code>, 404 <code>suggestion_not_found</code>, 403 <code>not_suggester</code>, 409 <code>suggestion_decided</code></td></tr>
+<tr><td><code>POST /findings/{id}/suggestions/{sid}/accept</code></td><td><code>{shape_revision}</code></td><td>200 <code>FindingDetail</code></td><td>404 <code>finding_not_found</code>, 404 <code>suggestion_not_found</code>, 403 <code>not_keeper</code>, 409 <code>finding_withdrawn</code>, 409 <code>suggestion_decided</code>, 409 <code>shape_changed</code>, 422 <code>looked_at_moved</code>, 422 <code>outline_too_far</code>, the path limits</td></tr>
+<tr><td><code>POST /findings/{id}/suggestions/{sid}/decline</code></td><td></td><td>200 <code>Suggestion</code></td><td>404 <code>finding_not_found</code>, 404 <code>suggestion_not_found</code>, 403 <code>not_keeper</code>, 409 <code>suggestion_decided</code></td></tr>
+<tr><td><code>PUT /findings/{id}/keeping/offer</code></td><td><code>{handle}</code></td><td>200 <code>FindingDetail</code></td><td>404 <code>finding_not_found</code>, 403 <code>not_keeper</code>, 404 <code>user_not_found</code> for an unknown, deleted or banned account, 422 <code>already_keeper</code>, 409 <code>finding_hidden</code></td></tr>
+<tr><td><code>DELETE /findings/{id}/keeping/offer</code></td><td></td><td>204</td><td>404 <code>finding_not_found</code>, 403 <code>not_offered</code></td></tr>
+<tr><td><code>POST /findings/{id}/keeping/accept</code></td><td></td><td>200 <code>FindingDetail</code></td><td>404 <code>finding_not_found</code>, 403 <code>not_offered</code></td></tr>
+<tr><td><code>GET /mod/markings/orphaned</code></td><td></td><td>200 a page of findings whose keeper is deleted or banned, newest first</td><td>403 <code>admins_only</code></td></tr>
+<tr><td><code>GET /mod/findings/{id}/shapes</code></td><td></td><td>200 each revision with <code>path_before</code>, newest first, 50 a page</td><td>403 <code>admins_only</code></td></tr>
+<tr><td><code>PUT /mod/findings/{id}/marking</code></td><td><code>{to_revision: int | null, shape_revision, reason}</code></td><td>200 <code>FindingDetail</code></td><td>403 <code>admins_only</code>, 409 <code>not_orphaned</code>, 409 <code>shape_changed</code>, 422 <code>no_such_revision</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The offer route lets an admin offer an orphaned marking as well as its keeper. Its 409 <code>finding_hidden</code> reaches only those who see the finding while hidden, its finder and moderators, since anyone else has already had 404. Only the keeper and the person offered may withdraw an offer. Refusals on <code>PUT /mod/findings/{id}/marking</code> come in the order listed.</p>
+<p><code>Suggestion</code> is <code>{id, by: PublicUser, created_at, base_revision, behind: bool, kind, length_m, path, outline, state, decided_at}</code>. <code>PATCH /findings/{id}</code> and <code>actions.edit</code> answer 403 <code>not_keeper</code> in place of <code>not_finder</code>. <code>review.check_shape_seen</code>’s message says “the keeper” in place of “the finder”.</p>
+<p><code>FindingDetail</code> gains:</p>
+<ul>
+<li><code>keeper: PublicUser</code>, the same as <code>author</code> until it is handed on.</li>
+<li><code>keeping: {offered_to: PublicUser, offered_at}</code> or null, sent only to the keeper, the person offered and moderators.</li>
+<li><code>location.shape.suggestions</code>: the pending ones, newest first, and <code>changes[].suggested_by</code> for an accepted one.</li>
+<li><code>actions.suggest</code>, <code>actions.decide_suggestions</code>, <code>actions.hand_on</code>, <code>actions.take_keeping</code> and <code>actions.remove_marking</code>, each from the route’s own checks, as <code>actions</code> does now. <code>actions.edit</code> asks <code>check_keeper</code>. <code>actions.hand_on</code> and <code>actions.remove_marking</code> follow the order of checks under “Keeping”. <code>shape.looked_at</code> goes only to someone with <code>edit</code> allowed, the finder or the keeper, as now.</li>
+</ul>
+<h3 id="what-each-reader-is-sent"><a class="header" href="#what-each-reader-is-sent">What each reader is sent</a></h3>
+<p><code>sensitivity.visible_shape</code> gains a <code>suggestions</code> argument and returns them only when the reader sees the finding exactly and is signed in, so one place still decides. A pending suggestion is a member’s drawing that nobody has accepted, so it isn’t sent to the public on an open finding either. The public sees a suggestion only once it is accepted and part of the shape. Exports pass no suggestions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What</th><th>A reader who sees the finding exactly</th><th>A signed-out reader of a protected finding</th><th>A reader of a hidden finding</th></tr>
+</thead>
+<tbody>
+<tr><td>A pending suggested path, its outline, kind and length</td><td>Sent to a signed-in member</td><td>Nothing, not even a count, and the same for a signed-out reader of an open finding</td><td>The finder and moderators only</td></tr>
+<tr><td>Who suggested</td><td>Sent to a signed-in member with the suggestion, and on the accepted change</td><td>Nothing</td><td>The finder and moderators only</td></tr>
+<tr><td>An accepted suggestion</td><td>Part of the shape, and a timeline change with <code>suggested_by</code></td><td><code>{"kind": "changed", "on": …}</code>, as for any change</td><td>The finder and moderators only</td></tr>
+<tr><td><code>keeper</code></td><td>Sent</td><td>Sent: a name says nothing of a place</td><td>The finder and moderators only</td></tr>
+<tr><td>A hand-over offer</td><td>The keeper, the person offered and moderators</td><td>Nothing</td><td>Refused while hidden, and 404 to anyone who can’t see it</td></tr>
+<tr><td><code>shape.looked_at</code></td><td>The finder and the keeper</td><td>Nothing</td><td>The finder and moderators only</td></tr>
+<tr><td><code>GET /mod/markings/orphaned</code>, <code>GET /mod/findings/{id}/shapes</code></td><td>Admins only</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>The feed and the event stream list <code>keeper_changed</code> to anyone who may list the finding, since it names a person and no shape. Notification-only kinds go to one person, who is a member and sees the finding exactly. Every route is listed in <code>tests/test_routes.py</code> with its leak test and, for a read, its <code>hidden_test</code>. WS-A’s exit criteria name them.</p>
+<h3 id="how-people-are-told"><a class="header" href="#how-people-are-told">How people are told</a></h3>
+<ul>
+<li><code>shape_suggested</code>, notification only, to the keeper.</li>
+<li><code>suggestion_decided</code>, notification only, to the suggester, with <code>data: {"accepted": bool}</code>.</li>
+<li><code>keeping_offered</code>, notification only, to the person offered, once for each offer and not again when the same offer is made again.</li>
+<li><code>keeper_changed</code>, an activity row, to the finding’s followers.</li>
+<li><code>keeper_gone</code>, notification only, to each admin when an account that kept markings is deleted, with <code>data: {"markings": n}</code> and no free text. It opens the list of orphaned markings.</li>
+<li>An accepted extension records <code>shape_extended</code> as today, with the suggester as actor.</li>
+</ul>
+<p>Each new activity kind is passed over by the version before it (Decision 0033, already live). <code>moderation_actions.action</code> gains <code>remove_marking</code>, which <code>schemas/moderation.py</code> reads strictly, so the passing-over for moderation action kinds ships in a deploy of its own first (Decision 0033, point 3). It is built on this branch as WS-A step 1. <code>SuggestionState</code> belongs to a new table that no earlier version reads.</p>
+<h3 id="limits"><a class="header" href="#limits">Limits</a></h3>
+<ul>
+<li><code>suggestions</code>, 30 an hour per member, on making one. Accepting, declining and offers share <code>findings_edit</code>.</li>
+<li>20 pending per finding, one per person per finding, 5,000 points per path, as an edit.</li>
+<li><code>remove_marking</code> shares the <code>moderation</code> bucket.</li>
+<li>Each hourly limit is counted on each machine, as <code>ratelimit.py</code> says of its in-memory buckets, so the real ceiling is the figure times the machines serving.</li>
+<li>A notification that can be asked for again is sent once while it waits unread: an offer of a marking to the same person, and a replaced suggestion from the same person to the keeper.</li>
+</ul>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<p>Build in this order. Each step is test first, against real PostGIS.</p>
+<h3 id="ws-a--backend"><a class="header" href="#ws-a--backend">WS-A — Backend</a></h3>
+<p><strong>Status:</strong> Live since 2026-11-14. Step 1 was released by itself from <code>64fbb0b</code>, and steps 2 to 6 from <code>464d7ef</code>.</p>
+<ol>
+<li><strong>Moderation action kinds passed over.</strong> The log list leaves out a kind it doesn’t know. Deployed alone, before step 6. Test: a row with an unknown action doesn’t break <code>GET /mod/actions</code>. Built on 2026-11-14: <code>moderation.list_actions</code> leaves out, in its query, a row whose action or kind of target has no name here, and <code>tests/moderation/test_the_log_passes_over_later_actions.py</code> proves it with the pages still full.</li>
+<li><strong>Moving the tail of an edit.</strong> <code>findings.apply_shape_change</code> takes today’s shape code out of <code>update_finding</code> unchanged: <code>change_shape</code>, the reassessment, <code>shape_extended</code>, and <code>activity.relocate</code> when the anchor moved. Exit: the whole existing suite passes with no test edited. Built on 2026-11-14: <code>findings.apply_shape_change</code>, and the suite passed unedited. After review, a default title follows the anchor there, so an accepted suggestion and a removal take it to the new square as an edit does.</li>
+<li><strong>Keeping.</strong> <code>keeper_id</code>, <code>keeping_offered_to</code>, <code>keeping_offered_at</code> in <code>create_all</code> and <code>extras.sql</code>. <code>check_keeper</code>, <code>keeper_of</code>, <code>actions.edit</code>, the offer routes, <code>forget_keeping</code> in <code>delete_account</code>, <code>keeper_changed</code>, <code>keeping_offered</code> and <code>keeper_gone</code>. Tests: the finder edits until they hand on and not after; the keeper edits and can’t withdraw; an offer to a banned account, a deleted one and an unknown handle each answer 404 <code>user_not_found</code> with the same body; an offer made again to the same person doesn’t notify again; a keeper who isn’t the finder is refused a second look on the marking with 422 <code>own_marking</code>, and an answer they gave before stands; deleting a keeper leaves each marking it kept orphaned, whether or not the finder is active, and tells each admin once; an admin can offer an orphaned marking and nobody else’s; a keeper who isn’t the finder gets 404 <code>finding_not_found</code> from every new route while the finding is hidden; <code>actions.hand_on</code> and <code>actions.remove_marking</code> refuse a member alike whether or not the marking is orphaned. Built on 2026-11-14: <code>services/keeping.py</code>, the keeping routes in <code>api/markings.py</code>, <code>tests/findings/test_keeping.py</code>, and the schema step proved by <code>tests/test_db.py</code>. The <code>keeping_offered</code> notification names no actor, so an admin’s offer reads as a keeper’s. Besides the keeper and the person offered, an admin may take back an offer on an orphaned marking. After review: banning a person clears offers made to them, and lifting a ban clears the offers on what the person keeps; taking a marking on is refused on a withdrawn finding and a hidden one, and withdraws the new keeper’s own pending suggestion; an offer doesn’t notify again while the last one is unread, and refusing or taking it up marks that notification read.</li>
+<li><strong>Suggestions.</strong> <code>services/suggestions.py</code>, the table, <code>shape_suggested</code> and <code>suggestion_decided</code>. Tests for every code in the contract; an accepted extension credits the suggester and tells followers; a suggestion behind the shape is accepted when the keeper names the current revision; one that <code>looked_at</code> has since outgrown is refused and stays pending; 20 pending is the cap; accepting a withdrawn finding’s suggestion is 409 <code>finding_withdrawn</code>; a banned person’s pending suggestions leave every list and count, answer 404 <code>suggestion_not_found</code> to accept, decline and withdraw, and come back when the ban is lifted; a suggester isn’t sent <code>shape.looked_at</code>; after an accepted suggestion that moves the anchor into the next square, a signed-out feed box over the old square holds none of the finding’s events. Built on 2026-11-14: <code>services/suggestions.py</code>, the suggestion routes in <code>api/markings.py</code>, <code>tests/findings/test_suggestions.py</code>. A suggestion always carries a path: removing a shape isn’t suggested. Accepting a suggestion whose path is already the shape marks it accepted with no change made. After review: a replaced suggestion doesn’t notify the keeper again while the last one is unread, and deciding a suggestion marks that notification read; a keeper can’t accept their own suggestion, and nobody is told of their own decision; a suggestion isn’t held to <code>looked_at</code> when it is made, only when it is accepted.</li>
+<li><strong>What readers are sent.</strong> <code>visible_shape</code> with suggestions, <code>FindingDetail</code> fields, the new actions. The leak tests named in the exit criteria below. Built on 2026-11-14, with the six leak tests. <code>changes[].suggested_by</code> goes to everyone who sees the finding exactly, a signed-out reader of an open finding included. A row of <code>tests/test_routes.py</code> names one leak test, so <code>GET /findings/{public_id}</code>, <code>GET /activity</code> and the downloads keep their existing ones, and <code>test_suggestions_go_only_to_signed_in_members</code>, <code>test_keeping_and_a_moved_anchor_in_the_feed</code> and <code>test_a_members_download_carries_no_suggestion</code> are extra tests on those routes. The download test can’t fail today, since exports pass no suggestions: it guards against a later change. After review: a decided suggestion is not found by anyone but its suggester and the keeper, a deleted suggester’s pending suggestions are left out as a banned one’s are, an offer to an account since deleted or banned reads as no offer, and a member’s refused suggestion carries a fixed message with no figure.</li>
+<li><strong>Removing an orphaned marking.</strong> <code>held_to_looked_at</code>, the three <code>/mod</code> routes, <code>remove_marking</code> in the log. Tests: refused while the keeper is active; puts back an earlier revision outside <code>looked_at</code>; the finding’s answers, tier and evidence are unchanged; it is reassessed when what lies beyond <code>looked_at</code> changed; an earlier shape too far from an anchor the finder placed is put back with the point placed by that shape; after a removal that moves the anchor into the next square, a signed-out feed box over the old square holds none of the finding’s events; the log row’s <code>data</code> is <code>{from_revision, to_revision}</code> and holds no geometry. Built on 2026-11-14: the admin functions in <code>services/keeping.py</code>, the three routes in <code>api/moderation.py</code>, <code>tests/moderation/test_orphaned_markings.py</code>, and the two moderation leak tests. Putting back the shape a marking has changes nothing and logs nothing. After review: a put-back never answers <code>outline_too_far</code>; an earlier shape too far from a point the finder placed has the point placed by that shape; a removal records no <code>shape_extended</code> and reassesses with no actor, so nothing a non-admin is sent names the admin.</li>
+</ol>
+<p><strong>Exit criteria:</strong> <code>uv run pytest</code>, <code>uv run ruff check . &amp;&amp; uv run ruff format --check .</code> and <code>uv run pyright</code> pass. Every new route has its row in <code>tests/test_routes.py</code>, with a <code>leak_test</code> where it carries a position and a <code>hidden_test</code> for every read. Each leak test calls as every kind of viewer against both levels and includes a line finding, as <code>test_every_leak_test_includes_a_line_finding</code> asks. A signed-out call to a route <code>Contributor</code> guards is only 401, so these tests carry the weight:</p>
+<ul>
+<li><code>tests.findings.test_leaks:test_suggestions_go_only_to_signed_in_members</code>: <code>GET /findings/{public_id}</code> signed out, on a protected and an open line, each with a pending and an accepted suggestion. No pending suggestion, count or suggester reaches it, and the accepted one shows only as <code>{"kind": "changed", "on": …}</code> on the protected line.</li>
+<li><code>tests.activity.test_leaks:test_keeping_and_a_moved_anchor_in_the_feed</code>: the signed-out feed and the event stream after <code>keeper_changed</code>, and a feed box over the old square after an anchor move.</li>
+<li><code>tests.findings.test_leaks:test_a_hidden_finding_is_not_found_by_its_keeper_or_suggester</code>: every new <code>/findings/{id}</code> route, called by a keeper and by a suggester who isn’t the finder, on a hidden finding.</li>
+<li><code>tests.moderation.test_leaks:test_the_admins_marking_routes_answer_only_admins</code>: the leak test for both new <code>/mod</code> reads and the removal route, read as a member, a moderator and an admin.</li>
+<li><code>tests.moderation.test_leaks:test_the_admins_marking_reads_leave_out_what_is_hidden</code>: the <code>hidden_test</code> for both new <code>/mod</code> reads.</li>
+<li><code>tests.findings.test_leaks:test_a_members_download_carries_no_suggestion</code>: an ordinary member’s download of a protected line with a pending suggestion.</li>
+</ul>
+<h3 id="ws-b--frontend"><a class="header" href="#ws-b--frontend">WS-B — Frontend</a></h3>
+<p><strong>Status:</strong> Live since 2026-11-14, from <code>4aba94d</code>.</p>
+<ol>
+<li><code>pnpm gen:api</code> once WS-A step 5 lands. Done with WS-A.</li>
+<li><strong>Byline.</strong> <code>FindingHead.tsx</code> reads “Found by X on date” and adds “Kept by Y” when they differ. <code>NotYours</code> says only the keeper changes the shape and offers “Suggest a change”. Built: <code>features/finding/Keeping.test.tsx</code> (“the byline”, “the tool’s address for someone who isn’t the keeper”). The editing key names its kind, <code>finding:</code> or <code>suggest:</code>.</li>
+<li><strong>Suggesting.</strong> The drawing tool opens at <code>/mark/suggest/:publicId</code> for <code>actions.suggest</code>, with its own editing key so a suggestion and an edit never share a path. A panel beside <code>ChangeShapePanel</code> sends <code>POST …/suggestions</code>. It draws no <code>looked_at</code>, and has no looked-at refusal to show: the keeper’s accept meets that rule, and shows its message beside the suggestion. The tool itself is untouched. Built: <code>SuggestPanel.tsx</code>, with what both panels share moved to <code>savedShape.ts</code>, and <code>features/mark/Suggest.test.tsx</code>. An unfinished suggestion is a kind of <code>Unsaved</code> in <code>markStore.ts</code>, kept in hand on Close and Escape, drawn dashed by <code>MarkLayer.tsx</code>, and asked about by “Mark a finding”, “Change the shape” and another suggestion. The finding page offers “Suggest a change” under “Its shape”, which the plan didn’t name.</li>
+<li><strong>Deciding.</strong> A “Suggested changes” section for the keeper: each with who, when, what it does, “behind the current shape” when it is, “Show on the map” drawing it dashed over the shape, Accept and Decline. A refusal is said beside the suggestion. Built: <code>SuggestedChanges.tsx</code> and <code>dashedShape.ts</code>. The section is shown to every signed-in member the server sends suggestions to, with Accept and Decline only where <code>actions.decide_suggestions</code> allows, and “Withdraw it” on the viewer’s own. Accepting one that is behind asks first.</li>
+<li><strong>Handing on.</strong> “Hand it on” in <code>Tools.tsx</code>, a handle field, the offer shown to the person offered with “Take it on” and “No thanks”, and notification copy for the four new kinds. Built: <code>Keeping.tsx</code>. The copy for the notifications came with WS-A.</li>
+<li><strong>Admin.</strong> A list of markings without a keeper, opened from the <code>keeper_gone</code> notification. On an orphaned finding, “Offer it to someone” and “Remove the marking”, the second listing earlier revisions drawn on the map, with a reason. Built: the “No keeper” tab at <code>/mod/markings</code> (<code>OrphanedMarkings.tsx</code>), and <code>/mod/markings/:publicId</code> (<code>RemoveMarkingPanel.tsx</code>), tested in <code>features/moderation/Markings.test.tsx</code>.</li>
+</ol>
+<p><strong>Exit criteria:</strong> <code>pnpm test &amp;&amp; pnpm typecheck &amp;&amp; pnpm lint</code> and <code>pnpm build</code> pass. Every new control is reachable by keyboard with a visible focus ring.</p>
+<h3 id="ws-c--end-to-end-checks-and-documents"><a class="header" href="#ws-c--end-to-end-checks-and-documents">WS-C — End-to-end checks and documents</a></h3>
+<p><strong>Status:</strong> Live since 2026-11-14, from <code>4aba94d</code>. <code>frontend/e2e/keeping.spec.ts</code> covers the same flows in fixture mode on both projects, and <code>frontend/e2e/accessibility.spec.ts</code> reaches the new controls by keyboard.</p>
+<ol>
+<li><code>frontend/e2e-full/suggestions.spec.ts</code>: a second member suggests an extension, the keeper accepts it, the timeline names the suggester; a hand-over is offered and taken up; a signed-out reader of a protected line sees no suggestion.</li>
+<li>Documents: the findings area doc (“Changing a shape”, “Constraints”, “Implementation status”), the build contract’s routes and codes, which <a href="../architecture/api.html">The API</a> and <a href="../architecture/findings.html">Findings</a> hold since 2026-11-30, <code>docs/UI.md</code>, <code>CHANGELOG.md</code> <code>[Unreleased]</code>, and the records below. <code>uv run docs/scripts/doctool.py lint</code> passes.</li>
+</ol>
+<p><strong>Exit criteria:</strong> <code>pnpm e2e</code> passes on the desktop and phone projects, and every present-tense sentence added is true of the merged code.</p>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<ul>
+<li><input disabled="" type="checkbox" checked=""> A member who isn’t the keeper can suggest a change, and only the keeper can accept or decline it.</li>
+<li><input disabled="" type="checkbox" checked=""> A marking can be handed on, and “found by” never changes.</li>
+<li><input disabled="" type="checkbox" checked=""> An admin can take back an orphaned marking’s shape, and nothing else on the finding changes.</li>
+<li><input disabled="" type="checkbox" checked=""> No pending suggestion reaches a signed-out reader of any finding.</li>
+<li><input disabled="" type="checkbox" checked=""> All workstreams shipped or deferred to a successor plan.</li>
+<li><input disabled="" type="checkbox"> The owner has answered the open question on a keeper’s second looks, under “Open questions for the owner”.</li>
+</ul>
+<h2 id="decisions-written"><a class="header" href="#decisions-written">Decisions written</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0038-found-by-is-the-credit-kept-by-is-who-may-change-a-marking-and-keeping-passes-by-offer-and-acceptance.html">Decision 0038</a>: found by is the credit, kept by is who may change a marking, and keeping passes by offer and acceptance. It replaces point 1 of Decision 0029.</li>
+<li><a href="../architecture/decisions/0039-other-people-s-changes-to-a-marking-are-suggestions-its-keeper-accepts-or-declines.html">Decision 0039</a>: other people’s changes are suggestions the keeper accepts or declines.</li>
+<li><a href="../architecture/decisions/0040-an-admin-takes-back-an-orphaned-marking-s-shape-and-never-deletes-the-finding.html">Decision 0040</a>: an admin takes back an orphaned marking’s shape and never deletes the finding.</li>
+<li><a href="../architecture/decisions/0041-the-admins-shapes-route-alone-sends-the-shape-before-a-change.html">Decision 0041</a>: the admins’ shapes route alone sends the shape before a change.</li>
+</ul>
+<h2 id="going-back-a-version"><a class="header" href="#going-back-a-version">Going back a version</a></h2>
+<p>An earlier version, serving beside this one during a deploy or gone back to, doesn’t know keepers. Its finder could again edit a marking they handed on, its keeper who isn’t the finder couldn’t, and that keeper could give a second look on it. Nothing is sent to anyone who shouldn’t see it: the earlier version reads no suggestion, no offer and no keeper, and passes over the new kinds of activity and notification (Decision 0033). The moderation log’s <code>remove_marking</code> needs step 1 deployed first.</p>
+<h2 id="risks"><a class="header" href="#risks">Risks</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+</thead>
+<tbody>
+<tr><td>A suggested path reaches a signed-out reader</td><td>High</td><td>One gate in <code>visible_shape</code> that sends pending suggestions only to signed-in members, and the leak tests in WS-A’s exit criteria</td></tr>
+<tr><td>A protected finding’s events keep an old square after its anchor moves</td><td>High</td><td><code>apply_shape_change</code> moves them with <code>activity.relocate</code>, and WS-A tests a feed box over the old square</td></tr>
+<tr><td>A keeper accepts an old suggestion and undoes their own extension</td><td>Medium</td><td>“Behind the current shape” on the card and in the confirmation, and the change keeps <code>path_before</code></td></tr>
+<tr><td>Moving the tail of <code>update_finding</code> changes what an edit does</td><td>Medium</td><td>Step 2 lands alone and passes the suite unedited</td></tr>
+<tr><td>Suggestion spam fills a keeper’s notifications</td><td>Medium</td><td>30 an hour, one pending per person, 20 per finding, the report button</td></tr>
+<tr><td>A keeper hands a marking to a throwaway account to dodge moderation</td><td>Low</td><td>A ban still orphans it, and admins can take back its shape</td></tr>
+<tr><td>Deploy order: an old version meets <code>remove_marking</code></td><td>Medium</td><td>WS-A step 1 ships first, alone</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="left-out"><a class="header" href="#left-out">Left out</a></h2>
+<ul>
+<li>Joining or merging different people’s lines, as the owner decided.</li>
+<li>Suggestions to the title, description, class or period. Comments carry those.</li>
+<li>Changing a suggestion, or merging two. The suggester makes a new one.</li>
+<li>A keeper seeing a hidden finding they don’t hold the credit for.</li>
+<li>Several keepers, and keeping passed on for inactivity.</li>
+<li>Undoing a change from the finding page.</li>
+</ul>
+<h2 id="open-questions-for-the-owner"><a class="header" href="#open-questions-for-the-owner">Open questions for the owner</a></h2>
+<p>The four that were open were answered on 2026-11-13 and are under “Decided by the owner”. One rule was added after review, for the owner to confirm:</p>
+<ul>
+<li><strong>A keeper who isn’t the finder can’t give a second look on the marking they keep</strong>, as the finder can’t on their own finding. An answer they gave before they became its keeper stands. Recommendation: yes, refuse it. As built, the keeper also can’t change the note on an answer they gave before they took the marking on, since a note is a change to the answer. The owner’s answer covers both.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../architecture/findings.html">Findings</a> — shapes, changing a shape, what each reader is sent</li>
+<li><a href="archive/lines-and-curves.html">Plan: lines and curves</a> — “Left out of the first version”</li>
+<li><a href="../architecture/decisions/0029-only-the-finder-changes-a-shape-a-change-keeps-the-second-looks-and-most-of-what-was-looked-at-stays.html">Decision 0029</a> — only the finder changes a shape, which this plan’s first record replaces in part</li>
+<li><a href="../architecture/decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032</a> — two levels, so every member sees every finding exactly</li>
+<li><a href="../architecture/decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033</a> — adding an activity kind safely, and what other vocabularies need</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/let-github-limit-who-can-publish-the-docs-site.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/owner-actions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/let-github-limit-who-can-publish-the-docs-site.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/owner-actions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

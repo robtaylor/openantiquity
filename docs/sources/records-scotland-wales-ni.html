@@ -1,0 +1,1131 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Scotland, Wales and Northern Ireland record sources - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="scotland-wales-and-northern-ireland-record-sources"><a class="header" href="#scotland-wales-and-northern-ireland-record-sources">Scotland, Wales and Northern Ireland record sources</a></h1>
+<p>This page covers the national site indexes, statutory designations and local records for Scotland, Wales and Northern Ireland, plus the Isle of Man and the Channel Islands. All of it is an observation of other people’s services on 2026-11-10. Nothing here describes what OpenAntiquity’s code does, because none of it is built. Each nation’s publisher released its national site index and its designations under the Open Government Licence v3.0, and all of those are open. Two files on trove.scot cannot be fetched by script. Local Historic Environment Records are not open in any of the three nations. trove.scot, the new home of Canmore record pages, blocks every scripted request, so its record pages are links and nothing else.</p>
+<p>Reuse classes and access modes follow <a href="../architecture/decisions/0004-field-club-is-non-commercial.html">Decision 0004</a> and <a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>. OpenAntiquity is non-commercial, so a source under a non-commercial licence is usable. A publisher that blocks scripts or forbids harvesting is <code>deeplink</code> whatever its licence.</p>
+<p>Where the first research report and a later follow-up disagreed, the follow-up is given and the disagreement is stated. The Scottish parts of the follow-up on bot-blocked publishers were written later than the main report and win.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<p>Sources are grouped by nation, most useful first within each. The deep-link sources are tabulated in their own section near the end: canmore.org.uk redirects, HES Portal, PastMap, council HERs, Treasure Trove Scotland, Coflein, Cadw reports, Archwilio, the NI record pages and the Isle of Man, Jersey and Guernsey HERs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Coverage</th><th>Licence</th><th>Reuse</th><th>Mode</th><th>Records</th></tr>
+</thead>
+<tbody>
+<tr><td>HES NRHE points zip</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>314,598 terrestrial, 25,913 maritime</td></tr>
+<tr><td>HES designation zips</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>eight sets, SAM 8,076</td></tr>
+<tr><td>HES Canmore_Points MapServer</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>live</td><td>314,598 and 25,913</td></tr>
+<tr><td>HES_Designations MapServer</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>live</td><td>eight layers</td></tr>
+<tr><td>HES Designations WFS</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>live</td><td>as the MapServer</td></tr>
+<tr><td>HES map image export</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>live</td><td>raster overlay</td></tr>
+<tr><td>Scottish Radiocarbon Index, ArcGIS layer</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0 per the download page</td><td>open</td><td>bulk</td><td>952 sites</td></tr>
+<tr><td>Scottish Radiocarbon Index spreadsheet</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL v3.0</td><td>open</td><td>deeplink</td><td>5,414 determinations</td></tr>
+<tr><td>NRHE Areas polygons</td><td>Historic Environment Scotland</td><td>Scotland</td><td>OGL, wording differs</td><td>open</td><td>deeplink</td><td>more than 100,000</td></tr>
+<tr><td>Spatial Hub council HERs</td><td>Improvement Service</td><td>Scotland</td><td>Restricted</td><td>link_only</td><td>deeplink, avoid</td><td>not counted</td></tr>
+<tr><td>Historic Land-use Assessment</td><td>Historic Environment Scotland</td><td>Scotland</td><td>End User Licence</td><td>link_only</td><td>deeplink, avoid</td><td>not counted</td></tr>
+<tr><td>Cadw Scheduled Monuments</td><td>Cadw</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>4,239</td></tr>
+<tr><td>Cadw Listed Buildings</td><td>Cadw</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>30,110</td></tr>
+<tr><td>Cadw Registered Historic Parks and Gardens</td><td>Cadw</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>385</td></tr>
+<tr><td>Cadw Registered Historic Landscapes</td><td>Cadw</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>58</td></tr>
+<tr><td>Other Cadw layers</td><td>Cadw</td><td>Wales</td><td>wrecks OGL; three layers unstated</td><td>open for wrecks</td><td>bulk for wrecks, live for the rest</td><td>12, 6, 133, 531</td></tr>
+<tr><td>NMRW terrestrial sites (Coflein index)</td><td>RCAHMW</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>112,894</td></tr>
+<tr><td>NMRW maritime sites</td><td>RCAHMW</td><td>Welsh waters</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>8,612</td></tr>
+<tr><td>RCAHMW Historic Place Names</td><td>RCAHMW</td><td>Wales</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>666,308</td></tr>
+<tr><td>DataMapWales WMS</td><td>Welsh Government</td><td>Wales</td><td>as per layer</td><td>open</td><td>live</td><td>raster overlay</td></tr>
+<tr><td>Woodland Opportunity Map HER features</td><td>Welsh Government</td><td>Wales</td><td>none stated</td><td>link_only</td><td>deeplink, avoid</td><td>48,841</td></tr>
+<tr><td>HED GIS Data FeatureServer</td><td>Department for Communities</td><td>Northern Ireland</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>14 layers, SMR 18,521</td></tr>
+<tr><td>OpenDataNI HED downloads</td><td>Department for Communities</td><td>Northern Ireland</td><td>OGL v3.0</td><td>open</td><td>bulk</td><td>NISMR 18,521</td></tr>
+<tr><td>HED Archaeological Investigations</td><td>Department for Communities</td><td>Northern Ireland</td><td>not stated</td><td>link_only</td><td>deeplink, avoid</td><td>3,271 points</td></tr>
+<tr><td>HED LiDAR surveys</td><td>Department for Communities</td><td>Northern Ireland</td><td>OGL</td><td>open</td><td>bulk, elevation only</td><td>about 40 sites</td></tr>
+<tr><td>OSNI Townlands (2013)</td><td>OSNI</td><td>Northern Ireland</td><td>OGL</td><td>open</td><td>bulk, not tested</td><td>not recorded</td></tr>
+<tr><td>trove.scot place pages</td><td>Historic Environment Scotland</td><td>Scotland</td><td>site terms forbid scraping</td><td>link_only</td><td>deeplink</td><td>335,000 place records</td></tr>
+<tr><td>Other deep-link sources</td><td>various</td><td>all five nations</td><td>see Deep link only</td><td>link_only</td><td>deeplink</td><td>not counted</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="hes-nrhe-points-zip"><a class="header" href="#hes-nrhe-points-zip">HES NRHE points zip</a></h2>
+<p>A nightly shapefile of every National Record of the Historic Environment site in Scotland, which is the former Canmore index.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Plain HTTPS download, no authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/AtomService/DATA/Canmore_Points.zip</code>. Atom feed at <code>https://inspire.hes.scot/AtomService/HES_AtomService.atom.en.xml</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/x-zip-compressed</code>, 36,018,836 bytes, downloaded and read. Last-Modified 2026-11-09 23:01 GMT, so the file is regenerated nightly. The follow-up also took a HEAD request and saw the same size and date.</td></tr>
+<tr><td>Format and CRS</td><td>Zipped ESRI Shapefile, UTF-8. The DBF is 593 MB uncompressed. EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0. The HES portal terms say all spatial downloads are under it except Historic Land-use Assessment. The <code>LICENCE</code> field reads “Open Government Licence” on all 314,598 rows.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>314,598 terrestrial in <code>Canmore_Points.shp</code> and 25,913 maritime in <code>Canmore_Maritime.shp</code>. The trove.scot download page described the file as “more than 320,000 site locations”.</td></tr>
+<tr><td>Positional precision</td><td><code>ACCURACY</code> on the terrestrial records: nearest 1 m 165,836; 10 m 108,877; 100 m 30,236; 1 km 8,416; general location 1,233. That is 53%, 35%, 10%, 2.7% and 0.4%.</td></tr>
+<tr><td>Paging and limits</td><td>Not applicable. No rate limit stated.</td></tr>
+<tr><td>CORS</td><td>Not applicable.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -A 'Mozilla/5.0 (research)' https://inspire.hes.scot/AtomService/DATA/Canmore_Points.zip
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The geometry is MultiPoint. The layer is an index only: no description text and no polygons.</li>
+<li>Fields: <code>CANMOREID</code>, <code>SITENUMBER</code>, <code>NMRSNAME</code>, <code>ALTNAME</code>, <code>BROADCLASS</code>, <code>SITETYPE</code>, <code>COUNTY</code>, <code>COUNCIL</code>, <code>PARISH</code>, <code>ARCHITECTU</code>, <code>ARCHAEOLOG</code>, <code>FORM</code>, <code>GRIDREF</code>, <code>ACCURACY</code>, <code>URL</code>, <code>ENTRYDATE</code>, <code>LASTUPDATE</code>, <code>XCOORD</code>, <code>YCOORD</code>, <code>COMPILER</code>, <code>LICENCE</code>. <code>ARCHAEOLOG</code> is Y on 174,142 rows. <code>ARCHITECTU</code> flags buildings.</li>
+<li><code>BROADCLASS</code> and <code>SITETYPE</code> are comma-separated multi-value strings, with 3,308 distinct <code>BROADCLASS</code> combinations. They need splitting before they can be used as facets.</li>
+<li>The ISO metadata inside the zip says “UK Open Government Licence” but links to the Non-Commercial Government Licence URL. The portal terms and the per-row field both say OGL. The research suggested getting written confirmation if the service ever became commercial.</li>
+<li>A second attribution wording appears in the follow-up for trove.scot data: “Contains Historic Environment Scotland and Ordnance Survey data © Historic Environment Scotland - Scottish Charity No. SC045925 © Crown copyright and database right [year]”.</li>
+</ul>
+<h2 id="hes-designation-zips"><a class="header" href="#hes-designation-zips">HES designation zips</a></h2>
+<p>Bulk shapefiles for each Scottish designation type and for properties in care.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Plain HTTPS download, no authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/AtomService/DATA/{name}.zip</code> where name is <code>lb_scotland</code>, <code>sam_scotland</code>, <code>gdl_scotland</code>, <code>battlefields_scotland</code>, <code>HMPA_scotland</code>, <code>ca_scotland</code>, <code>WHS</code> or <code>pic</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HEAD on all eight returned 200 <code>application/x-zip-compressed</code>. <code>sam_scotland.zip</code> was downloaded and read: 11,872,964 bytes, 8,076 records.</td></tr>
+<tr><td>Format and CRS</td><td>Zipped ESRI Shapefile with an attribute schema <code>.txt</code>, ISO 19139 metadata and a QGIS <code>.qml</code> style. EPSG:27700. Polygons, except listed buildings, which are points plus a boundaries layer.</td></tr>
+<tr><td>Licence</td><td>“UK Open Government Licence v3.0”, stated in <code>Scheduled_Monuments.txt</code> inside the zip.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and Ordnance Survey data © Historic Environment Scotland - Scottish Charity No. SC045925 © Crown copyright and database right [year]”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td><code>sam</code> 8,076. The other sets matched the REST counts in the next section.</td></tr>
+<tr><td>Positional precision</td><td><code>PRECISION</code> field, for example “Within 10m”. Digitised on OS MasterMap.</td></tr>
+<tr><td>Paging and limits</td><td>Not applicable. No rate limit stated.</td></tr>
+<tr><td>CORS</td><td>Not applicable.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -A 'Mozilla/5.0 (research)' https://inspire.hes.scot/AtomService/DATA/sam_scotland.zip
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Last-Modified was 2026-11-09 for <code>lb</code>, <code>sam</code>, <code>gdl</code>, <code>battlefields</code> and <code>HMPA</code>, so those refresh nightly. <code>ca</code> was 2026-03-11, <code>WHS</code> 2024-10-23 and <code>pic</code> 2025-09-17.</li>
+<li>The text file in the zip adds “This data is indicative only”.</li>
+<li>Conservation areas are compiled from councils and HES says their accuracy is not guaranteed.</li>
+</ul>
+<h2 id="hes-canmore_points-mapserver"><a class="header" href="#hes-canmore_points-mapserver">HES Canmore_Points MapServer</a></h2>
+<p>An ArcGIS REST service over the same NRHE points as the zip: layer 0 is terrestrial and layer 1 is maritime.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS MapServer query, also WMS. No authentication. Canmore_Points has WMS only, no WFS.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/arcgis/rest/services/CANMORE/Canmore_Points/MapServer/{0 or 1}/query</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/geo+json</code>, 1,000 features, <code>exceededTransferLimit=true</code>. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. Native EPSG:27700. <code>outSR=4326</code> returns lon/lat.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live for a map overlay. Use the zip for full loads.</td></tr>
+<tr><td>Records</td><td>314,598 on layer 0 and 25,913 on layer 1.</td></tr>
+<tr><td>Positional precision</td><td><code>ACCURACY</code> field, as in the zip.</td></tr>
+<tr><td>Paging and limits</td><td><code>maxRecordCount</code> 1000. No rate limit stated.</td></tr>
+<tr><td>CORS</td><td>Yes. <code>Access-Control-Allow-Origin</code> echoes the request Origin and allow-credentials is true.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://inspire.hes.scot/arcgis/rest/services/CANMORE/Canmore_Points/MapServer/0/query?where=1%3D1&amp;geometry=-3.21,55.945,-3.19,55.955&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Pagination is not supported. <code>resultOffset</code> and <code>resultRecordCount</code> return 400 “Pagination is not supported.” Page with <code>where=FID&gt;N&amp;orderByFields=FID</code>. Tested: <code>FID&gt;1000</code> returned FIDs 1001 to 2000.</li>
+<li>ArcGIS Server 11.5 on IIS. The layers are shapefile-backed.</li>
+<li>Dates come back as epoch milliseconds. Null dates sometimes appear as -2209161600000, which is 1899-12-30. REST uses 10-character shapefile field names.</li>
+</ul>
+<h2 id="hes_designations-mapserver"><a class="header" href="#hes_designations-mapserver">HES_Designations MapServer</a></h2>
+<p>All Scottish national designations in one ArcGIS service.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS MapServer query, also WFS and WMS. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/{0 to 7}/query</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/geo+json</code>, 36 scheduled monuments in the test box. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. Native EPSG:27700. Layer 0 is points and layers 1 to 7 are polygons.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live for overlays. The zips are the bulk route.</td></tr>
+<tr><td>Records</td><td>See the layer table.</td></tr>
+<tr><td>Positional precision</td><td><code>PRECISION</code> field, for example “Within 10m”.</td></tr>
+<tr><td>Paging and limits</td><td><code>maxRecordCount</code> 10000. Pagination not supported.</td></tr>
+<tr><td>CORS</td><td>Yes. Echoes the Origin.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Layers:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Layer</th><th>Count</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Listed Buildings</td><td>67,478</td></tr>
+<tr><td>1</td><td>Historic MPAs</td><td>27</td></tr>
+<tr><td>2</td><td>Conservation Areas</td><td>670</td></tr>
+<tr><td>3</td><td>Battlefields</td><td>40</td></tr>
+<tr><td>4</td><td>Gardens and Designed Landscapes</td><td>371</td></tr>
+<tr><td>5</td><td>Scheduled Monuments</td><td>8,076</td></tr>
+<tr><td>6</td><td>World Heritage Sites</td><td>10</td></tr>
+<tr><td>7</td><td>Listed Building boundaries</td><td>745</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/5/query?where=1%3D1&amp;geometry=-3.6,56.0,-3.4,56.1&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Key fields: <code>DES_REF</code> with prefixes SM5287, LB172, GDL00381, BTL23, CA138 and WH1, plus <code>DES_TITLE</code>, <code>DES_TYPE</code>, <code>DESIGNATED</code>, <code>AMENDED</code>, <code>LINK</code>, <code>CATEGORY</code>, <code>LOCAL_AUTH</code> and <code>PARISH</code>. Dates are epoch milliseconds.</li>
+<li>Per-theme services also exist under <code>/HES/</code>, including <code>Properties_in_care_points</code> with 336 points.</li>
+</ul>
+<h2 id="hes-designations-wfs"><a class="header" href="#hes-designations-wfs">HES Designations WFS</a></h2>
+<p>An OGC WFS 2.0 endpoint over the same designation layers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/arcgis/services/HES/HES_Designations/MapServer/WFSServer</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>, a GeoJSON FeatureCollection in lon/lat order. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>GML or GEOJSON. Native EPSG:27700, 4326 on request.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0. The capabilities <code>AccessConstraints</code> reads “OS Derived data”.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>As the REST layers.</td></tr>
+<tr><td>Paging and limits</td><td>Not recorded.</td></tr>
+<tr><td>CORS</td><td>Not checked on the WFS path. The REST path on the same host echoed Origin.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://inspire.hes.scot/arcgis/services/HES/HES_Designations/MapServer/WFSServer?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=HES_HES_Designations:Scheduled_Monuments&amp;count=1&amp;outputFormat=GEOJSON&amp;srsName=urn:ogc:def:crs:EPSG::4326
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Type names: <code>HES_HES_Designations:</code> followed by <code>Listed_Buildings_by_Category</code>, <code>Historic_Marine_Protected_Areas</code>, <code>Conservation_Areas</code>, <code>Battlefields_Inventory_Boundary</code>, <code>Gardens_and_Designed_Landscapes</code>, <code>Scheduled_Monuments</code>, <code>World_Heritage_Sites</code> or <code>Listed_Buildings_boundaries</code>.</li>
+<li>WFS field names are the long aliases, for example <code>DESIGNATION_REFERENCE</code>, where REST uses <code>DES_REF</code>.</li>
+</ul>
+<h2 id="hes-map-image-export"><a class="header" href="#hes-map-image-export">HES map image export</a></h2>
+<p>A server-rendered PNG of designation or NRHE layers for any Web Mercator box, tested as an overlay source.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS MapServer <code>export</code>. WMS also available. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/export</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>image/png</code>, 1,221 bytes, monuments visibly drawn. A Canmore_Points export in EPSG:3857 also worked and gave a 28 KB PNG for central Edinburgh.</td></tr>
+<tr><td>Format and CRS</td><td>PNG. Native EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>Raster rendering.</td></tr>
+<tr><td>Paging and limits</td><td>No rate limit stated. Not a tile cache: <code>singleFusedMapCache=false</code>.</td></tr>
+<tr><td>CORS</td><td>Yes, observed on the REST query.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/export?bbox=-390000,7550000,-380000,7560000&amp;bboxSR=3857&amp;imageSR=3857&amp;size=256,256&amp;format=png32&amp;transparent=true&amp;layers=show:5&amp;f=image
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The HES_Designations WMS advertised only CRS:84, EPSG:4326 and EPSG:27700. A GetMap in EPSG:3857 returned a blank 888-byte PNG. EPSG:27700 drew features.</li>
+</ul>
+<h2 id="scottish-radiocarbon-index-arcgis-layer"><a class="header" href="#scottish-radiocarbon-index-arcgis-layer">Scottish Radiocarbon Index, ArcGIS layer</a></h2>
+<p>Point index of Scottish sites that have radiocarbon determinations, linked to their NRHE record.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS MapServer query, also WFS and WMS. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://inspire.hes.scot/arcgis/rest/services/CANMORE/Scottish_Radiocarbon_Index/MapServer/0/query</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF, GML. Native EPSG:27700. Points.</td></tr>
+<tr><td>Licence</td><td>The service itself stated none: <code>copyrightText</code> read “HES” and data.gov.uk listed no licence. The follow-up found the trove.scot download page saying “Open Government Licence v3 (OGL)” and the catalogue record saying “No limitations to public access”. The first report called the licence unverified. The follow-up’s reading is given here.</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and Ordnance Survey data © Historic Environment Scotland - Scottish Charity No. SC045925 © Crown copyright and database right [year]”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk, though the spreadsheet in the next section is the larger set.</td></tr>
+<tr><td>Records</td><td>952.</td></tr>
+<tr><td>Positional precision</td><td><code>ACCURACY</code> field, for example “NGR given to the nearest 10m”.</td></tr>
+<tr><td>Paging and limits</td><td><code>maxRecordCount</code> 1500. Pagination not supported, so page by a FID range.</td></tr>
+<tr><td>CORS</td><td>Yes. Reflects the Origin, credentials allowed.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://inspire.hes.scot/arcgis/rest/services/CANMORE/Scottish_Radiocarbon_Index/MapServer/0/query?where=FID%3C3&amp;outFields=*&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The service description said it was “relatively complete up to 2005”. The trove.scot page said the index “has not been systematically updated since 2009”.</li>
+<li>Fields: <code>CANMOREID</code>, <code>SITENUMBER</code>, <code>NMRSNAME</code>, <code>SITETYPE</code>, <code>COUNCIL</code>, <code>PARISH</code>, <code>GRIDREF</code>, <code>ACCURACY</code>, <code>URL</code>, <code>URL_C14</code>, <code>X</code>, <code>Y</code>.</li>
+<li>This is an older and smaller set than the spreadsheet, which covered 968 sites.</li>
+</ul>
+<h2 id="scottish-radiocarbon-index-spreadsheet"><a class="header" href="#scottish-radiocarbon-index-spreadsheet">Scottish Radiocarbon Index spreadsheet</a></h2>
+<p>Every determination in the index, with lab code, age, material, context and site location. It exists only on trove.scot.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Download page on trove.scot. A browser is needed.</td></tr>
+<tr><td>Address</td><td>Index page <code>https://www.trove.scot/explore/download-our-data</code>. File <code>https://www.trove.scot/media/y3nlhgcd/scottish-radiocarbon-database-with-location.xlsx</code>. A second file, <code>/media/hhjbqzta/scottish-c14-site-locations.zip</code>, was named.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>All three <code>/media/</code> files returned 403 to curl. The page and the spreadsheet were read from the Wayback Machine capture of 2026-04-28, 1,470,113 bytes. The follow-up did not open the site locations zip.</td></tr>
+<tr><td>Format and CRS</td><td>XLSX, 42 columns, 2 sheets. Point via <code>X</code> and <code>Y</code>. EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>“Open Government Licence” in the <code>Licence</code> column of the file. The page said “This data is available under the Open Government Licence v3 (OGL).”</td></tr>
+<tr><td>Attribution</td><td>“Contains Historic Environment Scotland and Ordnance Survey data © Historic Environment Scotland - Scottish Charity No. SC045925 © Crown copyright and database right [year]”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. The research suggested a manual browser download for bulk ingest. trove.scot blocked scripts and its terms forbade text and data mining and scraping, so the script-blocking rule gives deeplink until HES confirms in writing</td></tr>
+<tr><td>Records</td><td>5,414 determinations at 968 sites. 5,089 had <code>X</code>, <code>Y</code> and a trove place URL, so 325 rows had no site location.</td></tr>
+<tr><td>Paging and limits</td><td>Not applicable.</td></tr>
+<tr><td>CORS</td><td>Not applicable.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://web.archive.org/web/20260428211125id_/https://www.trove.scot/media/y3nlhgcd/scottish-radiocarbon-database-with-location.xlsx
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Key columns: <code>Numlink</code> (the NRHE ID), <code>Lab Analysis Id</code>, <code>Material</code>, <code>Lab Age</code>, <code>Lab error</code>, <code>Calibrated Date</code>, <code>Delta 13c</code>, <code>Sample Desc</code>, <code>X</code>, <code>Y</code>, <code>URL</code>, <code>Licence</code>.</li>
+<li>The <code>/media/</code> path segments are content hashes that change on re-upload, so any link must be taken from the download page.</li>
+<li>The Wayback copy was a stopgap. The research suggested a fresh browser download.</li>
+</ul>
+<h2 id="nrhe-areas-polygons"><a class="header" href="#nrhe-areas-polygons">NRHE Areas polygons</a></h2>
+<p>Polygons for the known extent of NRHE sites, titled “Defining Scotland’s Places”. They carry no legal status. This is the only Scottish site-extent data and it could not be fetched by script.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Download page on trove.scot. A browser is needed.</td></tr>
+<tr><td>Address</td><td>Index page <code>https://www.trove.scot/explore/download-our-data</code>. File link seen in the 2026-04-28 Wayback capture: <code>/media/5mapdvkk/nrhe_areas.zip</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>The trove.scot page returned 403 (Azure WAF JavaScript challenge). The file returned 403 to curl. The catalogue link <code>https://www.historicenvironment.scot/media/e04lsbyn/nrhe_areas.zip</code> returned a genuine 404. No copy was in the Wayback Machine. The file was never downloaded.</td></tr>
+<tr><td>Format and CRS</td><td>Zipped ESRI shapefile with layer file and metadata. EPSG:27700. Polygons.</td></tr>
+<tr><td>Licence</td><td>The download page said “Open Government Licence v3 (OGL)”. The catalogue record said “UK Open Government Licence” with attribution worded for OGL v1.0. The follow-up read the page in Wayback, which the first report could not do.</td></tr>
+<tr><td>Attribution</td><td>“Contains public sector information licensed under the Open Government Licence v1.0 and contains Ordnance Survey data © Crown copyright and database right [year]”. The research suggested using the stricter wording until HES confirmed.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. The research suggested a manual versioned ingest from a browser download. The trove.scot rule above applies</td></tr>
+<tr><td>Records</td><td>The page said “incomplete, containing polygons for more than 100,000 sites so far”, dated 2026-04-28. The first report gave about 125,000 from an old Canmore page. The count is unverified.</td></tr>
+<tr><td>Paging and limits</td><td>Not applicable.</td></tr>
+<tr><td>CORS</td><td>Not applicable.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>The file was not in the HES Atom feed, on the HES ArcGIS server, on PastMap or on ArcGIS Online.</li>
+<li>The HES portal downloads page said that NRHE Areas and the radiocarbon data are downloadable only from trove.scot.</li>
+</ul>
+<h2 id="spatial-hub-council-hers"><a class="header" href="#spatial-hub-council-hers">Spatial Hub council HERs</a></h2>
+<p>The Improvement Service’s amalgamation of Scottish council HER sites and events. Avoid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS, CSV, Shapefile and GeoJSON, behind an account or auth key.</td></tr>
+<tr><td>Address</td><td><code>https://data.spatialhub.scot/dataset/historic_environment_records-is</code>. WFS listed at <code>https://geo.spatialhub.scot/geoserver/sh_her/wfs</code> with type names <code>sh_her:pub_herst</code> (sites) and <code>sh_her:pub_herev</code> (events).</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>The dataset page and the CKAN metadata returned 200. The WFS was not tested because it needs an auth key.</td></tr>
+<tr><td>Format and CRS</td><td>EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>“Restricted”, CKAN licence <code>other-closed</code>. Available to PSGA members or UK academics via Digimap and “not currently commercially available”.</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink, in practice nothing to link to. Avoid.</td></tr>
+<tr><td>Records</td><td>Not recorded. Updated quarterly, last 2026-11-06.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>For Edinburgh, Dundee, Falkirk, Fife, Inverclyde, North Lanarkshire and Orkney the layer is just Canmore data. Seven planning authorities have no HER of their own.</li>
+</ul>
+<h2 id="historic-land-use-assessment"><a class="header" href="#historic-land-use-assessment">Historic Land-use Assessment</a></h2>
+<p>A polygon map of historic land-use types across Scotland. Avoid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Download after registration.</td></tr>
+<tr><td>Address</td><td><code>https://hlamap.org.uk/data-download/data-download-form</code>. Viewer at <code>https://map.hlamap.org.uk/</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>The hlamap.org.uk home page and the viewer returned 200. The download was not attempted because it needs registration.</td></tr>
+<tr><td>Licence</td><td>End User Licence. The HES portal terms explicitly exclude it from the OGL.</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. Avoid.</td></tr>
+<tr><td>Records</td><td>Not recorded.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cadw-scheduled-monuments"><a class="header" href="#cadw-scheduled-monuments">Cadw Scheduled Monuments</a></h2>
+<p>Scheduled monument polygons with bilingual name, class, period, site type and a link to the full Cadw report. It is served from DataMapWales, one GeoServer for all Welsh Government layers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on GeoServer. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>inspire-wg:Cadw_SAM</code>. Metadata at <code>https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 62 matched in the test box. A full export without <code>count</code> returned 4,239 features, 26 MB, in 5 s.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage, KML. Native EPSG:27700. MultiPolygon.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0. The metadata said “There are no use restrictions on this data”.</td></tr>
+<tr><td>Attribution</td><td>“Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw), DATE [the date that you received the data from Cadw], licensed under the Open Government Licence http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>4,239.</td></tr>
+<tr><td>Paging and limits</td><td>WFS <code>CountDefault</code> 1,000,000, so a whole layer came back in one request. No rate limit stated. <code>startIndex</code> with <code>sortBy</code>, and <code>cql_filter</code>, both worked.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>Access-Control-Allow-Origin: *</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=inspire-wg:Cadw_SAM&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields: <code>RecordNumber</code>, <code>SAMNumber</code> (for example GM396), <code>Name</code>, <code>Name_cy</code>, <code>DesignationDate</code>, <code>BroadClass</code> and <code>BroadClass_cy</code>, <code>Period</code> and <code>Period_cy</code>, <code>SiteType</code> and <code>SiteType_cy</code>, <code>UnitaryAuthority</code> and <code>UnitaryAuthority_cy</code>, <code>Community</code>, <code>Report</code>, <code>easting</code>, <code>northing</code>.</li>
+<li>The layer was last updated 2026-07-18.</li>
+<li>The attribution wording requires the date OpenAntiquity received the data from Cadw, so the research suggested storing a retrieval date per ingest.</li>
+<li><code>srsName=EPSG:4326</code> returned lon/lat GeoJSON. One endpoint served 1,502 feature types. Layer metadata, including licence text, was at <code>https://datamap.gov.wales/api/v2/layers?filter{alternate}={typename}</code>. The response starts with a UTF-8 BOM.</li>
+<li>Cadw and HED boundaries are indicative. The legal record is the designation document.</li>
+</ul>
+<h2 id="cadw-listed-buildings"><a class="header" href="#cadw-listed-buildings">Cadw Listed Buildings</a></h2>
+<p>Listed building points with grade, location text, class and report links.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>inspire-wg:Cadw_ListedBuildings</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 130 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700. MultiPoint.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>As for Cadw Scheduled Monuments.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>30,110.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=inspire-wg:Cadw_ListedBuildings&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<h2 id="cadw-registered-historic-parks-and-gardens"><a class="header" href="#cadw-registered-historic-parks-and-gardens">Cadw Registered Historic Parks and Gardens</a></h2>
+<p>Statutory register boundaries with grade, main phase and site type.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>geonode:cadw_rhpg_registeredareas</code>. A companion layer <code>geonode:cadw_rhpg_significantviews</code> exists.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 2 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700. MultiPolygon.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>As for Cadw Scheduled Monuments.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>385.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=geonode:cadw_rhpg_registeredareas&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The Welsh text in <code>site_type_cy</code> is mojibake in the source.</li>
+</ul>
+<h2 id="cadw-registered-historic-landscapes"><a class="header" href="#cadw-registered-historic-landscapes">Cadw Registered Historic Landscapes</a></h2>
+<p>The non-statutory Register of Landscapes of Outstanding and of Special Historic Interest in Wales, compiled with NRW and ICOMOS UK.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>inspire-wg:Cadw_HistoricLandscapes</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 1 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700. MultiPolygon.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>As for Cadw Scheduled Monuments.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>58.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=inspire-wg:Cadw_HistoricLandscapes&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields: <code>RecordNumber</code> (for example “HLW (D) 1”), <code>Name</code>, <code>Name_cy</code>, <code>DesignationDate</code> (a year), <code>RegisterType</code> (Outstanding or Special), <code>Report</code>. The <code>Report</code> URL contains spaces and needs encoding.</li>
+</ul>
+<h2 id="other-cadw-heritage-layers"><a class="header" href="#other-cadw-heritage-layers">Other Cadw heritage layers</a></h2>
+<p>World Heritage Site boundaries, protected wrecks, Cadw guardianship monuments and conservation area boundaries, all on DataMapWales.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type names as in the table below.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code> for all four.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>Protected wrecks carried the Cadw wording “no use restrictions”. The WHS, guardianship and conservation area layers carried no licence statement in their metadata. Heneb’s Archwilio data-sources page listed the Cadw WHS and conservation area layers as OGL, which is not the publisher’s own statement. The critic report confirmed these three layers were still unresolved.</td></tr>
+<tr><td>Attribution</td><td>“Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw), DATE, licensed under the Open Government Licence v3.0”. The research marked this as confirmed for wrecks and assumed for the others.</td></tr>
+<tr><td>Reuse class</td><td>open for wrecks. Not stated for the other three layers.</td></tr>
+<tr><td>Suggested mode</td><td>bulk for wrecks. Live for the other three until Cadw confirms the licence.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Layer</th><th>Type name</th><th>Count</th><th>Geometry</th></tr>
+</thead>
+<tbody>
+<tr><td>World Heritage Sites</td><td><code>inspire-wg:vGeoServer_WorldHeritageSites_Public</code></td><td>12 component polygons</td><td>polygons</td></tr>
+<tr><td>Protected wrecks</td><td><code>inspire-wg:Cadw_DesignatedWrecks</code></td><td>6</td><td>polygons</td></tr>
+<tr><td>Guardianship monuments</td><td><code>geonode:cadw_guardianshipmonuments</code></td><td>133</td><td>points</td></tr>
+<tr><td>Conservation areas</td><td><code>geonode:conservation_areas_wales</code></td><td>531</td><td>multipolygons</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=inspire-wg:vGeoServer_WorldHeritageSites_Public&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>DataMapWales had no Welsh battlefields layer. The RCAHMW battlefields site <code>battlefields.rcahmw.gov.uk</code> did not connect on 2026-11-10.</li>
+</ul>
+<h2 id="nmrw-terrestrial-sites-coflein-index"><a class="header" href="#nmrw-terrestrial-sites-coflein-index">NMRW terrestrial sites (Coflein index)</a></h2>
+<p>The point index of National Monuments Record of Wales sites with NPRN, name, site type, period, evidence, grid reference and Coflein URL. This is the Welsh equivalent of the Scottish NRHE points.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>geonode:rcahmw_nmrw_terrestrialsites_rcahmw_bng</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 1,572 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700. Points.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0. RCAHMW’s legal page said “Site data held on Coflein, the Historic Wales portal and Data Map Wales is freely available under the Open Government Licence.”</td></tr>
+<tr><td>Attribution</td><td>“This site data is from the National Monuments Record of Wales (NMRW), produced by the Royal Commission on the Ancient and Historical Monuments of Wales (RCAHMW). © Crown Database Right: RCAHMW, licensed under the Open Government Licence 3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>112,894.</td></tr>
+<tr><td>Positional precision</td><td>The <code>location</code> field described the grid reference basis, for example “Grid reference taken at centre of site”.</td></tr>
+<tr><td>Paging and limits</td><td>No rate limit stated. <code>count=3&amp;startIndex=50000&amp;sortBy=nprn</code> worked. CQL worked: <code>site_type LIKE '%HILLFORT%'</code> matched 390.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=geonode:rcahmw_nmrw_terrestrialsites_rcahmw_bng&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields: <code>nprn</code>, <code>name</code>, <code>site_type</code>, <code>period</code>, <code>evidence</code>, <code>osgb_ngr</code>, <code>mapsheet</code>, <code>kmsq</code>, <code>community</code>, <code>unitary_au</code>, <code>old_county</code>, <code>location</code>, <code>lastupdate</code>, <code>lat</code>, <code>long</code>, <code>url</code>, <code>osgb36east</code>, <code>osgb36notr</code>, plus Welsh <code>hen_sir</code>, <code>awdurdud_u</code>, <code>cyfnod</code>, <code>math_o_saf</code>. No description text.</li>
+<li>The layer was updated 2026-02-12.</li>
+<li>The ADS and ARIADNE copy of these records was labelled “CC BY NC ND”, where DataMapWales stated OGL v3. The critic report said to ingest from DataMapWales.</li>
+</ul>
+<h2 id="nmrw-maritime-sites"><a class="header" href="#nmrw-maritime-sites">NMRW maritime sites</a></h2>
+<p>Maritime NMRW records such as wrecks and aircraft losses.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>geonode:nmrw_maritimesites_rcahmw_wgs84</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:4326. Points.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>“This site data is from the National Monuments Record of Wales (NMRW), produced by the Royal Commission on the Ancient and Historical Monuments of Wales (RCAHMW). © Crown Database Right: RCAHMW, licensed under the Open Government Licence 3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>8,612.</td></tr>
+<tr><td>Positional precision</td><td>Varies with the source material.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=geonode:nmrw_maritimesites_rcahmw_wgs84&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326
+</code></pre>
+<p>Notes:</p>
+<h2 id="rcahmw-historic-place-names"><a class="header" href="#rcahmw-historic-place-names">RCAHMW Historic Place Names</a></h2>
+<p>Georeferenced historic place and field names with source, date and confidence.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>geonode:rcahmw_historicplacenames_wales_recordednames</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 10,342 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, GML, CSV, SHAPE-ZIP, GeoPackage. EPSG:27700. Points.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence v3.0.</td></tr>
+<tr><td>Attribution</td><td>“This data is from the List of Historic Place Names in Wales, produced by the Royal Commission on the Ancient and Historical Monuments of Wales (RCAHMW). © Crown Database Right: RCAHMW, licensed under the Open Government Licence 3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>666,308.</td></tr>
+<tr><td>Positional precision</td><td><code>loc_conf</code>, for example “Within 100m”.</td></tr>
+<tr><td>Paging and limits</td><td>Page with <code>sortBy</code> plus <code>startIndex</code>.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=geonode:rcahmw_historicplacenames_wales_recordednames&amp;count=2&amp;outputFormat=application/json&amp;srsName=EPSG:4326&amp;bbox=270000,200000,290000,220000,EPSG:27700
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields include <code>enw_name</code>, <code>place_type</code>, <code>blwgyn_eye</code> (a year), <code>cyfgr_grrf</code>, <code>parish</code>, <code>county</code>, <code>prim_srce</code>, <code>sec_srce</code>, <code>nodi_notes</code>, <code>url_en</code>, <code>url_cy</code>.</li>
+<li>The layer is updated quarterly. Names such as “Banwen, Cae/Field, 1841” can help interpret earthworks.</li>
+</ul>
+<h2 id="datamapwales-wms"><a class="header" href="#datamapwales-wms">DataMapWales WMS</a></h2>
+<p>A WMS rendering of any DataMapWales layer, including the Cadw and RCAHMW ones above.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WMS 1.3.0 on the same GeoServer. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;layers={layer}&amp;styles=&amp;crs=EPSG:3857&amp;bbox={bbox}&amp;width=256&amp;height=256&amp;format=image/png&amp;transparent=true</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>image/png</code>, 4,794 bytes.</td></tr>
+<tr><td>Format and CRS</td><td>PNG. Native EPSG:27700, EPSG:3857 supported.</td></tr>
+<tr><td>Licence</td><td>As per layer.</td></tr>
+<tr><td>Reuse class</td><td>open, subject to the layer</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Paging and limits</td><td>No rate limit stated. The usage policy targets 99% availability.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://datamap.gov.wales/geoserver/ows?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;layers=inspire-wg:Cadw_SAM&amp;styles=&amp;crs=EPSG:3857&amp;bbox=-430000,6740000,-410000,6760000&amp;width=256&amp;height=256&amp;format=image/png&amp;transparent=true
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The GeoWebCache WMTS path <code>/geoserver/gwc/service/wmts</code> returned 400, so WMS is the route. <code>lle.gov.wales</code> redirects to DataMapWales. The capabilities held 2,064 layers.</li>
+</ul>
+<h2 id="woodland-opportunity-map-her-features"><a class="header" href="#woodland-opportunity-map-her-features">Woodland Opportunity Map HER features</a></h2>
+<p>Buffered polygons flagging mapped HER features, derived from Welsh Archaeological Trust (now Heneb) data. Avoid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WFS 2.0 on DataMapWales.</td></tr>
+<tr><td>Address</td><td><code>https://datamap.gov.wales/geoserver/ows</code>, type name <code>geonode:wom_historic_environment_feature</code>. <code>geonode:GWC21_Historic_Environment_Feature</code> is an identical copy.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json;charset=UTF-8</code>, 1,031 matched in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON and others. EPSG:27700. MultiPolygon, amalgamated management areas.</td></tr>
+<tr><td>Licence</td><td>No licence statement in the metadata. The stated purpose was “created for the Woodland Opportunity Map (WOM) only, and may not reflect the most current dataset”.</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink, in practice nothing to link to. Avoid.</td></tr>
+<tr><td>Records</td><td>48,841.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>Fields: <code>objectid</code>, <code>wat</code> (CPAT, DAT, GAT or GGAT), <code>shape_length</code>, <code>shape_area</code>. There is no PRN, so a record cannot be linked to Archwilio.</li>
+</ul>
+<h2 id="hed-gis-data-featureserver"><a class="header" href="#hed-gis-data-featureserver">HED GIS Data FeatureServer</a></h2>
+<p>The authoritative monthly snapshot of 14 Historic Environment Division layers, hosted on ArcGIS Online. HED said users were strongly encouraged to use the web service.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS FeatureServer. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/Historic_Environment_Division_GIS_Data/FeatureServer/{layer}/query</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json; charset=utf-8</code>, a GeoJSON FeatureCollection with 115 SMR points in the test box. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. EPSG:29902 (wkid 29900, latestWkid 29902, Irish Grid). <code>outSR=4326</code> returns lon/lat. Points, except polygons for layers 6, 7, 8, 9 and 10.</td></tr>
+<tr><td>Licence</td><td>“UK Open Government Licence (OGL) v3.0”, per the OpenDataNI dataset “Historic Environment Division ESRI REST API”.</td></tr>
+<tr><td>Attribution</td><td>No bespoke statement was published. The layer <code>copyrightText</code> read “Historic Environment Division, Department for Communities”. The research suggested adding the standard OGL v3.0 acknowledgement.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>See the layer table.</td></tr>
+<tr><td>Positional precision</td><td><code>Located</code> field on the SMR. 1,709 records were “Unlocated” and still had point geometry.</td></tr>
+<tr><td>Paging and limits</td><td><code>maxRecordCount</code> 2000. <code>resultOffset</code> paging worked: offset 18000 returned the last 521. No rate limit stated.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>Access-Control-Allow-Origin: *</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Layers. Id 11 was not reported by the research.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Layer</th><th>Count</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>SMR</td><td>18,521</td></tr>
+<tr><td>1</td><td>Historic Buildings</td><td>15,884</td></tr>
+<tr><td>2</td><td>Industrial Heritage</td><td>15,788</td></tr>
+<tr><td>3</td><td>Heritage at Risk</td><td>1,617</td></tr>
+<tr><td>4</td><td>Defence Heritage</td><td>4,611</td></tr>
+<tr><td>5</td><td>Ship Wrecks</td><td>461</td></tr>
+<tr><td>6</td><td>Areas of Archaeological Potential</td><td>132</td></tr>
+<tr><td>7</td><td>Areas of Significant Archaeological Interest</td><td>12</td></tr>
+<tr><td>8</td><td>Battlesites</td><td>324</td></tr>
+<tr><td>9</td><td>Historic Parks, Gardens and Demesnes</td><td>252</td></tr>
+<tr><td>10</td><td>Scheduled Zones</td><td>2,099</td></tr>
+<tr><td>12</td><td>Aircraft Wrecks</td><td>13</td></tr>
+<tr><td>13</td><td>Logboats</td><td>230</td></tr>
+<tr><td>14</td><td>Gazetteer of Historic Nucleated and Urban Settlements</td><td>672</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/Historic_Environment_Division_GIS_Data/FeatureServer/0/query?where=1%3D1&amp;geometry=-6.75,54.32,-6.65,54.38&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The service description read “Current update published 3rd November 2026”. Updates are monthly.</li>
+<li>SMR fields: <code>MONID</code>, <code>SMRNo</code> (for example ARM012:109), <code>Townland_s_</code>, <code>Edited_Type</code>, <code>General_Type</code>, <code>General_Period</code>, <code>Protection</code>, <code>Grid_Reference</code>, <code>Council</code>, <code>Located</code>, <code>X</code>, <code>Y</code>.</li>
+<li>Scheduled Zones fields: <code>SMNO</code>, <code>EDITED_TYP</code>, <code>Consult_zo</code>, <code>Date_added</code>. HED called scheduled zones “an indicative dataset only”. Official scheduling declarations come from HERoNI.</li>
+<li>The Historic Buildings layer mixed listed buildings with records that were not listed. <code>CurrentGra</code>: Record Only 6,183; B2 3,844; B1 3,437; B 1,018; B+ 679; D1 Record Only 491; A 224; Delisted 8. About 9,200 were actually listed, so grade must be checked before a record is called listed.</li>
+<li><code>HED_Consultation_Zones</code> is a sibling service. The same ArcGIS organisation exposed many draft, backup and dated services. Only the service above was the official one, and pointing at another would load stale or unofficial data.</li>
+</ul>
+<h2 id="opendatani-hed-bulk-downloads"><a class="header" href="#opendatani-hed-bulk-downloads">OpenDataNI HED bulk downloads</a></h2>
+<p>Shapefile and GeoJSON downloads of the same HED datasets, through the OpenDataNI CKAN catalogue.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>CKAN API and direct file download. No authentication.</td></tr>
+<tr><td>Address</td><td><code>https://admin.opendatani.gov.uk/api/3/action/package_show?id={dataset}</code>. Dataset ids: <code>northern-ireland-sites-and-monuments-record</code>, <code>scheduled-historic-monument-areas</code>, <code>listed-buildings-northern-ireland</code>, <code>industrial-heritage-record</code>, <code>defence-heritage</code>, <code>historic-parks-and-gardens</code>, <code>areas-of-archaeological-potential</code>, <code>areas-of-significant-archaeological-interest</code>, <code>logboatrecord-ni</code>, <code>gazetteer-of-historic-nucleated-and-urban-settlements</code>.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>The NISMR GeoJSON <code>https://admin.opendatani.gov.uk/dataset/46240fa5-db15-469e-b1c8-0460504b951c/resource/a2af36e6-d3f0-4abc-9314-b1b72d5a9e06/download/nismr_05112026.geojson</code> returned 200 <code>application/geo+json</code>, 7,215,463 bytes, 18,521 features.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON and zipped Shapefile. The GeoJSON declared EPSG:29902 and the coordinates were Irish Grid metres, not lon/lat.</td></tr>
+<tr><td>Licence</td><td>“UK Open Government Licence (OGL) v3.0”, <code>https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/</code></td></tr>
+<tr><td>Attribution</td><td>None specified beyond OGL.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk. The FeatureServer is the route HED recommends.</td></tr>
+<tr><td>Records</td><td>NISMR 18,521. Protection: Scheduled 2,065; State Care and Scheduled 105; State Care 98. Located: Unlocated 1,709.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code> on the CKAN API.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>File names carry the publication date, for example <code>nismr_05112026.geojson</code>. A fixed URL would break each month, so the research suggested resolving the address through CKAN <code>package_show</code> on every run.</li>
+<li>Field names are shapefile-truncated (<code>Townland_s</code>, <code>Edited_Typ</code>, <code>General_Ty</code>, <code>General_Pe</code>, <code>Grid_Refer</code>), unlike the FeatureServer.</li>
+</ul>
+<h2 id="hed-archaeological-investigations"><a class="header" href="#hed-archaeological-investigations">HED Archaeological Investigations</a></h2>
+<p>Excavation and investigation points with summaries, their extent polygons, and World Heritage Site boundaries used by the HED Map Viewer. Avoid until HED agrees.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS FeatureServer, publicly reachable.</td></tr>
+<tr><td>Address</td><td><code>https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/Archaeological_Investigations/FeatureServer/{0 or 1}/query</code> and <code>https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/World_Heritage_Sites/FeatureServer/0/query</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>, 786 points in the test box.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. EPSG:29902. Points and MultiPolygons.</td></tr>
+<tr><td>Licence</td><td>Not stated. HED said the layer “is not currently available through via our web service or as a standalone download”. It was not listed on OpenDataNI and not covered by the OGL statement.</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink, in practice nothing to link to. Ask HED first.</td></tr>
+<tr><td>Records</td><td>Investigations 3,271 points and 3,377 extents. World Heritage Sites 2.</td></tr>
+<tr><td>Positional precision</td><td><code>POSITIONAL_ACCURACY</code> and <code>CAPTURE_SCALE</code> fields.</td></tr>
+<tr><td>CORS</td><td>Yes, <code>*</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/Archaeological_Investigations/FeatureServer/0/query?where=1%3D1&amp;geometry=-7.0,54.2,-6.0,54.7&amp;geometryType=esriGeometryEnvelope&amp;inSR=4326&amp;spatialRel=esriSpatialRelIntersects&amp;outFields=*&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The <code>LICENCE</code> field holds excavation licence numbers such as AE/00/016, not a data licence.</li>
+</ul>
+<h2 id="hed-lidar-surveys-of-archaeological-sites"><a class="header" href="#hed-lidar-surveys-of-archaeological-sites">HED LiDAR surveys of archaeological sites</a></h2>
+<p>Site-specific LiDAR for about 40 Northern Irish monuments, flown 2008 to 2014. It is not a record source. It is listed because it belongs in the LIDAR pages.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Zip per site, plus ArcGIS cached tile services.</td></tr>
+<tr><td>Address</td><td><code>https://opendatani.blob.core.windows.net/archaeologylidar/{Site}.zip</code> and <code>https://tiles.arcgis.com/tiles/BdBkthNLO9mzGAMO/arcgis/rest/services/{Site}_DTM/MapServer</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>Zip HEAD returned 200 <code>application/zip</code>, Navan 1,700,932,038 bytes. Tile service metadata returned 200 JSON. Zip contents and individual tiles were not fetched.</td></tr>
+<tr><td>Format and CRS</td><td>Zip with contents not inspected. Cached raster tiles in the Irish Grid scheme, 15 levels, EPSG:29902, not Web Mercator.</td></tr>
+<tr><td>Licence</td><td>“UK Open Government Licence (OGL)”, per the OpenDataNI datasets “Historic Environment Division Lidar 2008/2009/2012/2013/2014”.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk, as elevation data</td></tr>
+<tr><td>Records</td><td>About 40 sites, including Navan, Tullaghoge, Dunluce, Devenish, the Dorsey and Black Pig’s Dyke.</td></tr>
+<tr><td>CORS</td><td>Not checked.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>The tiles are not Web Mercator, so MapLibre would need reprojected copies.</li>
+</ul>
+<h2 id="osni-townlands-2013"><a class="header" href="#osni-townlands-2013">OSNI Townlands (2013)</a></h2>
+<p>A townland boundary dataset on OpenDataNI. It was found by the critic report and not tested.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Observation</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>OpenDataNI CKAN.</td></tr>
+<tr><td>Address</td><td>The dataset “OSNI Open Data - Largescale Boundaries - Townlands (2013)” was seen in the CKAN API listing.</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>Not tested. The listing was seen and the file was not downloaded.</td></tr>
+<tr><td>Licence</td><td>OGL, from the listing.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>Not recorded.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>The critic report also found 12 OpenDataNI datasets of “OSNI Open Data - Historical Six Inch to One Mile County Series”, Edition 1 (1829 to 1835) and Edition 2 (1838 to 1862), under OGL, as zipped sheet scans of roughly 0.3 to 0.5 GB per zip. They were not assessed.</li>
+</ul>
+<h2 id="deep-link-only"><a class="header" href="#deep-link-only">Deep link only</a></h2>
+<p>These sources cannot be read by script, or their terms forbid it, or they carry no reuse licence. Decision 0007 has OpenAntiquity store the identifier and the address and nothing else. The tests of 2026-11-10 are in the notes below: all patterns returned 200 except where stated.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Link pattern</th></tr>
+</thead>
+<tbody>
+<tr><td>trove.scot place page</td><td><code>https://www.trove.scot/place/{CANMOREID}</code></td></tr>
+<tr><td>trove.scot map search</td><td><code>https://www.trove.scot/search/map?q=*&amp;page_type=Places&amp;coords={easting},{northing},{zoom}</code></td></tr>
+<tr><td>canmore.org.uk legacy link</td><td><code>https://canmore.org.uk/site/{id}</code></td></tr>
+<tr><td>HES Portal designation</td><td><code>https://portal.historicenvironment.scot/designation/{DES_REF}</code></td></tr>
+<tr><td>PastMap</td><td><code>https://pastmap.org.uk/map</code></td></tr>
+<tr><td>Highland council HER</td><td><code>https://her.highland.gov.uk/monument/{MHGnnnn}</code></td></tr>
+<tr><td>Treasure Trove Scotland</td><td><code>https://treasuretrovescotland.co.uk/search/object-detail?id={internal id}</code></td></tr>
+<tr><td>Coflein site page</td><td><code>https://coflein.gov.uk/en/site/{NPRN}</code></td></tr>
+<tr><td>Cadw full report</td><td><code>https://cadwpublic-api.azurewebsites.net/reports/{type}/FullReport?lang={en or cy}&amp;id={RecordNumber}</code></td></tr>
+<tr><td>Archwilio</td><td><code>https://archwilio.org.uk/arch/query/page.php?watprn={PRN}</code></td></tr>
+<tr><td>NISMR record</td><td><code>https://apps.communities-ni.gov.uk/NISMR-public/Details.aspx?MonID={MONID}</code></td></tr>
+<tr><td>NI Buildings record</td><td><code>https://apps.communities-ni.gov.uk/Buildings/buildview.aspx?id={MainID}&amp;js=false</code></td></tr>
+<tr><td>NI Heritage at Risk record</td><td><code>https://apps.communities-ni.gov.uk/HARNI/barniview.aspx?id={Main_ID}&amp;js=false</code></td></tr>
+<tr><td>Isle of Man HER</td><td><code>https://isleofmanher.im/report/{resourceinstanceid}</code></td></tr>
+<tr><td>Jersey HER</td><td><code>https://her.jerseyheritage.org/report/{resourceinstanceid}</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="trovescot-and-canmore"><a class="header" href="#trovescot-and-canmore">trove.scot and Canmore</a></h3>
+<p>Canmore’s successor is run by Historic Environment Scotland. The state found on 2026-11-10 was as follows.</p>
+<ul>
+<li><code>canmore.org.uk</code> was retired. Every path returned 301 to the same path on <code>www.trove.scot</code>, including <code>/site/{id}</code>, <code>/collection/{id}</code>, <code>/c14index/{id}/</code> and <code>/content/data-downloads</code>. The redirect host was not challenged. The first report had not tested whether <code>/site/</code> resolved. The follow-up found that <code>https://www.trove.scot/site/{id}</code> gave 308 to <code>/place/{id}</code> in Wayback captures of 2025-10-12 and 2026-05-16.</li>
+<li>The HES retired-services page said Canmore’s Places and Archive records were now on trove.scot. A web search summary gave a February 2025 launch and a Canmore switch-off on 24 June 2025, unconfirmed on an HES page.</li>
+<li><code>https://www.trove.scot/</code> and <code>/explore/download-our-data</code> returned 403 with an “Azure WAF JS Challenge” page to curl and to WebFetch. The challenge also covered <code>robots.txt</code> and file downloads. No API was found.</li>
+<li>A retry with a browser-like User-Agent was blocked by the permission classifier as bot-check circumvention and was not pursued. Nothing else was tried to get past the challenge.</li>
+<li>The place pattern was confirmed three ways: the <code>URL</code> column of HES’s radiocarbon spreadsheet, the PastMap code line <code>featureObj.Url = '//www.trove.scot/place/'+feature.get('ID')</code>, and the redirects. The home page gave 335,000 place records in a Wayback capture of 2026-10-09.</li>
+<li>Terms, last updated 15 July 2024, read from Wayback of 2025-02-14. Clause 7.1: “You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to the Website”. Clause 9.7: “Spatial data is licensed for use under the Open Government Licence.” Clause 14.1: “You may link to the Website, provided you do so in a way that is fair and legal and does not damage our reputation or take advantage of it.” Clause 14.3: “The Website must not be framed on any other website.” Clause 6.1 still held an unfilled placeholder for licence descriptions.</li>
+<li>Downloads that needed a browser: NRHE Areas, the radiocarbon spreadsheet and the radiocarbon site locations zip. Downloads that worked with curl: Canmore_Points.zip and the designation zips on <code>inspire.hes.scot</code>.</li>
+</ul>
+<h3 id="other-scottish-records"><a class="header" href="#other-scottish-records">Other Scottish records</a></h3>
+<ul>
+<li>HES Portal: the <code>LINK</code> field in the designation data already held the portal address. Conservation area <code>LINK</code> values pointed to council pages and World Heritage Site values to <code>historicenvironment.scot</code>. Portal terms allowed material for private or non-commercial use.</li>
+<li>PastMap is a Drupal 10 site on OpenLayers 3. Its HER layers loaded through same-origin proxies, which the research did not call. <code>/her-participation</code> listed each council’s contribution as FULL or NONE. Dundee, Fife and Inverclyde contributed nothing. The terms said “intended for information only”, with no reuse licence for HER layers.</li>
+<li>Council HERs in use: Highland, Aberdeenshire (also covering Moray, Angus and Aberdeen City), Western Isles and WoSAS. The first three ran HBSMR Web v8 from Exegesis or Idox. Only the Highland pattern was fetched. <code>johngraycentre.org</code>, for East Lothian and Midlothian, returned 403. Records are the council’s copyright with no open licence stated.</li>
+<li>Treasure Trove Scotland ran a public database for 2020 to 2026. Search was a multipart POST form. Detail pages gave no findspot, only local authority, town and parish. A search for “brooch” returned 265 rows and internal ids from 481 to 14674 were seen. There was no export, API or licence statement. <code>robots.txt</code> set Crawl-Delay: 5. The follow-up suggested treating it as all rights reserved. Northern Ireland had no finds dataset.</li>
+</ul>
+<h3 id="welsh-records"><a class="header" href="#welsh-records">Welsh records</a></h3>
+<ul>
+<li>Coflein had no public API. <code>robots.txt</code> carried Content-Signal <code>search=yes</code>, <code>ai-train=no</code>, <code>use=reference</code> and disallowed named AI crawlers including ClaudeBot, so the research said not to crawl and to use the DataMapWales index. Archive material was Crown copyright under the Non-commercial Government Licence, or third-party. Attribution given: “© Crown: Royal Commission on the Ancient and Historical Monuments of Wales: archive number”.</li>
+<li>Cadw full reports (Cof Cymru): <code>{type}</code> was <code>sam</code>, <code>listedbuilding</code>, <code>parkgarden</code>, <code>historiclandscape</code>, <code>worldheritagesite</code> or <code>wreck</code>, and the first three were tested. The <code>id</code> is <code>RecordNumber</code>, not <code>SAMNumber</code>. The <code>Report</code> field in the data used <code>http://</code>, which redirected to https. Output was HTML only and the root, <code>/api</code> and <code>/swagger</code> returned 403 or 404.</li>
+<li>Archwilio: Heneb, the merged Welsh archaeological trusts, runs the statutory HER under the Historic Environment (Wales) Act 2023. PRN prefixes were CPAT, DAT, GAT and GGAT. Terms: “Information obtained from Archwilio shall not be passed to a third party without written consent”. Use was for information and research only, not commercial projects, with copyright Heneb and prior written permission needed to publish or compile resources. Users had to “acknowledge the use made of Archwilio in any document or published report”. It is a custom PHP and JavaScript app with no documented API, and its internal endpoints were not probed. Bulk access went through the Heneb HER enquiry form and its Access and Cost Recovery Policy. Archwilio and Jersey both warned that listed sites were mostly on private land with no right of access.</li>
+</ul>
+<h3 id="northern-irish-records"><a class="header" href="#northern-irish-records">Northern Irish records</a></h3>
+<ul>
+<li>The patterns came from the popup configuration of the official web map, item <code>da21bff543d5432ea4275b030b24a6e5</code>. The viewer was <code>https://experience.arcgis.com/experience/8bb16b64f0994385a5c141027ae9d33e/</code>. The older viewer cited on OpenDataNI no longer resolved.</li>
+<li>NISMR details redirected to <code>/NISMR-public/Disclaimer.aspx</code> on the first visit. Whether a link worked directly after one acceptance was not tested.</li>
+<li>No detail pattern was found for industrial or defence heritage. Two guessed patterns returned 404. Page terms were not verified and the pages were Crown copyright.</li>
+</ul>
+<h3 id="isle-of-man-and-channel-islands"><a class="header" href="#isle-of-man-and-channel-islands">Isle of Man and Channel Islands</a></h3>
+<p>Both island HERs ran the Arches platform and returned bulk JSON without authentication. That made harvesting technically easy and it is not licensed, so the research treated both as link-only.</p>
+<ul>
+<li>Isle of Man, Manx National Heritage, 17,843 resources. Use the bare domain <code>isleofmanher.im</code>, because <code>www.isleofmanher.im</code> returned 400. <code>https://isleofmanher.im/search/resources?paging-filter=1</code> returned 200 <code>application/json</code>, 20 per page. A report page returned 200 <code>text/html</code> and <code>/resources/{id}?format=json</code> returned 200. EPSG:4326 in the API. Licence: “Copyright © 2024 Manx National Heritage. The contents of this site, including all images and text, are for personal, educational, non-commercial use only. The contents of this site may not be reproduced in any form without the permission of Manx National Heritage.” An IOMHER Access and Charging Policy existed. CORS not checked.</li>
+<li>Jersey, Jersey Heritage, 11,508 records, including listed buildings and places. <code>https://her.jerseyheritage.org/search/resources?paging-filter=1</code> returned 200 <code>application/json</code>, 500 per page. A report page returned 200 <code>text/html</code>. EPSG:4326 in the API. The footer read “2019 © All Rights Reserved” and no reuse licence was stated. CORS not checked. <code>opendata.gov.je</code> held nothing heritage-related.</li>
+<li>Guernsey: no online HER or SMR was found. The Jersey HER links page pointed Guernsey SMR enquiries to the Island Archives. Nothing else was tested.</li>
+</ul>
+<h2 id="suggested-use"><a class="header" href="#suggested-use">Suggested use</a></h2>
+<p>These are suggestions from the research, not descriptions of built behaviour.</p>
+<ul>
+<li>Bulk-ingest three national sources first: the HES zips, the DataMapWales Cadw and NMRW layers, and the NI HED FeatureServer. The research counted roughly 340,000, 160,000 and 76,000 records, all under OGL v3.</li>
+<li>Scotland: nightly zips, with Last-Modified to skip unchanged files. Wales: one WFS request per layer, paging large layers with <code>sortBy</code> and <code>startIndex</code>. Northern Ireland: the FeatureServer with <code>resultOffset</code> pages of 2000.</li>
+<li>Keep native coordinates beside the 4326 geometry and carry each positional accuracy field. About 13% of NRHE points are located to 100 m or worse and 1,709 NI SMR records are “Unlocated”, so snapping to a LIDAR feature without it would mislead.</li>
+<li>Hold per-dataset attribution with licence, exact string and retrieval date. Cadw’s wording needs the date received and HES wording needs the year.</li>
+<li>Do not crawl record pages or frame trove.scot. Google Cloud cannot reach trove.scot, so the follow-up suggested checking links only against unchallenged redirect hosts such as <code>canmore.org.uk</code>.</li>
+<li>No service published a rate limit, except the 99% availability aim on DataMapWales, and HES runs one ArcGIS Server host. The research suggested serving OpenAntiquity’s own tiles.</li>
+<li>The follow-up drafted, and did not send, requests to HES (<code>trove@hes.scot</code>) for NRHE Areas and the radiocarbon files on <code>inspire.hes.scot</code>, and to the Treasure Trove Unit (<code>treasuretrove@nms.ac.uk</code>) about a licence and an export.</li>
+</ul>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>What is the current download address, record count and licence for NRHE Areas on trove.scot? The page said OGL v3, the catalogue said OGL v1.0 wording, and the catalogue link is dead. A person has to read it in a browser.</li>
+<li>Does HES plan a public API for trove.scot, or an allow-list for link checks?</li>
+<li>Does the HES retirement notice affect <code>inspire.hes.scot</code>? The critic follow-up read the notice as listing the Historic Environment Portal and PastMap for later retirement with no date, and not mentioning <code>inspire.hes.scot</code>.</li>
+<li>Where does <code>https://www.trove.scot/c14index/{id}/</code> land, and is there a per-place radiocarbon view to link to?</li>
+<li>Will Cadw or Welsh Government confirm OGL for the conservation area, World Heritage Site and guardianship layers?</li>
+<li>Will HED license the Archaeological Investigations layer, 3,271 excavation records with summaries?</li>
+<li>Would Heneb, the Improvement Service, individual Scottish councils, Manx National Heritage or Jersey Heritage grant a licence for HER points, even name, type and link only?</li>
+<li>What are the feature count, fields and licence text of the OSNI Townlands file, and do the 12 Six Inch map datasets have georeferenced sheets? Neither was downloaded.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/sources/records-england.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/sources/thematic-and-gazetteers.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/sources/records-england.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/sources/thematic-and-gazetteers.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

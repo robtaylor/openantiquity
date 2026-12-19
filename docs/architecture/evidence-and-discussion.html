@@ -1,0 +1,521 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Evidence and discussion - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-62b1b5db.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-abf19979.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="evidence-and-discussion"><a class="header" href="#evidence-and-discussion">Evidence and discussion</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>This area is what gathers on a finding’s page: what the viewer may do there (<code>actions</code>), evidence and the votes on it, comments, following, mentions with their link previews, photos, the follow-up timeline, and downloads. The backend’s code is <code>api/evidence.py</code>, <code>api/comments.py</code>, <code>api/mentions.py</code>, <code>api/media.py</code>, the page and export routes in <code>api/findings.py</code>, <code>services/actions.py</code>, the evidence, comment and follow parts of <code>services/findings.py</code>, <code>services/mentions.py</code>, <code>services/unfurl.py</code>, <code>safe_fetch.py</code>, <code>services/media.py</code>, <code>storage.py</code> and <code>services/exports.py</code>. The interface’s is <code>frontend/src/features/finding/</code>, <code>features/mentions/</code> and <code>features/photos/</code>. Neighbours: the ladder, next steps and second looks are <a href="confidence.html">Confidence</a>; a finding’s shape, the byline, keeping and suggestions are <a href="findings.html">Findings</a>; what each reader is sent about where a finding is, downloads’ positions included, is <a href="sensitivity.html">Location sensitivity</a>; hiding, reports and roles are <a href="moderation.html">Moderation</a>; the events and notifications these actions record are <a href="activity.html">Activity</a>.</p>
+<h2 id="a-findings-page"><a class="header" href="#a-findings-page">A finding’s page</a></h2>
+<p><code>GET /findings/{public_id}</code> answers <code>FindingDetail</code>, built by <code>services/findings.finding_view</code> for one viewer and shaped by <code>FindingDetail.from_view</code> in <code>schemas/findings.py</code>. It is marked private and varies by cookie, as every response in <code>api/findings.py</code> is. Beside the finding’s own fields it carries:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>assessment</code></td><td>Tier, state and its reason, score, next tier, <code>next_steps</code>, and <code>tallies</code> only when <code>answers_visible</code> (<a href="confidence.html">Confidence</a>)</td></tr>
+<tr><td><code>evidence</code></td><td>Every standing item, oldest first, unpaged (<code>evidence_for</code>)</td></tr>
+<tr><td><code>credits</code></td><td>Who did what. People who answered are left out unless the viewer may see answers (<a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010</a>)</td></tr>
+<tr><td><code>answers_visible</code>, <code>my_observation</code></td><td>For the second look (<a href="confidence.html">Confidence</a>)</td></tr>
+<tr><td><code>following</code></td><td>Whether this viewer follows the finding</td></tr>
+<tr><td><code>keeper</code>, <code>keeping</code></td><td><a href="findings.html#keeping-and-suggestions">Findings</a></td></tr>
+<tr><td><code>actions</code></td><td>What this viewer may do, below</td></tr>
+<tr><td><code>steps</code></td><td>The newest 100 steps on the ladder, oldest first, each <code>{id, at, tier_from, tier_to, cause, evidence_id}</code> (<code>LadderStepOut</code>), read from the finding’s <code>tier_changed</code> events by <code>findings.ladder_steps</code>. A step names nobody. <code>cause</code> is one of the <code>step_causes</code> in the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a>, mapped from the stored cause by <code>vocab.shown_step_cause</code>, or null for a step recorded before causes were and for a cause this version doesn’t know. A change of class and a change of shape share the cause <code>edited</code>, so no step says a protected finding has a shape. A second look taken back, a moderator hiding evidence or showing it again, and a change to someone’s role or standing, a ban and its lifting included, share <code>counts_changed</code>, so no step says which (<a href="activity.html#who-a-step-or-a-change-of-state-names">Activity</a>). Every viewer, moderators included, is served the same causes. A banned actor’s steps are left out while the ban lasts, as the feed leaves out their rows. A step recorded before causes were that names an item has <code>cause</code> <code>evidence</code>. A step with a tier this version doesn’t know is left out</td></tr>
+</tbody>
+</table>
+</div>
+<p>Comments, mentions and other people’s answers aren’t in it. Each has its own route.</p>
+<h3 id="actions"><a class="header" href="#actions"><code>actions</code></a></h3>
+<p><code>services/actions.finding_actions</code> answers, for one viewer, whether they may answer, add evidence, comment, edit, withdraw, raise the level, lower it, verify, hand the marking on, take up an offer of it, take back an orphaned marking’s shape, suggest a change to the shape, decide suggestions, and, for a moderator, hide the finding or show it again. Each is <code>{allowed, reason}</code> (<code>ActionOut</code>). It works each one out by running the check functions its route runs, in the same order, and catching the error a refusal raises, so <code>reason</code> is the code the route would refuse with. <code>evidence_actions</code> does the same for each evidence item’s own <code>vote</code> and <code>verify</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th>Route</th><th>Checks</th></tr>
+</thead>
+<tbody>
+<tr><td><code>answer</code></td><td><code>PUT /findings/{id}/observation</code></td><td><code>review.check_may_answer</code>, then no answer given yet</td></tr>
+<tr><td><code>add_evidence</code></td><td><code>POST /findings/{id}/evidence</code></td><td><code>findings.check_may_add_evidence</code>: not withdrawn, sees the exact place</td></tr>
+<tr><td><code>comment</code></td><td><code>POST /findings/{id}/comments</code></td><td>Any contributor</td></tr>
+<tr><td><code>edit</code></td><td><code>PATCH /findings/{id}</code></td><td><code>findings.check_keeper</code></td></tr>
+<tr><td><code>withdraw</code></td><td><code>POST /findings/{id}/withdraw</code></td><td><code>findings.check_may_withdraw</code>, the finder’s alone</td></tr>
+<tr><td><code>raise_level</code></td><td><code>PUT /findings/{id}/sensitivity</code> to the next level up</td><td><code>sensitivity.may_change_sensitivity</code></td></tr>
+<tr><td><code>lower_level</code></td><td><code>PUT /mod/findings/{id}/sensitivity</code> to the next level down</td><td><code>moderation.check_moderator</code>, then <code>check_may_set_sensitivity</code></td></tr>
+<tr><td><code>verify</code></td><td><code>POST /evidence/{id}/verify</code></td><td><code>findings.check_may_verify</code>, then some item whose own <code>verify</code> is allowed</td></tr>
+<tr><td><code>hand_on</code>, <code>take_keeping</code>, <code>remove_marking</code>, <code>suggest</code>, <code>decide_suggestions</code></td><td>The keeping, marking and suggestion routes</td><td><a href="findings.html#keeping-and-suggestions">Findings</a></td></tr>
+<tr><td><code>hide</code>, <code>show</code></td><td><code>POST /mod/findings/{id}/hide</code> and <code>/unhide</code></td><td><code>moderation.check_moderator</code>, then not the moderator’s own (<code>own_content</code>), then <code>already_hidden</code> or <code>not_hidden</code>. Only a moderator learns from them whether the finding is hidden (<a href="moderation.html">Moderation</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every route first takes <code>Contributor</code>. A signed-out or banned viewer gets <code>unauthorised</code> for every action, someone who hasn’t finished the welcome step <code>onboarding_required</code>, and someone in an age band below the minimum age setting <code>below_minimum_age</code> (<code>onboarding.check_contributor</code>). A few reasons are no route’s error, because there is nothing to do: <code>already_answered</code>, <code>answer_withdrawn</code> (the viewer took their answer back), <code>highest_level</code>, <code>lowest_level</code> and <code>nothing_to_verify</code>. Whether someone may answer turns on their own answer alone, never on anyone else’s. <code>person_actions</code> in the same file is moderation’s, for <code>GET /mod/users/{handle}</code>.</p>
+<p><code>tests/findings/test_actions.py</code> holds every flag to its route for each kind of viewer, level and state.</p>
+<h3 id="the-page-in-the-interface"><a class="header" href="#the-page-in-the-interface">The page in the interface</a></h3>
+<p>The page is <code>FindingPanel.tsx</code>, at <code>/f/:id</code>. Its query keys are in <code>finding/keys.ts</code>, all under <code>findingKeys.detail(id)</code>, so a save anywhere that invalidates findings refreshes the page and all its parts. The finding is asked for again when the person comes back to the tab (<code>useFinding.ts</code>). A finding the server answers 404 for says the link may be mistyped or a moderator may have hidden it.</p>
+<p>From the top, the page shows the head, an offer of the keeping to this viewer, “What would move it up”, what was added since the last second look, suggested changes, the second look, suggested records when nothing is linked yet, evidence, answers, “Who helped”, mentions, the timeline, the discussion, the finder’s tools, share and download, and moderation’s tools.</p>
+<ul>
+<li><strong>The head</strong> (<code>FindingHead.tsx</code>) shows the tier as a badge with the report button beside it, the meter, the ladder’s steps named beneath it with this finding’s marked, a live region for a change of step or state, the state and its reason when the finding isn’t open, the byline (<a href="findings.html#keeping-and-suggestions-in-the-interface">Findings</a>), the class, the class others agree on once answers are visible and it differs, the period, the nearest place <code>GET /geo/point</code> names for the position the viewer is shown, and the grid reference. The distance to the place is given only for an exact position. A square is written spaced like a grid reference, “SU 10 69” (<code>whereRef</code> in <code>findings/square.ts</code>). Someone sent the square sees it with the level’s <code>square_sentence</code>, and “Sign in” when they are signed out and the level’s <code>exact_for</code> names <code>member</code>. Anyone else gets “See it as the finder did”, which applies the finding’s <code>view_state</code> (<code>seeAsFinderDid</code> in <code>mapView.ts</code>).</li>
+<li><strong>A change of step or state</strong>, from any cause, is said in the head’s live region in <code>/meta</code>’s words (<code>changeMessage</code> in <code>describe.ts</code>).</li>
+<li><strong>The map.</strong> Opening the page selects the finding on the map, as a ring or as its square, and moves the map to it once per visit (<code>useFindingOnMap</code>). For an exact place it doesn’t move when the point is on the uncovered part of the map at zoom 14 or closer (<code>inView</code>), or when part of its line or area is there and the map is at zoom 14 or closer or the shape is at least 80 px across (<code>partInView</code>). A square always moves the map. Otherwise it goes to zoom 16 or closer for an exact place, and 13.5 for a square (<code>goToFinding</code>).</li>
+<li><strong>Who helped</strong> (<code>Credits</code> in <code>People.tsx</code>) gives one line per person with everything they did, in <code>/meta</code>’s <code>credit_kinds</code> words (<code>creditWords</code> in <code>describe.ts</code>). A stance and an outcome are said in <code>stances</code> and <code>outcomes</code> (<code>stanceWords</code>, <code>outcomeWords</code>) on an evidence item, in the timeline and in the form’s choices. Against a server older than these, each is said by its code, spelt out.</li>
+</ul>
+<h3 id="what-the-viewer-may-do-in-the-interface"><a class="header" href="#what-the-viewer-may-do-in-the-interface">What the viewer may do, in the interface</a></h3>
+<p><code>positionOf</code> in <code>describe.ts</code> turns <code>actions</code> into what the page offers. The client reads no role. <code>offered</code> treats <code>unauthorised</code> and <code>onboarding_required</code> as “once they sign in”: the page offers the action, and pressing it asks for sign-in or the welcome step first (<code>useSignedInFirst</code> in <code>feedback.ts</code>). Answering and adding evidence are offered only on a finding that isn’t withdrawn and that the server sent exactly, with <code>location.obscured</code> false. Editing, withdrawing, raising, lowering and verifying follow <code>allowed</code> alone. The finder’s own words, such as “Your finding” and why there are no vote buttons, come from comparing handles.</p>
+<p><code>Tools.tsx</code> holds the finder’s and keeper’s controls: Edit, “Change the shape”, “Hand it on”, “Protect it”, “Lower its protection” and Withdraw, each offered exactly as <code>actions</code> allows, under the level’s <code>who_sees</code> sentence (<code>levelNow</code>). Lowering goes through <code>PUT /mod/findings/{public_id}/sensitivity</code> with a reason for the moderation log. When the server refuses an edit with <code>position_in_text</code>, the edit dialog says so beside each field it names, in words from <code>positionInText.ts</code>, and the first field named takes focus. Any other refusal is said under the form. The levels and their words are <a href="sensitivity.html">Location sensitivity</a>, and editing a finding is <a href="findings.html">Findings</a>. The same file gives everyone “Share and download”: “Copy link”, “Add to an investigation” on a finding that isn’t withdrawn, and GeoJSON and CSV downloads.</p>
+<p><code>ReportSlot</code> in <code>Slots.tsx</code> places the report button beside the tier badge, on each comment and evidence item, and on a photo. A mention’s card has its own (<code>MentionCard.tsx</code>). Nobody is offered it on their own work.</p>
+<h2 id="what-would-move-it-up"><a class="header" href="#what-would-move-it-up">What would move it up</a></h2>
+<p><code>NextSteps.tsx</code> renders the assessment’s <code>next_steps</code> in the server’s words, under <code>To reach &lt;next tier&gt;:</code>. The steps and which are blind are <a href="confidence.html">Confidence</a>. The client restates no threshold of the ladder.</p>
+<p>Each step gets the buttons <code>stepActions</code> in <code>describe.ts</code> works out for this viewer:</p>
+<ul>
+<li>A step <code>/meta</code>’s <code>vocab.next_steps</code> says a second look meets (<code>isAnswerStep</code>) offers “Give a second look” to someone who may answer, and “Copy a link to ask others” to the finder.</li>
+<li>Any other step offers “See it” or “See them” for the evidence it is waiting on (<code>pending_evidence</code>) to anyone but the finder, and, where evidence may be added, a form for each evidence kind the step’s rule names. A step that names its missing strands offers only their kinds.</li>
+<li>A step the page’s <code>/meta</code> doesn’t name is one a deploy added after the page was opened. <code>useStepsMeta</code> in <code>FindingPanel.tsx</code> takes the step’s rule from the page’s newer copy of <code>/meta</code>, which <a href="api.html#reading-meta">API</a> describes, and adds it to the page’s own copy with <code>withLaterSteps</code> in <code>describe.ts</code>. When the newer copy doesn’t name the step either, it asks for <code>/meta</code> once more. The whole of a finding’s page reads the copy with those rules added, so the buttons come from that rule and the evidence kinds the page already knows. While that ask is out, a link from help wanted that names a step waits, for ten seconds at most, before it opens what the step offers. Until a copy names the step, and when none does, it is shown by its prompt, with no button.</li>
+</ul>
+<p>A withdrawn finding says nothing more is asked for, a ruled-out one that nothing would move it up unless new evidence counts against the explanation, and one with no steps that nothing is waiting. Someone sent the square is told only people who see the exact place can help.</p>
+<h3 id="the-step-link"><a class="header" href="#the-step-link">The step link</a></h3>
+<p><code>stepLink.ts</code> makes <code>/f/:id?step=&lt;code&gt;&amp;strand=&lt;strand&gt;</code>, which help wanted links to. Once the finding and the session are known, the page finds the step among its own next steps, picks the button it would offer this viewer, preferring the strand’s evidence form when a strand is named and never the share button, presses it once, and takes <code>step</code> and <code>strand</code> out of the address. A step met since the link was made opens nothing.</p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<h3 id="routes"><a class="header" href="#routes">Routes</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Answer</th><th>Rate limit an hour</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /findings/{public_id}/evidence</code> <code>EvidenceIn</code></td><td>201 <code>FindingDetail</code></td><td>120 (<code>evidence</code>)</td><td>404 <code>finding_not_found</code>, 409 <code>finding_withdrawn</code>, 403 <code>location_hidden</code>, 422 <code>invalid_evidence</code>, 422 <code>position_in_text</code> on <code>body.url</code></td></tr>
+<tr><td><code>DELETE /evidence/{evidence_id}</code></td><td>204</td><td>120 (<code>evidence</code>)</td><td>404 <code>evidence_not_found</code>, 403 <code>evidence_forbidden</code></td></tr>
+<tr><td><code>PUT /evidence/{evidence_id}/vote</code> <code>{value}</code></td><td><code>{evidence_id, value}</code></td><td>600 (<code>evidence_votes</code>)</td><td>404 <code>evidence_not_found</code>, 409 <code>finding_withdrawn</code>, 403 <code>location_hidden</code>, 403 <code>vote_not_allowed</code></td></tr>
+<tr><td><code>POST /evidence/{evidence_id}/verify</code></td><td><code>FindingDetail</code></td><td>120 (<code>evidence_verify</code>)</td><td>404 <code>evidence_not_found</code>, 409 <code>finding_withdrawn</code>, 403 <code>verify_not_allowed</code>, 403 <code>location_hidden</code>, 422 <code>not_official</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Each runs under the finding’s row lock and reassesses the finding (<a href="confidence.html">Confidence</a>). Adding, voting +1 or −1 and verifying make the person follow the finding.</p>
+<h3 id="adding"><a class="header" href="#adding">Adding</a></h3>
+<p>Evidence comes only from someone who sees the finding’s exact position, on a finding that isn’t withdrawn (<code>check_may_add_evidence</code>). <code>check_evidence_fields</code> refuses what a kind lacks or can’t carry, with a message that says which, as <code>invalid_evidence</code>:</p>
+<ul>
+<li>Only a record link has a <code>relation</code>, and it must have one. A record link has no title. It points at a stored record by <code>record_id</code>, or at a record we don’t store by <code>reference</code> and <code>url</code>, with an optional <code>source_key</code> (<a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>). An HER entry or a designation needs <code>record_id</code> or <code>reference</code>.</li>
+<li>Only the field kinds have an <code>outcome</code>: a site visit, ground photo, survey or excavation. A site visit, survey or excavation needs <code>occurred_on</code> and <code>outcome</code>. No date may be in the future.</li>
+<li>Only a LIDAR view has <code>view</code>, and it must.</li>
+<li>Only an aerial photo, historic map, ground photo or site visit carries <code>media_id</code>, which must name a photo the person uploaded. A ground photo needs one. An aerial photo needs a photo or a <code>url</code>.</li>
+<li>A historic map, document or publication needs a title, a link or a reference.</li>
+</ul>
+<p>Evidence that points at a stored record also keeps the record’s identifier, address and source, so it stays a working reference when an ingest deletes the record. A <code>url</code> that writes down a position is refused on a finding that isn’t open (<code>check_text_for_level</code>). Adding a field or official kind records the activity <code>followup_logged</code>, and any other kind <code>evidence_added</code>, each with the item’s id and kind. Field limits are in <code>EvidenceIn</code>: title and organisation 240 characters, note 5,000, url 2,000, reference 200.</p>
+<h3 id="votes-verification-and-removal"><a class="header" href="#votes-verification-and-removal">Votes, verification and removal</a></h3>
+<ul>
+<li><strong>A vote</strong> is +1 to endorse, −1 to dispute and 0 to take it back. The contributor and the finder may not vote on an item (<code>vote_not_allowed</code>). A vote stores the voter’s role at the time (<a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019</a>). A vote keeps counting through its voter’s ban (Decision 0019). A step a vote causes names no item.</li>
+<li><strong>Verification</strong> is a check by an archaeologist, a moderator or an admin (<code>VERIFIER_ROLES</code> in <code>services/confidence.py</code>) of an HER entry, a designation or a publication (<code>OFFICIAL_KINDS</code>), never by the finder or the item’s contributor. Verifying an item again leaves its first verifier.</li>
+<li><strong>Removal</strong> is the contributor’s alone, and keeps the row marked deleted. <code>delete_evidence</code> doesn’t check the finding’s state, so removal is allowed on a withdrawn finding too. It reassesses the finding. A moderator hides someone else’s item instead, with a reason in the moderation log (<a href="decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.html">Decision 0013</a>).</li>
+</ul>
+<p>Standing evidence is what isn’t deleted, hidden or by a banned account (<code>standing_evidence_clause</code>). Only standing evidence is shown, counted and downloaded. A banned person’s comes back when the ban is lifted. A hidden item, or one by a banned account, is <code>evidence_not_found</code> to everyone but moderators. A removed one is <code>evidence_not_found</code> to everyone.</p>
+<h3 id="an-item-as-served"><a class="header" href="#an-item-as-served">An item as served</a></h3>
+<p><code>EvidenceOut</code> gives each item its kind, stance, title, note, link, record, relation, photo, view, date, organisation, outcome, contributor, when it was added, its verifier unless banned, <code>vote_total</code>, <code>endorsements</code>, <code>disputes</code>, <code>standing</code>, <code>independent</code>, the viewer’s own <code>my_vote</code>, and its <code>actions</code>. <code>vote_total</code> is the weighted sum of the votes the engine counts. <code>endorsements</code> and <code>disputes</code> say how many people voted each way, leaving out the contributor’s and the finder’s votes (<code>confidence.counted_votes</code>). A banned voter’s vote still counts. For a viewer who doesn’t see the exact position, <code>url</code>, <code>record_id</code>, <code>source_key</code>, <code>reference</code>, <code>media_id</code> and <code>view</code> are null, positions in the free text are hidden, and <code>redacted</code> is true (<a href="sensitivity.html">Location sensitivity</a>). <code>media_id</code> is also null for a photo the viewer may not see (<code>may_see_media</code>).</p>
+<h3 id="evidence-in-the-interface"><a class="header" href="#evidence-in-the-interface">Evidence in the interface</a></h3>
+<p><code>evidence/EvidenceSection.tsx</code> groups the items by kind in <code>/meta</code>’s order, with a kind this build doesn’t know last. Each item (<code>EvidenceItem.tsx</code>) shows its title or reference, a stored record’s name, type, source and summary, the date, organisation and outcome, a link through <code>safeHref</code>, its photo, its stance and relation, its note, who added it and when, the votes in words (“Endorsed by 2 people and disputed by 1.”), whether it stands, and verification for the kinds <code>/meta</code>’s step rules verify (<code>needsVerifying</code>). Someone sent the square is told its link and references are hidden.</p>
+<ul>
+<li><strong>Voting.</strong> Vote buttons follow the item’s own <code>actions.vote</code>. Where it is refused, there are none, and on evidence the person added, or on evidence about their own finding, a line says others endorse or dispute it. The viewer’s vote shows at once. The counts wait for the server, because the total is weighted.</li>
+<li><strong>Verify</strong> follows the item’s <code>actions.verify</code>, on an item not yet verified.</li>
+<li><strong>Adding.</strong> “Add evidence” opens <code>KindChooser.tsx</code>, which lists each kind with what it is beside it, from <code>/meta</code>, opens in sight with focus on its heading, and closes on Cancel or Escape with focus back on the button. Each kind has its own form (<code>EvidenceForm.tsx</code>). What each asks for is in <code>evidenceForms.ts</code>, checked before sending. It follows <code>check_evidence_fields</code> but asks for more in places. The aerial-photo form demands a link and offers no upload, where the server takes a photo or a link. Only the ground-photo form uploads, though the server also takes a photo for a historic map or a site visit. An HER entry or a designation needs its reference typed and has no stance, where the server also takes a stored <code>record_id</code>. Before a site visit, survey or dig is logged, the form shows the nation’s field-visit rules from <code>/meta</code>’s <code>notices.field_visit</code>, and for a 16 or 17 year old <code>notices.field_visit_16_17</code>. A ground photo is uploaded as soon as it is chosen (<a href="#photos">Photos</a>), and the form waits for the upload before it sends. Linking a heritage record (<code>RecordLinkForm.tsx</code>) offers the server’s suggestions with source and distance, a search of the record index, and a record from a source whose <code>access</code> isn’t <code>bulk</code> by identifier and address alone.</li>
+<li><strong>At once, and taken back.</strong> A new item shows as a stand-in at once. A refusal reopens the form as it was with the server’s reason, beside the link field for <code>position_in_text</code>, and a toast. Votes and removal show at once and are put back with a toast when refused. Verify waits for the server.</li>
+</ul>
+<p>The page’s tests are <code>FindingPanel.test.tsx</code>, <code>describe.test.ts</code> and <code>evidenceForms.test.ts</code>. The backend’s are <code>tests/findings/test_evidence.py</code> and <code>test_actions.py</code>.</p>
+<h2 id="comments-and-following"><a class="header" href="#comments-and-following">Comments and following</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Answer</th><th>Rate limit an hour</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings/{public_id}/comments</code></td><td><code>Page[CommentOut]</code>, oldest first</td><td></td><td>404 <code>finding_not_found</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/comments</code> <code>{body, parent_id}</code></td><td>201 <code>CommentOut</code></td><td>60 (<code>comments</code>)</td><td>404 <code>finding_not_found</code>, 404 <code>comment_not_found</code> for a parent on another finding</td></tr>
+<tr><td><code>DELETE /comments/{comment_id}</code></td><td>204</td><td>60 (<code>comments</code>)</td><td>404 <code>comment_not_found</code>, 403 <code>comment_forbidden</code></td></tr>
+<tr><td><code>PUT /findings/{public_id}/follow</code></td><td><code>{following: true}</code></td><td>300 (<code>follows</code>)</td><td>404 <code>finding_not_found</code></td></tr>
+<tr><td><code>DELETE /findings/{public_id}/follow</code></td><td><code>{following: false}</code></td><td>300 (<code>follows</code>)</td><td>404 <code>finding_not_found</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Commenting is open to every contributor, whether or not they see the exact place, and on a withdrawn finding too. A body is 1 to 5,000 characters. A comment raises <code>comment_count</code>, makes its author follow the finding, and records <code>comment_added</code>. Removing one is its author’s alone and keeps its place as a placeholder, so replies keep their thread. A moderator hides someone else’s instead. A hidden or removed comment is served with no author or body and <code>deleted: true</code>, except that its author and moderators still get a hidden one, with <code>hidden: true</code>. Positions in a comment are hidden from a reader who doesn’t see the finding exactly.</p>
+<p>Following twice is harmless. Anyone who contributes to a finding follows it: evidence, a vote, a verification, a comment or a mention. What following brings is <a href="activity.html">Activity</a>.</p>
+<p><code>Discussion.tsx</code> lists the comments with their replies, “Show later comments” for the next page, “Reply” and “Remove” on the person’s own, and Follow or Unfollow. A comment, a removal and a follow show at once and are put back with a toast when refused. A comment a moderator hid is shown to its author and to moderators with a line saying so.</p>
+<h2 id="mentions"><a class="header" href="#mentions">Mentions</a></h2>
+<p>A mention says where a finding was talked about: a video, article, podcast, paper, broadcast or social post. A mention isn’t evidence: nothing in <code>services/mentions.py</code> touches the confidence engine, and a mention never moves a tier, state or score.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Answer</th><th>Rate limit an hour</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /mentions/preview</code> <code>{url}</code></td><td><code>MentionPreview</code></td><td>20 per contributor (<code>mention-previews</code>)</td><td>422 <code>invalid_address</code></td></tr>
+<tr><td><code>GET /findings/{public_id}/mentions</code></td><td><code>Page[MentionOut]</code>, newest first</td><td></td><td>404 <code>finding_not_found</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/mentions</code> <code>{url, kind, start_seconds, note}</code></td><td>201 <code>MentionOut</code></td><td>30 per contributor (<code>mentions</code>)</td><td>404 <code>finding_not_found</code>, 409 <code>finding_withdrawn</code>, 422 <code>invalid_address</code>, 422 <code>position_in_text</code> on <code>body.url</code>, 409 <code>mention_exists</code> with <code>mention_id</code>, 409 <code>mention_hidden</code></td></tr>
+<tr><td><code>DELETE /mentions/{mention_id}</code></td><td>204</td><td>30 per contributor (<code>mentions</code>)</td><td>404 <code>mention_not_found</code>, 403 <code>mention_forbidden</code></td></tr>
+<tr><td><code>GET /mentions/recent</code></td><td><code>Page[RecentMention]</code>, newest first</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Both rate limits are taken after the contributor check, so a refused 401 or 403 spends nothing. The preview and the add end the request’s transaction before fetching. The add then reads the finding again and checks once more that it is open and visible, and checks the level again against the address.</p>
+<h3 id="canonical-addresses"><a class="header" href="#canonical-addresses">Canonical addresses</a></h3>
+<p><code>unfurl.canonical</code> reduces every address to one form, or refuses it with <code>invalid_address</code>:</p>
+<ul>
+<li>Every way of writing a YouTube link, from any of its hosts, becomes <code>https://www.youtube.com/watch?v=&lt;id&gt;</code>, with the start time in <code>start_seconds</code>. A YouTube attribution or oEmbed wrapper is unwrapped.</li>
+<li>A Vimeo link becomes <code>https://vimeo.com/&lt;id&gt;</code>, keeping an unlisted video’s hash.</li>
+<li>A DOI in any form becomes its lower-case <code>https://doi.org/</code> address, without query, fragment or trailing slash.</li>
+<li>Anything else keeps its path and query, with a lower-case host, no fragment, no tracking parameters, the query sorted and unreserved characters unescaped.</li>
+<li>An address over 2,000 characters, with a user name or password, with a scheme other than http or https, or holding a format character such as a bidi override or a zero-width character, is refused.</li>
+</ul>
+<p>The address also gives the kind it looks like: a video for YouTube and Vimeo, a paper for a DOI, a podcast, broadcast or social post for hosts known to be one, and an article otherwise. The member may choose another. A start time beyond 12 hours (<code>MAX_START_SECONDS</code>) is refused.</p>
+<p>A finding holds at most one mention per <code>match_key</code>: the canonical address less <code>http</code> or <code>https</code>, a leading <code>www.</code> and a trailing slash. For a YouTube or Vimeo video or a DOI it is the canonical address itself. A partial unique index enforces it over mentions that aren’t removed, or are hidden (<code>MENTION_HOLDS_ADDRESS</code>).</p>
+<h3 id="previews"><a class="header" href="#previews">Previews</a></h3>
+<p><code>unfurl.unfurl</code> fetches the title, author, thumbnail and date without keys: YouTube’s and Vimeo’s oEmbed, doi.org content negotiation for CSL JSON, and a page’s Open Graph tags or its <code>&lt;title&gt;</code>. Text from a fetch loses control and format characters, has its whitespace collapsed and is cut to 300 characters for a title and 200 for an author. A thumbnail is kept only on https from YouTube’s and Vimeo’s image hosts. A page’s own image is never kept.</p>
+<p>Results are cached in the process by canonical address, 512 at most: a success or a refusal for an hour, a failure for five minutes. Fetches the cache can’t answer spend one budget for the process, 600 an hour (<code>mention-fetches-all</code>). When it is used up the address is left unfetched as a failure, and that isn’t cached. A preview says <code>ok</code>, <code>refused</code> or <code>failed</code>, and a mention whose fetch failed or was refused is saved with its address alone. Anything that breaks the reader is a failed fetch, never an error.</p>
+<h3 id="the-safe-fetch"><a class="header" href="#the-safe-fetch">The safe fetch</a></h3>
+<p>Every fetch of an address a member or a feed chose goes through <code>safe_fetch.fetch</code>:</p>
+<ul>
+<li>http and https only, on ports 80 and 443, with no user name or password.</li>
+<li>The host is resolved once, in a pool of four workers given up on after 5 seconds. Names such as <code>localhost</code> and <code>*.internal</code> are refused without asking DNS. The fetch is refused if any address resolved isn’t global, or is multicast, a cloud metadata address, or carries a refused IPv4 address inside IPv6. An IPv4 address written as one number, in octal or in hex is refused.</li>
+<li>The connection goes to the checked address, with the name as <code>Host</code> and the TLS server name, and <code>Connection: close</code>.</li>
+<li>Redirects are followed by hand, each through the same checks: 3 by default, 4 for a DOI.</li>
+<li>The content type must be one the caller asked for. Only gzip is accepted, and the body is capped after decompression: 256 KB for JSON, 512 KB for CSL and HTML, where HTML is cut at the cap and kept.</li>
+<li>Each connect and read has 5 seconds, and the whole fetch a 10 second deadline that bounds every socket operation, headers included.</li>
+<li>A page is read in the charset its server names only when that is in <code>TEXT_CHARSETS</code>, and as UTF-8 otherwise.</li>
+<li>The client has eight connections of its own, and sends <code>Settings.outbound_user_agent</code> as its <code>User-Agent</code>: <code>FIELDCLUB_USER_AGENT</code> when set, and otherwise <code>OpenAntiquity/&lt;version&gt;</code> with <code>FIELDCLUB_CONTACT</code> when that is set (<a href="layout-and-conventions.html">Layout and conventions</a>).</li>
+</ul>
+<p>A refusal raises <code>FetchRefusedError</code>, and anything else that goes wrong <code>FetchFailedError</code>.</p>
+<h3 id="counts-events-and-who-sees-one"><a class="header" href="#counts-events-and-who-sees-one">Counts, events and who sees one</a></h3>
+<p>Adding a mention raises <code>mention_count</code>, makes its adder follow the finding, and records <code>mention_added</code>, which tells the finding’s followers except whoever added it. The channel scan in <code>jobs/channels.py</code> adds mentions with no adder and <code>auto_detected</code> set, telling every follower, and adds none to a hidden or withdrawn finding (<a href="ingest.html">Ingest</a>).</p>
+<p>Only the person who added a mention removes it. The row stays marked deleted, leaves every list and the count, and blocks nothing, so anyone may add that address again. A moderator hides someone else’s through <code>/mod/mentions/{id}/hide</code> (<a href="moderation.html">Moderation</a>). A hidden mention leaves the count and the lists for everyone but moderators and its adder, and holds its address on the finding while it stays hidden, even once its adder removes it, so neither a member nor the scan can add it again (<code>mention_hidden</code>).</p>
+<p><code>MentionOut</code> hides positions in the title, author and note from a reader who doesn’t see the finding exactly. That reader gets a video’s or DOI’s address rebuilt from its identifier, unless the identifier itself looks like a position, and no address for anything else (<code>sensitivity.visible_url</code>). The thumbnail goes only with an address. <code>GET /mentions/recent</code> lists mentions on findings the viewer may list, leaving out withdrawn findings, with each finding’s position from <code>location_out</code> as the viewer may see it.</p>
+<h3 id="mentions-in-the-interface"><a class="header" href="#mentions-in-the-interface">Mentions in the interface</a></h3>
+<p><code>features/mentions/</code> keeps its query keys in <code>keys.ts</code>: a finding’s mentions under <code>findingKeys.detail(id)</code>, so whatever refreshes the page refreshes them, and the recent feed under <code>["mentions", "recent"]</code>. Both lists take 20 a page and are asked for once more after a failure that may pass, and not after a refusal.</p>
+<ul>
+<li><strong>The list</strong> (<code>MentionsSection.tsx</code>, <code>MentionCard.tsx</code>) shows each mention with its title linked in a new tab without a referrer, a YouTube or Vimeo video at its start time (<code>mentionHref</code> in <code>describe.ts</code>, which links only http and https), its kind in <code>/meta</code>’s words, its author, date and start, its note, and who added it or that the channel scan found it. A picture is shown only from https, without a referrer, and a pictogram for the kind stands in for none or one that fails to load. A mention whose <code>canonical_url</code> is null shows its title with a line saying its address goes only to people who see the exact place.</li>
+<li><strong>Adding</strong> (<code>AddMention.tsx</code>) is offered on a finding that isn’t withdrawn where comments are allowed, after sign-in. It looks the address up with <code>POST /mentions/preview</code> and shows what was found, then offers the kind, the start time and a note. A preview that was refused or failed, or a lookup that failed for any reason but the address, still lets it be saved by its address alone, and says so. Changing the address after a lookup drops the kind and start time it found. A new mention shows at once and is taken back with a toast, the form kept, when refused, and a new try takes the last failure’s toast away. Once saved it takes focus and a status line says it was added. <code>invalid_address</code>, <code>mention_exists</code>, <code>mention_hidden</code> and <code>position_in_text</code> are said beside the address (<code>mentionFailure</code>).</li>
+<li><strong>Removing</strong> is offered to the adder, matched by handle, on a button named for the mention. Focus then goes to the next mention, the one before, or “Add a mention”.</li>
+<li><strong>Recent mentions</strong> (<code>RecentMentionsPanel.tsx</code>) is <code>/mentions</code>, in the Activity mode. Each mention shows its finding as the viewer may see it: an obscured one by its square, selected on the map as that square. The activity feed links to it as “Recent mentions”, and a finding’s mentions as “Recent mentions everywhere”.</li>
+</ul>
+<p>The backend’s tests are in <code>tests/mentions/</code>, with <code>test_safe_fetch.py</code>, <code>test_unfurl.py</code>, <code>test_canonical.py</code> and <code>test_fetch_costs.py</code> replaying recorded fixtures from <code>tests/mentions/data/</code>. The interface’s are beside the components.</p>
+<h2 id="photos"><a class="header" href="#photos">Photos</a></h2>
+<h3 id="uploading"><a class="header" href="#uploading">Uploading</a></h3>
+<p><code>POST /media</code> takes the image itself as the request body, not a form, at most 15 MB (<code>MAX_UPLOAD_BYTES</code>). A <code>Content-Length</code> over that is refused unread with 413 <code>image_too_large</code>, and the body is counted as it streams (<code>upload_body</code>). Uploads are limited to 30 an hour (<code>media_upload</code>). <code>services/media.clean_image</code> is the only way a person’s bytes reach storage:</p>
+<ul>
+<li>Pillow must read it as a JPEG, PNG or WebP still image, fully decoded. An animation is <code>unsupported_image</code> (415), and anything else, SVG and HEIC included, <code>not_an_image</code> (422) or <code>unsupported_image</code>.</li>
+<li>At most 50 million pixels (<code>MAX_PIXELS</code>). A picture over 4,096 by 4,096 needs at least 0.005 bytes of file a pixel, one byte for every 200 (<code>MIN_BYTES_PER_PIXEL</code>). Either is <code>image_too_many_pixels</code> (413).</li>
+<li>A multi-picture JPEG is read as its first picture. A JPEG is decoded at a half, a quarter or an eighth of its size where that leaves at least 3,072 pixels across (<code>JPEG_DRAFT_SIDE</code>).</li>
+<li>One upload is decoded at a time in the process (<code>DECODE_SLOTS</code>). One that waits more than 30 seconds is <code>uploads_busy</code> (503).</li>
+<li>The pixels are scaled to at most 4,096 pixels on the longer side, turned the way the EXIF orientation says, copied into a new image and saved as a JPEG at quality 85, or a PNG when it has transparency. No EXIF, GPS, XMP, ICC profile or text survives (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>).</li>
+<li>An upload whose cleaned bytes match a refused or hidden photo by SHA-256 is <code>media_blocked</code>.</li>
+</ul>
+<p>The file is stored under a random 128-bit key in the <code>media</code> namespace. No response contains the key. The answer, <code>MediaOut</code>, gives the id, <code>url</code>, type, size and whether it is approved, refused or hidden. <code>url</code> is <code>/api/v1/media/{id}</code>.</p>
+<h3 id="who-sees-a-photo"><a class="header" href="#who-sees-a-photo">Who sees a photo</a></h3>
+<p><code>may_see_media</code> decides lists. A refused photo is seen by nobody, a hidden one by moderators and its uploader. Before approval a photo goes only to its uploader and to <code>MEDIA_APPROVER_ROLES</code>: trusted members, archaeologists, moderators and admins (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>). <code>GET /media/{id}</code> adds, through <code>may_fetch_media</code>: the uploader’s account isn’t deleted, and for anyone but the uploader and moderators, the uploader isn’t banned and every finding the photo is attached to is one the viewer sees exactly, with neither the evidence nor the finding hidden. Anything refused is the same 404, <code>media_not_found</code>, as an id never used.</p>
+<p>A photo is served as <code>image/jpeg</code> or <code>image/png</code> with <code>X-Content-Type-Options: nosniff</code>, <code>Content-Security-Policy: default-src 'none'; sandbox</code>, <code>Cross-Origin-Resource-Policy: same-origin</code> and an inline disposition named <code>openantiquity-photo-&lt;id&gt;</code>. It is always sent <code>private, no-cache</code>, varying by cookie, approved or not.</p>
+<h3 id="approval"><a class="header" href="#approval">Approval</a></h3>
+<p><code>GET /mod/media</code> lists photos waiting for approval to <code>MEDIA_APPROVER_ROLES</code>, oldest first, leaving out the approver’s own and banned uploaders’, each with its uploader and the public ids of the findings it is on that aren’t hidden. <code>POST /mod/media/{id}/approve</code> and <code>.../reject</code> <code>{reason}</code> decide one, 600 an hour (<code>media_decisions</code>), and nobody decides on their own upload. Both are logged (<a href="moderation.html">Moderation</a>). Refusing deletes the file once the refusal has committed. An approved photo is hidden, not refused. Deleting an account deletes its photos and files, keeping the rows of refused and hidden ones to block the image (<code>forget_account</code>).</p>
+<h3 id="storage"><a class="header" href="#storage">Storage</a></h3>
+<p><code>storage.py</code> gives every namespace one <code>Storage</code>: files under <code>var/&lt;namespace&gt;/</code> locally, written atomically, or objects in a bucket with the S3 interface when <code>FIELDCLUB_STORAGE_BACKEND</code> is <code>s3</code>, under <code>FIELDCLUB_S3_PREFIX</code> and in <code>FIELDCLUB_S3_BUCKET</code> or the bucket <code>FIELDCLUB_S3_NAMESPACE_BUCKETS</code> names for the namespace. Keys are relative paths of plain segments, at most 512 characters (<code>check_key</code>). The tile caches use it too (<a href="terrain.html">Terrain</a>). Hosting is <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md">infra/README.md</a>.</p>
+<h3 id="photos-in-the-interface"><a class="header" href="#photos-in-the-interface">Photos in the interface</a></h3>
+<p><code>photos/PhotoUpload.tsx</code> checks the type and size first (<code>photoProblem</code>), then sends the file to <code>POST /media</code> at once through <code>apiUpload</code> in <code>api/client.ts</code>, which uses <code>XMLHttpRequest</code> to report progress. It shows how far the upload has got and a Stop button, then the photo with the sentence that it waits for approval and who sees it meanwhile (<code>waiting.ts</code>). A refusal is said by its code (<code>uploadWords.ts</code>), and “Try again” is offered for <code>uploads_busy</code>, <code>rate_limited</code>, a dropped connection and a server error. File names are isolated with <code>&lt;bdi&gt;</code>.</p>
+<p>A photo is shown only from the address the API gives: <code>MediaOut.url</code>, a report’s <code>photo_url</code>, or <code>/media/{id}</code> for evidence, which carries only the id (<code>photoAddress</code>). When a ground photo item has no id, or the image doesn’t load, a placeholder says it can’t be shown, without guessing why. The uploader’s own waiting photos are remembered in memory for the page (<code>useWaitingPhotos</code>), and forgotten when the person changes, so their evidence can say it is still waiting. The approval queue, <code>PhotoQueue.tsx</code> in moderation’s panel, shows each photo with its uploader, size and findings, with Approve, or Refuse with a reason.</p>
+<p>The backend’s tests are <code>tests/media/</code> and <code>tests/test_storage.py</code>.</p>
+<h2 id="the-follow-up-timeline"><a class="header" href="#the-follow-up-timeline">The follow-up timeline</a></h2>
+<p><code>finding/timeline/FollowUpTimeline.tsx</code> is a second view of the finding’s evidence and its steps on the ladder, not a store of its own.</p>
+<ul>
+<li><strong>Entries</strong> are the evidence items whose kind <code>/meta</code> gives a <code>follow_up</code> of <code>field</code> or <code>official</code>: the kinds the server logs as <code>followup_logged</code> (<code>services/meta.follow_up</code>). They are in date order by <code>occurred_on</code>, or the day they were added when they have none (<code>timelineEntries</code>). Each shows its date, kind, title or reference, who did it and who logged it, its outcome, verification or stance, its note, and its link through <code>safeHref</code>, named for its kind and date.</li>
+<li><strong>Changes to the shape</strong> are listed among them by their day (<a href="findings.html#second-looks-and-the-ground-they-cover">Findings</a>).</li>
+<li><strong>Steps on the ladder</strong> are the finding’s own <code>steps</code> (<code>ladderSteps</code> in <code>followUps.ts</code>), so the timeline asks for nothing more. A step whose <code>evidence_id</code> names an entry is shown on that entry, up or down. Every other step is an entry of its own by its date: one that names no item, because a second look, a vote, a change of class or shape, moderation, creation or withdrawal caused it, and one whose item isn’t an entry, because it is desk evidence or was hidden or deleted. A step whose item is desk evidence still on the page says which kind it was. Any other says why it happened in <code>/meta</code>’s <code>step_causes</code> words (<code>causeWords</code>), or nothing when its cause is null or has no words there. A step this build can’t place on the ladder says “moved to”.</li>
+</ul>
+<p>On one day a follow-up comes before a change of shape, and both before a step. “Add to the timeline” is offered where evidence may be added. It opens <code>KindChooser.tsx</code> with the follow-up kinds, then the evidence section’s own form for the one chosen, so a visit gets the field-visit rules first.</p>
+<p>Every date on the page is written by <code>formatDate</code> in <code>describe.ts</code>, as the day in Britain. The rule for dates across the interface is <a href="interface.html">The interface</a>’s.</p>
+<h2 id="downloads"><a class="header" href="#downloads">Downloads</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Answer</th><th>Rate limit an hour</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings/{public_id}/export?format=geojson|csv</code></td><td>One finding, named <code>openantiquity-finding-&lt;id&gt;.&lt;format&gt;</code></td><td>60, shared (<code>findings_export</code>)</td></tr>
+<tr><td><code>GET /findings/export?format=…&amp;limit=&amp;cursor=</code> and the list filters</td><td>Up to 5,000 findings (<code>MAX_EXPORT</code>), 1,000 by default, with the next cursor in <code>X-Next-Cursor</code></td><td>60, shared (<code>findings_export</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>services/exports.export_rows</code> makes one row per finding with the columns a Historic Environment Record imports: <code>name</code>, <code>grid_reference</code>, <code>easting</code>, <code>northing</code>, <code>grid</code>, <code>monument_type</code>, <code>period</code>, <code>description</code>, <code>evidence_summary</code>, <code>compiler</code>, <code>date</code>, <code>licence</code>, <code>openantiquity_id</code>, <code>url</code>, <code>tier</code>, <code>position_precision_m</code>, <code>shape_kind</code> and <code>shape_length_m</code>. <code>evidence_summary</code> counts the standing items by kind, with their titles. <code>monument_type</code> is the class’s FISH term, and <code>position_precision_m</code> is 10, or 1,000 for a square. CSV cells a spreadsheet would run as formulas are escaped with a leading <code>'</code>. GeoJSON gives the point as the geometry, the columns as properties with <code>obscured</code>, and an exact shape as <code>outline</code>. Which position and shape a download carries, and the free text in it, is <a href="sensitivity.html">Location sensitivity</a>. <code>tests/findings/test_lists_and_exports.py</code> covers both formats.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>Evidence, votes and answers need the exact place. Comments don’t.</li>
+<li>A finding’s page carries all its standing evidence, unpaged.</li>
+<li>A finding’s page lists at most 100 steps on the ladder, the newest.</li>
+<li>A mention’s preview is cached in one process, so another machine fetches the address again. The fetch budget of 600 an hour is for each process.</li>
+<li>One photo is decoded at a time in each process. A photo over 15 MB or 50 million pixels is refused. Any format but JPEG, PNG and WebP, HEIC included, is refused.</li>
+<li>A download holds at most 5,000 findings.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>What the viewer may do</td><td><code>backend/src/fieldclub/services/actions.py</code>, <code>frontend/src/features/finding/describe.ts</code></td></tr>
+<tr><td>The page</td><td><code>backend/src/fieldclub/services/findings.py</code> (<code>finding_view</code>), <code>schemas/findings.py</code>, <code>frontend/src/features/finding/FindingPanel.tsx</code>, <code>FindingHead.tsx</code>, <code>mapView.ts</code></td></tr>
+<tr><td>Next steps and the step link</td><td><code>frontend/src/features/finding/NextSteps.tsx</code>, <code>stepLink.ts</code></td></tr>
+<tr><td>Evidence, votes and verification</td><td><code>backend/src/fieldclub/api/evidence.py</code>, <code>services/findings.py</code>, <code>frontend/src/features/finding/evidence/</code>, <code>evidenceForms.ts</code></td></tr>
+<tr><td>Comments and following</td><td><code>backend/src/fieldclub/api/comments.py</code>, <code>frontend/src/features/finding/Discussion.tsx</code></td></tr>
+<tr><td>Mentions, previews and the safe fetch</td><td><code>backend/src/fieldclub/api/mentions.py</code>, <code>services/mentions.py</code>, <code>services/unfurl.py</code>, <code>safe_fetch.py</code>, <code>frontend/src/features/mentions/</code></td></tr>
+<tr><td>Photos and storage</td><td><code>backend/src/fieldclub/api/media.py</code>, <code>services/media.py</code>, <code>storage.py</code>, <code>frontend/src/features/photos/</code></td></tr>
+<tr><td>The follow-up timeline and the steps on the ladder</td><td><code>backend/src/fieldclub/services/findings.py</code> (<code>ladder_steps</code>), <code>frontend/src/features/finding/timeline/</code></td></tr>
+<tr><td>Downloads</td><td><code>backend/src/fieldclub/services/exports.py</code>, the export routes in <code>api/findings.py</code>, <code>frontend/src/features/finding/Tools.tsx</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Words for a record link’s relations</td><td><code>RELATION_WORDS</code> in <code>RecordLinkForm.tsx</code> is the interface’s own, and no route gives it</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>What each evidence form asks for</td><td><code>evidenceForms.ts</code> asks for more than <code>check_evidence_fields</code> requires, and <code>/meta</code> doesn’t describe the fields</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>An aerial photo’s upload</td><td>The aerial-photo form demands a link and offers no upload, though the server takes either</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Removing evidence on a withdrawn finding</td><td><code>delete_evidence</code> allows it and the interface offers Remove, while adding, voting and verifying are refused there</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007 — The record index stores only what licences allow</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010 — People who answered are named only to those who may see answers</a></li>
+<li><a href="decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.html">Decision 0013 — Moderators hide what others posted and every moderation route needs the welcome step</a></li>
+<li><a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019 — Answers and votes keep the weight they were given with</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 13, 15, 20, 23 and 24</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/confidence.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/activity.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/confidence.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/activity.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

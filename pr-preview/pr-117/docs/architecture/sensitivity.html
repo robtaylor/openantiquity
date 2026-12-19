@@ -1,0 +1,492 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Location sensitivity - OpenAntiquity (pull request 117)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-5d0cd548.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-0c216d34.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 117)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="location-sensitivity"><a class="header" href="#location-sensitivity">Location sensitivity</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>Location sensitivity decides what each reader is sent about where a finding is: its point, its square, the text written about it, the links attached to it, and what people write and draw beside it in an investigation. The rules live in <code>backend/src/fieldclub/services/sensitivity.py</code>, with <code>services/text_positions.py</code> for positions written in words and <code>gridref.py</code> for the 1 km square. What a reader is sent of a finding’s line or shape is in <a href="findings.html#what-each-reader-is-sent">Findings, “What each reader is sent”</a>. Investigations themselves are in <a href="investigations.html">Investigations</a>, the activity feed in <a href="activity.html">Activity</a>, and the map’s drawing of squares in <a href="map.html">Map</a>. A finding is <code>open</code> or <code>protected</code> (<a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032</a>).</p>
+<h2 id="the-two-levels"><a class="header" href="#the-two-levels">The two levels</a></h2>
+<p>A finding’s <code>sensitivity</code> is <code>open</code> or <code>protected</code> (<code>vocab.Sensitivity</code>, in that order, ranked by <code>sensitivity_rank</code>). The database’s check on the column allows those two values.</p>
+<ul>
+<li><strong>The default comes from the feature class.</strong> Round barrow, long barrow, ritual monument and settlement earthworks (<code>vocab.PROTECTED_CLASSES</code>) default to <code>protected</code>, and every other class to <code>open</code> (<code>default_sensitivity</code>, <a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>). The API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> gives each class’s default as <code>sensitivity</code>. The ORM sets the default on insert when no level is given.</li>
+<li><strong>A new finding</strong> starts at the higher of its class default and the level requested. A request below the default is honoured only from a moderator (<code>starting_sensitivity</code>). The interface’s marking form sends no level, so a finding starts at its class default, and the form says so for a protected class (<code>sensitivityNotice</code> in <code>features/mark/notices.ts</code>).</li>
+<li><strong>Raising.</strong> The finder, a trusted member, an expert, a moderator or an admin may raise a level (<code>may_change_sensitivity</code>, <code>MAY_RAISE_ROLES</code>). <code>PUT /findings/{public_id}/sensitivity</code> does it, limited to 60 an hour. Anyone else is refused 403 <code>sensitivity_change_forbidden</code>. A moderator raising someone else’s finding there is logged as <code>change_sensitivity</code> with no reason (<code>moderation.raise_sensitivity</code>). A finder raising their own isn’t logged.</li>
+<li><strong>Lowering</strong> is a moderator’s or an admin’s alone (<code>MAY_LOWER_ROLES</code>), through <code>PUT /mod/findings/{public_id}/sensitivity</code> with a reason for the log (<code>moderation.set_sensitivity</code>). A moderator who asks the plain route for a lower level gets 403 <code>lower_through_moderation</code>. A moderator can’t set the level of their own finding through the moderation route: 403 <code>own_content</code>.</li>
+<li><strong>A change of class</strong> to one with a higher default raises the level to that default. It never lowers a level, and a change between classes with the same default leaves the level alone (<code>level_after_class_change</code>, applied by the <code>before_update</code> listener in <code>models/findings.py</code>).</li>
+<li><strong>A level a version dropped.</strong> A finding stored at a level this version has no name for is moved to <code>protected</code> by <code>create_schema</code> before it makes the column’s check again (<code>db._DROPPED_VALUES</code>, which lists <code>restricted</code>). Moderation log entries that name such a level keep it as written.</li>
+</ul>
+<p>The finding page’s tools offer “Raise the level” and, to moderators, a dialog to lower it with a reason, wherever the finding’s <code>actions.raise_level</code> and <code>actions.lower_level</code> allow (<code>features/finding/Tools.tsx</code>, <code>LevelChooser.tsx</code>).</p>
+<h3 id="the-public-position"><a class="header" href="#the-public-position">The public position</a></h3>
+<p><code>findings.location_public</code> holds the position anyone may see: the exact point for an open finding, and the centre of its 1 km grid square for a protected one (<code>public_point</code>). The ORM writes it on every insert, and on every update that changes the location or the level (<code>refresh_location_public</code>, called from the listeners in <code>models/findings.py</code>). A Core <code>UPDATE</code> skips the listeners.</p>
+<p>A trigger in <code>models/extras.sql</code>, <code>fieldclub_check_location_public</code>, refuses an open finding whose public position differs from its location, and a change from open to protected that leaves the public position exact. It can’t check the square itself, because the grid is in Python: a protected finding moved within its square, or left with a stale square after a move, isn’t caught there.</p>
+<p><code>location_public</code> has a geography GIST index of its own (<code>ix_findings_location_public_geography</code>), for distance queries on behalf of signed-out visitors.</p>
+<h2 id="who-sees-what"><a class="header" href="#who-sees-what">Who sees what</a></h2>
+<p><code>sees_exact(finding, viewer)</code> is the viewer table, and everything else in <code>services/sensitivity.py</code> follows from it (Decision 0005, Decision 0032):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Viewer</th><th>open</th><th>protected</th></tr>
+</thead>
+<tbody>
+<tr><td>Signed out</td><td>exact</td><td>1 km square</td></tr>
+<tr><td>Any signed-in member</td><td>exact</td><td>exact</td></tr>
+</tbody>
+</table>
+</div>
+<p>A banned or deleted account counts as signed out (<code>active_viewer</code>, <code>User.is_active</code>). Trusted members, experts, moderators and admins see on the page exactly what any member sees.</p>
+<p>Downloads are stricter (<code>downloads_exact</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Who downloads</th><th>open</th><th>protected</th></tr>
+</thead>
+<tbody>
+<tr><td>Signed out</td><td>exact</td><td>1 km square</td></tr>
+<tr><td>A member who isn’t the finder</td><td>exact</td><td>1 km square</td></tr>
+<tr><td>The finder</td><td>exact</td><td>exact</td></tr>
+<tr><td>A trusted member, expert, moderator or admin (<code>vocab.TRUSTED_ROLES</code>)</td><td>exact</td><td>exact</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>sees_exact_clause</code> and <code>exact_clause(viewer, download=...)</code> are the same rules in SQL. For a signed-in viewer <code>sees_exact_clause</code> is a plain <code>True</code>, and <code>tests/services/test_sensitivity.py</code> holds each clause to its Python rule for every viewer against every level.</p>
+<p>Answers, evidence, votes, verifying evidence and shape suggestions come only from someone who sees the finding exactly: anyone else is refused 403 <code>location_hidden</code> (<code>findings.require_exact</code>, called from <code>check_may_verify</code> and <code>suggestions.check_may_suggest</code> among others). Comments stay open to everyone signed in. A photo attached as evidence goes only to people who see its finding exactly, besides its uploader and moderators (<code>media.may_fetch_media</code>).</p>
+<h3 id="the-words-in-meta"><a class="header" href="#the-words-in-meta">The words in <code>/meta</code></a></h3>
+<p><code>/meta</code> serves each level as <code>vocab.sensitivity_levels</code>: an id, a label, <code>who_sees</code>, <code>square_sentence</code>, what someone shown only the square is told, <code>downloads</code>, who a download gives the exact place to when that is fewer people than the page shows it to, and <code>exact_for</code>, the kinds of viewer who see the exact place (<code>vocab.SENSITIVITY_LEVELS</code>). <code>tests/services/test_sensitivity_words.py</code> holds <code>exact_for</code> to <code>sees_exact</code>, checks that <code>who_sees</code> is one sentence with nothing about downloads in it, and that <code>downloads</code> is set exactly where <code>downloads_exact</code> is stricter than the page.</p>
+<p>For <code>protected</code>, <code>who_sees</code> is “Only people who have signed in see its exact place, and everyone else its one-kilometre square.” and <code>downloads</code> is “Downloads give its exact place only to its finder, trusted members, archaeologists and moderators.” For <code>open</code>, <code>downloads</code> is null. The marking form puts <code>who_sees</code> alone after “Findings like this start protected.” (<code>features/mark/notices.ts</code>). The level chooser shows <code>who_sees</code> and then <code>downloads</code> under the chosen level (<code>features/finding/LevelChooser.tsx</code>), and the finding’s tools show both after the level it has now (<code>levelNow</code> and <code>levelDownloads</code> in <code>features/finding/describe.ts</code>). The interface reads <code>downloads</code> as optional: a server older than the field sends the rule inside <code>who_sees</code>, and the page then shows it there. <code>vocab.SENSITIVITY_NOTICE</code> is the general sentence <code>/meta</code> gives as <code>sensitivity</code>.</p>
+<h2 id="a-generalised-finding"><a class="header" href="#a-generalised-finding">A generalised finding</a></h2>
+<p><code>visible_location(finding, viewer)</code> is the one place a response’s position comes from, through <code>schemas.findings.location_out</code>. For a reader who sees the finding exactly it is the anchor, with <code>obscured: false</code>, its 10 m <code>grid_ref</code> such as <code>SU 1025 6996</code>, and <code>shape_kind</code>. For anyone else it is a <code>VisibleLocation</code> with:</p>
+<ul>
+<li><code>lon</code> and <code>lat</code> at the centre of the finding’s 1 km square (<code>SQUARE_DIGITS = 4</code>);</li>
+<li><code>obscured: true</code>;</li>
+<li><code>grid_ref</code> as the square’s spaced reference, <code>SU 10 69</code>, and <code>square</code> as its compact one, <code>SU1069</code>;</li>
+<li><code>shape_kind</code> null, and no outline.</li>
+</ul>
+<p>A response rounds the point to 6 decimal places. A protected finding off both the British and Irish grids has no square, and <code>visible_location</code> raises <code>DataIntegrityError</code> rather than fall back to the exact point. An open finding off the grids is public as it is.</p>
+<p>The rest of a generalised finding follows the same rule:</p>
+<ul>
+<li><strong>Nation.</strong> <code>visible_nation</code> gives the square’s nation, which is null when the square meets two, in place of the nation of the exact point.</li>
+<li><strong>The finder’s saved view</strong> loses its zoom (<code>visible_view_state</code>). Every hidden finding loses it alike, point or shape.</li>
+<li><strong>Evidence</strong> gives such a reader no record id, source key, reference, photo or saved view, and its title, note and link as the sections on free text say (<code>schemas/findings.py</code>, <code>_evidence_out</code>).</li>
+<li><strong>Next steps.</strong> <code>look_at_new_part</code> goes only to someone who sees the finding exactly.</li>
+<li><strong>The shape</strong>, its changes and its suggestions are <code>visible_shape</code>’s to give (<a href="findings.html#what-each-reader-is-sent">Findings, “What each reader is sent”</a>).</li>
+</ul>
+<p>The grid is the British National Grid (EPSG:27700), or the Irish Grid (EPSG:29903) for a point on the island of Ireland (<code>gridref.grid_system</code>). Digits are truncated, never rounded, so a point on a square’s edge lands in one square and stays there.</p>
+<h3 id="copies-of-a-position"><a class="header" href="#copies-of-a-position">Copies of a position</a></h3>
+<p>A table that keeps a finding’s position to show beside something else, a cache or a tile stores <code>square_centre(finding)</code>, the same at every level, never the exact point, even while the finding is open. The position to show is resolved through <code>visible_location</code> when it is read. The tables of a finding’s own shape changes and suggestions, and an evidence item’s saved view, hold exact geometry, and go out only through <code>visible_shape</code>, <code>visible_suggestion</code> or to readers who see the finding exactly. <code>activity.location</code> works this way: it is the centre of the finding’s square for every finding, and <code>activity.relocate</code> moves it when the finding moves (<a href="activity.html">Activity</a>). An investigation’s <code>area_squares</code> is stored with its area (<code>sensitivity.square_cover</code>). Scan a square’s coverage keeps only how many findings someone marked in a public 1 km square, never which (<a href="investigations.html">Investigations</a>).</p>
+<h2 id="queries-for-a-reader-who-sees-only-the-square"><a class="header" href="#queries-for-a-reader-who-sees-only-the-square">Queries for a reader who sees only the square</a></h2>
+<p>A query on behalf of a signed-out visitor filters and sorts on <code>location_public</code>, never on <code>location</code>, so narrowing a box or a distance can’t find a protected finding’s spot.</p>
+<ul>
+<li><strong>A box.</strong> <code>visible_match_clause(viewer, area)</code> matches the position the viewer may see: <code>location_public</code> for a signed-out visitor, <code>location</code> for a signed-in one. A finding’s line or shape matches the box too, only where the viewer sees it exactly, found first through the index on shaped findings (<code>idx_findings_outline_shaped</code>). <code>GET /findings</code> and the map use it.</li>
+<li><strong>A title search.</strong> <code>GET /findings?q=</code> matches <code>title</code> for findings the reader sees exactly and <code>title_public</code> for the rest, so a search can’t read a hidden position out a figure at a time. <code>title_public</code> is the title with its positions hidden, rewritten on every insert and update whatever changed (<code>refresh_title_public</code>). A finding nobody saves again keeps the title the rules of its day made, so a release that changes what counts as a position is followed by the backfill, which sets every stored public title again (<code>backfill_title_public</code>, run by <code>python -m fieldclub.services.shapes backfill</code>; see <code>infra/README.md</code>).</li>
+<li><strong>Suggested records</strong> start from <code>visible_location</code> (<code>records.suggest_for_finding</code>). For someone who sees only the square, distances run to the square itself, so everything inside it is 0 m away, and ties are broken by distance from its centre. Distances, order and the set returned are the same wherever in the square the finding lies.</li>
+<li><strong>The search box.</strong> <code>GET /geo/search</code> by public id gives the square’s centre at zoom 14, <code>obscured</code>, and the square as its <code>bbox</code> (<code>search.as_finding</code>).</li>
+<li><strong>The review queue</strong> offers only findings the reader sees exactly (<code>review._answerable</code>), and measures nearness on <code>location_public</code> for a signed-out reader.</li>
+<li><strong>A record’s findings.</strong> <code>GET /records/{record_id}/findings</code> lists only findings the reader sees exactly.</li>
+<li><strong>The activity feed’s box</strong> matches <code>activity.location</code>, the centre of the square for every finding (<a href="activity.html">Activity</a>).</li>
+</ul>
+<h2 id="downloads"><a class="header" href="#downloads">Downloads</a></h2>
+<p>Every download of a finding goes through <code>services/exports.py</code>: <code>GET /findings/export</code>, <code>GET /findings/{public_id}/export</code> and <code>GET /investigations/{public_id}/export</code>. <code>export_location</code> asks <code>visible_location</code> as the downloader when <code>downloads_exact</code> allows, and as a signed-out visitor otherwise, so the position still comes from the one function that generalises. The same reader is passed to <code>visible_shape</code> (with <code>whole=True</code>) and <code>visible_text</code>, so a download hides in its text what its position hides.</p>
+<p>A row carried at its square has the square’s reference as <code>grid_reference</code>, the square’s centre as <code>easting</code> and <code>northing</code> rounded to whole metres, <code>position_precision_m</code> 1000 instead of 10, and no <code>shape_kind</code>, <code>shape_length_m</code> or <code>outline</code>. A download holds at most 5,000 findings (<code>exports.MAX_EXPORT</code>), and is sent private.</p>
+<p>An investigation’s download builds its guard with <code>download=True</code> (<code>investigation_exports.gather</code>), so it holds back what is written and drawn beside every protected finding the downloader isn’t the finder of, unless they are trusted, the downloader’s own items included. A view or profile held back is written with no geometry and the words “Near a protected finding, so where it is isn’t in this download.” (<code>investigation_exports.WITHHELD</code>). A download carries no investigation area.</p>
+<h2 id="positions-written-in-words"><a class="header" href="#positions-written-in-words">Positions written in words</a></h2>
+<p><code>services/text_positions.py</code> finds positions finer than a 1 km square in free text (<code>find_positions</code>, <code>holds_position</code>, <code>redact</code>). Its module docstring is the full list of forms. In short, a position is:</p>
+<ul>
+<li><strong>A grid reference</strong> of six figures or more on the British or Irish grid, in any case, spaced or not, with the figure groups split by a hyphen, dot, comma or slash, and the letters naming a real square: <code>SU 123 456</code>, <code>su123456</code>, <code>SU 123-456</code>, <code>J 338 740</code>. The figures must split evenly. Four figures name a 1 km square and are left alone.</li>
+<li><strong>A latitude and longitude</strong> in the British Isles (latitude 49 to 61.5, longitude −14 to 2.5), in either order: decimal degrees with at least two decimal places each, with a point or a decimal comma, perhaps labelled (<code>lat 51.4286 lon -1.8542</code>); or degrees and minutes with seconds or decimal minutes.</li>
+<li><strong>An easting and northing</strong> in metres, labelled or as a pair of six figures and six or seven, unless both are whole kilometres.</li>
+<li><strong>A three-word address</strong>, after <code>///</code>, in a what3words link, or as three dotted words of three letters or more that aren’t parts of a web or file address.</li>
+<li><strong>A plus code</strong>, in full or short.</li>
+<li><strong>A map link</strong>: coordinates in the forms map sites write them (<code>mlat=</code>, Bing’s <code>cp=lat~lon</code>, a query naming both axes, Google’s <code>!3d…!4d…</code>, <code>x=&amp;y=</code>), and any link into a map site at all, short links included (<code>maps.app.goo.gl/</code>, <code>osm.org/</code>, <code>what3words.com/</code>, <code>geohash.org/</code> and the rest of <code>_MAP_SITES</code>).</li>
+</ul>
+<p>A word with <code>%</code> escapes is read decoded as well, up to three rounds, and when the decoded form holds a position the whole word counts. Text is read as a person sees it. NFKC compatibility forms such as full-width figures read as plain ones. A format character, such as a zero-width joiner, is skipped, and so is a code point Unicode sets aside to show as nothing. A mark drawn on a figure or a space is skipped too: an accent, a variation selector, or the keycap a telephone’s keyboard draws round a figure. A mark on anything else stays: on a letter it makes another letter. A character that shows as a blank without being a space, a Hangul filler or the Braille pattern with no dots, reads as a space, and a run of spaces counts as one. A word with <code>%</code> escapes loses the same characters before it is decoded, so one can’t sit inside an escape and stop it. A number beside a pair neither shields it nor takes half of it. In <code>99.12 51.4286, -1.8542</code> the first two numbers read as a pair that fails, and in <code>1.50 51.4286, -1.8542</code> as one that passes. Either way the search goes on inside the match (<code>_passing</code>), so the real pair is read from its own start and hidden whole, and a number that makes a position with each of its neighbours is hidden with both. Every pattern runs in time proportional to the text’s length. Spans still point into the text as typed, so <code>redact</code> replaces each position with <code>[position hidden]</code> (<code>PLACEHOLDER</code>) and keeps everything around it.</p>
+<p>Hiding one position can uncover another written hard against it: in <code>SU123456TQ123456</code> the second reference stands on its own only once the first is replaced. So <code>redact</code> reads its own result again, up to four times (<code>_REDACT_PASSES</code>), and what it returns never holds a position. A longer run of references jammed together is hidden from the next one to the end of the text. Postcodes, dates, telephone numbers and list entry numbers are left alone. Some ordinary text is caught as the cost of not missing a position, such as <code>no 123456</code> or <code>fish.and.chips</code>.</p>
+<h3 id="refused-when-it-is-saved"><a class="header" href="#refused-when-it-is-saved">Refused when it is saved</a></h3>
+<p>On a finding that isn’t open, <code>findings.check_text_for_level</code> refuses text holding a position with 422 <code>position_in_text</code>, naming each field in <code>details</code>:</p>
+<ul>
+<li>creating a finding, for its <code>title</code> and <code>description</code> (<code>body.title</code>, <code>body.description</code>);</li>
+<li>editing one, for the fields sent, and for both fields as kept when a change of class raises the level;</li>
+<li>adding evidence whose <code>url</code> holds one (<code>body.url</code>);</li>
+<li>adding a mention whose address or canonical address holds one (<code>body.url</code>, <code>mentions._check_address_for_level</code>).</li>
+</ul>
+<p>Raising the level through <code>PUT /findings/{public_id}/sensitivity</code> doesn’t check the text kept: what is in it is hidden on the way out. A suggested title is <code>&lt;class&gt; in &lt;square&gt;</code>, which <code>text_positions</code> doesn’t count as a position. The interface shows a refusal beside the field it names (<code>features/finding/positionInText.ts</code>) and leaves what counts to the server. In the edit dialog and the marking form, the first field refused takes focus and comes into view (<code>EditDialog</code> in <code>features/finding/Tools.tsx</code>, <code>features/mark/MarkForm.tsx</code>).</p>
+<h3 id="hidden-when-it-is-read"><a class="header" href="#hidden-when-it-is-read">Hidden when it is read</a></h3>
+<p>For anyone who doesn’t see a finding exactly, <code>visible_text</code> hides the positions in these fields served about it: its title and description, answer notes, comments, evidence titles, notes and organisations, mention titles, author names and notes, and the title and note of an investigation item that holds it. Downloads hide the same fields for the download’s reader. Text written while the finding was open and later raised is hidden the same way, and so is text other people wrote. When the finding isn’t shown to the reader at all, because it is hidden, withdrawn or gone, <code>visible_text(None, ...)</code> hides positions from everyone.</p>
+<p>No free-text field of an evidence item is checked for positions when it is saved, apart from its <code>url</code>: <code>add_evidence</code> checks only that. Its title, note and <code>organisation</code> are hidden when read (<code>_evidence_out</code> in <code>schemas/findings.py</code>).</p>
+<h3 id="web-addresses"><a class="header" href="#web-addresses">Web addresses</a></h3>
+<p>A web address someone attached to a finding goes as stored only to people who see the finding exactly (<code>visible_url</code>, <a href="decisions/0021-what-is-written-and-drawn-beside-a-protected-finding-is-generalised-for-each-reader.html">Decision 0021</a>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Address</th><th>Someone who sees the finding only as its square gets</th></tr>
+</thead>
+<tbody>
+<tr><td>A mention’s <code>url</code> and <code>canonical_url</code></td><td>The address rebuilt from a video’s or a DOI’s identifier (<code>unfurl.IDENTIFIER_PROVIDERS</code>: YouTube, Vimeo, DOI), or null for anything else. <code>thumbnail_url</code> only beside a rebuilt address</td></tr>
+<tr><td>An evidence link’s <code>url</code></td><td>Null</td></tr>
+<tr><td>An investigation reference’s <code>url</code>, through the position guard</td><td>The rebuilt address, or nothing</td></tr>
+</tbody>
+</table>
+</div>
+<p>A rebuilt address that itself looks like a position, such as a video id <code>SU123456abc</code>, isn’t given either. Moderators see every position exactly, so their views of reported content carry titles and addresses as stored (<code>schemas/moderation.py</code>).</p>
+<h3 id="notebook-notes-and-markup"><a class="header" href="#notebook-notes-and-markup">Notebook notes and markup</a></h3>
+<p>An investigation’s notes and its items’ notes are a small part of Markdown, which the interface renders (<code>features/investigations/Markdown.tsx</code>, <code>notesSyntax.ts</code>) and the printable report renders on the server (<code>services/notes_markdown.py</code>). Markup can join figures into a position the text as typed doesn’t hold: <code>SU 123**456**</code> reads <code>SU 123456</code> once the stars are gone.</p>
+<ul>
+<li>Nothing checks a note’s text for positions when it is saved. Notes are judged only when they are read, by the investigation’s position guard, and <code>PositionGuard.text</code> reads the text as typed, so it finds nothing in <code>SU 123**456**</code>.</li>
+<li>The printable report renders each note, and when the rendered words hold a position that the typed text doesn’t, it shows the note as typed, as plain escaped text (<code>notes_markdown.render</code>).</li>
+<li>The interface’s renderer has no such check, and the API doesn’t say which notes need it, so the notebook page shows the joined reference to a reader the guard holds findings for.</li>
+</ul>
+<h2 id="the-position-guard"><a class="header" href="#the-position-guard">The position guard</a></h2>
+<p>What is written and drawn in an investigation goes through a <code>sensitivity.PositionGuard</code> for the reader, built by <code>investigations.position_guards</code> (<a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023</a>, Decision 0021). The guard holds the findings the reader doesn’t see exactly, or for a download doesn’t download exactly, of two kinds:</p>
+<ul>
+<li><strong>Held.</strong> Every finding the investigation holds or has ever held (<code>investigation_held_findings</code>, read with the current items), hidden and withdrawn ones included.</li>
+<li><strong>Near.</strong> Every such finding within 1.5 km (<code>NEAR_HIDDEN_M</code>) of something drawn in the investigation, whichever investigation holds it or none, withdrawn ones included. What is drawn is the area, each saved view’s centre and each height profile’s line. <code>hidden_near</code> finds candidates in SQL with a generous first test of 0.05° (<code>NEAR_HIDDEN_DEGREES</code>) against each finding’s anchor or its line or area, and <code>PositionGuard.near</code> decides in metres, measured to the anchor or anywhere along the shape (<a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030</a>). A finding a moderator has hidden takes no part in this rule: <code>hidden_near</code>, and <code>near_hidden_clause</code> for the <code>bbox</code> match, leave out any finding with <code>hidden_at</code> set (Decision 0032).</li>
+</ul>
+<p>While the guard holds one finding or more:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What</th><th>What the reader gets</th></tr>
+</thead>
+<tbody>
+<tr><td>The investigation’s title, wherever it is shown, the activity feed included</td><td>Its positions hidden (<code>PositionGuard.text</code>)</td></tr>
+<tr><td>Its summary and notes, and every item’s title and note</td><td>Their positions hidden</td></tr>
+<tr><td>A reference’s citation</td><td>Its positions hidden</td></tr>
+<tr><td>A reference’s link</td><td>Only a DOI’s or a video’s address rebuilt from its identifier (<code>PositionGuard.url</code>)</td></tr>
+<tr><td>A saved view whose centre, or a height profile whose line, comes within 1.5 km of a finding the guard holds</td><td>The item with <code>unavailable: near_protected</code> and no view or profile (<code>investigations.item_content</code>)</td></tr>
+<tr><td>An area within 1.5 km of one</td><td><code>area_squares</code>: the whole 1 km squares of the grid under it that its bounding box covers (<code>square_cover</code>), so it never cuts a finding’s public square. None when the area and a held finding lie on different grids (<code>PositionGuard.area</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>GET /investigations?bbox=</code> matches an area near such a finding by its <code>area_squares</code>, as it is shown (<code>list_investigations</code>). An area covering more than 2,000 squares round is shown as the bounding box of its squares’ corners (<code>_COVER_EDGE_MAX</code>). An open finding’s own line or area is shown by its own level, whatever protected findings it passes near (Decision 0030).</p>
+<p>Everyone signed in sees every finding exactly on the page, so there the guard holds findings only for a signed-out reader, who can’t edit. In a download it holds the protected findings of anyone but their finder and trusted people, the reader’s own items included. The guard is worked out when the investigation is read, so items saved earlier, and items saved while a finding was open, are covered.</p>
+<p>Apart from the guard, the title and note of a finding item lose their positions for a reader who isn’t shown its finding, because a moderator hid it, its finder withdrew it or it is gone (<code>investigations.item_text</code>). That reader may be an editor, so <code>PATCH /investigations/{public_id}/items/{item_id}</code> refuses a change to either with 409 <code>item_unavailable</code>, and the interface offers no edit for an item with <code>unavailable</code> set (<code>features/investigations/Items.tsx</code>).</p>
+<h2 id="findings-on-the-map"><a class="header" href="#findings-on-the-map">Findings on the map</a></h2>
+<p>Findings reach the map through <code>GET /findings?bbox=&amp;format=geojson&amp;zoom=</code>, never through tiles, since the answer depends on the reader (Decision 0005). The response is sent <code>Cache-Control: private, no-cache</code> with <code>Vary: Cookie</code> (<code>api.deps.private</code>). Record tiles carry no findings (<a href="records.html">Records</a>).</p>
+<p>The <code>bbox</code> matches the position the reader may see, so an obscured finding matches by the centre of its square, and for a reader who sees a finding exactly it matches the finding’s shape as well (<code>visible_match_clause</code>). A GeoJSON answer holds 500 findings by default and at most 1,000, with <code>next_cursor</code> when more matched. Each feature carries the anchor or the square’s centre with <code>obscured</code>, <code>square</code> and <code>grid_ref</code>, and <code>properties.shape</code> only for a reader who sees the finding exactly (<a href="findings.html#what-each-reader-is-sent">Findings, “What each reader is sent”</a>).</p>
+<p>The frontend widens the box it asks for by 500 m on each side (<code>HALF_SQUARE_M</code>), so a square that covers the view is returned even when its centre is off screen. It snaps the box outwards to a thousandth of a degree from zoom 12 in, and to a step twice as coarse for each zoom further out, after wrapping the view’s longitudes onto the globe (<code>snapBbox</code> in <code>features/findings/api.ts</code>). How the map asks, and what it says when an answer is cut short, is in <a href="map.html">Map</a>.</p>
+<h2 id="in-the-interface"><a class="header" href="#in-the-interface">In the interface</a></h2>
+<p>The interface never works out a level’s rule for itself. It shows what the API sends, and <code>obscured</code> alone decides how a finding is drawn and described:</p>
+<ul>
+<li><strong>On the map</strong> an obscured finding is the outline of its 1 km square, dashed in the tier colour over a casing, never a marker or a line (<code>map/findingsData.ts</code>, <code>map/overlayLayers.ts</code>). Obscured findings that share a square and a state are drawn as one square with a count. A tap inside a square opens its finding, or Explore for a square holding several (<code>features/explore/ExploreLayer.tsx</code>).</li>
+<li><strong>On the finding page</strong> the grid reference row reads “Square” with the square spaced as <code>SU 10 69</code> (<code>whereRef</code> in <code>features/findings/square.ts</code>), “Near” gives the place’s name without a distance, and the page says “You’re seeing the one-kilometre square it is in, not the place itself.” followed by the level’s <code>square_sentence</code>, with “Sign in” where the level’s <code>exact_for</code> includes members (<code>features/finding/FindingHead.tsx</code>). Opening such a finding frames its square at zoom 13.5 (<code>SQUARE_ZOOM</code> in <code>features/finding/mapView.ts</code>).</li>
+<li><strong>Elsewhere</strong> the activity feed, the search box, which says “shown as its one-kilometre square”, and recent mentions name the square in place of a grid reference.</li>
+<li><strong>In a notebook</strong> a page shows <code>GENERALISED_NOTICE</code> only when an item’s own finding is obscured (<code>features/investigations/describe.ts</code>), and an item held back reads “It is near a protected finding, so only people who see that finding’s exact place can open it.”</li>
+<li><strong>Text</strong> with <code>[position hidden]</code> in it is shown as it comes.</li>
+</ul>
+<h2 id="every-route-that-returns-a-place"><a class="header" href="#every-route-that-returns-a-place">Every route that returns a place</a></h2>
+<p>Each route that returns a finding, or anything derived from a finding’s position, gets the position through <code>visible_location</code> and the rest through the functions below. Paths are under <code>/api/v1</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What it carries</th><th>Guarded by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings</code></td><td>Summaries with <code>location</code></td><td><code>location_out</code>; the box <code>visible_match_clause</code>; <code>q</code> against <code>title_public</code>; titles <code>visible_text</code></td></tr>
+<tr><td><code>GET /findings?format=geojson</code></td><td>The map’s features</td><td><code>location_out</code>, <code>shape_edits.map_shapes</code> (exact readers only), <code>visible_match_clause</code></td></tr>
+<tr><td><code>GET /findings/{public_id}</code></td><td>The page</td><td><code>visible_location</code>, <code>visible_shape</code>, <code>visible_text</code>, <code>visible_url</code>, <code>visible_view_state</code>, <code>visible_nation</code>, <code>may_see_suggestions</code></td></tr>
+<tr><td><code>POST /findings</code>, <code>PATCH</code>, <code>.../withdraw</code>, <code>.../sensitivity</code>, <code>.../observation</code>, <code>.../observation/reveal</code>, <code>.../evidence</code>, <code>.../comments</code>, <code>POST /evidence/{id}/verify</code>, the suggestion and keeping writes</td><td>The finding or what was written, as the writer may see it</td><td>The same as the page; <code>visible_suggestion</code></td></tr>
+<tr><td><code>GET /findings/export</code>, <code>GET /findings/{public_id}/export</code></td><td>Downloads</td><td><code>downloads_exact</code> through <code>exports.export_location</code>, <code>visible_shape(whole=True)</code>, <code>visible_text</code></td></tr>
+<tr><td><code>GET /findings/{public_id}/observations</code>, <code>.../comments</code></td><td>Notes and comments, no position</td><td><code>visible_text</code></td></tr>
+<tr><td><code>GET /findings/{public_id}/mentions</code>, <code>GET /mentions/recent</code></td><td>Mentions, and the recent list’s findings</td><td><code>visible_text</code>, <code>visible_url</code>, <code>location_out</code></td></tr>
+<tr><td><code>GET /findings/{public_id}/suggested-records</code></td><td>Records near the finding</td><td><code>visible_location</code> as the origin</td></tr>
+<tr><td><code>GET /review/next</code>, <code>GET /review/tasks</code></td><td>Cards and tasks with a place</td><td><code>sees_exact_clause</code> in <code>review._answerable</code>; <code>location_out</code>, <code>visible_view_state</code></td></tr>
+<tr><td><code>GET /records/{record_id}/findings</code></td><td>A record’s findings, no position</td><td><code>sees_exact_clause</code></td></tr>
+<tr><td><code>GET /geo/search</code></td><td>A finding found by public id</td><td><code>visible_location</code>, <code>visible_shape</code> extent, <code>visible_text</code></td></tr>
+<tr><td><code>GET /investigations</code>, <code>GET /investigations/{public_id}</code>, <code>PATCH /investigations/{public_id}</code></td><td>Title, summary, notes, area</td><td><code>PositionGuard</code>; the box <code>near_hidden_clause</code></td></tr>
+<tr><td><code>GET /investigations/{public_id}/items</code> and the item writes</td><td>Items, their findings and contents</td><td><code>PositionGuard</code>, <code>item_text</code>, <code>item_content</code>, <code>location_out</code></td></tr>
+<tr><td><code>GET /investigations/{public_id}/export</code></td><td>Download</td><td><code>PositionGuard(download=True)</code>, <code>exports.export_rows</code></td></tr>
+<tr><td><code>GET /users/{handle}</code>, <code>.../findings</code>, <code>.../contributions</code>, <code>.../points</code></td><td>People’s findings and contributions</td><td><code>ActivityFinding.build</code>: <code>location_out</code>, <code>visible_text</code></td></tr>
+<tr><td><code>GET /activity</code></td><td>Events and their findings</td><td><code>location_out</code>, <code>visible_text</code>; an investigation’s title through its <code>PositionGuard</code>; <code>shape_extended</code> only where <code>sees_exact_clause</code> holds</td></tr>
+<tr><td><code>GET /notifications</code></td><td>Notifications and their findings</td><td><code>location_out</code>, <code>visible_text</code>; an investigation by its public id alone, with no title</td></tr>
+<tr><td><code>GET /events/stream</code></td><td>Ids and kinds only</td><td><code>feed.public_event</code></td></tr>
+<tr><td><code>GET /media/{media_id}</code></td><td>A photo</td><td><code>sees_exact</code> in <code>media.may_fetch_media</code></td></tr>
+<tr><td><code>GET /mod/reports</code>, <code>GET /mod/actions</code>, <code>PUT /mod/findings/{public_id}/sensitivity</code>, the admins’ marking routes</td><td>Moderation views</td><td>Moderators and admins only, who see every place exactly</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>backend/tests/test_routes.py</code> lists every route the app serves, and fails when one has no row. A row that returns a place names its leak test, which reads it as every kind of reader against every level. A row with no leak test names nothing, and the table doesn’t check that its route returns no place. <code>test_every_leak_test_includes_a_line_finding</code> checks, through <code>tests/leak_record.py</code>, that each named test read a protected line through its route as someone who sees only its square and checked the response. A route that answers only someone signed in, and isn’t a download, has no such reader and may prove nothing. <code>GET /investigations</code>, <code>GET /investigations/{public_id}</code>, <code>POST /investigations</code>, <code>PATCH /investigations/{public_id}</code>, <code>GET /mod/reports</code> and <code>GET /mod/actions</code> name no leak test. Of these only the two investigation reads answer someone signed out, and <code>tests/investigations/test_what_is_written_beside_a_finding.py</code> reads them as one, outside the table.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The rules are tested in <code>backend/tests/services/test_sensitivity.py</code> (the viewer table, the square, <code>location_public</code> and the trigger, defaults and changes of level), <code>test_sensitivity_words.py</code>, <code>test_text_positions.py</code> and <code>test_notes_markdown.py</code>; routes in <code>backend/tests/findings/test_leaks.py</code>, <code>test_positions_in_text.py</code>, <code>test_two_levels.py</code> and <code>test_stored_levels.py</code>. <code>test_positions_in_text.py</code> writes a position into every guarded text field and walks every route that returns text about the finding. It also lists every text field of the answers that carry what members type, with how a position in each is kept back, and fails when a field is added without a line. Each area keeps leak tests beside its own tests, such as <code>tests/investigations/test_what_is_written_beside_a_finding.py</code>. <code>frontend/e2e-full/leaks.spec.ts</code> reads a protected line signed out through the real backend, the map, Explore, downloads, the feed and the search box among them, and searches every response for a place within 200 m of it. How the suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>A protected finding’s place is one free sign-up away: every signed-in member sees it exactly (Decision 0032). A site that mustn’t be shown at all is hidden by a moderator (<a href="moderation.html">Moderation</a>).</li>
+<li>The square is the only place a signed-out reader is given. A protected finding off both grids can’t be generalised and fails closed with <code>DataIntegrityError</code>.</li>
+<li><code>location_public</code> is kept right only by the ORM. A Core <code>UPDATE</code> of <code>sensitivity</code> or <code>location</code> leaves it stale, and the trigger catches only part of that.</li>
+<li><code>text_positions</code> reads patterns. A position written in a form it doesn’t list, such as words describing a place, isn’t hidden, and some ordinary text is hidden as a position. It reads the text as typed, so two things get past it. A line break isn’t read as a space: <code>SU 123</code> and <code>456</code> on two lines aren’t hidden. Where a page keeps line breaks, as a description does, they show on two lines. A title is shown on one line, so there a line break shows as a space and the reference reads whole. The interface’s title field can’t hold a line break, and the API accepts one. Marks a page reads as formatting aren’t read either, such as the stars of Markdown in a notebook note (<code>SU 123**456**</code>). The printable report prints such a note as plain text (<code>services/notes_markdown.py</code>), and the notebook’s page shows it joined. What to do about both is a choice in <a href="../plans/interface-leftovers.html">Interface leftovers</a>.</li>
+<li>A view saved in an investigation that holds no protected finding and draws nothing within 1.5 km of one isn’t guarded, and an open line drawn to point at someone else’s protected finding says where it is (Decision 0030, point 3). Investigation areas drawn along a protected line show a signed-out reader roughly where it runs, to within about 2 km (Decision 0030, point 4).</li>
+<li>Every investigation read, list page and feed page runs one more spatial query, on findings near what was drawn.</li>
+<li>A Core <code>INSERT</code> with no level stores <code>open</code>, whatever the class: the column’s <code>server_default</code> is <code>open</code>, and only the ORM’s <code>before_insert</code> listener sets the class default.</li>
+<li>A geometry a client sends, an outline or an investigation’s area, is held to limits on its positions and parts, and its structure is checked before shapely sees it, because GEOS can crash the process on a polygon with an empty hole. The limits and the check are in <a href="api.html">The API</a>.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Levels, the viewer and download rules, the square, the guard</td><td><code>backend/src/fieldclub/services/sensitivity.py</code></td></tr>
+<tr><td>Positions in free text</td><td><code>backend/src/fieldclub/services/text_positions.py</code></td></tr>
+<tr><td>The grids and the 1 km square</td><td><code>backend/src/fieldclub/gridref.py</code></td></tr>
+<tr><td><code>location_public</code>, <code>title_public</code> and the class rule on save</td><td><code>backend/src/fieldclub/models/findings.py</code>, <code>models/extras.sql</code></td></tr>
+<tr><td>Refusing positions in text</td><td><code>backend/src/fieldclub/services/findings.py</code> (<code>check_text_for_level</code>), <code>services/mentions.py</code></td></tr>
+<tr><td>Downloads</td><td><code>backend/src/fieldclub/services/exports.py</code>, <code>services/investigation_exports.py</code></td></tr>
+<tr><td>The guard’s use in investigations</td><td><code>backend/src/fieldclub/services/investigations.py</code>, <code>schemas/investigations.py</code></td></tr>
+<tr><td>Notes rendered for the printable report</td><td><code>backend/src/fieldclub/services/notes_markdown.py</code></td></tr>
+<tr><td>The level words</td><td><code>backend/src/fieldclub/vocab.py</code> (<code>SENSITIVITY_LEVELS</code>)</td></tr>
+<tr><td>Squares, levels and notices in the interface</td><td><code>frontend/src/map/findingsData.ts</code>, <code>map/overlayLayers.ts</code>, <code>features/findings/square.ts</code>, <code>features/finding/FindingHead.tsx</code>, <code>Tools.tsx</code>, <code>LevelChooser.tsx</code>, <code>features/mark/notices.ts</code>, <code>features/investigations/describe.ts</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>A notebook note that joins figures into a grid reference</td><td>Markup such as <code>SU 123**456**</code> makes a reference the typed text doesn’t hold. Nothing checks a note when it is saved, the guard reads the typed text, and the interface’s renderer shows the joined reference. Only the printable report falls back to plain text. No test covers the route</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Routes that name no leak test</td><td><code>GET</code>, <code>POST</code> and <code>PATCH</code> on <code>/investigations</code> and <code>/investigations/{public_id}</code>, <code>GET /mod/reports</code> and <code>GET /mod/actions</code> have no <code>leak_test</code> in <code>backend/tests/test_routes.py</code></td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>The notebook’s notice to a square-only reader</td><td><code>GENERALISED_NOTICE</code> tells the reader to leave each <code>[position hidden]</code> in place when editing, a merge that isn’t built, to a reader who can’t edit. It shows only when an item’s own finding is obscured, not when the guard holds a finding by nearness or past holding</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0021-what-is-written-and-drawn-beside-a-protected-finding-is-generalised-for-each-reader.html">Decision 0021 — What is written and drawn beside a protected finding is generalised for each reader</a></li>
+<li><a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023 — What is drawn near a protected finding is judged by distance and shown as whole squares</a></li>
+<li><a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030 — The privacy guard measures to a protected finding’s whole shape, and open shapes near one aren’t generalised</a></li>
+<li><a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032 — Findings are open or protected, and the restricted level is dropped</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 17 to 20</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/marking-and-explore.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/confidence.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/marking-and-explore.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/confidence.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
