@@ -1,6 +1,6 @@
 # Plan — Owner actions: permissions, letters and accounts
 
-**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter and one of WS9's are sent and await replies, and WS20 has one check left. Everything else is to do.
+**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter was answered on 2026-11-20, and the owner's reply to that answer isn't sent. One of WS9's letters is sent and awaits a reply, and WS20 has one check left. Everything else is to do.
 
 ## Goal
 
@@ -15,13 +15,13 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - The owner has a name, role and contact address to sign with. Every draft ends with a placeholder for them.
 - OpenAntiquity facts used in every draft: free, non-commercial, citizen-science, contributors aged 16 and over, no private messaging, contributions under CC BY 4.0, deployed on Google Cloud.
 
-## Where things stand (2026-12-18)
+## Where things stand (2026-12-19)
 
 - WS1 England LIDAR: done on 2026-11-10. Defra supplied the 2022 composite in bulk with no time limit, ticket DSP3-11967.
 - WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`, and the three names have pointed at the site on Fly since 2026-11-12.
 - WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren't registered, and the research looked at none of them.
 - WS4 Other keys and accounts: to do. None is needed for the first build.
-- WS5 Archaeology Data Service: letter sent on 2026-11-11. Awaiting a reply.
+- WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner's reply, which gives the `User-Agent` ADS asked for, isn't sent.
 - WS6 to WS8 Historic England, the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.
 - WS9 Scotland, Wales, Northern Ireland and the islands: the letter to Historic Environment Scotland was sent on 2026-11-11. Awaiting a reply. The other letters in the workstream aren't sent.
 - WS10 to WS12: to do. No letter sent.
@@ -150,7 +150,7 @@ These need a person's details, so the research didn't create them.
 
 ### WS5 — Archaeology Data Service
 
-**Status:** Sent on 2026-11-11. Awaiting a reply.
+**Status:** In progress. Sent on 2026-11-11. ADS answered every question on 2026-11-20. The owner's reply isn't sent, and the source catalogue's ADS rows aren't updated.
 
 **Contact.** ADS Helpdesk, help@archaeologydataservice.ac.uk, the address the research found on the ADS Deposit Agreement page. The research also named a contact form at https://archaeologydataservice.ac.uk/contact/.
 
@@ -162,9 +162,23 @@ These need a person's details, so the research didn't create them.
 | DataCite records for prefix 10.5284, 146,930 DOIs | `open` (CC0) | `bulk`, no letter needed | No change |
 | Defence of Britain and England's Rock Art, 20,173 and 2,103 point records in the catalogue API | `non_commercial` | `live` | `bulk` |
 
+ADS said yes on 2026-11-20 for the NRHE, the Excavation Index, the Grey Literature Library, Defence of Britain and England's Rock Art, and asked that the HER inventories be left for now. "The answer" below has the detail.
+
 **Meanwhile.** The browser queries ADS directly and OpenAntiquity stores only record identifiers and addresses, as Decision 0007 sets out. The research flagged that this exposes users' IP addresses and queries to ADS, which needs a line in the privacy notice in WS16.
 
 **The contact since.** The letter asked whether requests that carry the project's name and contact address could be let through. Since the deploy of 2026-12-18 the `User-Agent` carries `help@openantiquity.org`, which wasn't the contact when the letter went. A reply that allows requests by what their agent says is to be read against the new one.
+
+**The answer.** ADS's Deputy Director answered each question by email on 2026-11-20:
+
+- **a, which licence governs.** Catalogue records for ADS's own collections and for the grey literature are published under CC0, though the catalogue's pages don't say so yet. External catalogues deposited before modern licensing, the NRHE among them, fall under the ADS Terms of Use and Access. The website terms' CC BY 4.0 covers the text and images of the archive pages, and can be set aside for catalogue records. ADS said it would reword its metadata page.
+- **b, a server-side copy.** Allowed as the letter described it, for five collections: the NRHE, the Excavation Index, the Grey Literature Library, Defence of Britain and England's Rock Art. The Historic England datasets are snapshots of databases since retired, and "use for research purposes would be fine". The regional HER records are to be left for now: they were deposited years ago, and ADS would want the HERs consulted before a mass copy. The answer didn't say whether Historic England's own consent is also needed.
+- **c, how to fetch.** OAI-PMH is down until ADS refreshes its endpoints in 2027. The catalogue API may be paged through, and ADS will let the project's `User-Agent` through once it has the string.
+- **d.** Findings under CC BY 4.0 with an open download meet the terms' condition on work that builds on the material.
+- **e.** Users' browsers may go on querying the catalogue API directly.
+- **f.** Donations or grants that only cover hosting are within "not-for-profit teaching and research".
+- **g, link checks.** ADS asked whether the challenge is met on the pages or on DOIs, and offered to allow-list a static address, with its IPv6 address if the server has one.
+
+**Still to do.** The owner's reply isn't sent. ADS is waiting for the `User-Agent` string, for which addresses meet the challenge, and for a static address if the allow-list is wanted. The letter left "[N]" for the working days within which a record is removed on request, and the reply has to give the number. It also has to ask the one thing answer b left open, whether Historic England's own consent is needed for the NRHE and the Excavation Index. No document records a fixed outbound address for the site, so the allow-list waits on one, or isn't needed if links are checked by DOI through DataCite. A server-side copy of the five collections is new work, and gets a plan before any code. Decision 0007 lets the catalogue move to bulk only with written permission, which this is for those five.
 
 **Draft.** Sent on 2026-11-11:
 
@@ -237,7 +251,9 @@ With thanks,
 
 **Exit criteria:**
 
-- ADS has answered questions a, b and e in writing, and the answer is recorded here.
+- ADS has answered questions a, b and e in writing, and the answer is recorded here. Met: ADS answered on 2026-11-20, and the answer was recorded here on 2026-12-19.
+- The owner's reply is sent, with the `User-Agent` string ADS asked for. Open.
+- The ADS rows in `docs/sources/` carry the reuse classes and access modes the answer gives. Open.
 - The reuse class and access mode of each ADS collection are set from that answer.
 
 ### WS6 — Historic England
@@ -963,7 +979,7 @@ The drafts in `frontend/src/features/about/notices.tsx` make statements the owne
 
 Once pull-request previews are built, the notice also has to cover them, or they have to change. A preview holds a copy of the whole live database, email addresses included, and runs code nobody has reviewed at a public address ([Decision 0045](../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.md)). The owner agreed on 2026-12-05 to settle this before anyone else has an account: either the privacy notice says that copies are made for testing, or the nightly copy leaves out what the site serves to nobody.
 
-ADS question d in WS5 asks whether CC BY 4.0 meets its "public domain" condition. Hold the contributor terms until ADS answers, or publish them and revisit if ADS disagrees.
+ADS question d in WS5 asks whether CC BY 4.0 meets its "public domain" condition. ADS answered yes on 2026-11-20 (WS5), so the contributor terms don't wait on it.
 
 **Deliverables:**
 
