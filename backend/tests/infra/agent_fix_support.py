@@ -21,6 +21,7 @@ from tests.infra.agent_runner_support import (
     agent_fix,
     agent_rules,
     agent_runner,
+    agent_words,
     fix_init,
     git,
 )
@@ -161,7 +162,7 @@ def desk_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, desk_template:
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setenv("GH_REPO", "example/site")
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-push-job")
-    for name in ("SHA", "REF", *agent_fix.COMMENT_INPUTS):
+    for name in ("SHA", "REF", *agent_words.COMMENT_INPUTS):
         monkeypatch.delenv(name, raising=False)
     return Desk(tmp_path, tmp_path / "origin.git", temp, output)
 

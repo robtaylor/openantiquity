@@ -32,6 +32,7 @@ agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_api = load_script(REPO_ROOT / "infra" / "agent_api.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
+agent_words = load_script(REPO_ROOT / "infra" / "agent_words.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 agent_probe = load_script(REPO_ROOT / "infra" / "agent_probe.py")
 

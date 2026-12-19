@@ -45,6 +45,7 @@ from tests.infra.support import (
 NAME = "agent-fix.yml"
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
+agent_words = load_script(REPO_ROOT / "infra" / "agent_words.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
@@ -120,7 +121,7 @@ def test_a_run_is_titled_for_its_issue() -> None:
 def test_runs_for_one_issue_never_overlap_and_another_label_cant_displace_one() -> None:
     assert workflow()["concurrency"] == {"group": CONCURRENCY_GROUP, "cancel-in-progress": False}
     assert [name for name, job in the_jobs().items() if "concurrency" in job] == []
-    assert f"!= '{agent_fix.LABEL}'" in CONCURRENCY_GROUP
+    assert f"!= '{agent_words.LABEL}'" in CONCURRENCY_GROUP
 
 
 def test_it_has_five_jobs() -> None:
@@ -451,7 +452,7 @@ def test_report_is_given_what_the_jobs_before_it_say() -> None:
         "PR_NUMBER": "${{ needs.open.outputs.number }}",
         "PR_STATE": "${{ needs.open.outputs.state }}",
     }
-    assert set(comment["env"]) - {"GH_TOKEN", "GH_REPO"} == set(agent_fix.COMMENT_INPUTS)
+    assert set(comment["env"]) - {"GH_TOKEN", "GH_REPO"} == set(agent_words.COMMENT_INPUTS)
 
 
 # --- what the whole workflow holds ---------------------------------------------------------------
@@ -635,4 +636,4 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
                     continue
                 assert (infra / f"{top}.py").is_file(), f"{name} imports {imported}, which isn't in infra/"
                 todo.append(top)
-    assert seen == {"agent_fix", "agent_issue", "agent_rules", "agent_runner", "agent_api"}
+    assert seen == {"agent_fix", "agent_issue", "agent_rules", "agent_runner", "agent_api", "agent_words"}

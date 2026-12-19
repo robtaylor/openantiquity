@@ -24,7 +24,7 @@ from tests.infra.agent_fix_support import (
     outputs_at,
     report,
 )
-from tests.infra.agent_runner_support import agent_issue, agent_rules, agent_runner
+from tests.infra.agent_runner_support import agent_issue, agent_rules, agent_runner, agent_words
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_fix_comment import BOTH as BOTH_SAID
 from tests.infra.test_agent_fix_comment import LINK, REVIEWED, SIMPLIFIED, post, pushed
@@ -174,7 +174,7 @@ SIMPLIFIED_AND_REVIEWED = f"{OF_ITS_RUN} {SIMPLIFIED} {REVIEWED}"
 
 
 def body_of(ran: list[str] | None = None, **changes: Any) -> str:
-    return agent_fix.pull_request_body(NUMBER, REPO, report(**changes), BOTH if ran is None else ran)
+    return agent_words.pull_request_body(NUMBER, REPO, report(**changes), BOTH if ran is None else ran)
 
 
 def unquoted(body: str) -> list[str]:
@@ -203,8 +203,8 @@ def test_the_body_says_it_is_of_the_run_that_opened_the_pull_request() -> None:
 def test_the_body_quotes_the_summary_exactly_as_the_comment_does() -> None:
     summary = "See [x](https://e.example) and #3 and @someone.\n<b>bold</b>"
     shaped = report(summary=summary)
-    comment = agent_fix.framed("Opening.", shaped, "", REPO)
-    body = agent_fix.pull_request_body(NUMBER, REPO, shaped, BOTH)
+    comment = agent_words.framed("Opening.", shaped, "", REPO)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH)
     quoted = [line for line in comment.splitlines() if line.startswith(">")]
     assert quoted
     assert [line for line in body.splitlines() if line.startswith(">")] == quoted
@@ -261,7 +261,7 @@ def test_the_test_line_keeps_its_code_span_and_refers_to_nothing(first_test: str
     would show."""
     for text in (
         body_of(first_test=first_test),
-        agent_fix.framed("Opening.", report(first_test=first_test), "", REPO),
+        agent_words.framed("Opening.", report(first_test=first_test), "", REPO),
     ):
         assert f"The test it wrote first: {shown}" in text
         assert "\\" not in text.split("The test it wrote first: ", 1)[1]
@@ -304,8 +304,8 @@ def test_the_body_says_from_the_log_whether_the_work_was_simplified_and_reviewed
 
 def test_the_body_quotes_the_account_of_the_review_as_the_comment_does() -> None:
     shaped = report(summary="Done.", review="See [x](https://e.example) and #3 and @someone.")
-    comment = agent_fix.framed("Opening.", shaped, "", REPO)
-    body = agent_fix.pull_request_body(NUMBER, REPO, shaped, BOTH)
+    comment = agent_words.framed("Opening.", shaped, "", REPO)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH)
     account = "The agent's own account of the review follows. Nothing has checked it."
     assert f"{account}\n\n> See \\[x\\]" in body
     assert [line for line in body.splitlines() if line.startswith(">")] == [
@@ -453,7 +453,7 @@ def test_it_opens_the_pull_request_as_the_token_asking_who_it_is_first(
         "title": "Make the map wait for its style",
         "head": BRANCH,
         "base": "main",
-        "body": agent_fix.pull_request_body(NUMBER, REPO, agent_fix.shaped_report(report()), BOTH),
+        "body": agent_words.pull_request_body(NUMBER, REPO, agent_fix.shaped_report(report()), BOTH),
         "draft": False,
     }
     # Nothing of the report is in any argument.
@@ -777,7 +777,7 @@ def poster(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setenv("GH_REPO", REPO)
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-job")
-    for name in agent_fix.COMMENT_INPUTS:
+    for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
     return stand_in
 

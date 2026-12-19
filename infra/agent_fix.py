@@ -37,10 +37,11 @@ sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label ag
   by its full path, `GH`, through `agent_runner.start`.
 - `comment` posts one comment on the issue and removes the label, in every case.
 
-`main`'s copies of three scripts beside this file give the rest: `agent_issue.py` the gate,
+`main`'s copies of four scripts beside this file give the rest: `agent_issue.py` the gate,
 the brief, the credential check and the cleaning, `agent_rules.py` the agent's schema, the
-path rule and the name its commits carry, and `agent_runner.py` the record `pack` writes
-and the way a file reaches the agent's home.
+path rule, the issue's branch and the name its commits carry, `agent_runner.py` the record
+`pack` writes and the way a file reaches the agent's home, and `agent_words.py` the words of
+the comment and of the pull request's description, with the label.
 Standard library only, so the workflows run it with the runner's own `python3`.
 """
 
@@ -64,14 +65,22 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import agent_issue
 import agent_rules
 import agent_runner
+import agent_words
 from agent_issue import AgentIssueError
-from agent_rules import BOT_EMAIL, BOT_NAME, OUTCOMES, REPORT_SCHEMA
+from agent_rules import (
+    BASE_BRANCH,
+    BOT_EMAIL,
+    BOT_NAME,
+    OUTCOMES,
+    REPORT_SCHEMA,
+    STOPPED,
+    branch_of,
+    handoff_of,
+)
 from agent_runner import (
     BUNDLE_MAX_BYTES,
     BUNDLE_NAME,
     ENDINGS,
-    ERROR,
-    LIMIT,
     RECORD_FIELDS,
     REPORT_NAME,
     REPORTED,
@@ -79,24 +88,20 @@ from agent_runner import (
     SHA,
     github_remote,
 )
+from agent_words import LABEL, one_line
 
-LABEL = "agent:fix"
-assert LABEL in agent_issue.LABELS, "the gate and the brief must know the fix run's label"
 # Where the brief sits in the agent's clone. `var/` is ignored by git.
 BRIEF_PATH = Path("var/agent-fix/issue.md")
 BRIEF_DIR = "agent-fix-brief"
 # How long the agent has, from when the brief is written, before it must write a handoff and stop.
 # The session stops itself at 50 minutes and its step at 55.
 DEADLINE_MINUTES = 40
-BASE_BRANCH = "main"
 # The folder under `$RUNNER_TEMP` that `push` reads. The workflow's artifact carries `pack`'s to it.
 WORK_IN = "agent-fix-in"
 # The ref `pack` puts in the bundle, and the refs `push` fetches into, which no branch can be.
 BUNDLE_REF = "HEAD"
 HEAD_REF = "refs/agent-fix/head"
 WORK_REF = "refs/agent-fix/work"
-# The outcome `push` gives work from a session that ended before the agent gave a report.
-STOPPED = "stopped"
 
 # What `push` lets through.
 COMMITS_MAX = 40
@@ -115,7 +120,6 @@ SUBMODULE_MODE = "160000"
 # one. A number glued to a letter, as in a colour such as `#1f2937`, isn't a reference, and a colour in
 # digits alone, as `#343942`, is refused like one. GitHub links `www.` after an underscore, an asterisk,
 # a tilde or a bracket as well as after a space, so only a letter or a digit before it lets it pass.
-NO_WORD_BEFORE = r"(?<![A-Za-z0-9])"
 NOTIFYING = (
     (
         re.compile(r"@"),
@@ -132,86 +136,17 @@ NOTIFYING = (
     (re.compile(r"github\.com/", re.IGNORECASE), "A commit message gives an address on github.com."),
     (re.compile(r"://"), "A commit message gives an address: a ://."),
     (
-        re.compile(NO_WORD_BEFORE + r"www\.", re.IGNORECASE),
+        re.compile(agent_words.NO_WORD_BEFORE + r"www\.", re.IGNORECASE),
         "A commit message gives an address: www. after anything but a letter or a digit.",
     ),
 )
 
-# The notice every comment of the fix run opens with.
-NOTICE = (
-    "**An AI agent (Claude) wrote this comment, after a maintainer asked it to work on this issue. "
-    "It can be wrong. A maintainer reads its work before anything is done.**"
-)
-WITHHELD = (
-    "The agent's work was withheld, because its report or its commits held text shaped like a "
-    "credential. Nothing was pushed. The run failed, so the owner is told."
-)
-UNDESCRIBED = (
-    "The agent's work couldn't be described, because what the run handed over doesn't add up. "
-    "The run failed, so the owner is told. A maintainer can add the label `agent:fix` again once the run "
-    "has been looked at."
-)
-# The report's prose, the agent's own words, each with the line the comment and the pull request's body
-# put before it. Each is cleaned, cut and quoted the same way.
-PROSE = {
-    "summary": "The agent's own words follow. Nothing has checked them.",
-    "review": "The agent's own account of the review follows. Nothing has checked it.",
-}
-OWN_WORDS, REVIEW_WORDS = PROSE.values()
-PR_OF_ITS_RUN = (
-    "The rest of this description is of the run that opened this pull request. "
-    "A later run says what it did in its comment on the issue."
-)
-# The notice the pull request's description opens with.
-PR_NOTICE = (
-    "**An AI agent (Claude) wrote this change and this description, after a maintainer asked it to work "
-    "on the issue it closes. It can be wrong. A maintainer reads it before it lands.**"
-)
-# The note where the pull request's description cuts the agent's words.
-PR_CUT_NOTE = "\n\n[The agent's words were cut here to fit in one description.]"
 # `open` starts `gh` by the path GitHub's runner image has it at, so nothing on `PATH` stands in for it.
 GH = "/usr/bin/gh"
 # The environment `open` reads, from `push`'s outputs, beside the token and the repository.
 OPEN_INPUTS = ("PUSHED", "BRANCH", "REPORT", "SKILLS_RUN")
 # The roles GitHub's `permission` field gives. Any other answer is a refusal, and so is `admin`.
 ROLES = frozenset({"admin", "maintain", "write", "triage", "read", "none"})
-# What `open` says of the pull request: opened by this run, found open as the run's own, found open but
-# opened by another account or onto another base, or none, with no token.
-OPENED, FOUND, OTHER, NONE = "opened", "found", "other", "none"
-AGAIN = f"A maintainer can add the label `{LABEL}` again to carry on."
-# The environment `comment` reads, from the earlier jobs' results and outputs.
-COMMENT_INPUTS = (
-    "FIX_RESULT",
-    "PUSH_RESULT",
-    "PUSHED",
-    "STARTED",
-    "BRANCH",
-    "COMMIT",
-    "COMMITS",
-    "FILES",
-    "HANDOFF",
-    "REPORT",
-    "ENDED",
-    "SKILLS_RUN",
-    "WITHHELD",
-    "REFUSED",
-    "OPEN_RESULT",
-    "PR_NUMBER",
-    "PR_STATE",
-)
-# What the comment says of a pull request `open` opened or found.
-# CI's gate takes the repository's owner alone, and the previews a maintainer.
-CI_AND_PREVIEW = (
-    "CI runs on it once the repository's owner sends a review of its head commit that approves it or "
-    "whose first line is `/preview`, and a preview of it is made once a maintainer sends such a review."
-)
-# How a job's result reads in a sentence.
-RESULT_WORDS = {
-    "success": "finished",
-    "failure": "failed or ran out of time",
-    "cancelled": "was cancelled",
-    "skipped": "didn't run",
-}
 
 
 class RefusedError(Exception):
@@ -221,14 +156,6 @@ class RefusedError(Exception):
 
 class WithheldError(Exception):
     """The work or the report held text shaped like a credential. The argument is the shape's name."""
-
-
-def branch_of(number: int) -> str:
-    return f"claude/issue-{number}"
-
-
-def handoff_of(number: int) -> str:
-    return f"docs/handoffs/issue-{number}-handoff.md"
 
 
 def git(
@@ -361,11 +288,6 @@ def checked_report(found: Any) -> dict[str, Any] | None:
     return found
 
 
-def one_line(text_: str, limit: int) -> str:
-    """The text cleaned, its white space and line breaks collapsed to single spaces, and cut."""
-    return " ".join(agent_issue.cleaned(text_).split())[:limit]
-
-
 def shaped_report(found: Any) -> dict[str, str]:
     """The report as the comment and `open` get it: checked, cleaned and cut.
 
@@ -383,7 +305,7 @@ def shaped_report(found: Any) -> dict[str, str]:
         agent_issue.fitted(
             agent_issue.cleaned(report[field]), lambda t: len(json.dumps(t)) <= SUMMARY_JSON_MAX
         )
-        for field in PROSE
+        for field in agent_words.PROSE
     )
     first_test = one_line(report["first_test"], FIRST_TEST_MAX)
     # `open` gives a title that is blank or notifies its fallback. Only finished work reaches it.
@@ -740,19 +662,6 @@ def titled(given: str, number: int) -> str:
     return title
 
 
-def pull_request_address(repo: str, number: int) -> str:
-    return f"https://github.com/{repo}/pull/{number}"
-
-
-def handed_skills(given: str, error: type[Exception]) -> list[str]:
-    """The skills that ran, as `push` handed them on. Raises `error` when they aren't said as `push`
-    says them."""
-    ran = agent_issue.parsed(given)
-    if not agent_rules.skills_run_fits(ran):
-        raise error("Which skills ran isn't said as `push` says it.")
-    return ran
-
-
 def handed_report(number: int) -> dict[str, str]:
     """The report `push` handed on for finished work it pushed to the issue's branch. Raises `OpenError`
     for anything else."""
@@ -812,7 +721,7 @@ def numbered(entry: Any, repo: str) -> int:
     number = entry.get("number")
     if type(number) is not int or number < 1:
         raise OpenError("GitHub gave a pull request without a number.")
-    if entry.get("html_url") != pull_request_address(repo, number):
+    if entry.get("html_url") != agent_words.pull_request_address(repo, number):
         raise OpenError(f"GitHub gave pull request {number} an address that isn't this repository's.")
     return number
 
@@ -851,9 +760,9 @@ def already_open(repo: str, number: int, login: str) -> tuple[int, str] | None:
         mine = isinstance(author, str) and author.lower() == login.lower()
         (own if mine and nested_get(entry, "base", "ref") == BASE_BRANCH else others).append(found)
     if own:
-        return min(own), FOUND
+        return min(own), agent_words.FOUND
     if others:
-        return min(others), OTHER
+        return min(others), agent_words.OTHER
     return None
 
 
@@ -861,9 +770,9 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
     """The pull request for the issue's branch, and its state: `opened` here, `found` already open as
     the run's own, or `other`, open but not the run's."""
     report = handed_report(number)
-    ran = handed_skills(os.environ.get("SKILLS_RUN", ""), OpenError)
+    ran = agent_words.handed_skills(os.environ.get("SKILLS_RUN", ""), OpenError)
     title = titled(report["title"], number)
-    body = pull_request_body(number, repo, report, ran)
+    body = agent_words.pull_request_body(number, repo, report, ran)
     # What is about to be sent is read, whatever `push` checked before.
     if shape := agent_issue.shape_in([title, body]):
         raise OpenError(
@@ -888,17 +797,17 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
         # GitHub may have made it and the answer not arrived: look once more.
         print(f"The pull request wasn't opened, so the list is read again. {failed}", file=sys.stderr)
         again = already_open(repo, number, login)
-        if again is not None and again[1] == FOUND:
+        if again is not None and again[1] == agent_words.FOUND:
             # The first look found none of the run's own, and runs for one issue never overlap, so this
             # run made it and GitHub's answer didn't arrive.
             print(
                 f"Opened pull request {again[0]} from {branch_of(number)}, as the second look shows.",
                 file=sys.stderr,
             )
-            return again[0], OPENED
+            return again[0], agent_words.OPENED
         raise
     print(f"Opened pull request {made} from {branch_of(number)}.", file=sys.stderr)
-    return made, OPENED
+    return made, agent_words.OPENED
 
 
 def open_pull_request() -> int:
@@ -907,7 +816,7 @@ def open_pull_request() -> int:
     succeeds, so a run without the token is as it was before."""
     if not os.environ.get("GH_TOKEN", ""):
         print("No token is set for the machine account, so no pull request is opened.", file=sys.stderr)
-        agent_issue.append_output(f"state={NONE}")
+        agent_issue.append_output(f"state={agent_words.NONE}")
         return 0
     try:
         pr, state = opened_or_found(agent_issue.the_issue()["number"], agent_issue.repository())
@@ -925,287 +834,7 @@ def open_pull_request() -> int:
     return 0
 
 
-def pull_request_body(number: int, repo: str, report: dict[str, str], ran: list[str]) -> str:
-    """The pull request's description: the notice, the line that closes the issue, what the log says of
-    the two skills, and the agent's summary, account of the review and first test, quoted, defused and
-    cut as the comment's are.
-
-    A later run pushes to the pull request it finds open and never rewrites this, so it says it is of
-    the run that opened it, and nothing in it can pass for a fact about a later head commit."""
-    assert type(number) is int, "the issue's number is a number, never text"
-    opening = f"Closes #{number}.\n\n{PR_OF_ITS_RUN} {skills_lines(ran)}"
-    return framed(opening, report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
-
-
 # --- comment ---------------------------------------------------------------------------------------
-
-
-class UndescribedError(Exception):
-    """What the earlier jobs handed over doesn't add up to a comment."""
-
-
-class UndescribedPullError(UndescribedError):
-    """`open` gave a pull request's number or state that doesn't add up, so one may have been made."""
-
-
-def skills_lines(ran: list[str]) -> str:
-    """Whether the work was simplified and reviewed, from the skills the log shows ran, and never from
-    the agent's words."""
-    return " ".join(
-        f"The work was {done}: the session's log shows a run of `/{skill}`."
-        if skill in ran
-        else f"The work wasn't {done}: the session's log shows no run of `/{skill}`."
-        for done, skill in zip(("simplified", "reviewed"), agent_rules.SKILLS, strict=True)
-    )
-
-
-def look_first(number: int) -> str:
-    return f"Look for a pull request from `{branch_of(number)}` before opening another."
-
-
-def compare_link(repo: str, number: int) -> str:
-    return f"https://github.com/{repo}/compare/{BASE_BRANCH}...{branch_of(number)}?expand=1"
-
-
-def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> str:
-    """What opens the comment on pushed work, from `comment_body`'s inputs."""
-    commit, commits, files, handed = (env[n] for n in ("COMMIT", "COMMITS", "FILES", "HANDOFF"))
-    if env["BRANCH"] != branch_of(number) or not SHA.fullmatch(commit):
-        raise UndescribedError("The branch or the commit pushed isn't one this run pushes.")
-    if not re.fullmatch(r"\d{1,6}", commits) or not re.fullmatch(r"\d{1,6}", files):
-        raise UndescribedError("The counts of commits and files aren't counts.")
-    if handed not in ("yes", "no"):
-        raise UndescribedError("Whether the handoff is there isn't said.")
-    what = (
-        f"{agent_issue.counted(int(commits), 'commit')}, changing {agent_issue.counted(int(files), 'file')}, "
-        f"to the branch `{branch_of(number)}` at commit `{commit[:12]}`"
-    )
-    handoff = handoff_of(number)
-    notes = (
-        f"Its notes for the next run are in `{handoff}` on that branch."
-        if handed == "yes"
-        else f"No handoff is at `{handoff}` on that branch, so the next run starts from the commits alone."
-    )
-    if report["outcome"] == "fixed":
-        opening = f"The agent finished its work and pushed {what}."
-    elif report["outcome"] == "unfinished":
-        opening = f"The agent reached its deadline before it finished, and pushed {what}. {notes} {AGAIN}"
-    elif report["outcome"] == STOPPED and env["ENDED"] == LIMIT:
-        opening = (
-            "The agent's session reached the run's time limit before the agent gave its report. What the "
-            f"agent had committed was pushed: {what}. {notes} {AGAIN}"
-        )
-    elif report["outcome"] == STOPPED:
-        opening = (
-            "The agent's session ended in an error before the agent gave its report. What the agent had "
-            f"committed was pushed: {what}. {notes} The run failed, so the owner is told. {AGAIN}"
-        )
-    else:
-        raise UndescribedError("Work was pushed for an outcome that pushes nothing.")
-    return opening
-
-
-def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str, str]) -> tuple[str, bool]:
-    """The last part of the comment on pushed work, and whether it turns the run red, looked up from
-    `open`'s result, the state it wrote and whether it gave a number. Anything else can't be described."""
-    link = f"A maintainer reads the diff before opening the pull request: {compare_link(repo, number)}"
-    look = look_first(number)
-    pr = env["PR_NUMBER"]
-    given = "no" if not pr else "yes" if re.fullmatch(r"[1-9]\d{0,8}", pr) else "bad"
-    address = pull_request_address(repo, int(pr)) if given == "yes" else ""
-    other = (
-        f"The run opened no pull request, because one is already open from this branch: {address}\n\n"
-        "The run carries on only with a pull request the project's machine account opened onto `main`, and "
-        "this isn't one. Whoever opened it, CI and the preview wait for this push until the repository's "
-        "owner sends a review of its new head commit that approves it or whose first line is `/preview`, "
-        "so read its new commits first."
-    )
-    stopped = (
-        "The run was stopped before it could say whether a pull request was opened, so look for one from "
-        f"`{branch_of(number)}` before opening another. The run failed, so the owner is told. {link}"
-    )
-    table: dict[tuple[str, str, str], tuple[str, bool]] = {
-        # `open` didn't run, for work that isn't finished, or ran with no token.
-        ("skipped", "", "no"): (link, False),
-        ("success", NONE, "no"): (link, False),
-        ("success", OPENED, "yes"): (
-            f"The run opened a pull request for it: {address}\n\n{CI_AND_PREVIEW}",
-            False,
-        ),
-        (
-            "success",
-            FOUND,
-            "yes",
-        ): (f"The run's pull request for that branch was already open: {address}\n\n{CI_AND_PREVIEW}", False),
-        ("success", OTHER, "yes"): (other, False),
-        ("failure", "", "no"): (
-            f"The pull request couldn't be opened. The run failed, so the owner is told. {look} {link}",
-            True,
-        ),
-        ("cancelled", "", "no"): (stopped, True),
-    }
-    found = table.get((env["OPEN_RESULT"], env["PR_STATE"], given))
-    if found is None and (pr or env["PR_STATE"]):
-        raise UndescribedPullError("What the job that opens the pull request said doesn't add up.")
-    if found is None:
-        raise UndescribedError("What the job that opens the pull request said doesn't add up.")
-    if address and report["outcome"] != "fixed":
-        raise UndescribedError("A pull request was given for work that doesn't open one.")
-    return found
-
-
-def comment_body(number: int, repo: str) -> tuple[str, bool]:
-    """The comment, and whether the run should show red once it is posted."""
-    env = {name: os.environ.get(name, "") for name in COMMENT_INPUTS}
-    if env["WITHHELD"]:
-        return f"{NOTICE}\n\n{WITHHELD}", True
-    if reason := env["REFUSED"]:
-        # This script's own words, but handed on by a job that held the agent's data: escaped as the
-        # summary is.
-        said = agent_issue.defused(escaped(one_line(reason, 500)), repo)
-        words = f"The agent's work was checked before it was pushed, and refused: {said} Nothing was pushed."
-        return f"{NOTICE}\n\n{words}", True
-    if env["STARTED"] == "no":
-        words = (
-            "The fix job failed before the agent started. Nothing was pushed. A maintainer can add the label "
-            f"`{LABEL}` again once the run has been looked at."
-        )
-        return f"{NOTICE}\n\n{words}", env["FIX_RESULT"] == "success"
-    if env["PUSHED"] in ("yes", "no"):
-        report = agent_issue.parsed(env["REPORT"])
-        known = (*OUTCOMES, STOPPED)
-        if not isinstance(report, dict) or set(report) != set(REPORT_SCHEMA["properties"]):
-            raise UndescribedError("The report isn't one `push` gives.")
-        if report["outcome"] not in known or not all(isinstance(v, str) for v in report.values()):
-            raise UndescribedError("The report isn't one `push` gives.")
-        stopped = report["outcome"] == STOPPED
-        if env["ENDED"] not in ((LIMIT, ERROR) if stopped else (REPORTED,)):
-            raise UndescribedError("How the session ended doesn't go with the report `push` gives.")
-        # An error ends the session early, and the owner is told. The time limit is the run working as
-        # designed.
-        red = stopped and env["ENDED"] == ERROR
-        if env["PUSHED"] == "yes":
-            ran = handed_skills(env["SKILLS_RUN"], UndescribedError)
-            opening = f"{pushed_lines(number, report, env)}\n\n{skills_lines(ran)}"
-            closing, unopened = closing_lines(number, repo, report, env)
-            return framed(opening, report, closing, repo), red or unopened
-        if report["outcome"] == "cannot_reproduce":
-            opening = (
-                "The agent couldn't make a test fail for the reason the issue gives, so it stopped. "
-                "Nothing was pushed, and no branch was made or changed."
-            )
-            closing = ""
-        elif stopped and env["ENDED"] == LIMIT:
-            opening = (
-                "The agent's session reached the run's time limit before the agent gave its report, and the "
-                f"agent committed nothing. Nothing was pushed. A maintainer can add the label `{LABEL}` "
-                "again to start over."
-            )
-            closing = ""
-        elif stopped:
-            # Claude Code started, but the session ended in an error before the agent gave its report,
-            # and nothing was committed.
-            opening = (
-                "The agent's session ended without a report, and the agent committed nothing. Nothing was "
-                f"pushed. The run failed, so the owner is told. A maintainer can add the label `{LABEL}` "
-                "again once the run has been looked at."
-            )
-            closing = ""
-        elif report["outcome"] == "needs_answer":
-            opening = (
-                "The agent needs an answer before it can go on. Nothing was pushed, and no branch was made "
-                f"or changed. A maintainer can add the label `{LABEL}` again once it is answered."
-            )
-            closing = ""
-        else:
-            raise UndescribedError("Nothing was pushed for an outcome that pushes.")
-        return framed(opening, report, closing, repo), red
-    if env["FIX_RESULT"] == "cancelled":
-        words = (
-            f"This run was cancelled. Nothing was pushed. A maintainer can add the label `{LABEL}` again to "
-            "try again."
-        )
-        return f"{NOTICE}\n\n{words}", False
-    fix, pushing = (RESULT_WORDS.get(env[name], "didn't run") for name in ("FIX_RESULT", "PUSH_RESULT"))
-    words = (
-        f"The run ended before the agent's work could be checked and pushed: the job that ran the agent "
-        f"{fix}, and the job that pushes {pushing}. Nothing was pushed. A maintainer can add the label "
-        f"`{LABEL}` again once the run has been looked at."
-    )
-    return f"{NOTICE}\n\n{words}", env["FIX_RESULT"] == env["PUSH_RESULT"] == "success"
-
-
-# Where `escaped` puts a zero-width space, as `agent_issue.defused` does for a mention: after every `@`,
-# inside `://`, and before the digit of `#N` or `GH-N` and the dot of a `www.` that no letter or digit
-# comes before.
-UNLINKED = re.compile(
-    r"(?<=@)|(?<=:)(?=//)|(?<=#)(?=\d)|(?i:(?<=gh-)(?=\d))|(?i:(?<=" + NO_WORD_BEFORE + r"www)(?=\.))"
-)
-
-
-def unlinked(text_: str) -> str:
-    """The text with a zero-width space inside every `@`, `://`, `www.` that no letter or digit comes
-    before, `#` before a digit and `GH-` before a digit, so GitHub makes no mention, address, email link
-    or reference to an issue of this repository from them. Inside a code span it shows nothing."""
-    return UNLINKED.sub("\u200b", text_)
-
-
-def escaped(summary: str) -> str:
-    """The summary with a backslash before every backslash, `[`, `]` and `<`, so no link, image,
-    reference definition, autolink or HTML tag can form, and then `unlinked`."""
-    return unlinked(re.sub(r"([\\\[\]<])", r"\\\1", summary))
-
-
-def blockquote(text_: str) -> str:
-    return "\n".join(f"> {line}" if line.strip() else ">" for line in text_.split("\n"))
-
-
-def framed(
-    opening: str,
-    report: dict[str, str],
-    closing: str,
-    repo: str,
-    notice: str = NOTICE,
-    cut_note: str = agent_issue.CUT_NOTE,
-) -> str:
-    """The notice, the opening, the agent's summary and account of the review, each quoted under a line
-    of its own and cut to fit, its first test, and the closing.
-
-    The agent's words are quoted, so nothing in them can pass for this script's own lines. The summary
-    and the account share the room left: each gets all it needs when both fit, and otherwise an even
-    share, with what one doesn't need of its share going to the other. The test keeps its code span,
-    with references broken by `unlinked` and not by backslashes, which a code span would show. The
-    comment and the pull request's body are both made here, each with its own notice and note for a cut.
-    """
-    head = f"{notice}\n\n{opening}"
-    test = agent_issue.defused(unlinked(report["first_test"].replace("`", "")), repo)
-    tail = (f"\n\nThe test it wrote first: `{test}`" if test.strip() else "") + (
-        f"\n\n---\n\n{closing}" if closing else ""
-    )
-    tail += "\n"
-    parts = [
-        (f"\n\n{lead}\n\n", agent_issue.defused(escaped(agent_issue.cleaned(report[field])), repo))
-        for field, lead in PROSE.items()
-        if report[field]
-    ]
-    budget = agent_issue.POSTED_MAX_BYTES - len((head + "".join(lead for lead, _ in parts) + tail).encode())
-    assert budget > 2 * len(parts) * len(cut_note.encode()), "the agent's words must have room"
-    rooms = shares([len(blockquote(words).encode()) for _, words in parts], budget)
-    for (lead, words), room in zip(parts, rooms, strict=True):
-        cut = agent_issue.fitted(words, lambda t, room=room: len(blockquote(t).encode()) <= room, cut_note)
-        head += lead + blockquote(cut)
-    return head + tail
-
-
-def shares(sizes: list[int], budget: int) -> list[int]:
-    """The room each of `sizes` gets in `budget`: all it needs when that fits in an even share of what
-    is left, the smallest first, and that even share otherwise."""
-    rooms = [0] * len(sizes)
-    left = budget
-    for done, at in enumerate(sorted(range(len(sizes)), key=lambda each: sizes[each])):
-        rooms[at] = min(sizes[at], left // (len(sizes) - done))
-        left -= rooms[at]
-    return rooms
 
 
 def comment() -> None:
@@ -1213,16 +842,16 @@ def comment() -> None:
     repo = agent_issue.repository()
     fault = ""
     try:
-        body, red = comment_body(number, repo)
+        body, red = agent_words.comment_body(number, repo)
     # Whatever went wrong, the label still comes off, and the run shows red.
     except Exception as exc:
         fault = f"The run's results couldn't be made into a comment: {exc}"
-        body, red = f"{NOTICE}\n\n{UNDESCRIBED}", True
-        if isinstance(exc, UndescribedPullError):
-            body += f" {look_first(number)}"
+        body, red = f"{agent_words.NOTICE}\n\n{agent_words.UNDESCRIBED}", True
+        if isinstance(exc, agent_words.UndescribedPullError):
+            body += f" {agent_words.look_first(number)}"
     # The body about to be posted is read again, whatever it was made from.
     if shape := agent_issue.tripwire(body):
-        body, red = f"{NOTICE}\n\n{WITHHELD}", True
+        body, red = f"{agent_words.NOTICE}\n\n{agent_words.WITHHELD}", True
     shape = shape or os.environ.get("WITHHELD", "")
     assert len(body.encode()) <= agent_issue.POSTED_MAX_BYTES, "a comment must fit under GitHub's limit"
     faults = agent_issue.post_and_unlabel(number, body, LABEL)

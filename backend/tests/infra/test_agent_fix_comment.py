@@ -29,7 +29,7 @@ from tests.infra.agent_fix_support import (
     session,
     work_and_push,
 )
-from tests.infra.agent_runner_support import SHA, agent_issue, agent_rules
+from tests.infra.agent_runner_support import SHA, agent_issue, agent_rules, agent_words
 from tests.infra.gh_stand_in import Gh, method_of
 from tests.infra.support import set_step_env
 
@@ -66,7 +66,7 @@ def poster(gh: Gh, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setenv("GH_REPO", "example/site")
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-job")
-    for name in agent_fix.COMMENT_INPUTS:
+    for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
     return gh
 
@@ -587,7 +587,7 @@ LINKING = (
 
 def test_escaping_leaves_no_shape_that_links_refers_or_mentions() -> None:
     assert len(INTACT.findall(LINKING)) == 9
-    shown = agent_fix.escaped(LINKING)
+    shown = agent_words.escaped(LINKING)
     assert INTACT.search(shown) is None, shown
     assert shown.replace(ZW, "") == LINKING
 
@@ -595,9 +595,9 @@ def test_escaping_leaves_no_shape_that_links_refers_or_mentions() -> None:
 @pytest.mark.parametrize("before", ["_", "*", "~", "(", " ", "see_"])
 def test_escaping_breaks_www_after_anything_but_a_letter_or_a_digit(before: str) -> None:
     """GitHub makes a link of `www.` after an underscore, an asterisk, a tilde or a bracket as well."""
-    shown = agent_fix.escaped(f"{before}www.elsewhere.example")
+    shown = agent_words.escaped(f"{before}www.elsewhere.example")
     assert f"www{ZW}." in shown, shown
-    assert agent_fix.escaped("awww.example") == "awww.example"
+    assert agent_words.escaped("awww.example") == "awww.example"
 
 
 def test_the_summary_in_the_comment_links_and_refers_to_nothing(
@@ -617,7 +617,7 @@ def test_an_ordinary_summary_is_shown_as_it_was_given_but_for_the_escapes(
         "Changed frontend/src/map.ts so tests/test_x.py::test_name passes. "
         "Step 2 of 3 [the plan] took 40 seconds."
     )
-    assert agent_fix.escaped(summary) == summary.replace("[", "\\[").replace("]", "\\]")
+    assert agent_words.escaped(summary) == summary.replace("[", "\\[").replace("]", "\\]")
     status, body = body_of(poster, monkeypatch, capsys, summary)
     assert status == 0
     assert "> " + summary.replace("[", "\\[").replace("]", "\\]") in body
@@ -855,12 +855,12 @@ def test_a_credentials_shape_in_a_path_is_withheld_because_the_paths_are_read_wi
 def test_a_fix_job_that_failed_before_the_agent_started_is_red_only_if_the_job_said_success(
     monkeypatch: pytest.MonkeyPatch, fix_result: str, red: bool
 ) -> None:
-    for name in agent_fix.COMMENT_INPUTS:
+    for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("FIX_RESULT", fix_result)
     monkeypatch.setenv("PUSHED", "no")
     monkeypatch.setenv("STARTED", "no")
-    body, shown_red = agent_fix.comment_body(NUMBER, "example/site")
+    body, shown_red = agent_words.comment_body(NUMBER, "example/site")
     assert "The fix job failed before the agent started." in body
     assert shown_red is red
 

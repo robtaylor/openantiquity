@@ -69,6 +69,7 @@ import agent_api
 import agent_issue
 from agent_issue import AgentIssueError
 from agent_rules import (
+    BASE_BRANCH,
     BOT_EMAIL,
     BOT_NAME,
     COMMAND_MINUTES_MAX,
@@ -122,7 +123,7 @@ CLAUDE_CODE_VERSION = "2.1.337"
 PNPM_VERSION = "12.16.1"
 CLAUDE_CODE_PACKAGE = "@anthropic-ai/claude-code"
 # `main` as the agent's clone has it, and the branch the agent works on there.
-MAIN_BRANCH = "main"
+MAIN_BRANCH = BASE_BRANCH
 MAIN_REF = f"origin/{MAIN_BRANCH}"
 WORK_BRANCH = "agent-fix"
 # The folders under `$RUNNER_TEMP`: the session's own, which stays on the runner, and what `pack`

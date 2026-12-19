@@ -49,6 +49,8 @@ STEERING_NAME = re.compile(
     "(" + "|".join(re.escape(name.lower().removesuffix(".md")) for name in STEERING_NAMES) + r")(\..*)?\.md"
 )
 HANDOFFS_DIR = "docs/handoffs/"
+# The branch a run starts from, and the one its pull request goes into.
+BASE_BRANCH = "main"
 NOT_ASCII = "A commit changes a path with a character outside printable ASCII, which the agent may not."
 STEERING = (
     "A commit changes a file the agent may not touch: one whose name or folder starts with a dot, such "
@@ -72,6 +74,16 @@ PATH_RULE = (
 )
 
 
+def branch_of(number: int) -> str:
+    """The branch an issue's work is pushed to."""
+    return f"claude/issue-{number}"
+
+
+def handoff_of(number: int) -> str:
+    """The one handoff a run on the issue may write."""
+    return f"{HANDOFFS_DIR}issue-{number}-handoff.md"
+
+
 def forbidden_path(path: str, own_handoff: str) -> str | None:
     """Why the agent may not change `path`, or None. `own_handoff` is the one handoff it may change."""
     if not all(" " <= char <= "~" for char in path):
@@ -92,6 +104,9 @@ def forbidden_path(path: str, own_handoff: str) -> str | None:
 
 # What the agent says came of its work, and whether its commits may be pushed.
 OUTCOMES = {"fixed": True, "unfinished": True, "cannot_reproduce": False, "needs_answer": False}
+# The outcome `push` gives work from a session that ended before the agent gave a report.
+STOPPED = "stopped"
+assert STOPPED not in OUTCOMES, "the agent can't report the outcome `push` gives a session that stopped"
 REPORT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {

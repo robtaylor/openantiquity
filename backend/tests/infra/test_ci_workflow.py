@@ -53,7 +53,7 @@ from tests.infra.support import (
 
 NAME = "ci.yml"
 preview_pr = load_script(REPO_ROOT / "infra" / "preview_pr.py")
-agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
+agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 OWNER = "robtaylor"
 HEAD = "a" * 40
 OLDER = "b" * 40
@@ -493,7 +493,7 @@ def test_the_gate_compares_the_branches_with_the_prefix_of_the_fix_run_s_branch(
         )
     )
     assert compared == {"claude/"}
-    assert agent_fix.branch_of(12).startswith("claude/")
+    assert agent_rules.branch_of(12).startswith("claude/")
 
 
 def test_the_gate_s_command_is_the_previews_command() -> None:

@@ -923,8 +923,8 @@ def test_a_push_github_refuses_is_said(
 
 
 def test_the_branch_is_the_issues_own() -> None:
-    assert agent_fix.branch_of(12) == "claude/issue-12"
-    assert agent_fix.handoff_of(12) == "docs/handoffs/issue-12-handoff.md"
+    assert agent_rules.branch_of(12) == "claude/issue-12"
+    assert agent_rules.handoff_of(12) == "docs/handoffs/issue-12-handoff.md"
 
 
 # --- push: the fix pass's findings ----------------------------------------------------------------
