@@ -9,14 +9,15 @@ A record's page, and its card on a finding, say enough to judge the record witho
 ## Prerequisites
 
 - The owner's answers to "Open questions for the owner".
-- For the list entry's own words and photographs: Historic England's answer, which nobody has asked for yet.
+- For the list entry's own words as data, and for its photographs: Historic England's answer. The question is drafted in [Owner actions](owner-actions.md), WS6, and not sent.
 
 ## What exists (2026-11-13)
 
 - **What a record holds.** A record holds what its source's open data holds, and the whole row is kept in `records.raw`. For a listed building that is the name, the grade, the date it was listed, the date the entry was amended, a grid reference and the address of its list entry. `summary` is one phrase built from the grade, such as "Grade II listed building".
 - **What the open data leaves out.** Historic England's open data has no description, no address and no photographs for a list entry, only the link to it. This was tested on 2026-11-10 and is recorded in [Records in England](../sources/records-england.md).
 - **Where the rest is.** The list entry's page has an overview, the statutory address, the full description and photographs. That site answers a script with a refusal: the research met it on 2026-11-10, and on 2026-11-13 its terms page answered 403 the same way. The server can't read those pages, and nothing here should try to get round a publisher's refusal.
-- **What may be reused of that page is not established.** The government's API catalogue gives the Open Government Licence for the list's data service. Nothing read first-hand says the same of the description's text or of the photographs. Search results quote Historic England's page for people who add photographs to a list entry as saying they keep the copyright and that the images are "available for use under licence with an acknowledgement". That page couldn't be opened to check.
+- **What may be reused of that page.** The text may, and the photographs aren't settled. An official list entry's page, opened in a browser on 2026-12-19, ends with the statement that all its text is available under the Open Government Licence v3.0 except where otherwise stated, and that its maps may not be reproduced. That covers the statutory address and the text under "Details". It says nothing of the photographs people add. Search results quote Historic England's page for people who add photographs as saying they keep the copyright and that the images are "available for use under licence with an acknowledgement". That page couldn't be opened to check.
+- **No download carries that text.** Each National Heritage List file the ingest holds has the entry's number, name, grade, dates, link and grid reference and no more, and Historic England's data downloads page lists the same layers. So the words may be reused, and the only place to read them is a page that refuses a program. The first letter to Historic England in [Owner actions](owner-actions.md), WS6, asks for them as data.
 - **Open sources that know a list entry.** Wikidata records the list entry number on about 400,000 of its items, with a photograph on Wikimedia Commons and a Wikipedia article where they exist. The Wikidata loader here stores only the items that carry another identifier too, for joining records. Wikimedia Commons is already in the catalogue of sources the browser asks by place (`wikimedia-commons-geosearch`), with each file's licence and credit. Geograph has over 7 million photographs under CC BY-SA 2.0 and its API needs a key. Both are described in [Thematic sources and gazetteers](../sources/thematic-and-gazetteers.md).
 - **The card on a finding.** A linked record's card gives its category, type, source and licence, and the first three lines of its summary.
 
@@ -79,9 +80,9 @@ Commons' files near the record, marked as pictures of the place. Geograph's foll
 
 ### WS5 — Ask Historic England
 
-**Status:** Not started. The owner sends it.
+**Status:** Drafted, not sent. The owner sends it.
 
-The list descriptions, the statutory addresses and the photographs join the letter in [Owner actions](owner-actions.md).
+The list descriptions, the statutory addresses and the photographs are question 2 of the first draft to Historic England in [Owner actions](owner-actions.md), WS6, since 2026-12-19.
 
 **Exit criteria:** the letter is sent, and the answer is recorded in `docs/sources/records-england.md`.
 

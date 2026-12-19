@@ -22,7 +22,7 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren't registered, and the research looked at none of them.
 - WS4 Other keys and accounts: to do. None is needed for the first build.
 - WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner's reply, which gives the `User-Agent` ADS asked for, isn't sent.
-- WS6 to WS8 Historic England, the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.
+- WS6 to WS8 Historic England, the Portable Antiquities Scheme and local record offices in England: to do. No letter sent. WS6's first draft was revised on 2026-12-19 to ask for the words of a list entry.
 - WS9 Scotland, Wales, Northern Ireland and the islands: the letter to Historic Environment Scotland was sent on 2026-11-11. Awaiting a reply. The other letters in the workstream aren't sent.
 - WS10 to WS12: to do. No letter sent.
 - WS13 Browser checklist: to do.
@@ -268,25 +268,31 @@ With thanks,
 | Aerial photograph footprints | `link_only`, licence unstated | `live` | `open`, `bulk` |
 | NMP hand-drawn raster tiles | `open` to confirm | none until confirmed | `bulk`, re-tiled to Web Mercator |
 | SmartFrame thumbnails and Archive images | `link_only` | `deeplink` | As licensed |
+| A list entry's statutory address and the text under "Details" | `open`, by the page's own statement, with no download that carries them | `deeplink` to the list entry | `bulk` from an extract |
+| A list entry's photographs | `link_only`, licence unstated | `deeplink` to the list entry | As licensed |
 | Greater London HER (GLHER) | `link_only` | `deeplink`, home page only | Record-level `deeplink` or a licensed extract |
 
 The two reports disagreed on the NMP raster licence. The England report found it unconfirmed. The later completeness check read an ArcGIS item stating "(c) Historic England, 2023. This resource is licensed under the Open Government Licence 3.0", but read the metadata only and noted it may not be the service the first report tested. Ask anyway.
 
 **Meanwhile.** England's undesignated sites come from the ADS catalogue live, open local HERs and deep links, as Decision 0007 sets out.
 
-**Draft 1, open data request.** Contact: Heritage Information Partnerships or the Open Data team at Historic England, address to find.
+**Draft 1, open data request.** Contact: heritagelistenquiries@historicengland.org.uk, the address Historic England's data downloads page gives, read in a browser on 2026-12-19. Revised on 2026-12-19: it gives the site's address, says what of Historic England's open data the site already shows, asks for the words of a list entry as data, which [the plan to say more about a heritage record](say-more-about-a-heritage-record.md) waits on, and tells Historic England what ADS allowed on 2026-11-20 (WS5). The sentence in square brackets depends on ADS's answer to whether Historic England's consent is needed, and comes out if ADS says it isn't.
 
 ```text
-Subject: Open release of NRHE terrestrial records, aerial photo
-footprint licence and stable service names
+Subject: Open release of NRHE records, list entry descriptions, aerial
+photo footprint licence and stable service names
 
 Dear Historic England,
 
-I run OpenAntiquity, a free, non-commercial citizen-science map where
-volunteers aged 16 and over look for earthworks in national LIDAR and
-check them against existing records. Members' findings will be
-published under CC BY 4.0. To tell someone in England whether a feature is
-already known, I need a national index of undesignated records.
+I run OpenAntiquity (openantiquity.org), a free, non-commercial
+citizen-science map where volunteers aged 16 and over look for
+earthworks in national LIDAR and check them against existing records.
+Members' findings are published under CC BY 4.0. The map already shows
+your open data under the Open Government Licence: the National Heritage
+List layers and the aerial investigation mapping. Two things are
+missing. One is a national index of undesignated records, so that
+someone in England can tell whether a feature is already known. The
+other is the words that say what a list entry is.
 
 1. NRHE extract. Your NRHE to HERs licensing page says terrestrial NRHE
    records and their spatial data are issued under the Open Government
@@ -297,15 +303,31 @@ already known, I need a national index of undesignated records.
    identifier. A release without descriptions would still help if
    third-party quotations prevent their release. Could you also tell
    me which HERs have completed the transfer?
-2. Aerial photograph footprints. What licence and attribution apply to
+   [The Archaeology Data Service has agreed that I may hold a copy of
+   the catalogue records of the NRHE and Excavation Index snapshots it
+   holds, under its Terms of Use and Access, for not-for-profit
+   research. Are you content with that, as their depositor? A current
+   extract from you would serve people better than a snapshot of
+   uncertain date.]
+2. List entries. Each official list entry's page says its text is
+   available under the Open Government Licence v3.0, except where
+   otherwise stated. The open data layers carry an entry's name, grade,
+   dates and link, and not its statutory address or the text under
+   "Details". Could those two be added to the Open Data Hub layers, or
+   supplied as an extract keyed on the list entry number? I would show
+   them beside the record, credited to you and linked to the entry.
+   The List's pages refuse a program, and I won't try to get round
+   that. What licence applies to the photographs on a list entry,
+   those added by members of the public among them?
+3. Aerial photograph footprints. What licence and attribution apply to
    the footprint layers you serve publicly, and may they be cached and
    shown in a third-party map? The same question applies to the
    SmartFrame thumbnails.
-3. NMP raster tiles. May I re-tile the hand-drawn NMP raster to Web
+4. NMP raster tiles. May I re-tile the hand-drawn NMP raster to Web
    Mercator on my own servers?
-4. Stable names. Several services carry dates in their names. Could you
+5. Stable names. Several services carry dates in their names. Could you
    provide stable addresses or redirecting aliases?
-5. Could you publish a lookup from legacy HOB UIDs to the new Research
+6. Could you publish a lookup from legacy HOB UIDs to the new Research
    Record references?
 
 I'll attribute as you specify, show each dataset's date, link every
