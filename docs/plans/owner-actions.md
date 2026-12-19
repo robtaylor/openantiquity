@@ -1,6 +1,6 @@
 # Plan — Owner actions: permissions, letters and accounts
 
-**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter was answered on 2026-11-20, and the owner's reply to that answer isn't sent. One of WS9's letters is sent and awaits a reply, and WS20 has one check left. Everything else is to do.
+**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter was answered on 2026-11-20 and the owner has replied. The first of WS6's three letters went on 2026-12-19, and one of WS9's is sent. Each awaits a reply. WS20 has one check left. Everything else is to do.
 
 ## Goal
 
@@ -21,8 +21,9 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`, and the three names have pointed at the site on Fly since 2026-11-12.
 - WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren't registered, and the research looked at none of them.
 - WS4 Other keys and accounts: to do. None is needed for the first build.
-- WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner's reply, which gives the `User-Agent` ADS asked for, isn't sent.
-- WS6 to WS8 Historic England, the Portable Antiquities Scheme and local record offices in England: to do. No letter sent. WS6's first draft was revised on 2026-12-19 to ask for the words of a list entry.
+- WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner has replied, as recorded on 2026-12-19, and the ADS rows of the source catalogue aren't updated.
+- WS6 Historic England: the first of three letters, revised to ask for the words of a list entry as data, was sent on 2026-12-19 and awaits a reply. The other two aren't sent.
+- WS7 and WS8 the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.
 - WS9 Scotland, Wales, Northern Ireland and the islands: the letter to Historic Environment Scotland was sent on 2026-11-11. Awaiting a reply. The other letters in the workstream aren't sent.
 - WS10 to WS12: to do. No letter sent.
 - WS13 Browser checklist: to do.
@@ -150,7 +151,7 @@ These need a person's details, so the research didn't create them.
 
 ### WS5 — Archaeology Data Service
 
-**Status:** In progress. Sent on 2026-11-11. ADS answered every question on 2026-11-20. The owner's reply isn't sent, and the source catalogue's ADS rows aren't updated.
+**Status:** In progress. Sent on 2026-11-11. ADS answered every question on 2026-11-20, and the owner has replied, as recorded on 2026-12-19. The source catalogue's ADS rows aren't updated.
 
 **Contact.** ADS Helpdesk, help@archaeologydataservice.ac.uk, the address the research found on the ADS Deposit Agreement page. The research also named a contact form at https://archaeologydataservice.ac.uk/contact/.
 
@@ -178,7 +179,9 @@ ADS said yes on 2026-11-20 for the NRHE, the Excavation Index, the Grey Literatu
 - **f.** Donations or grants that only cover hosting are within "not-for-profit teaching and research".
 - **g, link checks.** ADS asked whether the challenge is met on the pages or on DOIs, and offered to allow-list a static address, with its IPv6 address if the server has one.
 
-**Still to do.** The owner's reply isn't sent. ADS is waiting for the `User-Agent` string, for which addresses meet the challenge, and for a static address if the allow-list is wanted. The letter left "[N]" for the working days within which a record is removed on request, and the reply has to give the number. It also has to ask the one thing answer b left open, whether Historic England's own consent is needed for the NRHE and the Excavation Index. No document records a fixed outbound address for the site, so the allow-list waits on one, or isn't needed if links are checked by DOI through DataCite. A server-side copy of the five collections is new work, and gets a plan before any code. Decision 0007 lets the catalogue move to bulk only with written permission, which this is for those five.
+**The reply.** The owner has replied, as recorded on 2026-12-19. The reply was drafted to give the `User-Agent` string, to say that the challenge is met on the archive's pages and not on DOIs, to give 5 working days for removing a record on request, and to ask the one thing answer b left open, whether Historic England's own consent is needed for the NRHE and the Excavation Index. Its text as sent isn't kept here. The letter to Historic England, WS6, says nothing of what ADS allowed.
+
+**Still to do.** No document records a fixed outbound address for the site, so the allow-list waits on one, or isn't needed if links are checked by DOI through DataCite. A server-side copy of the five collections is new work, and gets a plan before any code. Decision 0007 lets the catalogue move to bulk only with written permission, which this is for those five.
 
 **Draft.** Sent on 2026-11-11:
 
@@ -252,13 +255,13 @@ With thanks,
 **Exit criteria:**
 
 - ADS has answered questions a, b and e in writing, and the answer is recorded here. Met: ADS answered on 2026-11-20, and the answer was recorded here on 2026-12-19.
-- The owner's reply is sent, with the `User-Agent` string ADS asked for. Open.
+- The owner's reply is sent, with the `User-Agent` string ADS asked for. Met: the owner said on 2026-12-19 that it is sent.
 - The ADS rows in `docs/sources/` carry the reuse classes and access modes the answer gives. Open.
 - The reuse class and access mode of each ADS collection are set from that answer.
 
 ### WS6 — Historic England
 
-**Status:** To do. Three letters to three addresses.
+**Status:** In progress. The first of three letters was sent on 2026-12-19 and awaits a reply. The other two aren't sent.
 
 **What it unblocks.** England has no open national index of undesignated sites. The research found Historic England issues NRHE terrestrial records to HERs under OGL v3 but has no public OGL release. It also found aerial photograph footprint services with empty licence fields, and service names that carry dates and will break.
 
@@ -276,7 +279,7 @@ The two reports disagreed on the NMP raster licence. The England report found it
 
 **Meanwhile.** England's undesignated sites come from the ADS catalogue live, open local HERs and deep links, as Decision 0007 sets out.
 
-**Draft 1, open data request.** Contact: heritagelistenquiries@historicengland.org.uk, the address Historic England's data downloads page gives, read in a browser on 2026-12-19. Revised on 2026-12-19: it gives the site's address, says what of Historic England's open data the site already shows, asks for the words of a list entry as data, which [the plan to say more about a heritage record](say-more-about-a-heritage-record.md) waits on, and tells Historic England what ADS allowed on 2026-11-20 (WS5). The sentence in square brackets depends on ADS's answer to whether Historic England's consent is needed, and comes out if ADS says it isn't.
+**Draft 1, open data request.** Sent on 2026-12-19 from the draft below, to heritagelistenquiries@historicengland.org.uk, the address Historic England's data downloads page gives. The draft was revised that day: it gives the site's address, says what of Historic England's open data the site already shows, and asks for the words of a list entry as data, which [the plan to say more about a heritage record](say-more-about-a-heritage-record.md) waits on. A paragraph that told Historic England what ADS allowed on 2026-11-20 (WS5) was drafted and left out.
 
 ```text
 Subject: Open release of NRHE records, list entry descriptions, aerial
@@ -303,12 +306,6 @@ other is the words that say what a list entry is.
    identifier. A release without descriptions would still help if
    third-party quotations prevent their release. Could you also tell
    me which HERs have completed the transfer?
-   [The Archaeology Data Service has agreed that I may hold a copy of
-   the catalogue records of the NRHE and Excavation Index snapshots it
-   holds, under its Terms of Use and Access, for not-for-profit
-   research. Are you content with that, as their depositor? A current
-   extract from you would serve people better than a snapshot of
-   uncertain date.]
 2. List entries. Each official list entry's page says its text is
    available under the Open Government Licence v3.0, except where
    otherwise stated. The open data layers carry an entry's name, grade,

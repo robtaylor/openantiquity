@@ -9,7 +9,7 @@ A record's page, and its card on a finding, say enough to judge the record witho
 ## Prerequisites
 
 - The owner's answers to "Open questions for the owner".
-- For the list entry's own words as data, and for its photographs: Historic England's answer. The question is drafted in [Owner actions](owner-actions.md), WS6, and not sent.
+- For the list entry's own words as data, and for its photographs: Historic England's answer. The question went to Historic England on 2026-12-19, in the first letter of [Owner actions](owner-actions.md), WS6.
 
 ## What exists (2026-11-13)
 
@@ -80,9 +80,9 @@ Commons' files near the record, marked as pictures of the place. Geograph's foll
 
 ### WS5 — Ask Historic England
 
-**Status:** Drafted, not sent. The owner sends it.
+**Status:** Sent on 2026-12-19. Awaiting a reply.
 
-The list descriptions, the statutory addresses and the photographs are question 2 of the first draft to Historic England in [Owner actions](owner-actions.md), WS6, since 2026-12-19.
+The list descriptions, the statutory addresses and the photographs are question 2 of the first letter to Historic England in [Owner actions](owner-actions.md), WS6.
 
 **Exit criteria:** the letter is sent, and the answer is recorded in `docs/sources/records-england.md`.
 
@@ -90,7 +90,7 @@ The list descriptions, the statutory addresses and the photographs are question 
 
 - [ ] A record's page says every fact its source's open data gives.
 - [ ] A record with an openly licensed photograph shows it, credited.
-- [ ] Historic England has been asked for its list descriptions and photographs.
+- [x] Historic England has been asked for its list descriptions and photographs. Met on 2026-12-19, when the owner sent the letter.
 - [ ] All workstreams shipped or deferred to a successor plan.
 
 ## Decisions to write
