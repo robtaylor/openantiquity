@@ -52,6 +52,7 @@ COMMANDS = SUB_AGENTS + 1
 REPORT = {
     "outcome": "cannot_reproduce",
     "summary": "A scripted report from the session. Nothing was changed.",
+    "review": "",
     "first_test": "",
     "title": "Scripted, from the session",
 }
@@ -494,6 +495,13 @@ def main() -> int:
         faults = [] if status == 0 else [f"Claude Code ended with status {status}."]
         print(f"The session's log is {len(out)} bytes.")
         faults += log_faults(out)
+        # What `pack` would record of this log: both skills ran, and the denied third isn't one.
+        read = agent_runner.read_log(out)
+        print(f"  skills the fix run's own reading says ran: {read.skills_run}")
+        if read.skills_run != list(THE_TWO):
+            faults.append("The fix run's reading of the log doesn't say both skills ran.")
+        cost = agent_rules.session_cost(read.results)
+        print(f"  cost the fix run's own reading gives: {cost}")
         faults += request_faults(recorder.requests, proxy)
     for fault in faults:
         print(agent_runner.quoted(fault, "FAULT"))
