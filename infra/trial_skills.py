@@ -29,33 +29,14 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import agent_api
+import agent_rules
 import agent_runner
 
 SHOWN_HEADERS = ("anthropic-beta", "anthropic-version", "user-agent", "x-app")
-THE_TWO = ("simplify", "code-review")
-# Every bundled skill of Claude Code 2.1.337 but the two the fix run may call.
-OTHER_SKILLS = (
-    "deep-research",
-    "dataviz",
-    "update-config",
-    "verify",
-    "debug",
-    "batch",
-    "fewer-permission-prompts",
-    "doctor",
-    "loop",
-    "schedule",
-    "claude-api",
-    "workflow-authoring",
-    "run",
-    "run-skill-generator",
-    "plugin-authoring",
-)
+# The skills' names are the fix run's own, as are its flags and its environment below.
+THE_TWO = agent_rules.SKILLS
+OTHER_SKILLS = agent_rules.OTHER_SKILLS
 DENIED = "dataviz"
-# The sub-agent tool is asked for as `Agent`, and the init message names it `Task`.
-INIT_TOOLS = frozenset({*agent_runner.TOOLS, "Skill", "Task", agent_api.STRUCTURED})
-# Sub-agents then run one after another in the session's own turn, so the log holds one init message.
-EXTRA_ENVIRONMENT = (("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS", "1"),)
 PROMPT = "Run the scripted steps."
 NESTED = "NESTED: run the review."
 SUB_AGENTS = 4
@@ -300,19 +281,6 @@ class Recorder:
         return Handler
 
 
-def session_flags(turns: int) -> list[str]:
-    """The fix run's flags, with the two tools added and the session held to the two skills."""
-    flags = agent_runner.flags(turns)
-    values = {
-        "--tools": [*agent_runner.TOOLS, "Skill", "Agent"],
-        "--allowedTools": [*agent_runner.TOOLS, *(f"Skill({name})" for name in THE_TWO), "Agent"],
-        "--disallowedTools": [*agent_runner.DISALLOWED_TOOLS, *(f"Skill({name})" for name in OTHER_SKILLS)],
-    }
-    for name, value in values.items():
-        flags[flags.index(name) + 1] = ",".join(value)
-    return flags
-
-
 def shown(text: object, what: str) -> None:
     """Print something the session's side wrote, quoted as the fix run quotes it."""
     print(agent_runner.quoted(str(text), what))
@@ -374,9 +342,9 @@ def log_faults(data: bytes) -> list[str]:
         faults.append(f"The log holds {len(inits)} init messages, not one.")
     else:
         [init] = inits
-        tools = init.get("tools")
-        if not isinstance(tools, list) or set(tools) != INIT_TOOLS:
-            faults.append("The session's tools aren't the six, the two added and the schema's.")
+        # The fix run's own check of an init message, which its `check` and `push` both make.
+        if fault := agent_runner.init_fault(inits):
+            faults.append(fault)
         skills = init.get("skills")
         named = {str(skill) for skill in skills} if isinstance(skills, list) else set()
         known = {*THE_TWO, *OTHER_SKILLS}
@@ -494,7 +462,7 @@ def main() -> int:
             KEY, (agent_runner.MODEL,), agent_api.Upstream("127.0.0.1", recorder.port, tls=False)
         ) as proxy,
     ):
-        env = (*agent_runner.session_env(proxy.address), *EXTRA_ENVIRONMENT)
+        env = agent_runner.session_env(proxy.address)
         if local:
             # A laptop: no sandbox, so this says only that the script plays as written.
             binary, folder = Path(sys.argv[1]), Path(sys.argv[2])
@@ -504,7 +472,7 @@ def main() -> int:
                 name: os.environ[name] for name in ("PATH", "HOME", "TMPDIR", "LANG") if name in os.environ
             }
             done = subprocess.run(
-                [str(binary), *session_flags(TURNS)],
+                [str(binary), *agent_runner.flags(TURNS)],
                 input=PROMPT.encode(),
                 capture_output=True,
                 cwd=folder,
@@ -515,7 +483,7 @@ def main() -> int:
             status, out = done.returncode, done.stdout
         else:
             ended = agent_runner.boxed(
-                [agent_runner.CLAUDE, *session_flags(TURNS)],
+                [agent_runner.CLAUDE, *agent_runner.flags(TURNS)],
                 env=env,
                 limit=LIMIT_SECONDS,
                 stdin=PROMPT.encode(),
