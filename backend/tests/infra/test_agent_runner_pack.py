@@ -12,10 +12,12 @@ from typing import Any
 import pytest
 
 from tests.infra.agent_runner_support import (
+    FIX_SKILLS,
     FIX_TOOLS,
     PY,
     SHA,
     agent_runner,
+    fix_init,
     git,
     home_fixture,
     lines,
@@ -48,7 +50,7 @@ def test_the_log_is_read_in_one_pass_for_its_inits_its_results_and_each_tools_re
     other = {"type": "tool_use", "id": "toolu_2", "name": "Read", "input": {}}
     log = agent_runner.read_log(
         lines(
-            init(tools=FIX_TOOLS),
+            fix_init(),
             b"not json",
             b"[1, 2]",
             b"\xff\xfe",
@@ -74,7 +76,7 @@ def test_the_log_is_read_in_one_pass_for_its_inits_its_results_and_each_tools_re
         )
     )
     assert log.count == 6
-    assert log.inits == [init(tools=FIX_TOOLS)]
+    assert log.inits == [fix_init()]
     assert [result["subtype"] for result in log.results] == ["error_max_turns", "success"]
     assert log.report == {"outcome": "fixed"}
     assert log.outputs_of("Bash") == ["a"]
@@ -95,16 +97,19 @@ def test_a_log_with_neither_an_init_nor_a_result_has_no_session() -> None:
 
 
 def test_the_sessions_set_up_is_read_from_its_one_init() -> None:
-    one = agent_runner.read_log(lines(init(tools=FIX_TOOLS, extra="x")))
+    one = agent_runner.read_log(lines(fix_init(extra="x")))
     assert agent_runner.session_of(one) == {
         "tools": FIX_TOOLS,
         "mcp_servers": [],
         "permissionMode": "default",
+        "skills": FIX_SKILLS,
     }
     two = agent_runner.read_log(lines(init(), init()))
-    assert agent_runner.session_of(two) == {"tools": None, "mcp_servers": None, "permissionMode": None}
+    assert agent_runner.session_of(two) == agent_runner.NO_ONE_INIT
+    assert set(agent_runner.NO_ONE_INIT) == {"tools", "mcp_servers", "permissionMode", "skills"}
+    assert set(agent_runner.NO_ONE_INIT.values()) == {None}
     none = agent_runner.read_log(lines({"type": "result"}))
-    assert agent_runner.session_of(none) == {"tools": None, "mcp_servers": None, "permissionMode": None}
+    assert agent_runner.session_of(none) == agent_runner.NO_ONE_INIT
 
 
 # --- pack -----------------------------------------------------------------------------------------
@@ -153,7 +158,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
     report = {"outcome": "fixed", "summary": "Done.", "first_test": ""}
     write_log(
         tmp_path,
-        [init(tools=FIX_TOOLS), {"type": "result", "subtype": "success", "structured_output": report}],
+        [fix_init(), {"type": "result", "subtype": "success", "structured_output": report}],
         note="returned",
     )
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
@@ -166,7 +171,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
     )
     assert record_of(tmp_path) == {
         "report": report,
-        "session": {"tools": FIX_TOOLS, "mcp_servers": [], "permissionMode": "default"},
+        "session": {"tools": FIX_TOOLS, "mcp_servers": [], "permissionMode": "default", "skills": FIX_SKILLS},
         "ended": "reported",
     }
     hooks = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
@@ -205,7 +210,7 @@ def test_pack_reads_no_more_of_the_bundle_than_one_byte_past_the_cap(
     (work / "b.txt").write_text("b\n" * 1000)
     git(work, "add", "b.txt")
     git(work, "commit", "-q", "-m", "More")
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     assert (out_of(tmp_path) / "work.bundle").stat().st_size == 51
@@ -221,7 +226,7 @@ def test_pack_reads_no_more_of_the_bundle_than_one_byte_past_the_cap(
         ),
         pytest.param(
             [{"type": "result", "structured_output": {}}],
-            {"tools": None, "mcp_servers": None, "permissionMode": None},
+            agent_runner.NO_ONE_INIT,
             "limit",
             id="no init",
         ),
@@ -258,7 +263,7 @@ def test_pack_with_no_commit_to_start_from_records_that_the_agent_never_started(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     make_work(home)
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     monkeypatch.delenv("SHA", raising=False)
     status, printed = run(monkeypatch, capsys, ["pack"])
     assert status == 0, printed
@@ -285,7 +290,7 @@ def test_pack_with_no_user_agent_records_that_the_agent_never_started(
 def test_pack_with_no_clone_records_that_the_agent_never_started(
     machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 0, printed
     assert record_of(tmp_path) == {"report": None, "session": None, "ended": None}
@@ -303,7 +308,7 @@ def test_a_count_of_commits_that_isnt_digits_is_a_plain_error(
     count: str,
 ) -> None:
     (home / "work" / ".git").mkdir(parents=True)
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     script = tmp_path / "count.py"
     script.write_text(f"import sys\nsys.stdout.write({count!r})\n")
     machine.programs[agent_runner.GIT] = [PY, str(script)]
@@ -320,38 +325,34 @@ SUCCESS = {"type": "result", "subtype": "success", "is_error": False, "structure
 @pytest.mark.parametrize(
     ("messages", "note", "ended"),
     [
-        pytest.param([init(tools=FIX_TOOLS), SUCCESS], "returned", "reported", id="reported"),
+        pytest.param([fix_init(), SUCCESS], "returned", "reported", id="reported"),
+        pytest.param([fix_init(), SUCCESS], None, "reported", id="reported, step ended before it said"),
         pytest.param(
-            [init(tools=FIX_TOOLS), SUCCESS], None, "reported", id="reported, step ended before it said"
-        ),
-        pytest.param(
-            [init(tools=FIX_TOOLS), {**SUCCESS, "subtype": "error_max_turns"}],
+            [fix_init(), {**SUCCESS, "subtype": "error_max_turns"}],
             "returned",
             "error",
             id="a result that isn't a success",
         ),
         pytest.param(
-            [init(tools=FIX_TOOLS), {**SUCCESS, "is_error": True}],
+            [fix_init(), {**SUCCESS, "is_error": True}],
             "returned",
             "error",
             id="a success that is an error",
         ),
         pytest.param(
-            [init(tools=FIX_TOOLS), {**SUCCESS, "structured_output": None}],
+            [fix_init(), {**SUCCESS, "structured_output": None}],
             "returned",
             "error",
             id="no report",
         ),
+        pytest.param([fix_init(), fix_init(), SUCCESS], "returned", "error", id="two inits"),
+        pytest.param([fix_init()], "returned", "error", id="no result"),
+        pytest.param([fix_init()], "limit", "limit", id="ran out of time"),
+        pytest.param([fix_init()], "fault", "error", id="a fault and no result"),
+        pytest.param([fix_init(), SUCCESS], "fault", "error", id="a fault outranks a report"),
+        pytest.param([fix_init()], None, "limit", id="step ended before it could say"),
         pytest.param(
-            [init(tools=FIX_TOOLS), init(tools=FIX_TOOLS), SUCCESS], "returned", "error", id="two inits"
-        ),
-        pytest.param([init(tools=FIX_TOOLS)], "returned", "error", id="no result"),
-        pytest.param([init(tools=FIX_TOOLS)], "limit", "limit", id="ran out of time"),
-        pytest.param([init(tools=FIX_TOOLS)], "fault", "error", id="a fault and no result"),
-        pytest.param([init(tools=FIX_TOOLS), SUCCESS], "fault", "error", id="a fault outranks a report"),
-        pytest.param([init(tools=FIX_TOOLS)], None, "limit", id="step ended before it could say"),
-        pytest.param(
-            [init(tools=FIX_TOOLS), {**SUCCESS, "subtype": "error_during_execution"}],
+            [fix_init(), {**SUCCESS, "subtype": "error_during_execution"}],
             "limit",
             "limit",
             id="ran out of time with a result",
@@ -390,7 +391,7 @@ def test_pack_stops_a_unit_left_running_and_then_packs_the_work(
     (home / "work" / "b.txt").write_text("b\n")
     git(home / "work", "add", "b.txt")
     git(home / "work", "commit", "-q", "-m", "More")
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     machine.lingering = ["agent-fix-77-3.service"]
     machine.left = ["4242"]
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
@@ -418,7 +419,7 @@ def test_pack_waits_for_a_process_that_goes_a_moment_after_its_unit_is_stopped(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     sha = make_work(home)
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     machine.lingering = ["agent-fix-77-3.service"]
     machine.left = ["4242"]
     machine.goes_after = 1
@@ -437,7 +438,7 @@ def test_pack_raises_and_writes_no_record_when_a_process_of_the_agents_wont_go(
 ) -> None:
     monkeypatch.setattr(agent_runner, "PACK_WAIT_SECONDS", 0.5)
     make_work(home)
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     machine.lingering = ["agent-fix-77-3.service"]
     machine.left = ["4242"]
     machine.goes_after = None
@@ -461,7 +462,7 @@ def test_pack_writes_no_record_when_the_agents_commits_cant_be_bundled(
     (work / "b.txt").write_text("b\n")
     git(work, "add", "b.txt")
     git(work, "commit", "-q", "-m", "More")
-    write_log(tmp_path, [init(tools=FIX_TOOLS), SUCCESS], note="returned")
+    write_log(tmp_path, [fix_init(), SUCCESS], note="returned")
     # The bundle is read back with `head`, which fails here.
     script = tmp_path / "fails.py"
     script.write_text("import sys\nsys.exit(3)\n")
@@ -480,7 +481,7 @@ def test_pack_ignores_a_listed_name_that_isnt_one_of_its_units(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     sha = make_work(home)
-    write_log(tmp_path, [init(tools=FIX_TOOLS)])
+    write_log(tmp_path, [fix_init()])
     machine.lingering = ["agent-fix-x.service", "##[error]odd"]
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed

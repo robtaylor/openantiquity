@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 from tests.infra.agent_runner_support import (
+    FIX_SKILLS,
     FIX_TOOLS,
     PY,
     SHA,
@@ -657,7 +658,7 @@ def test_claude_codes_flags_are_these() -> None:
         "--settings",
         '{"includeCoAuthoredBy":false}',
         "--tools",
-        "Read,Grep,Glob,Edit,Write,Bash",
+        "Read,Grep,Glob,Edit,Write,Bash,Skill,Agent",
         "--strict-mcp-config",
         "--permission-mode",
         "default",
@@ -665,9 +666,14 @@ def test_claude_codes_flags_are_these() -> None:
         "none",
         "--no-session-persistence",
         "--allowedTools",
-        "Read,Grep,Glob,Edit,Write,Bash",
+        (
+            "Read,Grep,Glob,Edit,Write,Bash,Agent,"
+            "Skill(simplify),Skill(simplify *),Skill(code-review),Skill(code-review *)"
+        ),
         "--disallowedTools",
-        "NotebookEdit,WebFetch,WebSearch",
+        # Each other skill is denied by name, in both forms the documentation gives.
+        "NotebookEdit,WebFetch,WebSearch,"
+        + ",".join(f"Skill({name}),Skill({name} *)" for name in agent_rules.OTHER_SKILLS),
         "--json-schema",
         json.dumps(agent_rules.REPORT_SCHEMA, separators=(",", ":")),
     ]
@@ -676,6 +682,27 @@ def test_claude_codes_flags_are_these() -> None:
 
 
 def test_the_tools_are_named_once() -> None:
-    assert agent_runner.TOOLS == ("Read", "Grep", "Glob", "Edit", "Write", "Bash")
-    assert {*agent_runner.TOOLS, "StructuredOutput"} == agent_runner.SESSION_TOOLS
+    assert agent_runner.TOOLS == ("Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent")
+    # The init message names the sub-agent tool `Task`, and `--json-schema` adds the report's.
     assert sorted(agent_runner.SESSION_TOOLS) == FIX_TOOLS
+
+
+def test_the_rules_name_every_skill_the_pinned_version_offers() -> None:
+    """Allowing two skills doesn't keep the model from the rest, so every other one needs its deny
+    rule. A session with a key is offered sixteen, and one that is signed in `schedule` too."""
+    assert frozenset({*FIX_SKILLS, "schedule"}) == agent_rules.KNOWN_SKILLS
+    assert set(agent_rules.OTHER_SKILLS) == agent_rules.KNOWN_SKILLS - {"simplify", "code-review"}
+
+
+def test_sub_agents_run_in_the_sessions_turn_and_never_in_the_background() -> None:
+    """A sub-agent that ends after the session's turn wakes the session, and each wake writes one more
+    init message and one more result to the log, which `pack` reads for one of each."""
+    assert dict(agent_runner.SESSION_ENVIRONMENT)["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+
+
+def test_one_command_may_run_as_long_as_the_prompt_says_and_no_longer_than_the_session() -> None:
+    """With background commands off, a suite runs in the foreground. Claude Code ends a command at ten
+    minutes unless this is set, and the backend's whole suite takes 14 in the sandbox."""
+    limit = int(dict(agent_runner.SESSION_ENVIRONMENT)["BASH_MAX_TIMEOUT_MS"])
+    assert limit == agent_rules.COMMAND_MINUTES_MAX * 60 * 1000
+    assert 14 * 60 * 1000 < limit < agent_runner.SESSION_LIMIT_SECONDS * 1000

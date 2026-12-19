@@ -19,6 +19,7 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
+    init,
     load_script,
     load_workflow,
     local_machine,
@@ -34,7 +35,34 @@ agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 agent_probe = load_script(REPO_ROOT / "infra" / "agent_probe.py")
 
-FIX_TOOLS = ["Bash", "Edit", "Glob", "Grep", "Read", "StructuredOutput", "Write"]
+# The tools a fix run's init message names: it calls the sub-agent tool `Task`.
+FIX_TOOLS = ["Bash", "Edit", "Glob", "Grep", "Read", "Skill", "StructuredOutput", "Task", "Write"]
+# The skills the init message of a session with a key named at Claude Code 2.1.337, in its order.
+FIX_SKILLS = [
+    "deep-research",
+    "dataviz",
+    "update-config",
+    "verify",
+    "debug",
+    "code-review",
+    "simplify",
+    "batch",
+    "fewer-permission-prompts",
+    "doctor",
+    "loop",
+    "claude-api",
+    "workflow-authoring",
+    "run",
+    "run-skill-generator",
+    "plugin-authoring",
+]
+
+
+def fix_init(**changes: Any) -> dict[str, Any]:
+    """A fix run's init message, locked down as the workflow asks, with `changes` made to it."""
+    return init(**({"tools": FIX_TOOLS, "skills": FIX_SKILLS} | changes))
+
+
 SHA = "0123456789abcdef0123456789abcdef01234567"
 PY = sys.executable
 

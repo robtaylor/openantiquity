@@ -1,8 +1,9 @@
 """What the fix run's agent is told, and what its work is held to.
 
-`infra/agent_runner.py` gives the agent `PROMPT` and the report's schema, and compares
-`INSTALL_INPUTS` before it installs. `infra/agent_fix.py push` holds the agent's commits to the
-same rules: the name and address they carry, the paths they may touch, and the report's shape. The
+`infra/agent_runner.py` gives the agent `PROMPT` and the report's schema, compares `INSTALL_INPUTS`
+before it installs, and writes the session's skill rules from `SKILLS` and `OTHER_SKILLS`.
+`infra/agent_fix.py push` holds the agent's work to the same rules: the name and address its commits
+carry, the paths they may touch, the report's shape, and the skills the session was offered. The
 prompt is written from the constants `push` checks, so the two can't come apart.
 
 Nothing here starts a process or opens a file. Standard library only.
@@ -123,6 +124,64 @@ REPORT_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+# --- the skills ---------------------------------------------------------------------------------
+
+# The two skills of Claude Code's that the session may call: the first tidies a change, the second
+# reviews it.
+SKILLS = ("simplify", "code-review")
+# Every other skill the pinned Claude Code bundles. Allowing two skills doesn't keep the model from
+# the rest, so `agent_runner.flags` denies each of these by name. A session with a key isn't offered
+# `schedule`, and one that is signed in is. When the pinned version changes, read its skills again
+# from an init message: one this list lacks has no deny rule, and `skills_fault` refuses the session.
+# The list is of the skills an init message names and no more: version 2.1.337 also ran `init` and
+# `review` through the Skill tool, which no init message lists as a skill and no rule here denies.
+OTHER_SKILLS = (
+    "deep-research",
+    "dataviz",
+    "update-config",
+    "verify",
+    "debug",
+    "batch",
+    "fewer-permission-prompts",
+    "doctor",
+    "loop",
+    "schedule",
+    "claude-api",
+    "workflow-authoring",
+    "run",
+    "run-skill-generator",
+    "plugin-authoring",
+)
+KNOWN_SKILLS = frozenset({*SKILLS, *OTHER_SKILLS})
+# The level the review runs at. On the session's model `low` skips test files and doesn't read the
+# rules in CLAUDE.md, and `high` is the same recipe as this one.
+REVIEW_LEVEL = "medium"
+# The longest one command of the session's may run, which the prompt tells it and Claude Code holds
+# it to. The backend's whole suite takes 14 minutes in the sandbox.
+COMMAND_MINUTES_MAX = 30
+# A skill's name as it may be printed. The init message that lists them is the agent's side's, and
+# the job's log is public.
+SKILL_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+
+
+def skills_fault(skills: object) -> str | None:
+    """Why a session whose init message listed `skills` wasn't held to the two, or None.
+
+    The message lists every skill the session was offered, denied or not, so this asks whether a rule
+    names each one. It names a stray skill only when the name is safe to print.
+    """
+    if not isinstance(skills, list) or not all(isinstance(skill, str) for skill in skills):
+        return "The session's skills aren't a list of names, so what it could call can't be read."
+    if stray := [skill for skill in skills if skill not in KNOWN_SKILLS]:
+        named = (
+            f"the skill {stray[0]}"
+            if SKILL_NAME.fullmatch(stray[0])
+            else "a skill whose name can't be printed"
+        )
+        return f"The session was offered {named}, which no rule of the workflow's allows or denies."
+    return None
+
+
 # --- the prompt ---------------------------------------------------------------------------------
 
 # What a commit message may not hold, which `agent_fix.NOTIFYING` refuses, with an example of each, and
@@ -170,6 +229,23 @@ and say so in your report.
 3. Make the change, and run the test until it passes. Commit.
 4. Run the suites CLAUDE.md names that cover what you touched, with its lint and type checks, \
 and fix what they find. Commit as you go.
+5. Have the change simplified. Call the Skill tool with the skill "{SKILLS[0]}", on everything \
+this branch changes since origin/main, which git diff origin/main...HEAD shows. Fix what it \
+raises.
+6. Have the change reviewed. Start one sub-agent with the Agent tool, of the type \
+general-purpose. Tell it to call the Skill tool with the skill "{SKILLS[1]}" and the arguments \
+"{REVIEW_LEVEL}", on everything this branch changes since origin/main, to change no file, and \
+to give you every finding the review raises, word for word. Don't call that skill yourself: \
+its findings wouldn't reach you. Fix what it raises, with a failing test first where one can \
+be written.
+
+Commit what each of steps 5 and 6 changes. When both are done, run step 4's suites once more \
+if either changed a file, and commit what that mends. If this branch changes no code since \
+origin/main, skip both. Otherwise the work isn't finished until both are done. Call no other \
+skill.
+
+No command can run in the background here, so give a long one, such as a whole suite, a timeout \
+of up to {COMMAND_MINUTES_MAX} minutes.
 
 The network is closed to you. Only this machine answers, the database among it, so no package \
 or page can be fetched, and a command that tries waits until its own timeout. The packages the \
@@ -202,8 +278,9 @@ Give your report through the schema:
 "cannot_reproduce" when no test fails for the reason the issue gives, and "needs_answer" when \
 someone must answer a question first.
 - summary: Markdown, in British English, under 600 words. Say what you found, what you changed \
-and what the suites said. Don't mention anyone with @, don't repeat personal details from the \
-issue, and never quote a password, token or key.
+and what the suites said. When the change was reviewed, say what the review raised, what you \
+fixed of it, and what you left and why. Don't mention anyone with @, don't repeat personal \
+details from the issue, and never quote a password, token or key.
 - first_test: the test you wrote first, as its file and its name, or empty when you wrote none.
 - title: when the outcome is "fixed", a title for the pull request: one line under 70 characters \
 that says what the change does, in British English, with no issue number, address, link or \

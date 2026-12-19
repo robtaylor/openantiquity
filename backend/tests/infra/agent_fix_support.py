@@ -17,9 +17,15 @@ from typing import Any
 
 import pytest
 
-from tests.infra.agent_runner_support import FIX_TOOLS, agent_fix, agent_rules, agent_runner, git
+from tests.infra.agent_runner_support import (
+    agent_fix,
+    agent_rules,
+    agent_runner,
+    fix_init,
+    git,
+)
 from tests.infra.gh_stand_in import Gh
-from tests.infra.support import assert_no_runner_commands, init, local_machine, set_step_env
+from tests.infra.support import assert_no_runner_commands, local_machine, set_step_env
 from tests.infra.test_agent_issue import result
 
 NUMBER = 7
@@ -62,7 +68,7 @@ def report(outcome: str = "fixed", **changes: Any) -> dict[str, Any]:
 
 def session(**changes: Any) -> list[dict[str, Any]]:
     """A fix run's init message, locked down as the workflow asks, with `changes`."""
-    return [init(**({"tools": FIX_TOOLS} | changes))]
+    return [fix_init(**changes)]
 
 
 def commit(where: Path, files: dict[str, str | None], message: str = "A change") -> str:

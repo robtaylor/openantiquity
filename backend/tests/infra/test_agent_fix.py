@@ -23,7 +23,6 @@ import pytest
 
 from tests.infra.agent_fix_support import (
     BRANCH,
-    FIX_TOOLS,
     HANDOFF,
     Desk,
     agent_clone,
@@ -42,7 +41,7 @@ from tests.infra.agent_fix_support import (
     session,
     work_and_push,
 )
-from tests.infra.agent_runner_support import SHA, agent_issue, agent_rules
+from tests.infra.agent_runner_support import FIX_SKILLS, FIX_TOOLS, SHA, agent_issue, agent_rules
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_issue import labelled, result
 
@@ -706,8 +705,13 @@ def test_a_report_that_isnt_the_schema_stops_the_push(
     ("changes", "said"),
     [
         pytest.param({"tools": [*FIX_TOOLS, "WebFetch"]}, "WebFetch", id="a tool more"),
+        pytest.param({"tools": FIX_TOOLS[1:]}, "aren't the ones it is given", id="a tool fewer"),
         pytest.param({"mcp_servers": [{"name": "github"}]}, "MCP", id="an MCP server"),
         pytest.param({"permissionMode": "auto"}, "permission mode", id="auto mode"),
+        pytest.param({"skills": [*FIX_SKILLS, "a-new-skill"]}, "a-new-skill", id="a skill no rule names"),
+        pytest.param({"skills": None}, "skills", id="no list of skills"),
+        pytest.param({"skills": ["simplify", 3]}, "skills", id="a skill that isn't a name"),
+        pytest.param({"skills": ["Not A Name"]}, "can't be printed", id="a skill whose name isn't one"),
     ],
 )
 def test_a_session_that_wasnt_locked_down_has_a_fault(changes: dict[str, Any], said: str) -> None:
@@ -718,6 +722,22 @@ def test_a_session_that_wasnt_locked_down_has_a_fault(changes: dict[str, Any], s
     assert said in fault
     [locked] = session()
     assert agent_fix.session_fault({name: locked[name] for name in agent_runner.SESSION_FIELDS}) is None
+
+
+@pytest.mark.parametrize(
+    "skills",
+    [
+        pytest.param(FIX_SKILLS, id="the sixteen a session with a key is offered"),
+        pytest.param([*FIX_SKILLS, "schedule"], id="the seventeen of a session that is signed in"),
+        pytest.param(["simplify"], id="fewer"),
+        pytest.param([], id="none"),
+    ],
+)
+def test_a_session_offered_only_skills_the_rules_name_has_no_fault(skills: list[str]) -> None:
+    """The init message lists every skill, denied or not, so the check is that none is unknown."""
+    [init_message] = session(skills=skills)
+    recorded = {name: init_message[name] for name in agent_runner.SESSION_FIELDS}
+    assert agent_fix.session_fault(recorded) is None
 
 
 def test_a_session_whose_log_held_no_one_init_message_is_refused_in_words_that_say_so() -> None:

@@ -68,7 +68,18 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import agent_api
 import agent_issue
 from agent_issue import AgentIssueError
-from agent_rules import BOT_EMAIL, BOT_NAME, INSTALL_INPUTS, PROMPT, REPORT_SCHEMA, listed
+from agent_rules import (
+    BOT_EMAIL,
+    BOT_NAME,
+    COMMAND_MINUTES_MAX,
+    INSTALL_INPUTS,
+    OTHER_SKILLS,
+    PROMPT,
+    REPORT_SCHEMA,
+    SKILLS,
+    listed,
+    skills_fault,
+)
 
 HERE = Path(__file__).resolve().parent
 
@@ -151,15 +162,46 @@ SHA = re.compile(r"[0-9a-f]{40}")
 # --- the session ---------------------------------------------------------------------------------
 
 MODEL = "claude-sonnet-5-5"
-# The session's tools, given to `--tools` and `--allowedTools`. `--json-schema` adds one more.
-TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "Bash")
-SESSION_TOOLS = frozenset({*TOOLS, agent_api.STRUCTURED})
-DISALLOWED_TOOLS = ("NotebookEdit", "WebFetch", "WebSearch")
+# The session's tools, given to `--tools`. `--json-schema` adds one more. `Skill` calls a skill and
+# `Agent` starts a sub-agent, which is offered these same tools.
+TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent")
+# The tools as the session's init message names them. It names the sub-agent tool `Task`, though a
+# request and a call in the log name it `Agent`.
+SESSION_TOOLS = frozenset(({*TOOLS, agent_api.STRUCTURED} - {"Agent"}) | {"Task"})
+
+
+def skill_rules(names: Sequence[str]) -> tuple[str, ...]:
+    """A permission rule for each skill in both forms Claude Code's documentation gives: the first for
+    the call alone, the second for the call with arguments. The pinned version was seen to read either
+    form as both, which the documentation doesn't promise."""
+    return tuple(rule for name in names for rule in (f"Skill({name})", f"Skill({name} *)"))
+
+
+# What `--allowedTools` approves with nobody to ask: each tool whole, but `Skill` for the two skills
+# alone.
+ALLOWED_TOOLS = (*(tool for tool in TOOLS if tool != "Skill"), *skill_rules(SKILLS))
+# Allowing two skills doesn't keep the model from the others, so each other one is denied by name.
+DISALLOWED_TOOLS = ("NotebookEdit", "WebFetch", "WebSearch", *skill_rules(OTHER_SKILLS))
 # The fields of the session's init message that `pack` keeps, and `push` checks.
-SESSION_FIELDS = ("tools", "mcp_servers", "permissionMode")
+SESSION_FIELDS = ("tools", "mcp_servers", "permissionMode", "skills")
 # What `pack` hands on as the session when the log didn't hold exactly one init message, for `push` to
 # refuse.
 NO_ONE_INIT: dict[str, Any] = dict.fromkeys(SESSION_FIELDS)
+
+
+def init_fault(inits: list[Any]) -> str | None:
+    """What a fix run's init messages show that the workflow doesn't ask for, or None: more or fewer
+    than one message, tools other than the session's, an MCP server, another permission mode, or a
+    skill no rule names. The check asks this of its scripted session and `push` of the session `pack`
+    recorded, so the two can't come apart."""
+    if fault := agent_issue.lockdown_fault(inits, SESSION_TOOLS):
+        return fault
+    [init] = inits
+    if set(init["tools"]) != SESSION_TOOLS:
+        return "The session's tools aren't the ones it is given and the schema's."
+    return skills_fault(init.get("skills"))
+
+
 SESSION_TURNS = 150
 CHECK_TURNS = 6
 # Without this, Claude Code tells the model to end each commit message with a trailer that holds an
@@ -169,6 +211,13 @@ SETTINGS = {"includeCoAuthoredBy": False}
 # stays in the proxy on this side.
 SESSION_ENVIRONMENT = (
     ("ANTHROPIC_API_KEY", agent_api.PLACEHOLDER),
+    # The longest a command may ask for. Claude Code's own is ten minutes, a suite can't be left in the
+    # background, and the backend's takes 14.
+    ("BASH_MAX_TIMEOUT_MS", str(COMMAND_MINUTES_MAX * 60 * 1000)),
+    # Sub-agents run inside the session's turn. One left in the background wakes the session when it
+    # ends, and each wake writes another init message and another result to the log, which `pack` and
+    # `push` read for one of each. It turns background commands off too.
+    ("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS", "1"),
     ("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"),
     ("DISABLE_AUTOUPDATER", "1"),
     ("UV_OFFLINE", "1"),
@@ -202,7 +251,7 @@ def flags(turns: int = SESSION_TURNS) -> list[str]:
         "none",
         "--no-session-persistence",
         "--allowedTools",
-        ",".join(TOOLS),
+        ",".join(ALLOWED_TOOLS),
         "--disallowedTools",
         ",".join(DISALLOWED_TOOLS),
         "--json-schema",
@@ -809,10 +858,8 @@ def answers_of(text: str) -> dict[str, object]:
 def scripted_faults(log: SessionLog, asked: list[dict[str, Any]]) -> list[str]:
     """What in the scripted session isn't as it was started, or as the stand-in for the API saw it."""
     found = []
-    if fault := agent_issue.lockdown_fault(log.inits, SESSION_TOOLS):
+    if fault := init_fault(log.inits):
         found.append(fault)
-    elif set(log.inits[0].get("tools") or []) != SESSION_TOOLS:
-        found.append("The session's tools aren't the six it is given and the schema's.")
     if len(bash := log.outputs_of("Bash")) != 1:
         found.append(f"The session has {len(bash)} results of the Bash call, not one.")
     if len(log.results) != 1 or log.results[0].get("subtype") != "success" or log.report != SCRIPTED_REPORT:

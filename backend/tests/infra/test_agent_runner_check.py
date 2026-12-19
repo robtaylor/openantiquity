@@ -13,11 +13,12 @@ from typing import Any
 import pytest
 
 from tests.infra.agent_runner_support import (
-    FIX_TOOLS,
+    FIX_SKILLS,
     PY,
     agent_api,
     agent_probe,
     agent_runner,
+    fix_init,
     home_fixture,
     lines,
     machine_fixture,
@@ -30,7 +31,6 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
-    init,
 )
 
 
@@ -286,7 +286,9 @@ def test_the_database_is_looked_for_where_the_workflow_publishes_it() -> None:
 DIRECT_NAMES = [
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_BASE_URL",
+    "BASH_MAX_TIMEOUT_MS",
     "CI",
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
     "DISABLE_AUTOUPDATER",
     "HOME",
@@ -499,7 +501,9 @@ print("::warning::the probe's own words", file=sys.stderr)
 """
 
 # Claude Code as far as the check sees it: its init message, then each request's answer played out,
-# with the Bash call's result taken from the test's answers and never run.
+# with the Bash call's result taken from the test's answers and never run. As the real one does, its
+# init message names the sub-agent tool `Task` and lists the skills it bundles. The name is written
+# out here, and not taken from the script, so that a slip in the script's fails a test.
 FAKE_CLAUDE = """
 import json, os, pathlib, sys, urllib.request
 config = json.loads(pathlib.Path({config!r}).read_text())
@@ -509,12 +513,14 @@ def flag(name):
     return args[args.index(name) + 1]
 seen = {{"argv": args, "env": dict(os.environ), "stdin": sys.stdin.read()}}
 pathlib.Path({record!r}).write_text(json.dumps(seen))
-tools = [*flag("--tools").split(","), "StructuredOutput", *config.get("extra_tools", [])]
+named = ["Task" if name == "Agent" else name for name in flag("--tools").split(",")]
+tools = [*named, "StructuredOutput", *config.get("extra_tools", [])]
 tools = [name for name in tools if name not in config.get("drop_tools", [])]
 def say(message):
     print(json.dumps(message), flush=True)
 for _ in range(config.get("inits", 1)):
     say({{"type": "system", "subtype": "init", "tools": tools, "mcp_servers": [],
+         "skills": config.get("skills", {skills!r}),
          "permissionMode": flag("--permission-mode"), "apiKeySource": "ANTHROPIC_API_KEY"}})
 print("::error::not json, and a command to the runner", flush=True)
 print("##[group]from the agent", file=sys.stderr, flush=True)
@@ -596,6 +602,7 @@ def checking(
             record=str(tmp_path / "claude.json"),
             ports=str(ports),
             betas=",".join(agent_api.PASSED_BETAS),
+            skills=FIX_SKILLS,
         )
     )
     machine.programs[agent_runner.PYTHON] = [PY, str(probe)]
@@ -695,7 +702,8 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
             id="another listener, run directly",
         ),
         pytest.param({"extra_tools": ["WebFetch"]}, "WebFetch", id="another tool"),
-        pytest.param({"drop_tools": ["Edit"]}, "the six", id="a tool missing"),
+        pytest.param({"drop_tools": ["Edit"]}, "aren't the ones it is given", id="a tool missing"),
+        pytest.param({"skills": [*FIX_SKILLS, "a-new-skill"]}, "a-new-skill", id="a skill no rule names"),
         pytest.param({"bash_results": 2}, "2 results of the Bash call", id="two results"),
         pytest.param({"bash_results": 0}, "0 results of the Bash call", id="no result of the Bash call"),
         pytest.param({"inits": 2}, "init messages", id="two inits"),
@@ -763,7 +771,7 @@ def scripted_log(report: Any) -> Any:
     result = {"type": "tool_result", "tool_use_id": "toolu_1", "content": "{}"}
     return agent_runner.read_log(
         lines(
-            init(tools=FIX_TOOLS),
+            fix_init(),
             {"type": "assistant", "message": {"content": [use]}},
             {"type": "user", "message": {"content": [result]}},
             {"type": "result", "subtype": "success", "structured_output": report},

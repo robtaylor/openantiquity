@@ -96,6 +96,65 @@ def test_the_prompt_says_what_the_work_must_not_touch_and_how_commits_are_writte
     assert "${{" not in prompt
 
 
+def test_the_prompt_orders_both_skills_after_the_suites_and_before_the_report() -> None:
+    prompt = " ".join(agent_rules.PROMPT.split())
+    order = [
+        "Run the suites CLAUDE.md names",
+        'Call the Skill tool with the skill "simplify", on everything this branch changes since origin/main',
+        "Have the change reviewed.",
+        "Commit what each of steps 5 and 6 changes.",
+        "When both are done, run step 4's suites once more if either changed a file",
+        "If this branch changes no code since origin/main, skip both.",
+        "the work isn't finished until both are done",
+        "Give your report through the schema",
+    ]
+    places = [prompt.index(words) for words in order]
+    assert places == sorted(places)
+    assert "what the review raised, what you fixed of it, and what you left and why" in prompt
+
+
+def test_the_prompt_has_one_sub_agent_run_the_review_and_names_no_other_skill() -> None:
+    """A review the session calls itself can put its findings in the session's report tool, where the
+    session never sees them. A sub-agent isn't offered that tool, and neither is a fork it starts."""
+    prompt = " ".join(agent_rules.PROMPT.split())
+    for words in (
+        "Start one sub-agent with the Agent tool, of the type general-purpose.",
+        (
+            'Tell it to call the Skill tool with the skill "code-review" and the arguments "medium", '
+            "on everything this branch changes since origin/main, to change no file"
+        ),
+        "every finding the review raises, word for word",
+        "Don't call that skill yourself",
+        "with a failing test first where one can be written",
+        "Call no other skill",
+    ):
+        assert words in prompt, words
+    for name in agent_rules.OTHER_SKILLS:
+        assert f'"{name}"' not in prompt, name
+
+
+def test_the_prompt_doesnt_say_every_other_skill_is_refused() -> None:
+    """The deny rules name the skills the init message lists. Claude Code 2.1.337 also ran `init` and
+    `review` through the Skill tool, which no list names, so the prompt promises nothing of them."""
+    assert "refused" not in agent_rules.PROMPT.split("Call no other skill")[1].split("\n\n")[0]
+
+
+def test_the_prompt_has_the_suites_run_once_after_the_skills_and_not_after_each() -> None:
+    """The backend's whole suite takes 14 minutes in the sandbox, and the session has 40."""
+    prompt = " ".join(agent_rules.PROMPT.split())
+    assert "After each of steps 5 and 6" not in prompt
+    assert prompt.count("run step 4's suites once more") == 1
+
+
+def test_the_prompt_says_how_long_one_command_may_take() -> None:
+    prompt = " ".join(agent_rules.PROMPT.split())
+    assert agent_rules.COMMAND_MINUTES_MAX == 30
+    assert (
+        "No command can run in the background here, so give a long one, such as a whole suite, a "
+        "timeout of up to 30 minutes."
+    ) in prompt
+
+
 def test_the_prompt_says_the_network_is_closed_and_the_end_to_end_suite_cant_run() -> None:
     prompt = " ".join(agent_rules.PROMPT.split())
     assert "The network is closed" in prompt

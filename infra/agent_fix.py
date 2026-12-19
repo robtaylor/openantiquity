@@ -75,7 +75,6 @@ from agent_runner import (
     REPORT_NAME,
     REPORTED,
     SESSION_FIELDS,
-    SESSION_TOOLS,
     SHA,
     github_remote,
 )
@@ -417,7 +416,7 @@ def session_fault(session: dict[str, Any] | None) -> str | None:
         return None
     if session == agent_runner.NO_ONE_INIT:
         return "The session's log didn't hold exactly one init message, so what it could do can't be read."
-    return agent_issue.lockdown_fault([{"type": "system", "subtype": "init", **session}], SESSION_TOOLS)
+    return agent_runner.init_fault([{"type": "system", "subtype": "init", **session}])
 
 
 def checked_commit(sha: str, parent: str, number: int) -> set[str]:
