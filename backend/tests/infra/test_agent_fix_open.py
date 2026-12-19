@@ -109,7 +109,10 @@ def test_a_stopped_session_has_an_empty_title() -> None:
 
 
 def test_a_title_passes_as_it_was_given() -> None:
-    assert agent_fix.titled("Make the map wait for its style", NUMBER) == "Make the map wait for its style"
+    assert (
+        agent_fix.titled("Make the map wait for its style", NUMBER, "fix")
+        == "Make the map wait for its style"
+    )
 
 
 @pytest.mark.parametrize(
@@ -126,7 +129,7 @@ def test_a_title_passes_as_it_was_given() -> None:
 )
 def test_a_title_holding_a_shape_a_commit_message_may_not_hold_is_replaced(title: str) -> None:
     assert agent_fix.notifying(title) is not None, "each case is one `NOTIFYING` refuses"
-    assert agent_fix.titled(title, NUMBER) == FALLBACK
+    assert agent_fix.titled(title, NUMBER, "fix") == FALLBACK
 
 
 @pytest.mark.parametrize(
@@ -139,12 +142,12 @@ def test_a_title_holding_a_shape_a_commit_message_may_not_hold_is_replaced(title
 )
 def test_a_title_that_notifies_once_normalised_is_replaced(title: str) -> None:
     assert agent_fix.notifying(title) is None, "the shape shows only in the NFKC form"
-    assert agent_fix.titled(title, NUMBER) == FALLBACK
+    assert agent_fix.titled(title, NUMBER, "fix") == FALLBACK
 
 
 @pytest.mark.parametrize("title", ["", "   ", ZW + ZW, "<!-- a comment -->", "\n\n"])
 def test_a_blank_title_is_replaced(title: str) -> None:
-    assert agent_fix.titled(title, NUMBER) == FALLBACK
+    assert agent_fix.titled(title, NUMBER, "fix") == FALLBACK
 
 
 def test_a_title_cut_into_a_shape_falls_back() -> None:
@@ -152,7 +155,7 @@ def test_a_title_cut_into_a_shape_falls_back() -> None:
     given = "x" * 97 + " #12a"
     assert agent_fix.notifying(given) is None
     kept = agent_fix.shaped_report(report(title=given))["title"]
-    assert agent_fix.titled(kept, NUMBER) == FALLBACK
+    assert agent_fix.titled(kept, NUMBER, "fix") == FALLBACK
 
 
 # --- the pull request's body ----------------------------------------------------------------------
@@ -174,7 +177,9 @@ SIMPLIFIED_AND_REVIEWED = f"{OF_ITS_RUN} {SIMPLIFIED} {REVIEWED}"
 
 
 def body_of(ran: list[str] | None = None, **changes: Any) -> str:
-    return agent_words.pull_request_body(NUMBER, REPO, report(**changes), BOTH if ran is None else ran)
+    return agent_words.pull_request_body(
+        NUMBER, REPO, report(**changes), BOTH if ran is None else ran, "fix", None
+    )
 
 
 def unquoted(body: str) -> list[str]:
@@ -204,7 +209,7 @@ def test_the_body_quotes_the_summary_exactly_as_the_comment_does() -> None:
     summary = "See [x](https://e.example) and #3 and @someone.\n<b>bold</b>"
     shaped = report(summary=summary)
     comment = agent_words.framed("Opening.", shaped, "", REPO)
-    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None)
     quoted = [line for line in comment.splitlines() if line.startswith(">")]
     assert quoted
     assert [line for line in body.splitlines() if line.startswith(">")] == quoted
@@ -305,7 +310,7 @@ def test_the_body_says_from_the_log_whether_the_work_was_simplified_and_reviewed
 def test_the_body_quotes_the_account_of_the_review_as_the_comment_does() -> None:
     shaped = report(summary="Done.", review="See [x](https://e.example) and #3 and @someone.")
     comment = agent_words.framed("Opening.", shaped, "", REPO)
-    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None)
     account = "The agent's own account of the review follows. Nothing has checked it."
     assert f"{account}\n\n> See \\[x\\]" in body
     assert [line for line in body.splitlines() if line.startswith(">")] == [
@@ -373,6 +378,7 @@ def opener(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
         "GITHUB_OUTPUT": str(stand_in.folder / "github_output"),
         "GH_REPO": REPO,
         "GH_TOKEN": TOKEN,
+        "KIND": "fix",
         "PUSHED": "yes",
         "BRANCH": BRANCH,
         "REPORT": json.dumps(agent_fix.shaped_report(report())),
@@ -453,7 +459,9 @@ def test_it_opens_the_pull_request_as_the_token_asking_who_it_is_first(
         "title": "Make the map wait for its style",
         "head": BRANCH,
         "base": "main",
-        "body": agent_words.pull_request_body(NUMBER, REPO, agent_fix.shaped_report(report()), BOTH),
+        "body": agent_words.pull_request_body(
+            NUMBER, REPO, agent_fix.shaped_report(report()), BOTH, "fix", None
+        ),
         "draft": False,
     }
     # Nothing of the report is in any argument.
@@ -779,6 +787,8 @@ def poster(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-job")
     for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
+    # What the gate decided: a fix run.
+    monkeypatch.setenv("KIND", "fix")
     return stand_in
 
 
@@ -812,9 +822,10 @@ def test_a_pull_request_someone_else_opened_is_named_and_said_to_wait_for_a_revi
     assert f"The run opened no pull request, because one is already open from this branch: {URL}" in body
     assert (
         "The run carries on only with a pull request the project's machine account opened onto `main`, and "
-        "this isn't one. Whoever opened it, CI and the preview wait for this push until the repository's "
-        "owner sends a review of its new head commit that approves it or whose first line is `/preview`, "
-        "so read its new commits first."
+        "this isn't one. Its title and description are its opener's and not the agent's, so read them "
+        "too: a description can close an issue when the pull request lands. Whoever opened it, CI and the "
+        "preview wait for this push until the repository's owner sends a review of its new head commit that "
+        "approves it or whose first line is `/preview`, so read its new commits first."
     ) in body
     assert "didn't open" not in body
     assert CI_AND_PREVIEW not in body

@@ -68,6 +68,8 @@ def poster(gh: Gh, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-job")
     for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
+    # What the gate decided: a fix run unless a test says otherwise.
+    monkeypatch.setenv("KIND", "fix")
     return gh
 
 
@@ -480,6 +482,7 @@ def test_the_schema_is_the_reports() -> None:
     assert agent_rules.REPORT_SCHEMA["required"] == ["outcome", "summary", "review", "first_test", "title"]
     assert agent_rules.REPORT_SCHEMA["properties"]["outcome"]["enum"] == [
         "fixed",
+        "plan",
         "unfinished",
         "cannot_reproduce",
         "needs_answer",
@@ -857,6 +860,7 @@ def test_a_fix_job_that_failed_before_the_agent_started_is_red_only_if_the_job_s
 ) -> None:
     for name in agent_words.COMMENT_INPUTS:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("KIND", "fix")
     monkeypatch.setenv("FIX_RESULT", fix_result)
     monkeypatch.setenv("PUSHED", "no")
     monkeypatch.setenv("STARTED", "no")

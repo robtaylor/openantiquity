@@ -34,6 +34,7 @@ from tests.infra.agent_fix_support import (
     desk_template_fixture,
     gh_fixture,
     git,
+    one_plan,
     pack,
     push,
     report,
@@ -77,15 +78,21 @@ def one_fix(work: Path) -> None:
 
 
 def branch_outputs(
-    desk: Desk, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    desk: Desk,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    kind: str = "fix",
+    status: int = 0,
 ) -> dict[str, str]:
-    """Run `branch` and give what it wrote to `$GITHUB_OUTPUT`, which is all it wrote there."""
+    """Run `branch` for a run of `kind`, check it ended with `status`, and give what it wrote to
+    `$GITHUB_OUTPUT`, which is all it wrote there."""
     if desk.output.exists():
         desk.output.unlink()
-    status, out, err = run(monkeypatch, capsys, ["branch", "--remote", str(desk.origin)])
-    assert status == 0, err
+    done, out, err = run(monkeypatch, capsys, ["branch", "--remote", str(desk.origin)], KIND=kind)
+    assert done == status, err
     outputs = desk.outputs()
-    assert out == f"The agent works on {outputs['ref']} at {outputs['sha']}.\n"
+    if status == 0:
+        assert out == f"The agent works on {outputs['ref']} at {outputs['sha']}.\n"
     return outputs
 
 
@@ -130,7 +137,11 @@ def write_brief(
     capsys: pytest.CaptureFixture[str],
     ref: str = "main",
     handoff: bool = False,
+    kind: str = "fix",
+    status: int = 0,
 ) -> tuple[str, dict[str, str], datetime, datetime]:
+    """Write the brief for a run of `kind` on `ref`, check it ended with `status`, and give the brief,
+    what it printed, and the times around it. A brief that fails gives nothing but the times."""
     (gh.folder / "events.json").write_text(json.dumps([labelled(LABELLED_AT, "agent:fix")]))
     (gh.folder / "comments.json").write_text("[]")
     monkeypatch.setenv("FAKE_GH_EVENTS", str(gh.folder / "events.json"))
@@ -139,9 +150,11 @@ def write_brief(
         monkeypatch.setenv("FAKE_GH_CONTENTS", "yes")
     out = desk.root / "brief" / "issue.md"
     before = datetime.now(UTC).replace(microsecond=0)
-    status, printed, err = run(monkeypatch, capsys, ["brief", "--out", str(out)], REF=ref, SHA=SHA)
+    done, printed, err = run(monkeypatch, capsys, ["brief", "--out", str(out)], REF=ref, SHA=SHA, KIND=kind)
     after = datetime.now(UTC)
-    assert status == 0, err
+    assert done == status, err
+    if status != 0:
+        return "", {}, before, after
     return out.read_text(), brief_said(printed), before, after
 
 
@@ -1224,7 +1237,11 @@ def test_unfinished_work_says_whether_its_handoff_is_there(
 def test_an_outcome_that_pushes_never_says_nothing_was_pushed(
     desk: Desk, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], outcome: str
 ) -> None:
-    status, outputs, printed = work_and_push(desk, monkeypatch, capsys, one_fix, report(outcome))
+    # A plan is finished in a plan run alone, which changes documents alone.
+    if outcome == "plan":
+        monkeypatch.setenv("KIND", "plan")
+    change = one_plan if outcome == "plan" else one_fix
+    status, outputs, printed = work_and_push(desk, monkeypatch, capsys, change, report(outcome))
     assert status == 0, printed
     assert outputs["pushed"] == ("yes" if agent_rules.OUTCOMES[outcome] else "no")
 

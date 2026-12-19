@@ -7,6 +7,7 @@
 """Choose the fix run's branch, brief its agent, check and push its work, open its pull request, and
 say what happened.
 
+    python3 infra/agent_fix.py kind
     python3 infra/agent_fix.py branch
     python3 infra/agent_fix.py brief [--out PATH] [--deliver]
     python3 infra/agent_fix.py push
@@ -18,13 +19,21 @@ say what happened.
 sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label agent:fix`.
 `docs/architecture/issue-agent.md` says what each does and why.
 
-- `branch` writes `ref=claude/issue-N` when GitHub has that branch, and `ref=main`
-  otherwise, and `sha=` the commit GitHub has for it, to `$GITHUB_OUTPUT`.
+- `kind` runs in the gate, before any session starts, and writes `kind=` to `$GITHUB_OUTPUT`:
+  `plan` on an issue labelled `enhancement` when no pull request from `claude/issue-N-plan`
+  has landed on `main`, `build:P` once pull request P has, and `fix` otherwise. It writes
+  `stale:P` when the plan has landed but `claude/issue-N` holds work from before it: no agent
+  starts, and the comment says why. Every later job is given that answer in `KIND`, never asks
+  GitHub again, and refuses any value that isn't a run it does.
+- `branch` writes `ref=` the run's branch when GitHub has it, `claude/issue-N-plan` for a
+  plan run and `claude/issue-N` otherwise, and `ref=main` when it hasn't, and `sha=` the
+  commit GitHub has for it, to `$GITHUB_OUTPUT`.
 - `brief` writes the issue for the agent, with its deadline and whether a handoff is on
   the branch, asked of GitHub at `SHA`, and prints one line about it. With `--deliver`
   it puts the file in the agent's clone, through a unit's standard input.
 - `push` runs on a fresh runner. It reads the work from `$RUNNER_TEMP/agent-fix-in`
-  as a stranger's data, checks it, and pushes it to `claude/issue-N` alone. It
+  as a stranger's data, checks it, and pushes it to the run's branch alone, holding a plan
+  run's to documents. It
   writes `pushed=` and what was pushed, `refused=` and why, or `withheld=` and a
   credential's shape, to `$GITHUB_OUTPUT`. Beside the report it writes `ended=`, how
   the session ended, and `skills_run=`, which of the two skills the session's log shows
@@ -55,6 +64,7 @@ import re
 import subprocess
 import sys
 import unicodedata
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -66,16 +76,25 @@ import agent_issue
 import agent_rules
 import agent_runner
 import agent_words
+import ci_changes
 from agent_issue import AgentIssueError
 from agent_rules import (
     BASE_BRANCH,
     BOT_EMAIL,
     BOT_NAME,
+    BUILD,
+    DOCS_NAV,
+    ENHANCEMENT,
+    FIX,
     OUTCOMES,
+    PLAN,
     REPORT_SCHEMA,
     STOPPED,
-    branch_of,
+    finished_outcome,
     handoff_of,
+    outcome_fits,
+    plan_branch_of,
+    work_branch,
 )
 from agent_runner import (
     BUNDLE_MAX_BYTES,
@@ -104,6 +123,10 @@ HEAD_REF = "refs/agent-fix/head"
 WORK_REF = "refs/agent-fix/work"
 
 # What `push` lets through.
+PLAN_PATHS = (
+    "A plan run's commit changes a file that isn't a document. A plan run may change Markdown files "
+    f"under docs/ or at the top of the repository, and {DOCS_NAV}, and nothing else."
+)
 COMMITS_MAX = 40
 CHANGED_FILES_MAX = 200
 OBJECTS_MAX_BYTES = 100 * 1024 * 1024
@@ -144,7 +167,7 @@ NOTIFYING = (
 # `open` starts `gh` by the path GitHub's runner image has it at, so nothing on `PATH` stands in for it.
 GH = "/usr/bin/gh"
 # The environment `open` reads, from `push`'s outputs, beside the token and the repository.
-OPEN_INPUTS = ("PUSHED", "BRANCH", "REPORT", "SKILLS_RUN")
+OPEN_INPUTS = (agent_words.KIND_INPUT, "PUSHED", "BRANCH", "REPORT", "SKILLS_RUN")
 # The roles GitHub's `permission` field gives. Any other answer is a refusal, and so is `admin`.
 ROLES = frozenset({"admin", "maintain", "write", "triage", "read", "none"})
 
@@ -199,12 +222,156 @@ def remote_of(given: str | None) -> str:
     return given or github_remote(agent_issue.repository())
 
 
+# --- kind ----------------------------------------------------------------------------------------
+
+
+def run_kind(repo: str, issue: dict[str, Any]) -> tuple[str, int | None]:
+    """What the run is, decided once in the gate: a plan run on an issue labelled `enhancement` with no
+    plan landed, a build run of the plan that landed, and a fix run on any other issue.
+
+    The labels are the event's, which needs no token. Labels the event doesn't give by name stop the run,
+    and so does any doubt in GitHub's answer: neither kind is guessed.
+    """
+    labels = issue.get("labels")
+    if not isinstance(labels, list) or not all(
+        isinstance(label, dict) and isinstance(label.get("name"), str) for label in labels
+    ):
+        raise AgentIssueError("The event doesn't give the issue's labels by name.")
+    if ENHANCEMENT not in {label["name"] for label in labels}:
+        return FIX, None
+    landed = landed_plan(repo, issue["number"])
+    if landed is None:
+        return PLAN, None
+    plan_pr, landed_as = landed
+    # A build works on the issue's code branch when GitHub has it, so that branch must hold a plan.
+    holds = branch_holds(repo, agent_rules.branch_of(issue["number"]), landed_as)
+    return (agent_rules.STALE if holds is False else BUILD), plan_pr
+
+
+def branch_holds(repo: str, branch: str, sha: str) -> bool | None:
+    """Whether GitHub's `branch` holds the commit `sha`, or None when GitHub has no such branch.
+
+    A 404 on the branch's ref is the one answer that says there is no branch. Any other failure, and
+    any answer not of the shape GitHub gives, raises `AgentIssueError`.
+    """
+    try:
+        ref = gh_api_json(f"repos/{repo}/git/ref/heads/{branch}")
+    except AgentIssueError as failed:
+        if "HTTP 404" in str(failed):
+            return None
+        raise
+    if (
+        not isinstance(ref, dict)
+        or ref.get("ref") != f"refs/heads/{branch}"
+        or not SHA.fullmatch(str(nested_get(ref, "object", "sha")))
+    ):
+        raise AgentIssueError(f"GitHub's answer for the branch {branch} isn't that branch's ref.")
+    compared = gh_api_json(f"repos/{repo}/compare/{sha}...{branch}")
+    status = compared.get("status") if isinstance(compared, dict) else None
+    if status not in ("ahead", "identical", "behind", "diverged"):
+        raise AgentIssueError(
+            f"GitHub's comparison of the plan's commit with {branch} has no status it gives."
+        )
+    return status in ("ahead", "identical")
+
+
+def landed_plan(repo: str, number: int) -> tuple[int, str] | None:
+    """The pull request that landed the issue's plan, and the commit a plan first landed as, or None. Of
+    those GitHub lists as closed from the plan branch in this repository, the ones merged into `main`
+    count. The run is told the last of them. The commit is the first one's, since a code branch built
+    from `main` after any of them holds that commit, and one from before every plan doesn't.
+
+    Anything that isn't an entry GitHub gives, a landed one without the commit included, raises
+    `AgentIssueError`.
+    """
+    landed: list[tuple[datetime, int, str]] = []
+    for entry in pulls_from(repo, plan_branch_of(number), "closed", gh_api_json, AgentIssueError):
+        found = entry.get("number")
+        if type(found) is not int or found < 1 or "merged_at" not in entry:
+            raise AgentIssueError("GitHub listed a closed pull request without its number or its merging.")
+        if entry["merged_at"] is None:
+            continue
+        # `when` raises for a time that isn't one GitHub writes.
+        merged = agent_issue.when(entry["merged_at"])
+        if nested_get(entry, "base", "ref") == BASE_BRANCH:
+            landed_as = entry.get("merge_commit_sha")
+            if not isinstance(landed_as, str) or not SHA.fullmatch(landed_as):
+                raise AgentIssueError(f"GitHub didn't say which commit pull request {found} landed as.")
+            landed.append((merged, found, landed_as))
+    if not landed:
+        return None
+    return max(landed)[1], min(landed)[2]
+
+
+def gh_api_json(path: str) -> Any:
+    """What `gh api` gives for `path`, read as JSON. Raises `AgentIssueError` when it fails or isn't JSON."""
+    try:
+        return json.loads(agent_issue.gh("api", path))
+    except (ValueError, RecursionError) as failed:
+        raise AgentIssueError(f"GitHub's answer for {path.split('?', 1)[0]} isn't JSON.") from failed
+
+
+def pulls_from(
+    repo: str, head: str, state: str, fetch: Callable[[str], Any], error: type[Exception]
+) -> list[dict[str, Any]]:
+    """The pull requests GitHub lists in `state` whose head is the branch `head` in this repository, read
+    through `fetch` with the `error` its caller raises.
+
+    GitHub filters the list to the branch, so one page holds it, and a full page raises `error`, as does
+    an answer that isn't a list of entries. The filter is checked too: a fork's branch of that name, or
+    a fork since deleted, isn't this repository's.
+    """
+    owner = repo.split("/", 1)[0]
+    entries = fetch(
+        f"repos/{repo}/pulls?state={state}&head={owner}:{head}&per_page={agent_issue.PER_PAGE}&page=1"
+    )
+    if not isinstance(entries, list):
+        raise error(f"GitHub's list of {state} pull requests isn't a list.")
+    if len(entries) >= agent_issue.PER_PAGE:
+        raise error(f"GitHub's list of {state} pull requests from {head} fills a page.")
+    if not all(isinstance(entry, dict) for entry in entries):
+        raise error(f"GitHub listed something among the {state} pull requests that isn't one.")
+    return [
+        entry
+        for entry in entries
+        if nested_get(entry, "head", "ref") == head and nested_get(entry, "head", "repo", "full_name") == repo
+    ]
+
+
+def decide_kind() -> int:
+    """Decide what the run is and write it to `$GITHUB_OUTPUT` as `kind=`, with a line for the log."""
+    issue = agent_issue.the_issue()
+    number = issue["number"]
+    found, plan_pr = run_kind(agent_issue.repository(), issue)
+    if found == agent_rules.STALE:
+        assert plan_pr is not None, "a stale build has a plan's pull request"
+        agent_issue.append_output(f"kind={agent_rules.stale_value(plan_pr)}")
+        print(
+            f"Issue {number}'s plan landed in pull request {plan_pr}, but {agent_rules.branch_of(number)} "
+            "holds work from before it, so no agent starts."
+        )
+        return 0
+    agent_issue.append_output(f"kind={agent_rules.kind_value(found, plan_pr)}")
+    if found == PLAN:
+        print(f"Issue {number} is an {ENHANCEMENT} with no plan landed, so this run writes the plan.")
+    elif found == BUILD:
+        print(
+            f"Issue {number} is an {ENHANCEMENT} whose plan landed in pull request {plan_pr}, "
+            "so this run builds it."
+        )
+    else:
+        print(f"Issue {number} isn't labelled {ENHANCEMENT}, so this run is a fix run.")
+    return 0
+
+
 # --- branch and brief ------------------------------------------------------------------------------
 
 
 def branch(remote: str) -> tuple[str, str]:
-    """The branch to work on, the issue's own when GitHub has it and `main` otherwise, and its commit."""
-    own = branch_of(agent_issue.the_issue()["number"])
+    """The branch to work on, the run's own when GitHub has it and `main` otherwise, and its commit. A
+    plan run's own is the plan branch, and any other run's the issue's."""
+    found, _ = agent_words.handed_kind(AgentIssueError)
+    own = work_branch(agent_issue.the_issue()["number"], found)
     if sha := remote_head(remote, own):
         return own, sha
     sha = remote_head(remote, BASE_BRANCH)
@@ -225,10 +392,12 @@ def handoff_at(path: str, sha: str) -> bool:
 
 
 def brief(out: Path, now: datetime) -> dict[str, str]:
-    """Write the issue for the agent, and the deadline and the handoff outside its frame."""
+    """Write the issue for the agent, and the deadline, the handoff and what a plan or build run is to do
+    outside its frame."""
     number = agent_issue.the_issue()["number"]
+    found, plan_pr = agent_words.handed_kind(AgentIssueError)
     ref, sha = os.environ.get("REF", ""), os.environ.get("SHA", "")
-    own = branch_of(number)
+    own = work_branch(number, found)
     if ref not in (BASE_BRANCH, own) or not SHA.fullmatch(sha):
         raise AgentIssueError(
             f"REF and SHA aren't a branch this run works on and a commit: {ref!r}, {sha!r}."
@@ -262,6 +431,10 @@ def brief(out: Path, now: datetime) -> dict[str, str]:
         handed,
         "",
     ]
+    if found == PLAN:
+        tail += agent_words.plan_section()
+    elif plan_pr is not None:
+        tail += agent_words.build_section(plan_pr)
     with out.open("a") as written:
         written.write("\n".join(tail))
     return {
@@ -372,8 +545,14 @@ def session_fault(session: dict[str, Any] | None) -> str | None:
     return agent_runner.init_fault([{"type": "system", "subtype": "init", **session}])
 
 
-def checked_commit(sha: str, parent: str, number: int) -> set[str]:
-    """Every path one commit touches, once its paths, modes, name and message pass. Raises `RefusedError`."""
+def plan_path(path: str) -> bool:
+    """Whether a plan run may change `path`: a document as CI's gate counts them, or the docs' sidebar."""
+    return ci_changes.is_document(path) or path == DOCS_NAV
+
+
+def checked_commit(sha: str, parent: str, number: int, documents_only: bool) -> set[str]:
+    """Every path one commit touches, once its paths, modes, name and message pass, and with
+    `documents_only` once each is one a plan run may change. Raises `RefusedError`."""
     raw = text(git("diff-tree", "-r", "-z", "--no-renames", parent, sha).stdout).split("\0")
     paths: set[str] = set()
     # Each entry is `:old-mode new-mode old-sha new-sha status`, then the path.
@@ -382,6 +561,8 @@ def checked_commit(sha: str, parent: str, number: int) -> set[str]:
         new_mode = fields[1] if len(fields) == 5 else ""
         if reason := agent_rules.forbidden_path(path, handoff_of(number)):
             raise RefusedError(reason)
+        if documents_only and not plan_path(path):
+            raise RefusedError(PLAN_PATHS)
         if new_mode == SYMLINK_MODE:
             raise RefusedError("A commit adds a symbolic link, which the agent may not.")
         if new_mode == SUBMODULE_MODE:
@@ -395,8 +576,9 @@ def checked_commit(sha: str, parent: str, number: int) -> set[str]:
     return paths
 
 
-def changes(base: str, new: str, onto: str, number: int) -> tuple[int, set[str]]:
-    """How many commits lead from `base` to `new`, and every path they touch. Raises `RefusedError`."""
+def changes(base: str, new: str, onto: str, number: int, documents_only: bool) -> tuple[int, set[str]]:
+    """How many commits lead from `base` to `new`, and every path they touch, each a document when
+    `documents_only`. Raises `RefusedError`."""
     if git("merge-base", "--is-ancestor", base, new, check=False).returncode != 0:
         raise RefusedError(f"The agent's work doesn't start from the head of {onto} as it is now.")
     lines = text(git("rev-list", "--parents", f"{base}..{new}").stdout).split("\n")
@@ -421,7 +603,7 @@ def changes(base: str, new: str, onto: str, number: int) -> tuple[int, set[str]]
         )
     paths: set[str] = set()
     for sha, parent in commits:
-        paths |= checked_commit(sha, parent, number)
+        paths |= checked_commit(sha, parent, number, documents_only)
     if len(paths) > CHANGED_FILES_MAX:
         raise RefusedError(
             f"The agent's work changes {len(paths)} files, more than the {CHANGED_FILES_MAX} allowed."
@@ -469,9 +651,12 @@ def push_environment(token: str) -> dict[str, str]:
     }
 
 
-def checked_work(remote: str, work: Path, number: int, outcome: str) -> tuple[str, str, int, int, bool]:
-    """Fetch the work from its bundle and check it as a stranger's. Gives the branch, the commit, how
-    many commits and files, and whether the handoff is there. Raises `RefusedError` or `WithheldError`."""
+def checked_work(
+    remote: str, work: Path, number: int, outcome: str, kind: str
+) -> tuple[str, str, int, int, bool]:
+    """Fetch the work of a run of `kind` from its bundle and check it as a stranger's, a plan run's held
+    to documents whatever its outcome. Gives the branch, the commit, how many commits and files, and
+    whether the handoff is there. Raises `RefusedError` or `WithheldError`."""
     bundle = work / BUNDLE_NAME
     if not bundle.is_file():
         raise RefusedError("The agent committed nothing, so there is nothing to push.")
@@ -479,7 +664,7 @@ def checked_work(remote: str, work: Path, number: int, outcome: str) -> tuple[st
         raise RefusedError(f"The agent's work is {size:,} bytes, more than the {BUNDLE_MAX_BYTES:,} allowed.")
 
     # The head is read from the remote here, never taken from the fix job.
-    target = branch_of(number)
+    target = work_branch(number, kind)
     exists = remote_head(remote, target) is not None
     onto = target if exists else BASE_BRANCH
     git("fetch", "-q", "--no-tags", remote, f"+refs/heads/{onto}:{HEAD_REF}")
@@ -530,12 +715,22 @@ def checked_work(remote: str, work: Path, number: int, outcome: str) -> tuple[st
             f"The agent's work brings {size:,} bytes of new objects, "
             f"more than the {OBJECTS_MAX_BYTES:,} allowed."
         )
-    count, paths = changes(base, new, onto, number)
+    count, paths = changes(base, new, onto, number, documents_only=kind == PLAN)
     handoff = handoff_of(number)
     has_handoff = git("cat-file", "-e", f"{new}:{handoff}", check=False).returncode == 0
-    if outcome == "fixed" and has_handoff:
+    if outcome == finished_outcome(kind) and has_handoff:
         raise RefusedError(f"The agent says the work is finished, but {handoff} is still in it.")
     return target, new, count, len(paths), has_handoff
+
+
+def refuse_another_kinds_finish(outcome: str, kind: str) -> None:
+    """Raise `RefusedError` when the agent says it finished work that a run of `kind` doesn't do: code in
+    a plan run, or a plan in any other."""
+    if outcome_fits(outcome, kind):
+        return
+    if kind == PLAN:
+        raise RefusedError("The agent says it finished code in a plan run, which writes a plan alone.")
+    raise RefusedError("The agent says it finished a plan in a run that isn't a plan run.")
 
 
 def push(given_remote: str | None) -> int:
@@ -567,6 +762,7 @@ def push(given_remote: str | None) -> int:
 
 def pushed_or_refused(remote: str, work: Path) -> int:
     number = agent_issue.the_issue()["number"]
+    kind, _ = agent_words.handed_kind(RefusedError)
     found, session, ended, ran = handed_on(work)
     if ended is None:
         agent_issue.append_output("pushed=no")
@@ -576,6 +772,7 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     if fault := session_fault(session):
         raise RefusedError(f"{fault} Its work isn't used.")
     report = shaped_report(found)
+    refuse_another_kinds_finish(report["outcome"], kind)
     line = "report=" + json.dumps(report, separators=(",", ":"))
     assert len(line) <= agent_issue.OUTPUT_LINE_MAX, (
         "the report must fit in one environment string of the next job"
@@ -595,7 +792,7 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     token = os.environ.get("GH_TOKEN", "")
     if not token:
         raise AgentIssueError("GH_TOKEN isn't set, so there is no token to push with.")
-    target, new, count, files, has_handoff = checked_work(remote, work, number, report["outcome"])
+    target, new, count, files, has_handoff = checked_work(remote, work, number, report["outcome"], kind)
     # Without force, to the issue's branch and nowhere else: a branch that moved since it was read
     # refuses the push.
     pushed = git(
@@ -652,21 +849,23 @@ def gh_json(*args: str, send: str | None = None) -> Any:
         raise OpenError(f"gh {args[1] if len(args) > 1 else ''} gave something that isn't JSON.") from failed
 
 
-def titled(given: str, number: int) -> str:
-    """The pull request's title: the one `push` handed on, cleaned and cut again, or `Work on issue N`
-    in its place when that is blank or holds a shape `NOTIFYING` refuses in a commit message, as it is
-    or in its NFKC form, where a fullwidth number sign is a `#`. Never a failure."""
+def titled(given: str, number: int, kind: str) -> str:
+    """The pull request's title: the one `push` handed on, cleaned and cut again. `Work on issue N`, or
+    `Plan for issue N` for a plan run, takes its place when it is blank or holds a shape `NOTIFYING`
+    refuses in a commit message, as it is or in its NFKC form, where a fullwidth number sign is a `#`.
+    Never a failure."""
     title = one_line(given, TITLE_MAX)
     if not title or notifying(title) or notifying(unicodedata.normalize("NFKC", title)):
-        return f"Work on issue {number}"
+        return f"Plan for issue {number}" if kind == PLAN else f"Work on issue {number}"
     return title
 
 
-def handed_report(number: int) -> dict[str, str]:
-    """The report `push` handed on for finished work it pushed to the issue's branch. Raises `OpenError`
-    for anything else."""
-    if os.environ.get("PUSHED", "") != "yes" or os.environ.get("BRANCH", "") != branch_of(number):
-        raise OpenError(f"push didn't say it pushed to {branch_of(number)}, so there is nothing to open.")
+def handed_report(number: int, kind: str) -> dict[str, str]:
+    """The report `push` handed on for finished work it pushed to the branch of a run of `kind`. Raises
+    `OpenError` for anything else."""
+    target = work_branch(number, kind)
+    if os.environ.get("PUSHED", "") != "yes" or os.environ.get("BRANCH", "") != target:
+        raise OpenError(f"push didn't say it pushed to {target}, so there is nothing to open.")
     report = agent_issue.parsed(os.environ.get("REPORT", ""))
     if (
         not isinstance(report, dict)
@@ -674,7 +873,7 @@ def handed_report(number: int) -> dict[str, str]:
         or not all(isinstance(value, str) for value in report.values())
     ):
         raise OpenError("The report isn't one push gives.")
-    if report["outcome"] != "fixed":
+    if report["outcome"] != finished_outcome(kind):
         raise OpenError("The agent didn't say its work is finished, so no pull request is opened.")
     return report
 
@@ -732,29 +931,16 @@ def nested_get(entry: Any, *keys: str) -> Any:
     return entry
 
 
-def already_open(repo: str, number: int, login: str) -> tuple[int, str] | None:
-    """The open pull request from the issue's branch in this repository, and whose it is: `found` for
+def already_open(repo: str, head: str, login: str) -> tuple[int, str] | None:
+    """The open pull request from the run's branch, `head`, in this repository, and whose it is: `found` for
     the run's own, opened by `login` onto `main`, and `other` for any other, such as one a maintainer
     opened by hand. Its own comes first, then the lowest number. None when there is none.
 
-    GitHub filters the list to the branch, so one page holds it. A full page is a refusal.
+    `pulls_from` reads the list, and refuses a full page.
     """
-    owner = repo.split("/", 1)[0]
-    head = branch_of(number)
-    query = f"state=open&head={owner}:{head}&per_page={agent_issue.PER_PAGE}&page=1"
-    entries = gh_json("api", f"repos/{repo}/pulls?{query}")
-    if not isinstance(entries, list):
-        raise OpenError("GitHub's list of open pull requests isn't a list.")
-    if len(entries) >= agent_issue.PER_PAGE:
-        raise OpenError(f"GitHub's list of open pull requests from {head} fills a page.")
     own: list[int] = []
     others: list[int] = []
-    for entry in entries:
-        if not isinstance(entry, dict):
-            raise OpenError("GitHub listed something among the open pull requests that isn't one.")
-        # GitHub filters on `head`, and the filter is checked: a fork's branch of that name isn't ours.
-        if nested_get(entry, "head", "ref") != head or nested_get(entry, "head", "repo", "full_name") != repo:
-            continue
+    for entry in pulls_from(repo, head, "open", lambda path: gh_json("api", path), OpenError):
         found = numbered(entry, repo)
         author = nested_get(entry, "user", "login")
         mine = isinstance(author, str) and author.lower() == login.lower()
@@ -767,12 +953,14 @@ def already_open(repo: str, number: int, login: str) -> tuple[int, str] | None:
 
 
 def opened_or_found(number: int, repo: str) -> tuple[int, str]:
-    """The pull request for the issue's branch, and its state: `opened` here, `found` already open as
-    the run's own, or `other`, open but not the run's."""
-    report = handed_report(number)
+    """The pull request for the run's branch, and its state: `opened` here, `found` already open as the
+    run's own, or `other`, open but not the run's. A plan run's is the plan's pull request."""
+    kind, plan_pr = agent_words.handed_kind(OpenError)
+    head = work_branch(number, kind)
+    report = handed_report(number, kind)
     ran = agent_words.handed_skills(os.environ.get("SKILLS_RUN", ""), OpenError)
-    title = titled(report["title"], number)
-    body = agent_words.pull_request_body(number, repo, report, ran)
+    title = titled(report["title"], number, kind)
+    body = agent_words.pull_request_body(number, repo, report, ran, kind, plan_pr)
     # What is about to be sent is read, whatever `push` checked before.
     if shape := agent_issue.shape_in([title, body]):
         raise OpenError(
@@ -780,12 +968,10 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
         )
     login = token_login()
     refuse_a_maintainer(repo, login)
-    if (found := already_open(repo, number, login)) is not None:
-        print(
-            f"Pull request {found[0]} is already open from {branch_of(number)}: {found[1]}.", file=sys.stderr
-        )
+    if (found := already_open(repo, head, login)) is not None:
+        print(f"Pull request {found[0]} is already open from {head}: {found[1]}.", file=sys.stderr)
         return found
-    request = {"title": title, "head": branch_of(number), "base": BASE_BRANCH, "body": body, "draft": False}
+    request = {"title": title, "head": head, "base": BASE_BRANCH, "body": body, "draft": False}
     try:
         made = numbered(
             gh_json(
@@ -796,22 +982,22 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
     except OpenError as failed:
         # GitHub may have made it and the answer not arrived: look once more.
         print(f"The pull request wasn't opened, so the list is read again. {failed}", file=sys.stderr)
-        again = already_open(repo, number, login)
+        again = already_open(repo, head, login)
         if again is not None and again[1] == agent_words.FOUND:
             # The first look found none of the run's own, and runs for one issue never overlap, so this
             # run made it and GitHub's answer didn't arrive.
             print(
-                f"Opened pull request {again[0]} from {branch_of(number)}, as the second look shows.",
+                f"Opened pull request {again[0]} from {head}, as the second look shows.",
                 file=sys.stderr,
             )
             return again[0], agent_words.OPENED
         raise
-    print(f"Opened pull request {made} from {branch_of(number)}.", file=sys.stderr)
+    print(f"Opened pull request {made} from {head}.", file=sys.stderr)
     return made, agent_words.OPENED
 
 
 def open_pull_request() -> int:
-    """Open the pull request for the issue's branch as the token's account, and say which it is and its
+    """Open the pull request for the run's branch as the token's account, and say which it is and its
     state through `$GITHUB_OUTPUT`. With no token it reads nothing else, writes `state=none` and
     succeeds, so a run without the token is as it was before."""
     if not os.environ.get("GH_TOKEN", ""):
@@ -844,11 +1030,19 @@ def comment() -> None:
     try:
         body, red = agent_words.comment_body(number, repo)
     # Whatever went wrong, the label still comes off, and the run shows red.
+    except agent_words.StaleBranchError as exc:
+        # The plan landed, but the code branch holds work from before it, so no agent started.
+        fault = f"The gate found a stale branch: {exc}"
+        body, red = f"{agent_words.NOTICE}\n\n{agent_words.stale_words(repo, exc.branch, exc.plan_pr)}", True
+    except agent_words.UndecidedError as exc:
+        # The gate failed deciding what the run is, so no agent started.
+        fault = f"The gate didn't say what the run is: {exc}"
+        body, red = f"{agent_words.NOTICE}\n\n{agent_words.UNDECIDED}", True
     except Exception as exc:
         fault = f"The run's results couldn't be made into a comment: {exc}"
         body, red = f"{agent_words.NOTICE}\n\n{agent_words.UNDESCRIBED}", True
         if isinstance(exc, agent_words.UndescribedPullError):
-            body += f" {agent_words.look_first(number)}"
+            body += f" {agent_words.look_first(exc.branch)}"
     # The body about to be posted is read again, whatever it was made from.
     if shape := agent_issue.tripwire(body):
         body, red = f"{agent_words.NOTICE}\n\n{agent_words.WITHHELD}", True
@@ -875,6 +1069,7 @@ def comment() -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Brief, check, push and report the issue agent's fix.")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("kind", help="write kind= plan, build:N or fix, what the run is, to $GITHUB_OUTPUT")
     branch_command = commands.add_parser(
         "branch", help="write ref= and sha= of the branch the agent works on to $GITHUB_OUTPUT"
     )
@@ -885,13 +1080,15 @@ def main(argv: list[str] | None = None) -> int:
     brief_command.add_argument("--out", type=Path, help="where to write it; under $RUNNER_TEMP when left out")
     brief_command.add_argument("--deliver", action="store_true", help="put it in the agent's clone")
     push_command = commands.add_parser(
-        "push", help="check the work handed on and push it to the issue's branch"
+        "push", help="check the work handed on and push it to the run's branch"
     )
     push_command.add_argument("--remote", help="the repository to push to; GitHub's copy when left out")
-    commands.add_parser("open", help="open the pull request for the issue's branch as the token's account")
+    commands.add_parser("open", help="open the pull request for the run's branch as the token's account")
     commands.add_parser("comment", help="post what came of the run, and remove the label")
     args = parser.parse_args(argv)
     try:
+        if args.command == "kind":
+            return decide_kind()
         if args.command == "branch":
             ref, sha = branch(remote_of(args.remote))
             agent_issue.append_output(f"ref={ref}")

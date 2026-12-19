@@ -10,7 +10,8 @@ These tests are allow-lists in the manner of `test_preview_workflow.py`: each
 says what one part of the workflow may be, so anything added to it fails until
 a test says it may be there.
 
-    gate    contents: read. The look run's gate, for `agent:fix`
+    gate    contents: read, pull-requests: read. The look run's gate, for `agent:fix`,
+            then what the run is, which every later job is held to
     fix     contents: read, issues: read, the `agent` environment and the API key
             in one step. Checks the sandbox, runs the session in it, packs
     push    contents: write. Checks the bundle as a stranger's and pushes it
@@ -130,7 +131,7 @@ def test_it_has_five_jobs() -> None:
 
 def test_each_jobs_permissions_are_exactly_these() -> None:
     assert {name: job["permissions"] for name, job in the_jobs().items()} == {
-        "gate": {"contents": "read"},
+        "gate": {"contents": "read", "pull-requests": "read"},
         "fix": {"contents": "read", "issues": "read"},
         "push": {"contents": "write"},
         "open": {"contents": "read"},
@@ -191,7 +192,10 @@ def test_the_gate_answers_only_for_the_label_on_an_issue_from_a_person() -> None
         "github.event.label.name == 'agent:fix' && !github.event.issue.pull_request "
         "&& github.event.sender.type == 'User'"
     )
-    assert gate["outputs"] == {"allowed": "${{ steps.ask.outputs.allowed }}"}
+    assert gate["outputs"] == {
+        "allowed": "${{ steps.ask.outputs.allowed }}",
+        "kind": "${{ steps.kind.outputs.kind }}",
+    }
 
 
 def test_the_gate_is_the_look_runs_given_the_fix_runs_label() -> None:
@@ -201,13 +205,46 @@ def test_the_gate_is_the_look_runs_given_the_fix_runs_label() -> None:
     assert ask["env"] == looks[0]["env"]
 
 
+def test_the_gate_decides_what_the_run_is_once_the_labeller_has_passed() -> None:
+    """Once, on a clean runner with no agent, before any session starts. A failure fails the gate, and
+    then no later job runs."""
+    assert [each.get("id") for each in steps(workflow(), "gate")] == [None, "ask", "kind"]
+    decide = step("gate", "kind")
+    assert decide["if"] == "steps.ask.outputs.allowed == 'yes'"
+    assert decide["run"] == "python3 infra/agent_fix.py kind"
+    assert decide["env"] == {"GH_TOKEN": "${{ github.token }}", "GH_REPO": "${{ github.repository }}"}
+
+
+KIND = "${{ needs.gate.outputs.kind }}"
+
+
+def test_every_job_after_the_gate_is_held_to_its_one_answer_and_never_asks_again() -> None:
+    given = {(job, str(each.get("id"))) for job, each in every_step() if "KIND" in each.get("env", {})}
+    assert given == {
+        ("fix", "branch"),
+        ("fix", "brief"),
+        ("push", "push"),
+        ("open", "open"),
+        ("report", "comment"),
+    }
+    for job, step_id in given:
+        assert step(job, step_id)["env"]["KIND"] == KIND, (job, step_id)
+        needs = the_jobs()[job]["needs"]
+        assert "gate" in ([needs] if isinstance(needs, str) else needs), job
+    assert agent_words.KIND_INPUT == "KIND"
+
+
 # --- fix -----------------------------------------------------------------------------------------
 
 
 def test_fix_runs_only_on_the_gates_yes() -> None:
     fix = the_jobs()["fix"]
     assert fix["needs"] == "gate"
-    assert fix["if"] == f"needs.gate.outputs.allowed == 'yes' && {FIRST_ATTEMPT}"
+    # A build run whose code branch holds work from before the plan starts no agent.
+    assert fix["if"] == (
+        "needs.gate.outputs.allowed == 'yes' && !startsWith(needs.gate.outputs.kind, 'stale') "
+        f"&& {FIRST_ATTEMPT}"
+    )
     assert set(fix) == {
         "name",
         "needs",
@@ -311,7 +348,7 @@ def test_each_step_of_fix_is_given_exactly_this() -> None:
     sha = "${{ steps.branch.outputs.sha }}"
     repo = "${{ github.repository }}"
     expected_env = {
-        "branch": {"GH_REPO": repo},
+        "branch": {"GH_REPO": repo, "KIND": KIND},
         "clone": {"GH_REPO": repo, "SHA": sha},
         "install": {"SHA": sha},
         "brief": {
@@ -319,6 +356,7 @@ def test_each_step_of_fix_is_given_exactly_this() -> None:
             "GH_REPO": repo,
             "REF": "${{ steps.branch.outputs.ref }}",
             "SHA": sha,
+            "KIND": KIND,
         },
         "session": {SECRET: f"${{{{ secrets.{SECRET} }}}}"},
         "pack": {"SHA": sha},
@@ -424,7 +462,11 @@ def test_push_checks_out_main_fetches_the_work_beside_it_and_runs_mains_script()
     assert download["with"] == {"name": "agent-fix", "path": f"${{{{ runner.temp }}}}/{agent_fix.WORK_IN}"}
     push = step("push", "push")
     assert push["run"] == "python3 infra/agent_fix.py push"
-    assert push["env"] == {"GH_TOKEN": "${{ github.token }}", "GH_REPO": "${{ github.repository }}"}
+    assert push["env"] == {
+        "GH_TOKEN": "${{ github.token }}",
+        "GH_REPO": "${{ github.repository }}",
+        "KIND": KIND,
+    }
 
 
 # --- report --------------------------------------------------------------------------------------
@@ -433,6 +475,8 @@ def test_push_checks_out_main_fetches_the_work_beside_it_and_runs_mains_script()
 def test_report_runs_after_every_job_on_the_gates_yes() -> None:
     report = the_jobs()["report"]
     assert report["needs"] == ["gate", "fix", "push", "open"]
+    # Also when the gate failed after its yes, deciding what the run is: the comment then says so, and
+    # the label comes off.
     assert report["if"] == f"always() && needs.gate.outputs.allowed == 'yes' && {FIRST_ATTEMPT}"
     assert [each.get("id") for each in steps(workflow(), "report")] == ["checkout", "comment"]
     assert step("report", "checkout")["with"] == {"persist-credentials": False}
@@ -445,6 +489,7 @@ def test_report_is_given_what_the_jobs_before_it_say() -> None:
     assert comment["env"] == {
         "GH_TOKEN": "${{ github.token }}",
         "GH_REPO": "${{ github.repository }}",
+        "KIND": KIND,
         "FIX_RESULT": "${{ needs.fix.result }}",
         "PUSH_RESULT": "${{ needs.push.result }}",
         **from_push,
@@ -548,13 +593,15 @@ def test_actionlint_passes_where_it_is_installed() -> None:
 OPEN_IF = (
     "${{ !cancelled() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1 "
     "&& needs.push.result == 'success' && needs.push.outputs.pushed == 'yes' "
-    "&& fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' }}"
+    "&& (fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' "
+    "|| fromJSON(needs.push.outputs.report || '{}').outcome == 'plan') }}"
 )
 
 
 def test_open_runs_only_for_finished_work_that_push_pushed() -> None:
-    """Unfinished, stopped, refused or withheld work opens nothing. A report is JSON only when `push`
-    wrote one, so `fromJSON` is given `{}` in its place and never an empty string."""
+    """Finished code, or a plan run's finished plan. Unfinished, stopped, refused or withheld work opens
+    nothing. A report is JSON only when `push` wrote one, so `fromJSON` is given `{}` in its place and
+    never an empty string."""
     job = the_jobs()["open"]
     assert job["needs"] == ["gate", "push"]
     assert job["if"] == OPEN_IF
@@ -586,6 +633,7 @@ def test_open_checks_out_main_and_runs_mains_script_with_the_token_in_that_step_
     assert opening["env"] == {
         "GH_TOKEN": f"${{{{ secrets.{PR_SECRET} }}}}",
         "GH_REPO": "${{ github.repository }}",
+        "KIND": KIND,
         "PUSHED": "${{ needs.push.outputs.pushed }}",
         "BRANCH": "${{ needs.push.outputs.branch }}",
         "REPORT": "${{ needs.push.outputs.report }}",
@@ -636,4 +684,12 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
                     continue
                 assert (infra / f"{top}.py").is_file(), f"{name} imports {imported}, which isn't in infra/"
                 todo.append(top)
-    assert seen == {"agent_fix", "agent_issue", "agent_rules", "agent_runner", "agent_api", "agent_words"}
+    assert seen == {
+        "agent_fix",
+        "agent_issue",
+        "agent_rules",
+        "agent_runner",
+        "agent_api",
+        "agent_words",
+        "ci_changes",
+    }

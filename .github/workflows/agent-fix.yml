@@ -1,7 +1,8 @@
 # When a maintainer adds the label `agent:fix` to an issue, an AI agent
 # (Claude) writes a failing test and the change for it, the work is pushed
 # to the branch claude/issue-N, and finished work gets a pull request opened
-# as the project's machine account, for a maintainer to read.
+# as the project's machine account, for a maintainer to read. On an
+# enhancement whose plan hasn't landed, it writes the plan instead.
 # docs/architecture/issue-agent.md says how it works, and
 # backend/tests/infra/test_agent_fix_workflow.py pins this file.
 #
@@ -34,6 +35,12 @@
 # overlap, and a label other than agent:fix has a group of its own, so it
 # can't take a waiting run's place.
 #
+# A run on an issue labelled `enhancement` writes its plan alone, on
+# claude/issue-N-plan, until a pull request from that branch has landed on
+# main. The gate decides what the run is, once, before any session starts,
+# and every later job is given that answer through `KIND` and never asks
+# again, since a maintainer can land the plan while a run is going.
+#
 # Event values reach a script only through `env:`: an expression in a shell
 # line is pasted in before the shell reads it.
 #
@@ -63,8 +70,12 @@ jobs:
     permissions:
       # To check out the script.
       contents: read
+      # To ask whether a pull request from the issue's plan branch has
+      # landed on main, which decides whether the run writes a plan.
+      pull-requests: read
     outputs:
       allowed: ${{ steps.ask.outputs.allowed }}
+      kind: ${{ steps.kind.outputs.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,10 +93,25 @@ jobs:
           RUNNER_DEBUG: ${{ runner.debug }}
         run: python3 infra/agent_issue.py gate --label agent:fix >> "$GITHUB_OUTPUT"
 
+      # `plan` on an issue labelled `enhancement` with no plan landed,
+      # `build:P` once pull request P from claude/issue-N-plan has been
+      # merged into main, and `fix` otherwise. `stale:P` when the plan
+      # landed but claude/issue-N holds work from before it: no agent then
+      # starts. Any doubt fails the job: no kind is guessed.
+      - name: Decide what the run writes
+        id: kind
+        if: steps.ask.outputs.allowed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 infra/agent_fix.py kind
+
   fix:
     name: Write the test and the change
     needs: gate
-    if: needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1
+    # Not for a build whose code branch holds work from before the plan:
+    # no agent starts, and the comment says why.
+    if: needs.gate.outputs.allowed == 'yes' && !startsWith(needs.gate.outputs.kind, 'stale') && github.run_attempt == 1
     runs-on: ubuntu-24.04
     # Every step's limit and ten minutes more, for starting the database's
     # container and the steps GitHub adds, so a slow step before the session
@@ -150,13 +176,15 @@ jobs:
         run: |
           /usr/bin/mv trusted "$RUNNER_TEMP/trusted"
 
-      # claude/issue-N when GitHub has it, and main otherwise, with its
+      # The run's branch when GitHub has it, claude/issue-N-plan for a plan
+      # run and claude/issue-N otherwise, and main when it hasn't, with its
       # commit, written to the step's outputs by the script.
       - name: Choose the branch to work on
         id: branch
         timeout-minutes: 3
         env:
           GH_REPO: ${{ github.repository }}
+          KIND: ${{ needs.gate.outputs.kind }}
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_fix.py" branch
 
       # The tools come before any code of the branch runs. No cache is
@@ -228,6 +256,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           REF: ${{ steps.branch.outputs.ref }}
           SHA: ${{ steps.branch.outputs.sha }}
+          KIND: ${{ needs.gate.outputs.kind }}
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_fix.py" brief --deliver
 
       # Claude Code in a unit with this machine alone for a network, told the
@@ -305,22 +334,24 @@ jobs:
           path: ${{ runner.temp }}/agent-fix-in
 
       # Reads the branch's head from GitHub itself, checks every commit of the
-      # bundle and the report as a stranger's, and pushes to claude/issue-N
-      # alone, without force. The token reaches git through the environment
-      # of that one command.
+      # bundle and the report as a stranger's, and pushes to the run's branch
+      # alone, without force: claude/issue-N-plan for a plan run, holding
+      # every file it changes to documents, and claude/issue-N otherwise. The
+      # token reaches git through the environment of that one command.
       - name: Check the work and push it
         id: push
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          KIND: ${{ needs.gate.outputs.kind }}
         run: python3 infra/agent_fix.py push
 
   open:
     name: Open the pull request
     needs: [gate, push]
-    # Finished work alone, once `push` has pushed it. The report is JSON only when `push` wrote one, so
-    # `fromJSON` is given `{}` in its place and never an empty string.
-    if: ${{ !cancelled() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1 && needs.push.result == 'success' && needs.push.outputs.pushed == 'yes' && fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' }}
+    # Finished work alone, code or a plan run's plan, once `push` has pushed it. The report is JSON only
+    # when `push` wrote one, so `fromJSON` is given `{}` in its place and never an empty string.
+    if: ${{ !cancelled() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1 && needs.push.result == 'success' && needs.push.outputs.pushed == 'yes' && (fromJSON(needs.push.outputs.report || '{}').outcome == 'fixed' || fromJSON(needs.push.outputs.report || '{}').outcome == 'plan') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # The machine account's token is the environment's, which takes runs from `main` alone. It isn't
@@ -349,6 +380,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AGENT_PR_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          KIND: ${{ needs.gate.outputs.kind }}
           PUSHED: ${{ needs.push.outputs.pushed }}
           BRANCH: ${{ needs.push.outputs.branch }}
           REPORT: ${{ needs.push.outputs.report }}
@@ -358,6 +390,8 @@ jobs:
   report:
     name: Say what happened
     needs: [gate, fix, push, open]
+    # Also when the gate failed after its yes, deciding what the run is: the
+    # comment then says so, and the label comes off.
     if: always() && needs.gate.outputs.allowed == 'yes' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -379,6 +413,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          KIND: ${{ needs.gate.outputs.kind }}
           FIX_RESULT: ${{ needs.fix.result }}
           PUSH_RESULT: ${{ needs.push.result }}
           PUSHED: ${{ needs.push.outputs.pushed }}

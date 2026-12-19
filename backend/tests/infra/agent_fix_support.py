@@ -68,6 +68,11 @@ def report(outcome: str = "fixed", **changes: Any) -> dict[str, Any]:
     }
 
 
+def one_plan(work: Path) -> None:
+    """A plan run's work: one plan under docs/plans/, committed."""
+    commit(work, {"docs/plans/offline-map.md": "# Plan: offline map\n"}, "Plan the offline map")
+
+
 def session(**changes: Any) -> list[dict[str, Any]]:
     """A fix run's init message, locked down as the workflow asks, with `changes`."""
     return [fix_init(**changes)]
@@ -164,6 +169,8 @@ def desk_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, desk_template:
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-push-job")
     for name in ("SHA", "REF", *agent_words.COMMENT_INPUTS):
         monkeypatch.delenv(name, raising=False)
+    # What the gate decided, which every later job is given: a fix run unless a test says otherwise.
+    monkeypatch.setenv("KIND", "fix")
     return Desk(tmp_path, tmp_path / "origin.git", temp, output)
 
 
@@ -274,6 +281,6 @@ def gh_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     stand_in = Gh(tmp_path / "gh")
     monkeypatch.setenv("PATH", f"{stand_in.bin}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_GH_LOG", str(stand_in.log))
-    for name in ("FAKE_GH_FAIL", "FAKE_GH_MARKDOWN", "FAKE_GH_CONTENTS"):
+    for name in ("FAKE_GH_FAIL", "FAKE_GH_MARKDOWN", "FAKE_GH_CONTENTS", "FAKE_GH_REF", "FAKE_GH_COMPARE"):
         monkeypatch.delenv(name, raising=False)
     return stand_in

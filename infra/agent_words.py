@@ -1,10 +1,11 @@
-"""The words of the fix run's comment on the issue and of the description of its pull request.
+"""The words of the fix run's comment on the issue, of the description of its pull request, and of the
+brief's sections for a plan run and a build run.
 
 `infra/agent_fix.py comment` posts what `comment_body` makes from the earlier jobs' results, and
 `infra/agent_fix.py open` sends what `pull_request_body` makes as the description. Both quote the
 agent's own words through `framed`, which escapes, defuses and cuts them. The names these share with
-the rest of `agent_fix.py`, the label and the states `open` writes, are kept here too, so this module
-never imports `agent_fix.py`.
+the rest of `agent_fix.py`, the label, the states `open` writes and the kind of run the gate decided,
+are kept here too, so this module never imports `agent_fix.py`.
 
 `main`'s copies of three scripts beside this file give the rest: `agent_issue.py` the cleaning, the
 defusing and the cutting, `agent_rules.py` the report's schema and the two skills, and
@@ -23,7 +24,23 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_issue
 import agent_rules
-from agent_rules import BASE_BRANCH, OUTCOMES, REPORT_SCHEMA, STOPPED, branch_of, handoff_of
+from agent_rules import (
+    BASE_BRANCH,
+    BUILD_HEADING,
+    ENHANCEMENT,
+    DOCS_NAV,
+    FINISHED_OUTCOMES,
+    FIXED_OUTCOME,
+    OUTCOMES,
+    PLAN,
+    PLAN_OUTCOME,
+    PLAN_HEADING,
+    REPORT_SCHEMA,
+    STOPPED,
+    handoff_of,
+    outcome_fits,
+    work_branch,
+)
 from agent_runner import ERROR, LIMIT, REPORTED, SHA
 
 LABEL = "agent:fix"
@@ -67,8 +84,31 @@ PR_NOTICE = (
 # The note where the pull request's description cuts the agent's words.
 PR_CUT_NOTE = "\n\n[The agent's words were cut here to fit in one description.]"
 AGAIN = f"A maintainer can add the label `{LABEL}` again to carry on."
+UNDECIDED = (
+    "The run couldn't tell whether this issue's plan has landed, so no agent was started. The run failed, "
+    f"so the owner is told. A maintainer can add the label `{LABEL}` again once the run has been looked at."
+)
+# The notice a plan's pull request opens with, which closes no issue.
+PR_PLAN_NOTICE = (
+    "**An AI agent (Claude) wrote this plan and this description, after a maintainer asked it to work on "
+    "the issue the plan is for. It can be wrong. A maintainer reads it before it lands.**"
+)
+# What the comment on a plan run's pushed work says of the run, and of a finished plan.
+PLAN_RUN = (
+    f"The issue is labelled `{ENHANCEMENT}` and no plan for it had landed, so this was a plan run, which "
+    "writes a plan and no code."
+)
+PLAN_NEXT = (
+    "A maintainer reads the plan on its pull request. To have it changed, a maintainer writes on this issue "
+    f"what to change and adds the label `{LABEL}` again, and the next run changes it on the same branch. "
+    f"Landing the plan's pull request is the approval: after that, the label `{LABEL}` starts the run that "
+    "builds what the plan says."
+)
+# The environment variable that carries what the gate decided to every later job.
+KIND_INPUT = "KIND"
 # The environment `comment` reads, from the earlier jobs' results and outputs.
 COMMENT_INPUTS = (
+    KIND_INPUT,
     "FIX_RESULT",
     "PUSH_RESULT",
     "PUSHED",
@@ -106,8 +146,27 @@ class UndescribedError(Exception):
     """What the earlier jobs handed over doesn't add up to a comment."""
 
 
+class UndecidedError(UndescribedError):
+    """The gate didn't say what the run is, as when its step that decides failed, so no agent started."""
+
+
+class StaleBranchError(UndescribedError):
+    """The plan landed in `plan_pr`, but the issue's code branch, `branch`, holds work from before it, so
+    no agent started."""
+
+    def __init__(self, message: str, branch: str, plan_pr: int) -> None:
+        super().__init__(message)
+        self.branch = branch
+        self.plan_pr = plan_pr
+
+
 class UndescribedPullError(UndescribedError):
-    """`open` gave a pull request's number or state that doesn't add up, so one may have been made."""
+    """`open` gave a pull request's number or state that doesn't add up, so one may have been made from
+    `branch`."""
+
+    def __init__(self, message: str, branch: str) -> None:
+        super().__init__(message)
+        self.branch = branch
 
 
 def one_line(text_: str, limit: int) -> str:
@@ -119,6 +178,71 @@ def pull_request_address(repo: str, number: int) -> str:
     return f"https://github.com/{repo}/pull/{number}"
 
 
+def stale_words(repo: str, branch: str, plan_pr: int) -> str:
+    """What the comment says when a build's code branch holds work from before the plan landed."""
+    return (
+        f"This issue's plan has landed, in {pull_request_address(repo, plan_pr)}, but the branch `{branch}` "
+        f"holds work from before the plan, so no agent was started. To build the plan from `{BASE_BRANCH}`, "
+        f"a maintainer deletes that branch and adds the label `{LABEL}` again. The run failed, so the owner "
+        "is told."
+    )
+
+
+def handed_kind(error: type[Exception]) -> tuple[str, int | None]:
+    """The kind of run the gate decided, and the plan's pull request for a build run, from `KIND`.
+    Raises `error` for any value the gate doesn't write, so no job guesses what the run is."""
+    found = agent_rules.kind_of(os.environ.get(KIND_INPUT, ""))
+    if found is None:
+        raise error("The kind of run the gate decided isn't one it writes, so the run is held to nothing.")
+    return found
+
+
+def plan_section() -> list[str]:
+    """The brief's section for a plan run, outside the issue's frame as the deadline is."""
+    return [
+        f"## {PLAN_HEADING}",
+        "",
+        (
+            f"The issue is labelled {ENHANCEMENT}, and no plan for it has landed on {BASE_BRANCH}, so this "
+            "run writes the plan and no code. Follow this section in place of the steps for code in your "
+            "instructions."
+        ),
+        "",
+        (
+            'Write the plan under docs/plans/, as the "Plan before code" section of CLAUDE.md asks, and a '
+            "decision record with the status Proposed where the plan makes a choice. For a small feature "
+            "the plan may be no more than an entry under ## Implementation status in the feature's area doc. "
+            "You judge whether the feature is small. An area doc outside docs/, such as Hosting's, "
+            "infra/README.md, can't be changed in a plan run, so a plan for such an area goes under "
+            "docs/plans/."
+        ),
+        "",
+        (
+            f"Change nothing outside docs/, and nothing under it but Markdown files and {DOCS_NAV}: the work "
+            "is refused otherwise. Call neither skill, since a plan changes no code. Run uv run "
+            "docs/scripts/doctool.py lint and uv run docs/scripts/build-book.py --check, fix what they find, "
+            "and commit. Then give the outcome plan, with a title for the plan's pull request."
+        ),
+        "",
+    ]
+
+
+def build_section(plan_pr: int) -> list[str]:
+    """The brief's section for a build run, which names the plan's pull request."""
+    assert type(plan_pr) is int and plan_pr > 0, "a plan's pull request has a number"
+    return [
+        f"## {BUILD_HEADING}",
+        "",
+        (
+            f"The issue is labelled {ENHANCEMENT}, and its plan landed on {BASE_BRANCH} in pull request "
+            f"{plan_pr}. Its commits are on {BASE_BRANCH}: git log origin/main shows them. Build what the "
+            "plan says, following the steps in your instructions, and record in the plan where the "
+            "implementation departs from it."
+        ),
+        "",
+    ]
+
+
 def handed_skills(given: str, error: type[Exception]) -> list[str]:
     """The skills that ran, as `push` handed them on. Raises `error` when they aren't said as `push`
     says them."""
@@ -128,15 +252,28 @@ def handed_skills(given: str, error: type[Exception]) -> list[str]:
     return ran
 
 
-def pull_request_body(number: int, repo: str, report: dict[str, str], ran: list[str]) -> str:
+def pull_request_body(
+    number: int, repo: str, report: dict[str, str], ran: list[str], kind: str, plan_pr: int | None
+) -> str:
     """The pull request's description: the notice, the line that closes the issue, what the log says of
     the two skills, and the agent's summary, account of the review and first test, quoted, defused and
-    cut as the comment's are.
+    cut as the comment's are. A build run's names the plan's pull request too.
 
-    A later run pushes to the pull request it finds open and never rewrites this, so it says it is of
-    the run that opened it, and nothing in it can pass for a fact about a later head commit."""
+    A plan's says it is part of the issue, closes nothing, and says nothing of the two skills, which a
+    plan run doesn't call. A later run pushes to the pull request it finds open and never rewrites this,
+    so it says it is of the run that opened it, and nothing in it can pass for a fact about a later head
+    commit."""
     assert type(number) is int, "the issue's number is a number, never text"
-    opening = f"Closes #{number}.\n\n{PR_OF_ITS_RUN} {skills_lines(ran)}"
+    assert (plan_pr is not None) == (kind == agent_rules.BUILD), "a build run alone has a plan's number"
+    if kind == PLAN:
+        opening = (
+            f"This pull request is the plan for issue #{number}, and part of that issue's work. It leaves "
+            f"the issue open. Once it has landed, the label `{LABEL}` on the issue starts the run that "
+            f"builds what the plan says.\n\n{PR_OF_ITS_RUN}"
+        )
+        return framed(opening, report, "", repo, notice=PR_PLAN_NOTICE, cut_note=PR_CUT_NOTE)
+    built = f"It builds the plan that landed in #{plan_pr}.\n\n" if plan_pr is not None else ""
+    opening = f"Closes #{number}.\n\n{built}{PR_OF_ITS_RUN} {skills_lines(ran)}"
     return framed(opening, report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
 
 
@@ -151,18 +288,18 @@ def skills_lines(ran: list[str]) -> str:
     )
 
 
-def look_first(number: int) -> str:
-    return f"Look for a pull request from `{branch_of(number)}` before opening another."
+def look_first(branch: str) -> str:
+    return f"Look for a pull request from `{branch}` before opening another."
 
 
-def compare_link(repo: str, number: int) -> str:
-    return f"https://github.com/{repo}/compare/{BASE_BRANCH}...{branch_of(number)}?expand=1"
+def compare_link(repo: str, branch: str) -> str:
+    return f"https://github.com/{repo}/compare/{BASE_BRANCH}...{branch}?expand=1"
 
 
-def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> str:
-    """What opens the comment on pushed work, from `comment_body`'s inputs."""
+def pushed_lines(number: int, report: dict[str, str], env: dict[str, str], branch: str) -> str:
+    """What opens the comment on work pushed to `branch`, from `comment_body`'s inputs."""
     commit, commits, files, handed = (env[n] for n in ("COMMIT", "COMMITS", "FILES", "HANDOFF"))
-    if env["BRANCH"] != branch_of(number) or not SHA.fullmatch(commit):
+    if env["BRANCH"] != branch or not SHA.fullmatch(commit):
         raise UndescribedError("The branch or the commit pushed isn't one this run pushes.")
     if not re.fullmatch(r"\d{1,6}", commits) or not re.fullmatch(r"\d{1,6}", files):
         raise UndescribedError("The counts of commits and files aren't counts.")
@@ -170,7 +307,7 @@ def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> st
         raise UndescribedError("Whether the handoff is there isn't said.")
     what = (
         f"{agent_issue.counted(int(commits), 'commit')}, changing {agent_issue.counted(int(files), 'file')}, "
-        f"to the branch `{branch_of(number)}` at commit `{commit[:12]}`"
+        f"to the branch `{branch}` at commit `{commit[:12]}`"
     )
     handoff = handoff_of(number)
     notes = (
@@ -178,8 +315,10 @@ def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> st
         if handed == "yes"
         else f"No handoff is at `{handoff}` on that branch, so the next run starts from the commits alone."
     )
-    if report["outcome"] == "fixed":
+    if report["outcome"] == FIXED_OUTCOME:
         opening = f"The agent finished its work and pushed {what}."
+    elif report["outcome"] == PLAN_OUTCOME:
+        opening = f"The agent finished the plan and pushed {what}."
     elif report["outcome"] == "unfinished":
         opening = f"The agent reached its deadline before it finished, and pushed {what}. {notes} {AGAIN}"
     elif report["outcome"] == STOPPED and env["ENDED"] == LIMIT:
@@ -197,24 +336,26 @@ def pushed_lines(number: int, report: dict[str, str], env: dict[str, str]) -> st
     return opening
 
 
-def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str, str]) -> tuple[str, bool]:
-    """The last part of the comment on pushed work, and whether it turns the run red, looked up from
-    `open`'s result, the state it wrote and whether it gave a number. Anything else can't be described."""
-    link = f"A maintainer reads the diff before opening the pull request: {compare_link(repo, number)}"
-    look = look_first(number)
+def closing_lines(repo: str, report: dict[str, str], env: dict[str, str], branch: str) -> tuple[str, bool]:
+    """The last part of the comment on work pushed to `branch`, and whether it turns the run red, looked
+    up from `open`'s result, the state it wrote and whether it gave a number. Anything else can't be
+    described."""
+    link = f"A maintainer reads the diff before opening the pull request: {compare_link(repo, branch)}"
+    look = look_first(branch)
     pr = env["PR_NUMBER"]
     given = "no" if not pr else "yes" if re.fullmatch(r"[1-9]\d{0,8}", pr) else "bad"
     address = pull_request_address(repo, int(pr)) if given == "yes" else ""
     other = (
         f"The run opened no pull request, because one is already open from this branch: {address}\n\n"
         "The run carries on only with a pull request the project's machine account opened onto `main`, and "
-        "this isn't one. Whoever opened it, CI and the preview wait for this push until the repository's "
-        "owner sends a review of its new head commit that approves it or whose first line is `/preview`, "
-        "so read its new commits first."
+        "this isn't one. Its title and description are its opener's and not the agent's, so read them "
+        "too: a description can close an issue when the pull request lands. Whoever opened it, CI and the "
+        "preview wait for this push until the repository's owner sends a review of its new head commit that "
+        "approves it or whose first line is `/preview`, so read its new commits first."
     )
     stopped = (
         "The run was stopped before it could say whether a pull request was opened, so look for one from "
-        f"`{branch_of(number)}` before opening another. The run failed, so the owner is told. {link}"
+        f"`{branch}` before opening another. The run failed, so the owner is told. {link}"
     )
     table: dict[tuple[str, str, str], tuple[str, bool]] = {
         # `open` didn't run, for work that isn't finished, or ran with no token.
@@ -238,10 +379,10 @@ def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str,
     }
     found = table.get((env["OPEN_RESULT"], env["PR_STATE"], given))
     if found is None and (pr or env["PR_STATE"]):
-        raise UndescribedPullError("What the job that opens the pull request said doesn't add up.")
+        raise UndescribedPullError("What the job that opens the pull request said doesn't add up.", branch)
     if found is None:
         raise UndescribedError("What the job that opens the pull request said doesn't add up.")
-    if address and report["outcome"] != "fixed":
+    if address and report["outcome"] not in FINISHED_OUTCOMES:
         raise UndescribedError("A pull request was given for work that doesn't open one.")
     return found
 
@@ -249,6 +390,11 @@ def closing_lines(number: int, repo: str, report: dict[str, str], env: dict[str,
 def comment_body(number: int, repo: str) -> tuple[str, bool]:
     """The comment, and whether the run should show red once it is posted."""
     env = {name: os.environ.get(name, "") for name in COMMENT_INPUTS}
+    if (stale := agent_rules.stale_of(env[KIND_INPUT])) is not None:
+        branch = agent_rules.branch_of(number)
+        raise StaleBranchError(f"{branch} holds work from before pull request {stale}.", branch, stale)
+    kind, _ = handed_kind(UndecidedError)
+    branch = work_branch(number, kind)
     if env["WITHHELD"]:
         return f"{NOTICE}\n\n{WITHHELD}", True
     if reason := env["REFUSED"]:
@@ -271,6 +417,8 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
         if report["outcome"] not in known or not all(isinstance(v, str) for v in report.values()):
             raise UndescribedError("The report isn't one `push` gives.")
         stopped = report["outcome"] == STOPPED
+        if not outcome_fits(report["outcome"], kind):
+            raise UndescribedError("The report's outcome doesn't go with the kind of run the gate decided.")
         if env["ENDED"] not in ((LIMIT, ERROR) if stopped else (REPORTED,)):
             raise UndescribedError("How the session ended doesn't go with the report `push` gives.")
         # An error ends the session early, and the owner is told. The time limit is the run working as
@@ -278,8 +426,13 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
         red = stopped and env["ENDED"] == ERROR
         if env["PUSHED"] == "yes":
             ran = handed_skills(env["SKILLS_RUN"], UndescribedError)
-            opening = f"{pushed_lines(number, report, env)}\n\n{skills_lines(ran)}"
-            closing, unopened = closing_lines(number, repo, report, env)
+            # A plan run calls neither skill, so its comment says what the run was in their place.
+            if kind == PLAN:
+                said = PLAN_RUN + (f" {PLAN_NEXT}" if report["outcome"] == PLAN_OUTCOME else "")
+            else:
+                said = skills_lines(ran)
+            opening = f"{pushed_lines(number, report, env, branch)}\n\n{said}"
+            closing, unopened = closing_lines(repo, report, env, branch)
             return framed(opening, report, closing, repo), red or unopened
         if report["outcome"] == "cannot_reproduce":
             opening = (

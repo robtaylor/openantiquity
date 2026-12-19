@@ -8,6 +8,8 @@ environment and from files the test writes:
   `user` fails `api user` with `HTTP 401`.
 - `FAKE_GH_MARKDOWN`, `FAKE_GH_CONTENTS`, `FAKE_GH_PERMISSION`, `FAKE_GH_COMMENTS` and `FAKE_GH_EVENTS`
   answer the look run's calls.
+- `FAKE_GH_REF` answers a branch's ref, and a 404 when it isn't set, and `FAKE_GH_COMPARE` a comparison
+  of two commits.
 - `FAKE_GH_USER` answers `api user`, `FAKE_GH_CREATED` the creation of a pull request, and the file named
   by `FAKE_GH_PULLS` the list of open pull requests, a page at a time. Once a pull request has been asked
   for, the file named by `FAKE_GH_PULLS_AFTER` answers the list in its place, when it is there.
@@ -60,6 +62,15 @@ if path == "markdown":
         print(open(named).read(), end="")
     else:
         print("<p>" + html.escape(json.loads(sent)["text"]) + "</p>")
+    sys.exit(0)
+if "/git/ref/" in path:
+    if not os.environ.get("FAKE_GH_REF"):
+        print("gh: Not Found (HTTP 404)", file=sys.stderr)
+        sys.exit(1)
+    print(os.environ["FAKE_GH_REF"])
+    sys.exit(0)
+if "/compare/" in path:
+    print(os.environ["FAKE_GH_COMPARE"])
     sys.exit(0)
 if "/contents/" in path:
     if os.environ.get("FAKE_GH_CONTENTS") == "yes":
