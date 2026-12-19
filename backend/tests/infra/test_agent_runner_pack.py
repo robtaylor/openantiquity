@@ -112,6 +112,151 @@ def test_the_sessions_set_up_is_read_from_its_one_init() -> None:
     assert agent_runner.session_of(none) == agent_runner.NO_ONE_INIT
 
 
+# --- which of the two skills ran ------------------------------------------------------------------
+
+
+def skill_call(use: str, skill: Any, parent: str | None = None, **more: Any) -> dict[str, Any]:
+    """An assistant message calling the Skill tool, the session's own or, with `parent`, a sub-agent's."""
+    block = {"type": "tool_use", "id": use, "name": "Skill", "input": {"skill": skill, **more}}
+    return {"type": "assistant", "parent_tool_use_id": parent, "message": {"content": [block]}}
+
+
+def answer(use: str, text: str, parent: str | None = None, **more: Any) -> dict[str, Any]:
+    """The tool result for the call `use`, with `more` on its block, such as `is_error`."""
+    block = {"type": "tool_result", "tool_use_id": use, "content": text, **more}
+    return {"type": "user", "parent_tool_use_id": parent, "message": {"content": [block]}}
+
+
+def denied(*uses: str) -> dict[str, Any]:
+    """A result message whose permission denials name the calls `uses`."""
+    denials = [{"tool_name": "Skill", "tool_use_id": use, "tool_input": {}} for use in uses]
+    return {"type": "result", "subtype": "success", "permission_denials": denials}
+
+
+SUB_AGENT = {
+    "type": "assistant",
+    "message": {"content": [{"type": "tool_use", "id": "toolu_a", "name": "Agent", "input": {}}]},
+}
+# What the spike saw: `simplify` launched in the session, and `code-review` run as a fork by a sub-agent.
+BOTH_RAN = [
+    skill_call("toolu_s", "simplify"),
+    answer("toolu_s", "Launching skill: simplify"),
+    SUB_AGENT,
+    skill_call("toolu_r", "code-review", parent="toolu_a", args="medium"),
+    answer("toolu_r", "Skill code-review completed (forked execution).", parent="toolu_a"),
+    answer("toolu_a", "Findings."),
+]
+
+
+@pytest.mark.parametrize(
+    ("messages", "ran"),
+    [
+        pytest.param(BOTH_RAN, ["simplify", "code-review"], id="the session's and a sub-agent's"),
+        pytest.param(list(reversed(BOTH_RAN)), ["simplify", "code-review"], id="in the order SKILLS gives"),
+        pytest.param(
+            [skill_call("toolu_r", "code-review"), answer("toolu_r", "done")],
+            ["code-review"],
+            id="a review the session called itself",
+        ),
+        pytest.param(
+            [*BOTH_RAN, skill_call("toolu_s2", "simplify"), answer("toolu_s2", "Launching skill: simplify")],
+            ["simplify", "code-review"],
+            id="a skill called twice is named once",
+        ),
+        pytest.param(
+            [skill_call("toolu_s", "/simplify"), answer("toolu_s", "Launching skill: simplify")],
+            ["simplify"],
+            id="a name given with its slash",
+        ),
+        pytest.param([skill_call("toolu_s", "simplify")], [], id="a call with no result"),
+        pytest.param(
+            [
+                skill_call("toolu_s", "simplify"),
+                answer("toolu_s", "Launching skill: simplify", is_error=True),
+            ],
+            [],
+            id="a result that is an error",
+        ),
+        pytest.param(
+            [
+                skill_call("toolu_r", "code-review", parent="toolu_a"),
+                answer("toolu_r", "Skill execution blocked by permission rules", "toolu_a", is_error=True),
+            ],
+            [],
+            id="a sub-agent's call that was blocked",
+        ),
+        pytest.param(
+            [
+                skill_call("toolu_s", "simplify"),
+                answer("toolu_s", "Launching skill: simplify"),
+                denied("toolu_s"),
+            ],
+            [],
+            id="a call the result message says was denied",
+        ),
+        pytest.param(
+            [skill_call("toolu_d", "dataviz"), answer("toolu_d", "Launching skill: dataviz")],
+            [],
+            id="another skill",
+        ),
+        pytest.param(
+            [skill_call("toolu_s", ["simplify"]), answer("toolu_s", "Launching skill: simplify")],
+            [],
+            id="a name that isn't text",
+        ),
+        pytest.param(
+            [
+                {
+                    "type": "assistant",
+                    "message": {
+                        "content": [
+                            {
+                                "type": "tool_use",
+                                "id": "toolu_b",
+                                "name": "Bash",
+                                "input": {"skill": "simplify"},
+                            }
+                        ]
+                    },
+                },
+                answer("toolu_b", "Launching skill: simplify"),
+            ],
+            [],
+            id="another tool's call",
+        ),
+        pytest.param(
+            [
+                {
+                    "type": "assistant",
+                    "message": {
+                        "content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "simplify"}}]
+                    },
+                },
+                {"type": "user", "message": {"content": [{"type": "tool_result", "content": "Launching"}]}},
+            ],
+            [],
+            id="a call and a result with no id",
+        ),
+        pytest.param(
+            [
+                answer("toolu_s", "Launching skill: simplify"),
+                {"type": "user", "message": {"content": "simplify"}},
+            ],
+            [],
+            id="a result with no call",
+        ),
+        pytest.param([], [], id="an empty log"),
+    ],
+)
+def test_the_log_says_which_of_the_two_skills_ran_by_its_calls_and_their_results(
+    messages: list[Any], ran: list[str]
+) -> None:
+    """A skill ran when a call of it, the session's own or a sub-agent's, has a result that is neither an
+    error nor one the result message names as denied. The agent's words are never read for it."""
+    log = agent_runner.read_log(lines(fix_init(), *messages))
+    assert log.skills_run == ran
+
+
 # --- pack -----------------------------------------------------------------------------------------
 
 
@@ -173,6 +318,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
         "report": report,
         "session": {"tools": FIX_TOOLS, "mcp_servers": [], "permissionMode": "default", "skills": FIX_SKILLS},
         "ended": "reported",
+        "skills_run": [],
     }
     hooks = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
     assert [each.argv[:7] for each in machine.units if each.argv[0] == "/usr/bin/git"] == [
@@ -249,8 +395,13 @@ def test_pack_without_a_session_bundles_nothing(
     write_log(tmp_path, messages)
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
-    # With no session to read the agent never started, and the record says so in all three.
-    assert record_of(tmp_path) == {"report": None, "session": session, "ended": ended}
+    # With no session to read the agent never started, and the record says so in all four.
+    assert record_of(tmp_path) == {
+        "report": None,
+        "session": session,
+        "ended": ended,
+        "skills_run": None if session is None else [],
+    }
     assert ("the agent never started" in printed) == (session is None)
     assert not (out_of(tmp_path) / "work.bundle").exists()
 
@@ -267,7 +418,7 @@ def test_pack_with_no_commit_to_start_from_records_that_the_agent_never_started(
     monkeypatch.delenv("SHA", raising=False)
     status, printed = run(monkeypatch, capsys, ["pack"])
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None}
+    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
     assert "no commit to start from" in printed
     assert machine.units == []
 
@@ -282,7 +433,7 @@ def test_pack_with_no_user_agent_records_that_the_agent_never_started(
     machine.answers["/usr/bin/id -u agent"] = (1, "")
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None}
+    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
     assert "There is no user agent" in printed
     assert machine.units == []
 
@@ -293,7 +444,7 @@ def test_pack_with_no_clone_records_that_the_agent_never_started(
     write_log(tmp_path, [fix_init()])
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None}
+    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
     assert "There is no clone" in printed
     assert len(machine.units) == 1
 
@@ -374,10 +525,38 @@ def test_pack_records_how_the_session_ended_and_a_report_only_when_it_reported(
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     record = record_of(tmp_path)
-    assert set(record) == {"report", "session", "ended"}
+    assert set(record) == {"report", "session", "ended", "skills_run"}
     assert record["ended"] == ended
     assert record["report"] == (REPORT if ended == "reported" else None)
     assert record["session"] is not None
+
+
+@pytest.mark.parametrize(
+    ("messages", "note", "ran"),
+    [
+        pytest.param([fix_init(), *BOTH_RAN, SUCCESS], "returned", ["simplify", "code-review"], id="both"),
+        pytest.param([fix_init(), *BOTH_RAN[:2], SUCCESS], "returned", ["simplify"], id="no review"),
+        pytest.param([fix_init(), *BOTH_RAN], "limit", ["simplify", "code-review"], id="at the time limit"),
+        pytest.param([fix_init(), SUCCESS], "returned", [], id="neither"),
+    ],
+)
+def test_pack_records_which_of_the_two_skills_the_log_shows_ran(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    messages: list[Any],
+    note: str,
+    ran: list[str],
+) -> None:
+    sha = make_work(home)
+    write_log(tmp_path, messages, note)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    assert record_of(tmp_path)["skills_run"] == ran
+    named = " and ".join(ran) or "neither"
+    assert f"Of the two skills, the session's log shows {named} ran." in printed
 
 
 def test_pack_stops_a_unit_left_running_and_then_packs_the_work(

@@ -60,6 +60,7 @@ def report(outcome: str = "fixed", **changes: Any) -> dict[str, Any]:
     return {
         "outcome": outcome,
         "summary": "The style loaded after the map. The map now waits for it.",
+        "review": "",
         "first_test": "frontend/src/map.test.ts::waits for the style",
         "title": "Make the map wait for its style",
         **changes,

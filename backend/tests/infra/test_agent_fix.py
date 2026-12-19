@@ -44,6 +44,7 @@ from tests.infra.agent_fix_support import (
 from tests.infra.agent_runner_support import FIX_SKILLS, FIX_TOOLS, SHA, agent_issue, agent_rules
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_issue import labelled, result
+from tests.infra.test_agent_runner_pack import BOTH_RAN
 
 
 @pytest.fixture(scope="session")
@@ -260,7 +261,18 @@ def test_finished_work_is_pushed_to_the_issues_branch_and_nowhere_else(
     assert outputs["files"] == "2"
     assert json.loads(outputs["report"]) == report()
     assert outputs["ended"] == "reported"
-    assert set(outputs) == {"pushed", "branch", "commit", "commits", "files", "handoff", "report", "ended"}
+    assert outputs["skills_run"] == "[]"
+    assert set(outputs) == {
+        "pushed",
+        "branch",
+        "commit",
+        "commits",
+        "files",
+        "handoff",
+        "report",
+        "ended",
+        "skills_run",
+    }
     assert outputs["handoff"] == "no"
     assert "a-token-of-the-push-job" not in printed
 
@@ -323,10 +335,12 @@ def test_work_from_a_run_that_stopped_before_its_report_is_pushed_as_stopped(
     assert json.loads(outputs["report"]) == {
         "outcome": "stopped",
         "summary": "",
+        "review": "",
         "first_test": "",
         "title": "",
     }
     assert outputs["ended"] == ended
+    assert outputs["skills_run"] == "[]"
 
 
 @pytest.mark.parametrize("outcome", ["cannot_reproduce", "needs_answer"])
@@ -339,6 +353,7 @@ def test_an_agent_that_stopped_short_pushes_nothing_and_its_report_goes_on(
     assert outputs["pushed"] == "no"
     assert json.loads(outputs["report"])["outcome"] == outcome
     assert outputs["ended"] == "reported"
+    assert outputs["skills_run"] == "[]"
     assert "refused" not in outputs
 
 
@@ -361,6 +376,55 @@ def test_the_report_is_cleaned_as_the_look_runs_answer_is(
     assert shaped["first_test"].startswith("a test ")
     assert len(shaped["first_test"]) <= agent_fix.FIRST_TEST_MAX
     assert "Fine." not in printed, "the report is never printed"
+
+
+@pytest.mark.parametrize(
+    ("logged", "ran"),
+    [
+        pytest.param(BOTH_RAN, '["simplify","code-review"]', id="both"),
+        pytest.param(BOTH_RAN[:2], '["simplify"]', id="simplify alone"),
+        pytest.param([], "[]", id="neither"),
+    ],
+)
+def test_push_hands_on_the_skills_the_log_shows_ran_and_not_what_the_agent_says(
+    desk: Desk,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    logged: list[Any],
+    ran: str,
+) -> None:
+    claimed = report(summary="Simplified and reviewed.", review="The review raised nothing.")
+    messages = [*session(), *logged, result(claimed)]
+    status, outputs, printed = work_and_push(desk, monkeypatch, capsys, one_fix, messages=messages)
+    assert status == 0, printed
+    assert outputs["pushed"] == "yes"
+    assert outputs["skills_run"] == ran
+    assert json.loads(outputs["report"])["review"] == "The review raised nothing."
+
+
+def test_the_account_of_the_review_is_cleaned_and_cut_as_the_summary_is() -> None:
+    review = "<!-- hidden -->\u200bFine.\u202e " + "\U0001f5fa" * 19_000
+    shaped = agent_fix.shaped_report(report(review=review))
+    assert shaped["review"].startswith("Fine.")
+    assert shaped["review"].endswith(agent_issue.CUT_NOTE)
+    assert len(json.dumps(shaped["review"])) <= agent_fix.SUMMARY_JSON_MAX
+    assert "hidden" not in shaped["review"]
+    assert "\u200b" not in shaped["review"]
+    assert agent_fix.shaped_report(report(review="  \u200b "))["review"] == ""
+
+
+def test_a_long_summary_and_a_long_account_of_the_review_fit_in_one_output_line(
+    desk: Desk, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    the_report = report(summary="\U0001f5fa" * 19_000, review="\U0001f5fa" * 19_000)
+    status, outputs, printed = work_and_push(desk, monkeypatch, capsys, one_fix, the_report)
+    assert status == 0, printed
+    assert outputs["pushed"] == "yes"
+    assert len("report=" + outputs["report"]) <= agent_issue.OUTPUT_LINE_MAX
+    shaped = json.loads(outputs["report"])
+    assert shaped["summary"].endswith(agent_issue.CUT_NOTE)
+    assert shaped["review"].endswith(agent_issue.CUT_NOTE)
+    assert "\U0001f5fa" not in printed, "the report is never printed"
 
 
 # --- push: work that is refused -------------------------------------------------------------------
@@ -686,6 +750,8 @@ def test_finished_work_with_nothing_committed_is_refused(
         pytest.param(report("done"), id="an outcome it doesn't know"),
         pytest.param(report(summary="  \u200b "), id="a blank summary"),
         pytest.param(report(first_test=7), id="a test that isn't text"),
+        pytest.param(report(review=None), id="an account of the review that isn't text"),
+        pytest.param({k: v for k, v in report().items() if k != "review"}, id="no account of the review"),
         pytest.param(["fixed"], id="not an object"),
     ],
 )
@@ -777,6 +843,7 @@ def test_a_record_of_the_session_that_isnt_one_is_refused(
     [
         pytest.param(report(summary="Here: sk-ant-api03-" + "x" * 40), id="in the summary"),
         pytest.param(report(first_test="ghp_" + "a" * 36), id="in the test"),
+        pytest.param(report(review="Here: sk-ant-api03-" + "x" * 40), id="in the account of the review"),
         pytest.param(report(summary="Fine <!-- ghp_" + "a" * 36 + " -->"), id="in a comment"),
         pytest.param(report(**{"ghp_" + "a" * 36: "x"}), id="in a key"),
     ],
@@ -787,13 +854,14 @@ def test_a_report_with_a_credentials_shape_is_withheld(the_report: Any) -> None:
     assert str(withheld.value) in agent_issue.CREDENTIALS
 
 
-def test_a_credentials_shape_that_cleaning_joins_in_the_report_is_withheld() -> None:
+@pytest.mark.parametrize("field", ["summary", "review"])
+def test_a_credentials_shape_that_cleaning_joins_in_the_report_is_withheld(field: str) -> None:
     """Removing the inner comment leaves another, whose removal joins the two halves."""
     halves = "ghp_" + "a" * 18 + "<!<!-- -->-- x -->" + "a" * 18
-    assert agent_issue.shape_in(agent_issue.strings_in(report(summary=halves))) is None
+    assert agent_issue.shape_in(agent_issue.strings_in(report(**{field: halves}))) is None
     assert agent_issue.tripwire(agent_issue.cleaned(halves)) == "github-token"
     with pytest.raises(agent_fix.WithheldError) as withheld:
-        agent_fix.shaped_report(report(summary=halves))
+        agent_fix.shaped_report(report(**{field: halves}))
     assert str(withheld.value) == "github-token"
 
 
@@ -897,6 +965,16 @@ def locked_session() -> dict[str, Any]:
     return {name: locked[name] for name in agent_runner.SESSION_FIELDS}
 
 
+def recorded(given: Any) -> Any:
+    """A record as `pack` writes it, from `given`: "set up" stands for a locked-down session's set-up, and
+    the skills that ran are none, or null with no session, unless `given` says."""
+    if not isinstance(given, dict):
+        return given
+    if given.get("session") == "set up":
+        given = given | {"session": locked_session()}
+    return {"skills_run": None if given.get("session") is None else []} | given
+
+
 @pytest.mark.parametrize(
     ("given", "ended"),
     [
@@ -906,14 +984,29 @@ def locked_session() -> dict[str, Any]:
         ),
         pytest.param({"report": None, "session": "set up", "ended": "limit"}, "limit", id="the time limit"),
         pytest.param({"report": None, "session": "set up", "ended": "error"}, "error", id="an error"),
+        pytest.param(
+            {
+                "report": report(),
+                "session": "set up",
+                "ended": "reported",
+                "skills_run": ["simplify", "code-review"],
+            },
+            "reported",
+            id="both skills ran",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "skills_run": ["code-review"]},
+            "limit",
+            id="a review ran before the time limit",
+        ),
     ],
 )
-def test_the_record_hands_on_the_report_the_session_and_how_it_ended(
+def test_the_record_hands_on_the_report_the_session_how_it_ended_and_the_skills_that_ran(
     tmp_path: Path, given: dict[str, Any], ended: str | None
 ) -> None:
-    record = given | ({"session": locked_session()} if given["session"] == "set up" else {})
+    record = recorded(given)
     (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(record))
-    assert agent_fix.handed_on(tmp_path) == (record["report"], record["session"], ended)
+    assert agent_fix.handed_on(tmp_path) == (record["report"], record["session"], ended, record["skills_run"])
 
 
 @pytest.mark.parametrize(
@@ -938,13 +1031,45 @@ def test_the_record_hands_on_the_report_the_session_and_how_it_ended(
         ),
         pytest.param({"report": report(), "session": "set up", "ended": "limit"}, id="a report at the limit"),
         pytest.param({"report": report(), "session": "set up", "ended": "error"}, id="a report and an error"),
-        pytest.param(["report", "session", "ended"], id="not an object"),
+        pytest.param(["report", "session", "ended", "skills_run"], id="not an object"),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "skills_run": None}, id="no skills"
+        ),
+        pytest.param(
+            {"report": None, "session": None, "ended": None, "skills_run": []}, id="skills but never started"
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "skills_run": ["dataviz"]},
+            id="another skill",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "skills_run": ["simplify", "simplify"]},
+            id="a skill twice",
+        ),
+        pytest.param(
+            {
+                "report": None,
+                "session": "set up",
+                "ended": "limit",
+                "skills_run": ["code-review", "simplify"],
+            },
+            id="out of order",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "skills_run": "simplify"}, id="text"
+        ),
     ],
 )
 def test_a_record_pack_doesnt_make_is_refused(tmp_path: Path, given: Any) -> None:
-    if isinstance(given, dict) and given.get("session") == "set up":
-        given = given | {"session": locked_session()}
-    (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(given))
+    (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(recorded(given)))
+    with pytest.raises(agent_fix.RefusedError, match="record"):
+        agent_fix.handed_on(tmp_path)
+
+
+def test_a_record_without_the_skills_that_ran_is_refused(tmp_path: Path) -> None:
+    record = recorded({"report": None, "session": "set up", "ended": "limit"})
+    del record["skills_run"]
+    (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(record))
     with pytest.raises(agent_fix.RefusedError, match="record"):
         agent_fix.handed_on(tmp_path)
 

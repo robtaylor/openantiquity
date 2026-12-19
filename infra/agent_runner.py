@@ -78,7 +78,9 @@ from agent_rules import (
     REPORT_SCHEMA,
     SKILLS,
     listed,
+    session_cost,
     skills_fault,
+    skills_ran,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -134,7 +136,8 @@ ENDED_NOTE = "ended"
 NOTED_LIMIT, NOTED_RETURNED, NOTED_FAULT = "limit", "returned", "fault"
 # The record `pack` writes for `push`, and how it says a session that started ended: Claude Code's last
 # result was a success carrying a report, the session's time was up while it ran, or anything else.
-RECORD_FIELDS = ("report", "session", "ended")
+# `skills_run` is which of the two skills the log shows ran.
+RECORD_FIELDS = ("report", "session", "ended", "skills_run")
 REPORTED, LIMIT, ERROR = "reported", "limit", "error"
 ENDINGS = (REPORTED, LIMIT, ERROR)
 WORK_OUT = "agent-fix-out"
@@ -778,6 +781,7 @@ GIVEN = frozenset({name for name, _ in SESSION_ENVIRONMENT} | {"ANTHROPIC_BASE_U
 SCRIPTED_REPORT = {
     "outcome": "cannot_reproduce",
     "summary": "The sandbox check's scripted session.",
+    "review": "",
     "first_test": "",
     "title": "",
 }
@@ -1232,13 +1236,16 @@ def session_dir() -> Path:
 @dataclass(frozen=True)
 class SessionLog:
     """What is read of a session's log: how many messages it holds, its init and result messages, each
-    tool call's name by its id, and each tool result's text with its call's id."""
+    tool call's name by its id, each tool result's text with its call's id, the name each Skill call's
+    input gave by the call's id, and the ids of the calls that a result which isn't an error answered."""
 
     count: int
     inits: list[dict[str, Any]]
     results: list[dict[str, Any]]
     calls: dict[str, str]
     outputs: list[tuple[str, str]]
+    skill_calls: dict[str, str]
+    succeeded: set[str]
 
     @property
     def report(self) -> Any:
@@ -1248,6 +1255,11 @@ class SessionLog:
     def outputs_of(self, tool: str) -> list[str]:
         """The text of every result of a call of `tool`."""
         return [text for use, text in self.outputs if self.calls.get(use) == tool]
+
+    @property
+    def skills_run(self) -> list[str]:
+        """Which of the two skills the log shows ran, in `SKILLS`' order."""
+        return skills_ran(self.skill_calls, self.succeeded, self.results)
 
 
 def is_init(message: Any) -> bool:
@@ -1267,6 +1279,8 @@ def read_log(data: bytes) -> SessionLog:
     results: list[dict[str, Any]] = []
     calls: dict[str, str] = {}
     outputs: list[tuple[str, str]] = []
+    skill_calls: dict[str, str] = {}
+    succeeded: set[str] = set()
     for line in said(data).splitlines():
         try:
             message = json.loads(line)
@@ -1283,13 +1297,20 @@ def read_log(data: bytes) -> SessionLog:
             for block in blocks(message):
                 if isinstance(block, dict) and block.get("type") == "tool_use":
                     calls[str(block.get("id"))] = str(block.get("name"))
+                    if block.get("name") == "Skill" and isinstance(block.get("id"), str):
+                        given = block.get("input")
+                        name = given.get("skill") if isinstance(given, dict) else None
+                        if isinstance(name, str):
+                            skill_calls[block["id"]] = name
         elif message.get("type") == "user":
-            outputs.extend(
-                (str(block.get("tool_use_id")), agent_issue.result_text(block.get("content")))
-                for block in blocks(message)
-                if isinstance(block, dict) and block.get("type") == "tool_result"
-            )
-    return SessionLog(count, inits, results, calls, outputs)
+            for block in blocks(message):
+                if isinstance(block, dict) and block.get("type") == "tool_result":
+                    outputs.append(
+                        (str(block.get("tool_use_id")), agent_issue.result_text(block.get("content")))
+                    )
+                    if block.get("is_error") is not True:
+                        succeeded.add(str(block.get("tool_use_id")))
+    return SessionLog(count, inits, results, calls, outputs, skill_calls, succeeded)
 
 
 def session_log() -> SessionLog:
@@ -1333,6 +1354,13 @@ def session() -> bool:
     note.write_text(NOTED_LIMIT if ended.ran_out else NOTED_RETURNED)
     shown("Claude Code", ended)
     found = session_log()
+    # The number is formatted here, so nothing of the log's is printed.
+    cost = session_cost(found.results)
+    print(
+        "Claude Code's log gives no cost for the session that can be read."
+        if cost is None
+        else f"Claude Code reports the session cost {cost:.2f} US dollars."
+    )
     if not found.inits:
         print("The session's log holds no init message, so the agent never started.", file=sys.stderr)
         print(quoted(said(ended.err), "claude"), file=sys.stderr)
@@ -1433,11 +1461,11 @@ def pack() -> None:
     """End whatever of the agent's is still running, then record the report, how the session ended and
     its set-up, and bundle what the agent committed, for `push`.
 
-    The record is `{"report", "session", "ended"}`. All three are null when the agent never started,
-    which includes a log with no session to read, and none of `session` and `ended` is null otherwise. A
-    report is kept only when the session ended `reported`. The record is written last, so one is never
-    there without the bundle it speaks of: when something of the agent's won't end, or its commits can't
-    be counted or bundled, this raises and writes no record.
+    The record is `{"report", "session", "ended", "skills_run"}`. All four are null when the agent never
+    started, which includes a log with no session to read, and none of `session`, `ended` and
+    `skills_run` is null otherwise. A report is kept only when the session ended `reported`. The record
+    is written last, so one is never there without the bundle it speaks of: when something of the
+    agent's won't end, or its commits can't be counted or bundled, this raises and writes no record.
     """
     end_whats_left()
     out = agent_issue.runner_temp() / WORK_OUT
@@ -1478,7 +1506,9 @@ def pack() -> None:
         print(
             f"Read {(out / BUNDLE_NAME).stat().st_size:,} bytes of the bundle{' (cut)' if read.cut else ''}."
         )
-    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, (report, session, ended), strict=True))))
+    ran = log.skills_run
+    print(f"Of the two skills, the session's log shows {listed(ran) or 'neither'} ran.")
+    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, (report, session, ended, ran), strict=True))))
     print(f"Packed {agent_issue.counted(count, 'commit')} and the agent's report.")
 
 

@@ -284,6 +284,7 @@ jobs:
       handoff: ${{ steps.push.outputs.handoff }}
       report: ${{ steps.push.outputs.report }}
       ended: ${{ steps.push.outputs.ended }}
+      skills_run: ${{ steps.push.outputs.skills_run }}
       refused: ${{ steps.push.outputs.refused }}
       withheld: ${{ steps.push.outputs.withheld }}
     steps:
@@ -351,6 +352,7 @@ jobs:
           PUSHED: ${{ needs.push.outputs.pushed }}
           BRANCH: ${{ needs.push.outputs.branch }}
           REPORT: ${{ needs.push.outputs.report }}
+          SKILLS_RUN: ${{ needs.push.outputs.skills_run }}
         run: python3 infra/agent_fix.py open
 
   report:
@@ -388,6 +390,7 @@ jobs:
           HANDOFF: ${{ needs.push.outputs.handoff }}
           REPORT: ${{ needs.push.outputs.report }}
           ENDED: ${{ needs.push.outputs.ended }}
+          SKILLS_RUN: ${{ needs.push.outputs.skills_run }}
           REFUSED: ${{ needs.push.outputs.refused }}
           WITHHELD: ${{ needs.push.outputs.withheld }}
           OPEN_RESULT: ${{ needs.open.result }}

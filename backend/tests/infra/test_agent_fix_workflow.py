@@ -397,6 +397,7 @@ PUSH_OUTPUTS = (
     "handoff",
     "report",
     "ended",
+    "skills_run",
     "refused",
     "withheld",
 )
@@ -587,6 +588,7 @@ def test_open_checks_out_main_and_runs_mains_script_with_the_token_in_that_step_
         "PUSHED": "${{ needs.push.outputs.pushed }}",
         "BRANCH": "${{ needs.push.outputs.branch }}",
         "REPORT": "${{ needs.push.outputs.report }}",
+        "SKILLS_RUN": "${{ needs.push.outputs.skills_run }}",
     }
     assert set(opening["env"]) - {"GH_TOKEN", "GH_REPO"} == set(agent_fix.OPEN_INPUTS)
 

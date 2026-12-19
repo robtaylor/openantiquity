@@ -4,7 +4,8 @@
 before it installs, and writes the session's skill rules from `SKILLS` and `OTHER_SKILLS`.
 `infra/agent_fix.py push` holds the agent's work to the same rules: the name and address its commits
 carry, the paths they may touch, the report's shape, and the skills the session was offered. The
-prompt is written from the constants `push` checks, so the two can't come apart.
+prompt is written from the constants `push` checks, so the two can't come apart. What the session's
+log says of the two skills and the cost is read here too, for `agent_runner.py` to record and print.
 
 Nothing here starts a process or opens a file. Standard library only.
 """
@@ -12,7 +13,7 @@ Nothing here starts a process or opens a file. Standard library only.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 # --- the installs' inputs, the commits' name, and the paths ---------------------------------------
@@ -107,6 +108,13 @@ REPORT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "description": "What was done and found, in Markdown and British English, under 600 words",
         },
+        "review": {
+            "type": "string",
+            "description": (
+                "What the review raised, what was fixed of it, and what was left and why, in Markdown "
+                "and British English, under 600 words. Leave it empty when no review ran"
+            ),
+        },
         "first_test": {
             "type": "string",
             "description": "The test written first, as a path and its name, or empty when none was",
@@ -120,7 +128,7 @@ REPORT_SCHEMA: dict[str, Any] = {
             ),
         },
     },
-    "required": ["outcome", "summary", "first_test", "title"],
+    "required": ["outcome", "summary", "review", "first_test", "title"],
     "additionalProperties": False,
 }
 
@@ -180,6 +188,53 @@ def skills_fault(skills: object) -> str | None:
         )
         return f"The session was offered {named}, which no rule of the workflow's allows or denies."
     return None
+
+
+# --- what the session's log says ----------------------------------------------------------------
+
+
+def skills_run_fits(given: object) -> bool:
+    """Whether `given` is the skills that ran as `pack` records them: names from `SKILLS`, each at most
+    once, in `SKILLS`' order."""
+    return isinstance(given, list) and given == [skill for skill in SKILLS if skill in given]
+
+
+def denied_uses(results: Sequence[Any]) -> set[str]:
+    """The ids of the tool calls that the log's result messages list as denied by a permission rule."""
+    denied: set[str] = set()
+    for result in results:
+        denials = result.get("permission_denials") if isinstance(result, dict) else None
+        for each in denials if isinstance(denials, list) else []:
+            if isinstance(each, dict) and isinstance(each.get("tool_use_id"), str):
+                denied.add(each["tool_use_id"])
+    return denied
+
+
+def skills_ran(calls: Mapping[str, str], succeeded: Collection[str], results: Sequence[Any]) -> list[str]:
+    """Which of `SKILLS` ran, in their order, from the log's structure and never from its words.
+
+    `calls` is each Skill call's id and the name its input gave, the session's own and its sub-agents'.
+    A call ran when a result that wasn't an error answered it (`succeeded`) and no result message lists
+    the call as denied. Claude Code takes a name with a leading slash, so one is taken off.
+    """
+    denied = denied_uses(results)
+    ran = {name.removeprefix("/") for use, name in calls.items() if use in succeeded and use not in denied}
+    return [skill for skill in SKILLS if skill in ran]
+
+
+def session_cost(results: Sequence[Any]) -> float | None:
+    """The cost in US dollars that Claude Code gives in the log's last result message, when it is a
+    finite number no less than nought, and None otherwise."""
+    last = results[-1] if results else None
+    cost = last.get("total_cost_usd") if isinstance(last, dict) else None
+    if isinstance(cost, bool) or not isinstance(cost, int | float):
+        return None
+    try:
+        value = float(cost)
+    except OverflowError:
+        return None
+    # A NaN fails both comparisons.
+    return value if 0 <= value < float("inf") else None
 
 
 # --- the prompt ---------------------------------------------------------------------------------
@@ -278,9 +333,12 @@ Give your report through the schema:
 "cannot_reproduce" when no test fails for the reason the issue gives, and "needs_answer" when \
 someone must answer a question first.
 - summary: Markdown, in British English, under 600 words. Say what you found, what you changed \
-and what the suites said. When the change was reviewed, say what the review raised, what you \
-fixed of it, and what you left and why. Don't mention anyone with @, don't repeat personal \
-details from the issue, and never quote a password, token or key.
+and what the suites said. Don't mention anyone with @, don't repeat personal details from the \
+issue, and never quote a password, token or key.
+- review: Markdown, in British English, under 600 words. When the change was reviewed in step 6, \
+say what the review raised, what you fixed of it, and what you left and why. Leave it empty when \
+no review ran. As in the summary, don't mention anyone with @, don't repeat personal details from \
+the issue, and never quote a password, token or key.
 - first_test: the test you wrote first, as its file and its name, or empty when you wrote none.
 - title: when the outcome is "fixed", a title for the pull request: one line under 70 characters \
 that says what the change does, in British English, with no issue number, address, link or \

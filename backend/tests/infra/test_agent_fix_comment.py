@@ -72,11 +72,12 @@ def poster(gh: Gh, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
 
 
 COMMIT = SHA
+BOTH = '["simplify","code-review"]'
 LINK = "https://github.com/example/site/compare/main...claude/issue-7?expand=1"
 
 
 def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> dict[str, str]:
-    shaped = {"outcome": outcome, "summary": "", "first_test": "", "title": ""}
+    shaped = {"outcome": outcome, "summary": "", "review": "", "first_test": "", "title": ""}
     if outcome != "stopped":
         shaped = report(outcome)
     return {
@@ -90,6 +91,7 @@ def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> d
         "FILES": "3",
         "HANDOFF": "yes",
         "REPORT": json.dumps(shaped),
+        "SKILLS_RUN": BOTH,
         # `open` runs for finished work alone, and its tests are in `test_agent_fix_open.py`.
         "OPEN_RESULT": "skipped",
         **changes,
@@ -312,8 +314,170 @@ def test_a_gh_that_fails_fails_the_run_and_the_label_is_still_asked_to_go(
     assert status == 1
 
 
+# --- comment: whether the work was simplified and reviewed, and the agent's account of the review ----
+
+SIMPLIFIED = "The work was simplified: the session's log shows a run of `/simplify`."
+NOT_SIMPLIFIED = "The work wasn't simplified: the session's log shows no run of `/simplify`."
+REVIEWED = "The work was reviewed: the session's log shows a run of `/code-review`."
+NOT_REVIEWED = "The work wasn't reviewed: the session's log shows no run of `/code-review`."
+ACCOUNT = "The agent's own account of the review follows. Nothing has checked it."
+
+
+@pytest.mark.parametrize(
+    ("ran", "said"),
+    [
+        pytest.param(BOTH, [SIMPLIFIED, REVIEWED], id="both"),
+        pytest.param('["simplify"]', [SIMPLIFIED, NOT_REVIEWED], id="simplify alone"),
+        pytest.param('["code-review"]', [NOT_SIMPLIFIED, REVIEWED], id="code-review alone"),
+        pytest.param("[]", [NOT_SIMPLIFIED, NOT_REVIEWED], id="neither"),
+    ],
+)
+@pytest.mark.parametrize("outcome", ["fixed", "unfinished", "stopped"])
+def test_pushed_work_says_from_the_log_whether_it_was_simplified_and_reviewed(
+    poster: Gh,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    ran: str,
+    said: list[str],
+    outcome: str,
+) -> None:
+    """The agent's own words claim both, and are quoted. The script's lines say what the log holds."""
+    claimed = {**report(outcome if outcome != "stopped" else "fixed"), "outcome": outcome}
+    if outcome != "stopped":
+        claimed |= {"summary": "Simplified and reviewed.", "review": "The review raised nothing."}
+    ended = "limit" if outcome == "stopped" else "reported"
+    settings = pushed(outcome, ended, SKILLS_RUN=ran, REPORT=json.dumps(claimed))
+    status, body, printed = post(poster, monkeypatch, capsys, settings)
+    assert status == 0, printed
+    unquoted = [line for line in body.splitlines() if not line.startswith(">")]
+    assert " ".join(said) in unquoted
+    for line in (SIMPLIFIED, NOT_SIMPLIFIED, REVIEWED, NOT_REVIEWED):
+        assert (line in body) is (line in said), line
+
+
+@pytest.mark.parametrize("outcome", ["cannot_reproduce", "needs_answer"])
+def test_a_comment_on_work_not_pushed_says_nothing_of_the_skills(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], outcome: str
+) -> None:
+    settings = {
+        "FIX_RESULT": "success",
+        "PUSH_RESULT": "success",
+        "PUSHED": "no",
+        "ENDED": "reported",
+        "REPORT": json.dumps(report(outcome)),
+        "SKILLS_RUN": "[]",
+    }
+    status, body, printed = post(poster, monkeypatch, capsys, settings)
+    assert status == 0, printed
+    assert "/simplify" not in body
+    assert "/code-review" not in body
+
+
+@pytest.mark.parametrize(
+    "ran",
+    [
+        pytest.param("", id="not said"),
+        pytest.param("not json", id="not JSON"),
+        pytest.param('["dataviz"]', id="another skill"),
+        pytest.param('["code-review","simplify"]', id="out of order"),
+        pytest.param('["simplify","simplify"]', id="a skill twice"),
+        pytest.param('"simplify"', id="text"),
+    ],
+)
+def test_pushed_work_whose_skills_arent_said_as_push_says_them_cant_be_described(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], ran: str
+) -> None:
+    status, body, _ = post(poster, monkeypatch, capsys, pushed(SKILLS_RUN=ran))
+    assert status == 1
+    assert "couldn't be described" in body
+
+
+def test_the_account_of_the_review_is_quoted_under_its_own_line_after_the_summary(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, body = body_of(
+        poster,
+        monkeypatch,
+        capsys,
+        "Line one.",
+        review="It raised two.\n\nSee [x](https://e.example) @someone",
+    )
+    assert status == 0
+    assert (
+        "The agent's own words follow. Nothing has checked them.\n\n> Line one.\n\n"
+        f"{ACCOUNT}\n\n> It raised two.\n>\n> See \\[x\\](https:{ZW}//e.example) @{ZW}someone"
+    ) in body
+    assert body.index(ACCOUNT) < body.index("The test it wrote first")
+
+
+def test_an_empty_account_of_the_review_gives_no_line_for_it(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, body = body_of(poster, monkeypatch, capsys, "Line one.", review="")
+    assert status == 0
+    assert ACCOUNT not in body
+
+
+def test_an_account_of_the_review_with_no_summary_is_still_given(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, body, printed = post(
+        poster,
+        monkeypatch,
+        capsys,
+        pushed(REPORT=json.dumps(report(summary="", review="It raised nothing."))),
+    )
+    assert status == 0, printed
+    assert f"{ACCOUNT}\n\n> It raised nothing." in body
+    assert "The agent's own words follow" not in body
+
+
+def test_a_credentials_shape_in_the_account_of_the_review_is_withheld(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, body = body_of(poster, monkeypatch, capsys, "Done.", review="key ghp_" + "a" * 36)
+    assert status == 1
+    assert "aaaaaaaa" not in body
+    assert "withheld" in body
+
+
+@pytest.mark.parametrize(
+    ("summary", "review", "cut"),
+    [
+        pytest.param("a" * 50_000, "b" * 50_000, ["summary", "review"], id="both long"),
+        pytest.param("a" * 500, "b" * 70_000, ["review"], id="a short summary leaves the rest to the review"),
+        pytest.param(
+            "a" * 70_000, "b" * 500, ["summary"], id="a short review leaves the rest to the summary"
+        ),
+        pytest.param("a" * 25_000, "b" * 25_000, [], id="both fit"),
+    ],
+)
+def test_the_summary_and_the_account_of_the_review_share_one_limit(
+    poster: Gh,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    summary: str,
+    review: str,
+    cut: list[str],
+) -> None:
+    status, body = body_of(poster, monkeypatch, capsys, summary, review=review)
+    assert status == 0
+    assert len(body.encode()) <= agent_issue.POSTED_MAX_BYTES
+    assert body.count("[The answer was cut here to fit in one comment.]") == len(cut)
+    shown_summary, shown_review = body.count("a" * 10), body.count("b" * 10)
+    assert ("summary" in cut) is (shown_summary < len(summary) // 10)
+    assert ("review" in cut) is (shown_review < len(review) // 10)
+    if cut == ["summary", "review"]:
+        # Each gets an even share.
+        assert abs(shown_summary - shown_review) <= 2
+    if cut:
+        # What is shown fills the comment, to within a cut note and a few lines.
+        assert len(body.encode()) > agent_issue.POSTED_MAX_BYTES - 1_000
+    assert LINK in body
+
+
 def test_the_schema_is_the_reports() -> None:
-    assert agent_rules.REPORT_SCHEMA["required"] == ["outcome", "summary", "first_test", "title"]
+    assert agent_rules.REPORT_SCHEMA["required"] == ["outcome", "summary", "review", "first_test", "title"]
     assert agent_rules.REPORT_SCHEMA["properties"]["outcome"]["enum"] == [
         "fixed",
         "unfinished",
@@ -719,13 +883,17 @@ def test_a_session_that_ended_with_no_report_and_no_commits_pushes_nothing_and_s
     assert outputs == {
         "pushed": "no",
         "report": json.dumps(
-            {"outcome": "stopped", "summary": "", "first_test": "", "title": ""}, separators=(",", ":")
+            {"outcome": "stopped", "summary": "", "review": "", "first_test": "", "title": ""},
+            separators=(",", ":"),
         ),
         "ended": ended,
+        "skills_run": "[]",
     }
 
 
-STOPPED_REPORT = json.dumps({"outcome": "stopped", "summary": "", "first_test": "", "title": ""})
+STOPPED_REPORT = json.dumps(
+    {"outcome": "stopped", "summary": "", "review": "", "first_test": "", "title": ""}
+)
 
 
 def test_the_comment_on_a_session_that_ended_in_an_error_with_no_commits_says_so_and_is_red(

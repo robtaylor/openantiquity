@@ -27,7 +27,8 @@ sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label ag
   as a stranger's data, checks it, and pushes it to `claude/issue-N` alone. It
   writes `pushed=` and what was pushed, `refused=` and why, or `withheld=` and a
   credential's shape, to `$GITHUB_OUTPUT`. Beside the report it writes `ended=`, how
-  the session ended, or `started=no` when the record says the agent never started.
+  the session ended, and `skills_run=`, which of the two skills the session's log shows
+  ran, or `started=no` when the record says the agent never started.
 - `open` runs with the machine account's token in `GH_TOKEN`, and with `push`'s outputs. With no
   token it reads nothing else, writes `state=none` and succeeds. It refuses a token whose account has
   the admin role. It gives a pull request already open from `claude/issue-N`, as `found` when the
@@ -150,7 +151,17 @@ UNDESCRIBED = (
     "The run failed, so the owner is told. A maintainer can add the label `agent:fix` again once the run "
     "has been looked at."
 )
-OWN_WORDS = "The agent's own words follow. Nothing has checked them."
+# The report's prose, the agent's own words, each with the line the comment and the pull request's body
+# put before it. Each is cleaned, cut and quoted the same way.
+PROSE = {
+    "summary": "The agent's own words follow. Nothing has checked them.",
+    "review": "The agent's own account of the review follows. Nothing has checked it.",
+}
+OWN_WORDS, REVIEW_WORDS = PROSE.values()
+PR_OF_ITS_RUN = (
+    "The rest of this description is of the run that opened this pull request. "
+    "A later run says what it did in its comment on the issue."
+)
 # The notice the pull request's description opens with.
 PR_NOTICE = (
     "**An AI agent (Claude) wrote this change and this description, after a maintainer asked it to work "
@@ -161,7 +172,7 @@ PR_CUT_NOTE = "\n\n[The agent's words were cut here to fit in one description.]"
 # `open` starts `gh` by the path GitHub's runner image has it at, so nothing on `PATH` stands in for it.
 GH = "/usr/bin/gh"
 # The environment `open` reads, from `push`'s outputs, beside the token and the repository.
-OPEN_INPUTS = ("PUSHED", "BRANCH", "REPORT")
+OPEN_INPUTS = ("PUSHED", "BRANCH", "REPORT", "SKILLS_RUN")
 # The roles GitHub's `permission` field gives. Any other answer is a refusal, and so is `admin`.
 ROLES = frozenset({"admin", "maintain", "write", "triage", "read", "none"})
 # What `open` says of the pull request: opened by this run, found open as the run's own, found open but
@@ -181,6 +192,7 @@ COMMENT_INPUTS = (
     "HANDOFF",
     "REPORT",
     "ENDED",
+    "SKILLS_RUN",
     "WITHHELD",
     "REFUSED",
     "OPEN_RESULT",
@@ -344,7 +356,7 @@ def checked_report(found: Any) -> dict[str, Any] | None:
         return None
     if not isinstance(found["summary"], str) or not agent_issue.cleaned(found["summary"]):
         return None
-    if not isinstance(found["first_test"], str) or not isinstance(found["title"], str):
+    if not all(isinstance(found[field], str) for field in REPORT_SCHEMA["properties"]):
         return None
     return found
 
@@ -360,29 +372,40 @@ def shaped_report(found: Any) -> dict[str, str]:
     Raises `WithheldError` for a credential's shape, and `RefusedError` for a report off the schema.
     """
     if found is None:
-        return {"outcome": STOPPED, "summary": "", "first_test": "", "title": ""}
+        return dict.fromkeys(REPORT_SCHEMA["properties"], "") | {"outcome": STOPPED}
     if shape := agent_issue.shape_in(agent_issue.strings_in(found)):
         raise WithheldError(shape)
     report = checked_report(found)
     if report is None:
         raise RefusedError("The agent's report doesn't meet the schema, so its work isn't trusted.")
-    summary = agent_issue.fitted(
-        agent_issue.cleaned(report["summary"]), lambda t: len(json.dumps(t)) <= SUMMARY_JSON_MAX
+    # The summary and the account of the review are each held to the same length as JSON.
+    summary, review = (
+        agent_issue.fitted(
+            agent_issue.cleaned(report[field]), lambda t: len(json.dumps(t)) <= SUMMARY_JSON_MAX
+        )
+        for field in PROSE
     )
     first_test = one_line(report["first_test"], FIRST_TEST_MAX)
     # `open` gives a title that is blank or notifies its fallback. Only finished work reaches it.
     title = one_line(report["title"], TITLE_MAX)
     # Cleaning can join two halves of a credential that the first reading saw only apart.
-    if shape := agent_issue.shape_in([summary, first_test, title]):
+    if shape := agent_issue.shape_in([summary, review, first_test, title]):
         raise WithheldError(shape)
-    return {"outcome": report["outcome"], "summary": summary, "first_test": first_test, "title": title}
+    return {
+        "outcome": report["outcome"],
+        "summary": summary,
+        "review": review,
+        "first_test": first_test,
+        "title": title,
+    }
 
 
-def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None]:
-    """The report, the session's set-up and how the session ended, as `pack` recorded them.
+def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None, list[str] | None]:
+    """The report, the session's set-up, how the session ended and the skills that ran, as `pack`
+    recorded them.
 
-    `ended` is None only when the agent never started, and `reported` is the one ending a report comes
-    with. The record is the fix job's data, so anything else is refused.
+    `ended` is None only when the agent never started, with the skills that ran, and `reported` is the
+    one ending a report comes with. The record is the fix job's data, so anything else is refused.
     """
     try:
         record = json.loads((work / REPORT_NAME).read_text(errors="replace"))
@@ -392,16 +415,24 @@ def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None]:
         ) from failed
     if not isinstance(record, dict) or set(record) != set(RECORD_FIELDS):
         raise RefusedError("The fix job's record of the agent's report isn't one `pack` makes.")
-    found, session, ended = record["report"], record["session"], record["ended"]
+    found, session, ended, ran = (record[field] for field in RECORD_FIELDS)
     if session is not None and (not isinstance(session, dict) or set(session) != set(SESSION_FIELDS)):
         raise RefusedError("The fix job's record of the agent's session isn't one `pack` makes.")
     if ended is None:
-        fits = found is None and session is None
+        fits = found is None and session is None and ran is None
     else:
-        fits = ended in ENDINGS and session is not None and (found is not None) == (ended == REPORTED)
+        fits = (
+            ended in ENDINGS
+            and session is not None
+            and (found is not None) == (ended == REPORTED)
+            and agent_rules.skills_run_fits(ran)
+        )
     if not fits:
-        raise RefusedError("The fix job's record of how the agent's session ended isn't one `pack` makes.")
-    return found, session, ended
+        raise RefusedError(
+            "The fix job's record of how the agent's session ended, or of the skills it ran, isn't one "
+            "`pack` makes."
+        )
+    return found, session, ended, ran
 
 
 def notifying(message: str) -> str | None:
@@ -614,7 +645,7 @@ def push(given_remote: str | None) -> int:
 
 def pushed_or_refused(remote: str, work: Path) -> int:
     number = agent_issue.the_issue()["number"]
-    found, session, ended = handed_on(work)
+    found, session, ended, ran = handed_on(work)
     if ended is None:
         agent_issue.append_output("pushed=no")
         agent_issue.append_output("started=no")
@@ -627,8 +658,8 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     assert len(line) <= agent_issue.OUTPUT_LINE_MAX, (
         "the report must fit in one environment string of the next job"
     )
-    # How the session ended goes wherever the report does.
-    said = (line, f"ended={ended}")
+    # How the session ended and the skills that ran go wherever the report does.
+    said = (line, f"ended={ended}", "skills_run=" + json.dumps(ran, separators=(",", ":")))
     if report["outcome"] != STOPPED and not OUTCOMES[report["outcome"]]:
         for each in ("pushed=no", *said):
             agent_issue.append_output(each)
@@ -711,6 +742,15 @@ def titled(given: str, number: int) -> str:
 
 def pull_request_address(repo: str, number: int) -> str:
     return f"https://github.com/{repo}/pull/{number}"
+
+
+def handed_skills(given: str, error: type[Exception]) -> list[str]:
+    """The skills that ran, as `push` handed them on. Raises `error` when they aren't said as `push`
+    says them."""
+    ran = agent_issue.parsed(given)
+    if not agent_rules.skills_run_fits(ran):
+        raise error("Which skills ran isn't said as `push` says it.")
+    return ran
 
 
 def handed_report(number: int) -> dict[str, str]:
@@ -821,8 +861,9 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
     """The pull request for the issue's branch, and its state: `opened` here, `found` already open as
     the run's own, or `other`, open but not the run's."""
     report = handed_report(number)
+    ran = handed_skills(os.environ.get("SKILLS_RUN", ""), OpenError)
     title = titled(report["title"], number)
-    body = pull_request_body(number, repo, report)
+    body = pull_request_body(number, repo, report, ran)
     # What is about to be sent is read, whatever `push` checked before.
     if shape := agent_issue.shape_in([title, body]):
         raise OpenError(
@@ -884,11 +925,16 @@ def open_pull_request() -> int:
     return 0
 
 
-def pull_request_body(number: int, repo: str, report: dict[str, str]) -> str:
-    """The pull request's description: the notice, the line that closes the issue, and the agent's
-    summary and first test, quoted, defused and cut as the comment's are."""
+def pull_request_body(number: int, repo: str, report: dict[str, str], ran: list[str]) -> str:
+    """The pull request's description: the notice, the line that closes the issue, what the log says of
+    the two skills, and the agent's summary, account of the review and first test, quoted, defused and
+    cut as the comment's are.
+
+    A later run pushes to the pull request it finds open and never rewrites this, so it says it is of
+    the run that opened it, and nothing in it can pass for a fact about a later head commit."""
     assert type(number) is int, "the issue's number is a number, never text"
-    return framed(f"Closes #{number}.", report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
+    opening = f"Closes #{number}.\n\n{PR_OF_ITS_RUN} {skills_lines(ran)}"
+    return framed(opening, report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
 
 
 # --- comment ---------------------------------------------------------------------------------------
@@ -900,6 +946,17 @@ class UndescribedError(Exception):
 
 class UndescribedPullError(UndescribedError):
     """`open` gave a pull request's number or state that doesn't add up, so one may have been made."""
+
+
+def skills_lines(ran: list[str]) -> str:
+    """Whether the work was simplified and reviewed, from the skills the log shows ran, and never from
+    the agent's words."""
+    return " ".join(
+        f"The work was {done}: the session's log shows a run of `/{skill}`."
+        if skill in ran
+        else f"The work wasn't {done}: the session's log shows no run of `/{skill}`."
+        for done, skill in zip(("simplified", "reviewed"), agent_rules.SKILLS, strict=True)
+    )
 
 
 def look_first(number: int) -> str:
@@ -1028,7 +1085,8 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
         # designed.
         red = stopped and env["ENDED"] == ERROR
         if env["PUSHED"] == "yes":
-            opening = pushed_lines(number, report, env)
+            ran = handed_skills(env["SKILLS_RUN"], UndescribedError)
+            opening = f"{pushed_lines(number, report, env)}\n\n{skills_lines(ran)}"
             closing, unopened = closing_lines(number, repo, report, env)
             return framed(opening, report, closing, repo), red or unopened
         if report["outcome"] == "cannot_reproduce":
@@ -1110,10 +1168,13 @@ def framed(
     notice: str = NOTICE,
     cut_note: str = agent_issue.CUT_NOTE,
 ) -> str:
-    """The notice, the opening, the agent's summary quoted and cut to fit, its first test, and the closing.
+    """The notice, the opening, the agent's summary and account of the review, each quoted under a line
+    of its own and cut to fit, its first test, and the closing.
 
-    The summary is quoted, so nothing in it can pass for this script's own lines. The test keeps its code
-    span, with references broken by `unlinked` and not by backslashes, which a code span would show. The
+    The agent's words are quoted, so nothing in them can pass for this script's own lines. The summary
+    and the account share the room left: each gets all it needs when both fit, and otherwise an even
+    share, with what one doesn't need of its share going to the other. The test keeps its code span,
+    with references broken by `unlinked` and not by backslashes, which a code span would show. The
     comment and the pull request's body are both made here, each with its own notice and note for a cut.
     """
     head = f"{notice}\n\n{opening}"
@@ -1122,14 +1183,29 @@ def framed(
         f"\n\n---\n\n{closing}" if closing else ""
     )
     tail += "\n"
-    if not report["summary"]:
-        return head + tail
-    head += f"\n\n{OWN_WORDS}\n\n"
-    budget = agent_issue.POSTED_MAX_BYTES - len((head + tail).encode())
-    assert budget > 2 * len(cut_note.encode()), "the summary must have room"
-    summary = agent_issue.defused(escaped(agent_issue.cleaned(report["summary"])), repo)
-    fitted = agent_issue.fitted(summary, lambda t: len(blockquote(t).encode()) <= budget, cut_note)
-    return head + blockquote(fitted) + tail
+    parts = [
+        (f"\n\n{lead}\n\n", agent_issue.defused(escaped(agent_issue.cleaned(report[field])), repo))
+        for field, lead in PROSE.items()
+        if report[field]
+    ]
+    budget = agent_issue.POSTED_MAX_BYTES - len((head + "".join(lead for lead, _ in parts) + tail).encode())
+    assert budget > 2 * len(parts) * len(cut_note.encode()), "the agent's words must have room"
+    rooms = shares([len(blockquote(words).encode()) for _, words in parts], budget)
+    for (lead, words), room in zip(parts, rooms, strict=True):
+        cut = agent_issue.fitted(words, lambda t, room=room: len(blockquote(t).encode()) <= room, cut_note)
+        head += lead + blockquote(cut)
+    return head + tail
+
+
+def shares(sizes: list[int], budget: int) -> list[int]:
+    """The room each of `sizes` gets in `budget`: all it needs when that fits in an even share of what
+    is left, the smallest first, and that even share otherwise."""
+    rooms = [0] * len(sizes)
+    left = budget
+    for done, at in enumerate(sorted(range(len(sizes)), key=lambda each: sizes[each])):
+        rooms[at] = min(sizes[at], left // (len(sizes) - done))
+        left -= rooms[at]
+    return rooms
 
 
 def comment() -> None:

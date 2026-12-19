@@ -16,7 +16,7 @@ See docs/handoff-discipline.md for the migration table.
 
 **Goal of this session:** The thread began on 2026-12-06 with the owner's request that an agent look at the repository's bugs and enhancements. By 2026-12-18 it had built the issue agent, the machine account its pull requests come from, the `/preview` go-ahead, the docs site with its previews and diagrams, and the rule that a plan is kept true as work lands. The last day switched on the problem report's email route, moved the site's contact address, landed the machine account's plan and Decision 0059, and cleared the agent's old work so the flow could be run from the start. Fix runs on issues 88 and 27 then opened pull requests 115 and 116. Neither had been simplified or reviewed, and the one for issue 27, an enhancement, had no plan agreed first. The owner had both closed, to change the flow before it runs again.
 
-**Next session should pick up:** [The issue agent's plan](../plans/issue-agent.md), WS5. The owner approved its design on 2026-12-19, as pull request 117. Decision 0060 is accepted, and Decision 0061 stays proposed until the spike is resolved. The spike that is WS5's step 1 answered its first four questions on 2026-12-19, and stays open for the cost of the first real run. Step 2, the session's tools and prompt, was built on 2026-12-19. Build WS5 from its step 3. When it is built the owner adds `agent:fix` to issues 88 and 27 again, and follow-up 1 says what those runs can show.
+**Next session should pick up:** [The issue agent's plan](../plans/issue-agent.md), WS5. The owner approved its design on 2026-12-19, as pull request 117. Decision 0060 is accepted, and Decision 0061 stays proposed until the spike is resolved. The spike that is WS5's step 1 answered its first four questions on 2026-12-19, and stays open for the cost of the first real run. Step 2, the session's tools and prompt, and step 3, what the run says of the two skills, were built on 2026-12-19. Build WS5 from its step 4. When it is built the owner adds `agent:fix` to issues 88 and 27 again, and follow-up 1 says what those runs can show.
 
 **Verification command:**
 
@@ -48,7 +48,8 @@ The last day only. Earlier days are in the plans under References.
 | `1c95b39` | Stop the machine account's plan waiting on pull request 89 | Pull request 114. Three lines in one plan |
 | `8f5a58f` | Decisions 0060 and 0061, the two rules in `CLAUDE.md`, and the plan's WS5 | Pull request 117. Documents alone |
 | `810e171` | The findings of WS5's spike, with Decision 0061 and the plan brought in line with them | Pull request 118. Documents alone. The spike's code is on the branch `trial/fix-run-skills` |
-| This change | WS5's step 2: the session's skill and sub-agent tools, its skill rules, the prompt's two steps, and `init_fault` | `infra/agent_runner.py`, `infra/agent_rules.py`, `infra/agent_fix.py` and their tests. Steps 3 to 5 of WS5 aren't built |
+| `5894646` | WS5's step 2: the session's skill and sub-agent tools, its skill rules, the prompt's two steps, and `init_fault` | Pull request 122. `infra/agent_runner.py`, `infra/agent_rules.py`, `infra/agent_fix.py` and their tests |
+| This change | WS5's step 3: `pack` reads the log for the two skills, the report's `review`, the comment's and the pull request's lines on both, and the session's cost in the job's log | The same three scripts, `.github/workflows/agent-fix.yml` and their tests. Steps 4 and 5 of WS5 aren't built |
 
 On GitHub, at the owner's asking: pull requests 89, 115 and 116 were closed unmerged, and the agent's branches were deleted each time. GitHub still holds the commits of 115 and 116 under `refs/pull/115/head` and `refs/pull/116/head`.
 
@@ -90,7 +91,7 @@ Landing either pull request needs the owner's approving review.
 
 ### 3. Not built (days each, plan first)
 
-- [The issue agent's plan](../plans/issue-agent.md), WS5: `/simplify` and `/code-review` in the session, and a plan PR first for a feature. It is designed, in Decisions 0060 and 0061, its step 2 is built, and its step 3 is the next work. The plan lists what the build still has to settle.
+- [The issue agent's plan](../plans/issue-agent.md), WS5: `/simplify` and `/code-review` in the session, and a plan PR first for a feature. It is designed, in Decisions 0060 and 0061, its steps 2 and 3 are built, and its step 4 is the next work. The plan lists what the build still has to settle.
 - The rule's place in `claude-project-discipline`: the owner will merge it there with the other project's process. Nothing is proposed there until they ask, and the additions made here aren't in the other project's rule yet.
 - A fix run started from a comment on a pull request, so that a reporter and the agent can go back and forth there.
 - The record of the machine account itself and of who counts as a maintainer (commit `607d51b`): [the machine account's plan](../plans/ai-written-work-under-a-machine-account.md), WS5.

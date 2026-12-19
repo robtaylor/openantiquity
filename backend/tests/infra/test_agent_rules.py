@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -110,7 +111,18 @@ def test_the_prompt_orders_both_skills_after_the_suites_and_before_the_report() 
     ]
     places = [prompt.index(words) for words in order]
     assert places == sorted(places)
-    assert "what the review raised, what you fixed of it, and what you left and why" in prompt
+
+
+def test_the_prompt_puts_the_account_of_the_review_in_its_own_field_and_not_in_the_summary() -> None:
+    """The comment says from the log whether a review ran, and gives the agent's account apart."""
+    prompt = " ".join(agent_rules.PROMPT.split())
+    summary = prompt.split("- summary:")[1].split("- review:")[0]
+    review = prompt.split("- review:")[1].split("- first_test:")[0]
+    account = "what the review raised, what you fixed of it, and what you left and why"
+    assert account not in summary
+    assert account in review
+    for words in ("British English", "under 600 words", "Leave it empty when no review ran", "@"):
+        assert words in review, words
 
 
 def test_the_prompt_has_one_sub_agent_run_the_review_and_names_no_other_skill() -> None:
@@ -339,6 +351,61 @@ def test_a_path_outside_printable_ascii_is_refused_in_plain_words(path: str) -> 
 def test_names_are_listed_as_words(names: list[str], words: str) -> None:
     assert agent_rules.listed(names) == words
     assert agent_rules.listed(names, "or") == words.replace("and", "or")
+
+
+# --- the report's account of the review, the skills that ran, and the cost -------------------------
+
+
+def test_the_schema_asks_for_the_account_of_the_review_beside_the_summary() -> None:
+    schema = agent_rules.REPORT_SCHEMA
+    assert schema["required"] == ["outcome", "summary", "review", "first_test", "title"]
+    assert list(schema["properties"]) == schema["required"]
+    assert schema["properties"]["review"]["type"] == "string"
+    assert "empty when no review ran" in schema["properties"]["review"]["description"]
+
+
+@pytest.mark.parametrize(
+    ("given", "fits"),
+    [
+        pytest.param([], True, id="neither"),
+        pytest.param(["simplify"], True, id="simplify"),
+        pytest.param(["code-review"], True, id="code-review"),
+        pytest.param(["simplify", "code-review"], True, id="both"),
+        pytest.param(["code-review", "simplify"], False, id="out of order"),
+        pytest.param(["simplify", "simplify"], False, id="a repeat"),
+        pytest.param(["dataviz"], False, id="another skill"),
+        pytest.param(["simplify", 3], False, id="a name that isn't text"),
+        pytest.param("simplify", False, id="text"),
+        pytest.param(None, False, id="nothing"),
+        pytest.param({"simplify": True}, False, id="an object"),
+    ],
+)
+def test_the_skills_that_ran_are_held_to_the_shape_pack_writes(given: object, fits: bool) -> None:
+    assert agent_rules.skills_run_fits(given) is fits
+
+
+@pytest.mark.parametrize(
+    ("results", "cost"),
+    [
+        pytest.param([{"total_cost_usd": 0.4213}], 0.4213, id="a number"),
+        pytest.param([{"total_cost_usd": 0}], 0.0, id="nought"),
+        pytest.param([{"total_cost_usd": 2}], 2.0, id="a whole number"),
+        pytest.param([{"total_cost_usd": 9.0}, {"total_cost_usd": 0.5}], 0.5, id="the last result's"),
+        pytest.param([{"total_cost_usd": 9.0}, {}], None, id="none in the last result"),
+        pytest.param([], None, id="no result"),
+        pytest.param([{"total_cost_usd": -0.5}], None, id="below nought"),
+        pytest.param([{"total_cost_usd": float("nan")}], None, id="not a number"),
+        pytest.param([{"total_cost_usd": float("inf")}], None, id="infinite"),
+        pytest.param([{"total_cost_usd": 10**400}], None, id="too big for a float"),
+        pytest.param([{"total_cost_usd": "0.42"}], None, id="text"),
+        pytest.param([{"total_cost_usd": True}], None, id="a truth value"),
+        pytest.param([{"total_cost_usd": [0.4]}], None, id="a list"),
+    ],
+)
+def test_the_sessions_cost_is_a_finite_number_no_less_than_nought(
+    results: list[Any], cost: float | None
+) -> None:
+    assert agent_rules.session_cost(results) == cost
 
 
 def test_the_agent_is_kept_from_every_file_the_installs_read() -> None:

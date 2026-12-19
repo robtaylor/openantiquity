@@ -467,7 +467,7 @@ urllib.request.urlopen(request, timeout=10).read()
 if {init!r}:
     print(json.dumps({{"type": "system", "subtype": "init", "tools": []}}))
 if {result!r}:
-    print(json.dumps({{"type": "result", "subtype": "error_during_execution"}}))
+    print(json.dumps({{"type": "result", "subtype": "error_during_execution", **json.loads({more!r})}}))
 print("::error::the agent's own line")
 print("##[group]and another", file=sys.stderr)
 """
@@ -485,10 +485,14 @@ def session_desk(
         yield api
 
 
-def fake_session(machine: LocalMachine, tmp_path: Path, init_: bool = True, result: bool = False) -> Path:
+def fake_session(
+    machine: LocalMachine, tmp_path: Path, init_: bool = True, result: bool = False, more: str = "{}"
+) -> Path:
+    """A stand-in for Claude Code. With `result` its log ends in a result message, holding the JSON
+    object `more` besides."""
     record = tmp_path / "session.json"
     script = tmp_path / "fake_session.py"
-    script.write_text(FAKE_SESSION.format(record=str(record), init=init_, result=result))
+    script.write_text(FAKE_SESSION.format(record=str(record), init=init_, result=result, more=more))
     machine.programs[agent_runner.CLAUDE] = [PY, str(script)]
     return record
 
@@ -531,6 +535,49 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
     log = tmp_path / "runner-temp" / "agent-fix-session" / "session.jsonl"
     assert json.loads(log.read_text().splitlines()[0])["subtype"] == "init"
     assert (log.parent / "ended").read_text() == "returned"
+
+
+@pytest.mark.parametrize(
+    ("more", "said"),
+    [
+        pytest.param(
+            '{"total_cost_usd": 0.4213}', "Claude Code reports the session cost 0.42 US dollars.", id="a cost"
+        ),
+        pytest.param(
+            '{"total_cost_usd": 0}', "Claude Code reports the session cost 0.00 US dollars.", id="nought"
+        ),
+        pytest.param("{}", "Claude Code's log gives no cost for the session that can be read.", id="none"),
+        pytest.param(
+            '{"total_cost_usd": "0.42 ::error::forged"}',
+            "Claude Code's log gives no cost for the session that can be read.",
+            id="text",
+        ),
+        pytest.param(
+            '{"total_cost_usd": NaN}',
+            "Claude Code's log gives no cost for the session that can be read.",
+            id="NaN",
+        ),
+        pytest.param(
+            '{"total_cost_usd": -1}',
+            "Claude Code's log gives no cost for the session that can be read.",
+            id="below",
+        ),
+    ],
+)
+def test_the_session_step_gives_the_cost_claude_code_reports_as_a_number_of_its_own(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    more: str,
+    said: str,
+) -> None:
+    fake_session(machine, tmp_path, result=True, more=more)
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    assert said in printed
+    assert "forged" not in printed, "nothing of the log's is printed as the cost"
 
 
 def test_a_session_whose_unit_ran_out_of_time_leaves_a_note_saying_so(

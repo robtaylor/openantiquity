@@ -26,7 +26,8 @@ from tests.infra.agent_fix_support import (
 )
 from tests.infra.agent_runner_support import agent_issue, agent_rules, agent_runner
 from tests.infra.gh_stand_in import Gh
-from tests.infra.test_agent_fix_comment import LINK, post, pushed
+from tests.infra.test_agent_fix_comment import BOTH as BOTH_SAID
+from tests.infra.test_agent_fix_comment import LINK, REVIEWED, SIMPLIFIED, post, pushed
 
 # Characters written by their code points, so no formatter turns them into what they look like.
 ZW = chr(0x200B)
@@ -41,7 +42,7 @@ FALLBACK = f"Work on issue {NUMBER}"
 
 def test_the_schema_asks_for_a_title_and_the_prompt_says_what_it_is() -> None:
     schema = agent_rules.REPORT_SCHEMA
-    assert schema["required"] == ["outcome", "summary", "first_test", "title"]
+    assert schema["required"] == ["outcome", "summary", "review", "first_test", "title"]
     assert schema["properties"]["title"]["type"] == "string"
     prompt = " ".join(agent_rules.PROMPT.split())
     assert "- title:" in prompt
@@ -98,6 +99,7 @@ def test_a_stopped_session_has_an_empty_title() -> None:
     assert agent_fix.shaped_report(None) == {
         "outcome": "stopped",
         "summary": "",
+        "review": "",
         "first_test": "",
         "title": "",
     }
@@ -163,8 +165,16 @@ PR_NOTICE = (
 )
 
 
-def body_of(**changes: Any) -> str:
-    return agent_fix.pull_request_body(NUMBER, REPO, report(**changes))
+BOTH: list[str] = json.loads(BOTH_SAID)
+OF_ITS_RUN = (
+    "The rest of this description is of the run that opened this pull request. "
+    "A later run says what it did in its comment on the issue."
+)
+SIMPLIFIED_AND_REVIEWED = f"{OF_ITS_RUN} {SIMPLIFIED} {REVIEWED}"
+
+
+def body_of(ran: list[str] | None = None, **changes: Any) -> str:
+    return agent_fix.pull_request_body(NUMBER, REPO, report(**changes), BOTH if ran is None else ran)
 
 
 def unquoted(body: str) -> list[str]:
@@ -180,11 +190,21 @@ def test_the_body_opens_with_the_notice_closes_the_issue_and_quotes_the_summary(
     assert unquoted(body).count(f"Closes #{NUMBER}.") == 1
 
 
+def test_the_body_says_it_is_of_the_run_that_opened_the_pull_request() -> None:
+    """A later run pushes to the same pull request and never rewrites its description, so what the body
+    says of the skills must not read as being of the head commit."""
+    for ran in ([], BOTH):
+        lines = unquoted(body_of(ran=ran))
+        said = next(line for line in lines if "session's log shows" in line)
+        assert said.startswith(OF_ITS_RUN + " ")
+        assert lines.index(said) == lines.index(f"Closes #{NUMBER}.") + 2
+
+
 def test_the_body_quotes_the_summary_exactly_as_the_comment_does() -> None:
     summary = "See [x](https://e.example) and #3 and @someone.\n<b>bold</b>"
     shaped = report(summary=summary)
     comment = agent_fix.framed("Opening.", shaped, "", REPO)
-    body = agent_fix.pull_request_body(NUMBER, REPO, shaped)
+    body = agent_fix.pull_request_body(NUMBER, REPO, shaped, BOTH)
     quoted = [line for line in comment.splitlines() if line.startswith(">")]
     assert quoted
     assert [line for line in body.splitlines() if line.startswith(">")] == quoted
@@ -211,6 +231,8 @@ def test_the_summary_in_the_body_mentions_links_and_closes_nothing(summary: str,
         PR_NOTICE,
         "",
         f"Closes #{NUMBER}.",
+        "",
+        SIMPLIFIED_AND_REVIEWED,
         "",
         "The agent's own words follow. Nothing has checked them.",
         "",
@@ -249,8 +271,54 @@ def test_a_long_summary_is_cut_to_fit_and_the_note_says_a_description() -> None:
     body = body_of(summary="\U0001f5fa" * 40_000)
     assert len(body.encode()) <= agent_issue.POSTED_MAX_BYTES
     assert "[The agent's words were cut here to fit in one description.]" in body
-    assert "comment" not in body
+    assert "to fit in one comment" not in body
     assert body.startswith(PR_NOTICE)
+    assert body.rstrip().endswith("`frontend/src/map.test.ts::waits for the style`")
+
+
+@pytest.mark.parametrize(
+    ("ran", "said"),
+    [
+        pytest.param(BOTH, f"{SIMPLIFIED} {REVIEWED}", id="both"),
+        pytest.param(
+            [],
+            "The work wasn't simplified: the session's log shows no run of `/simplify`. "
+            "The work wasn't reviewed: the session's log shows no run of `/code-review`.",
+            id="neither",
+        ),
+        pytest.param(
+            ["simplify"],
+            "The work was simplified: the session's log shows a run of `/simplify`. "
+            "The work wasn't reviewed: the session's log shows no run of `/code-review`.",
+            id="simplify alone",
+        ),
+    ],
+)
+def test_the_body_says_from_the_log_whether_the_work_was_simplified_and_reviewed(
+    ran: list[str], said: str
+) -> None:
+    body = body_of(ran, summary="Simplified and reviewed.", review="It raised nothing.")
+    assert f"Closes #{NUMBER}.\n\n{OF_ITS_RUN} {said}\n\n" in body
+    assert unquoted(body).count(f"{OF_ITS_RUN} {said}") == 1
+
+
+def test_the_body_quotes_the_account_of_the_review_as_the_comment_does() -> None:
+    shaped = report(summary="Done.", review="See [x](https://e.example) and #3 and @someone.")
+    comment = agent_fix.framed("Opening.", shaped, "", REPO)
+    body = agent_fix.pull_request_body(NUMBER, REPO, shaped, BOTH)
+    account = "The agent's own account of the review follows. Nothing has checked it."
+    assert f"{account}\n\n> See \\[x\\]" in body
+    assert [line for line in body.splitlines() if line.startswith(">")] == [
+        line for line in comment.splitlines() if line.startswith(">")
+    ]
+    assert unquoted(body).count(account) == 1
+
+
+def test_a_long_summary_and_account_share_the_descriptions_limit() -> None:
+    body = body_of(summary="a" * 50_000, review="b" * 50_000)
+    assert len(body.encode()) <= agent_issue.POSTED_MAX_BYTES
+    assert body.count("[The agent's words were cut here to fit in one description.]") == 2
+    assert abs(body.count("a" * 10) - body.count("b" * 10)) <= 2
     assert body.rstrip().endswith("`frontend/src/map.test.ts::waits for the style`")
 
 
@@ -308,6 +376,7 @@ def opener(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
         "PUSHED": "yes",
         "BRANCH": BRANCH,
         "REPORT": json.dumps(agent_fix.shaped_report(report())),
+        "SKILLS_RUN": json.dumps(BOTH),
         "FAKE_GH_USER": json.dumps({"login": MACHINE, "type": "User"}),
         "FAKE_GH_PERMISSION": json.dumps(permission()),
         "FAKE_GH_PULLS": str(stand_in.folder / "pulls.json"),
@@ -384,7 +453,7 @@ def test_it_opens_the_pull_request_as_the_token_asking_who_it_is_first(
         "title": "Make the map wait for its style",
         "head": BRANCH,
         "base": "main",
-        "body": agent_fix.pull_request_body(NUMBER, REPO, agent_fix.shaped_report(report())),
+        "body": agent_fix.pull_request_body(NUMBER, REPO, agent_fix.shaped_report(report()), BOTH),
         "draft": False,
     }
     # Nothing of the report is in any argument.
@@ -660,6 +729,11 @@ def test_a_credentials_shape_in_what_would_be_sent_withholds_the_pull_request(
         pytest.param({"REPORT": ""}, id="no report"),
         pytest.param({"REPORT": json.dumps(agent_fix.shaped_report(report("unfinished")))}, id="unfinished"),
         pytest.param({"REPORT": json.dumps({**report(), "summary": 7})}, id="a summary that isn't text"),
+        pytest.param({"REPORT": json.dumps({**report(), "review": 7})}, id="an account that isn't text"),
+        pytest.param({"SKILLS_RUN": ""}, id="no skills said"),
+        pytest.param({"SKILLS_RUN": '["dataviz"]'}, id="another skill"),
+        pytest.param({"SKILLS_RUN": '["code-review","simplify"]'}, id="skills out of order"),
+        pytest.param({"SKILLS_RUN": '["simplify","simplify"]'}, id="a skill twice"),
     ],
 )
 def test_what_push_handed_on_must_be_finished_work_on_the_issues_branch(
