@@ -172,7 +172,7 @@ def test_every_step_of_fix_has_a_limit_and_no_other_jobs_step_has_one() -> None:
     before = ("tools", "check", "clone", "install")
     assert {name: step("fix", name)["timeout-minutes"] for name in before} == {
         "tools": 5,
-        "check": 10,
+        "check": 12,
         "clone": 10,
         "install": 15,
     }
@@ -691,6 +691,7 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
         "agent_rules",
         "agent_runner",
         "agent_api",
+        "agent_fetch",
         "agent_words",
         "ci_changes",
     }

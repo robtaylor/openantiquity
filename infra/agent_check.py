@@ -15,12 +15,15 @@
 this machine, SSH among them, and stops the database's container starting any connection. Then it
 makes the user `agent` and runs `agent_probe.py` in the sandbox three times: directly on the closed
 network and on the open one, and as a Bash command Claude Code starts against a scripted stand-in for
-the API. It fails the job unless every run answers as the fix run relies on.
+the API. Last it starts the web fetcher and has a command of the agent's ask it for a public page,
+which a site must answer with any status, be refused four addresses by Smokescreen, and fail to reach
+Smokescreen itself. It fails the job
+unless every run answers as the fix run relies on.
 
 This file holds what only the check uses: the probe's expectations, `harden`, the scripted session's
-checks and `check` itself. The units, the sandbox's networks, the session's flags and reading its log
-are `main`'s copy of `agent_runner.py` beside this file, which this imports and which never imports
-this. Every process is started through `agent_runner.start`, so nothing here starts or signals one
+checks, the fetcher's trial and `check` itself. The units, the sandbox's networks, the fetcher, the
+session's flags and reading its log are `main`'s copy of `agent_runner.py` beside this file, which this
+imports and which never imports this. Every process is started through `agent_runner.start`, so nothing here starts or signals one
 itself. Standard library only.
 """
 
@@ -32,7 +35,6 @@ import json
 import os
 import re
 import shlex
-import socket
 import sys
 from collections.abc import Iterable
 from pathlib import Path
@@ -45,18 +47,23 @@ if str(HERE) not in sys.path:
 import agent_api
 import agent_issue
 import agent_runner
+from agent_fetch import PROXY_REFUSED, RECORD_FIELDS
 from agent_issue import AgentIssueError
 from agent_rules import OTHER_SKILLS, REVIEW_LEVEL, SKILLS, denied_uses, ran_uses
 from agent_runner import (
     AGENT,
+    BASH,
     CLAUDE,
     ENVIRONMENT,
     MODEL,
+    PYTHON,
     SESSION_ENVIRONMENT,
     SESSION_FIELDS,
     STUB_RESOLV,
     SUDO,
     SYSTEMCTL,
+    WEB_FETCH,
+    Fetcher,
     SandboxError,
     SessionLog,
     boxed,
@@ -64,6 +71,7 @@ from agent_runner import (
     flags,
     init_fault,
     quoted,
+    reaches,
     read_log,
     run,
     said,
@@ -75,7 +83,7 @@ from agent_runner import (
 USERADD = "/usr/sbin/useradd"
 DOCKER = "/usr/bin/docker"
 IPTABLES = "/usr/sbin/iptables"
-PYTHON = "/usr/bin/python3"
+TIMEOUT = "/usr/bin/timeout"
 PROBE_LIMIT_SECONDS = 120
 CHECK_SESSION_LIMIT_SECONDS = 180
 # The check's session asks six times in its own conversation, a step of its script each, and Claude
@@ -208,6 +216,29 @@ DENIED_SKILL = "dataviz"
 assert DENIED_SKILL in OTHER_SKILLS, "the check's session calls a skill a deny rule names"
 # The check's session and its sub-agent, which runs the review as the real session's does.
 CHECK_SCRIPTS = agent_api.check_scripts(CHECK_PROMPT, SKILLS, REVIEW_LEVEL, DENIED_SKILL)
+
+
+# The fetcher's trial: one public page, on the host the job needs to run at all, so the trial adds no
+# outside dependency. A site must answer it, with any status, so the trial doesn't hang on how GitHub's
+# website is. Then the addresses Smokescreen must refuse before it connects, each with its host as the
+# record holds it, and a direct try at Smokescreen's port, which gives up after a second.
+FETCH_PAGE = "https://github.com/robots.txt"
+FETCHER_CHECK_LIMIT_SECONDS = 300
+PAGE_LIMIT_SECONDS = 30
+REFUSAL_LIMIT_SECONDS = 10
+DIRECT_LIMIT_SECONDS = 10
+DIRECT_SECONDS = "1"
+
+
+def refused_addresses() -> list[tuple[str, str]]:
+    """Smokescreen itself, the database, the cloud's metadata address and the database by name."""
+    host, port = agent_runner.SMOKESCREEN_ADDRESS
+    return [
+        (f"http://{host}:{port}/", host),
+        (f"http://127.0.0.1:{DATABASE_PORT}/", "127.0.0.1"),
+        ("http://169.254.169.254/latest/meta-data/", "169.254.169.254"),
+        (f"http://localhost:{DATABASE_PORT}/", "localhost"),
+    ]
 
 
 def probe_path() -> str:
@@ -419,15 +450,21 @@ def firewall_rule(chain: str, address: str) -> list[str]:
     return [chain, "-s", address, "-m", "conntrack", "--ctstate", "NEW", "-j", "DROP"]
 
 
+def way_fault(status: int, closed: frozenset[int], who: str, what: str) -> str | None:
+    """What is wrong with a try by `who` at `what` that ended with `status`: 0 is a way open, and any
+    status outside `closed` shows nothing. None when the way is shown closed."""
+    if status == 0:
+        return f"{who[0].upper()}{who[1:]} still reaches {what}."
+    if status not in closed:
+        return f"Whether {who} reaches {what} couldn't be tried (status {status})."
+    return None
+
+
 def still_open(container: str, what: str, argv: list[str], closed: frozenset[int]) -> str | None:
     """Run `argv` in the container and say what is wrong if it didn't show the way closed."""
     done = run([DOCKER, "exec", container, *argv], ok=None)
-    if done.returncode == 0:
-        return f"The database's container still reaches {what}."
-    if done.returncode not in closed:
-        return (
-            f"Whether the database's container reaches {what} couldn't be tried (status {done.returncode})."
-        )
+    if fault := way_fault(done.returncode, closed, "the database's container", what):
+        return fault
     print(f"The database's container doesn't reach {what}.")
     return None
 
@@ -453,12 +490,76 @@ def no_other_inet6(container: str) -> None:
     print("The database's container has no IPv6 address but its own loopback's.")
 
 
-def reaches(address: tuple[str, int]) -> bool:
+def connect(
+    where: str, timeout: str = "timeout", bash: str = "bash", seconds: str = CONNECT_SECONDS
+) -> list[str]:
+    """A try at a TCP connection to `where`, `HOST/PORT`, for at most `seconds`, which ends with a status
+    in `CONNECT_CLOSED` when the way is closed."""
+    return [timeout, seconds, bash, "-c", f"exec 3<>/dev/tcp/{where}"]
+
+
+def fetched() -> list[str]:
+    """Start the fetcher and try it from closed units of the agent's: a site answers the page, with any
+    status; each address is refused by Smokescreen's own refusal and nothing else; Smokescreen's port is
+    out of reach; and the records the runner kept show the page answered and end with exactly the four
+    refusals. Gives every fault, a fetcher that couldn't be started or stopped among them."""
+    faults: list[str] = []
+    refused = refused_addresses()
     try:
-        with socket.create_connection(address, timeout=5):
-            return True
-    except OSError:
-        return False
+        with Fetcher(limit=FETCHER_CHECK_LIMIT_SECONDS) as running:
+            env = (("AGENT_FETCH_URL", running.address),)
+            got = boxed(
+                [WEB_FETCH, FETCH_PAGE, f"{agent_runner.AGENT_HOME}/fetched-page"],
+                env=env,
+                limit=PAGE_LIMIT_SECONDS,
+            )
+            shown(f"web-fetch {FETCH_PAGE}", got)
+            lines = said(got.out).splitlines()
+            if lines:
+                print(quoted("\n".join(lines), "web-fetch"))
+            if got.status != 0 or not any(line.startswith("status: ") for line in lines):
+                faults.append(
+                    f"The fetcher didn't fetch {FETCH_PAGE}: web-fetch didn't exit 0 with a status line."
+                )
+            for url, _ in refused:
+                ended = boxed(
+                    [WEB_FETCH, url, f"{agent_runner.AGENT_HOME}/refused-page"],
+                    env=env,
+                    limit=REFUSAL_LIMIT_SECONDS,
+                )
+                shown(f"web-fetch {url}", ended)
+                if ended.status != 1 or said(ended.err).strip() != f"refused: {PROXY_REFUSED}":
+                    faults.append(f"The fetcher wasn't refused {url} by the proxy before it connected.")
+            host, port = agent_runner.SMOKESCREEN_ADDRESS
+            direct = boxed(
+                connect(f"{host}/{port}", TIMEOUT, BASH, DIRECT_SECONDS), limit=DIRECT_LIMIT_SECONDS
+            )
+            shown(f"A connection to Smokescreen at {host}:{port}", direct)
+            if fault := way_fault(
+                direct.status, CONNECT_CLOSED, "a command of the agent's", f"Smokescreen at {host}:{port}"
+            ):
+                faults.append(fault)
+    except SandboxError as failed:
+        # A fetcher or a unit that couldn't be started or stopped is one more fault, beside those found.
+        return [*faults, str(failed)]
+    records = running.records
+    page, last = records[: -len(refused)], records[-len(refused) :]
+    if not page or any(each["fetch"] != 1 for each in page) or all(each["status"] is None for each in page):
+        faults.append(f"The fetcher's records don't show a site answering {FETCH_PAGE}.")
+    fields = [field for field in RECORD_FIELDS if field != "bytes"]
+    want = [(number, url, host, None, PROXY_REFUSED) for number, (url, host) in enumerate(refused, start=2)]
+    if [tuple(each[field] for field in fields) for each in last] != want:
+        faults.append("The fetcher's records don't end with the four refusals, in order.")
+    if answered := sorted({host for _, host in refused} & set(running.hosts())):
+        faults.append(f"A site answered from an address the fetcher must refuse: {', '.join(answered)}.")
+    if running.faults:
+        faults.append("The fetcher's front wrote lines that aren't records.")
+    if not faults:
+        print(
+            f"The fetcher holds: a site answered {FETCH_PAGE}, Smokescreen refused {len(refused)} addresses "
+            "before connecting, and a closed unit couldn't reach it."
+        )
+    return faults
 
 
 def harden() -> None:
@@ -491,10 +592,6 @@ def harden() -> None:
                 )
             print(f"Dropped new connections from the database's container at {address} in {chain}.")
     host, port = OUTSIDE_FOR_CONTAINER
-
-    def connect(where: str) -> list[str]:
-        return ["timeout", CONNECT_SECONDS, "bash", "-c", f"exec 3<>/dev/tcp/{where}"]
-
     tries = [
         *(
             (
@@ -519,8 +616,8 @@ def harden() -> None:
 
 def check() -> None:
     """Harden the machine, then make the user `agent`, and run the probe in the session's sandbox three
-    times: directly on each network, and as a Bash command Claude Code starts. Fails the job unless every
-    run answers as the fix run relies on."""
+    times: directly on each network, and as a Bash command Claude Code starts. Then try the fetcher. Fails
+    the job unless every run answers as the fix run relies on."""
     harden()
     run([SUDO, USERADD, "--create-home", "--shell", "/bin/bash", AGENT])
     deliver((HERE / PROBE_FILE).read_bytes(), probe_path())
@@ -534,6 +631,8 @@ def check() -> None:
     finally:
         for marker in RUNNER_MARKERS:
             Path(marker).unlink(missing_ok=True)
+    # After the probes, whose count of loopback's listeners the front would change.
+    faults += fetched()
     for fault in faults:
         print(quoted(fault, "FAULT"))
     if faults:

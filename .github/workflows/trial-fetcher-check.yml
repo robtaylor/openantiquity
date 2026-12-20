@@ -1,0 +1,110 @@
+# A trial of the fix run's web fetcher in the check, on a branch of its
+# own and never on main. It runs the fix job's steps as far as the check,
+# as they are on this branch: `infra/agent_runner.py tools`, which now
+# installs Smokescreen, the fetcher's front and `web-fetch`, then
+# `infra/agent_check.py check`, which after the probes starts the fetcher
+# as two services and tries it from the sandbox. No model answers. The job
+# names no secret and no environment.
+name: Trial of the fix run's fetcher in the check
+
+on:
+  push:
+    branches: ["trial/fetcher-check"]
+
+permissions: {}
+
+concurrency:
+  group: trial-fetcher-check
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    name: Run the fix job's steps as far as the check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+    permissions:
+      # To check out the scripts. The repository is public.
+      contents: read
+    services:
+      # CI's database for the backend's tests, as ci.yml's backend job has it,
+      # but for its resolver and one capability. The agent can run programs in
+      # this container as the database's superuser, and `check` drops every
+      # connection it starts, but Docker's own resolver looks names up on its
+      # behalf from outside it. 192.0.2.1 is an address kept for documents,
+      # which leads nowhere, so no name is looked up for it. Without NET_RAW no
+      # program in the container opens a raw socket, so none forges a packet
+      # on the bridge the container shares with the runner.
+      db:
+        image: imresamu/postgis:17-3.5@sha256:35fe7dceda62bfe7d2965b0ba78d915ff9f901b5e0466d633ecc58421b5b5210
+        env:
+          POSTGRES_USER: fieldclub
+          POSTGRES_PASSWORD: fieldclub
+          POSTGRES_DB: fieldclub
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U fieldclub -d fieldclub"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+          --dns 192.0.2.1
+          --cap-drop NET_RAW
+    steps:
+      # Every script is this branch's, moved out of the workspace and out of
+      # the agent's reach.
+      - name: Check out the branch's scripts
+        id: trusted
+        timeout-minutes: 3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          sparse-checkout: infra
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Move the scripts out of the workspace
+        id: move
+        timeout-minutes: 1
+        run: |
+          /usr/bin/mv trusted "$RUNNER_TEMP/trusted"
+
+      # The tools come before any code of the branch runs. No cache is
+      # restored: a run on an `issues` event is in main's cache scope.
+      - name: Set up uv
+        id: uv
+        timeout-minutes: 3
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+
+      - name: Set up node
+        id: node
+        timeout-minutes: 3
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # uv, node, pnpm, Claude Code, Smokescreen, the fetcher's front and
+      # `web-fetch` in /opt/agent-tools, owned by root, and the versions of
+      # pnpm and Claude Code checked.
+      - name: Install the agent's tools
+        id: tools
+        timeout-minutes: 5
+        run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_runner.py" tools
+
+      # Masks SSH and the other services a unit could reach on this
+      # machine, and drops every connection the database's container
+      # starts. Then makes the user `agent` and runs main's probe in the
+      # sandbox, directly on each network and through Claude Code with a
+      # scripted stand-in for the API. Any answer but the expected one fails
+      # the job, before any step that names a secret.
+      - name: Make the agent's user and check the sandbox
+        id: check
+        timeout-minutes: 12
+        run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_check.py" check
