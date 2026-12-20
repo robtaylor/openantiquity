@@ -367,7 +367,9 @@ class Settings(BaseSettings):
     # and how many more may wait for a turn before a tile is answered 503
     # `tiles_busy` (`terrain/workers.py`). Tiles never use the thread pool the
     # rest of the API runs on.
-    terrain_render_workers: int = Field(default=4, ge=1, le=32)
+    # SPIKE ONLY, never to land: 12 where `main` has 4. A preview takes its Fly settings from
+    # `main`, so the spike on a cold tile sets its tile threads here.
+    terrain_render_workers: int = Field(default=12, ge=1, le=32)
     terrain_render_queue: int = Field(default=64, ge=0, le=1000)
     # A mirror in a bucket is filled under a lock object per tile, which its
     # holder rewrites every quarter of this. One not rewritten for this long is
