@@ -18,6 +18,8 @@ from fieldclub.terrain.render import (
     DEM_KIND,
     ELEVATION_FORMAT,
     NODATA_ELEVATION_M,
+    RenderedTile,
+    Steps,
     TileRenderer,
     UnknownStyleError,
     fill_near_gaps,
@@ -272,6 +274,72 @@ def test_a_cached_tile_is_served_without_reading_elevation(
     again = single_source_renderer(source, LocalStorage(tmp_path / "tiles"))
     assert again.lidar_png("slope", 14, x, y) == first
     assert len(source.reads) == 1
+
+
+def names(tile: RenderedTile) -> list[str]:
+    return [name for name, _ in tile.steps]
+
+
+def test_a_tile_says_how_long_each_step_of_making_it_took(renderer: TileRenderer) -> None:
+    x, y = tile_at(*AVEBURY, 14)
+    made = renderer.lidar_png("slope", 14, x, y)
+    assert names(made) == ["select", "cache", "elev-cache", "read", "elev-store", "draw", "encode", "store"]
+    assert all(seconds >= 0 for _, seconds in made.steps)
+    assert made.seconds >= sum(seconds for _, seconds in made.steps)
+    # A second style of the same tile finds its elevation, and the same tile again finds itself.
+    assert names(renderer.lidar_png("composite", 14, x, y)) == [
+        "select",
+        "cache",
+        "elev-cache",
+        "elev-decode",
+        "draw",
+        "encode",
+        "store",
+    ]
+    assert names(renderer.lidar_png("slope", 14, x, y)) == ["select", "cache"]
+
+
+def test_a_height_tile_says_how_long_each_step_took(renderer: TileRenderer) -> None:
+    x, y = tile_at(*AVEBURY, 14)
+    made = renderer.dem_png(14, x, y)
+    assert names(made) == ["select", "cache", "elev-cache", "read", "elev-store", "fill", "encode", "store"]
+    assert names(renderer.dem_png(14, x, y)) == ["select", "cache"]
+
+
+def test_a_height_tile_that_takes_the_fill_times_reading_it(tmp_path: Path) -> None:
+    x, y = tile_at(*AVEBURY, 15)
+    middle = Window.tile(15, x, y).x_centres()[256]
+    half = FunctionSource(lambda xs, ys: np.where(xs < middle, 80.0, np.nan))
+    fill = FunctionSource(lambda xs, ys: np.full(xs.shape, 75.0), edition="overview")
+    made = single_source_renderer(half, LocalStorage(tmp_path), fill=fill).dem_png(15, x, y)
+    assert names(made)[-5:] == ["fill", "fill-cache", "fill-read", "encode", "store"]
+
+
+def test_an_uncacheable_tile_times_no_cache(source: FunctionSource, tmp_path: Path) -> None:
+    source.cacheable = False
+    x, y = tile_at(*AVEBURY, 14)
+    made = single_source_renderer(source, LocalStorage(tmp_path / "tiles")).lidar_png("slope", 14, x, y)
+    assert names(made) == ["select", "read", "draw", "encode"]
+
+
+def test_steps_are_timed_by_the_clock_in_the_order_taken() -> None:
+    ticks = iter([9.0, 10.0, 10.25, 11.0, 13.0, 14.5])
+    steps = Steps(clock=lambda: next(ticks))
+    with steps.step("first"):
+        pass
+    with pytest.raises(ZeroDivisionError), steps.step("second"):
+        raise ZeroDivisionError("a step that fails is still timed")
+    assert steps.took == [("first", 0.25), ("second", 2.0)]
+    # The tile carries the steps and the whole time since they began, which the steps needn't fill.
+    tile = steps.tile(b"png", cacheable=True, version="v")
+    assert tile.steps == (("first", 0.25), ("second", 2.0))
+    assert tile.seconds == 5.5
+
+
+def test_tiles_made_at_different_speeds_are_the_same_tile(renderer: TileRenderer) -> None:
+    x, y = tile_at(*AVEBURY, 14)
+    made = renderer.lidar_png("slope", 14, x, y)
+    assert renderer.lidar_png("slope", 14, x, y) == made
 
 
 def test_cache_keys_carry_the_style_version_and_edition(renderer: TileRenderer, tmp_path: Path) -> None:

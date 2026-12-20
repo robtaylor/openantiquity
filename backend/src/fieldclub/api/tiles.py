@@ -2,7 +2,9 @@
 
 `GET /tiles/lidar/{style}/{z}/{x}/{y}.png` is a rendered visualisation and
 `GET /tiles/dem/{z}/{x}/{y}.png` is elevation in Terrarium encoding, both 512
-pixels. Every response carries an ETag.
+pixels. Every response carries an ETag, and a `Server-Timing` header that
+says where the tile's time went, in milliseconds: `wait` for a thread, each
+step of making it (`render.Steps`), and `other`, the rest of its thread's time.
 
 The URLs in `/meta` carry `?v=`, a token of the style version, the elevation
 format and the data editions (`render.tile_version`). A tile asked for with
@@ -33,6 +35,8 @@ queue, not this limit, is what keeps drawing within the server's means.
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -75,8 +79,34 @@ def cache_control(tile: RenderedTile, asked: str | None) -> str:
     return IMMUTABLE if asked == tile.version else UNVERSIONED
 
 
-def _png(tile: RenderedTile, cache: str, if_none_match: str | None) -> Response:
-    headers = {"Cache-Control": cache, "ETag": body_etag(tile.png)}
+def server_timing(tile: RenderedTile, seconds: float) -> str:
+    """Where a tile's time went, as a `Server-Timing` header, in milliseconds: `wait`, the part of the
+    `seconds` it was awaited that its thread didn't take, which is the wait for a thread and for the
+    event loop to take the answer back; each step of making it; and `other`, what its thread spent
+    outside every step."""
+    stepped = sum(took for _, took in tile.steps)
+    parts = (
+        ("wait", max(0.0, seconds - tile.seconds)),
+        *tile.steps,
+        ("other", max(0.0, tile.seconds - stepped)),
+    )
+    return ", ".join(f"{name};dur={took * 1000:.1f}" for name, took in parts)
+
+
+async def _tile(
+    workers: TileWorkers,
+    asked: str | None,
+    if_none_match: str | None,
+    draw: Callable[..., RenderedTile],
+    *args: object,
+) -> Response:
+    began = time.perf_counter()
+    tile = await workers.run(draw, *args)
+    headers = {
+        "Cache-Control": cache_control(tile, asked),
+        "ETag": body_etag(tile.png),
+        "Server-Timing": server_timing(tile, time.perf_counter() - began),
+    }
     return not_modified(if_none_match, headers) or Response(tile.png, media_type="image/png", headers=headers)
 
 
@@ -92,8 +122,7 @@ async def lidar_tile(
     if_none_match: IfNoneMatch = None,
 ) -> Response:
     """A terrain visualisation. Transparent where there is no elevation."""
-    tile = await workers.run(terrain.renderer.lidar_png, style, z, x, y)
-    return _png(tile, cache_control(tile, v), if_none_match)
+    return await _tile(workers, v, if_none_match, terrain.renderer.lidar_png, style, z, x, y)
 
 
 @router.get("/dem/{z}/{x}/{y}.png", response_class=Response)
@@ -107,5 +136,4 @@ async def dem_tile(
     if_none_match: IfNoneMatch = None,
 ) -> Response:
     """Elevation in Terrarium encoding, opaque everywhere, sea level far from any data."""
-    tile = await workers.run(terrain.renderer.dem_png, z, x, y)
-    return _png(tile, cache_control(tile, v), if_none_match)
+    return await _tile(workers, v, if_none_match, terrain.renderer.dem_png, z, x, y)

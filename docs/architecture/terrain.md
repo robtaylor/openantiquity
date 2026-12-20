@@ -142,6 +142,24 @@ Each tile URL in the API's [`GET /meta`](api.md#the-meta-document) carries `?v=`
 
 Every tile carries a strong ETag, a hash of its bytes (`deps.body_etag`), and answers an `If-None-Match` that names it with an empty 304 repeating the ETag and the cache policy (`deps.not_modified`, which the coverage route uses too).
 
+Every tile also carries `Server-Timing`, which says where its time went, in milliseconds and in the order taken (`render.Steps`, `tiles.server_timing`). `wait` is the time the tile waited for a tile thread, and then for the event loop to take the answer back. Then come the steps of making it, and last `other`, what its thread spent outside every step:
+
+| Step | What it times |
+|---|---|
+| `select` | Choosing the sources, and whether the tile may be cached. Once a minute this reads the overview's manifest from its folder, and the tiles drawn at that moment wait for it |
+| `cache` | Looking for the finished tile in the cache |
+| `elev-cache` | Looking for the tile's elevation in the cache |
+| `elev-decode` | Unpacking the elevation the cache held |
+| `read` | Reading the elevation from the mirror or the overview |
+| `elev-store` | Packing the elevation and caching it |
+| `draw` | Drawing the style |
+| `fill` | Filling a height tile's near gaps |
+| `fill-cache`, `fill-read` | For a height tile that takes the overview's heights: looking for the tile keyed with the overview's edition, and reading the overview |
+| `encode` | Making the PNG |
+| `store` | Caching the PNG |
+
+A step that wasn't taken isn't named, so a tile served from the cache names `wait`, `select`, `cache` and `other` alone.
+
 | The tile | `Cache-Control` |
 |---|---|
 | Cacheable, asked for with the token of the editions it was drawn from | `public, max-age=31536000, immutable` |
