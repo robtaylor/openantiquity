@@ -320,6 +320,12 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | The status bar | `frontend/src/map/StatusBar.tsx`, `usePointDetail.ts`, `gridref.ts` |
 | Scan coverage on the map | `frontend/src/features/scan/useScanOnMap.ts`, `ScanCoverageStatus.tsx` |
 
+**Planned:**
+
+| Part | Plan |
+|---|---|
+| A button for jumping to the current location (issue 27) | A "Go to my location" floating icon button in `CameraControls`, in the same column and built from the same `IconButton` as the zoom buttons, so it is as easy to tap on an iPhone. Pressing it asks `navigator.geolocation.getCurrentPosition` once, and moves the camera with `requestCamera`: the reported position, at zoom 15 if the map is further out and the current zoom otherwise, leaving bearing and pitch alone. If the device has no geolocation, or the request is refused, times out or fails, the map stays put and an error toast says why, in British English. No watching of the position, no marker, no new dependency and no API change. The page already allows `geolocation=(self)` in its `Permissions-Policy` header ([API](api.md)), and browsers ask only on a secure page, so a phone needs https. Tests come first in `frontend/src/map/MapView.test.tsx`, with geolocation stubbed: one for the move, one for a refusal. This doc's "Camera controls" paragraph and `docs/UI.md` change with the code. `pnpm e2e` should run, since the button column gains a control. |
+
 **Deferred:**
 
 | Part | Gap | Tracking |
