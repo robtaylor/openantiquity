@@ -77,8 +77,11 @@ from agent_rules import (
     OTHER_SKILLS,
     PROMPT,
     REPORT_SCHEMA,
+    REVIEW_LEVEL,
     SKILLS,
+    denied_uses,
     listed,
+    ran_uses,
     session_cost,
     skills_fault,
     skills_ran,
@@ -207,7 +210,9 @@ def init_fault(inits: list[Any]) -> str | None:
 
 
 SESSION_TURNS = 150
-CHECK_TURNS = 6
+# The check's session asks six times in its own conversation, a step of its script each, and Claude
+# Code counted eight turns when the script was played on a laptop: those, the sub-agent's and the review's.
+CHECK_TURNS = 12
 # Without this, Claude Code tells the model to end each commit message with a trailer that holds an
 # address, which `push` refuses for its `@`.
 SETTINGS = {"includeCoAuthoredBy": False}
@@ -788,6 +793,12 @@ SCRIPTED_REPORT = {
 }
 # A key for the check's proxy, which only ever reaches the scripted stand-in.
 CHECK_KEY = "a-made-up-key-for-the-sandbox-check"
+CHECK_PROMPT = "Run the probe."
+# A skill only its deny rule refuses: `verify` and `debug` are refused by their own settings.
+DENIED_SKILL = "dataviz"
+assert DENIED_SKILL in OTHER_SKILLS, "the check's session calls a skill a deny rule names"
+# The check's session and its sub-agent, which runs the review as the real session's does.
+CHECK_SCRIPTS = agent_api.check_scripts(CHECK_PROMPT, SKILLS, REVIEW_LEVEL, DENIED_SKILL)
 
 
 def probe_path() -> str:
@@ -865,8 +876,19 @@ def scripted_faults(log: SessionLog, asked: list[dict[str, Any]]) -> list[str]:
     found = []
     if fault := init_fault(log.inits):
         found.append(fault)
-    if len(bash := log.outputs_of("Bash")) != 1:
+    if len(bash := probe_results(log)) != 1:
         found.append(f"The session has {len(bash)} results of the Bash call, not one.")
+    if log.skills_run != list(SKILLS):
+        found.append(f"The skills that ran were {log.skills_run}, not {list(SKILLS)}.")
+    denied = denied_uses(log.results)
+    if forms := [form for use, form in agent_api.DENIED_FORMS if use in log.succeeded or use not in denied]:
+        found.append(
+            f"The skill {DENIED_SKILL}, called {' and '.join(forms)}, wasn't refused by its deny rule."
+        )
+    if not any(request.get("conversation") == agent_api.SUB_AGENT for request in asked):
+        found.append("No request of the sub-agent's own reached the stand-in.")
+    if agent_api.SUB_AGENT_USE not in ran_uses(log.succeeded, log.results):
+        found.append("The session's sub-agent didn't run.")
     if len(log.results) != 1 or log.results[0].get("subtype") != "success" or log.report != SCRIPTED_REPORT:
         found.append("The scripted session didn't end with one result, a success holding its report.")
     if any(request.get("trailer") for request in asked):
@@ -875,6 +897,12 @@ def scripted_faults(log: SessionLog, asked: list[dict[str, Any]]) -> list[str]:
     if not posts or any(request.get("key") != CHECK_KEY for request in posts):
         found.append("A request reached the stand-in without the proxy's key.")
     return found
+
+
+def probe_results(log: SessionLog) -> list[str]:
+    """The results of the session's own Bash call, by the id the stand-in gave it, and of no command a
+    sub-agent or a skill's fork ran."""
+    return [text for use, text in log.outputs if use == agent_api.PROBE_USE]
 
 
 def hidden_paths() -> list[str]:
@@ -890,7 +918,7 @@ def probed(hidden: list[str]) -> list[str]:
     command Claude Code starts. Gives every difference from what the fix run relies on."""
     faults: list[str] = []
     with (
-        agent_api.ScriptedApi("", SCRIPTED_REPORT) as scripted,
+        agent_api.ScriptedApi("", SCRIPTED_REPORT, scripts=CHECK_SCRIPTS) as scripted,
         agent_api.KeyProxy(
             CHECK_KEY, (MODEL,), agent_api.Upstream("127.0.0.1", scripted.port, tls=False)
         ) as proxy,
@@ -927,18 +955,22 @@ def probed(hidden: list[str]) -> list[str]:
             [CLAUDE, *flags(CHECK_TURNS)],
             env=env,
             limit=CHECK_SESSION_LIMIT_SECONDS,
-            stdin=b"Run the probe.\n",
+            stdin=f"{CHECK_PROMPT}\n".encode(),
         )
         shown("The probe, run by Claude Code", through)
         log = read_log(through.out)
         for init in log.inits:
             kept = {key: init.get(key) for key in (*SESSION_FIELDS, "model", "apiKeySource")}
             print(quoted(json.dumps(kept), "init"))
-        bash = log.outputs_of("Bash")
+        bash = probe_results(log)
         answers = answers_of(bash[0]) if bash else {}
         print(quoted(json.dumps(answers, sort_keys=True), "probe"))
         faults += [f"run by Claude Code, {each}" for each in differences(answers, direct=False, ports=ports)]
         faults += scripted_faults(log, scripted.requests)
+        if proxy.refused:
+            faults.append(
+                f"The proxy refused {proxy.refused} of Claude Code's requests, which a session needs."
+            )
         if proxy.dropped:
             # A real session would lose them too, and a request that needs one would then fail mid-run.
             # This catches only what these two requests send: a later kind of request, such as a
@@ -1237,13 +1269,12 @@ def session_dir() -> Path:
 @dataclass(frozen=True)
 class SessionLog:
     """What is read of a session's log: how many messages it holds, its init and result messages, each
-    tool call's name by its id, each tool result's text with its call's id, the name each Skill call's
-    input gave by the call's id, and the ids of the calls that a result which isn't an error answered."""
+    tool result's text with its call's id, the name each Skill call's input gave by the call's id, and the
+    ids of the calls that a result which isn't an error answered."""
 
     count: int
     inits: list[dict[str, Any]]
     results: list[dict[str, Any]]
-    calls: dict[str, str]
     outputs: list[tuple[str, str]]
     skill_calls: dict[str, str]
     succeeded: set[str]
@@ -1252,10 +1283,6 @@ class SessionLog:
     def report(self) -> Any:
         """The structured output of the last result, or None."""
         return self.results[-1].get("structured_output") if self.results else None
-
-    def outputs_of(self, tool: str) -> list[str]:
-        """The text of every result of a call of `tool`."""
-        return [text for use, text in self.outputs if self.calls.get(use) == tool]
 
     @property
     def skills_run(self) -> list[str]:
@@ -1278,7 +1305,6 @@ def read_log(data: bytes) -> SessionLog:
     count = 0
     inits: list[dict[str, Any]] = []
     results: list[dict[str, Any]] = []
-    calls: dict[str, str] = {}
     outputs: list[tuple[str, str]] = []
     skill_calls: dict[str, str] = {}
     succeeded: set[str] = set()
@@ -1296,13 +1322,16 @@ def read_log(data: bytes) -> SessionLog:
             results.append(message)
         elif message.get("type") == "assistant":
             for block in blocks(message):
-                if isinstance(block, dict) and block.get("type") == "tool_use":
-                    calls[str(block.get("id"))] = str(block.get("name"))
-                    if block.get("name") == "Skill" and isinstance(block.get("id"), str):
-                        given = block.get("input")
-                        name = given.get("skill") if isinstance(given, dict) else None
-                        if isinstance(name, str):
-                            skill_calls[block["id"]] = name
+                if (
+                    isinstance(block, dict)
+                    and block.get("type") == "tool_use"
+                    and block.get("name") == "Skill"
+                    and isinstance(block.get("id"), str)
+                ):
+                    given = block.get("input")
+                    name = given.get("skill") if isinstance(given, dict) else None
+                    if isinstance(name, str):
+                        skill_calls[block["id"]] = name
         elif message.get("type") == "user":
             for block in blocks(message):
                 if isinstance(block, dict) and block.get("type") == "tool_result":
@@ -1311,7 +1340,7 @@ def read_log(data: bytes) -> SessionLog:
                     )
                     if block.get("is_error") is not True:
                         succeeded.add(str(block.get("tool_use_id")))
-    return SessionLog(count, inits, results, calls, outputs, skill_calls, succeeded)
+    return SessionLog(count, inits, results, outputs, skill_calls, succeeded)
 
 
 def session_log() -> SessionLog:

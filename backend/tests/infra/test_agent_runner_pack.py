@@ -16,7 +16,11 @@ from tests.infra.agent_runner_support import (
     FIX_TOOLS,
     PY,
     SHA,
+    agent_rules,
     agent_runner,
+    answer,
+    call,
+    denied,
     fix_init,
     git,
     home_fixture,
@@ -79,8 +83,7 @@ def test_the_log_is_read_in_one_pass_for_its_inits_its_results_and_each_tools_re
     assert log.inits == [fix_init()]
     assert [result["subtype"] for result in log.results] == ["error_max_turns", "success"]
     assert log.report == {"outcome": "fixed"}
-    assert log.outputs_of("Bash") == ["a"]
-    assert log.outputs_of("Read") == ["b"]
+    assert log.outputs == [("toolu_1", "a"), ("toolu_2", "b")]
 
 
 def test_an_empty_log_has_no_session() -> None:
@@ -117,20 +120,13 @@ def test_the_sessions_set_up_is_read_from_its_one_init() -> None:
 
 def skill_call(use: str, skill: Any, parent: str | None = None, **more: Any) -> dict[str, Any]:
     """An assistant message calling the Skill tool, the session's own or, with `parent`, a sub-agent's."""
-    block = {"type": "tool_use", "id": use, "name": "Skill", "input": {"skill": skill, **more}}
-    return {"type": "assistant", "parent_tool_use_id": parent, "message": {"content": [block]}}
+    return call(use, "Skill", {"skill": skill, **more}, parent)
 
 
-def answer(use: str, text: str, parent: str | None = None, **more: Any) -> dict[str, Any]:
-    """The tool result for the call `use`, with `more` on its block, such as `is_error`."""
-    block = {"type": "tool_result", "tool_use_id": use, "content": text, **more}
-    return {"type": "user", "parent_tool_use_id": parent, "message": {"content": [block]}}
-
-
-def denied(*uses: str) -> dict[str, Any]:
-    """A result message whose permission denials name the calls `uses`."""
-    denials = [{"tool_name": "Skill", "tool_use_id": use, "tool_input": {}} for use in uses]
-    return {"type": "result", "subtype": "success", "permission_denials": denials}
+def test_a_call_ran_when_a_result_that_isnt_an_error_answered_it_and_no_result_lists_it_as_denied() -> None:
+    results = [denied("toolu_d"), {"type": "result", "permission_denials": "not a list"}]
+    assert agent_rules.ran_uses({"toolu_a", "toolu_d"}, results) == {"toolu_a"}
+    assert agent_rules.ran_uses(set(), results) == set()
 
 
 SUB_AGENT = {
