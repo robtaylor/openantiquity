@@ -1,6 +1,6 @@
 # Spike — Does a cold terrain tile answer faster without waiting on the bucket
 
-**Status:** Open. Time-box: one day. Stop when the two previews have been measured once each way.
+**Status:** Resolved (2026-12-20) — NO; a cold screen took 5.3 to 5.4 s against 5.2 to 5.9 s, because a burst of tiles runs short of processor before it runs short of threads.
 
 ## Question
 
@@ -51,8 +51,41 @@ Requests go one a second but for the screen, with the project's `User-Agent`.
 
 ## Findings
 
-(Filled in as the spike runs.)
+Measured on 2026-12-20 between two previews: one serving `main`'s code with four tile threads, the other this spike's with twelve. Times are in milliseconds unless they say seconds.
+
+**One tile at a time, eight places, medians for the styled tile:**
+
+| Step | `main` | Spike |
+|---|---|---|
+| `cache`, a miss | 264 | 288 |
+| `elev-cache`, a miss | 262 | 278 |
+| `read` | 431 | 427 |
+| `elev-store` | 104 | 0.1 |
+| `draw` | 5.6 | 11 |
+| `encode` | 124 | 128 |
+| `store` | 59 | 0.1 |
+| First byte | 1,528 | 1,433 |
+
+- Answering before caching took the two writes out of the answer, about 165 ms of a styled tile and about 70 ms of a height tile.
+- Opening by name made no difference to `read`. What did was which preview asked first. The first to read a place took 413 to 1,397 ms, median 618. The second took 206 to 681 ms, median 284, at all eight places, whichever preview it was. So a read's time follows whether the object store has that mirror file's bytes to hand, and GDAL's listing is no part of it once a process has run for a while.
+- The two lookups that miss cost a styled tile about 530 ms, more than its read. A lookup that hits mostly takes 20 to 60 ms.
+
+**One screen of 24 cold tiles at once, two screens each:**
+
+| | `main`, four threads | Spike, twelve threads |
+|---|---|---|
+| The whole screen | 5.9 s and 5.2 s | 5.3 s and 5.4 s |
+| Tiles refused `tiles_busy` | 4 of 24, both times | none |
+| `wait`, median | 2,221 and 2,159 | 1,633 and 726 |
+| `read`, median | 225 and 185 | 1,855 and 904 |
+| `draw`, median | 7.7 and 7.2 | 51 and 95 |
+| `encode`, median | 125 and 121 | 427 and 570 |
+| The same screen again, cached | 1.6 s, with the 4 refused before drawn now | 1.1 s |
+
+- Twelve threads shortened the wait for a thread and lengthened every step that computes by more: `encode` three to four times over, `draw` seven to thirteen. The machine has two shared cores. Reading that as the burst being short of processor is an inference from those steps; nothing measured the processor itself.
+- On four threads a tile holds its thread for about a second, and about half of that is the two lookups that miss.
+- A preview is one machine, and its four threads and queue of 16 refuse the last 4 of a screen of 24. The live site answered all 24 of the same kind of screen earlier that day, 12 at once, so more than one machine took them.
 
 ## Outcome
 
-(At resolution.)
+No. With all three changes a cold screen arrives no sooner. Opening by name does nothing for a read and comes out. Twelve tile threads trade the wait for a thread for slower computing on two shared cores and come out. Answering before caching does what it set out to, for a tile asked for alone, and that is a tenth of its time and none of a screen's. Whether a tenth is worth a pool of threads is for the pull request that carried the spike. What holds a cold tile back is the two lookups that miss, the first read of a mirror file, and the processor when a screen asks at once, so a first look is better served by tiles that are already made than by making them faster.
