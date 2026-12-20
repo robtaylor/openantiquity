@@ -17,6 +17,11 @@ in bulk (the 2023 North Yorkshire and Somerset unitaries). The runner's shrink
 check refuses a run that would delete over a quarter of the stored areas, but
 not a smaller renaming, so a run that reports many `deleted` after a
 reorganisation should be read before it is accepted.
+
+Rows that share an id are parts of one area, as Frampton in Boston is in
+two polygons 230 m apart, and are stored as one record whose shape holds every
+part. Parts that touch or overlap merge into one polygon. A run limited to a
+box that reads only some of an area's parts stores only those.
 """
 
 from __future__ import annotations
@@ -60,6 +65,7 @@ class ConservationAreas(NhleLayer):
     name_field: ClassVar[str] = "NAME"
     date_fields: ClassVar[tuple[str, ...]] = ()
     extra_fields: ClassVar[tuple[str, ...]] = ("DATE_OF_DE", "LPA")
+    parts_share_an_id: ClassVar[bool] = True
 
     def external_id(self, properties: dict[str, Any]) -> str:
         authority = str(properties["LPA"] or "").strip().lower()
