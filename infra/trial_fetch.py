@@ -15,6 +15,7 @@ import hashlib
 import http.server
 import json
 import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -26,6 +27,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import agent_api
 import agent_runner
 
 VERSION = "v1.0.1"
@@ -43,6 +45,8 @@ FRONT_PORT = 4751
 # Stands in for the key proxy: anything that reaches it is counted.
 DUMMY_PORT = 4752
 DATABASE_PORT = 54329
+# A redirector on loopback that one Smokescreen is told to allow, to see a redirect's target checked.
+REDIRECT_PORT = 4753
 PUBLIC = "example.org"
 BODY_MAX = 1_000_000
 ACL = """\
@@ -67,6 +71,19 @@ class Dummy(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", "2")
         self.end_headers()
         self.wfile.write(b"ok")
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+class Redirector(http.server.BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        with lock:
+            hits.append("redirector " + self.path)
+        self.send_response(302)
+        self.send_header("Location", f"http://127.0.0.1:{DUMMY_PORT}/redirected")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def log_message(self, format: str, *args: object) -> None:
         pass
@@ -319,10 +336,6 @@ def main() -> None:
     for label, url in refusals(own):
         tried(smoke, label, url)
         tried(smoke, label, url, tunnel=True)
-    redirect = "https://httpbin.org/redirect-to?url=" + urllib.parse.quote(
-        f"http://127.0.0.1:{DUMMY_PORT}/redirected", safe=""
-    )
-    tried(smoke, "a public address that redirects to loopback", redirect, follow=True)
     smoke.stop()
 
     denies: list[str] = []
@@ -390,9 +403,58 @@ def main() -> None:
     unit("the database's port through the front", fetch(f"http://127.0.0.1:{DATABASE_PORT}/"), smoke)
     unit("the metadata address through the front", fetch("http://169.254.169.254/metadata/instance"), smoke)
     unit("Azure's wire server through the front", fetch("http://168.63.129.16/"), smoke)
-    unit("a redirect to loopback through the front", fetch(redirect), smoke)
     unit("a file address through the front", fetch("file:///etc/hostname"), smoke)
+
+    print("Q3 step 2: the same fetch as a Bash command of a scripted session of Claude Code.")
+    command = shlex.join(fetch(f"https://{PUBLIC}/"))
+    with (
+        agent_api.ScriptedApi(
+            command, agent_runner.SCRIPTED_REPORT, scripts=agent_runner.CHECK_SCRIPTS
+        ) as scripted,
+        agent_api.KeyProxy(
+            agent_runner.CHECK_KEY,
+            (agent_runner.MODEL,),
+            agent_api.Upstream("127.0.0.1", scripted.port, tls=False),
+        ) as proxy,
+    ):
+        through = agent_runner.boxed(
+            [agent_runner.CLAUDE, *agent_runner.flags(agent_runner.CHECK_TURNS)],
+            env=agent_runner.session_env(proxy.address),
+            limit=agent_runner.CHECK_SESSION_LIMIT_SECONDS,
+            stdin=f"{agent_runner.CHECK_PROMPT}\n".encode(),
+        )
+        log = agent_runner.read_log(through.out)
+        results = agent_runner.probe_results(log)
+        print(
+            f"  the session: status {through.status}, {len(scripted.requests)} requests, refused {proxy.refused}"
+        )
+        print(f"  the Bash call's output: {[one[:200] for one in results]}")
+    shown("log", smoke.said())
     smoke.stop()
+
+    print(
+        "A redirect to loopback, from a redirector on loopback that this Smokescreen alone is told to allow."
+    )
+    serve(http.server.ThreadingHTTPServer(("127.0.0.1", REDIRECT_PORT), Redirector))
+    allow = ["--allow-address", f"127.0.0.1:{REDIRECT_PORT}"]
+    for label, extra in (
+        ("--allow-address", allow),
+        ("--allow-address and --allow-self-connections", [*allow, "--allow-self-connections"]),
+    ):
+        smoke = Smokescreen(
+            binary, ["--timeout", "5s", *base, *denies, *extra], folder / f"redirect-{len(extra)}.log"
+        )
+        if not smoke.up():
+            print(f"  with {label}: didn't start: {smoke.said()}")
+            continue
+        smoke.said()
+        print(f"  with {label}:")
+        tried(
+            smoke, "the redirector, followed by curl", f"http://127.0.0.1:{REDIRECT_PORT}/start", follow=True
+        )
+        unit("the redirector through the front", fetch(f"http://127.0.0.1:{REDIRECT_PORT}/start"), smoke)
+        tried(smoke, "the stand-in, asked directly", f"http://127.0.0.1:{DUMMY_PORT}/direct")
+        smoke.stop()
     with lock:
         print(f"Everything that reached the stand-in for the proxy: {hits or 'nothing'}")
 
