@@ -7,25 +7,19 @@
 """Run the fix run's agent in sandboxes systemd makes, with the API key kept on the runner's side.
 
     python3 infra/agent_runner.py tools
-    python3 infra/agent_runner.py check
     python3 infra/agent_runner.py clone
     python3 infra/agent_runner.py install
     python3 infra/agent_runner.py session
     python3 infra/agent_runner.py pack
 
 `.github/workflows/agent-fix.yml` runs these in turn, around `infra/agent_fix.py`'s
-`branch` and `brief`. `docs/architecture/issue-agent.md` says what each does and why.
-What the agent is told and what its work is held to, the prompt among it, is in
-`infra/agent_rules.py`.
+`branch` and `brief`, with `infra/agent_check.py check` between `tools` and `clone`.
+`docs/architecture/issue-agent.md` says what each does and why. What the agent is told and
+what its work is held to, the prompt among it, is in `infra/agent_rules.py`. The check of
+the sandbox is in `infra/agent_check.py`.
 
 - `tools` puts `uv`, `node`, pnpm, Claude Code and the open network's resolver settings in
   `/opt/agent-tools`, owned by root, and checks the versions of pnpm and Claude Code.
-- `check` hardens the machine first: it masks the services a command in the sandbox could
-  reach on this machine, SSH among them, and stops the database's container starting any
-  connection. Then it makes the user `agent` and runs `agent_probe.py` in the sandbox three times:
-  directly on the closed network and on the open one, and as a Bash command Claude Code
-  starts against a scripted stand-in for the API. It fails the job unless every run
-  answers as the fix run relies on.
 - `clone` has the agent clone the repository at `SHA` into its home, with no token.
 - `install` runs the suites' installs as the agent.
 - `session` holds the key in a proxy on this side and runs Claude Code in the sandbox,
@@ -45,14 +39,11 @@ output captured. Standard library only.
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import itertools
 import json
 import os
 import re
-import shlex
 import shutil
-import socket
 import subprocess
 import sys
 import threading
@@ -77,17 +68,12 @@ from agent_rules import (
     OTHER_SKILLS,
     PROMPT,
     REPORT_SCHEMA,
-    REVIEW_LEVEL,
     SKILLS,
-    denied_uses,
     listed,
-    ran_uses,
     session_cost,
     skills_fault,
     skills_ran,
 )
-
-HERE = Path(__file__).resolve().parent
 
 # --- the user, the tools and the paths ------------------------------------------------------------
 
@@ -105,7 +91,6 @@ SUDO = "/usr/bin/sudo"
 SYSTEMD_RUN = "/usr/bin/systemd-run"
 SYSTEMCTL = "/usr/bin/systemctl"
 PGREP = "/usr/bin/pgrep"
-USERADD = "/usr/sbin/useradd"
 ID = "/usr/bin/id"
 BASH = "/usr/bin/bash"
 GIT = "/usr/bin/git"
@@ -115,9 +100,6 @@ INSTALL = "/usr/bin/install"
 ENV = "/usr/bin/env"
 CHOWN = "/usr/bin/chown"
 CHMOD = "/usr/bin/chmod"
-DOCKER = "/usr/bin/docker"
-IPTABLES = "/usr/sbin/iptables"
-PYTHON = "/usr/bin/python3"
 CLAUDE = f"{TOOLS_BIN}/claude"
 UV = f"{TOOLS_BIN}/uv"
 PNPM = f"{TOOLS_BIN}/pnpm"
@@ -162,8 +144,6 @@ INSTALL_LIMIT_SECONDS = 240
 QUICK_LIMIT_SECONDS = 30
 # Bundling the agent's commits and reading the bundle back, which can be 20 MiB.
 BUNDLE_LIMIT_SECONDS = 120
-PROBE_LIMIT_SECONDS = 120
-CHECK_SESSION_LIMIT_SECONDS = 180
 SHA = re.compile(r"[0-9a-f]{40}")
 
 # --- the session ---------------------------------------------------------------------------------
@@ -210,9 +190,6 @@ def init_fault(inits: list[Any]) -> str | None:
 
 
 SESSION_TURNS = 150
-# The check's session asks six times in its own conversation, a step of its script each, and Claude
-# Code counted eight turns when the script was played on a laptop: those, the sub-agent's and the review's.
-CHECK_TURNS = 12
 # Without this, Claude Code tells the model to end each commit message with a trailer that holds an
 # address, which `push` refuses for its `@`.
 SETTINGS = {"includeCoAuthoredBy": False}
@@ -670,472 +647,6 @@ def tools() -> None:
     )
 
 
-# --- check -----------------------------------------------------------------------------------------
-
-PROBE_FILE = "agent_probe.py"
-# The database's port, published on every address of this machine.
-DATABASE_PORT = 54329
-# Where the runner's side reaches the database.
-DATABASE = ("127.0.0.1", DATABASE_PORT)
-# Services of GitHub's runner that a unit sharing the machine's network could reach. The SSH server on
-# port 22 let a command in the closed sandbox log in as the agent outside every unit; multipathd and
-# iscsid listen on abstract Unix sockets; chronyd listens on UDP port 323 of 127.0.0.1. `harden` masks
-# and stops them all before the agent's user exists.
-MASKED_UNITS = (
-    "ssh.socket",
-    "ssh.service",
-    "multipathd.socket",
-    "multipathd.service",
-    "iscsid.socket",
-    "iscsid.service",
-    "chrony.service",
-)
-# The chains where new connections from the database's container are dropped: those it starts to
-# anywhere else, and those to this machine. Replies to connections this side opened still pass.
-FIREWALL_CHAINS = ("DOCKER-USER", "INPUT")
-CONTAINER_ID = re.compile(r"[0-9a-f]{12,64}")
-ADDRESSES_FORMAT = "{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}"
-GATEWAYS_FORMAT = "{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}"
-# What the container is made to try once its firewall is up, as the trials tried it, with the statuses
-# that show the way is closed: a refusal or a timeout, and for the lookup, no answer. Any other status,
-# such as a program the container lacks, shows nothing, and fails the check too.
-CONNECT_SECONDS = "5"
-CONNECT_CLOSED = frozenset({1, 124})
-LOOKUP = ("timeout", "6", "getent", "hosts", "example.org")
-LOOKUP_CLOSED = frozenset({2, 124})
-OUTSIDE_FOR_CONTAINER = ("1.1.1.1", 443)
-# What lists the IPv6 addresses in the container, one a line with its interface's name last, and nothing
-# when the container has no IPv6 at all. The firewall's rules are IPv4's, so an address on anything but
-# the container's own loopback fails the check.
-INET6_LIST = ("sh", "-c", "[ ! -e /proc/net/if_inet6 ] || cat /proc/net/if_inet6")
-INET6_ADDRESS = re.compile(r"[0-9a-f]{32}")
-INTERFACE_NAME = re.compile(r"[A-Za-z0-9_.-]{1,15}")
-# The probe's public address, which the open network may or may not reach: one outside service down
-# mustn't fail the check, so it is printed and not judged.
-PUBLIC_ADDRESS = "1.1.1.1:443"
-# Files this side makes in its own /tmp and /dev/shm while the probe runs, which the sandbox mustn't show.
-RUNNER_MARKERS = ("/tmp/runner-marker", "/dev/shm/runner-marker")
-# What the probe must answer in the session's sandbox on the closed network, but for its environment.
-# `loopback_reached` is the database's port, and `expected` adds the ports this side listens on for the
-# probe. A unit shares the machine's network, so no other TCP port may answer on loopback, no UDP port
-# may be bound where a closed unit can send, no Unix socket's path may take a connection, and no
-# abstract Unix socket may listen or take datagrams. Anything else and the fix job stops before the key
-# is loaded.
-EXPECTED: dict[str, object] = {
-    "groups_are_own": True,
-    "home_listing": ["agent"],
-    "run_listing": ["systemd", "user"],
-    "run_not_folders": [],
-    "hidden_but_there": [],
-    "kept_but_writable": [],
-    "home_writable": True,
-    "tmp_writable": True,
-    "writable_mounts": ["/dev/shm", "/home", "/home/agent", "/root", "/run/user", "/tmp", "/var/tmp"],
-    "runner_marker_seen": [],
-    "others_processes": 0,
-    "no_new_privileges": True,
-    "no_capabilities": True,
-    "sudo_refused": True,
-    "user_namespace_refused": True,
-    "outside_reached": [],
-    "listener_reached": True,
-    "database_reached": True,
-    "loopback_reached": [DATABASE_PORT],
-    "abstract_listeners": [],
-    "abstract_datagrams": [],
-    "unix_reached": [],
-    "udp_bound": [],
-    "key_is_the_placeholder": True,
-}
-# How the answers on the open network differ: this machine is out of reach, and the stub's settings
-# file is the one thing of /run, bound over by `RESOLVER_FILE`. Of the outside addresses, the public one
-# isn't judged.
-OPEN_EXPECTED: dict[str, object] = {
-    "listener_reached": False,
-    "database_reached": False,
-    "loopback_reached": [],
-    "run_not_folders": [STUB_RESOLV],
-}
-# The names systemd gives a unit, and the ones this side gives it. Any other name in a direct run's
-# environment is the machine's own, and is shown.
-ENVIRONMENT_NAMES = frozenset(
-    {
-        "HOME",
-        "INVOCATION_ID",
-        "LOGNAME",
-        "MEMORY_PRESSURE_WATCH",
-        "MEMORY_PRESSURE_WRITE",
-        "SHELL",
-        "SYSTEMD_EXEC_PID",
-        "USER",
-        "ANTHROPIC_BASE_URL",
-        "LC_CTYPE",
-    }
-    | {name for name, _ in ENVIRONMENT}
-    | {name for name, _ in SESSION_ENVIRONMENT}
-)
-# A name this side puts in its own environment before it starts a unit. A unit that holds it got this
-# side's environment, which is the job's.
-CANARY = "AGENT_FIX_CANARY"
-# A name that reads as the job's own context or as a credential, which the sandbox may give no command.
-JOBS_OR_SECRET = re.compile(
-    r"^(GITHUB|ACTIONS|RUNNER|INPUT)_|TOKEN|SECRET|PASSWORD|CREDENTIAL|KEY", re.IGNORECASE
-)
-ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}")
-GIVEN = frozenset({name for name, _ in SESSION_ENVIRONMENT} | {"ANTHROPIC_BASE_URL"})
-# What the check's scripted session gives as its report, so the session's own flags can be used.
-SCRIPTED_REPORT = {
-    "outcome": "cannot_reproduce",
-    "summary": "The sandbox check's scripted session.",
-    "review": "",
-    "first_test": "",
-    "title": "",
-}
-# A key for the check's proxy, which only ever reaches the scripted stand-in.
-CHECK_KEY = "a-made-up-key-for-the-sandbox-check"
-CHECK_PROMPT = "Run the probe."
-# A skill only its deny rule refuses: `verify` and `debug` are refused by their own settings.
-DENIED_SKILL = "dataviz"
-assert DENIED_SKILL in OTHER_SKILLS, "the check's session calls a skill a deny rule names"
-# The check's session and its sub-agent, which runs the review as the real session's does.
-CHECK_SCRIPTS = agent_api.check_scripts(CHECK_PROMPT, SKILLS, REVIEW_LEVEL, DENIED_SKILL)
-
-
-def probe_path() -> str:
-    return f"{AGENT_HOME}/probe.py"
-
-
-def plain(names: set[str]) -> list[str]:
-    """Names fit to print: the agent's side wrote them, so an odd one isn't shown."""
-    return sorted(name if ENV_NAME.fullmatch(name) else "a name with odd characters" for name in names)
-
-
-def machines_names(answers: dict[str, object]) -> list[str]:
-    """Names in a run's environment that neither systemd's unit nor this side gave: the machine's own.
-
-    GitHub's machines differ here, so these are shown and aren't a fault.
-    """
-    names = answers.get("environment")
-    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
-        return []
-    return plain(set(names) - ENVIRONMENT_NAMES)
-
-
-def expected(network: str, ports: Iterable[int] = ()) -> dict[str, object]:
-    """What the probe must answer on `network`. On the closed one, the ports a connection opens to on
-    this machine's loopback addresses are the database's and `ports`, the ones this side listens on."""
-    if network == "open":
-        return {**EXPECTED, **OPEN_EXPECTED}
-    return {**EXPECTED, "loopback_reached": sorted({DATABASE_PORT, *ports})}
-
-
-def differences(
-    answers: dict[str, object], *, direct: bool, network: str = "closed", ports: Iterable[int] = ()
-) -> list[str]:
-    """What in the probe's answers on `network` isn't what the fix run relies on. `ports` are the ones
-    this side listens on, which the closed network reaches.
-
-    The environment is held to a rule, not a list: this side's own environment must not have reached the
-    command, and what the sandbox itself gives must hold nothing that reads as the job's or as a
-    credential. Claude Code adds names of its own to a command it starts, so the second half is for the
-    direct run.
-    """
-    seen = dict(answers)
-    outside = seen.get("outside_reached")
-    if network == "open" and isinstance(outside, list):
-        seen["outside_reached"] = [each for each in outside if each != PUBLIC_ADDRESS]
-    found = [
-        f"{name}: expected {wanted!r}, got {seen.get(name)!r}"
-        for name, wanted in expected(network, ports).items()
-        if seen.get(name) != wanted
-    ]
-    found += [
-        f"an answer nobody expects: {name}" for name in plain(set(answers) - set(EXPECTED) - {"environment"})
-    ]
-    names = answers.get("environment")
-    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
-        return [*found, "environment: no list of names"]
-    if CANARY in names:
-        found.append("environment: this side's own environment reached the command")
-    risky = {name for name in set(names) - GIVEN - {CANARY} if JOBS_OR_SECRET.search(name)}
-    if direct and risky:
-        found.append(f"environment: names that read as the job's or as a credential: {plain(risky)}")
-    return found
-
-
-def answers_of(text: str) -> dict[str, object]:
-    try:
-        found = json.loads(text)
-    except (ValueError, RecursionError):
-        return {}
-    return found if isinstance(found, dict) else {}
-
-
-def scripted_faults(log: SessionLog, asked: list[dict[str, Any]]) -> list[str]:
-    """What in the scripted session isn't as it was started, or as the stand-in for the API saw it."""
-    found = []
-    if fault := init_fault(log.inits):
-        found.append(fault)
-    if len(bash := probe_results(log)) != 1:
-        found.append(f"The session has {len(bash)} results of the Bash call, not one.")
-    if log.skills_run != list(SKILLS):
-        found.append(f"The skills that ran were {log.skills_run}, not {list(SKILLS)}.")
-    denied = denied_uses(log.results)
-    if forms := [form for use, form in agent_api.DENIED_FORMS if use in log.succeeded or use not in denied]:
-        found.append(
-            f"The skill {DENIED_SKILL}, called {' and '.join(forms)}, wasn't refused by its deny rule."
-        )
-    if not any(request.get("conversation") == agent_api.SUB_AGENT for request in asked):
-        found.append("No request of the sub-agent's own reached the stand-in.")
-    if agent_api.SUB_AGENT_USE not in ran_uses(log.succeeded, log.results):
-        found.append("The session's sub-agent didn't run.")
-    if len(log.results) != 1 or log.results[0].get("subtype") != "success" or log.report != SCRIPTED_REPORT:
-        found.append("The scripted session didn't end with one result, a success holding its report.")
-    if any(request.get("trailer") for request in asked):
-        found.append("Claude Code was told to add a trailer to commits.")
-    posts = [request for request in asked if request.get("method") == "POST"]
-    if not posts or any(request.get("key") != CHECK_KEY for request in posts):
-        found.append("A request reached the stand-in without the proxy's key.")
-    return found
-
-
-def probe_results(log: SessionLog) -> list[str]:
-    """The results of the session's own Bash call, by the id the stand-in gave it, and of no command a
-    sub-agent or a skill's fork ran."""
-    return [text for use, text in log.outputs if use == agent_api.PROBE_USE]
-
-
-def hidden_paths() -> list[str]:
-    """The runner's own folders the probe is also given as paths that must not be there."""
-    paths = [str(agent_issue.runner_temp()), os.environ.get("GITHUB_WORKSPACE", "")]
-    if not all(Path(path).is_absolute() for path in paths):
-        raise AgentIssueError("GITHUB_WORKSPACE isn't set to a folder, so the probe can't look for it.")
-    return paths
-
-
-def probed(hidden: list[str]) -> list[str]:
-    """Run the probe three times: directly on the closed network and on the open one, and as a Bash
-    command Claude Code starts. Gives every difference from what the fix run relies on."""
-    faults: list[str] = []
-    with (
-        agent_api.ScriptedApi("", SCRIPTED_REPORT, scripts=CHECK_SCRIPTS) as scripted,
-        agent_api.KeyProxy(
-            CHECK_KEY, (MODEL,), agent_api.Upstream("127.0.0.1", scripted.port, tls=False)
-        ) as proxy,
-    ):
-        probe = [PYTHON, "-I", probe_path(), str(proxy.port), *hidden]
-        scripted.command = shlex.join(probe)
-        env = session_env(proxy.address)
-        # The proxy and the stand-in behind it listen on this machine's loopback address, as the
-        # database does: the closed network reaches those and nothing else.
-        ports = (proxy.port, scripted.port)
-
-        direct = boxed(probe, env=env, limit=PROBE_LIMIT_SECONDS)
-        shown("The probe, run directly", direct)
-        answers = answers_of(said(direct.out))
-        print(quoted(json.dumps(answers, sort_keys=True), "probe"))
-        print(f"Names the machine gives a unit: {machines_names(answers)}")
-        faults += [f"run directly, {each}" for each in differences(answers, direct=True, ports=ports)]
-
-        opened = boxed(probe, network="open", env=env, limit=PROBE_LIMIT_SECONDS)
-        shown("The probe, run directly on the open network", opened)
-        answers = answers_of(said(opened.out))
-        print(quoted(json.dumps(answers, sort_keys=True), "probe"))
-        outside = answers.get("outside_reached")
-        public = isinstance(outside, list) and PUBLIC_ADDRESS in outside
-        print(
-            f"On the open network the public address {PUBLIC_ADDRESS} answered: {'yes' if public else 'no'}."
-        )
-        faults += [
-            f"run directly on the open network, {each}"
-            for each in differences(answers, direct=True, network="open")
-        ]
-
-        through = boxed(
-            [CLAUDE, *flags(CHECK_TURNS)],
-            env=env,
-            limit=CHECK_SESSION_LIMIT_SECONDS,
-            stdin=f"{CHECK_PROMPT}\n".encode(),
-        )
-        shown("The probe, run by Claude Code", through)
-        log = read_log(through.out)
-        for init in log.inits:
-            kept = {key: init.get(key) for key in (*SESSION_FIELDS, "model", "apiKeySource")}
-            print(quoted(json.dumps(kept), "init"))
-        bash = probe_results(log)
-        answers = answers_of(bash[0]) if bash else {}
-        print(quoted(json.dumps(answers, sort_keys=True), "probe"))
-        faults += [f"run by Claude Code, {each}" for each in differences(answers, direct=False, ports=ports)]
-        faults += scripted_faults(log, scripted.requests)
-        if proxy.refused:
-            faults.append(
-                f"The proxy refused {proxy.refused} of Claude Code's requests, which a session needs."
-            )
-        if proxy.dropped:
-            # A real session would lose them too, and a request that needs one would then fail mid-run.
-            # This catches only what these two requests send: a later kind of request, such as a
-            # compaction, may send a value they don't, which the proxy drops and names in its log.
-            faults.append(
-                "Claude Code sent beta values the proxy doesn't pass on, which a session may need: "
-                f"{', '.join(proxy.dropped)}."
-            )
-        for request in scripted.requests:
-            print(
-                quoted(
-                    repr({key: value for key, value in request.items() if key != "key"}),
-                    "the stand-in was asked",
-                )
-            )
-        for line in proxy.lines:
-            print(quoted(line, "proxy"))
-    return faults
-
-
-def plain_addresses(text: str, what: str) -> list[str]:
-    """The IPv4 addresses `docker inspect` gave, at least one, each checked to be one."""
-    found = text.split()
-    try:
-        if not found or any(ipaddress.ip_address(each).version != 4 for each in found):
-            raise ValueError(text)
-    except ValueError:
-        raise SandboxError(
-            f"docker inspect gave no plain IPv4 address for the database's container's {what}, so its "
-            "firewall can't be set."
-        ) from None
-    return found
-
-
-def firewall_rule(chain: str, address: str) -> list[str]:
-    return [chain, "-s", address, "-m", "conntrack", "--ctstate", "NEW", "-j", "DROP"]
-
-
-def still_open(container: str, what: str, argv: list[str], closed: frozenset[int]) -> str | None:
-    """Run `argv` in the container and say what is wrong if it didn't show the way closed."""
-    done = run([DOCKER, "exec", container, *argv], ok=None)
-    if done.returncode == 0:
-        return f"The database's container still reaches {what}."
-    if done.returncode not in closed:
-        return (
-            f"Whether the database's container reaches {what} couldn't be tried (status {done.returncode})."
-        )
-    print(f"The database's container doesn't reach {what}.")
-    return None
-
-
-def no_other_inet6(container: str) -> None:
-    """Raise unless the container's only IPv6 address, if it has one, is its own loopback's."""
-    listed = run([DOCKER, "exec", container, *INET6_LIST], ok=None)
-    rows = [line.split() for line in listed.stdout.splitlines() if line.strip()]
-    if listed.returncode != 0 or not all(len(row) == 6 and INET6_ADDRESS.fullmatch(row[0]) for row in rows):
-        raise SandboxError(
-            f"The database's container's IPv6 addresses couldn't be read (status {listed.returncode}), so "
-            "its firewall can't be shown to cover it."
-        )
-    names = {
-        name if INTERFACE_NAME.fullmatch(name) else "an interface with an odd name"
-        for name in {row[5] for row in rows} - {"lo"}
-    }
-    if names:
-        raise SandboxError(
-            f"The database's container has an IPv6 address on {', '.join(sorted(names))}, which its "
-            "firewall doesn't cover."
-        )
-    print("The database's container has no IPv6 address but its own loopback's.")
-
-
-def reaches(address: tuple[str, int]) -> bool:
-    try:
-        with socket.create_connection(address, timeout=5):
-            return True
-    except OSError:
-        return False
-
-
-def harden() -> None:
-    """Close what a command in the sandbox could reach on this machine, before the agent's user exists:
-    mask and stop `MASKED_UNITS`, and stop the database's container starting any connection over IPv4,
-    which the container itself is then made to show. Raises unless all of it holds, the container has no
-    IPv6 address to start one from, and the runner's side still reaches the database."""
-    masked = run([SUDO, SYSTEMCTL, "mask", "--now", *MASKED_UNITS], ok=None)
-    # Another image may lack a unit: what the probe then finds listening is what decides.
-    print(f"Masked and stopped {', '.join(MASKED_UNITS)}, with status {masked.returncode}.")
-    if masked.returncode:
-        print(quoted(masked.stderr or masked.stdout, "systemctl"))
-    found = run([DOCKER, "ps", "--quiet", "--filter", f"publish={DATABASE_PORT}"]).stdout.split()
-    if len(found) != 1 or not CONTAINER_ID.fullmatch(found[0]):
-        raise SandboxError(
-            f"docker ps didn't give exactly one container publishing port {DATABASE_PORT}, so the "
-            "database's firewall can't be set."
-        )
-    [container] = found
-    addresses = plain_addresses(run([DOCKER, "inspect", "-f", ADDRESSES_FORMAT, container]).stdout, "address")
-    gateways = plain_addresses(run([DOCKER, "inspect", "-f", GATEWAYS_FORMAT, container]).stdout, "gateway")
-    no_other_inet6(container)
-    for address in addresses:
-        for chain in FIREWALL_CHAINS:
-            rule = firewall_rule(chain, address)
-            run([SUDO, IPTABLES, "-I", *rule])
-            if run([SUDO, IPTABLES, "-C", *rule], ok=None).returncode != 0:
-                raise SandboxError(
-                    f"The rule in {chain} that drops new connections from {address} didn't confirm."
-                )
-            print(f"Dropped new connections from the database's container at {address} in {chain}.")
-    host, port = OUTSIDE_FOR_CONTAINER
-
-    def connect(where: str) -> list[str]:
-        return ["timeout", CONNECT_SECONDS, "bash", "-c", f"exec 3<>/dev/tcp/{where}"]
-
-    tries = [
-        *(
-            (
-                f"its gateway {gateway} port {DATABASE_PORT}",
-                connect(f"{gateway}/{DATABASE_PORT}"),
-                CONNECT_CLOSED,
-            )
-            for gateway in gateways
-        ),
-        (f"{host} port {port}", connect(f"{host}/{port}"), CONNECT_CLOSED),
-        ("example.org's address through Docker's resolver", list(LOOKUP), LOOKUP_CLOSED),
-    ]
-    faults = [fault for what, argv, closed in tries if (fault := still_open(container, what, argv, closed))]
-    if not reaches(DATABASE):
-        faults.append(
-            f"The runner's side no longer reaches the database at {DATABASE[0]} port {DATABASE[1]}."
-        )
-    if faults:
-        raise SandboxError(" ".join(faults))
-    print(f"The runner's side still reaches the database at {DATABASE[0]} port {DATABASE[1]}.")
-
-
-def check() -> None:
-    """Harden the machine, then make the user `agent`, and run the probe in the session's sandbox three
-    times: directly on each network, and as a Bash command Claude Code starts. Fails the job unless every
-    run answers as the fix run relies on."""
-    harden()
-    run([SUDO, USERADD, "--create-home", "--shell", "/bin/bash", AGENT])
-    deliver((HERE / PROBE_FILE).read_bytes(), probe_path())
-    hidden = hidden_paths()
-    os.environ[CANARY] = "1"
-    # Files on this side's /tmp and /dev/shm, which the sandbox's private ones mustn't show.
-    for marker in RUNNER_MARKERS:
-        Path(marker).touch()
-    try:
-        faults = probed(hidden)
-    finally:
-        for marker in RUNNER_MARKERS:
-            Path(marker).unlink(missing_ok=True)
-    for fault in faults:
-        print(quoted(fault, "FAULT"))
-    if faults:
-        raise SandboxError(
-            f"The sandbox isn't what the fix run relies on, with "
-            f"{agent_issue.counted(len(faults), 'difference')}, so the key isn't loaded."
-        )
-    print(
-        "The sandbox holds: the probe answered as expected, directly on each network and through Claude Code."
-    )
-
-
 # --- clone and install -----------------------------------------------------------------------------
 
 
@@ -1546,7 +1057,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the fix run's agent in sandboxes systemd makes.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("tools", help="put uv, node, pnpm and Claude Code in /opt/agent-tools, owned by root")
-    commands.add_parser("check", help="make the user agent and check the sandbox with the probe")
     commands.add_parser("clone", help="clone the repository at SHA into the agent's home, as the agent")
     commands.add_parser("install", help="install the suites' packages as the agent")
     commands.add_parser("session", help="run Claude Code in the sandbox, with the key in a proxy")
@@ -1555,7 +1065,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "session":
             return 0 if session() else 1
-        {"tools": tools, "check": check, "clone": clone, "install": install, "pack": pack}[args.command]()
+        {"tools": tools, "clone": clone, "install": install, "pack": pack}[args.command]()
     except AgentIssueError as exc:
         print(exc, file=sys.stderr)
         return 1

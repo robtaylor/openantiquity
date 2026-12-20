@@ -1,4 +1,4 @@
-"""`infra/agent_probe.py`: what a command in the fix run's sandbox reports, read by `agent_runner.py check`.
+"""`infra/agent_probe.py`: what a command in the fix run's sandbox reports, read by `agent_check.py check`.
 
 Only the probe's pure functions and its guard are tried here. `answers()` tries to make
 files in system folders and runs `sudo`, so it never runs on a developer's machine or

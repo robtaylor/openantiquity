@@ -13,10 +13,10 @@
 # home and /run not there, and no privilege to gain. The clone and the
 # installs have the internet; the session has this machine alone. The API
 # key stays in a proxy in the runner's own process, which the session is
-# told is the API, so no process of the agent's holds it. `check` runs a
-# probe in that sandbox, directly and through Claude Code against a
-# scripted stand-in for the API, and fails the job before the key is
-# loaded unless both answer as expected.
+# told is the API, so no process of the agent's holds it. Before that,
+# main's infra/agent_check.py runs a probe in that sandbox, directly and
+# through Claude Code against a scripted stand-in for the API, and fails
+# the job before the key is loaded unless both answer as expected.
 #
 # Five jobs. `fix` holds the API key, in one step, and nothing that can
 # write. What it hands on is a bundle and a report that `push`, on a fresh
@@ -120,10 +120,11 @@ jobs:
     environment: agent
     # Folders on the runner's PATH can be written by anyone, so the shell and
     # the program each step starts are named by their full paths. Of the
-    # scripts, agent_runner.py starts every program by its full path too. It
-    # finds uv, node and npm on PATH for that, before the agent's user
-    # exists. agent_fix.py calls gh and git by name, before the agent's user
-    # exists and while everything of the agent's has run in a read-only unit.
+    # scripts, agent_runner.py and agent_check.py start every program by its
+    # full path too. agent_runner.py finds uv, node and npm on PATH for that,
+    # before the agent's user exists. agent_fix.py calls gh and git by name,
+    # before the agent's user exists and while everything of the agent's has
+    # run in a read-only unit.
     defaults:
       run:
         shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
@@ -221,7 +222,7 @@ jobs:
       - name: Make the agent's user and check the sandbox
         id: check
         timeout-minutes: 10
-        run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_runner.py" check
+        run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_check.py" check
 
       # As `agent`, in units on the open network, with no token, into its
       # own home: `main` and the run's own commit, and no other branch. The

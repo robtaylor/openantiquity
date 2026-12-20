@@ -36,7 +36,8 @@ report when it has one, and in a sub-agent's, the calls given for it. It answers
 skill's fork's among them, with the word "done", so Claude Code itself can be made to run one known command
 and use its tools, with no model and no spending, before the key is loaded.
 
-`infra/agent_runner.py` imports this file from beside itself. Standard library only.
+`infra/agent_runner.py` and `infra/agent_check.py` import this file from beside themselves. Standard
+library only.
 """
 
 from __future__ import annotations

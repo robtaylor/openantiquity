@@ -50,12 +50,6 @@ def test_the_schema_asks_for_a_title_and_the_prompt_says_what_it_is() -> None:
         assert words in prompt, words
 
 
-def test_the_checks_scripted_report_meets_the_schema() -> None:
-    """Claude Code gives the check's scripted report through the schema, so it must have every field."""
-    assert set(agent_runner.SCRIPTED_REPORT) == set(agent_rules.REPORT_SCHEMA["required"])
-    assert set(agent_runner.SCRIPTED_REPORT) == set(agent_rules.REPORT_SCHEMA["properties"])
-
-
 def test_push_keeps_the_title_on_one_line_cut_to_a_hundred_characters() -> None:
     given = "Make the map\nwait" + LINE_SEPARATOR + "for its style" + ZW + " " + "x" * 300
     title = agent_fix.shaped_report(report(title=given))["title"]

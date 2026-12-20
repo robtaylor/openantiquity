@@ -1,15 +1,17 @@
-"""What the tests of `infra/agent_runner.py` share: the scripts, loaded once and in order, the
-stand-in machine's fixtures as plain functions, and the helpers more than one of the files uses.
+"""What the tests of `infra/agent_runner.py` and `infra/agent_check.py` share: the scripts, loaded once
+and in order, the stand-in machine's fixtures as plain functions, and the helpers more than one of the
+files uses.
 
 `test_agent_runner.py` says what the stand-ins are and why.
 """
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,8 @@ agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_api = load_script(REPO_ROOT / "infra" / "agent_api.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
+# The check after the runner, which it imports by name.
+agent_check = load_script(REPO_ROOT / "infra" / "agent_check.py")
 agent_words = load_script(REPO_ROOT / "infra" / "agent_words.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 agent_probe = load_script(REPO_ROOT / "infra" / "agent_probe.py")
@@ -95,10 +99,16 @@ def machine_fixture(home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 
 
 def run(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: list[str], **env: str
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    *,
+    script: Any = agent_runner,
+    **env: str,
 ) -> tuple[int, str]:
+    """`script`'s `main(argv)`, `agent_runner`'s unless another is given, with `env` set as a step's."""
     set_step_env(monkeypatch, env)
-    status = agent_runner.main(argv)
+    status = script.main(argv)
     printed = capsys.readouterr()
     assert_no_runner_commands(printed.out + printed.err)
     return status, printed.out + printed.err
@@ -166,3 +176,102 @@ def denied(*uses: str) -> dict[str, Any]:
     """A successful result message whose permission denials name the calls `uses`."""
     denials = [{"tool_name": "Skill", "tool_use_id": use, "tool_input": {}} for use in uses]
     return {"type": "result", "subtype": "success", "permission_denials": denials}
+
+
+# --- what a script's source may hold ---------------------------------------------------------------
+
+# The modules whose functions start or signal a process.
+PROCESS_MODULES = frozenset({"subprocess", "os", "pty", "asyncio", "multiprocessing", "signal"})
+# Their functions that start a process.
+STARTERS = frozenset(
+    {
+        "Popen",
+        "run",
+        "call",
+        "check_call",
+        "check_output",
+        "getoutput",
+        "getstatusoutput",
+        "system",
+        "popen",
+        "fork",
+        "forkpty",
+        "posix_spawn",
+        "posix_spawnp",
+        "create_subprocess_exec",
+        "create_subprocess_shell",
+        *(f"exec{form}" for form in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")),
+        *(f"spawn{form}" for form in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")),
+    }
+)
+# Calls that signal a process, by whatever they are reached through.
+SIGNALLERS = frozenset({"kill", "killpg", "terminate", "send_signal", "pidfd_send_signal", "pthread_kill"})
+
+
+def imported_modules(tree: ast.AST) -> set[str]:
+    """The modules a source imports, by `import` and by `from ... import`. A relative import of the
+    package itself names no module, and adds none."""
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module is not None:
+            found.add(node.module)
+    return found
+
+
+def dotted(node: ast.expr) -> list[str] | None:
+    """`a.b.c` as `["a", "b", "c"]`, or None when the callee isn't a chain of names."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return [node.id, *reversed(parts)]
+
+
+def assert_starts_and_signals_no_other(source: str, starts: Sequence[tuple[str, str]]) -> list[ast.Call]:
+    """Fail unless the only calls in `source` that start a process are `starts`, each as the function
+    it is in and the callee as written, such as `("start", "subprocess.Popen")`, and unless nothing in
+    it signals a process. Gives the starting calls, in `starts`' order.
+
+    A call starts a process when its callee is a function in `STARTERS` reached through one of
+    `PROCESS_MODULES`, directly or through another module's attribute, as `agent_runner.subprocess.run`
+    is, or when it is such a function imported by name. The scripts' own `run` and `start` are neither.
+    """
+    tree = ast.parse(source)
+    # The process modules' functions imported by name, under the names they are called by.
+    by_name = {
+        alias.asname or alias.name: alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module in PROCESS_MODULES
+        for alias in node.names
+    }
+    within: dict[ast.Call, str] = {}
+    # Outer functions are walked before the ones inside them, so each call ends with its innermost.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            for inner in ast.walk(node):
+                if isinstance(inner, ast.Call):
+                    within[inner] = node.name
+    started: list[tuple[str, str, ast.Call]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        # A method of anything signals, whatever it is called on: an item, a call's result, a name.
+        if isinstance(node.func, ast.Attribute):
+            assert node.func.attr not in SIGNALLERS, f"a process is signalled: {ast.unparse(node)}"
+        chain = dotted(node.func)
+        if chain is None:
+            continue
+        *through, name = chain
+        real = name if through else by_name.get(name)
+        if real in STARTERS and (not through or PROCESS_MODULES & set(through)):
+            started.append((within.get(node, "<module>"), ast.unparse(node.func), node))
+        assert real not in SIGNALLERS, f"a process is signalled: {ast.unparse(node)}"
+    assert "signal" not in imported_modules(tree), "the signal module is imported"
+    assert sorted((where, callee) for where, callee, _ in started) == sorted(starts), [
+        (where, ast.unparse(call)) for where, _, call in started
+    ]
+    return [next(call for where, callee, call in started if (where, callee) == each) for each in starts]

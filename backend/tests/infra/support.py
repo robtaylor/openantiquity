@@ -637,8 +637,10 @@ class LocalMachine:
         self.units.append(unit)
         if command[0] in self.programs:
             local = [*self.programs[command[0]], *command[1:]]
-        elif command[0] == self.runner.PYTHON:
-            # The probe is never run here: a test that runs Python in a unit names a stand-in for it.
+        elif Path(command[0]).name.startswith("python") and command[0] != sys.executable:
+            # The probe is never run here: a test that runs Python in a unit names a stand-in for it, or
+            # runs the test's own interpreter. Any other Python, the machine's among them, is refused,
+            # whichever script started it.
             raise AssertionError(
                 f"a unit would run the machine's Python, which a test must stand in for: {command}"
             )

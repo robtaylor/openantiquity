@@ -30,7 +30,9 @@ from tests.infra.agent_runner_support import (
     SLEEPER,
     agent_issue,
     agent_runner,
+    assert_starts_and_signals_no_other,
     home_fixture,
+    imported_modules,
     machine_fixture,
     run,
     step_seconds,
@@ -301,41 +303,68 @@ def test_a_unit_gets_the_short_limit_unless_it_is_given_another(machine: LocalMa
 # --- what the module's source may hold ------------------------------------------------------------
 
 
-def calls_of(tree: ast.AST) -> list[ast.Call]:
-    return [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
-
-
 def test_every_process_is_started_in_one_place_with_its_output_captured() -> None:
-    tree = ast.parse(SOURCE)
-    started = [
-        call
-        for call in calls_of(tree)
-        if isinstance(call.func, ast.Attribute)
-        and isinstance(call.func.value, ast.Name)
-        and call.func.value.id in ("subprocess", "os")
-        and call.func.attr
-        in ("Popen", "run", "call", "check_call", "check_output", "system", "popen", "spawnv")
-    ]
-    assert len(started) == 1, [ast.unparse(call) for call in started]
-    [popen] = started
-    assert ast.unparse(popen.func) == "subprocess.Popen"
+    [popen] = assert_starts_and_signals_no_other(SOURCE, [("start", "subprocess.Popen")])
     given = {keyword.arg: ast.unparse(keyword.value) for keyword in popen.keywords}
     for stream in ("stdin", "stdout", "stderr"):
         assert given[stream] == "subprocess.PIPE", stream
-    [function] = [
-        node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and popen in calls_of(node)
-    ]
-    assert function.name == "start"
 
 
-def test_nothing_is_ever_signalled() -> None:
-    tree = ast.parse(SOURCE)
-    for call in calls_of(tree):
-        if isinstance(call.func, ast.Attribute):
-            assert call.func.attr not in ("kill", "terminate", "send_signal", "killpg"), ast.unparse(call)
-    assert "signal" not in {
-        alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names
-    }
+@pytest.mark.parametrize("program", ["/usr/bin/python3", "/usr/local/bin/python3.12", "/opt/python"])
+def test_the_stand_in_refuses_any_python_but_the_tests_own(machine: LocalMachine, program: str) -> None:
+    """The probe must never run here, whichever script would start the machine's Python."""
+    with pytest.raises(AssertionError, match="machine's Python"):
+        agent_runner.boxed([program, "-c", "pass"])
+    assert agent_runner.boxed(python("pass")).status == 0
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param(
+            "import agent_runner\nagent_runner.subprocess.run(['x'])\n", id="through another module"
+        ),
+        pytest.param("import os\nos.execv('/x', ['x'])\n", id="exec"),
+        pytest.param("import os\nos.fork()\n", id="fork"),
+        pytest.param("import os\nos.posix_spawn('/x', ['x'], {})\n", id="posix_spawn"),
+        pytest.param("import os\nos.spawnvpe(0, 'x', ['x'], {})\n", id="spawn"),
+        pytest.param("from subprocess import run as go\ngo(['x'])\n", id="imported by name"),
+    ],
+)
+def test_the_source_check_catches_a_process_started_any_way(source: str) -> None:
+    with pytest.raises(AssertionError):
+        assert_starts_and_signals_no_other(source, [])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("def f(p):\n    p.kill()\n", id="a method"),
+        pytest.param("def f(ps):\n    ps[0].kill()\n", id="a method of an item"),
+        pytest.param("def f(make):\n    make().terminate()\n", id="a method of a call's result"),
+        pytest.param("def f(ps, n):\n    ps.get(n).send_signal(15)\n", id="a method of a lookup"),
+        pytest.param("from os import kill\nkill(1, 9)\n", id="imported by name"),
+        pytest.param("import signal\n", id="the signal module"),
+    ],
+)
+def test_the_source_check_catches_a_signal(source: str) -> None:
+    with pytest.raises(AssertionError, match="signal"):
+        assert_starts_and_signals_no_other(source, [])
+
+
+def test_the_source_check_passes_a_scripts_own_run_and_start() -> None:
+    source = (
+        "import agent_runner\n"
+        "def run(argv):\n    return agent_runner.start(argv)\n"
+        "def start(argv):\n    return run(argv)\n"
+        "agent_runner.run(['x'])\nrun(['x'])\nstart(['x'])\n"
+    )
+    assert assert_starts_and_signals_no_other(source, []) == []
+
+
+def test_imported_modules_names_no_module_for_a_relative_import() -> None:
+    tree = ast.parse("from . import a\nfrom .b import c\nimport d.e\nfrom f import g\n")
+    assert imported_modules(tree) == {"b", "d.e", "f"}
 
 
 # --- tools ----------------------------------------------------------------------------------------

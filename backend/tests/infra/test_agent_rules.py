@@ -63,7 +63,8 @@ def test_the_rules_import_nothing_that_runs_or_reads_anything() -> None:
 
 
 @pytest.mark.parametrize(
-    "script", ["agent_runner.py", "agent_fix.py", "agent_api.py", "agent_issue.py", "agent_words.py"]
+    "script",
+    ["agent_runner.py", "agent_check.py", "agent_fix.py", "agent_api.py", "agent_issue.py", "agent_words.py"],
 )
 def test_no_other_script_states_a_rule_of_its_own(script: str) -> None:
     """A copy in another script could say something else than the prompt does."""
