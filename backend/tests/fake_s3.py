@@ -32,6 +32,8 @@ from datetime import UTC, datetime
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Any, BinaryIO
+from urllib.parse import parse_qs
+from xml.sax.saxutils import escape
 
 import pytest
 from botocore.exceptions import ClientError
@@ -69,6 +71,8 @@ class FakeS3:
     lock: threading.Lock = field(default_factory=threading.Lock)
     # Every call, as (method, object name), for tests that count requests.
     calls: list[tuple[str, str]] = field(default_factory=list)
+    # Every path GDAL asked its side for, with any query.
+    asked: list[str] = field(default_factory=list)
     # Objects per page of a listing, so paging is exercised.
     page_size: int = 1000
 
@@ -217,7 +221,11 @@ def _handler(s3: FakeS3) -> type[http.server.BaseHTTPRequestHandler]:
     class Handler(http.server.BaseHTTPRequestHandler):
         def _answer(self, with_body: bool) -> None:
             # Path-style, as AWS_VIRTUAL_HOSTING=FALSE asks for: /bucket/key.
+            s3.asked.append(self.path)
             bucket, _, name = self.path.lstrip("/").partition("/")
+            if name.startswith("?"):
+                self._list(bucket, parse_qs(name[1:]).get("prefix", [""])[0])
+                return
             # GDAL signs every request with the credentials it was given.
             assert self.headers.get("Authorization", "").startswith("AWS4-HMAC-SHA256"), "unsigned"
             stored = s3.objects.get((bucket, name.partition("?")[0]))
@@ -242,6 +250,28 @@ def _handler(s3: FakeS3) -> type[http.server.BaseHTTPRequestHandler]:
             self.end_headers()
             if with_body:
                 self.wfile.write(data)
+
+        def _list(self, bucket: str, prefix: str) -> None:
+            """One folder's objects, as GDAL asks for them before it opens a file when left to itself."""
+            rows = "".join(
+                f"<Contents><Key>{escape(key)}</Key>"
+                f"<LastModified>{stored.modified.strftime('%Y-%m-%dT%H:%M:%S.000Z')}</LastModified>"
+                f"<ETag>{escape(stored.etag)}</ETag><Size>{len(stored.data)}</Size></Contents>"
+                for (held, key), stored in sorted(s3.objects.items())
+                if held == bucket and key.startswith(prefix) and "/" not in key[len(prefix) :]
+            )
+            body = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+                f"<Name>{escape(bucket)}</Name><Prefix>{escape(prefix)}</Prefix><Marker></Marker>"
+                f"<MaxKeys>1000</MaxKeys><Delimiter>/</Delimiter><IsTruncated>false</IsTruncated>{rows}"
+                "</ListBucketResult>"
+            ).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
         def do_GET(self) -> None:
             self._answer(True)

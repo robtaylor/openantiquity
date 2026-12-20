@@ -66,6 +66,7 @@ from fieldclub.storage import Storage, StorageNotFoundError
 from fieldclub.terrain.grid import TILE_SIZE, Window, check_tile
 from fieldclub.terrain.sources import ElevationSource
 from fieldclub.terrain.styles import MAXZOOM, MINZOOM, STYLES, Style, elevation_buffer
+from fieldclub.terrain.workers import Later
 
 logger = logging.getLogger(__name__)
 
@@ -241,11 +242,15 @@ class TileRenderer:
         storage: Storage,
         *,
         editions: Callable[[], Sequence[str]],
+        later: Later | None = None,
     ) -> None:
-        """`select(zoom)` chooses a tile's sources. `editions()` names the editions they come from now."""
+        """`select(zoom)` chooses a tile's sources. `editions()` names the editions they come from now.
+        `later`, when given, is handed each write to the cache, so a tile is answered before it is
+        cached. Without it a tile is cached before it is answered."""
         self._select = select
         self.storage = storage
         self._editions = editions
+        self._later = later
 
     @property
     def editions(self) -> tuple[str, ...]:
@@ -279,10 +284,12 @@ class TileRenderer:
                 array = source.read(window.bounds, window.width, window.height)
             assert array.shape == (window.height, window.width), f"read {array.shape} for {window}"
             empty = not np.isfinite(array).any()
+            # Never changed from here: it may be packed for the cache while the tile is drawn from it.
+            array.setflags(write=False)
             if cacheable:
-                with steps.step("elev-store"):
-                    packed = _EMPTY if empty else _encode_array(array)
-                    self.storage.put(key, packed, "application/octet-stream")
+                # A tile with no data keeps no array waiting to be written.
+                packed = (lambda: _EMPTY) if empty else (lambda: _encode_array(array))
+                self._put(key, packed, "application/octet-stream", steps, "elev-store")
             return None if empty else array
         if data == _EMPTY:
             return None
@@ -371,11 +378,23 @@ class TileRenderer:
             except StorageNotFoundError:
                 return None
 
+    def _put(self, key: str, data: Callable[[], bytes], content_type: str, steps: Steps, step: str) -> None:
+        """Cache `data()` under `key`, timed as `step`: now, or handed to `later`, when the step times
+        the handing on alone."""
+
+        def write() -> None:
+            self.storage.put(key, data(), content_type)
+
+        with steps.step(step):
+            if self._later is None:
+                write()
+            else:
+                self._later(write)
+
     def _made(self, key: str, png: bytes, cacheable: bool, version: str, steps: Steps) -> RenderedTile:
         """A tile just made, cached under `key` when it may be."""
         if cacheable:
-            with steps.step("store"):
-                self.storage.put(key, png, "image/png")
+            self._put(key, lambda: png, "image/png", steps, "store")
         return steps.tile(png, cacheable=cacheable, version=version)
 
     def render_window(self, style_id: str, window: Window) -> np.ndarray:

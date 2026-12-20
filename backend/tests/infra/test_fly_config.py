@@ -47,6 +47,7 @@ ON_A_MACHINE = {
 
 # The most tiles one map asks for at once: a fresh screen is 12 to 20 of them.
 ONE_SCREEN_OF_TILES = 20
+SMALL_SCREEN_OF_TILES = 12
 
 
 @pytest.fixture
@@ -147,6 +148,17 @@ def test_tiles_alone_never_take_a_machine_past_its_soft_limit(machine: pytest.Mo
     pool.close()
 
     assert ONE_SCREEN_OF_TILES <= pool.capacity <= WEB["http_service"]["concurrency"]["soft_limit"]
+
+
+@pytest.mark.parametrize("env", [WEB["env"], PREVIEW["env"]], ids=["the live site", "a preview"])
+def test_a_small_screen_of_cold_tiles_is_all_drawn_at_once(
+    machine: pytest.MonkeyPatch, env: dict[str, str]
+) -> None:
+    """A cold tile spends its time waiting for the bucket, not on a core, so there are more tile threads
+    than cores: measured on the live site on 2026-12-20, half of a screen's tiles waited over a second
+    for one of four threads."""
+    config = start(machine, env)
+    assert config.terrain_render_workers >= SMALL_SCREEN_OF_TILES
 
 
 def test_health_checks_ask_the_route_the_application_has() -> None:

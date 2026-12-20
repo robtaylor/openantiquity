@@ -47,7 +47,7 @@ from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.render import Selection, TileRenderer, tile_version
 from fieldclub.terrain.sources import mirror_source
 from fieldclub.terrain.styles import FINE_MINZOOM
-from fieldclub.terrain.workers import TileWorkers
+from fieldclub.terrain.workers import CacheWrites, TileWorkers
 
 logger = logging.getLogger(__name__)
 
@@ -134,25 +134,35 @@ class PointHeight:
 
 class Terrain:
     def __init__(
-        self, mirror: Mirror, overview: Overview, storage: Storage, *, prefetch: Prefetcher | None = None
+        self,
+        mirror: Mirror,
+        overview: Overview,
+        storage: Storage,
+        *,
+        prefetch: Prefetcher | None = None,
+        writes: CacheWrites | None = None,
     ) -> None:
-        """With `prefetch`, map tiles and profiles never wait for a tile to be added to the mirror."""
+        """With `prefetch`, map tiles and profiles never wait for a tile to be added to the mirror.
+        With `writes`, a map tile is answered before it is cached."""
         assert prefetch is None or prefetch.mirror is mirror, "the prefetcher must fill this mirror"
         self.mirror = mirror
         self.prefetch = prefetch
+        self.writes = writes
         self.fine = mirror_source(mirror, prefetch=prefetch)
         self.fine_mirrored = mirror_source(mirror, fetch=False)
         self.overview = overview
-        self.renderer = TileRenderer(self.select, storage, editions=self.editions)
+        self.renderer = TileRenderer(self.select, storage, editions=self.editions, later=writes)
 
     @property
     def catalogue(self) -> Catalogue:
         return self.mirror.catalogue
 
     def close(self) -> None:
-        """Stop background fetches and close the mirror's connections to the supply."""
+        """Stop background fetches and cache writes, and close the mirror's connections to the supply."""
         if self.prefetch is not None:
             self.prefetch.close()
+        if self.writes is not None:
+            self.writes.close()
         self.mirror.close()
 
     def editions(self) -> tuple[str, str]:
@@ -334,9 +344,11 @@ def build_terrain(
     settings: Settings | None = None, *, storage: Storage | None = None, background: bool = True
 ) -> Terrain:
     """The terrain service. `background` (the API's) adds missing tiles without waiting for them,
-    unless `FIELDCLUB_TERRAIN_API_FETCH` is off, when it adds none.
+    unless `FIELDCLUB_TERRAIN_API_FETCH` is off, when it adds none, and answers a map tile before
+    caching it.
 
-    The commands pass `background=False`, so they fetch what they read in the foreground.
+    The commands pass `background=False`, so they fetch what they read in the foreground, and a
+    tile they draw is in the cache before they go on.
     """
     settings = settings or get_settings()
     # A mirror with no fetchers adds nothing: it answers a missing tile as
@@ -345,7 +357,12 @@ def build_terrain(
     mirror = build_mirror(settings, fetchers=None if adds else [])
     prefetch = Prefetcher(mirror, settings.terrain_fetch_concurrency) if background else None
     return Terrain(
-        mirror, Overview(mirror, national_store(settings)), storage or get_storage("tiles"), prefetch=prefetch
+        mirror,
+        Overview(mirror, national_store(settings)),
+        storage or get_storage("tiles"),
+        prefetch=prefetch,
+        # A tile leaves two writes, so a thread for each tile thread keeps ahead of them.
+        writes=CacheWrites(settings.terrain_render_workers) if background else None,
     )
 
 

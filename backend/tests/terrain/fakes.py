@@ -28,6 +28,7 @@ from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.render import Selection, TileRenderer
 from fieldclub.terrain.service import Terrain
 from fieldclub.terrain.sources import ElevationSource
+from fieldclub.terrain.workers import Later
 
 MIB = 1024 * 1024
 NODATA = -3.4028234663852886e38
@@ -40,11 +41,18 @@ def decode_png(png: bytes) -> np.ndarray:
 
 
 def single_source_renderer(
-    source: ElevationSource, storage: Storage, *, fill: ElevationSource | None = None
+    source: ElevationSource,
+    storage: Storage,
+    *,
+    fill: ElevationSource | None = None,
+    later: Later | None = None,
 ) -> TileRenderer:
-    """A renderer drawing every zoom from one source, with `fill` beyond its data in Terrarium tiles."""
+    """A renderer drawing every zoom from one source, with `fill` beyond its data in Terrarium tiles.
+    `later` is handed its cache writes."""
     editions = (source.edition,) + ((fill.edition,) if fill else ())
-    return TileRenderer(lambda zoom: Selection(source, fill, editions), storage, editions=lambda: editions)
+    return TileRenderer(
+        lambda zoom: Selection(source, fill, editions), storage, editions=lambda: editions, later=later
+    )
 
 
 def ground(shape: tuple[int, int], res: float = 1.0) -> tuple[np.ndarray, np.ndarray]:

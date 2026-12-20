@@ -33,11 +33,12 @@ from fieldclub.terrain.blobs import (
     gdal_s3_options,
 )
 from fieldclub.terrain.catalogue import SourceTile
-from fieldclub.terrain.grid import tile_at
+from fieldclub.terrain.grid import Window, tile_at
 from fieldclub.terrain.mirror import Fetched, LocalSourceFetcher, Mirror, S3MirrorStore
 from fieldclub.terrain.national import Builder, NationalStore
 from fieldclub.terrain.overview import Overview
 from fieldclub.terrain.service import Terrain
+from fieldclub.terrain.sources import mirror_source
 from tests.fake_s3 import FakeS3, client_error, serve_for_gdal
 from tests.helpers import settings
 from tests.terrain.fakes import TO_LONLAT, catalogue_of, decode_png, small_cog, write_source_tile
@@ -555,6 +556,24 @@ def bucket_mirror(
         convert=small_cog(),
         lock=ObjectLock(store.folder, poll_s=0.02, max_poll_s=0.05, wait_s=30),
     )
+
+
+def test_a_tile_read_from_a_bucket_asks_for_its_file_alone(
+    s3: FakeS3, bucket: str, sources: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Left to itself GDAL lists a file's folder before it opens the file, and a mirror's folder holds
+    thousands. Measured on the live site on 2026-12-20, a cold tile's read took 330 to 2,090 ms."""
+    with serve_for_gdal(s3, monkeypatch):
+        mirror = bucket_mirror(s3, bucket, sources, tmp_path / "work")
+        assert mirror.ensure("SU16nw") is not None
+        # `serve_for_gdal` turns listings off for every test. Here the read must do that for itself.
+        monkeypatch.delenv("GDAL_DISABLE_READDIR_ON_OPEN")
+        s3.asked.clear()
+        lon, lat = TO_LONLAT.transform(412_500, 167_500)
+        window = Window.tile(14, *tile_at(lon, lat, 14), 0)
+        read = mirror_source(mirror, fetch=False).read(window.bounds, window.width, window.height)
+        assert np.isfinite(read).any()
+        assert set(s3.asked) == {f"/{bucket}/england/dtm-2022/SU16nw.tif"}
 
 
 def test_twenty_servers_asking_for_one_missing_tile_cause_one_fetch(

@@ -15,17 +15,27 @@ be answered. The tile endpoints are `async` instead, and hand each tile to
   away from.
 
 So the shared pool is never taken by tiles, and tile work in hand is bounded.
+
+`CacheWrites` is a second pool, for what a tile leaves behind: the API hands it each
+write to the tile cache, so a tile is answered without waiting for the bucket.
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextvars
+import logging
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from fieldclub.terrain.errors import TilesBusyError
+
+logger = logging.getLogger(__name__)
+
+# A write to the tile cache, and what is handed one to make it later.
+Write = Callable[[], None]
+Later = Callable[[Write], None]
 
 
 class TileWorkers:
@@ -58,4 +68,51 @@ class TileWorkers:
 
     def close(self) -> None:
         """Draw nothing more, and drop the tiles waiting their turn."""
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+class CacheWrites:
+    """Writes to the tile cache made after their tile is answered, on threads of their own.
+
+    At most `backlog` writes wait their turn. Past that a write is made by its caller, which
+    bounds the memory the waiting ones hold. A write that fails here is logged, and its tile
+    is drawn again when it is next asked for. Once closed, the writes waiting are dropped and
+    a new one is made by its caller.
+    """
+
+    def __init__(self, threads: int, backlog: int = 64) -> None:
+        assert threads >= 1, "at least one write must be made at a time"
+        assert backlog >= 0, "a backlog can't be shorter than nothing"
+        self._pool = ThreadPoolExecutor(max_workers=threads, thread_name_prefix="tile-cache")
+        # One for each write being made or waiting.
+        self._room = threading.BoundedSemaphore(threads + backlog)
+
+    def __call__(self, write: Write) -> None:
+        """Make `write` later, or now when the backlog is full or the pool is closed."""
+        if self._room.acquire(blocking=False):
+            try:
+                self._pool.submit(self._make, write)
+            except RuntimeError:
+                # Closed. A write dropped by the closing keeps its place, which nothing needs again.
+                self._room.release()
+            else:
+                return
+        self._logged(write)
+
+    @staticmethod
+    def _logged(write: Write) -> None:
+        """A write that fails costs its tile a place in the cache and no more, whoever makes it."""
+        try:
+            write()
+        except Exception:
+            logger.exception("A tile's cache write failed, so the tile is drawn again when next asked for.")
+
+    def _make(self, write: Write) -> None:
+        try:
+            self._logged(write)
+        finally:
+            self._room.release()
+
+    def close(self) -> None:
+        """Make nothing more here, and drop the writes waiting their turn."""
         self._pool.shutdown(wait=False, cancel_futures=True)

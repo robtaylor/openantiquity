@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -19,12 +20,17 @@ from fieldclub.api.tiles import server_timing
 from fieldclub.config import DefraSftpSettings
 from fieldclub.layers import LIDAR_STYLES, build_layers, default_tile_version
 from fieldclub.schemas.meta import RasterView
+from fieldclub.storage import LocalStorage
 from fieldclub.terrain import sftp
+from fieldclub.terrain.blobs import LocalFolder
 from fieldclub.terrain.grid import tile_at
 from fieldclub.terrain.mirror import SftpFetcher
+from fieldclub.terrain.national import NationalStore
+from fieldclub.terrain.overview import Overview
 from fieldclub.terrain.prefetch import Prefetcher
 from fieldclub.terrain.render import RenderedTile, terrarium_decode
 from fieldclub.terrain.service import HEIGHT_NOTES, PointHeight, Terrain, get_terrain
+from fieldclub.terrain.workers import CacheWrites
 from tests.helpers import admin_area, error_code
 from tests.terrain.fakes import TO_LONLAT, decode_png, local_mirror, local_terrain, write_source_tile
 
@@ -77,6 +83,43 @@ def api(app: FastAPI, client: TestClient, terrain: Terrain) -> TestClient:
 # --------------------------------------------------------------------------
 # Tiles
 # --------------------------------------------------------------------------
+
+
+def test_a_tile_is_answered_and_then_cached_by_the_apis_own_writes(
+    app: FastAPI, client: TestClient, mirror_dir: Path, tmp_path: Path
+) -> None:
+    """The whole path as the API runs it: a tile thread draws, and a thread of the cache's own writes."""
+    mirror = local_mirror(tmp_path, sources=mirror_dir / "src")
+    mirror.ensure("SU16nw")
+    names: list[str] = []
+    written = threading.Event()
+
+    class Watched(LocalStorage):
+        def put(self, key: str, data: bytes, content_type: str | None = None) -> None:
+            super().put(key, data, content_type)
+            names.append(threading.current_thread().name)
+            if key.endswith(".png"):
+                written.set()
+
+    writes = CacheWrites(threads=1)
+    overview = Overview(mirror, NationalStore(LocalFolder(tmp_path / "national")))
+    terrain = Terrain(mirror, overview, Watched(tmp_path / "tiles"), writes=writes)
+    app.dependency_overrides[get_terrain] = lambda: terrain
+    try:
+        x, y = tile_at(*INSIDE, 14)
+        path = f"/tiles/lidar/composite/14/{x}/{y}.png"
+        first = client.get(path)
+        assert first.status_code == 200
+        assert written.wait(10)
+        # The elevation and then the PNG, neither on the thread that drew the tile.
+        assert len(names) == 2
+        assert all(name.startswith("tile-cache") for name in names)
+        again = client.get(path)
+        assert again.content == first.content
+        assert "read" not in again.headers["server-timing"]
+        assert len(names) == 2
+    finally:
+        terrain.close()
 
 
 IMMUTABLE = "public, max-age=31536000, immutable"

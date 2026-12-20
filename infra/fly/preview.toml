@@ -59,7 +59,10 @@ kill_timeout = 10
   FIELDCLUB_TERRAIN_MIRROR = "s3://openantiquity-elevation/england/mirror"
   FIELDCLUB_TERRAIN_NATIONAL = "s3://openantiquity-elevation/england/national"
   FIELDCLUB_TERRAIN_API_FETCH = "false"
-  FIELDCLUB_TERRAIN_RENDER_QUEUE = "16"
+  # A cold tile waits on the bucket, not on a core, so a small screen of them
+  # is drawn at once (backend/tests/infra/test_fly_config.py).
+  FIELDCLUB_TERRAIN_RENDER_WORKERS = "12"
+  FIELDCLUB_TERRAIN_RENDER_QUEUE = "8"
   # One machine against a small Postgres of its own.
   FIELDCLUB_DB_POOL_SIZE = "4"
   FIELDCLUB_DB_MAX_OVERFLOW = "4"

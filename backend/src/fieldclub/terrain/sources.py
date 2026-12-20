@@ -277,8 +277,11 @@ class CogMosaicSource:
         paths = list(self._paths_for(bbox))
         if not paths:
             return None
-        # Each file is opened once: in production every open is a request for its header.
-        with contextlib.ExitStack() as stack:
+        # Each file is opened once: in production every open is a request for its header. GDAL opens
+        # it by its name alone. Left to itself it first lists the file's folder, which for a mirror
+        # in a bucket is thousands of files, and looks there for files kept beside the one asked for.
+        # A mirror and a national folder hold none: each file carries its own overviews and grid.
+        with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), contextlib.ExitStack() as stack:
             datasets = [stack.enter_context(rasterio.open(path)) for path in paths]
             first = datasets[0]
             base = float(first.res[0])

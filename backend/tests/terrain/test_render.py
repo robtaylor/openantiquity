@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -320,6 +321,42 @@ def test_an_uncacheable_tile_times_no_cache(source: FunctionSource, tmp_path: Pa
     x, y = tile_at(*AVEBURY, 14)
     made = single_source_renderer(source, LocalStorage(tmp_path / "tiles")).lidar_png("slope", 14, x, y)
     assert names(made) == ["select", "read", "draw", "encode"]
+
+
+def cached(folder: Path) -> dict[str, bytes]:
+    return {str(each.relative_to(folder)): each.read_bytes() for each in folder.rglob("*") if each.is_file()}
+
+
+def test_a_renderer_told_to_cache_later_answers_before_anything_is_written(
+    source: FunctionSource, renderer: TileRenderer, tmp_path: Path
+) -> None:
+    later: list[Callable[[], None]] = []
+    lazy = single_source_renderer(source, LocalStorage(tmp_path / "later"), later=later.append)
+    x, y = tile_at(*AVEBURY, 14)
+    made = lazy.lidar_png("slope", 14, x, y)
+    # The elevation and the tile are both handed on, and the answer waited for neither.
+    assert len(later) == 2
+    assert cached(tmp_path / "later") == {}
+    assert names(made) == ["select", "cache", "elev-cache", "read", "elev-store", "draw", "encode", "store"]
+    for write in later:
+        write()
+    # What is written then is what a renderer that writes at once caches, byte for byte.
+    assert renderer.lidar_png("slope", 14, x, y).png == made.png
+    assert cached(tmp_path / "later") == cached(tmp_path / "tiles") != {}
+    assert names(lazy.lidar_png("slope", 14, x, y)) == ["select", "cache"]
+    assert "elev-decode" in names(lazy.lidar_png("composite", 14, x, y))
+
+
+def test_a_tile_with_no_data_is_cached_later_as_one_that_is_written_at_once(tmp_path: Path) -> None:
+    nothing = FunctionSource(lambda e, n: np.full(e.shape, np.nan, dtype=np.float32))
+    later: list[Callable[[], None]] = []
+    lazy = single_source_renderer(nothing, LocalStorage(tmp_path / "later"), later=later.append)
+    prompt = single_source_renderer(nothing, LocalStorage(tmp_path / "tiles"))
+    x, y = tile_at(*AVEBURY, 14)
+    assert lazy.lidar_png("slope", 14, x, y).png == prompt.lidar_png("slope", 14, x, y).png
+    for write in later:
+        write()
+    assert cached(tmp_path / "later") == cached(tmp_path / "tiles") != {}
 
 
 def test_steps_are_timed_by_the_clock_in_the_order_taken() -> None:

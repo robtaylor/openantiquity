@@ -90,7 +90,7 @@ A low-zoom read is cacheable when the build holds every 5 km tile it touches, wi
 
 ## Reading elevation onto a map grid
 
-`terrain/sources.py` reads elevation onto any Web Mercator window through `CogMosaicSource`, which implements the `ElevationSource` interface: `read(bounds, width, height)` returns float32 metres with NaN for no data, and `cacheable_for(...)` says whether that read can change under its edition.
+`terrain/sources.py` reads elevation onto any Web Mercator window through `CogMosaicSource`, which implements the `ElevationSource` interface: `read(bounds, width, height)` returns float32 metres with NaN for no data, and `cacheable_for(...)` says whether that read can change under its edition. `CogMosaicSource.grid` opens its files with `GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR`, so GDAL opens each by its name alone. Left to itself it first lists the file's folder, which for a mirror in a bucket is thousands of files, and looks there for files kept beside the one asked for. A mirror and a national folder hold none. The option covers these reads alone: a command that reads a source file as Defra supplied it still sees the files beside it.
 
 - Each output pixel's centre is projected to the British National Grid. From zoom 10 up (`LATTICE_MINZOOM`) the projection is worked out on a lattice every 16 global pixels and interpolated.
 - The elevation there is a cubic B-spline over the 4 by 4 cells round it. A pixel with any no-data cell among the 16 is NaN. A pixel's value depends on its global index alone, so neighbouring tiles agree on the pixels they share.
@@ -123,7 +123,11 @@ A low-zoom read is cacheable when the build holds every 5 km tile it touches, wi
 
 `terrain/render.py`'s `TileRenderer` draws 512-pixel tiles at zooms 7 to 16 (`MINZOOM`, `MAXZOOM`). From zoom 13 (`FINE_MINZOOM`) the source is the 1 m mirror, with the overview as the Terrarium tile's fill. Below 13 it is the overview (`Terrain.select`). One `Selection` is chosen per request.
 
-A tile's elevation is read once, with the elevation buffer round it, and cached in `Storage` under `elevation/e2/<edition>/b<buffer>/<z>/<x>/<y>.npy.z`, a zlib-compressed numpy array, or the marker `empty` when it has no data. Every style and the Terrarium tile are made from that one array, so switching style never reads the mirror again. Rendered PNGs are cached under `lidar/<style>/v<version>/e2/<edition>/<z>/<x>/<y>.png` and `dem/v2/e2/<edition>/<z>/<x>/<y>.png`, the DEM key naming the fill's edition too when the fill drew part of it. A cache entry never expires in the code. Nothing is cached when the read raises, or when the selection isn't cacheable. The cache is the `tiles` namespace of `Storage` (`storage.get_storage("tiles")`); its backends are described in [Layout and conventions](layout-and-conventions.md).
+A tile's elevation is read once, with the elevation buffer round it, and cached in `Storage` under `elevation/e2/<edition>/b<buffer>/<z>/<x>/<y>.npy.z`, a zlib-compressed numpy array, or the marker `empty` when it has no data. Every style and the Terrarium tile are made from that one array, so switching style never reads the mirror again. Rendered PNGs are cached under `lidar/<style>/v<version>/e2/<edition>/<z>/<x>/<y>.png` and `dem/v2/e2/<edition>/<z>/<x>/<y>.png`, the DEM key naming the fill's edition too when the fill drew part of it. A cache entry never expires in the code. Nothing is cached when the read raises, or when the selection isn't cacheable.
+
+The API answers a tile before it caches it. Its `Terrain` gives the renderer a `CacheWrites` (`terrain/workers.py`), which makes each write of an elevation array or a PNG on a thread of its own, with as many of them as there are tile threads. At most 64 more wait, and past that the tile's own thread makes the write, which bounds the memory the waiting ones hold. A write that fails is logged whichever thread makes it, and the tile is drawn again when it is next asked for. So for a moment after a tile is answered, another request for it, or for another style of it, draws from the mirror again. The commands' `Terrain` has no `CacheWrites`: a tile `warm` draws is in the cache before the next is drawn.
+
+The elevation array is made read-only once it is read, since it may be packed for the cache while the tile is drawn from it. The cache is the `tiles` namespace of `Storage` (`storage.get_storage("tiles")`); its backends are described in [Layout and conventions](layout-and-conventions.md).
 
 - **A style tile** with no data at all is a fully transparent PNG. Otherwise it is greyscale or RGB, with an alpha channel only where some pixels have no data.
 - **A Terrarium tile** is opaque everywhere, as MapLibre expects, in steps of 1/256 m. A no-data pixel within the buffer's width of data takes the height of the nearest pixel with data (`fill_near_gaps`), so a gap up to twice the buffer wide is filled. Further out it takes the national overview's height, and where nothing has one, 0 m (`NODATA_ELEVATION_M`). Sea level is right for the sea and wrong elsewhere: it makes a step at the Welsh and Scottish borders, and the 2022 composite has no tiles over 351 km² of the North York Moors (SE89 and SE99sw), so the DEM draws a pit there with cliffs at its edge. The styles draw such gaps transparent.
@@ -151,12 +155,12 @@ Every tile also carries `Server-Timing`, which says where its time went, in mill
 | `elev-cache` | Looking for the tile's elevation in the cache |
 | `elev-decode` | Unpacking the elevation the cache held |
 | `read` | Reading the elevation from the mirror or the overview |
-| `elev-store` | Packing the elevation and caching it |
+| `elev-store` | Packing the elevation and caching it. On the API, handing that on to be done after the answer |
 | `draw` | Drawing the style |
 | `fill` | Filling a height tile's near gaps |
 | `fill-cache`, `fill-read` | For a height tile that takes the overview's heights: looking for the tile keyed with the overview's edition, and reading the overview |
 | `encode` | Making the PNG |
-| `store` | Caching the PNG |
+| `store` | Caching the PNG. On the API, handing that on |
 
 A step that wasn't taken isn't named, so a tile served from the cache names `wait`, `select`, `cache` and `other` alone.
 
@@ -206,7 +210,7 @@ A tile refused by any of these, or by `Mirror.refuse_if_not_set_up` ([A backend 
 
 ### Tile workers
 
-The tile endpoints are `async` and hand each tile to `TileWorkers` (`terrain/workers.py`), so a tile never runs on the thread pool the rest of the API shares. At most `FIELDCLUB_TERRAIN_RENDER_WORKERS` tiles are drawn at once, on the pool's own threads, and at most `FIELDCLUB_TERRAIN_RENDER_QUEUE` more wait their turn. Past that a tile is answered 503 `tiles_busy` at once. Each draw runs in a copy of the request's context, so what it logs carries the request's id. `tests/terrain/test_preparing.py` fills the workers and their queue with stuck tiles and gets `/meta` answered at once.
+The tile endpoints are `async` and hand each tile to `TileWorkers` (`terrain/workers.py`), so a tile never runs on the thread pool the rest of the API shares. At most `FIELDCLUB_TERRAIN_RENDER_WORKERS` tiles are drawn at once, on the pool's own threads, and at most `FIELDCLUB_TERRAIN_RENDER_QUEUE` more wait their turn. Past that a tile is answered 503 `tiles_busy` at once. On Fly there are 12 threads and a queue of 8: a cold tile spends its time waiting for the bucket and not on a core, so a small screen of them is drawn at once. Each draw runs in a copy of the request's context, so what it logs carries the request's id. `tests/terrain/test_preparing.py` fills the workers and their queue with stuck tiles and gets `/meta` answered at once.
 
 The map asks again after a `Retry-After`, and draws a tile refused with `elevation_supply_refused` or `elevation_credentials_missing` blank without asking again. That client is described in [Map](map.md).
 
