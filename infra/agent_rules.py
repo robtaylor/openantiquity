@@ -322,16 +322,21 @@ def denied_uses(results: Sequence[Any]) -> set[str]:
     return denied
 
 
+def ran_uses(succeeded: Collection[str], results: Sequence[Any]) -> set[str]:
+    """The ids of the calls that ran: a result that wasn't an error answered each (`succeeded`), and no
+    result message lists it as denied."""
+    return set(succeeded) - denied_uses(results)
+
+
 def skills_ran(calls: Mapping[str, str], succeeded: Collection[str], results: Sequence[Any]) -> list[str]:
     """Which of `SKILLS` ran, in their order, from the log's structure and never from its words.
 
     `calls` is each Skill call's id and the name its input gave, the session's own and its sub-agents'.
-    A call ran when a result that wasn't an error answered it (`succeeded`) and no result message lists
-    the call as denied. Claude Code takes a name with a leading slash, so one is taken off.
+    A call ran as `ran_uses` says. Claude Code takes a name with a leading slash, so one is taken off.
     """
-    denied = denied_uses(results)
-    ran = {name.removeprefix("/") for use, name in calls.items() if use in succeeded and use not in denied}
-    return [skill for skill in SKILLS if skill in ran]
+    ran = ran_uses(succeeded, results)
+    names = {name.removeprefix("/") for use, name in calls.items() if use in ran}
+    return [skill for skill in SKILLS if skill in names]
 
 
 def session_cost(results: Sequence[Any]) -> float | None:

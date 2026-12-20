@@ -148,3 +148,21 @@ def rule(chain: str, address: str = "172.18.0.2") -> list[str]:
 
 def lines(*messages: Any) -> bytes:
     return b"".join((m if isinstance(m, bytes) else json.dumps(m).encode()) + b"\n" for m in messages)
+
+
+def call(use: str, name: str, given: dict[str, Any], parent: str | None = None) -> dict[str, Any]:
+    """An assistant message calling the tool `name`, the session's own or, with `parent`, a sub-agent's."""
+    block = {"type": "tool_use", "id": use, "name": name, "input": given}
+    return {"type": "assistant", "parent_tool_use_id": parent, "message": {"content": [block]}}
+
+
+def answer(use: str, text: str, parent: str | None = None, **more: Any) -> dict[str, Any]:
+    """The tool result for the call `use`, with `more` on its block, such as `is_error`."""
+    block = {"type": "tool_result", "tool_use_id": use, "content": text, **more}
+    return {"type": "user", "parent_tool_use_id": parent, "message": {"content": [block]}}
+
+
+def denied(*uses: str) -> dict[str, Any]:
+    """A successful result message whose permission denials name the calls `uses`."""
+    denials = [{"tool_name": "Skill", "tool_use_id": use, "tool_input": {}} for use in uses]
+    return {"type": "result", "subtype": "success", "permission_denials": denials}

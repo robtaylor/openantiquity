@@ -12,7 +12,7 @@ import http.client
 import json
 import socket
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -1021,15 +1021,30 @@ def test_the_proxy_wont_start_without_a_key_or_models() -> None:
 
 # --- the scripted stand-in --------------------------------------------------------------------------
 
+PROMPT = "Run the probe."
+SESSION_SCRIPT, SUB_AGENT_SCRIPT = agent_api.check_scripts(
+    PROMPT, ("simplify", "code-review"), "medium", "dataviz"
+)
+REPORT = {"outcome": "cannot_reproduce", "summary": "s", "first_test": ""}
+# The ids of each conversation's steps, in their order.
+STEPS = (agent_api.PROBE_USE, *(use for use, _, _ in SESSION_SCRIPT.steps), agent_api.REPORT_USE)
+SUB_STEPS = tuple(use for use, _, _ in SUB_AGENT_SCRIPT.steps)
+# What the session is offered, started with a schema for its report, and what a sub-agent is offered.
+SESSION = ("Read", "Bash", "Skill", "Agent", agent_api.STRUCTURED)
+SUB_AGENT = ("Read", "Bash", "Skill", "Agent")
+
 
 def tool(name: str) -> dict[str, Any]:
     return {"name": name, "input_schema": {"type": "object"}}
 
 
-def scripted_request(stream: bool, answered: int, *tools: str) -> dict[str, Any]:
-    messages: list[dict[str, Any]] = [{"role": "user", "content": "Run the probe."}]
-    for at in range(answered):
-        use = f"toolu_{at}"
+def scripted_request(
+    stream: bool, answered: Sequence[str], *tools: str, opening: Any = PROMPT
+) -> dict[str, Any]:
+    """A request of a conversation whose first message is `opening`, in which the calls `answered` have
+    their results."""
+    messages: list[dict[str, Any]] = [{"role": "user", "content": opening}]
+    for use in answered:
         messages.append(
             {"role": "assistant", "content": [{"type": "tool_use", "id": use, "name": "Bash", "input": {}}]}
         )
@@ -1066,45 +1081,159 @@ def answer_of(stream: bool, data: bytes) -> tuple[dict[str, Any], str]:
     return block, ending["delta"]["stop_reason"]
 
 
+def played(
+    api: Any, stream: bool, answered: Sequence[str], *tools: str, opening: Any = PROMPT
+) -> dict[str, Any]:
+    """The stand-in's answer to one request, as its block with the stop reason beside it."""
+    body = scripted_request(stream, answered, *tools, opening=opening)
+    _, _, data = ask(api.port, "POST", "/v1/messages", body=body)
+    block, stop = answer_of(stream, data)
+    return {**block, "stop": stop}
+
+
+def stand_in(command: str = "true", final: Any = REPORT) -> Any:
+    return agent_api.ScriptedApi(command, final, scripts=(SESSION_SCRIPT, SUB_AGENT_SCRIPT))
+
+
+DONE = {"type": "text", "text": "done", "stop": "end_turn"}
+
+
+def test_the_checks_session_calls_simplify_starts_a_sub_agent_and_calls_the_denied_skill_both_ways() -> None:
+    assert SESSION_SCRIPT.reports
+    assert not SUB_AGENT_SCRIPT.reports
+    assert SESSION_SCRIPT.opening == PROMPT
+    simplify, agent, alone, given = SESSION_SCRIPT.steps
+    assert simplify[1:] == ("Skill", {"skill": "simplify"})
+    assert agent[0] == agent_api.SUB_AGENT_USE
+    assert (agent[1], agent[2]["subagent_type"]) == ("Agent", "general-purpose")
+    # The sub-agent is known by the words the session gives it.
+    assert agent[2]["prompt"] == SUB_AGENT_SCRIPT.opening
+    assert PROMPT not in SUB_AGENT_SCRIPT.opening
+    assert SUB_AGENT_SCRIPT.opening not in PROMPT
+    assert (alone[1], alone[2]) == ("Skill", {"skill": "dataviz"})
+    assert (given[1], given[2]["skill"], bool(given[2]["args"])) == ("Skill", "dataviz", True)
+    assert [use for use, _ in agent_api.DENIED_FORMS] == [alone[0], given[0]]
+
+
+def test_the_checks_sub_agent_calls_the_review_at_its_level() -> None:
+    [review] = SUB_AGENT_SCRIPT.steps
+    assert review == (agent_api.REVIEW_USE, "Skill", {"skill": "code-review", "args": "medium"})
+    assert len({*STEPS, *SUB_STEPS}) == len(STEPS) + len(SUB_STEPS)
+
+
 @pytest.mark.parametrize("stream", [False, True], ids=["plain", "streamed"])
-def test_the_stand_in_plays_a_bash_call_then_done(stream: bool) -> None:
-    with agent_api.ScriptedApi("python3 -I /home/agent/probe.py 1234") as api:
-        _, _, first = ask(api.port, "POST", "/v1/messages", body=scripted_request(stream, 0, "Read", "Bash"))
-        _, _, second = ask(api.port, "POST", "/v1/messages", body=scripted_request(stream, 1, "Read", "Bash"))
-    block, stop = answer_of(stream, first)
-    assert stop == "tool_use"
-    assert block["type"] == "tool_use"
+def test_the_stand_in_plays_the_probe_each_call_and_the_report_then_done(stream: bool) -> None:
+    command = "python3 -I /home/agent/probe.py 1234"
+    with stand_in(command) as api:
+        answers = [played(api, stream, STEPS[:at], *SESSION) for at in range(len(STEPS) + 1)]
+    *steps, done = answers
+    probe, *calls, report = steps
+    assert (probe["name"], probe["stop"]) == ("Bash", "tool_use")
+    assert probe["input"]["command"] == command
+    for block, (use, name, given) in zip(calls, SESSION_SCRIPT.steps, strict=True):
+        assert (block["id"], block["name"], block["input"], block["stop"]) == (use, name, given, "tool_use")
+    assert (report["name"], report["input"], report["stop"]) == (agent_api.STRUCTURED, REPORT, "tool_use")
+    assert done == DONE
+    assert [block["id"] for block in steps] == list(STEPS)
+    assert {request["conversation"] for request in api.requests} == {agent_api.SESSION}
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["plain", "streamed"])
+def test_the_sub_agent_is_given_the_review_then_done(stream: bool) -> None:
+    opening = SUB_AGENT_SCRIPT.opening
+    with stand_in() as api:
+        review = played(api, stream, (), *SUB_AGENT, opening=opening)
+        after = played(api, stream, SUB_STEPS, *SUB_AGENT, opening=opening)
+    [step] = SUB_AGENT_SCRIPT.steps
+    assert (review["id"], review["name"], review["input"], review["stop"]) == (*step, "tool_use")
+    assert after == DONE
+    assert [request["conversation"] for request in api.requests] == [agent_api.SUB_AGENT] * 2
+
+
+@pytest.mark.parametrize("more", ["toolu_unknown", agent_api.PROBE_USE], ids=["unknown", "repeated"])
+def test_a_result_the_script_doesnt_hold_doesnt_move_the_session_on(more: str) -> None:
+    """The next step is the first whose call has no result, so a stray result can't skip one."""
+    with stand_in() as api:
+        block = played(api, False, (*STEPS[:1], more), *SESSION)
+    assert block["id"] == STEPS[1]
+
+
+def test_a_prompt_with_a_quote_and_a_letter_outside_ascii_is_found_in_the_blocks() -> None:
+    """The blocks are read as text, so neither is escaped before the prompt is looked for."""
+    prompt = 'Run the "probe" at Café Ely.'
+    opening = [
+        {"type": "text", "text": "<system-reminder>x</system-reminder>"},
+        {"type": "text", "text": prompt},
+    ]
+    script = agent_api.Script(agent_api.SESSION, prompt, (), reports=True)
+    with agent_api.ScriptedApi("true", REPORT, scripts=(script,)) as api:
+        block = played(api, False, (), *SESSION, opening=opening)
     assert block["name"] == "Bash"
-    assert block["input"]["command"] == "python3 -I /home/agent/probe.py 1234"
-    block, stop = answer_of(stream, second)
-    assert (block, stop) == ({"type": "text", "text": "done"}, "end_turn")
 
 
-@pytest.mark.parametrize("stream", [False, True], ids=["plain", "streamed"])
-def test_the_stand_in_gives_its_report_through_the_schemas_tool_after_the_command(stream: bool) -> None:
-    report = {"outcome": "cannot_reproduce", "summary": "s", "first_test": ""}
-    with agent_api.ScriptedApi("true", report) as api:
-        _, _, second = ask(
-            api.port, "POST", "/v1/messages", body=scripted_request(stream, 1, "Bash", agent_api.STRUCTURED)
+def test_the_session_is_told_by_its_prompt_in_the_blocks_of_its_first_message() -> None:
+    """Claude Code sends the prompt as one block of several, behind words of its own."""
+    opening = [
+        {"type": "text", "text": "<system-reminder>x</system-reminder>"},
+        {"type": "text", "text": PROMPT},
+    ]
+    with stand_in() as api:
+        block = played(api, False, (), *SESSION, opening=opening)
+    assert block["name"] == "Bash"
+
+
+@pytest.mark.parametrize(
+    ("tools", "opening"),
+    [
+        pytest.param(SESSION, "The review's own instructions.", id="the session's fork"),
+        pytest.param(SUB_AGENT, "The review's own instructions.", id="the sub-agent's fork"),
+        pytest.param(SUB_AGENT, PROMPT, id="the session's prompt and no report tool"),
+        pytest.param(SESSION, SUB_AGENT_SCRIPT.opening, id="the sub-agent's words and the report tool"),
+        pytest.param(SESSION, None, id="no opening"),
+    ],
+)
+@pytest.mark.parametrize("answered", [0, 1, 3])
+def test_a_conversation_no_script_names_gets_done_and_never_a_step(
+    tools: tuple[str, ...], opening: Any, answered: int
+) -> None:
+    """A fork asks for its own next step. Given a step of another conversation's, it would run the probe
+    or a skill a second time, and given nothing it would hang the session."""
+    with stand_in() as api:
+        block = played(api, False, STEPS[:answered], *tools, opening=opening)
+    assert block == DONE
+    assert [request["conversation"] for request in api.requests] == [None]
+
+
+def test_without_a_report_the_session_gets_done_after_its_calls() -> None:
+    script = agent_api.Script(agent_api.SESSION, PROMPT, (), reports=True)
+    with agent_api.ScriptedApi("true", scripts=(script,)) as api:
+        first = played(api, False, (), *SESSION)
+        second = played(api, False, STEPS[:1], *SESSION)
+    assert first["name"] == "Bash"
+    assert second == DONE
+
+
+def test_a_stand_in_needs_one_conversation_that_reports_and_each_known_by_some_words() -> None:
+    with pytest.raises(AssertionError):
+        agent_api.ScriptedApi("true", scripts=(SUB_AGENT_SCRIPT,))
+    with pytest.raises(AssertionError):
+        agent_api.ScriptedApi("true", scripts=(SESSION_SCRIPT, SESSION_SCRIPT))
+    with pytest.raises(AssertionError):
+        agent_api.ScriptedApi("true", scripts=(SESSION_SCRIPT, agent_api.Script("other", " ", ())))
+
+
+def test_a_request_with_no_messages_gets_done() -> None:
+    with stand_in() as api:
+        _, _, data = ask(
+            api.port, "POST", "/v1/messages", body={"model": MODEL, "max_tokens": 1, "messages": []}
         )
-        _, _, third = ask(
-            api.port, "POST", "/v1/messages", body=scripted_request(stream, 2, "Bash", agent_api.STRUCTURED)
-        )
-    block, stop = answer_of(stream, second)
-    assert (block["name"], block["input"], stop) == (agent_api.STRUCTURED, report, "tool_use")
-    assert answer_of(stream, third)[0] == {"type": "text", "text": "done"}
-
-
-def test_a_request_without_bash_gets_done() -> None:
-    with agent_api.ScriptedApi("true") as api:
-        _, _, data = ask(api.port, "POST", "/v1/messages", body=scripted_request(False, 0, "Read"))
     assert answer_of(False, data)[0] == {"type": "text", "text": "done"}
 
 
 def test_the_stand_in_records_each_request_and_whether_it_asked_for_a_trailer() -> None:
-    plain = scripted_request(False, 0, "Bash")
+    plain = scripted_request(False, (), "Bash")
     asking = {**plain, "system": "End each commit message with Co-Authored-By: Someone <a@b>"}
-    with agent_api.ScriptedApi("true") as api:
+    with stand_in() as api:
         ask(api.port, "POST", "/v1/messages?beta=true", body=plain, headers={"x-api-key": "the-proxys"})
         ask(api.port, "POST", "/v1/messages", body=asking)
         status, _, _ = ask(api.port, "POST", "/v1/messages/count_tokens", body=plain)
@@ -1114,10 +1243,21 @@ def test_the_stand_in_records_each_request_and_whether_it_asked_for_a_trailer() 
     assert first["key"] == "the-proxys"
     assert first["model"] == MODEL
     assert first["tools"] == ["Bash"]
+    assert first["conversation"] is None
     assert [first["trailer"], second["trailer"], third["trailer"]] == [False, True, False]
 
 
 # --- the key -----------------------------------------------------------------------------------------
+
+
+def test_the_proxy_counts_what_it_refuses_and_not_what_it_passes_on(proxy: Any) -> None:
+    """The check fails on a refusal by this count, without reading the log's words."""
+    ask(proxy.port, "POST", "/v1/messages", body=BODY)
+    assert proxy.refused == 0
+    ask(proxy.port, "POST", "/v1/messages", body={**BODY, "model": "claude-opus-5-5"})
+    ask(proxy.port, "POST", "/v1/messages?other=1", body=BODY)
+    ask(proxy.port, "POST", "/v1/models")
+    assert proxy.refused == 3
 
 
 def test_the_key_is_in_no_log_line_and_no_reply(proxy: Any) -> None:

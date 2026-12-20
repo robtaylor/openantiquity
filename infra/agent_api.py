@@ -30,10 +30,11 @@ another path or method and the 411 for a request with no length answer at once, 
 request, with one more for dropped beta values, and holds nothing the client chose but the name, made of plain
 characters, of a refused model, field or kind of tool, or of a dropped beta value.
 
-`ScriptedApi` needs no key and reaches nothing. It answers the first request that offers a Bash tool with
-one Bash call, the next with its scripted report when it has one, and every other request with the word
-"done", so Claude Code itself can be made to run one known command, with no model and no spending, before
-the key is loaded.
+`ScriptedApi` needs no key and reaches nothing. It plays a script in each conversation it knows: in the
+session's own, one Bash call, the calls it is given, such as a skill's or a sub-agent's, and its scripted
+report when it has one, and in a sub-agent's, the calls given for it. It answers every other request, a
+skill's fork's among them, with the word "done", so Claude Code itself can be made to run one known command
+and use its tools, with no model and no spending, before the key is loaded.
 
 `infra/agent_runner.py` imports this file from beside itself. Standard library only.
 """
@@ -45,7 +46,7 @@ import json
 import re
 import ssl
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -250,7 +251,8 @@ def broken(value: str) -> bool:
 
 class KeyProxy:
     """Listens on 127.0.0.1 at a port the system picks. `lines` is the log, one line a request with no
-    content, and `dropped` the distinct beta values dropped from the requests passed on."""
+    content, `dropped` the distinct beta values dropped from the requests passed on, and `refused` how
+    many requests it refused."""
 
     def __init__(
         self, key: str, models: tuple[str, ...], upstream: Upstream = API, requests_max: int = REQUESTS_MAX
@@ -267,6 +269,7 @@ class KeyProxy:
         self.dropped: list[str] = []
         self.lock = threading.Lock()
         self.count = 0
+        self.refused = 0
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self.handler())
         self.server.daemon_threads = True
         self.thread = threading.Thread(target=self.server.serve_forever, args=(POLL_SECONDS,), daemon=True)
@@ -358,7 +361,9 @@ class KeyProxy:
                 one the proxy passes on, and the status. Nothing else the client chose is logged."""
                 path = urlsplit(self.path).path
                 where = path if path in PATHS else "a path the proxy doesn't pass on"
-                # Logged before the answer goes, so a client that has its answer finds the line there.
+                # Logged and counted before the answer goes, so a client that has its answer finds both.
+                with proxy.lock:
+                    proxy.refused += 1
                 proxy.note(line or f"{self.command} {where} refused {status}")
                 raw = json.dumps({"type": "error", "error": {"type": kind, "message": message}}).encode()
                 self.send_response(status)
@@ -517,31 +522,102 @@ def sse(event: str, data: dict[str, Any]) -> bytes:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n".encode()
 
 
-def tool_results(messages: list[Any]) -> int:
-    return sum(
-        isinstance(block, dict) and block.get("type") == "tool_result"
+def opening(messages: list[Any]) -> str:
+    """The first message's text: its content when that is a string, else the text of its text blocks."""
+    first = messages[0].get("content") if messages and isinstance(messages[0], dict) else None
+    if isinstance(first, str):
+        return first
+    blocks = first if isinstance(first, list) else []
+    return "\n".join(
+        block["text"]
+        for block in blocks
+        if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str)
+    )
+
+
+def answered_uses(messages: list[Any]) -> set[str]:
+    """The ids of the calls that a `tool_result` block in `messages` answers."""
+    return {
+        block["tool_use_id"]
         for message in messages
         if isinstance(message, dict) and isinstance(message.get("content"), list)
         for block in message["content"]
-    )
+        if isinstance(block, dict)
+        and block.get("type") == "tool_result"
+        and isinstance(block.get("tool_use_id"), str)
+    }
 
 
 # The tool Claude Code offers when it is started with a schema for its last answer.
 STRUCTURED = "StructuredOutput"
 # The words Claude Code's own instructions use when they ask for a trailer on commits.
 TRAILER = b"Co-Authored-By"
+# The ids of the scripted Bash call and of the scripted report, so the session's own result of each can be
+# told from any other.
+PROBE_USE, REPORT_USE = "toolu_scripted01", "toolu_scripted02"
+# A step of a script: the call's id, its tool's name and its input.
+Step = tuple[str, str, dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class Script:
+    """One conversation's steps, and how the stand-in knows the conversation: its first message holds
+    `opening`, and it is offered `STRUCTURED` when it `reports` and not otherwise. The one that reports
+    is the session's own, and its steps run between the probe and the report."""
+
+    name: str
+    opening: str
+    steps: tuple[Step, ...]
+    reports: bool = False
+
+
+# The sandbox check's conversations, and the ids of the calls the check reads back.
+SESSION, SUB_AGENT = "the session", "the sub-agent"
+SUB_AGENT_USE, REVIEW_USE = "toolu_scriptedagent", "toolu_scriptedreview"
+# The denied skill's two calls, each by the form of its deny rule it tries.
+DENIED_FORMS = (("toolu_scripteddenied", "alone"), ("toolu_scripteddeniedargs", "with arguments"))
+
+
+def check_scripts(prompt: str, skills: Sequence[str], level: str, denied: str) -> tuple[Script, Script]:
+    """The sandbox check's two conversations. The session's calls the first skill, starts one sub-agent,
+    and calls `denied` alone and with arguments, as its deny rule is written both ways. The sub-agent
+    calls the second skill at `level`, as the real session's sub-agent runs the review."""
+    told = "Scripted sub-agent: call the review."
+    agent = {"description": "Scripted", "subagent_type": "general-purpose", "prompt": told}
+    (alone, _), (given, _) = DENIED_FORMS
+    session = (
+        ("toolu_scriptedsimplify", "Skill", {"skill": skills[0]}),
+        (SUB_AGENT_USE, "Agent", agent),
+        (alone, "Skill", {"skill": denied}),
+        (given, "Skill", {"skill": denied, "args": "scripted"}),
+    )
+    review = ((REVIEW_USE, "Skill", {"skill": skills[1], "args": level}),)
+    return Script(SESSION, prompt, session, reports=True), Script(SUB_AGENT, told, review)
 
 
 class ScriptedApi:
-    """Plays one script: a Bash call of `command`, then `final` as the structured answer, then "done".
+    """Plays a script in each conversation one of `scripts` names, a step a request, and answers "done"
+    once its steps have run. The session's, the one that reports, is a Bash call of `command`, its steps,
+    then `final` as the structured answer when there is one.
 
-    `requests` holds, for each request, its path, the key it came with, its model and tools, and whether it
-    carried Claude Code's instruction to add a trailer to commits.
+    A conversation no script names, such as a skill's fork, opens with the skill's own words. It asks for
+    its own next step and gets "done", which ends it: one left unanswered would hang the session, and one
+    given another's steps would run the probe or a skill a second time.
+
+    `requests` holds, for each request, its path, the key it came with, its model and tools, whether it
+    carried Claude Code's instruction to add a trailer to commits, and the name of the conversation's
+    script, or None.
     """
 
-    def __init__(self, command: str, final: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self, command: str, final: dict[str, Any] | None = None, *, scripts: Sequence[Script]
+    ) -> None:
+        assert [script.reports for script in scripts].count(True) == 1, "the session's script reports"
+        assert all(script.opening.strip() for script in scripts), "a conversation is told by its words"
+        assert len({script.name for script in scripts}) == len(scripts), "each script has its own name"
         self.command = command
         self.final = final
+        self.scripts = scripts
         self.requests: list[dict[str, Any]] = []
         self.lock = threading.Lock()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self.handler())
@@ -604,6 +680,15 @@ class ScriptedApi:
                 if not isinstance(offered, list):
                     offered = []
                 tools = [tool.get("name") for tool in offered if isinstance(tool, dict)]
+                first = opening(messages)
+                script = next(
+                    (
+                        each
+                        for each in api.scripts
+                        if each.opening in first and (STRUCTURED in tools) == each.reports
+                    ),
+                    None,
+                )
                 with api.lock:
                     api.requests.append(
                         {
@@ -614,6 +699,7 @@ class ScriptedApi:
                             "tools": tools,
                             "messages": len(messages),
                             "trailer": TRAILER in body,
+                            "conversation": script.name if script else None,
                         }
                     )
                 path = urlsplit(self.path).path
@@ -625,26 +711,22 @@ class ScriptedApi:
                         404, {"type": "error", "error": {"type": "not_found_error", "message": "not here"}}
                     )
                     return
-                answered = tool_results(messages)
-                if "Bash" in tools and answered == 0:
-                    block: dict[str, Any] = {
-                        "type": "tool_use",
-                        "id": "toolu_scripted01",
-                        "name": "Bash",
-                        "input": {"command": api.command, "description": "Run the probe"},
-                    }
-                    stop = "tool_use"
-                elif api.final is not None and STRUCTURED in tools and answered == 1:
-                    block = {
-                        "type": "tool_use",
-                        "id": "toolu_scripted02",
-                        "name": STRUCTURED,
-                        "input": api.final,
-                    }
-                    stop = "tool_use"
-                else:
-                    block = {"type": "text", "text": "done"}
-                    stop = "end_turn"
+                block: dict[str, Any] = {"type": "text", "text": "done"}
+                stop = "end_turn"
+                if script is not None:
+                    steps = list(script.steps)
+                    if script.reports:
+                        probe = {"command": api.command, "description": "Run the probe"}
+                        steps.insert(0, (PROBE_USE, "Bash", probe))
+                        if api.final is not None:
+                            steps.append((REPORT_USE, STRUCTURED, api.final))
+                    # The first step whose call has no result, so a result the script doesn't hold, or
+                    # one given twice, can't move the session on past a step it never took.
+                    answered = answered_uses(messages)
+                    if left := [step for step in steps if step[0] not in answered]:
+                        use, name, given = left[0]
+                        block = {"type": "tool_use", "id": use, "name": name, "input": given}
+                        stop = "tool_use"
                 usage = {
                     "input_tokens": 10,
                     "output_tokens": 20,

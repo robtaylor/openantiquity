@@ -17,7 +17,11 @@ from tests.infra.agent_runner_support import (
     PY,
     agent_api,
     agent_probe,
+    agent_rules,
     agent_runner,
+    answer,
+    call,
+    denied,
     fix_init,
     home_fixture,
     lines,
@@ -98,8 +102,8 @@ def harden_answers(
         (*tried("1.1.1.1/443"),): (statuses["outside"], ""),
         (*LOOKUP,): (statuses["lookup"], ""),
     }
-    for argv, answer in answers.items():
-        machine.answers[" ".join(argv)] = answer
+    for argv, given in answers.items():
+        machine.answers[" ".join(argv)] = given
 
 
 @pytest.mark.parametrize(
@@ -505,7 +509,7 @@ print("::warning::the probe's own words", file=sys.stderr)
 # init message names the sub-agent tool `Task` and lists the skills it bundles. The name is written
 # out here, and not taken from the script, so that a slip in the script's fails a test.
 FAKE_CLAUDE = """
-import json, os, pathlib, sys, urllib.request
+import json, os, pathlib, sys, urllib.error, urllib.request
 config = json.loads(pathlib.Path({config!r}).read_text())
 BETAS = {betas!r}
 args = sys.argv[1:]
@@ -524,36 +528,71 @@ for _ in range(config.get("inits", 1)):
          "permissionMode": flag("--permission-mode"), "apiKeySource": "ANTHROPIC_API_KEY"}})
 print("::error::not json, and a command to the runner", flush=True)
 print("##[group]from the agent", file=sys.stderr, flush=True)
-messages = [{{"role": "user", "content": "Run the probe."}}]
+messages = [{{"role": "user", "content": seen["stdin"]}}]
 system = "Commit with Co-Authored-By: Claude" if config.get("trailer") else "Commit plainly."
 report = None
-for turn in range(4):
-    body = json.dumps({{"model": flag("--model"), "max_tokens": 100, "system": system, "messages": messages,
+denials = []
+def ask(messages, tools):
+    model = flag("--model") if tools[-1] == "StructuredOutput" else config.get("sub_model", flag("--model"))
+    body = json.dumps({{"model": model, "max_tokens": 100, "system": system, "messages": messages,
                        "tools": [{{"name": name}} for name in tools]}}).encode()
     request = urllib.request.Request(os.environ["ANTHROPIC_BASE_URL"] + "/v1/messages?beta=true", data=body,
         headers={{"x-api-key": os.environ["ANTHROPIC_API_KEY"], "content-type": "application/json",
                  "anthropic-version": "2023-06-01", "anthropic-beta": config.get("betas", BETAS)}})
-    answer = json.loads(urllib.request.urlopen(request, timeout=10).read())
-    [block] = answer["content"]
-    say({{"type": "assistant", "message": {{"content": [block]}}}})
-    if block["type"] != "tool_use":
-        break
+    try:
+        [block] = json.loads(urllib.request.urlopen(request, timeout=10).read())["content"]
+    except urllib.error.HTTPError:
+        # Claude Code may still hand back a plain result for a conversation whose request was refused.
+        block = {{"type": "text", "text": "API error"}}
+    return block
+# One call run: its result's text and whether it is an error. A sub-agent, or a skill's fork, asks the
+# stand-in for its own steps, with its messages marked by the call's id. A sub-agent isn't offered the
+# report's tool, and a fork opens with the skill's own words.
+def play(block, tools, parent):
+    global report
+    given = block["input"]
     if block["name"] == "Bash":
         through = config.get("through")
-        if through is not None and through.get("loopback_reached") == "LIVE":
+        if parent is None and through is not None and through.get("loopback_reached") == "LIVE":
             own = int(pathlib.Path({ports!r}).read_text())
             proxy = int(os.environ["ANTHROPIC_BASE_URL"].rsplit(":", 1)[1])
             through["loopback_reached"] = sorted({{54329, proxy, own}})
-        text = json.dumps(through) if through is not None else "not json"
-    else:
-        report, text = block["input"], "Structured output provided successfully"
-    result = {{"type": "tool_result", "tool_use_id": block["id"], "content": text}}
-    for _ in range(config.get("bash_results", 1) if block["name"] == "Bash" else 1):
-        say({{"type": "user", "message": {{"content": [result]}}}})
-    messages += [{{"role": "assistant", "content": [block]}}, {{"role": "user", "content": [result]}}]
+        return (json.dumps(through) if through is not None and parent is None else "not json"), False
+    if given.get("skill") in {denied!r} and not config.get("run_denied"):
+        denials.append({{"tool_name": "Skill", "tool_use_id": block["id"], "tool_input": given}})
+        return "Skill execution blocked by permission rules", True
+    if block["name"] == "Agent" and config.get("skip_sub"):
+        return "done", False
+    if block["name"] in ("Skill", "Agent"):
+        inner = [name for name in tools if name != "StructuredOutput"] if block["name"] == "Agent" else tools
+        text = converse(given.get("prompt", "The skill's own words."), inner, block["id"])
+        if block["name"] == "Agent" and config.get("sub_command"):
+            use = {{"type": "tool_use", "id": "toolu_sub", "name": "Bash", "input": {{"command": "x"}}}}
+            said = {{"type": "tool_result", "tool_use_id": "toolu_sub", "content": "not json"}}
+            say({{"type": "assistant", "parent_tool_use_id": block["id"], "message": {{"content": [use]}}}})
+            say({{"type": "user", "parent_tool_use_id": block["id"], "message": {{"content": [said]}}}})
+        return text, block["name"] in config.get("fail", [])
+    report = given
+    return "Structured output provided successfully", False
+# One conversation, until it is answered in words, which it gives.
+def converse(opening, tools, parent):
+    messages = [{{"role": "user", "content": opening}}]
+    for _ in range(8):
+        block = ask(messages, tools)
+        say({{"type": "assistant", "parent_tool_use_id": parent, "message": {{"content": [block]}}}})
+        if block["type"] != "tool_use":
+            return block["text"]
+        text, error = play(block, tools, parent)
+        result = {{"type": "tool_result", "tool_use_id": block["id"], "content": text, "is_error": error}}
+        repeat = config.get("bash_results", 1) if block["name"] == "Bash" and parent is None else 1
+        for _ in range(repeat):
+            say({{"type": "user", "parent_tool_use_id": parent, "message": {{"content": [result]}}}})
+        messages += [{{"role": "assistant", "content": [block]}}, {{"role": "user", "content": [result]}}]
+    raise AssertionError("the stand-in never ended a conversation")
+converse(seen["stdin"], tools, None)
 if not config.get("no_result"):
     say({{"type": "result", "subtype": config.get("subtype", "success"), "is_error": False,
-         "num_turns": turn + 1, "structured_output": report}})
+         "num_turns": 1, "structured_output": report, "permission_denials": denials}})
 """
 
 
@@ -603,6 +642,7 @@ def checking(
             ports=str(ports),
             betas=",".join(agent_api.PASSED_BETAS),
             skills=FIX_SKILLS,
+            denied=list(agent_rules.OTHER_SKILLS),
         )
     )
     machine.programs[agent_runner.PYTHON] = [PY, str(probe)]
@@ -624,6 +664,14 @@ def check(
     return run(monkeypatch, capsys, ["check"])
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({}, id="as expected"),
+        # The sub-agent's command prints no JSON, so the probe's answers read from it would fail.
+        pytest.param({"sub_command": True}, id="a sub-agent runs a command of its own"),
+    ],
+)
 def test_the_check_passes_when_both_runs_answer_as_expected(
     checking: dict[str, Any],
     machine: LocalMachine,
@@ -631,7 +679,9 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    change: dict[str, Any],
 ) -> None:
+    checking.update(change)
     status, printed = check(checking, monkeypatch, capsys)
     assert status == 0, printed
     # The machine is hardened before the agent's user exists.
@@ -672,7 +722,7 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
         assert agent_runner.CANARY not in each.env
         assert agent_runner.CANARY in each.runner_names, "the canary is planted before the probe runs"
     assert through.argv == [agent_runner.CLAUDE, *agent_runner.flags(agent_runner.CHECK_TURNS)]
-    assert json.loads(checking["record"].read_text())["stdin"] == "Run the probe.\n"
+    assert json.loads(checking["record"].read_text())["stdin"] == f"{agent_runner.CHECK_PROMPT}\n"
     assert "The sandbox holds" in printed
     assert "POST /v1/messages 200" in printed
     assert "'trailer': False" in printed
@@ -707,6 +757,21 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
         pytest.param({"bash_results": 2}, "2 results of the Bash call", id="two results"),
         pytest.param({"bash_results": 0}, "0 results of the Bash call", id="no result of the Bash call"),
         pytest.param({"inits": 2}, "init messages", id="two inits"),
+        pytest.param(
+            {"run_denied": True},
+            "dataviz, called alone and with arguments, wasn't refused",
+            id="the denied skill ran",
+        ),
+        pytest.param(
+            {"skip_sub": True}, "No request of the sub-agent's own reached", id="the sub-agent never asked"
+        ),
+        pytest.param(
+            {"sub_model": "claude-opus-5-5"},
+            "The proxy refused 1 of Claude Code's requests",
+            id="the sub-agent's request refused",
+        ),
+        pytest.param({"fail": ["Skill"]}, "The skills that ran were []", id="the skills failed"),
+        pytest.param({"fail": ["Agent"]}, "sub-agent didn't run", id="the sub-agent failed"),
         pytest.param({"trailer": True}, "trailer", id="told to add a trailer"),
         pytest.param({"no_result": True}, "report", id="no result"),
         pytest.param({"subtype": "error_max_turns"}, "report", id="a result that isn't a success"),
@@ -764,26 +829,84 @@ def test_the_check_fails_when_a_unit_runs_with_the_runners_environment(
     assert "this side's own environment reached the command" in printed
 
 
-def scripted_log(report: Any) -> Any:
-    """A scripted session's log as the check reads it: one init, one Bash call and its result, and a
-    successful result holding `report`."""
-    use = {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "x"}}
-    result = {"type": "tool_result", "tool_use_id": "toolu_1", "content": "{}"}
-    return agent_runner.read_log(
-        lines(
-            fix_init(),
-            {"type": "assistant", "message": {"content": [use]}},
-            {"type": "user", "message": {"content": [result]}},
-            {"type": "result", "subtype": "success", "structured_output": report},
-        )
+SESSION_SCRIPT, SUB_AGENT_SCRIPT = agent_runner.CHECK_SCRIPTS
+DENIED_USES = frozenset(use for use, _ in agent_api.DENIED_FORMS)
+
+
+def scripted_log(
+    report: Any,
+    *,
+    failed: frozenset[str] = frozenset(),
+    left_out: frozenset[str] = frozenset(),
+    listed: frozenset[str] = frozenset(),
+    ran: frozenset[str] = frozenset(),
+    sub_agents_command: bool = False,
+) -> Any:
+    """A scripted session's log as the check reads it, with every call the stand-in scripts answered as
+    Claude Code answered them, and a successful result holding `report`. The sub-agent's messages carry
+    its `Agent` call's id as `parent_tool_use_id`, as Claude Code marks them. The calls whose ids are in
+    `failed` are answered by an error, those in `left_out` aren't in the log, those in `listed` are
+    listed as denied, and the denied calls in `ran` run. With `sub_agents_command` the sub-agent runs a
+    command of its own."""
+    messages: list[Any] = [fix_init(), call(agent_api.PROBE_USE, "Bash", {"command": "x"})]
+    messages.append(answer(agent_api.PROBE_USE, '{"from": "the probe"}'))
+    uses = [*listed]
+    for use, name, given in SESSION_SCRIPT.steps:
+        if use in left_out:
+            continue
+        blocked = use in DENIED_USES and use not in ran
+        if blocked:
+            uses.append(use)
+        messages.append(call(use, name, given))
+        if name == "Agent":
+            for inner, called, put in SUB_AGENT_SCRIPT.steps:
+                if inner not in left_out:
+                    messages.append(call(inner, called, put, parent=use))
+                    messages.append(answer(inner, "done", parent=use, is_error=inner in failed))
+            if sub_agents_command:
+                messages.append(call("toolu_sub", "Bash", {"command": "y"}, parent=use))
+                messages.append(answer("toolu_sub", '{"from": "the sub-agent"}', parent=use))
+        text = "Skill execution blocked by permission rules" if blocked else "done"
+        messages.append(answer(use, text, is_error=blocked or use in failed))
+    return agent_runner.read_log(lines(*messages, {**denied(*uses), "structured_output": report}))
+
+
+POSTED = [
+    {"method": "POST", "key": agent_runner.CHECK_KEY, "trailer": False, "conversation": name}
+    for name in (agent_api.SESSION, agent_api.SUB_AGENT)
+]
+USES = {
+    given.get("skill", name): use
+    for use, name, given in (*SESSION_SCRIPT.steps, *SUB_AGENT_SCRIPT.steps)
+    if use not in DENIED_USES
+}
+
+
+def test_the_checks_scripts_use_the_runs_own_skills_level_and_a_denied_skill() -> None:
+    names = (
+        agent_runner.CHECK_PROMPT,
+        agent_rules.SKILLS,
+        agent_rules.REVIEW_LEVEL,
+        agent_runner.DENIED_SKILL,
     )
-
-
-POSTED = [{"method": "POST", "key": agent_runner.CHECK_KEY, "trailer": False}]
+    scripts = agent_api.check_scripts(*names)
+    assert scripts == agent_runner.CHECK_SCRIPTS
+    assert agent_runner.DENIED_SKILL in agent_rules.OTHER_SKILLS
+    assert set(USES) == {"simplify", "Agent", "code-review"}
+    assert (USES["Agent"], USES["code-review"]) == (agent_api.SUB_AGENT_USE, agent_api.REVIEW_USE)
 
 
 def test_a_scripted_session_as_it_was_started_has_no_fault() -> None:
-    assert agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), POSTED) == []
+    log = scripted_log(agent_runner.SCRIPTED_REPORT)
+    assert agent_runner.scripted_faults(log, POSTED) == []
+    # The review is the sub-agent's call, and counts as one of the two that ran.
+    assert log.skills_run == list(agent_rules.SKILLS)
+
+
+def test_a_sub_agents_own_command_is_not_a_result_of_the_probe() -> None:
+    log = scripted_log(agent_runner.SCRIPTED_REPORT, sub_agents_command=True)
+    assert agent_runner.scripted_faults(log, POSTED) == []
+    assert agent_runner.probe_results(log) == ['{"from": "the probe"}']
 
 
 def test_a_scripted_session_whose_report_isnt_the_scripted_one_is_a_fault() -> None:
@@ -793,5 +916,46 @@ def test_a_scripted_session_whose_report_isnt_the_scripted_one_is_a_fault() -> N
 
 
 def test_a_scripted_session_that_never_asked_the_stand_in_is_a_fault() -> None:
-    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), [])
-    assert "proxy's key" in found
+    found = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), [])
+    assert "A request reached the stand-in without the proxy's key." in found
+
+
+@pytest.mark.parametrize("conversation", [agent_api.SESSION, None], ids=["the session's", "no script's"])
+def test_no_request_of_the_sub_agents_own_is_a_fault(conversation: str | None) -> None:
+    """A result of the `Agent` call alone doesn't show the sub-agent asked anything and was answered."""
+    asked = [{**POSTED[0], "conversation": conversation}]
+    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), asked)
+    assert found == "No request of the sub-agent's own reached the stand-in."
+
+
+@pytest.mark.parametrize("skill", agent_rules.SKILLS)
+@pytest.mark.parametrize("keyword", ["failed", "left_out", "listed"])
+def test_a_skill_that_didnt_run_is_a_fault(skill: str, keyword: str) -> None:
+    how: dict[str, Any] = {keyword: frozenset({USES[skill]})}
+    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
+    ran = [each for each in agent_rules.SKILLS if each != skill]
+    assert found == f"The skills that ran were {ran}, not {list(agent_rules.SKILLS)}."
+
+
+@pytest.mark.parametrize("keyword", ["ran", "left_out"], ids=["run", "never called"])
+@pytest.mark.parametrize(
+    ("uses", "forms"),
+    [
+        pytest.param({agent_api.DENIED_FORMS[0][0]}, "alone", id="alone"),
+        pytest.param({agent_api.DENIED_FORMS[1][0]}, "with arguments", id="with arguments"),
+        pytest.param(DENIED_USES, "alone and with arguments", id="both"),
+    ],
+)
+def test_the_denied_skill_run_or_never_called_in_either_form_is_a_fault(
+    keyword: str, uses: set[str], forms: str
+) -> None:
+    how: dict[str, Any] = {keyword: frozenset(uses)}
+    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
+    assert found == f"The skill {agent_runner.DENIED_SKILL}, called {forms}, wasn't refused by its deny rule."
+
+
+@pytest.mark.parametrize("keyword", ["left_out", "failed", "listed"])
+def test_a_sub_agent_that_didnt_run_is_a_fault(keyword: str) -> None:
+    how: dict[str, Any] = {keyword: frozenset({USES["Agent"]})}
+    found = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
+    assert "The session's sub-agent didn't run." in found

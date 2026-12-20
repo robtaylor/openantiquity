@@ -480,7 +480,7 @@ def session_desk(
     """A stand-in for Claude Code, and the scripted API behind the proxy in place of Anthropic's."""
     (home / "work").mkdir()
     monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
-    with agent_api.ScriptedApi("true") as api:
+    with agent_api.ScriptedApi("true", scripts=agent_runner.CHECK_SCRIPTS) as api:
         monkeypatch.setattr(agent_runner, "UPSTREAM", agent_api.Upstream("127.0.0.1", api.port, tls=False))
         yield api
 
