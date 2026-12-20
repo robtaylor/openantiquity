@@ -1,6 +1,6 @@
 # Decision 0061 — The fix run's session has a session's tools and skills, and a feature starts with a plan PR
 
-**Status:** Proposed.
+**Status:** Accepted (2026-12-20).
 
 **Current architecture:** [Issue agent, "The fix run"](../issue-agent.md#the-fix-run).
 

@@ -1,6 +1,6 @@
 # Spike — Can the fix run's session call a skill and start sub-agents through the key proxy
 
-**Status:** Open. Q1 to Q4 passed on 2026-12-19, inside the time-box of one day's work, and Q5's first step is written down. Q5's second step waits for the first real run after the build.
+**Status:** Resolved (2026-12-20) — YES; the session calls both skills through the key proxy in the sandbox, and the first real fix run cost 42 cents.
 
 <!--
 At resolution, update Status to one of:
@@ -105,5 +105,17 @@ The change was 62 lines in two files of a scratch repository: a small library wi
 - 2026-12-19: every request of every real session named `claude-sonnet-5-5`. None named a smaller model.
 - 2026-12-19: on that change the two skills together cost about 20 cents and took about a minute, so the session's limit of 50 minutes isn't in question there. What they cost on a real change is for the first real run to say. The spike's twenty real sessions, those of Q1 and Q2 among them, cost about 1.50 dollars between them, as Claude Code reports it at the end of each.
 
+### Q5, second step: the first real runs
+
+On 2026-12-20, on GitHub's runner, from `main`. The cost is what Claude Code reports at the end of the session, and the requests are the key proxy's count less the nine of the sandbox check.
+
+- Issue 88, a bug, run 50667330564: a fix run. The session took 5 minutes 32 seconds, 26 requests and 42 cents, and wrote 90 messages to its log. The log shows both skills ran, `/code-review` at `medium` by a sub-agent. The agent's account names four findings from the review, one of them mended with a test written first. It pushed four commits and the run opened pull request 130.
+- Issue 30, an enhancement, run 50657113798: a plan run, which calls neither skill. 1 minute 41 seconds, 11 requests, 35 cents and 57 messages. It wrote a plan and a decision record, and the run opened pull request 128.
+- Issue 27, an enhancement, run 50667577677: a plan run. 25 seconds, 7 requests, 7 cents and 25 messages. It judged the feature small and wrote its plan as an entry in an area doc. The run opened pull request 129.
+
+Every session ended inside a tenth of its 50 minutes, and the proxy refused no request.
+
 ## Outcome
+
+YES. A restricted session of the pinned Claude Code calls `/simplify` and, through one sub-agent, `/code-review` in the sandbox and through the key proxy, is held to those two skills by deny rules, and its log says which ran. Decision 0061 was written from Q1 to Q4 and accepted on 2026-12-20, once the first real runs had gone as it says. A real fix run with both skills cost 42 cents and took under six minutes, so neither the review's level nor the session's limit needed changing.
 
