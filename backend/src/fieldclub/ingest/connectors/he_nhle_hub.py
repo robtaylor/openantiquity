@@ -91,7 +91,7 @@ def join_parts(parts: list[RecordIn]) -> RecordIn:
         return parts[0]
     keyed = sorted(parts, key=lambda part: json.dumps(part.raw, sort_keys=True))
     dates = [part.source_updated_at for part in parts if part.source_updated_at is not None]
-    geom = shapely.normalize(shapely.unary_union([part.geom for part in parts]))
+    geom = shapely.normalize(shapely.unary_union([shapely.make_valid(part.geom) for part in parts]))
     return replace(keyed[0], geom=geom, source_updated_at=max(dates) if dates else None)
 
 

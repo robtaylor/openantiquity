@@ -10,12 +10,15 @@ import pytest
 import respx
 import shapely
 from geoalchemy2.shape import to_shape
+from shapely.geometry import Polygon
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from fieldclub.ingest import registry
 from fieldclub.ingest.adapters.common import Feature
+from fieldclub.ingest.base import RecordIn
 from fieldclub.ingest.connectors import he_nhle_hub
+from fieldclub.ingest.connectors.he_nhle_hub import join_parts
 from fieldclub.ingest.runner import run_connector
 from fieldclub.models import Record
 from tests.connectors.nhle.support import changed_copy, serve_export, worklist_entry
@@ -85,3 +88,14 @@ def test_the_order_of_the_rows_does_not_change_what_is_stored(
     run_connector(registry.get(KEY)())
     second = snapshot(db)
     assert first == second
+
+
+def test_a_part_with_a_self_crossing_ring_is_still_joined() -> None:
+    bow_tie = Polygon([(0, 0), (2, 2), (2, 0), (0, 2)])
+    far = Polygon([(5, 5), (6, 5), (6, 6)])
+    parts = [
+        RecordIn(external_id="a", name="A", geom=geom, raw={"n": i}) for i, geom in enumerate((bow_tie, far))
+    ]
+    joined = join_parts(parts)
+    assert joined.geom.is_valid
+    assert joined.geom.covers(far)
