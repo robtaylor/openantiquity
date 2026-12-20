@@ -43,6 +43,13 @@ def stored(db: Session) -> list[Record]:
     return list(db.scalars(select(Record).order_by(Record.external_id)).all())
 
 
+def snapshot(db: Session) -> list[tuple[Any, ...]]:
+    return [
+        (r.external_id, r.name, r.raw, r.source_updated_at, shapely.to_wkb(to_shape(r.geom)))
+        for r in stored(db)
+    ]
+
+
 @respx.mock
 def test_rows_sharing_an_id_are_one_record_whose_shape_holds_every_part(db: Session, tmp_path: Path) -> None:
     serve_parts(tmp_path)
@@ -65,10 +72,7 @@ def test_the_order_of_the_rows_does_not_change_what_is_stored(
 ) -> None:
     serve_parts(tmp_path)
     run_connector(registry.get(KEY)())
-    first = [
-        (r.external_id, r.name, r.raw, r.source_updated_at, shapely.to_wkb(to_shape(r.geom)))
-        for r in stored(db)
-    ]
+    first = snapshot(db)
 
     db.execute(delete(Record))
     db.commit()
@@ -78,11 +82,6 @@ def test_the_order_of_the_rows_does_not_change_what_is_stored(
         return iter(list(real(*args, **kwargs))[::-1])
 
     monkeypatch.setattr(he_nhle_hub, "read_vector", reversed_rows)
-    env_dir = tmp_path / "second"
-    monkeypatch.setenv("FIELDCLUB_VAR_DIR", str(env_dir))
     run_connector(registry.get(KEY)())
-    second = [
-        (r.external_id, r.name, r.raw, r.source_updated_at, shapely.to_wkb(to_shape(r.geom)))
-        for r in stored(db)
-    ]
+    second = snapshot(db)
     assert first == second
