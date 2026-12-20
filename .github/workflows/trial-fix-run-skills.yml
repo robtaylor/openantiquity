@@ -1,9 +1,11 @@
 # A trial for the spike "Can the fix run's session call a skill and start
 # sub-agents through the key proxy", on a branch of its own and never on
 # main. It runs the fix job's steps as far as `check`, as they are on this
-# branch, and then one scripted session of Claude Code in the same sandbox:
-# a stand-in for the API has it call two skills, start sub-agents and
-# report. No model answers. The job names no secret and no environment.
+# branch. Since step 5 of WS5 `check` itself plays the scripted session:
+# a stand-in for the API has it call a skill, be refused another, and start
+# a sub-agent that calls the review. No model answers. The job names no
+# secret and no environment. `infra/trial_skills.py` is the spike's earlier
+# script, kept for the record and no longer run.
 name: Trial of skills and sub-agents in the fix run's sandbox
 
 on:
@@ -106,12 +108,3 @@ jobs:
         id: check
         timeout-minutes: 10
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_runner.py" check
-
-      # The session's requests go through the fix run's own key proxy, with a
-      # made-up key, to a stand-in on this machine. Fails unless the session
-      # called both skills, was refused a third, started its sub-agents and
-      # reported, with one init message and nothing the proxy refuses or drops.
-      - name: Run a scripted session with skills and sub-agents
-        id: skills
-        timeout-minutes: 10
-        run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/trial_skills.py"
