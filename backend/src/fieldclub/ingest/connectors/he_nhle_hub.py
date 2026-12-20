@@ -13,11 +13,15 @@ to it. This module registers no connector of its own.
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
+
+import shapely
 
 from fieldclub.ingest.adapters import UpstreamFormatError, cache_dir
 from fieldclub.ingest.adapters.common import Feature, json_ready
@@ -76,6 +80,21 @@ def slug(text: str) -> str:
     return _SLUG.sub("-", text.lower()).strip("-")
 
 
+def join_parts(parts: list[RecordIn]) -> RecordIn:
+    """One record for the rows of one area.
+
+    Its shape is the normalised union of the parts' shapes. Its other fields
+    are those of the part whose `raw` JSON sorts first, and its update date is
+    the latest of the parts'. Parts that touch or overlap merge into one polygon.
+    """
+    if len(parts) == 1:
+        return parts[0]
+    keyed = sorted(parts, key=lambda part: json.dumps(part.raw, sort_keys=True))
+    dates = [part.source_updated_at for part in parts if part.source_updated_at is not None]
+    geom = shapely.normalize(shapely.unary_union([part.geom for part in parts]))
+    return replace(keyed[0], geom=geom, source_updated_at=max(dates) if dates else None)
+
+
 class NhleLayer(Connector):
     """One layer of an Open Data Hub GeoPackage export, one record per row.
 
@@ -98,6 +117,9 @@ class NhleLayer(Connector):
     extra_fields: ClassVar[tuple[str, ...]] = ()
     # An OGR SQL filter, for a layer where only some rows are wanted.
     where: ClassVar[str | None] = None
+    # True where the export gives one thing as several rows, a part in each, with one id.
+    # Their records are joined into one. Otherwise a repeated id stops the run.
+    parts_share_an_id: ClassVar[bool] = False
 
     @property
     def required_fields(self) -> tuple[str, ...]:
@@ -117,8 +139,12 @@ class NhleLayer(Connector):
                 f"geometry {info.get('geometry_type')}, missing {missing}."
             )
         self.prepare(path, info)
+        features = read_vector(path, where=self.where, bbox=bbox, info=info)
+        if self.parts_share_an_id:
+            yield from self.joined_parts(self.to_record(feature) for feature in features)
+            return
         seen: set[str] = set()
-        for feature in read_vector(path, where=self.where, bbox=bbox, info=info):
+        for feature in features:
             record = self.to_record(feature)
             if record.external_id in seen:
                 raise UpstreamFormatError(
@@ -126,6 +152,15 @@ class NhleLayer(Connector):
                 )
             seen.add(record.external_id)
             yield record
+
+    @staticmethod
+    def joined_parts(records: Iterable[RecordIn]) -> Iterator[RecordIn]:
+        """One record per id, in id order, so the order of the rows doesn't change what is stored."""
+        parts: dict[str, list[RecordIn]] = {}
+        for record in records:
+            parts.setdefault(record.external_id, []).append(record)
+        for external_id in sorted(parts):
+            yield join_parts(parts[external_id])
 
     def prepare(self, path: Path, info: dict[str, Any]) -> None:
         """Run before the rows are read, for a layer that needs the whole file to name a row."""
