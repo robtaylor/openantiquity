@@ -21,6 +21,7 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
+    free_port,
     init,
     load_script,
     load_workflow,
@@ -33,6 +34,7 @@ from tests.infra.support import (
 agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_api = load_script(REPO_ROOT / "infra" / "agent_api.py")
+agent_fetch = load_script(REPO_ROOT / "infra" / "agent_fetch.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
 # The check after the runner, which it imports by name.
 agent_check = load_script(REPO_ROOT / "infra" / "agent_check.py")
@@ -122,6 +124,52 @@ def unit(
     )
 
 
+# A stand-in for Smokescreen: `agent_fetch_support`'s stand-in proxy, listening where its arguments say,
+# forwarding to the sites its configuration names, answering 502 for one it calls unreachable and 407 for
+# any other address, as Smokescreen does for a name that doesn't resolve and for an address it denies.
+# It writes its arguments down and a line to standard error, and with `"listen": false` listens nowhere.
+# It runs until it is stopped.
+SMOKESCREEN = """
+import json, sys, threading
+sys.path.insert(0, {support!r})
+from agent_fetch_support import StandInProxy
+config = json.loads(open({config!r}).read())
+args = sys.argv[1:]
+with open({seen!r}, "a") as out:
+    out.write(json.dumps(args) + "\\n")
+print("##[error]smokescreen's own words", file=sys.stderr, flush=True)
+if config.get("listen", True):
+    at = (args[args.index("--listen-ip") + 1], int(args[args.index("--listen-port") + 1]))
+    proxy = StandInProxy(at)
+    proxy.sites.update(config.get("sites", {{}}))
+    proxy.unreachable.update(config.get("unreachable", []))
+    proxy.__enter__()
+threading.Event().wait()
+"""
+
+
+def fetcher_fixture(machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """The fetcher's two services here: the stand-in for Smokescreen at a port of 127.0.0.1 nothing
+    holds, in place of 127.0.0.2, and the real front, run with the test's own interpreter. The test
+    writes the stand-in's configuration with `config`, sites among it, and reads its arguments from
+    `seen`."""
+    monkeypatch.setattr(agent_runner, "SMOKESCREEN_ADDRESS", ("127.0.0.1", free_port()))
+    config = tmp_path / "smokescreen.json"
+    config.write_text("{}")
+    seen = tmp_path / "smokescreen-seen.jsonl"
+    stand_in = tmp_path / "smokescreen.py"
+    stand_in.write_text(
+        SMOKESCREEN.format(support=str(Path(__file__).resolve().parent), config=str(config), seen=str(seen))
+    )
+    machine.services[(agent_runner.SMOKESCREEN,)] = [PY, str(stand_in)]
+    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [
+        PY,
+        "-I",
+        str(REPO_ROOT / "infra" / "agent_fetch.py"),
+    ]
+    return {"config": config, "seen": seen}
+
+
 SLEEPER = """
 import signal, sys, time
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
@@ -138,17 +186,21 @@ def step_seconds(name: str) -> int:
 
 
 def units_seconds(machine: LocalMachine) -> int:
-    """The limits of every unit started, added up: the longest they can take when systemd keeps each to
-    its own. A unit that systemd lets outlive its limit is budgeted for only in the session's step, the
-    one that leaves a note. In another step GitHub ends the step then, and the comment says the fix job
-    failed."""
+    """The limits of every unit of the agent's started, added up: the longest they can take when systemd
+    keeps each to its own. A unit that systemd lets outlive its limit is budgeted for only in the
+    session's step, the one that leaves a note. In another step GitHub ends the step then, and the
+    comment says the fix job failed.
+
+    The fetcher's services run beside the agent's units, so their limits aren't added. A step that starts
+    the fetcher adds `agent_runner.FETCHER_WAITS_SECONDS`, the longest its starting and stopping take."""
+    agents = [unit for unit in machine.units if "DynamicUser=yes" not in unit.properties]
     limits = [
         int(each.removeprefix("RuntimeMaxSec="))
-        for unit in machine.units
+        for unit in agents
         for each in unit.properties
         if each.startswith("RuntimeMaxSec=")
     ]
-    assert len(limits) == len(machine.units), "every unit has a limit"
+    assert len(limits) == len(agents), "every unit has a limit"
     return sum(limits)
 
 

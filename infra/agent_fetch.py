@@ -2,6 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
+# ruff: noqa: T201 - a command-line tool: what it prints is its output
 """What the fix run's agent fetches the web through: a front that bounds what is asked.
 
 `Front` listens on 127.0.0.1 at a port the system picks, on the runner's side of the fix run's sandbox,
@@ -57,25 +58,47 @@ body's bytes read; and `refused`, None or the hop's line from `REASONS`. A reque
 such as a bad address, has no record. Every value but the numbers is the agent's or a stranger's text:
 each string is printable ASCII and at most `RECORD_TEXT_MAX` characters, so it can be printed in a log,
 but it is still to be quoted wherever it is shown. `hosts()` gives the hosts a site answered from, each
-once, in the order first seen.
+once, in the order first seen. `on_record`, when given, is handed each record as its hop ends.
 
-`infra/agent_runner.py` is to start this beside the key proxy. Standard library only.
+It has two commands, and reads no setting of the environment but the one `get` names:
+
+    python3 -I agent_fetch.py serve --proxy HOST:PORT
+    python3 -I agent_fetch.py get URL FILE
+
+`serve` is what `infra/agent_runner.py` starts as a service of its own. It starts a `Front` in front of
+the proxy at `HOST:PORT`, an IP address and a port, prints `{"port": N}` as one JSON line, then each record
+as one JSON line as soon as its hop ends, and ends with status 0 when its standard input ends. Nothing else
+goes to standard output.
+
+`get` is what the agent's command `web-fetch` runs. It asks the front at `AGENT_FETCH_URL`, which must be
+`http://127.0.0.1:PORT`, to fetch `URL`, writes the body as it came to `FILE`, and prints four lines,
+`status:`, `content-type:`, `url:` and `bytes:`. A refusal prints `refused: ` and the front's line to
+standard error and ends with status 1, and `FILE` isn't written. No front to reach, a bad
+`AGENT_FETCH_URL` or an answer that can't be read ends with status 2 and one line. It talks to the front
+alone, with `http.client`, so no proxy setting of the environment applies, and follows no redirect itself.
+
+Standard library only.
 """
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import http.client
 import io
 import ipaddress
+import json
+import os
 import re
 import socket
 import ssl
+import sys
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any, cast
 from urllib.parse import quote, unquote_to_bytes, urljoin, urlsplit
 
@@ -153,6 +176,40 @@ REASONS = (
     FAILED,
 )
 assert all(len(reason) <= RECORD_TEXT_MAX and not NOT_PRINTABLE.search(reason) for reason in REASONS)
+
+
+# A record's fields, in the order the front makes them.
+RECORD_FIELDS = ("fetch", "url", "host", "status", "bytes", "refused")
+
+
+def record_of(value: object) -> dict[str, Any] | None:
+    """`value` as a record the front makes, or None: the six fields, each of its type, every string
+    printable ASCII, and each within the front's own limits. The runner holds each line the front prints
+    to this."""
+    if not isinstance(value, dict) or set(value) != set(RECORD_FIELDS):
+        return None
+    record = cast(dict[str, Any], value)
+
+    def number(given: Any, low: int, high: int) -> bool:
+        return type(given) is int and low <= given <= high
+
+    def text(given: Any, longest: int) -> bool:
+        return isinstance(given, str) and 0 < len(given) <= longest and not NOT_PRINTABLE.search(given)
+
+    holds = (
+        number(record["fetch"], 1, FETCHES_MAX)
+        and text(record["url"], RECORD_TEXT_MAX)
+        and text(record["host"], HOST_MAX)
+        and (record["status"] is None or number(record["status"], 100, 999))
+        and number(record["bytes"], 0, FETCH_MAX_BYTES + CHUNK_BYTES)
+        and (record["refused"] is None or record["refused"] in REASONS)
+    )
+    return {field: record[field] for field in RECORD_FIELDS} if holds else None
+
+
+def hosts_of(records: list[dict[str, Any]]) -> list[str]:
+    """The hosts a site answered from, each once, in the order first seen."""
+    return list(dict.fromkeys(record["host"] for record in records if record["status"] is not None))
 
 
 class RefusedError(Exception):
@@ -387,6 +444,7 @@ class Front:
         connections_max: int = CONNECTIONS_MAX,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        on_record: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         assert user_agent, "the User-Agent is given"
         assert not NOT_PRINTABLE.search(user_agent), "the User-Agent is printable ASCII"
@@ -405,6 +463,7 @@ class Front:
         self.redirects_max = redirects_max
         self.clock = clock
         self.sleep = sleep
+        self.on_record = on_record
         self.records: list[dict[str, Any]] = []
         # The kind of each fault of the front's own, a class's name, at most `FAULTS_MAX`.
         self.faults: list[str] = []
@@ -450,7 +509,7 @@ class Front:
     def hosts(self) -> list[str]:
         """The hosts a site answered from, each once, in the order first seen."""
         with self.lock:
-            return list(dict.fromkeys(r["host"] for r in self.records if r["status"] is not None))
+            return hosts_of(self.records)
 
     def fetch(self, given: str) -> Fetched:
         """Fetch `given`, following its redirects, or raise `RefusedError`."""
@@ -468,14 +527,8 @@ class Front:
                 raise RefusedError(504, TOO_LATE)
             try:
                 for hop in range(self.redirects_max + 1):
-                    record: dict[str, Any] = {
-                        "fetch": number,
-                        "url": address.url,
-                        "host": address.host,
-                        "status": None,
-                        "bytes": 0,
-                        "refused": None,
-                    }
+                    values = (number, address.url, address.host, None, 0, None)
+                    record: dict[str, Any] = dict(zip(RECORD_FIELDS, values, strict=True))
                     try:
                         self.pace(address.host, watch)
                         answer = self.hop(address, watch, record)
@@ -495,6 +548,9 @@ class Front:
                     finally:
                         with self.lock:
                             self.records.append(record)
+                        # One fetch runs at a time, so records are handed on in their order.
+                        if self.on_record is not None:
+                            self.on_record(dict(record))
                 raise AssertionError("the loop returns or raises")
             finally:
                 self.turn.release()
@@ -712,3 +768,111 @@ class Front:
                 self.answer(200, headers, fetched.body)
 
         return Handler
+
+
+# --- the command line ------------------------------------------------------------------------------
+
+# Where `get` finds the front: on 127.0.0.1 alone, at a port.
+FRONT_VARIABLE = "AGENT_FETCH_URL"
+FRONT_URL = re.compile(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})")
+# How long `get` waits on the front, which ends every fetch by its deadline.
+GET_TIMEOUT_SECONDS = DEADLINE_SECONDS + 30
+BAD_FRONT_URL = f"{FRONT_VARIABLE} isn't the fetcher's address, http://127.0.0.1:PORT."
+NO_FRONT = "The fetcher couldn't be reached."
+BAD_ANSWER = "The fetcher's answer couldn't be read."
+
+
+def proxy_address(given: str) -> tuple[str, int]:
+    """`HOST:PORT` as an IP address and a port. The front looks up no name, so the proxy has none."""
+    host, colon, port = given.rpartition(":")
+    try:
+        literal = ipaddress.ip_address(host.removeprefix("[").removesuffix("]"))
+        number = int(port)
+    except ValueError:
+        raise argparse.ArgumentTypeError("the proxy is an IP address and a port") from None
+    if not colon or not port.isdigit() or not 1 <= number <= 65535:
+        raise argparse.ArgumentTypeError("the proxy is an IP address and a port")
+    return str(literal), number
+
+
+def serve(proxy: tuple[str, int]) -> int:
+    """Run a front until standard input ends, its port and then each record a JSON line on standard
+    output."""
+    lock = threading.Lock()
+
+    def say(line: dict[str, Any]) -> None:
+        # A runner that has gone has closed the pipe. Standard input's end then stops the front.
+        with lock, contextlib.suppress(OSError, ValueError):
+            sys.stdout.write(json.dumps(line, separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+
+    with Front(proxy, on_record=say) as front:
+        say({"port": front.port})
+        while sys.stdin.buffer.read(CHUNK_BYTES):
+            pass
+    return 0
+
+
+def get(url: str, file: str) -> int:
+    """Have the front fetch `url` and write the page to `file`."""
+    found = FRONT_URL.fullmatch(os.environ.get(FRONT_VARIABLE, ""))
+    if found is None or int(found[1]) > 65535:
+        print(BAD_FRONT_URL, file=sys.stderr)
+        return 2
+    try:
+        asked = quote(url, safe="")
+    except UnicodeEncodeError:
+        # An argument that isn't UTF-8 can't be sent on, and the front would refuse it.
+        print(f"refused: {BAD_ADDRESS}", file=sys.stderr)
+        return 1
+    connection = http.client.HTTPConnection("127.0.0.1", int(found[1]), timeout=GET_TIMEOUT_SECONDS)
+    try:
+        connection.request("GET", f"{PATH}?url={asked}")
+        reply = connection.getresponse()
+        body = reply.read()
+    except (OSError, http.client.HTTPException):
+        print(NO_FRONT, file=sys.stderr)
+        return 2
+    finally:
+        connection.close()
+    if reply.status != 200:
+        print(f"refused: {printable(body.decode('utf-8', 'replace'), RECORD_TEXT_MAX)}", file=sys.stderr)
+        return 1
+    status = reply.getheader("X-Fetched-Status", "")
+    fetched = reply.getheader("X-Fetched-Url", "")
+    if not (status.isascii() and status.isdigit()) or not fetched:
+        print(BAD_ANSWER, file=sys.stderr)
+        return 2
+    try:
+        Path(file).write_bytes(body)
+    except OSError:
+        print(f"The page couldn't be written to {file}.", file=sys.stderr)
+        return 2
+    content_type = reply.getheader("X-Fetched-Content-Type")
+    print(f"status: {status}")
+    print(f"content-type: {content_type}" if content_type else "content-type:")
+    print(f"url: {fetched}")
+    print(f"bytes: {len(body)}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="The fix run's web fetcher: its front, and the agent's command."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    serving = commands.add_parser(
+        "serve", help="run the front in front of the proxy until standard input ends"
+    )
+    serving.add_argument("--proxy", required=True, type=proxy_address, help="the proxy's IP address and port")
+    getting = commands.add_parser("get", help="have the front fetch URL and write the page to FILE")
+    getting.add_argument("url", metavar="URL")
+    getting.add_argument("file", metavar="FILE")
+    args = parser.parse_args(argv)
+    if args.command == "serve":
+        return serve(args.proxy)
+    return get(args.url, args.file)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

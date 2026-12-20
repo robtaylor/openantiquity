@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.infra.support import REPO_ROOT, load_script
+from tests.infra.support import REPO_ROOT, free_port, load_script
 
 agent_probe = load_script(REPO_ROOT / "infra" / "agent_probe.py")
 
@@ -180,8 +180,7 @@ def test_a_port_is_reached_only_when_it_accepts_a_connection() -> None:
     # A listener of the test's own, and a port nothing listens on: only these two are tried.
     with socket.create_server(("127.0.0.1", 0)) as listening:
         port = listening.getsockname()[1]
-        with socket.create_server(("127.0.0.1", 0)) as closing:
-            shut = closing.getsockname()[1]
+        shut = free_port()
         assert agent_probe.loopback_reached([port, shut]) == [port]
     assert agent_probe.loopback_reached(agent_probe.UNREADABLE) == agent_probe.UNREADABLE
 

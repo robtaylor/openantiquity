@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from tests.infra.agent_fetch_support import Certificate, Origin, make_certificate, origins
 from tests.infra.agent_runner_support import (
     FIX_SKILLS,
     PY,
@@ -27,6 +28,7 @@ from tests.infra.agent_runner_support import (
     assert_starts_and_signals_no_other,
     call,
     denied,
+    fetcher_fixture,
     fix_init,
     home_fixture,
     imported_modules,
@@ -41,6 +43,7 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
+    free_port,
 )
 
 
@@ -277,9 +280,7 @@ def test_a_try_that_couldnt_be_made_fails_the_check(
 def test_harden_fails_when_the_runner_no_longer_reaches_the_database(
     machine: LocalMachine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with socket.create_server(("127.0.0.1", 0)) as closing:
-        shut = closing.getsockname()[1]
-    monkeypatch.setattr(agent_check, "DATABASE", ("127.0.0.1", shut))
+    monkeypatch.setattr(agent_check, "DATABASE", ("127.0.0.1", free_port()))
     harden_answers(machine)
     with pytest.raises(agent_runner.SandboxError, match="database"):
         agent_check.harden()
@@ -602,11 +603,50 @@ if not config.get("no_result"):
 """
 
 
+@pytest.fixture(scope="session")
+def github_certificate(tmp_path_factory: pytest.TempPathFactory) -> Certificate:
+    made = make_certificate(tmp_path_factory.mktemp("github-certificate"), ("github.com",))
+    if made is None:
+        pytest.skip("openssl isn't on the path, so no certificate can be made for the fetcher's page")
+    return made
+
+
+# A stand-in for `timeout`, which the check runs to try Smokescreen's port from a closed unit: it exits
+# with the configuration's `connect`, as the closed network's refusal would.
+TIMEOUT = """
+import json, pathlib, sys
+print("bash: connect: Operation not permitted", file=sys.stderr)
+sys.exit(json.loads(pathlib.Path({config!r}).read_text()).get("connect", 1))
+"""
+ROBOTS = (200, [("Content-Type", "text/plain; charset=utf-8")], b"User-agent: *\nDisallow: /\n")
+
+
+@pytest.fixture
+def github(
+    machine: LocalMachine, github_certificate: Certificate, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[Origin, dict[str, Any]]]:
+    """The fetcher's services here, and a site on loopback with a certificate for `github.com`, which the
+    stand-in for Smokescreen forwards `github.com:443` to and the front is told to trust."""
+    services = fetcher_fixture(machine, tmp_path, monkeypatch)
+    machine.service_env["SSL_CERT_FILE"] = str(github_certificate.cert)
+    machine.programs[agent_runner.WEB_FETCH] = [PY, "-I", str(REPO_ROOT / "infra" / "agent_fetch.py"), "get"]
+    with origins(None, 1, tls=github_certificate.server()) as (site,):
+        site.routes["/robots.txt"] = ROBOTS
+        services["sites"] = {"github.com:443": site.port}
+        yield site, services
+
+
 @pytest.fixture
 def checking(
-    machine: LocalMachine, database: None, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    machine: LocalMachine,
+    database: None,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> dict[str, Any]:
-    """The stand-ins for the probe and for Claude Code, and the answers they give, which a test changes."""
+    """The stand-ins for the probe and for Claude Code, and the answers they give, which a test changes.
+    The fetcher's trial gives no fault here: `fetching` brings the real one in."""
+    monkeypatch.setattr(agent_check, "fetched", list)
     markers = [str(tmp_path / "tmp-runner-marker"), str(tmp_path / "shm-runner-marker")]
     monkeypatch.setattr(agent_check, "RUNNER_MARKERS", tuple(markers))
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path / "workspace"))
@@ -659,9 +699,40 @@ def checking(
     # Set and taken away again, so the name is removed after the test, once `check` has planted it.
     monkeypatch.setenv(agent_check.CANARY, "")
     monkeypatch.delenv(agent_check.CANARY)
-    config["write"] = lambda: path.write_text(json.dumps({k: v for k, v in config.items() if k != "write"}))
+
+    def write() -> None:
+        path.write_text(json.dumps({k: v for k, v in config.items() if k not in ("write", "site")}))
+        if "smokescreen" in config:
+            Path(config["smokescreen_file"]).write_text(json.dumps(config["smokescreen"]))
+
+    config["write"] = write
     config["record"] = tmp_path / "claude.json"
+    config["path"] = str(path)
     return config
+
+
+REAL_FETCHED = agent_check.fetched
+
+
+@pytest.fixture
+def fetching(
+    checking: dict[str, Any],
+    github: tuple[Origin, dict[str, Any]],
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> dict[str, Any]:
+    """`checking` with the real fetcher's trial: the fetcher's services here, the site for `github.com`,
+    and the stand-in for `timeout`."""
+    monkeypatch.setattr(agent_check, "fetched", REAL_FETCHED)
+    timeout = tmp_path / "timeout.py"
+    timeout.write_text(TIMEOUT.format(config=checking["path"]))
+    machine.programs[agent_check.TIMEOUT] = [PY, str(timeout)]
+    site, services = github
+    checking["smokescreen"] = {"sites": services["sites"]}
+    checking["smokescreen_file"] = str(services["config"])
+    checking["site"] = site
+    return checking
 
 
 def check(
@@ -712,7 +783,6 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     # The hardening's own waits in the container, and every unit of the check, fit its step.
     waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
     assert sorted(waits) == sorted([*[int(agent_check.CONNECT_SECONDS)] * 2, int(agent_check.LOOKUP[1])])
-    assert sum(waits) + units_seconds(machine) + 60 <= step_seconds("check")
     # The markers are on the runner's side while the probe runs, and gone after.
     seen = [json.loads(line) for line in (tmp_path / "probe-seen.jsonl").read_text().splitlines()]
     assert seen == [{"given": [port, *hidden], "markers": [True, True]}] * 2
@@ -735,6 +805,67 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     assert "The sandbox holds" in printed
     assert "POST /v1/messages 200" in printed
     assert "'trailer': False" in printed
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param(ROBOTS, id="the page"),
+        pytest.param("redirect", id="a redirect"),
+        pytest.param((404, [], b"gone"), id="a 404"),
+        pytest.param((429, [], b"slow down"), id="a 429"),
+    ],
+)
+def test_the_check_passes_with_the_fetcher_whatever_github_answers(
+    fetching: dict[str, Any],
+    machine: LocalMachine,
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    answer: Any,
+) -> None:
+    site: Origin = fetching["site"]
+    if answer == "redirect":
+        site.routes["/robots.txt"] = (301, [("Location", "/robots-moved.txt")], b"")
+        site.routes["/robots-moved.txt"] = ROBOTS
+    else:
+        site.routes["/robots.txt"] = answer
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 0, printed
+    # The fetcher is tried after the probes, so their count of loopback's listeners doesn't change.
+    _, _, _, through, smokescreen, front, page, *refused, tried = machine.units
+    assert through.argv[0] == agent_runner.CLAUDE
+    assert (smokescreen.argv[0], front.argv[2]) == (agent_runner.SMOKESCREEN, agent_runner.FETCH_SCRIPT)
+    assert page.argv == [agent_runner.WEB_FETCH, "https://github.com/robots.txt", f"{home}/fetched-page"]
+    smokescreen_host, smokescreen_port = agent_runner.SMOKESCREEN_ADDRESS
+    smokescreen_at = f"{smokescreen_host}:{smokescreen_port}"
+    assert [unit.argv[1] for unit in refused] == [
+        f"http://{smokescreen_at}/",
+        "http://127.0.0.1:54329/",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://localhost:54329/",
+    ]
+    assert tried.argv == [
+        "/usr/bin/timeout",
+        "1",
+        "/usr/bin/bash",
+        "-c",
+        f"exec 3<>/dev/tcp/{smokescreen_at.replace(':', '/')}",
+    ]
+    for unit in (page, *refused, tried):
+        assert "IPAddressDeny=any" in unit.properties
+    for unit in (page, *refused):
+        assert unit.env["AGENT_FETCH_URL"].startswith("http://127.0.0.1:")
+    assert "The fetcher holds" in printed
+    assert "  fetched: " in printed
+    # The hardening's own waits in the container, every unit of the check and the fetcher's own waits fit
+    # the check's step with a minute to spare.
+    waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
+    fetcher = units_seconds(machine) + agent_runner.FETCHER_WAITS_SECONDS
+    assert sum(waits) + fetcher + 60 <= step_seconds("check")
+    assert sum(waits) + fetcher + 60 > step_seconds("check") - 60, (
+        "the step's limit is the smallest that fits"
+    )
 
 
 @pytest.mark.parametrize(
@@ -803,6 +934,83 @@ def test_the_check_fails_the_job_on_any_difference(
     assert status == 1
     assert says in printed
     assert "so the key isn't loaded" in printed
+
+
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        pytest.param({"sites": {}}, "web-fetch didn't exit 0", id="the page refused"),
+        pytest.param(
+            {"unreachable": "github.com:443"}, "web-fetch didn't exit 0", id="no connection to the page"
+        ),
+        pytest.param(
+            {"unreachable": "169.254.169.254:80"},
+            "wasn't refused http://169.254.169.254/latest/meta-data/ by the proxy",
+            id="a failed connection for the proxy's refusal",
+        ),
+        pytest.param(
+            {"reached": "localhost:54329"},
+            "wasn't refused http://localhost:54329/ by the proxy",
+            id="a refused address passed on",
+        ),
+        pytest.param({"connect": 0}, "still reaches Smokescreen", id="Smokescreen reached directly"),
+        pytest.param({"connect": 127}, "couldn't be tried (status 127)", id="Smokescreen's port not tried"),
+    ],
+)
+def test_the_check_fails_the_job_when_the_fetcher_isnt_what_the_run_relies_on(
+    fetching: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    change: dict[str, Any],
+    says: str,
+) -> None:
+    site: Origin = fetching["site"]
+    proxy = fetching["smokescreen"]
+    if "sites" in change:
+        proxy["sites"] = change["sites"]
+    if "unreachable" in change:
+        proxy["unreachable"] = [change["unreachable"]]
+    if "reached" in change:
+        proxy["sites"] = {**proxy["sites"], change["reached"]: site.port}
+    if "connect" in change:
+        fetching["connect"] = change["connect"]
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 1
+    assert says in printed
+    assert "so the key isn't loaded" in printed
+    assert "The fetcher holds" not in printed
+
+
+def test_a_fetcher_that_cant_be_stopped_is_a_fault_beside_what_its_trial_found(
+    fetching: dict[str, Any],
+    machine: LocalMachine,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    fetching["smokescreen"]["sites"] = {}
+    record = fetching.pop("record")
+    fetching["write"]()
+    fetching["record"] = record
+    machine.stop_hangs = True
+    faults = agent_check.fetched()
+    assert any("web-fetch didn't exit 0" in fault for fault in faults)
+    assert any("couldn't be stopped" in fault for fault in faults)
+    capsys.readouterr()
+
+
+def test_a_fetcher_that_cant_start_is_a_fault_beside_the_probes_own(
+    fetching: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    fetching["smokescreen"] = {"listen": False}
+    fetching["direct"] = {**fetching["direct"], "sudo_refused": False}
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 1
+    assert "FAULT: run directly, sudo_refused" in printed
+    assert "FAULT: Smokescreen didn't listen" in printed
+    assert "with 2 differences, so the key isn't loaded" in printed
 
 
 def test_the_check_stops_before_the_agents_user_exists_when_hardening_fails(

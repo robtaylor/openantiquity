@@ -139,16 +139,16 @@ class ProxyAsked:
 
 
 class StandInProxy:
-    """An HTTP proxy that takes an absolute-URI GET or a CONNECT, and forwards only to `sites`, which
-    maps `name:port` to a loopback port. It answers 407 for any other address, as Smokescreen does for one
-    it denies, and for an address in `refused`, and 502 for an address in `unreachable`, as Smokescreen
-    does for a name that doesn't resolve; both carry Smokescreen's `X-Smokescreen-Error` and a body that
-    must never reach the agent. `refuse_connect` answers every CONNECT with a 403.
-    `stall` holds a request for an address in it until the test ends, and sets `stalled` when it does.
-    `asked` records each request,
-    and `outbound_ports` the local port of each connection it opened to an origin."""
+    """An HTTP proxy at `address`, on loopback, that takes an absolute-URI GET or a CONNECT, and forwards
+    only to `sites`, which maps `name:port` to a loopback port. It answers 407 for any other address, as
+    Smokescreen does for one it denies, and for an address in `refused`, and 502 for an address in
+    `unreachable`, as Smokescreen does for a name that doesn't resolve; both carry Smokescreen's
+    `X-Smokescreen-Error` and a body that must never reach the agent. `refuse_connect` answers every
+    CONNECT with a 403. `stall` holds a request for an address in it until the test ends, and sets
+    `stalled` when it does. `asked` records each request, and `outbound_ports` the local port of each
+    connection it opened to an origin."""
 
-    def __init__(self) -> None:
+    def __init__(self, address: tuple[str, int] = ("127.0.0.1", 0)) -> None:
         self.sites: dict[str, int] = {}
         self.refused: set[str] = set()
         self.unreachable: set[str] = set()
@@ -167,11 +167,12 @@ class StandInProxy:
             def handle(self) -> None:
                 proxy.serve(self.connection, self.rfile)
 
-        self.server = QuietTCPServer(("127.0.0.1", 0), Handler)
+        self.server = QuietTCPServer(address, Handler)
 
     @property
     def address(self) -> tuple[str, int]:
-        return ("127.0.0.1", self.server.server_address[1])
+        host, port = self.server.server_address[:2]
+        return (str(host), port)
 
     def __enter__(self) -> StandInProxy:
         threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
@@ -250,7 +251,7 @@ def copy(source: Any, sink: socket.socket) -> None:
 
 @dataclass(frozen=True)
 class Certificate:
-    """A throwaway self-signed certificate for `origin.test` and `other.test`, made at test time."""
+    """A throwaway self-signed certificate for the names it was made for, made at test time."""
 
     cert: Path
     key: Path
@@ -264,8 +265,10 @@ class Certificate:
         return ssl.create_default_context(cafile=str(self.cert))
 
 
-def make_certificate(folder: Path) -> Certificate | None:
-    """None when `openssl` isn't on the path."""
+def make_certificate(
+    folder: Path, names: tuple[str, ...] = ("origin.test", "other.test")
+) -> Certificate | None:
+    """A certificate for `names`, the first its common name, or None when `openssl` isn't on the path."""
     openssl = shutil.which("openssl")
     if openssl is None:
         return None
@@ -287,9 +290,9 @@ def make_certificate(folder: Path) -> Certificate | None:
             "-days",
             "1",
             "-subj",
-            "/CN=origin.test",
+            f"/CN={names[0]}",
             "-addext",
-            "subjectAltName=DNS:origin.test,DNS:other.test",
+            "subjectAltName=" + ",".join(f"DNS:{name}" for name in names),
         ],
         check=True,
         capture_output=True,
@@ -355,7 +358,11 @@ def ask_raw(port: int, target: bytes) -> Answer:
 
 
 @contextmanager
-def origins(proxy: StandInProxy, count: int, tls: ssl.SSLContext | None = None) -> Iterator[list[Origin]]:
+def origins(
+    proxy: StandInProxy | None, count: int, tls: ssl.SSLContext | None = None
+) -> Iterator[list[Origin]]:
+    """`count` origins on loopback. With no proxy, as when the proxy runs in another process, none of
+    their requests is marked as the proxy's."""
     started = [Origin(proxy=proxy, tls=tls).start() for _ in range(count)]
     try:
         yield started

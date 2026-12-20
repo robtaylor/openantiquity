@@ -7,7 +7,8 @@ log, which `logged_calls` reads back.
 `agent_runner.py` names its commands by full path, so a stand-in on `PATH` can't
 take their place. It starts every process through one function, `start`, and
 `LocalMachine` takes that function's place: it runs a unit's command here, as
-this user, and answers `sudo`, `systemctl` and `pgrep` itself. Every test that
+this user, a service of the fetcher's among them, and answers `sudo`,
+`systemctl` and `pgrep` itself. Every test that
 reaches `start` goes through `local_machine`, so no test runs a real `sudo`.
 """
 
@@ -21,6 +22,7 @@ import math
 import os
 import re
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -48,6 +50,12 @@ def init(**changes: Any) -> dict[str, Any]:
         "permissionMode": "default",
         **changes,
     }
+
+
+def free_port() -> int:
+    """A port on 127.0.0.1 that nothing listens on now."""
+    with socket.create_server(("127.0.0.1", 0)) as listening:
+        return int(listening.getsockname()[1])
 
 
 def install_stand_in(bin_dir: Path, name: str, source: str) -> Path:
@@ -555,6 +563,14 @@ class LocalMachine:
     runner: Any
     home: Path
     programs: dict[str, list[str]] = field(default_factory=dict)
+    # Commands the runner's side starts itself, such as `curl`, each run as the local command given,
+    # with the call's own arguments after it.
+    runner_programs: dict[str, list[str]] = field(default_factory=dict)
+    # The fetcher's services, the units with a user systemd makes: each command that starts with a key
+    # runs the local command given in its place, with the rest of the unit's arguments after it, and the
+    # unit's environment and `service_env`. Any other service fails the test.
+    services: dict[tuple[str, ...], list[str]] = field(default_factory=dict)
+    service_env: dict[str, str] = field(default_factory=dict)
     answers: dict[str, tuple[int, str]] = field(default_factory=dict)
     # What `pgrep -u agent` lists: the agent's processes left alive.
     left: list[str] = field(default_factory=list)
@@ -589,16 +605,19 @@ class LocalMachine:
             listed = "".join(f"{name} loaded active running A unit\n" for name in self.lingering)
             return self.answer(0, listed)
         if argv[:3] == [runner.SUDO, runner.SYSTEMCTL, "stop"]:
-            self.stopped.append(argv[3])
-            if argv[3] in self.lingering:
-                self.lingering.remove(argv[3])
-                if not self.lingering and self.goes_after == 0:
-                    self.left = []
+            assert argv[3:], "a stop names a unit"
+            self.stopped += argv[3:]
+            for name in argv[3:]:
+                if name in self.lingering:
+                    self.lingering.remove(name)
+                    if not self.lingering and self.goes_after == 0:
+                        self.left = []
             if self.stop_hangs:
                 return self.local([sys.executable, "-c", "import time; time.sleep(30)"])
-            stopping = self.started.get(argv[3])
-            if stopping is not None and stopping.poll() is None:
-                stopping.terminate()
+            for name in argv[3:]:
+                stopping = self.started.get(name)
+                if stopping is not None and stopping.poll() is None:
+                    stopping.terminate()
             return self.answer(0, "")
         if argv[0] == runner.PGREP:
             # As procps does: 2 for a user it doesn't know, 1 for no process, 0 with the list.
@@ -610,6 +629,8 @@ class LocalMachine:
                 if not self.goes_after:
                     self.left = []
             return self.answer(0 if listed else 1, listed)
+        if argv[0] in self.runner_programs:
+            return self.local([*self.runner_programs[argv[0]], *argv[1:]])
         program = argv[1] if argv[0] == runner.SUDO and len(argv) > 1 else argv[0]
         for name in (" ".join(argv), program):
             if name in self.answers:
@@ -629,12 +650,15 @@ class LocalMachine:
         unit = Unit(
             named["unit"],
             command,
-            named["working-directory"],
+            named.get("working-directory", ""),
             env,
             properties,
             frozenset(os.environ),
         )
         self.units.append(unit)
+        if "DynamicUser=yes" in properties:
+            assert "uid" not in named, "a service runs as a user systemd makes for it"
+            return self.service(unit)
         if command[0] in self.programs:
             local = [*self.programs[command[0]], *command[1:]]
         elif Path(command[0]).name.startswith("python") and command[0] != sys.executable:
@@ -651,6 +675,18 @@ class LocalMachine:
             assert found, f"no local command stands in for {command[0]}"
             local = [found, *command[1:]]
         process = self.local(local, cwd=unit.cwd, env={"HOME": str(self.home), "USER": "agent", **env})
+        self.started[unit.name] = process
+        return process
+
+    def service(self, unit: Unit) -> subprocess.Popen[bytes]:
+        """A service of the fetcher's, run as the local command `services` gives for it."""
+        found = [
+            [*given, *unit.argv[len(prefix) :]]
+            for prefix, given in self.services.items()
+            if tuple(unit.argv[: len(prefix)]) == prefix
+        ]
+        assert len(found) == 1, f"no one local command stands in for the service {unit.argv}"
+        process = self.local(found[0], env={**unit.env, **self.service_env})
         self.started[unit.name] = process
         return process
 

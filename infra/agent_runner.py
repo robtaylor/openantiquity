@@ -18,8 +18,9 @@
 what its work is held to, the prompt among it, is in `infra/agent_rules.py`. The check of
 the sandbox is in `infra/agent_check.py`.
 
-- `tools` puts `uv`, `node`, pnpm, Claude Code and the open network's resolver settings in
-  `/opt/agent-tools`, owned by root, and checks the versions of pnpm and Claude Code.
+- `tools` puts `uv`, `node`, pnpm, Claude Code, the open network's resolver settings, Smokescreen,
+  the fetcher's front and the agent's `web-fetch` in `/opt/agent-tools`, owned by root, and checks the
+  versions of pnpm and Claude Code.
 - `clone` has the agent clone the repository at `SHA` into its home, with no token.
 - `install` runs the suites' installs as the agent.
 - `session` holds the key in a proxy on this side and runs Claude Code in the sandbox,
@@ -39,24 +40,33 @@ output captured. Standard library only.
 from __future__ import annotations
 
 import argparse
+import collections
+import contextlib
+import hashlib
+import io
+import ipaddress
 import itertools
 import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import tarfile
 import threading
 import time
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO
 
+HERE = Path(__file__).resolve().parent
 # The copies beside this file are the ones imported, whatever the working folder holds.
-if str(Path(__file__).resolve().parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 import agent_api
+import agent_fetch
 import agent_issue
 from agent_issue import AgentIssueError
 from agent_rules import (
@@ -100,6 +110,8 @@ INSTALL = "/usr/bin/install"
 ENV = "/usr/bin/env"
 CHOWN = "/usr/bin/chown"
 CHMOD = "/usr/bin/chmod"
+CURL = "/usr/bin/curl"
+PYTHON = "/usr/bin/python3"
 CLAUDE = f"{TOOLS_BIN}/claude"
 UV = f"{TOOLS_BIN}/uv"
 PNPM = f"{TOOLS_BIN}/pnpm"
@@ -107,6 +119,23 @@ PNPM = f"{TOOLS_BIN}/pnpm"
 CLAUDE_CODE_VERSION = "2.1.337"
 PNPM_VERSION = "12.16.1"
 CLAUDE_CODE_PACKAGE = "@anthropic-ai/claude-code"
+# Stripe's Smokescreen, the fetcher's proxy: the release the spike ran on GitHub's runner, pinned by the
+# SHA-256 of its archive, and where it listens, which a closed unit can't reach.
+SMOKESCREEN_VERSION = "1.0.1"
+SMOKESCREEN_SHA256 = "6021eda5f2c95e37c7fc1966debccf3714f8740e2784ed9e9d0087b21a0ccf06"
+SMOKESCREEN_RELEASE = f"smokescreen_v{SMOKESCREEN_VERSION}_linux_amd64"
+SMOKESCREEN_URL = (
+    f"https://github.com/stripe/smokescreen/releases/download/v{SMOKESCREEN_VERSION}/"
+    f"{SMOKESCREEN_RELEASE}.tar.gz"
+)
+# The binary's name in the archive, which holds a folder with a licence and a readme beside it.
+SMOKESCREEN_MEMBER = f"{SMOKESCREEN_RELEASE}/smokescreen"
+SMOKESCREEN_ADDRESS = ("127.0.0.2", 4750)
+SMOKESCREEN = f"{TOOLS_BIN}/smokescreen"
+# The front, copied from beside this file, and the agent's command that asks it for a page.
+FETCH_SCRIPT = f"{TOOLS_DIR}/lib/agent_fetch.py"
+WEB_FETCH = f"{TOOLS_BIN}/web-fetch"
+WEB_FETCH_SCRIPT = f'#!/bin/sh\nexec {PYTHON} -I {FETCH_SCRIPT} get "$@"\n'
 # `main` as the agent's clone has it, and the branch the agent works on there.
 MAIN_BRANCH = BASE_BRANCH
 MAIN_REF = f"origin/{MAIN_BRANCH}"
@@ -392,6 +421,19 @@ def unit_argv(
     assert argv[0].startswith("/"), "a unit's command is named by its full path"
     assert cwd == AGENT_HOME or cwd.startswith(AGENT_HOME + "/"), "a unit starts in the agent's home"
     properties = (*SANDBOX, *NETWORK[network], f"RuntimeMaxSec={limit}")
+    agents = (f"--uid={AGENT}", f"--gid={AGENT}", f"--working-directory={cwd}")
+    return systemd_run(name, argv, (*ENVIRONMENT, *env), properties, agents)
+
+
+def systemd_run(
+    name: str,
+    argv: list[str],
+    env: Iterable[tuple[str, str]],
+    properties: Iterable[str],
+    extra: Iterable[str] = (),
+) -> list[str]:
+    """`sudo systemd-run` for the unit `name`: piped, waited for and collected, with `extra` options, the
+    environment `env` and `properties`, running `argv`."""
     return [
         SUDO,
         SYSTEMD_RUN,
@@ -400,10 +442,8 @@ def unit_argv(
         "--collect",
         "--quiet",
         f"--unit={name}",
-        f"--uid={AGENT}",
-        f"--gid={AGENT}",
-        f"--working-directory={cwd}",
-        *(f"--setenv={key}={value}" for key, value in (*ENVIRONMENT, *env)),
+        *extra,
+        *(f"--setenv={key}={value}" for key, value in env),
         *(part for one in properties for part in ("-p", one)),
         "--",
         *argv,
@@ -445,13 +485,31 @@ def agents_processes() -> list[str]:
     return found.stdout.split()
 
 
-def stop(name: str) -> None:
-    """Ask systemd to stop a unit by name, and wait for it, since this side has no right to signal `sudo`."""
-    stopping = start([SUDO, SYSTEMCTL, "stop", name])
+def unit_name() -> str:
+    """A new unit's name, which `UNIT_NAME` matches, so `pack` stops one left running."""
+    return f"agent-fix-{os.getpid()}-{next(numbers)}"
+
+
+def stop(*names: str, wait: float | None = None) -> None:
+    """Ask systemd to stop units by name, and wait for it, `wait` seconds or `STOP_WAIT_SECONDS`, since this
+    side has no right to signal `sudo`."""
+    assert names, "a stop names a unit"
+    stopping = start([SUDO, SYSTEMCTL, "stop", *names])
     try:
-        stopping.communicate(timeout=STOP_WAIT_SECONDS)
+        stopping.communicate(timeout=STOP_WAIT_SECONDS if wait is None else wait)
     except subprocess.TimeoutExpired:
-        raise SandboxError(f"The unit {name} outlived its limit and couldn't be stopped by name.") from None
+        raise SandboxError(
+            f"The unit {' and '.join(names)} outlived its limit and couldn't be stopped by name."
+        ) from None
+
+
+def joined(threads: Iterable[threading.Thread], seconds: float) -> bool:
+    """Wait for `threads`, all within one deadline `seconds` away. Says whether every one ended."""
+    threads = list(threads)
+    until = time.monotonic() + seconds
+    for thread in threads:
+        thread.join(timeout=max(0.0, until - time.monotonic()))
+    return not any(thread.is_alive() for thread in threads)
 
 
 def drain(source: BinaryIO, sink: BinaryIO | None, kept: list[bytes], cap: int, cut: threading.Event) -> None:
@@ -486,7 +544,7 @@ def boxed(
     megabyte. Whatever they hold is the agent's: quote it before printing it. When systemd's own limit
     doesn't end the unit, it is stopped by name, since this side has no right to signal `sudo`.
     """
-    name = f"agent-fix-{os.getpid()}-{next(numbers)}"
+    name = unit_name()
     began = time.monotonic()
     unit = start(unit_argv(name, argv, network=network, cwd=cwd or AGENT_HOME, limit=limit, env=env))
     assert unit.stdin
@@ -526,10 +584,7 @@ def boxed(
                     f"The unit {name} outlived its limit and couldn't be stopped by name."
                 ) from None
         # One wait for all three, so the longest this function can take past the limit is a known sum.
-        until = time.monotonic() + STOP_WAIT_SECONDS
-        for thread in threads:
-            thread.join(timeout=max(0.0, until - time.monotonic()))
-        if any(thread.is_alive() for thread in threads):
+        if not joined(threads, STOP_WAIT_SECONDS):
             raise SandboxError(f"The unit {name} ended but something still holds its output open.")
     finally:
         if sink:
@@ -578,9 +633,12 @@ def deliver(data: bytes, target: str) -> None:
 # --- tools -----------------------------------------------------------------------------------------
 
 
-def tools_commands(uv: str, node: str, npm: str, resolver: str) -> list[tuple[list[str], str | None]]:
-    """Put the tools, and the open network's resolver settings from the file `resolver`, where the agent
-    can read them and only root can change them: each command, and the folder it runs in.
+def tools_commands(
+    uv: str, node: str, npm: str, resolver: str, smokescreen: str, web_fetch: str
+) -> list[tuple[list[str], str | None]]:
+    """Put the tools, the open network's resolver settings from the file `resolver`, Smokescreen's binary
+    from `smokescreen`, the front beside this file and the agent's command from `web_fetch`, where the
+    agent can read them and only root can change them: each command, and the folder it runs in.
 
     npm runs with `--ignore-scripts`. Claude Code's and pnpm's packages each need their own install
     script, which puts the native binary over a placeholder, so those two are run by name and no other.
@@ -589,8 +647,9 @@ def tools_commands(uv: str, node: str, npm: str, resolver: str) -> list[tuple[li
     modules = f"{TOOLS_DIR}/lib/node_modules"
     path = f"PATH={TOOLS_BIN}:/usr/bin:/bin"
     owned = ["-o", "root", "-g", "root", "-m", "0755"]
+    readable = ["-o", "root", "-g", "root", "-m", "0644"]
     return [
-        ([SUDO, INSTALL, "-d", *owned, TOOLS_DIR, TOOLS_BIN], None),
+        ([SUDO, INSTALL, "-d", *owned, TOOLS_DIR, TOOLS_BIN, f"{TOOLS_DIR}/lib"], None),
         ([SUDO, INSTALL, *owned, uv, f"{TOOLS_BIN}/uv"], None),
         ([SUDO, INSTALL, *owned, node, f"{TOOLS_BIN}/node"], None),
         (
@@ -613,10 +672,57 @@ def tools_commands(uv: str, node: str, npm: str, resolver: str) -> list[tuple[li
         ),
         ([SUDO, f"{TOOLS_BIN}/node", f"{modules}/{CLAUDE_CODE_PACKAGE}/install.cjs"], None),
         ([SUDO, ENV, path, f"{TOOLS_BIN}/node", f"{modules}/pnpm/install.js"], f"{modules}/pnpm"),
-        ([SUDO, INSTALL, "-o", "root", "-g", "root", "-m", "0644", resolver, RESOLVER_FILE], None),
+        ([SUDO, INSTALL, *readable, resolver, RESOLVER_FILE], None),
+        ([SUDO, INSTALL, *owned, smokescreen, SMOKESCREEN], None),
+        ([SUDO, INSTALL, *readable, str(HERE / "agent_fetch.py"), FETCH_SCRIPT], None),
+        ([SUDO, INSTALL, *owned, web_fetch, WEB_FETCH], None),
         ([SUDO, CHOWN, "-R", "root:root", TOOLS_DIR], None),
         ([SUDO, CHMOD, "-R", "go-w", TOOLS_DIR], None),
     ]
+
+
+def smokescreen_from(folder: Path) -> Path:
+    """Download Smokescreen's release into `folder` and write its binary there, once the archive's SHA-256
+    is the one this file holds. The binary's bytes alone leave the archive, read from the one regular file
+    named `SMOKESCREEN_MEMBER`: nothing is unpacked, so no path or link the archive names is followed."""
+    archive = folder / "smokescreen.tar.gz"
+    run(
+        [
+            CURL,
+            # First, so curl reads no settings file of the runner's.
+            "--disable",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--max-time",
+            "120",
+            "--output",
+            str(archive),
+            SMOKESCREEN_URL,
+        ]
+    )
+    packed = archive.read_bytes()
+    digest = hashlib.sha256(packed).hexdigest()
+    if digest != SMOKESCREEN_SHA256:
+        raise SandboxError(
+            f"Smokescreen's archive has the SHA-256 {digest}, not {SMOKESCREEN_SHA256}, so it isn't installed."
+        )
+    # Opened from the bytes the digest was taken of, not from the file again.
+    with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as release:
+        try:
+            member = release.getmember(SMOKESCREEN_MEMBER)
+        except KeyError:
+            member = None
+        held = release.extractfile(member) if member is not None and member.isreg() else None
+        if held is None:
+            raise SandboxError(
+                f"Smokescreen's archive doesn't hold one regular file named {SMOKESCREEN_MEMBER}, so it "
+                "isn't installed."
+            )
+        binary = folder / "smokescreen"
+        binary.write_bytes(held.read())
+    return binary
 
 
 def found(name: str) -> str:
@@ -634,17 +740,301 @@ def version_holds(done: subprocess.CompletedProcess[str], want: str) -> bool:
 
 
 def tools() -> None:
-    resolver = agent_issue.runner_temp() / "agent-resolv.conf"
+    temp = agent_issue.runner_temp()
+    resolver = temp / "agent-resolv.conf"
     resolver.write_text(RESOLVER)
-    for argv, cwd in tools_commands(found("uv"), found("node"), found("npm"), str(resolver)):
+    web_fetch = temp / "agent-web-fetch"
+    web_fetch.write_text(WEB_FETCH_SCRIPT)
+    download = temp / "agent-smokescreen"
+    download.mkdir(exist_ok=True)
+    smokescreen = smokescreen_from(download)
+    for argv, cwd in tools_commands(
+        found("uv"), found("node"), found("npm"), str(resolver), str(smokescreen), str(web_fetch)
+    ):
         run(argv, cwd=cwd)
     for program, want in ((PNPM, PNPM_VERSION), (CLAUDE, f"{CLAUDE_CODE_VERSION} (Claude Code)")):
         if not version_holds(run([program, "--version"], ok=None), want):
             raise AgentIssueError(f"{program} --version didn't exit 0 with {want!r} as its first line.")
     print(
-        f"Installed uv, node, pnpm {PNPM_VERSION}, Claude Code {CLAUDE_CODE_VERSION} and the open network's "
-        f"resolver settings in {TOOLS_DIR}."
+        f"Installed uv, node, pnpm {PNPM_VERSION}, Claude Code {CLAUDE_CODE_VERSION}, the open network's "
+        f"resolver settings, Smokescreen {SMOKESCREEN_VERSION}, the fetcher's front and web-fetch in {TOOLS_DIR}."
     )
+
+
+# --- the fetcher -----------------------------------------------------------------------------------
+
+# A service of the fetcher's: a user systemd makes for it, which is neither the agent nor the runner, the
+# machine read-only and no home, no privilege to gain or namespace to make, sockets of four families, and
+# only the system calls a service needs.
+# A service of the fetcher's is boxed as the agent is, since it reads strangers' bytes: every line of
+# `SANDBOX` but those about the agent's home, with a user systemd makes for it and no home at all.
+SERVICE = (
+    "DynamicUser=yes",
+    "ProtectHome=yes",
+    *(each for each in SANDBOX if not each.startswith(("ProtectHome=", "BindPaths=", "UMask="))),
+)
+SERVICE_ENVIRONMENT = (("PATH", "/usr/bin:/bin"), ("LANG", "C.UTF-8"))
+# The fetcher's two addresses on loopback: the front's, where the agent's commands connect, and
+# Smokescreen's. Not the stub resolver's, nor any other of 127.0.0.0/8.
+FETCHER_LOOPBACK = f"IPAddressAllow=127.0.0.1 {SMOKESCREEN_ADDRESS[0]}"
+SERVICE_NETWORK = {
+    # The public internet and the front: no private address, a second wall under Smokescreen's own rule,
+    # and of loopback the fetcher's two addresses alone. Names are looked up at the open network's two
+    # public resolvers, as the agent's are there, so the machine's stub is out of its reach.
+    "smokescreen": (
+        NETWORK["open"][0],
+        "IPAddressDeny=" + " ".join((*PRIVATE_ADDRESSES, "127.0.0.0/8", "::1")),
+        FETCHER_LOOPBACK,
+    ),
+    # The agent's commands and Smokescreen, and nothing else.
+    "front": ("IPAddressDeny=any", FETCHER_LOOPBACK),
+}
+# The services' limit: as long as the session can take.
+FETCHER_LIMIT_SECONDS = SESSION_LIMIT_SECONDS + OVERRUN_MAX_SECONDS
+# How long each service has to start, and how long the front has to end once its input is closed, and
+# then the services' output to close once they are stopped.
+FETCHER_START_SECONDS = 15
+FETCHER_CLOSE_SECONDS = 5
+# The services' stop, which their `TimeoutStopSec=15` bounds.
+FETCHER_STOP_SECONDS = 20
+# The longest the fetcher's own waits take: two starts, two closes and one stop for both services.
+FETCHER_WAITS_SECONDS = 2 * FETCHER_START_SECONDS + 2 * FETCHER_CLOSE_SECONDS + FETCHER_STOP_SECONDS
+# The records kept, and the longest line read as one.
+RECORDS_MAX = agent_fetch.FETCHES_MAX * (agent_fetch.REDIRECTS_MAX + 1)
+RECORD_LINE_MAX = 16384
+SAID_LINES = 20
+# What reads a service's output, in a thread of its own.
+Reader = Callable[[BinaryIO], None]
+
+
+def service_argv(name: str, argv: list[str], network: str, limit: int) -> list[str]:
+    """The command that runs `argv` as a service of the fetcher's. Nothing secret may be in it."""
+    assert argv[0].startswith("/"), "a service's command is named by its full path"
+    properties = (*SERVICE, *SERVICE_NETWORK[network], f"RuntimeMaxSec={limit}")
+    return systemd_run(name, argv, SERVICE_ENVIRONMENT, properties)
+
+
+def smokescreen_command() -> list[str]:
+    """Smokescreen with no configuration file, told to deny `PRIVATE_ADDRESSES` too, a bare address as a
+    range of one, since by its own rules two of them are public."""
+    host, port = SMOKESCREEN_ADDRESS
+    ranges = (str(ipaddress.ip_network(each)) for each in PRIVATE_ADDRESSES)
+    denied = (part for each in ranges for part in ("--deny-range", each))
+    return [SMOKESCREEN, "--listen-ip", host, "--listen-port", str(port), *denied]
+
+
+def front_command() -> list[str]:
+    host, port = SMOKESCREEN_ADDRESS
+    return [PYTHON, "-I", FETCH_SCRIPT, "serve", "--proxy", f"{host}:{port}"]
+
+
+def lines_of(source: BinaryIO) -> Iterator[bytes | None]:
+    """Each line of `source`, or None for a line past `RECORD_LINE_MAX` or one never ended."""
+    skipping = False
+    while chunk := source.readline(RECORD_LINE_MAX):
+        ended = chunk.endswith(b"\n")
+        if not skipping:
+            yield chunk if ended else None
+        skipping = not ended
+
+
+class Said:
+    """The last lines a service wrote, kept for an error message. The rest is read and dropped."""
+
+    def __init__(self) -> None:
+        self.lines: collections.deque[str] = collections.deque(maxlen=SAID_LINES)
+
+    def read(self, source: BinaryIO) -> None:
+        for line in lines_of(source):
+            self.lines.append("(a line too long)" if line is None else said(line).rstrip("\n"))
+
+    def quoted(self, prefix: str) -> str:
+        return quoted("\n".join(self.lines), prefix)
+
+
+def json_object(line: bytes | None) -> dict[str, Any] | None:
+    """A line as a JSON object, or None."""
+    try:
+        given = json.loads(line or b"")
+    except (ValueError, RecursionError):
+        return None
+    return given if isinstance(given, dict) else None
+
+
+def port_of(line: bytes | None) -> int | None:
+    given = json_object(line)
+    if given is None or set(given) != {"port"} or type(given["port"]) is not int:
+        return None
+    return given["port"] if 1 <= given["port"] <= 65535 else None
+
+
+def reaches(address: tuple[str, int], timeout: float = 5) -> bool:
+    """Whether a TCP connection to `address` opens from this side within `timeout` seconds."""
+    try:
+        with socket.create_connection(address, timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def listening(address: tuple[str, int], unit: subprocess.Popen[bytes]) -> bool:
+    """Whether a connection to `address` opens from this side before `FETCHER_START_SECONDS` pass, while
+    `unit` runs."""
+    until = time.monotonic() + FETCHER_START_SECONDS
+    while unit.poll() is None and time.monotonic() < until:
+        if reaches(address, timeout=1):
+            return True
+        time.sleep(0.2)
+    return False
+
+
+@dataclass
+class Service:
+    """A service of the fetcher's: its unit's name, the `systemd-run` that waits for it, and the threads
+    that read its output."""
+
+    name: str
+    unit: subprocess.Popen[bytes]
+    readers: list[threading.Thread]
+
+
+class Fetcher:
+    """The fetcher, as a context manager: entering starts Smokescreen and then the front, each a service of
+    its own with a user systemd makes; leaving closes the front's input and stops both by name, whatever
+    happened, and never lets a fault of its own take the place of one already in flight. Neither service
+    holds the key or is given anything secret.
+
+    While it runs it holds the front's address, once the front's first line has given its port, and the
+    records the front has handed on since. Every string in a record is a stranger's."""
+
+    def __init__(self, limit: int = FETCHER_LIMIT_SECONDS) -> None:
+        self.limit = limit
+        self.port: int | None = None
+        self.ready = threading.Event()
+        self.lock = threading.Lock()
+        self.kept: list[dict[str, Any]] = []
+        self.faults = 0
+        self.dropped = 0
+        self.smokescreen: Service | None = None
+        self.front: Service | None = None
+
+    @property
+    def address(self) -> str:
+        assert self.port is not None, "the front gave its port"
+        return f"http://127.0.0.1:{self.port}"
+
+    @property
+    def records(self) -> list[dict[str, Any]]:
+        with self.lock:
+            return list(self.kept)
+
+    def hosts(self) -> list[str]:
+        return agent_fetch.hosts_of(self.records)
+
+    def read(self, source: BinaryIO) -> None:
+        """Read the front's output: its port, then a record a line, each printed behind a prefix with one
+        write, so it can't interleave with another line."""
+        for line in lines_of(source):
+            if not self.ready.is_set():
+                self.port = port_of(line)
+                self.ready.set()
+                continue
+            record = agent_fetch.record_of(json_object(line))
+            with self.lock:
+                kept = record is not None and len(self.kept) < RECORDS_MAX
+                if record is None:
+                    self.faults += 1
+                elif kept:
+                    self.kept.append(record)
+                else:
+                    # More than an honest front makes: counted, and kept out of the job's log.
+                    self.dropped += 1
+            if kept:
+                sys.stdout.write(quoted(json.dumps(record), "fetched") + "\n")
+                sys.stdout.flush()
+        self.ready.set()
+
+    def begin(self, argv: list[str], network: str, out: Reader, err: Reader) -> Service:
+        name = unit_name()
+        unit = start(service_argv(name, argv, network, self.limit))
+        readers = [
+            threading.Thread(target=read, args=(stream,), daemon=True)
+            for read, stream in ((out, unit.stdout), (err, unit.stderr))
+        ]
+        for reader in readers:
+            reader.start()
+        return Service(name, unit, readers)
+
+    @staticmethod
+    def words(service: Service, said: Said, prefix: str) -> str:
+        """What a service said, read to its end first when the service has already gone."""
+        if service.unit.poll() is not None:
+            joined(service.readers, 1)
+        return said.quoted(prefix)
+
+    def __enter__(self) -> Fetcher:
+        host, port = SMOKESCREEN_ADDRESS
+        smokescreen, front = Said(), Said()
+        try:
+            self.smokescreen = self.begin(
+                smokescreen_command(), "smokescreen", smokescreen.read, smokescreen.read
+            )
+            self.smokescreen.unit.stdin.close()  # type: ignore[union-attr]
+            if not listening(SMOKESCREEN_ADDRESS, self.smokescreen.unit):
+                raise SandboxError(
+                    f"Smokescreen didn't listen at {host}:{port} within {FETCHER_START_SECONDS} s.\n"
+                    f"{self.words(self.smokescreen, smokescreen, 'smokescreen')}"
+                )
+            self.front = self.begin(front_command(), "front", self.read, front.read)
+            self.ready.wait(FETCHER_START_SECONDS)
+            if self.port is None:
+                raise SandboxError(
+                    f"The fetcher's front didn't give its port within {FETCHER_START_SECONDS} s.\n"
+                    f"{self.words(self.front, front, 'front')}"
+                )
+        except BaseException:
+            with contextlib.suppress(Exception):
+                self.close()
+            raise
+        print(f"The fetcher is up: Smokescreen at {host}:{port}, and its front at {self.address}.")
+        return self
+
+    def __exit__(self, kind: type[BaseException] | None, *rest: object) -> None:
+        if kind is None:
+            self.close()
+            return
+        with contextlib.suppress(Exception):
+            self.close()
+
+    def close(self) -> None:
+        """Close the front's input and give it a moment to end, then stop both services by name in one
+        call, and wait for their output to close."""
+        services = [each for each in (self.smokescreen, self.front) if each is not None]
+        if self.front is not None:
+            with contextlib.suppress(OSError):
+                self.front.unit.stdin.close()  # type: ignore[union-attr]
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                self.front.unit.wait(timeout=FETCHER_CLOSE_SECONDS)
+        try:
+            if services:
+                stop(*(each.name for each in services), wait=FETCHER_STOP_SECONDS)
+        finally:
+            done = joined((reader for each in services for reader in each.readers), FETCHER_CLOSE_SECONDS)
+            if done:
+                for each in services:
+                    for stream in (each.unit.stdout, each.unit.stderr):
+                        if stream is not None:
+                            stream.close()
+                    # Collect the `systemd-run` that waited for the unit, if it has ended.
+                    each.unit.poll()
+        if not done:
+            raise SandboxError(
+                "The fetcher's services were stopped but something still holds their output open."
+            )
+        if self.faults:
+            print(f"Lines of the fetcher's front that aren't records, dropped: {self.faults}.")
+        if self.dropped:
+            print(f"Records of the fetcher's front past the {RECORDS_MAX} kept, dropped: {self.dropped}.")
 
 
 # --- clone and install -----------------------------------------------------------------------------

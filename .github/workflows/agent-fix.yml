@@ -116,7 +116,7 @@ jobs:
     # Every step's limit and ten minutes more, for starting the database's
     # container and the steps GitHub adds, so a slow step before the session
     # can't end the job in the middle of it.
-    timeout-minutes: 136
+    timeout-minutes: 138
     environment: agent
     # Folders on the runner's PATH can be written by anyone, so the shell and
     # the program each step starts are named by their full paths. Of the
@@ -221,7 +221,7 @@ jobs:
       # the job, before any step that names a secret.
       - name: Make the agent's user and check the sandbox
         id: check
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_check.py" check
 
       # As `agent`, in units on the open network, with no token, into its

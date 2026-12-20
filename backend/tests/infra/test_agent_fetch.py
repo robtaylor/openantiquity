@@ -10,8 +10,13 @@ sleeps. The deadline always runs on the real clock, so its tests wait about half
 
 from __future__ import annotations
 
+import contextlib
 import http.client
+import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -36,7 +41,8 @@ from tests.infra.agent_fetch_support import (
     raw_head,
     trickle,
 )
-from tests.infra.support import REPO_ROOT, load_script
+from tests.infra.agent_runner_support import assert_starts_and_signals_no_other
+from tests.infra.support import REPO_ROOT, free_port, load_script
 
 agent_fetch = load_script(REPO_ROOT / "infra" / "agent_fetch.py")
 
@@ -58,6 +64,53 @@ def by_name(headers: list[tuple[str, str]]) -> dict[str, str]:
     named = {name.lower(): value for name, value in headers}
     assert len(named) == len(headers), "a header was sent twice"
     return named
+
+
+@pytest.fixture(autouse=True)
+def records_hold_their_shape(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Every record a front makes in a test passes `record_of`, the shape the runner holds it to."""
+    made: list[Any] = []
+    real = agent_fetch.Front.__init__
+
+    def kept(self: Any, *given: Any, **named: Any) -> None:
+        real(self, *given, **named)
+        made.append(self)
+
+    monkeypatch.setattr(agent_fetch.Front, "__init__", kept)
+    yield
+    for each in made:
+        for record in each.records:
+            assert agent_fetch.record_of(record) == record, record
+            assert list(record) == list(agent_fetch.RECORD_FIELDS)
+
+
+def test_hosts_of_gives_each_host_a_site_answered_from_once_in_order() -> None:
+    def record(host: str, status: int | None) -> dict[str, Any]:
+        return {
+            "fetch": 1,
+            "url": f"http://{host}/",
+            "host": host,
+            "status": status,
+            "bytes": 0,
+            "refused": None,
+        }
+
+    records = [record("b.test", 200), record("a.test", None), record("a.test", 404), record("b.test", 301)]
+    assert agent_fetch.hosts_of(records) == ["b.test", "a.test"]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        None,
+        [],
+        "x",
+        {"fetch": 1},
+        {"fetch": 1, "url": "u", "host": "h", "status": None, "bytes": 0, "refused": "no"},
+    ],
+)
+def test_record_of_refuses_what_isnt_a_record(value: object) -> None:
+    assert agent_fetch.record_of(value) is None
 
 
 @pytest.fixture
@@ -1140,3 +1193,199 @@ def test_a_site_sending_the_proxy_s_header_reads_as_a_failed_connection(
     assert answer.text == agent_fetch.NO_CONNECTION + "\n"
     assert running.records[0]["status"] is None
     assert running.hosts() == []
+
+
+# The command line: `serve`, which the runner starts as a service, and `get`, which the agent's command runs
+
+SCRIPT = REPO_ROOT / "infra" / "agent_fetch.py"
+PY = sys.executable
+
+
+def test_the_front_hands_each_record_on_as_its_hop_ends(
+    proxy: StandInProxy, fake: FakeTime, origin: Origin
+) -> None:
+    origin.routes["/a"] = PAGE
+    handed: list[dict[str, Any]] = []
+    with front(proxy, fake, on_record=handed.append) as running:
+        assert ask(running.port, "http://origin.test/a").status == 200
+        assert ask(running.port, "http://nowhere.test/").status == 502
+    assert handed == running.records
+    assert [record["refused"] for record in handed] == [None, agent_fetch.PROXY_REFUSED]
+
+
+@contextlib.contextmanager
+def serving(proxy: StandInProxy, *given: str) -> Iterator[subprocess.Popen[bytes]]:
+    """`agent_fetch.py serve` as the runner starts it, in front of the stand-in proxy, with no
+    environment but `PATH`."""
+    host, port = proxy.address
+    argv = [PY, "-I", str(SCRIPT), "serve", *(given or ("--proxy", f"{host}:{port}"))]
+    process = subprocess.Popen(
+        argv,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env={"PATH": os.environ["PATH"]},
+    )
+    try:
+        yield process
+    finally:
+        if process.poll() is None:
+            process.terminate()
+        process.wait(timeout=30)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None and not stream.closed:
+                stream.close()
+
+
+def test_serve_prints_its_port_then_each_record_and_ends_when_its_input_does(
+    proxy: StandInProxy, origin: Origin
+) -> None:
+    origin.routes["/a"] = PAGE
+    with serving(proxy) as process:
+        assert process.stdout is not None
+        assert process.stdin is not None
+        first = json.loads(process.stdout.readline())
+        assert list(first) == ["port"]
+        port = first["port"]
+        assert ask(port, "http://origin.test/a").status == 200
+        record = json.loads(process.stdout.readline())
+        assert record == {
+            "fetch": 1,
+            "url": "http://origin.test/a",
+            "host": "origin.test",
+            "status": 200,
+            "bytes": len(PAGE[2]),
+            "refused": None,
+        }
+        assert ask(port, "http://nowhere.test/").status == 502
+        refused = json.loads(process.stdout.readline())
+        assert (refused["fetch"], refused["status"], refused["refused"]) == (
+            2,
+            None,
+            agent_fetch.PROXY_REFUSED,
+        )
+        process.stdin.close()
+        assert process.wait(timeout=10) == 0
+        assert process.stdout.read() == b""
+        assert process.stderr is not None
+        assert process.stderr.read() == b""
+
+
+@pytest.mark.parametrize(
+    "proxy_given", ["localhost:4750", "127.0.0.2", "127.0.0.2:0", "127.0.0.2:99999", "127.0.0.2:x", ":4750"]
+)
+def test_serve_takes_the_proxy_as_an_address_and_a_port(proxy: StandInProxy, proxy_given: str) -> None:
+    with serving(proxy, "--proxy", proxy_given) as process:
+        out, err = process.communicate(timeout=30)
+    assert process.returncode == 2
+    assert out == b""
+    assert b"proxy" in err
+
+
+def get(url: str, file: Path, front_url: str | None, **more: str) -> subprocess.CompletedProcess[str]:
+    """`agent_fetch.py get`, as the agent's `web-fetch` runs it, with `AGENT_FETCH_URL` set to
+    `front_url`, or not set."""
+    env = {"PATH": os.environ["PATH"], **more}
+    if front_url is not None:
+        env["AGENT_FETCH_URL"] = front_url
+    return subprocess.run(
+        [PY, "-I", str(SCRIPT), "get", url, str(file)],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+        check=False,
+    )
+
+
+def test_get_writes_a_page_as_it_came_and_says_what_it_was(
+    proxy: StandInProxy, fake: FakeTime, origin: Origin, tmp_path: Path
+) -> None:
+    body = bytes(range(256)) * 4
+    origin.routes["/a?b=1&c=2"] = (200, [("Content-Type", "application/octet-stream")], body)
+    saved = tmp_path / "page"
+    # A proxy setting of the environment doesn't reach the front's one address.
+    with front(proxy, fake) as running:
+        done = get(
+            "http://origin.test/a?b=1&c=2#part", saved, running.address, HTTP_PROXY="http://127.0.0.1:9"
+        )
+    assert (done.returncode, done.stderr) == (0, "")
+    assert done.stdout.splitlines() == [
+        "status: 200",
+        "content-type: application/octet-stream",
+        "url: http://origin.test/a?b=1&c=2",
+        f"bytes: {len(body)}",
+    ]
+    assert saved.read_bytes() == body
+    assert [asked.path for asked in origin.asked] == ["/a?b=1&c=2"]
+
+
+def test_get_gives_a_sites_own_status_and_no_content_type_when_it_sent_none(
+    proxy: StandInProxy, fake: FakeTime, origin: Origin, tmp_path: Path
+) -> None:
+    saved = tmp_path / "page"
+    with front(proxy, fake) as running:
+        done = get("http://origin.test/missing", saved, running.address)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.splitlines()[:2] == ["status: 404", "content-type: text/plain"]
+    assert saved.read_bytes() == b"no such page"
+    origin.routes["/bare"] = (200, [], b"bare")
+    with front(proxy, fake) as running:
+        done = get("http://origin.test/bare", saved, running.address)
+    assert done.stdout.splitlines()[1] == "content-type:"
+
+
+def test_get_says_the_fronts_refusal_and_writes_nothing(
+    proxy: StandInProxy, fake: FakeTime, tmp_path: Path
+) -> None:
+    saved = tmp_path / "page"
+    with front(proxy, fake) as running:
+        done = get("http://nowhere.test/", saved, running.address)
+        bad = get("ftp://nowhere.test/", saved, running.address)
+    assert (done.returncode, done.stdout, done.stderr) == (1, "", f"refused: {agent_fetch.PROXY_REFUSED}\n")
+    assert (bad.returncode, bad.stdout, bad.stderr) == (1, "", f"refused: {agent_fetch.BAD_ADDRESS}\n")
+    assert not saved.exists()
+
+
+def test_get_refuses_an_address_that_isnt_text_as_the_front_would(tmp_path: Path) -> None:
+    # An argument that isn't UTF-8 reaches Python with a surrogate in it, which can't be sent on.
+    done = get("http://origin.test/\udcff", tmp_path / "page", f"http://127.0.0.1:{free_port()}")
+    assert (done.returncode, done.stdout, done.stderr) == (1, "", f"refused: {agent_fetch.BAD_ADDRESS}\n")
+    assert not (tmp_path / "page").exists()
+
+
+def test_get_with_no_front_listening_says_so_in_one_line(tmp_path: Path) -> None:
+    port = free_port()
+    done = get("http://origin.test/", tmp_path / "page", f"http://127.0.0.1:{port}")
+    assert done.returncode == 2
+    assert done.stdout == ""
+    assert len(done.stderr.splitlines()) == 1
+    assert not (tmp_path / "page").exists()
+
+
+@pytest.mark.parametrize(
+    "front_url",
+    [
+        None,
+        "",
+        "http://localhost:4000",
+        "https://127.0.0.1:4000",
+        "http://127.0.0.1:4000/",
+        "http://127.0.0.1",
+        "http://127.0.0.1:0",
+        "http://127.0.0.1:99999",
+        "http://127.0.0.2:4000",
+        "http://127.0.0.1:4000\n",
+    ],
+)
+def test_get_takes_the_front_at_127_0_0_1_alone(tmp_path: Path, front_url: str | None) -> None:
+    done = get("http://origin.test/", tmp_path / "page", front_url)
+    assert done.returncode == 2
+    assert done.stdout == ""
+    assert done.stderr.splitlines() == ["AGENT_FETCH_URL isn't the fetcher's address, http://127.0.0.1:PORT."]
+
+
+def test_the_front_starts_and_signals_no_process() -> None:
+    """It runs on the runner's side with no process of its own to start, and connects to the proxy and
+    to the front alone."""
+    assert assert_starts_and_signals_no_other(SCRIPT.read_text(), []) == []
