@@ -14,9 +14,14 @@ ask for, is checked there by `check` on every run.
 from __future__ import annotations
 
 import ast
+import hashlib
+import io
+import json
 import os
 import subprocess
+import tarfile
 import textwrap
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -24,13 +29,18 @@ from typing import Any
 import pytest
 import yaml
 
+from tests.infra.agent_fetch_support import Origin, ask, origins
 from tests.infra.agent_runner_support import (
     PY,
     SHA,
     SLEEPER,
+    agent_fetch,
     agent_issue,
     agent_runner,
+    assert_starts_and_signals_no_other,
+    fetcher_fixture,
     home_fixture,
+    imported_modules,
     machine_fixture,
     run,
     step_seconds,
@@ -41,6 +51,7 @@ from tests.infra.support import (
     REPO_ROOT,
     WORKFLOWS_DIR,
     LocalMachine,
+    assert_no_runner_commands,
 )
 
 
@@ -301,50 +312,82 @@ def test_a_unit_gets_the_short_limit_unless_it_is_given_another(machine: LocalMa
 # --- what the module's source may hold ------------------------------------------------------------
 
 
-def calls_of(tree: ast.AST) -> list[ast.Call]:
-    return [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
-
-
 def test_every_process_is_started_in_one_place_with_its_output_captured() -> None:
-    tree = ast.parse(SOURCE)
-    started = [
-        call
-        for call in calls_of(tree)
-        if isinstance(call.func, ast.Attribute)
-        and isinstance(call.func.value, ast.Name)
-        and call.func.value.id in ("subprocess", "os")
-        and call.func.attr
-        in ("Popen", "run", "call", "check_call", "check_output", "system", "popen", "spawnv")
-    ]
-    assert len(started) == 1, [ast.unparse(call) for call in started]
-    [popen] = started
-    assert ast.unparse(popen.func) == "subprocess.Popen"
+    [popen] = assert_starts_and_signals_no_other(SOURCE, [("start", "subprocess.Popen")])
     given = {keyword.arg: ast.unparse(keyword.value) for keyword in popen.keywords}
     for stream in ("stdin", "stdout", "stderr"):
         assert given[stream] == "subprocess.PIPE", stream
-    [function] = [
-        node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and popen in calls_of(node)
-    ]
-    assert function.name == "start"
 
 
-def test_nothing_is_ever_signalled() -> None:
-    tree = ast.parse(SOURCE)
-    for call in calls_of(tree):
-        if isinstance(call.func, ast.Attribute):
-            assert call.func.attr not in ("kill", "terminate", "send_signal", "killpg"), ast.unparse(call)
-    assert "signal" not in {
-        alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names
-    }
+@pytest.mark.parametrize("program", ["/usr/bin/python3", "/usr/local/bin/python3.12", "/opt/python"])
+def test_the_stand_in_refuses_any_python_but_the_tests_own(machine: LocalMachine, program: str) -> None:
+    """The probe must never run here, whichever script would start the machine's Python."""
+    with pytest.raises(AssertionError, match="machine's Python"):
+        agent_runner.boxed([program, "-c", "pass"])
+    assert agent_runner.boxed(python("pass")).status == 0
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param(
+            "import agent_runner\nagent_runner.subprocess.run(['x'])\n", id="through another module"
+        ),
+        pytest.param("import os\nos.execv('/x', ['x'])\n", id="exec"),
+        pytest.param("import os\nos.fork()\n", id="fork"),
+        pytest.param("import os\nos.posix_spawn('/x', ['x'], {})\n", id="posix_spawn"),
+        pytest.param("import os\nos.spawnvpe(0, 'x', ['x'], {})\n", id="spawn"),
+        pytest.param("from subprocess import run as go\ngo(['x'])\n", id="imported by name"),
+    ],
+)
+def test_the_source_check_catches_a_process_started_any_way(source: str) -> None:
+    with pytest.raises(AssertionError):
+        assert_starts_and_signals_no_other(source, [])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("def f(p):\n    p.kill()\n", id="a method"),
+        pytest.param("def f(ps):\n    ps[0].kill()\n", id="a method of an item"),
+        pytest.param("def f(make):\n    make().terminate()\n", id="a method of a call's result"),
+        pytest.param("def f(ps, n):\n    ps.get(n).send_signal(15)\n", id="a method of a lookup"),
+        pytest.param("from os import kill\nkill(1, 9)\n", id="imported by name"),
+        pytest.param("import signal\n", id="the signal module"),
+    ],
+)
+def test_the_source_check_catches_a_signal(source: str) -> None:
+    with pytest.raises(AssertionError, match="signal"):
+        assert_starts_and_signals_no_other(source, [])
+
+
+def test_the_source_check_passes_a_scripts_own_run_and_start() -> None:
+    source = (
+        "import agent_runner\n"
+        "def run(argv):\n    return agent_runner.start(argv)\n"
+        "def start(argv):\n    return run(argv)\n"
+        "agent_runner.run(['x'])\nrun(['x'])\nstart(['x'])\n"
+    )
+    assert assert_starts_and_signals_no_other(source, []) == []
+
+
+def test_imported_modules_names_no_module_for_a_relative_import() -> None:
+    tree = ast.parse("from . import a\nfrom .b import c\nimport d.e\nfrom f import g\n")
+    assert imported_modules(tree) == {"b", "d.e", "f"}
 
 
 # --- tools ----------------------------------------------------------------------------------------
 
 
 def test_the_tools_are_roots_and_pinned() -> None:
-    commands = agent_runner.tools_commands("/t/uv", "/t/node", "/t/npm", "/t/resolv.conf")
+    commands = agent_runner.tools_commands(
+        "/t/uv", "/t/node", "/t/npm", "/t/resolv.conf", "/t/smokescreen", "/t/web-fetch"
+    )
     sudo = "/usr/bin/sudo"
     modules = "/opt/agent-tools/lib/node_modules"
+    owned = ["-o", "root", "-g", "root", "-m", "0755"]
+    # The front the agent's command talks to is the trusted copy, the one beside the runner.
+    fetch = str(REPO_ROOT / "infra" / "agent_fetch.py")
     assert commands == [
         (
             [
@@ -359,6 +402,7 @@ def test_the_tools_are_roots_and_pinned() -> None:
                 "0755",
                 "/opt/agent-tools",
                 "/opt/agent-tools/bin",
+                "/opt/agent-tools/lib",
             ],
             None,
         ),
@@ -437,9 +481,43 @@ def test_the_tools_are_roots_and_pinned() -> None:
             ],
             None,
         ),
+        ([sudo, "/usr/bin/install", *owned, "/t/smokescreen", "/opt/agent-tools/bin/smokescreen"], None),
+        (
+            [
+                sudo,
+                "/usr/bin/install",
+                "-o",
+                "root",
+                "-g",
+                "root",
+                "-m",
+                "0644",
+                fetch,
+                "/opt/agent-tools/lib/agent_fetch.py",
+            ],
+            None,
+        ),
+        ([sudo, "/usr/bin/install", *owned, "/t/web-fetch", "/opt/agent-tools/bin/web-fetch"], None),
         ([sudo, "/usr/bin/chown", "-R", "root:root", "/opt/agent-tools"], None),
         ([sudo, "/usr/bin/chmod", "-R", "go-w", "/opt/agent-tools"], None),
     ]
+
+
+def test_smokescreen_is_the_release_the_spike_ran_pinned_by_its_digest() -> None:
+    assert agent_runner.SMOKESCREEN_VERSION == "1.0.1"
+    assert agent_runner.SMOKESCREEN_URL == (
+        "https://github.com/stripe/smokescreen/releases/download/v1.0.1/smokescreen_v1.0.1_linux_amd64.tar.gz"
+    )
+    assert (
+        agent_runner.SMOKESCREEN_SHA256 == "6021eda5f2c95e37c7fc1966debccf3714f8740e2784ed9e9d0087b21a0ccf06"
+    )
+    assert agent_runner.SMOKESCREEN_MEMBER == "smokescreen_v1.0.1_linux_amd64/smokescreen"
+
+
+def test_the_agents_web_fetch_runs_the_trusted_front_s_get_in_isolated_python() -> None:
+    assert agent_runner.WEB_FETCH_SCRIPT == (
+        '#!/bin/sh\nexec /usr/bin/python3 -I /opt/agent-tools/lib/agent_fetch.py get "$@"\n'
+    )
 
 
 def test_pnpm_is_cis_version_and_claude_code_the_look_runs() -> None:
@@ -483,6 +561,132 @@ def test_a_tool_is_found_by_its_real_path(tmp_path: Path, monkeypatch: pytest.Mo
         agent_runner.found("npm")
 
 
+# A stand-in for curl: it records its arguments and writes the archive it was given where `--output` says.
+CURL = """
+import json, shutil, sys
+archive, log, *args = sys.argv[1:]
+with open(log, "a") as out:
+    out.write(json.dumps(args) + "\\n")
+shutil.copyfile(archive, args[args.index("--output") + 1])
+"""
+
+
+def archive_of(path: Path, *members: tuple[tarfile.TarInfo, bytes]) -> Path:
+    with tarfile.open(path, "w:gz") as made:
+        for info, data in members:
+            made.addfile(info, io.BytesIO(data) if info.isreg() else None)
+    return path
+
+
+def member(
+    name: str, data: bytes = b"", kind: bytes = tarfile.REGTYPE, link: str = ""
+) -> tuple[tarfile.TarInfo, bytes]:
+    info = tarfile.TarInfo(name)
+    info.type = kind
+    info.size = len(data) if kind == tarfile.REGTYPE else 0
+    info.mode = 0o755
+    info.linkname = link
+    return info, data
+
+
+BINARY = b"\x7fELF a made-up smokescreen"
+FOLDER = "smokescreen_v1.0.1_linux_amd64"
+# The release as the spike's run on GitHub's runner listed it: a folder, a licence, the binary, a readme.
+RELEASE = (
+    member(FOLDER, kind=tarfile.DIRTYPE),
+    member(f"{FOLDER}/LICENSE.txt", b"a licence"),
+    member(f"{FOLDER}/smokescreen", BINARY),
+    member(f"{FOLDER}/README.md", b"a readme"),
+)
+
+
+@pytest.fixture
+def release(machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """A made-up release of Smokescreen in the real one's shape, its digest in the runner's place, and
+    the stand-in curl that downloads it. `remake(*members)` makes it again with other members, and puts
+    the new digest in the runner's place."""
+    archive = tmp_path / "release.tar.gz"
+
+    def remake(*members: tuple[tarfile.TarInfo, bytes]) -> None:
+        archive_of(archive, *members)
+        monkeypatch.setattr(
+            agent_runner, "SMOKESCREEN_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest()
+        )
+
+    remake(*RELEASE)
+    curl = tmp_path / "curl.py"
+    curl.write_text(CURL)
+    log = tmp_path / "curl.jsonl"
+    machine.runner_programs["/usr/bin/curl"] = [PY, str(curl), str(archive), str(log)]
+    return {"archive": archive, "log": log, "remake": remake}
+
+
+def test_smokescreen_is_downloaded_with_curl_checked_and_unpacked(
+    release: dict[str, Any], tmp_path: Path
+) -> None:
+    folder = tmp_path / "download"
+    folder.mkdir()
+    binary = agent_runner.smokescreen_from(folder)
+    assert binary == folder / "smokescreen"
+    assert binary.read_bytes() == BINARY
+    # The binary's bytes alone leave the archive: no other member is written anywhere.
+    assert sorted(each.name for each in folder.iterdir()) == ["smokescreen", "smokescreen.tar.gz"]
+    [args] = [json.loads(line) for line in release["log"].read_text().splitlines()]
+    assert args == [
+        "--disable",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--max-time",
+        "120",
+        "--output",
+        str(folder / "smokescreen.tar.gz"),
+        agent_runner.SMOKESCREEN_URL,
+    ]
+
+
+def test_a_download_with_another_digest_is_refused_before_it_is_unpacked(
+    release: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wanted = "0" * 64
+    monkeypatch.setattr(agent_runner, "SMOKESCREEN_SHA256", wanted)
+    with pytest.raises(agent_runner.SandboxError) as refused:
+        agent_runner.smokescreen_from(tmp_path)
+    assert wanted in str(refused.value)
+    assert hashlib.sha256(release["archive"].read_bytes()).hexdigest() in str(refused.value)
+    assert not (tmp_path / "smokescreen").exists()
+
+
+BINARY_NAME = f"{FOLDER}/smokescreen"
+
+
+@pytest.mark.parametrize(
+    "members",
+    [
+        pytest.param([member(f"{FOLDER}/README.md", b"a readme")], id="the member missing"),
+        pytest.param([member(BINARY_NAME, kind=tarfile.SYMTYPE, link="/usr/bin/sudo")], id="a link"),
+    ],
+)
+def test_an_archive_without_the_binary_as_a_regular_file_is_refused(
+    release: dict[str, Any], tmp_path: Path, members: list[tuple[tarfile.TarInfo, bytes]]
+) -> None:
+    release["remake"](*members)
+    folder = tmp_path / "download"
+    folder.mkdir()
+    with pytest.raises(agent_runner.SandboxError, match="one regular file"):
+        agent_runner.smokescreen_from(folder)
+    assert [each.name for each in folder.iterdir()] == ["smokescreen.tar.gz"]
+
+
+def test_a_failed_download_fails_the_job(
+    release: dict[str, Any], machine: LocalMachine, tmp_path: Path
+) -> None:
+    machine.runner_programs["/usr/bin/curl"] = [PY, "-c", "import sys; sys.exit(22)"]
+    with pytest.raises(agent_issue.AgentIssueError, match="exited 22"):
+        agent_runner.smokescreen_from(tmp_path)
+
+
 @pytest.fixture
 def on_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     bin_dir = tmp_path / "runner-bin"
@@ -501,6 +705,7 @@ def versions(machine: LocalMachine, pnpm: tuple[int, str], claude: tuple[int, st
 def test_the_tools_are_installed_and_their_versions_checked(
     machine: LocalMachine,
     on_path: None,
+    release: dict[str, Any],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -509,20 +714,37 @@ def test_the_tools_are_installed_and_their_versions_checked(
     status, printed = run(monkeypatch, capsys, ["tools"])
     assert status == 0, printed
     ran = [(argv, cwd) for argv, cwd in zip(machine.calls, machine.cwds, strict=True)]
-    resolver = tmp_path / "runner-temp" / "agent-resolv.conf"
+    temp = tmp_path / "runner-temp"
+    resolver = temp / "agent-resolv.conf"
+    web_fetch = temp / "agent-web-fetch"
+    binary = temp / "agent-smokescreen" / "smokescreen"
     expected = agent_runner.tools_commands(
-        agent_runner.found("uv"), agent_runner.found("node"), agent_runner.found("npm"), str(resolver)
+        agent_runner.found("uv"),
+        agent_runner.found("node"),
+        agent_runner.found("npm"),
+        str(resolver),
+        str(binary),
+        str(web_fetch),
     )
     assert resolver.read_text() == agent_runner.RESOLVER
-    assert ran[: len(expected)] == expected
-    assert [argv for argv, _ in ran[len(expected) :]] == [
+    assert web_fetch.read_text() == agent_runner.WEB_FETCH_SCRIPT
+    assert binary.read_bytes() == BINARY
+    # Smokescreen is downloaded and checked before anything is installed.
+    assert ran[0][0][0] == "/usr/bin/curl"
+    assert ran[1 : 1 + len(expected)] == expected
+    assert "Smokescreen 1.0.1" in printed
+    assert [argv for argv, _ in ran[1 + len(expected) :]] == [
         ["/opt/agent-tools/bin/pnpm", "--version"],
         ["/opt/agent-tools/bin/claude", "--version"],
     ]
 
 
 def test_every_program_the_tools_start_is_named_by_its_full_path(
-    machine: LocalMachine, on_path: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    machine: LocalMachine,
+    on_path: None,
+    release: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     # `sudo` looks a bare name up on its own path, which starts with folders anyone on the runner can write.
     versions(machine, (0, "12.16.1\n"), (0, "2.1.337 (Claude Code)\n"))
@@ -546,6 +768,7 @@ def test_every_program_the_tools_start_is_named_by_its_full_path(
 def test_a_tool_at_another_version_fails_the_job(
     machine: LocalMachine,
     on_path: None,
+    release: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     pnpm: tuple[int, str],
@@ -572,3 +795,363 @@ def test_the_commit_must_be_forty_hex_digits_and_nothing_else(
         agent_runner.the_sha()
     monkeypatch.setenv("SHA", SHA)
     assert agent_runner.the_sha() == SHA
+
+
+# --- the fetcher ----------------------------------------------------------------------------------
+
+DENY_RANGES = [
+    "169.254.0.0/16",
+    "168.63.129.16/32",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "100.64.0.0/10",
+    "0.0.0.0/8",
+    "198.18.0.0/15",
+    "fe80::/10",
+    "fc00::/7",
+]
+SERVICE = [
+    "DynamicUser=yes",
+    "ProtectHome=yes",
+    "ProtectSystem=strict",
+    "PrivateTmp=yes",
+    "PrivateDevices=yes",
+    "PrivateIPC=yes",
+    "TemporaryFileSystem=/run:ro",
+    "TemporaryFileSystem=/dev/shm:rw,nosuid,nodev,mode=1777",
+    "InaccessiblePaths=-/dev/hugepages",
+    "NoNewPrivileges=yes",
+    "RestrictSUIDSGID=yes",
+    "CapabilityBoundingSet=",
+    "AmbientCapabilities=",
+    "ProtectProc=invisible",
+    "ProtectKernelTunables=yes",
+    "ProtectKernelModules=yes",
+    "ProtectKernelLogs=yes",
+    "ProtectControlGroups=yes",
+    "ProtectClock=yes",
+    "ProtectHostname=yes",
+    "RestrictNamespaces=yes",
+    "LockPersonality=yes",
+    "RestrictRealtime=yes",
+    "SystemCallArchitectures=native",
+    "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK",
+    "SystemCallFilter=@system-service",
+    "SystemCallErrorNumber=EPERM",
+    "LimitCORE=0",
+    "TasksMax=4096",
+    "KillMode=control-group",
+    "TimeoutStopSec=15",
+]
+# The fetcher's two addresses on loopback, and nothing else of it: not the stub resolver's.
+FETCHER_LOOPBACK = "IPAddressAllow=127.0.0.1 127.0.0.2"
+
+
+def test_a_service_is_boxed_as_the_agent_is_but_for_the_agents_home() -> None:
+    assert set(agent_runner.SANDBOX) - set(agent_runner.SERVICE) == {
+        "ProtectHome=tmpfs",
+        "BindPaths=/home/agent",
+        "UMask=0022",
+    }
+    assert set(agent_runner.SERVICE) - set(agent_runner.SANDBOX) == {"DynamicUser=yes", "ProtectHome=yes"}
+
+
+def service_head(name: str) -> list[str]:
+    return [
+        "/usr/bin/sudo",
+        "/usr/bin/systemd-run",
+        "--pipe",
+        "--wait",
+        "--collect",
+        "--quiet",
+        f"--unit={name}",
+        "--setenv=PATH=/usr/bin:/bin",
+        "--setenv=LANG=C.UTF-8",
+    ]
+
+
+def with_p(properties: list[str]) -> list[str]:
+    return [part for one in properties for part in ("-p", one)]
+
+
+def test_smokescreens_unit_is_pinned() -> None:
+    # Names are looked up at the open network's public resolvers, so the machine's stub is out of reach.
+    resolver = "BindReadOnlyPaths=/opt/agent-tools/resolv.conf:/run/systemd/resolve/stub-resolv.conf"
+    private = "IPAddressDeny=" + " ".join((*agent_runner.PRIVATE_ADDRESSES, "127.0.0.0/8", "::1"))
+    assert agent_runner.service_argv(
+        "agent-fix-1-2", agent_runner.smokescreen_command(), "smokescreen", 600
+    ) == [
+        *service_head("agent-fix-1-2"),
+        *with_p([*SERVICE, resolver, private, FETCHER_LOOPBACK, "RuntimeMaxSec=600"]),
+        "--",
+        "/opt/agent-tools/bin/smokescreen",
+        "--listen-ip",
+        "127.0.0.2",
+        "--listen-port",
+        "4750",
+        *(part for each in DENY_RANGES for part in ("--deny-range", each)),
+    ]
+
+
+def test_the_fronts_unit_is_pinned() -> None:
+    assert agent_runner.service_argv("agent-fix-1-3", agent_runner.front_command(), "front", 600) == [
+        *service_head("agent-fix-1-3"),
+        *with_p([*SERVICE, "IPAddressDeny=any", FETCHER_LOOPBACK, "RuntimeMaxSec=600"]),
+        "--",
+        "/usr/bin/python3",
+        "-I",
+        "/opt/agent-tools/lib/agent_fetch.py",
+        "serve",
+        "--proxy",
+        "127.0.0.2:4750",
+    ]
+
+
+def test_the_fetchers_services_last_as_long_as_the_session_can() -> None:
+    assert agent_runner.FETCHER_LIMIT_SECONDS == (
+        agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS
+    )
+    # A unit's name is `boxed`'s kind, so `pack` stops one left running.
+    assert agent_runner.UNIT_NAME.fullmatch(agent_runner.unit_name() + ".service")
+
+
+@pytest.fixture
+def services(machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    return fetcher_fixture(machine, tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def site(services: dict[str, Any]) -> Iterator[Origin]:
+    """A site the stand-in for Smokescreen forwards `origin.test` to."""
+    with origins(None, 1) as (one,):
+        one.routes["/a"] = (200, [("Content-Type", "text/plain")], b"a page")
+        services["config"].write_text(json.dumps({"sites": {"origin.test:80": one.port}}))
+        yield one
+
+
+def port_of(address: str) -> int:
+    return int(address.rsplit(":", 1)[1])
+
+
+def all_ended(machine: LocalMachine) -> bool:
+    return all(machine.started[unit.name].poll() is not None for unit in machine.units)
+
+
+def test_the_fetcher_starts_both_services_and_keeps_the_records_the_front_hands_on(
+    machine: LocalMachine, services: dict[str, Any], site: Origin, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with agent_runner.Fetcher(limit=120) as running:
+        assert running.address.startswith("http://127.0.0.1:")
+        assert ask(port_of(running.address), "http://origin.test/a").status == 200
+        assert ask(port_of(running.address), "http://denied.test/").status == 502
+    assert running.records == [
+        {
+            "fetch": 1,
+            "url": "http://origin.test/a",
+            "host": "origin.test",
+            "status": 200,
+            "bytes": 6,
+            "refused": None,
+        },
+        {
+            "fetch": 2,
+            "url": "http://denied.test/",
+            "host": "denied.test",
+            "status": None,
+            "bytes": 0,
+            "refused": agent_fetch.PROXY_REFUSED,
+        },
+    ]
+    assert running.hosts() == ["origin.test"]
+    assert running.faults == 0
+    smokescreen, front = machine.units
+    assert smokescreen.argv[0] == agent_runner.SMOKESCREEN
+    assert front.argv[:3] == [agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT]
+    # Smokescreen is started with the ranges to deny, and each unit with no environment but these two.
+    [given] = [json.loads(line) for line in services["seen"].read_text().splitlines()]
+    assert given == agent_runner.smokescreen_command()[1:]
+    for each in (smokescreen, front):
+        assert each.env == {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+        [started] = [argv for argv in machine.calls if f"--unit={each.name}" in argv]
+        assert "ANTHROPIC" not in " ".join(started)
+    # Both are stopped by name, in one call, and nothing of theirs is left running.
+    assert machine.stopped == [smokescreen.name, front.name]
+    assert all_ended(machine)
+    printed = capsys.readouterr().out
+    assert_no_runner_commands(printed)
+    assert '  fetched: {"fetch": 1, "url": "http://origin.test/a"' in printed
+
+
+def test_a_smokescreen_that_never_listens_fails_with_its_own_words_and_starts_no_front(
+    machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    services["config"].write_text(json.dumps({"listen": False}))
+    with pytest.raises(agent_runner.SandboxError) as failed, agent_runner.Fetcher():
+        raise AssertionError("the fetcher never started")
+    assert "Smokescreen didn't listen" in str(failed.value)
+    assert "  smokescreen: ## [error]smokescreen's own words" in str(failed.value)
+    [smokescreen] = machine.units
+    assert machine.stopped == [smokescreen.name]
+    assert all_ended(machine)
+
+
+def test_a_smokescreen_that_ends_at_once_fails_with_its_words_however_slowly_they_are_read(
+    machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    said = "import sys; print('listen tcp 127.0.0.2:4750: address already in use', file=sys.stderr)"
+    machine.services[(agent_runner.SMOKESCREEN,)] = [PY, "-c", said]
+    read = agent_runner.Said.read
+
+    def slowly(self: Any, source: Any) -> None:
+        time.sleep(0.5)
+        read(self, source)
+
+    monkeypatch.setattr(agent_runner.Said, "read", slowly)
+    with pytest.raises(agent_runner.SandboxError) as failed, agent_runner.Fetcher():
+        raise AssertionError("the fetcher never started")
+    assert "  smokescreen: listen tcp 127.0.0.2:4750: address already in use" in str(failed.value)
+
+
+# Stand-ins for the front, each run in place of `agent_fetch.py serve`.
+SILENT_FRONT = 'import sys, time; print("the front said this", file=sys.stderr, flush=True); time.sleep(60)'
+ODD_FRONT = "import sys, time; print('not a port', flush=True); time.sleep(60)"
+
+
+@pytest.mark.parametrize("front", [SILENT_FRONT, ODD_FRONT], ids=["prints nothing", "prints no port"])
+def test_a_front_that_never_gives_its_port_fails_and_both_are_stopped(
+    machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch, front: str
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [PY, "-c", front]
+    with pytest.raises(agent_runner.SandboxError, match="didn't give its port"), agent_runner.Fetcher():
+        raise AssertionError("the fetcher never started")
+    assert machine.stopped == [unit.name for unit in machine.units]
+    assert len(machine.units) == 2
+    assert all_ended(machine)
+
+
+# A front that writes the lines of `LINES`, a file, after its port, then waits for its input to end.
+WRITING_FRONT = """
+import sys
+sys.stdout.buffer.write(b'{"port": 4321}\\n' + open(sys.argv[1], "rb").read())
+sys.stdout.flush()
+sys.stdin.read()
+"""
+GOOD = {
+    "fetch": 1,
+    "url": "http://origin.test/",
+    "host": "origin.test",
+    "status": 200,
+    "bytes": 3,
+    "refused": None,
+}
+
+
+def writing_front(machine: LocalMachine, tmp_path: Path, lines: list[bytes]) -> None:
+    written = tmp_path / "front-lines"
+    written.write_bytes(b"".join(lines))
+    script = tmp_path / "writing_front.py"
+    script.write_text(WRITING_FRONT)
+    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [PY, str(script), str(written)]
+
+
+def line(record: Any) -> bytes:
+    return json.dumps(record).encode() + b"\n"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        pytest.param(b"not json\n", id="not JSON"),
+        pytest.param(line([GOOD]), id="a list"),
+        pytest.param(line({k: v for k, v in GOOD.items() if k != "bytes"}), id="a field missing"),
+        pytest.param(line({**GOOD, "more": 1}), id="a field more"),
+        pytest.param(line({**GOOD, "fetch": True}), id="a flag for a number"),
+        pytest.param(line({**GOOD, "fetch": 0}), id="no fetch's number"),
+        pytest.param(line({**GOOD, "fetch": agent_fetch.FETCHES_MAX + 1}), id="a fetch past the count"),
+        pytest.param(line({**GOOD, "status": 99}), id="a status that isn't one"),
+        pytest.param(line({**GOOD, "status": "200"}), id="a status as text"),
+        pytest.param(line({**GOOD, "bytes": -1}), id="bytes below none"),
+        pytest.param(line({**GOOD, "url": ""}), id="no address"),
+        pytest.param(line({**GOOD, "url": "http://origin.test/" + "a" * 2000}), id="an address too long"),
+        pytest.param(line({**GOOD, "host": "h" * 254}), id="a host too long"),
+        pytest.param(line({**GOOD, "url": "http://origin.test/\u202e"}), id="a character outside ASCII"),
+        pytest.param(line({**GOOD, "host": "origin\n.test"}), id="a line break"),
+        pytest.param(line({**GOOD, "refused": "Something the front never says."}), id="another refusal"),
+        pytest.param(b'{"fetch": 1' + b" " * 20_000 + b"}\n", id="a line too long"),
+        pytest.param(json.dumps(GOOD).encode(), id="a line never ended"),
+    ],
+)
+def test_a_line_of_the_fronts_that_isnt_a_record_is_counted_and_not_kept(
+    machine: LocalMachine,
+    services: dict[str, Any],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    bad: bytes,
+) -> None:
+    writing_front(
+        machine,
+        tmp_path,
+        [line(GOOD), bad, line({**GOOD, "fetch": 2})] if bad.endswith(b"\n") else [line(GOOD), bad],
+    )
+    with agent_runner.Fetcher() as running:
+        assert running.address == "http://127.0.0.1:4321"
+    kept = [GOOD, {**GOOD, "fetch": 2}] if bad.endswith(b"\n") else [GOOD]
+    assert running.records == kept
+    assert running.faults >= 1
+    printed = capsys.readouterr().out
+    assert_no_runner_commands(printed)
+    assert "that aren't records, dropped" in printed
+    assert "\u202e" not in printed
+
+
+def test_the_records_kept_and_printed_are_capped_and_the_rest_counted(
+    machine: LocalMachine,
+    services: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(agent_runner, "RECORDS_MAX", 2)
+    writing_front(machine, tmp_path, [line({**GOOD, "fetch": n}) for n in (1, 2, 3, 4)])
+    with agent_runner.Fetcher() as running:
+        pass
+    assert [record["fetch"] for record in running.records] == [1, 2]
+    printed = capsys.readouterr().out
+    # A front that has been taken over can't fill the job's log with records.
+    assert printed.count("  fetched: ") == 2
+    assert "Records of the fetcher's front past the 2 kept, dropped: 2." in printed
+
+
+def test_a_fault_inside_the_fetchers_with_goes_on_up_and_both_are_stopped(
+    machine: LocalMachine, services: dict[str, Any], site: Origin
+) -> None:
+    with pytest.raises(ValueError, match="the caller's own fault"), agent_runner.Fetcher():
+        raise ValueError("the caller's own fault")
+    assert len(machine.stopped) == 2
+    assert all_ended(machine)
+
+
+def hanging_stops(machine: LocalMachine, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    machine.stop_hangs = True
+
+
+def test_a_stop_that_hangs_raises(
+    machine: LocalMachine, services: dict[str, Any], site: Origin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hanging_stops(machine, monkeypatch)
+    with pytest.raises(agent_runner.SandboxError, match="couldn't be stopped"), agent_runner.Fetcher():
+        pass
+
+
+def test_a_stop_that_hangs_doesnt_take_the_place_of_a_fault_in_flight(
+    machine: LocalMachine, services: dict[str, Any], site: Origin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hanging_stops(machine, monkeypatch)
+    with pytest.raises(ValueError, match="the caller's own fault"), agent_runner.Fetcher():
+        raise ValueError("the caller's own fault")

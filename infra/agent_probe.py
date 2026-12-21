@@ -14,7 +14,7 @@ a Unix socket it closes at once, sending nothing.
 
 It refuses to run anywhere else, so a test or a slip of the hand can't try a developer's machine. Never
 run it, or `answers()`, anywhere but in the sandbox: it tries to make files in system folders and runs
-`sudo`. `agent_runner.py check` puts it in the agent's home through a unit's standard input, from the
+`sudo`. `agent_check.py check` puts it in the agent's home through a unit's standard input, from the
 trusted copy of `main`'s scripts, and runs it there. Standard library only.
 
     python3 -I agent_probe.py LISTENER_PORT [PATH...]

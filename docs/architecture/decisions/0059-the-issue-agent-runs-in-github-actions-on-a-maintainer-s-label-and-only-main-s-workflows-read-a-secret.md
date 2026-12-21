@@ -1,6 +1,6 @@
 # Decision 0059 — The issue agent runs in GitHub Actions on a maintainer's label, and only main's workflows read a secret
 
-**Status:** Accepted (2026-12-18). The owner accepted it that day. The look run and the fix run on `main` work as its points say, but for what commit `607d51b` and Decisions 0050, 0055 and 0056 moved, which the Context's first paragraph lists. The handoff of point 11 is built and hasn't been seen on a run.
+**Status:** Accepted (2026-12-18). The owner accepted it that day. The look run and the fix run on `main` work as its points say, but for what commit `607d51b` and Decisions 0050, 0055 and 0056 moved, which the Context's first paragraph lists, and for its point 10, the session's tools, which Decision 0061 moved. The handoff of point 11 is built and hasn't been seen on a run.
 
 **Current architecture:** [Issue agent](../issue-agent.md), and for the previews of point 3 [infra/README.md, "Previews"](../../../infra/README.md#previews).
 

@@ -97,9 +97,13 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0057](0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.md) | A pull request's docs preview is built in CI's Docs job and published by the docs site's workflow when CI's run ends | Proposed |
 | [0058](0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.md) | The build renders D2 diagrams itself, and a rendered SVG is the only SVG the site carries | Proposed |
 | [0059](0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md) | The issue agent runs in GitHub Actions on a maintainer's label, and only main's workflows read a secret | Accepted (2026-12-18) |
-| [0060](0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) | New functionality gets a plan PR before a code PR, for sessions and agents alike | Accepted (partial) (2026-12-19) |
-| [0061](0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) | The fix run's session has a session's tools and skills, and a feature starts with a plan PR | Proposed |
-| [0062](0062-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) | Roman roads are grouped by name into roads that findings link to explicitly, drawn by certainty with a corridor | Proposed |
+| [0060](0060-new-functionality-gets-a-plan-pr-before-a-code-pr-for-sessions-and-agents-alike.md) | New functionality gets a plan PR before a code PR, for sessions and agents alike | Accepted (2026-12-20) |
+| [0061](0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) | The fix run's session has a session's tools and skills, and a feature starts with a plan PR | Accepted (2026-12-20) |
+| [0062](0062-the-fix-run-reads-the-public-web-through-a-guarded-fetcher-on-the-runner-s-side.md) | The fix run reads the public web through a guarded fetcher on the runner's side | Proposed |
+| [0063](0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md) | The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles | Proposed |
+| [0064](0064-a-landed-plan-starts-its-build-run-and-the-flow-rebases-an-agent-s-pull-request-that-conflicts-with-main.md) | A landed plan starts its build run, and the flow rebases an agent's pull request that conflicts with main | Proposed |
+| [0065](0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) | Roman roads are grouped by name into roads that findings link to explicitly, drawn by certainty with a corridor | Proposed |
+
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 

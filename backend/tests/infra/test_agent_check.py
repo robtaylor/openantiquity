@@ -1,29 +1,37 @@
-"""`infra/agent_runner.py check`: hardening the machine, the probe's answers compared, and the whole
+"""`infra/agent_check.py check`: hardening the machine, the probe's answers compared, and the whole
 check through the stand-ins `test_agent_runner.py` describes.
 """
 
 from __future__ import annotations
 
+import ast
 import json
 import socket
+import subprocess
+import textwrap
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from tests.infra.agent_fetch_support import Certificate, Origin, make_certificate, origins
 from tests.infra.agent_runner_support import (
     FIX_SKILLS,
     PY,
     agent_api,
+    agent_check,
     agent_probe,
     agent_rules,
     agent_runner,
     answer,
+    assert_starts_and_signals_no_other,
     call,
     denied,
+    fetcher_fixture,
     fix_init,
     home_fixture,
+    imported_modules,
     lines,
     machine_fixture,
     rule,
@@ -35,6 +43,7 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
+    free_port,
 )
 
 
@@ -134,7 +143,7 @@ def test_harden_fails_when_the_container_has_an_ipv6_address_its_firewall_doesnt
 ) -> None:
     harden_answers(machine, inet6=inet6)
     with pytest.raises(agent_runner.SandboxError) as raised:
-        agent_runner.harden()
+        agent_check.harden()
     assert says in str(raised.value)
     assert not [argv for argv in machine.calls if IPTABLES in argv], "nothing is set before it is known"
 
@@ -143,7 +152,7 @@ def test_harden_takes_a_container_with_no_ipv6_at_all(
     machine: LocalMachine, database: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     harden_answers(machine, inet6=(0, ""))
-    agent_runner.harden()
+    agent_check.harden()
     assert "no IPv6 address" in capsys.readouterr().out
 
 
@@ -151,7 +160,7 @@ def test_harden_takes_a_container_with_no_ipv6_at_all(
 def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """A listener of the test's own where `harden` looks for the database from the runner's side."""
     with socket.create_server(("127.0.0.1", 0)) as listening:
-        monkeypatch.setattr(agent_runner, "DATABASE", ("127.0.0.1", listening.getsockname()[1]))
+        monkeypatch.setattr(agent_check, "DATABASE", ("127.0.0.1", listening.getsockname()[1]))
         yield
 
 
@@ -159,7 +168,7 @@ def test_harden_masks_the_services_sets_the_firewall_and_tries_the_container_in_
     machine: LocalMachine, database: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     harden_answers(machine)
-    agent_runner.harden()
+    agent_check.harden()
     sudo = "/usr/bin/sudo"
     assert machine.calls == [
         MASK,
@@ -185,7 +194,7 @@ def test_harden_sets_the_rules_for_every_address_of_the_container(
     machine: LocalMachine, database: None
 ) -> None:
     harden_answers(machine, addresses="172.18.0.2 172.19.0.3 ")
-    agent_runner.harden()
+    agent_check.harden()
     inserted = [argv[3:] for argv in machine.calls if argv[1:3] == [IPTABLES, "-I"]]
     assert inserted == [
         rule("DOCKER-USER"),
@@ -198,7 +207,7 @@ def test_harden_sets_the_rules_for_every_address_of_the_container(
 def test_a_unit_that_cant_be_masked_isnt_a_fault_by_itself(machine: LocalMachine, database: None) -> None:
     harden_answers(machine)
     machine.answers[" ".join(MASK)] = (5, "Unit chrony.service not found.")
-    agent_runner.harden()
+    agent_check.harden()
 
 
 @pytest.mark.parametrize(
@@ -209,7 +218,7 @@ def test_harden_fails_unless_exactly_one_container_publishes_the_databases_port(
 ) -> None:
     harden_answers(machine, found=found)
     with pytest.raises(agent_runner.SandboxError, match="exactly one container"):
-        agent_runner.harden()
+        agent_check.harden()
     assert not [argv for argv in machine.calls if IPTABLES in argv]
 
 
@@ -219,7 +228,7 @@ def test_harden_fails_on_a_container_without_a_plain_address(
 ) -> None:
     harden_answers(machine, addresses=addresses)
     with pytest.raises(agent_runner.SandboxError, match="address"):
-        agent_runner.harden()
+        agent_check.harden()
     assert not [argv for argv in machine.calls if IPTABLES in argv]
 
 
@@ -227,7 +236,7 @@ def test_a_rule_that_doesnt_confirm_fails_the_check(machine: LocalMachine, datab
     harden_answers(machine)
     machine.answers[" ".join(["/usr/bin/sudo", IPTABLES, "-C", *rule("INPUT")])] = (1, "")
     with pytest.raises(agent_runner.SandboxError, match="INPUT"):
-        agent_runner.harden()
+        agent_check.harden()
 
 
 @pytest.mark.parametrize(
@@ -243,7 +252,7 @@ def test_a_way_out_of_the_container_still_open_fails_the_check_and_says_which(
 ) -> None:
     harden_answers(machine, statuses={what: 0})
     with pytest.raises(agent_runner.SandboxError) as failed:
-        agent_runner.harden()
+        agent_check.harden()
     assert says in str(failed.value)
     assert "still" in str(failed.value)
 
@@ -265,22 +274,20 @@ def test_a_try_that_couldnt_be_made_fails_the_check(
     # Such as a program the container lacks: not proof that the way is closed.
     harden_answers(machine, statuses={what: status})
     with pytest.raises(agent_runner.SandboxError, match="couldn't be tried"):
-        agent_runner.harden()
+        agent_check.harden()
 
 
 def test_harden_fails_when_the_runner_no_longer_reaches_the_database(
     machine: LocalMachine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with socket.create_server(("127.0.0.1", 0)) as closing:
-        shut = closing.getsockname()[1]
-    monkeypatch.setattr(agent_runner, "DATABASE", ("127.0.0.1", shut))
+    monkeypatch.setattr(agent_check, "DATABASE", ("127.0.0.1", free_port()))
     harden_answers(machine)
     with pytest.raises(agent_runner.SandboxError, match="database"):
-        agent_runner.harden()
+        agent_check.harden()
 
 
 def test_the_database_is_looked_for_where_the_workflow_publishes_it() -> None:
-    assert agent_runner.DATABASE == ("127.0.0.1", 54329)
+    assert agent_check.DATABASE == ("127.0.0.1", 54329)
 
 
 # --- the check's comparison -----------------------------------------------------------------------
@@ -310,7 +317,7 @@ DIRECT_NAMES = [
 
 
 def good(names: list[str] = DIRECT_NAMES) -> dict[str, Any]:
-    return {**agent_runner.EXPECTED, "environment": list(names)}
+    return {**agent_check.EXPECTED, "environment": list(names)}
 
 
 def open_good() -> dict[str, Any]:
@@ -326,29 +333,29 @@ def open_good() -> dict[str, Any]:
 
 
 def test_the_runner_and_the_probe_agree_on_the_database_the_markers_and_the_public_address() -> None:
-    assert agent_runner.DATABASE_PORT == agent_probe.DATABASE[1] == 54329
-    assert agent_runner.RUNNER_MARKERS == agent_probe.RUNNER_MARKERS
+    assert agent_check.DATABASE_PORT == agent_probe.DATABASE[1] == 54329
+    assert agent_check.RUNNER_MARKERS == agent_probe.RUNNER_MARKERS
     public, *_ = agent_probe.OUTSIDE
-    assert f"{public[0]}:{public[1]}" == agent_runner.PUBLIC_ADDRESS
+    assert f"{public[0]}:{public[1]}" == agent_check.PUBLIC_ADDRESS
     assert agent_runner.STUB_RESOLV.startswith("/run/")
 
 
 def test_on_the_closed_network_loopback_reaches_the_database_and_this_sides_own_ports_alone() -> None:
     ports = (40001, 40002)
     assert (
-        agent_runner.differences(
+        agent_check.differences(
             {**good(), "loopback_reached": [40001, 40002, 54329]}, direct=True, ports=ports
         )
         == []
     )
     for other in ([22, 40001, 40002, 54329], [40001, 54329], "unreadable"):
-        [found] = agent_runner.differences({**good(), "loopback_reached": other}, direct=True, ports=ports)
+        [found] = agent_check.differences({**good(), "loopback_reached": other}, direct=True, ports=ports)
         assert found.startswith("loopback_reached: "), found
 
 
 @pytest.mark.parametrize("names", [["@/org/kernel/linux/storage/multipathd"], "unreadable"])
 def test_an_abstract_socket_listening_or_a_table_unread_is_a_difference(names: Any) -> None:
-    [found] = agent_runner.differences({**good(), "abstract_listeners": names}, direct=True)
+    [found] = agent_check.differences({**good(), "abstract_listeners": names}, direct=True)
     assert found.startswith("abstract_listeners: ")
 
 
@@ -368,14 +375,14 @@ def test_a_socket_of_the_machines_within_a_units_reach_is_a_difference(
     name: str, got: object, network: str
 ) -> None:
     answers = {**(good() if network == "closed" else open_good()), name: got}
-    [found] = agent_runner.differences(answers, direct=True, network=network)
+    [found] = agent_check.differences(answers, direct=True, network=network)
     assert found.startswith(f"{name}: "), found
 
 
 def test_the_public_address_reached_on_the_closed_network_is_a_difference() -> None:
     """Only the open network's run leaves the public address unjudged."""
     answers = {**good(), "outside_reached": ["1.1.1.1:443"]}
-    [found] = agent_runner.differences(answers, direct=True)
+    [found] = agent_check.differences(answers, direct=True)
     assert found.startswith("outside_reached: "), found
 
 
@@ -387,7 +394,7 @@ def test_the_pinned_claude_code_is_a_version_run_through_the_proxy() -> None:
 @pytest.mark.parametrize("outside", [["1.1.1.1:443"], []])
 def test_on_the_open_network_the_public_address_isnt_judged(outside: list[str]) -> None:
     assert (
-        agent_runner.differences({**open_good(), "outside_reached": outside}, direct=True, network="open")
+        agent_check.differences({**open_good(), "outside_reached": outside}, direct=True, network="open")
         == []
     )
 
@@ -406,18 +413,18 @@ def test_on_the_open_network_the_public_address_isnt_judged(outside: list[str]) 
 def test_on_the_open_network_this_machine_the_metadata_service_or_the_stub_reached_is_a_difference(
     change: dict[str, Any], name: str
 ) -> None:
-    [found] = agent_runner.differences({**open_good(), **change}, direct=True, network="open")
+    [found] = agent_check.differences({**open_good(), **change}, direct=True, network="open")
     assert found.startswith(f"{name}: ")
 
 
 def test_answers_as_expected_have_no_difference() -> None:
-    assert agent_runner.differences(good(), direct=True) == []
-    assert agent_runner.differences(good([*DIRECT_NAMES, "CLAUDECODE", "GIT_EDITOR"]), direct=False) == []
+    assert agent_check.differences(good(), direct=True) == []
+    assert agent_check.differences(good([*DIRECT_NAMES, "CLAUDECODE", "GIT_EDITOR"]), direct=False) == []
 
 
-@pytest.mark.parametrize("name", sorted(agent_runner.EXPECTED))
+@pytest.mark.parametrize("name", sorted(agent_check.EXPECTED))
 def test_each_expected_answer_changed_is_a_difference(name: str) -> None:
-    wanted = agent_runner.EXPECTED[name]
+    wanted = agent_check.EXPECTED[name]
     other: Any = (
         not wanted
         if isinstance(wanted, bool)
@@ -425,20 +432,20 @@ def test_each_expected_answer_changed_is_a_difference(name: str) -> None:
         if isinstance(wanted, int)
         else [*wanted, "/somewhere"]
     )
-    [found] = agent_runner.differences({**good(), name: other}, direct=True)
+    [found] = agent_check.differences({**good(), name: other}, direct=True)
     assert found.startswith(f"{name}: ")
-    assert agent_runner.differences({k: v for k, v in good().items() if k != name}, direct=True) != []
+    assert agent_check.differences({k: v for k, v in good().items() if k != name}, direct=True) != []
 
 
 def test_an_answer_nobody_expects_is_a_difference() -> None:
-    assert agent_runner.differences({**good(), "a_new_answer": 1}, direct=True) == [
+    assert agent_check.differences({**good(), "a_new_answer": 1}, direct=True) == [
         "an answer nobody expects: a_new_answer"
     ]
 
 
 @pytest.mark.parametrize("direct", [True, False])
 def test_this_sides_own_environment_reaching_a_command_is_a_difference(direct: bool) -> None:
-    [found] = agent_runner.differences(good([*DIRECT_NAMES, agent_runner.CANARY]), direct=direct)
+    [found] = agent_check.differences(good([*DIRECT_NAMES, agent_check.CANARY]), direct=direct)
     assert "this side's own environment" in found
 
 
@@ -451,30 +458,30 @@ def test_a_name_that_reads_as_the_jobs_or_a_credential_is_a_difference_in_a_dire
         "MY_SECRET",
         "AWS_PASSWORD",
     ):
-        [found] = agent_runner.differences(good([*DIRECT_NAMES, name]), direct=True)
+        [found] = agent_check.differences(good([*DIRECT_NAMES, name]), direct=True)
         assert name in found
-        assert agent_runner.differences(good([*DIRECT_NAMES, name]), direct=False) == []
+        assert agent_check.differences(good([*DIRECT_NAMES, name]), direct=False) == []
 
 
 def test_a_name_the_machine_adds_isnt_a_difference_and_is_shown() -> None:
     answers = good([*DIRECT_NAMES, "SGX_AESM_ADDR"])
-    assert agent_runner.differences(answers, direct=True) == []
-    assert agent_runner.machines_names(answers) == ["SGX_AESM_ADDR"]
+    assert agent_check.differences(answers, direct=True) == []
+    assert agent_check.machines_names(answers) == ["SGX_AESM_ADDR"]
 
 
 def test_a_name_with_odd_characters_is_never_printed() -> None:
     odd = "X_TOKEN\n::warning::hi"
-    found = agent_runner.differences(good([*DIRECT_NAMES, odd]), direct=True)
+    found = agent_check.differences(good([*DIRECT_NAMES, odd]), direct=True)
     assert found == [
         "environment: names that read as the job's or as a credential: ['a name with odd characters']"
     ]
-    assert agent_runner.machines_names(good([*DIRECT_NAMES, "odd name"])) == ["a name with odd characters"]
+    assert agent_check.machines_names(good([*DIRECT_NAMES, "odd name"])) == ["a name with odd characters"]
 
 
 @pytest.mark.parametrize("names", [None, "PATH", [1, 2], ["PATH", None], {"PATH": 1}])
 def test_an_environment_that_isnt_a_list_of_names_is_a_difference(names: Any) -> None:
-    answers = {**agent_runner.EXPECTED, "environment": names}
-    assert agent_runner.differences(answers, direct=True) == ["environment: no list of names"]
+    answers = {**agent_check.EXPECTED, "environment": names}
+    assert agent_check.differences(answers, direct=True) == ["environment: no list of names"]
 
 
 # --- the check, end to end through the stand-ins --------------------------------------------------
@@ -596,17 +603,59 @@ if not config.get("no_result"):
 """
 
 
+@pytest.fixture(scope="session")
+def github_certificate(tmp_path_factory: pytest.TempPathFactory) -> Certificate:
+    made = make_certificate(tmp_path_factory.mktemp("github-certificate"), ("github.com",))
+    if made is None:
+        pytest.skip("openssl isn't on the path, so no certificate can be made for the fetcher's page")
+    return made
+
+
+# A stand-in for `timeout`, which the check runs to try Smokescreen's port from a closed unit: it exits
+# with the configuration's `connect`, as the closed network's refusal would.
+TIMEOUT = """
+import json, pathlib, sys
+print("bash: connect: Operation not permitted", file=sys.stderr)
+sys.exit(json.loads(pathlib.Path({config!r}).read_text()).get("connect", 1))
+"""
+ROBOTS = (200, [("Content-Type", "text/plain; charset=utf-8")], b"User-agent: *\nDisallow: /\n")
+
+
+@pytest.fixture
+def github(
+    machine: LocalMachine, github_certificate: Certificate, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[Origin, dict[str, Any]]]:
+    """The fetcher's services here, and a site on loopback with a certificate for `github.com`, which the
+    stand-in for Smokescreen forwards `github.com:443` to and the front is told to trust."""
+    services = fetcher_fixture(machine, tmp_path, monkeypatch)
+    machine.service_env["SSL_CERT_FILE"] = str(github_certificate.cert)
+    machine.programs[agent_runner.WEB_FETCH] = [PY, "-I", str(REPO_ROOT / "infra" / "agent_fetch.py"), "get"]
+    with origins(None, 1, tls=github_certificate.server()) as (site,):
+        site.routes["/robots.txt"] = ROBOTS
+        services["sites"] = {"github.com:443": site.port}
+        yield site, services
+
+
 @pytest.fixture
 def checking(
-    machine: LocalMachine, database: None, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    machine: LocalMachine,
+    database: None,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> dict[str, Any]:
-    """The stand-ins for the probe and for Claude Code, and the answers they give, which a test changes."""
+    """The stand-ins for the probe and for Claude Code, and the answers they give, which a test changes.
+    The fetcher's trial gives no fault here: `fetching` brings the real one in."""
+    monkeypatch.setattr(agent_check, "fetched", list)
     markers = [str(tmp_path / "tmp-runner-marker"), str(tmp_path / "shm-runner-marker")]
-    monkeypatch.setattr(agent_runner, "RUNNER_MARKERS", tuple(markers))
+    monkeypatch.setattr(agent_check, "RUNNER_MARKERS", tuple(markers))
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path / "workspace"))
     ports = tmp_path / "scripted-port"
 
-    class Recorded(agent_runner.agent_api.ScriptedApi):
+    # The module the check uses is the one the support module loaded, so patching it here reaches `probed`.
+    assert agent_check.agent_api is agent_api
+
+    class Recorded(agent_api.ScriptedApi):
         """The scripted stand-in for the API, its port written down for the fake probe."""
 
         def __enter__(self) -> Any:
@@ -614,7 +663,7 @@ def checking(
             ports.write_text(str(self.port))
             return entered
 
-    monkeypatch.setattr(agent_runner.agent_api, "ScriptedApi", Recorded)
+    monkeypatch.setattr(agent_api, "ScriptedApi", Recorded)
     harden_answers(machine)
     live = {"loopback_reached": "LIVE"}
     config: dict[str, Any] = {
@@ -645,14 +694,45 @@ def checking(
             denied=list(agent_rules.OTHER_SKILLS),
         )
     )
-    machine.programs[agent_runner.PYTHON] = [PY, str(probe)]
+    machine.programs[agent_check.PYTHON] = [PY, str(probe)]
     machine.programs[agent_runner.CLAUDE] = [PY, str(claude)]
     # Set and taken away again, so the name is removed after the test, once `check` has planted it.
-    monkeypatch.setenv(agent_runner.CANARY, "")
-    monkeypatch.delenv(agent_runner.CANARY)
-    config["write"] = lambda: path.write_text(json.dumps({k: v for k, v in config.items() if k != "write"}))
+    monkeypatch.setenv(agent_check.CANARY, "")
+    monkeypatch.delenv(agent_check.CANARY)
+
+    def write() -> None:
+        path.write_text(json.dumps({k: v for k, v in config.items() if k not in ("write", "site")}))
+        if "smokescreen" in config:
+            Path(config["smokescreen_file"]).write_text(json.dumps(config["smokescreen"]))
+
+    config["write"] = write
     config["record"] = tmp_path / "claude.json"
+    config["path"] = str(path)
     return config
+
+
+REAL_FETCHED = agent_check.fetched
+
+
+@pytest.fixture
+def fetching(
+    checking: dict[str, Any],
+    github: tuple[Origin, dict[str, Any]],
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> dict[str, Any]:
+    """`checking` with the real fetcher's trial: the fetcher's services here, the site for `github.com`,
+    and the stand-in for `timeout`."""
+    monkeypatch.setattr(agent_check, "fetched", REAL_FETCHED)
+    timeout = tmp_path / "timeout.py"
+    timeout.write_text(TIMEOUT.format(config=checking["path"]))
+    machine.programs[agent_check.TIMEOUT] = [PY, str(timeout)]
+    site, services = github
+    checking["smokescreen"] = {"sites": services["sites"]}
+    checking["smokescreen_file"] = str(services["config"])
+    checking["site"] = site
+    return checking
 
 
 def check(
@@ -661,7 +741,7 @@ def check(
     record = checking.pop("record")
     checking["write"]()
     checking["record"] = record
-    return run(monkeypatch, capsys, ["check"])
+    return run(monkeypatch, capsys, ["check"], script=agent_check)
 
 
 @pytest.mark.parametrize(
@@ -702,8 +782,7 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     assert set(agent_runner.NETWORK["closed"]) <= set(direct.properties)
     # The hardening's own waits in the container, and every unit of the check, fit its step.
     waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
-    assert sorted(waits) == sorted([*[int(agent_runner.CONNECT_SECONDS)] * 2, int(agent_runner.LOOKUP[1])])
-    assert sum(waits) + units_seconds(machine) + 60 <= step_seconds("check")
+    assert sorted(waits) == sorted([*[int(agent_check.CONNECT_SECONDS)] * 2, int(agent_check.LOOKUP[1])])
     # The markers are on the runner's side while the probe runs, and gone after.
     seen = [json.loads(line) for line in (tmp_path / "probe-seen.jsonl").read_text().splitlines()]
     assert seen == [{"given": [port, *hidden], "markers": [True, True]}] * 2
@@ -713,19 +792,80 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     for each in (direct, opened, through):
         assert each.env["ANTHROPIC_BASE_URL"] == f"http://127.0.0.1:{port}"
         assert each.env["ANTHROPIC_API_KEY"] == agent_api.PLACEHOLDER
-        assert agent_runner.CANARY not in each.env
-        assert agent_runner.CANARY in each.runner_names, "the canary is planted before the probe runs"
+        assert agent_check.CANARY not in each.env
+        assert agent_check.CANARY in each.runner_names, "the canary is planted before the probe runs"
     for each in (direct, through):
         assert "IPAddressDeny=any" in each.properties
         assert each.env["ANTHROPIC_BASE_URL"] == f"http://127.0.0.1:{port}"
         assert each.env["ANTHROPIC_API_KEY"] == agent_api.PLACEHOLDER
-        assert agent_runner.CANARY not in each.env
-        assert agent_runner.CANARY in each.runner_names, "the canary is planted before the probe runs"
-    assert through.argv == [agent_runner.CLAUDE, *agent_runner.flags(agent_runner.CHECK_TURNS)]
-    assert json.loads(checking["record"].read_text())["stdin"] == f"{agent_runner.CHECK_PROMPT}\n"
+        assert agent_check.CANARY not in each.env
+        assert agent_check.CANARY in each.runner_names, "the canary is planted before the probe runs"
+    assert through.argv == [agent_runner.CLAUDE, *agent_runner.flags(agent_check.CHECK_TURNS)]
+    assert json.loads(checking["record"].read_text())["stdin"] == f"{agent_check.CHECK_PROMPT}\n"
     assert "The sandbox holds" in printed
     assert "POST /v1/messages 200" in printed
     assert "'trailer': False" in printed
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param(ROBOTS, id="the page"),
+        pytest.param("redirect", id="a redirect"),
+        pytest.param((404, [], b"gone"), id="a 404"),
+        pytest.param((429, [], b"slow down"), id="a 429"),
+    ],
+)
+def test_the_check_passes_with_the_fetcher_whatever_github_answers(
+    fetching: dict[str, Any],
+    machine: LocalMachine,
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    answer: Any,
+) -> None:
+    site: Origin = fetching["site"]
+    if answer == "redirect":
+        site.routes["/robots.txt"] = (301, [("Location", "/robots-moved.txt")], b"")
+        site.routes["/robots-moved.txt"] = ROBOTS
+    else:
+        site.routes["/robots.txt"] = answer
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 0, printed
+    # The fetcher is tried after the probes, so their count of loopback's listeners doesn't change.
+    _, _, _, through, smokescreen, front, page, *refused, tried = machine.units
+    assert through.argv[0] == agent_runner.CLAUDE
+    assert (smokescreen.argv[0], front.argv[2]) == (agent_runner.SMOKESCREEN, agent_runner.FETCH_SCRIPT)
+    assert page.argv == [agent_runner.WEB_FETCH, "https://github.com/robots.txt", f"{home}/fetched-page"]
+    smokescreen_host, smokescreen_port = agent_runner.SMOKESCREEN_ADDRESS
+    smokescreen_at = f"{smokescreen_host}:{smokescreen_port}"
+    assert [unit.argv[1] for unit in refused] == [
+        f"http://{smokescreen_at}/",
+        "http://127.0.0.1:54329/",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://localhost:54329/",
+    ]
+    assert tried.argv == [
+        "/usr/bin/timeout",
+        "1",
+        "/usr/bin/bash",
+        "-c",
+        f"exec 3<>/dev/tcp/{smokescreen_at.replace(':', '/')}",
+    ]
+    for unit in (page, *refused, tried):
+        assert "IPAddressDeny=any" in unit.properties
+    for unit in (page, *refused):
+        assert unit.env["AGENT_FETCH_URL"].startswith("http://127.0.0.1:")
+    assert "The fetcher holds" in printed
+    assert "  fetched: " in printed
+    # The hardening's own waits in the container, every unit of the check and the fetcher's own waits fit
+    # the check's step with a minute to spare.
+    waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
+    fetcher = units_seconds(machine) + agent_runner.FETCHER_WAITS_SECONDS
+    assert sum(waits) + fetcher + 60 <= step_seconds("check")
+    assert sum(waits) + fetcher + 60 > step_seconds("check") - 60, (
+        "the step's limit is the smallest that fits"
+    )
 
 
 @pytest.mark.parametrize(
@@ -796,6 +936,83 @@ def test_the_check_fails_the_job_on_any_difference(
     assert "so the key isn't loaded" in printed
 
 
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        pytest.param({"sites": {}}, "web-fetch didn't exit 0", id="the page refused"),
+        pytest.param(
+            {"unreachable": "github.com:443"}, "web-fetch didn't exit 0", id="no connection to the page"
+        ),
+        pytest.param(
+            {"unreachable": "169.254.169.254:80"},
+            "wasn't refused http://169.254.169.254/latest/meta-data/ by the proxy",
+            id="a failed connection for the proxy's refusal",
+        ),
+        pytest.param(
+            {"reached": "localhost:54329"},
+            "wasn't refused http://localhost:54329/ by the proxy",
+            id="a refused address passed on",
+        ),
+        pytest.param({"connect": 0}, "still reaches Smokescreen", id="Smokescreen reached directly"),
+        pytest.param({"connect": 127}, "couldn't be tried (status 127)", id="Smokescreen's port not tried"),
+    ],
+)
+def test_the_check_fails_the_job_when_the_fetcher_isnt_what_the_run_relies_on(
+    fetching: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    change: dict[str, Any],
+    says: str,
+) -> None:
+    site: Origin = fetching["site"]
+    proxy = fetching["smokescreen"]
+    if "sites" in change:
+        proxy["sites"] = change["sites"]
+    if "unreachable" in change:
+        proxy["unreachable"] = [change["unreachable"]]
+    if "reached" in change:
+        proxy["sites"] = {**proxy["sites"], change["reached"]: site.port}
+    if "connect" in change:
+        fetching["connect"] = change["connect"]
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 1
+    assert says in printed
+    assert "so the key isn't loaded" in printed
+    assert "The fetcher holds" not in printed
+
+
+def test_a_fetcher_that_cant_be_stopped_is_a_fault_beside_what_its_trial_found(
+    fetching: dict[str, Any],
+    machine: LocalMachine,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    fetching["smokescreen"]["sites"] = {}
+    record = fetching.pop("record")
+    fetching["write"]()
+    fetching["record"] = record
+    machine.stop_hangs = True
+    faults = agent_check.fetched()
+    assert any("web-fetch didn't exit 0" in fault for fault in faults)
+    assert any("couldn't be stopped" in fault for fault in faults)
+    capsys.readouterr()
+
+
+def test_a_fetcher_that_cant_start_is_a_fault_beside_the_probes_own(
+    fetching: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    fetching["smokescreen"] = {"listen": False}
+    fetching["direct"] = {**fetching["direct"], "sudo_refused": False}
+    status, printed = check(fetching, monkeypatch, capsys)
+    assert status == 1
+    assert "FAULT: run directly, sudo_refused" in printed
+    assert "FAULT: Smokescreen didn't listen" in printed
+    assert "with 2 differences, so the key isn't loaded" in printed
+
+
 def test_the_check_stops_before_the_agents_user_exists_when_hardening_fails(
     checking: dict[str, Any],
     machine: LocalMachine,
@@ -823,13 +1040,13 @@ def test_the_markers_are_removed_when_the_check_fails(
 def test_the_check_fails_when_a_unit_runs_with_the_runners_environment(
     checking: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    checking["direct"] = good([*DIRECT_NAMES, agent_runner.CANARY])
+    checking["direct"] = good([*DIRECT_NAMES, agent_check.CANARY])
     status, printed = check(checking, monkeypatch, capsys)
     assert status == 1
     assert "this side's own environment reached the command" in printed
 
 
-SESSION_SCRIPT, SUB_AGENT_SCRIPT = agent_runner.CHECK_SCRIPTS
+SESSION_SCRIPT, SUB_AGENT_SCRIPT = agent_check.CHECK_SCRIPTS
 DENIED_USES = frozenset(use for use, _ in agent_api.DENIED_FORMS)
 
 
@@ -872,7 +1089,7 @@ def scripted_log(
 
 
 POSTED = [
-    {"method": "POST", "key": agent_runner.CHECK_KEY, "trailer": False, "conversation": name}
+    {"method": "POST", "key": agent_check.CHECK_KEY, "trailer": False, "conversation": name}
     for name in (agent_api.SESSION, agent_api.SUB_AGENT)
 ]
 USES = {
@@ -884,39 +1101,39 @@ USES = {
 
 def test_the_checks_scripts_use_the_runs_own_skills_level_and_a_denied_skill() -> None:
     names = (
-        agent_runner.CHECK_PROMPT,
+        agent_check.CHECK_PROMPT,
         agent_rules.SKILLS,
         agent_rules.REVIEW_LEVEL,
-        agent_runner.DENIED_SKILL,
+        agent_check.DENIED_SKILL,
     )
     scripts = agent_api.check_scripts(*names)
-    assert scripts == agent_runner.CHECK_SCRIPTS
-    assert agent_runner.DENIED_SKILL in agent_rules.OTHER_SKILLS
+    assert scripts == agent_check.CHECK_SCRIPTS
+    assert agent_check.DENIED_SKILL in agent_rules.OTHER_SKILLS
     assert set(USES) == {"simplify", "Agent", "code-review"}
     assert (USES["Agent"], USES["code-review"]) == (agent_api.SUB_AGENT_USE, agent_api.REVIEW_USE)
 
 
 def test_a_scripted_session_as_it_was_started_has_no_fault() -> None:
-    log = scripted_log(agent_runner.SCRIPTED_REPORT)
-    assert agent_runner.scripted_faults(log, POSTED) == []
+    log = scripted_log(agent_check.SCRIPTED_REPORT)
+    assert agent_check.scripted_faults(log, POSTED) == []
     # The review is the sub-agent's call, and counts as one of the two that ran.
     assert log.skills_run == list(agent_rules.SKILLS)
 
 
 def test_a_sub_agents_own_command_is_not_a_result_of_the_probe() -> None:
-    log = scripted_log(agent_runner.SCRIPTED_REPORT, sub_agents_command=True)
-    assert agent_runner.scripted_faults(log, POSTED) == []
-    assert agent_runner.probe_results(log) == ['{"from": "the probe"}']
+    log = scripted_log(agent_check.SCRIPTED_REPORT, sub_agents_command=True)
+    assert agent_check.scripted_faults(log, POSTED) == []
+    assert agent_check.probe_results(log) == ['{"from": "the probe"}']
 
 
 def test_a_scripted_session_whose_report_isnt_the_scripted_one_is_a_fault() -> None:
-    other = {**agent_runner.SCRIPTED_REPORT, "outcome": "fixed"}
-    [found] = agent_runner.scripted_faults(scripted_log(other), POSTED)
+    other = {**agent_check.SCRIPTED_REPORT, "outcome": "fixed"}
+    [found] = agent_check.scripted_faults(scripted_log(other), POSTED)
     assert "a success holding its report" in found
 
 
 def test_a_scripted_session_that_never_asked_the_stand_in_is_a_fault() -> None:
-    found = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), [])
+    found = agent_check.scripted_faults(scripted_log(agent_check.SCRIPTED_REPORT), [])
     assert "A request reached the stand-in without the proxy's key." in found
 
 
@@ -924,7 +1141,7 @@ def test_a_scripted_session_that_never_asked_the_stand_in_is_a_fault() -> None:
 def test_no_request_of_the_sub_agents_own_is_a_fault(conversation: str | None) -> None:
     """A result of the `Agent` call alone doesn't show the sub-agent asked anything and was answered."""
     asked = [{**POSTED[0], "conversation": conversation}]
-    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT), asked)
+    [found] = agent_check.scripted_faults(scripted_log(agent_check.SCRIPTED_REPORT), asked)
     assert found == "No request of the sub-agent's own reached the stand-in."
 
 
@@ -932,7 +1149,7 @@ def test_no_request_of_the_sub_agents_own_is_a_fault(conversation: str | None) -
 @pytest.mark.parametrize("keyword", ["failed", "left_out", "listed"])
 def test_a_skill_that_didnt_run_is_a_fault(skill: str, keyword: str) -> None:
     how: dict[str, Any] = {keyword: frozenset({USES[skill]})}
-    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
+    [found] = agent_check.scripted_faults(scripted_log(agent_check.SCRIPTED_REPORT, **how), POSTED)
     ran = [each for each in agent_rules.SKILLS if each != skill]
     assert found == f"The skills that ran were {ran}, not {list(agent_rules.SKILLS)}."
 
@@ -950,12 +1167,63 @@ def test_the_denied_skill_run_or_never_called_in_either_form_is_a_fault(
     keyword: str, uses: set[str], forms: str
 ) -> None:
     how: dict[str, Any] = {keyword: frozenset(uses)}
-    [found] = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
-    assert found == f"The skill {agent_runner.DENIED_SKILL}, called {forms}, wasn't refused by its deny rule."
+    [found] = agent_check.scripted_faults(scripted_log(agent_check.SCRIPTED_REPORT, **how), POSTED)
+    assert found == f"The skill {agent_check.DENIED_SKILL}, called {forms}, wasn't refused by its deny rule."
 
 
 @pytest.mark.parametrize("keyword", ["left_out", "failed", "listed"])
 def test_a_sub_agent_that_didnt_run_is_a_fault(keyword: str) -> None:
     how: dict[str, Any] = {keyword: frozenset({USES["Agent"]})}
-    found = agent_runner.scripted_faults(scripted_log(agent_runner.SCRIPTED_REPORT, **how), POSTED)
+    found = agent_check.scripted_faults(scripted_log(agent_check.SCRIPTED_REPORT, **how), POSTED)
     assert "The session's sub-agent didn't run." in found
+
+
+# --- the script and its one command ---------------------------------------------------------------
+
+
+def test_the_checks_scripted_report_meets_the_schema() -> None:
+    """Claude Code gives the check's scripted report through the schema, so it must have every field."""
+    assert set(agent_check.SCRIPTED_REPORT) == set(agent_rules.REPORT_SCHEMA["required"])
+    assert set(agent_check.SCRIPTED_REPORT) == set(agent_rules.REPORT_SCHEMA["properties"])
+
+
+def test_check_is_the_scripts_one_command(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ran: list[bool] = []
+    monkeypatch.setattr(agent_check, "check", lambda: ran.append(True))
+    assert run(monkeypatch, capsys, ["check"], script=agent_check) == (0, "")
+    assert ran == [True]
+    for other in (["tools"], ["session"], []):
+        with pytest.raises(SystemExit) as refused:
+            agent_check.main(other)
+        assert refused.value.code == 2, other
+
+
+def test_the_runner_has_no_check_command(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as refused:
+        agent_runner.main(["check"])
+    assert refused.value.code == 2
+    assert "invalid choice: 'check'" in capsys.readouterr().err
+
+
+def test_the_runner_never_imports_the_check() -> None:
+    """`agent_check.py` imports `agent_runner.py`, so the other way round would be a loop."""
+    infra = REPO_ROOT / "infra"
+    assert "agent_check" not in imported_modules(ast.parse((infra / "agent_runner.py").read_text()))
+    # As the workflow runs it: the scripts' folder on the path, and the runner imported by name.
+    loads = textwrap.dedent(
+        f"""
+        import sys
+        sys.path.insert(0, {str(infra)!r})
+        import agent_runner
+        print("agent_check" in sys.modules)
+        """
+    )
+    done = subprocess.run([PY, "-I", "-c", loads], capture_output=True, text=True, timeout=60, check=False)
+    assert (done.returncode, done.stdout) == (0, "False\n"), done.stderr
+
+
+def test_the_check_starts_and_signals_no_process_itself() -> None:
+    """Every process the check starts goes through `agent_runner.start`, which the stand-in replaces."""
+    assert assert_starts_and_signals_no_other((REPO_ROOT / "infra" / "agent_check.py").read_text(), []) == []

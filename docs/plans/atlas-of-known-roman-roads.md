@@ -4,13 +4,13 @@
 
 ## Goal
 
-The map shows the Roman roads of Britain and Ireland as a layer of their own, drawn so that a vague route looks vague. A road is one thing that many findings can be linked to, by a link someone makes. This is issue 30. [Decision 0062](../architecture/decisions/0062-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) holds the choices.
+The map shows the Roman roads of Britain and Ireland as a layer of their own, drawn so that a vague route looks vague. A road is one thing that many findings can be linked to, by a link someone makes. This is issue 30. [Decision 0065](../architecture/decisions/0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) holds the choices.
 
 The owner settled these on the issue: show uncertainty and give poorly known roads a corridor, treat a road as a grouped entity, link explicitly and not by proximity, group by `name` to start with, keep this plan to Itiner-e, and put road-centred findings and new data sources in issues of their own.
 
 ## Prerequisites
 
-- The owner approves Decision 0062 and this plan.
+- The owner approves Decision 0065 and this plan.
 - Nothing new is fetched. The roads are already stored by the `aarhus-itinere-roman-roads` source ([Records](../architecture/records.md)), with its licence and credit in its `sources` row.
 
 ## What exists (2026-12-20)
@@ -51,7 +51,7 @@ A new overlay type `roads` joins `records`, `findings` and `coverage` in the cat
 - The finding's evidence form offers road names by search, and a finding's page shows the road with its certainty. The map highlights the linked road while that finding is selected, as `useFindingHighlight` does for the finding.
 - A list of findings along a road isn't built here. It is the first follow-up issue below.
 
-Decision 0062 point 4 leaves narrowing a corridor as findings and agreement accumulate to a later plan. This plan only keeps what it would need: the link, the road and its certainty.
+Decision 0065 point 4 leaves narrowing a corridor as findings and agreement accumulate to a later plan. This plan only keeps what it would need: the link, the road and its certainty.
 
 ## Workstreams
 
@@ -118,7 +118,7 @@ The evidence kind, the column, the checks in `services/findings.py`, the schema 
 
 **Status:** Not started. The issue texts are below.
 
-Move Decision 0062 to Accepted, with its forward link on the area doc. Records, Map, Data model, API and Evidence and discussion describe what shipped, and this plan is archived.
+Move Decision 0065 to Accepted, with its forward link on the area doc. Records, Map, Data model, API and Evidence and discussion describe what shipped, and this plan is archived.
 
 **Exit criteria:**
 
@@ -152,7 +152,7 @@ The first plan uses Itiner-e alone, which is also all of romanroadsmap.com's roa
 
 ## References
 
-- [Decision 0062](../architecture/decisions/0062-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) — the choices this plan builds
+- [Decision 0065](../architecture/decisions/0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) — the choices this plan builds
 - [Records and search](../architecture/records.md) — the segments, their tiles and their overlay today
 - [The map](../architecture/map.md) — layers, the panel and the permalink
 - [Evidence and discussion](../architecture/evidence-and-discussion.md) — evidence a road link extends

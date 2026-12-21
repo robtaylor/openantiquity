@@ -50,9 +50,11 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import time
 import zlib
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from functools import cache
 
 import numpy as np
@@ -162,6 +164,34 @@ def tile_version(kind: str, editions: Sequence[str]) -> str:
     return hashlib.sha256("/".join(parts).encode()).hexdigest()[:12]
 
 
+class Steps:
+    """How long each step of making one tile took, in seconds, in the order taken, and when the making
+    began."""
+
+    def __init__(self, clock: Callable[[], float] = time.perf_counter) -> None:
+        self.clock = clock
+        self.began = clock()
+        self.took: list[tuple[str, float]] = []
+
+    @contextmanager
+    def step(self, name: str) -> Iterator[None]:
+        began = self.clock()
+        try:
+            yield
+        finally:
+            self.took.append((name, self.clock() - began))
+
+    def tile(self, png: bytes, *, cacheable: bool, version: str) -> RenderedTile:
+        """The tile these steps made or found, with how long that took in all."""
+        return RenderedTile(
+            png,
+            cacheable=cacheable,
+            version=version,
+            steps=tuple(self.took),
+            seconds=self.clock() - self.began,
+        )
+
+
 @dataclass(frozen=True)
 class RenderedTile:
     png: bytes
@@ -169,6 +199,10 @@ class RenderedTile:
     cacheable: bool
     # The URL token of the editions it was drawn from. Only a URL carrying it may be cached for good.
     version: str
+    # How long each step of making it took this time, and the whole making, on its thread. They say
+    # nothing of what the tile is.
+    steps: tuple[tuple[str, float], ...] = field(default=(), compare=False)
+    seconds: float = field(default=0.0, compare=False)
 
 
 def style(style_id: str) -> Style:
@@ -233,26 +267,27 @@ class TileRenderer:
         return selection
 
     def _elevation(
-        self, source: ElevationSource, z: int, x: int, y: int, cacheable: bool
+        self, source: ElevationSource, z: int, x: int, y: int, cacheable: bool, steps: Steps
     ) -> np.ndarray | None:
         """A tile's elevation with `elevation_buffer(z)` round it, None when it has no data."""
         buffer = elevation_buffer(z)
         window = Window.tile(z, x, y, buffer)
         key = f"elevation/{ELEVATION_FORMAT}/{source.edition}/b{buffer}/{z}/{x}/{y}.npy.z"
-        try:
-            data = self.storage.get(key) if cacheable else None
-        except StorageNotFoundError:
-            data = None
+        data = self._get(key, cacheable, steps, "elev-cache")
         if data is None:
-            array = source.read(window.bounds, window.width, window.height)
+            with steps.step("read"):
+                array = source.read(window.bounds, window.width, window.height)
             assert array.shape == (window.height, window.width), f"read {array.shape} for {window}"
             empty = not np.isfinite(array).any()
             if cacheable:
-                self.storage.put(key, _EMPTY if empty else _encode_array(array), "application/octet-stream")
+                with steps.step("elev-store"):
+                    packed = _EMPTY if empty else _encode_array(array)
+                    self.storage.put(key, packed, "application/octet-stream")
             return None if empty else array
         if data == _EMPTY:
             return None
-        array = _decode_array(data)
+        with steps.step("elev-decode"):
+            array = _decode_array(data)
         assert array.shape == (window.height, window.width), f"cached {array.shape} for {window}"
         return array
 
@@ -262,76 +297,86 @@ class TileRenderer:
 
     def lidar_png(self, style_id: str, z: int, x: int, y: int) -> RenderedTile:
         found = style(style_id)
-        selection = self._selection(z, x, y)
-        source = selection.source
-        cacheable = self._cacheable(source, z, x, y)
+        steps = Steps()
+        with steps.step("select"):
+            selection = self._selection(z, x, y)
+            source = selection.source
+            cacheable = self._cacheable(source, z, x, y)
         key = f"lidar/{found.id}/v{found.version}/{ELEVATION_FORMAT}/{source.edition}/{z}/{x}/{y}.png"
-        return self._cached(
-            cacheable,
-            key,
-            lambda: self._render_lidar(found, source, z, x, y, cacheable),
-            tile_version(found.id, selection.editions),
-        )
+        version = tile_version(found.id, selection.editions)
+        cached = self._get(key, cacheable, steps, "cache")
+        if cached is not None:
+            return steps.tile(cached, cacheable=True, version=version)
+        png = self._render_lidar(found, source, z, x, y, cacheable, steps)
+        return self._made(key, png, cacheable, version, steps)
 
     def _render_lidar(
-        self, found: Style, source: ElevationSource, z: int, x: int, y: int, cacheable: bool
+        self, found: Style, source: ElevationSource, z: int, x: int, y: int, cacheable: bool, steps: Steps
     ) -> bytes:
-        elevation = self._elevation(source, z, x, y, cacheable)
+        elevation = self._elevation(source, z, x, y, cacheable, steps)
         if elevation is None:
             return transparent_png()
         buffer = elevation_buffer(z)
-        values = render_values(found, elevation, Window.tile(z, x, y, buffer), buffer)
+        with steps.step("draw"):
+            values = render_values(found, elevation, Window.tile(z, x, y, buffer), buffer)
         if not np.isfinite(values).any():
             return transparent_png()
-        return to_png(to_pixels(values))
+        with steps.step("encode"):
+            return to_png(to_pixels(values))
 
     def dem_png(self, z: int, x: int, y: int) -> RenderedTile:
         """A Terrarium tile. Its key names the fill's edition only when the fill drew some of it."""
-        selection = self._selection(z, x, y)
-        source, fill = selection.source, selection.fill
+        steps = Steps()
+        with steps.step("select"):
+            selection = self._selection(z, x, y)
+            source, fill = selection.source, selection.fill
+            cacheable = self._cacheable(source, z, x, y)
         version = tile_version(DEM_KIND, selection.editions)
-        cacheable = self._cacheable(source, z, x, y)
         key = _dem_key(source.edition, z, x, y)
-        cached = self._get(key) if cacheable else None
+        cached = self._get(key, cacheable, steps, "cache")
         if cached is not None:
-            return RenderedTile(cached, cacheable=True, version=version)
+            return steps.tile(cached, cacheable=True, version=version)
         buffer = elevation_buffer(z)
-        elevation = self._elevation(source, z, x, y, cacheable)
+        elevation = self._elevation(source, z, x, y, cacheable, steps)
         if elevation is None:
             elevation = np.full((TILE_SIZE, TILE_SIZE), np.nan, dtype=np.float32)
         else:
-            elevation = fill_near_gaps(elevation, buffer)
+            with steps.step("fill"):
+                elevation = fill_near_gaps(elevation, buffer)
             elevation = elevation[buffer : buffer + TILE_SIZE, buffer : buffer + TILE_SIZE]
         gaps = np.isnan(elevation)
         if fill is not None and gaps.any():
             tile = Window.tile(z, x, y)
             cacheable = cacheable and fill.cacheable_for(tile.bounds, tile.width, tile.height)
             key = _dem_key(f"{source.edition}/{fill.edition}", z, x, y)
-            cached = self._get(key) if cacheable else None
+            cached = self._get(key, cacheable, steps, "fill-cache")
             if cached is not None:
-                return RenderedTile(cached, cacheable=True, version=version)
+                return steps.tile(cached, cacheable=True, version=version)
             # Each filled pixel is a function of its position alone, so neighbouring tiles agree.
-            filled = fill.read(tile.bounds, tile.width, tile.height)
+            with steps.step("fill-read"):
+                filled = fill.read(tile.bounds, tile.width, tile.height)
             elevation = np.where(gaps, filled, elevation).astype(np.float32)
-        png = to_png(terrarium_encode(elevation))
-        if cacheable:
-            self.storage.put(key, png, "image/png")
-        return RenderedTile(png, cacheable=cacheable, version=version)
+        with steps.step("encode"):
+            png = to_png(terrarium_encode(elevation))
+        return self._made(key, png, cacheable, version, steps)
 
-    def _get(self, key: str) -> bytes | None:
-        try:
-            return self.storage.get(key)
-        except StorageNotFoundError:
+    def _get(self, key: str, cacheable: bool, steps: Steps, step: str) -> bytes | None:
+        """What the cache holds under `key`, the look timed as `step`. None when it holds nothing, and
+        when nothing of this tile may be cached, which takes no look."""
+        if not cacheable:
             return None
+        with steps.step(step):
+            try:
+                return self.storage.get(key)
+            except StorageNotFoundError:
+                return None
 
-    def _cached(self, cacheable: bool, key: str, make: Callable[[], bytes], version: str) -> RenderedTile:
-        cached = self._get(key) if cacheable else None
-        if cached is not None:
-            return RenderedTile(cached, cacheable=True, version=version)
-        data = make()
+    def _made(self, key: str, png: bytes, cacheable: bool, version: str, steps: Steps) -> RenderedTile:
+        """A tile just made, cached under `key` when it may be."""
         if cacheable:
-            self.storage.put(key, data, "image/png")
-        return RenderedTile(data, cacheable=cacheable, version=version)
+            with steps.step("store"):
+                self.storage.put(key, png, "image/png")
+        return steps.tile(png, cacheable=cacheable, version=version)
 
     def render_window(self, style_id: str, window: Window) -> np.ndarray:
         """A style over any window of a zoom level's grid, with no caching. For checks and tests."""

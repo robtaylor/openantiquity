@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from PIL import Image
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
+from fieldclub.api.tiles import server_timing
 from fieldclub.config import DefraSftpSettings
 from fieldclub.layers import LIDAR_STYLES, build_layers, default_tile_version
 from fieldclub.schemas.meta import RasterView
@@ -21,7 +23,7 @@ from fieldclub.terrain import sftp
 from fieldclub.terrain.grid import tile_at
 from fieldclub.terrain.mirror import SftpFetcher
 from fieldclub.terrain.prefetch import Prefetcher
-from fieldclub.terrain.render import terrarium_decode
+from fieldclub.terrain.render import RenderedTile, terrarium_decode
 from fieldclub.terrain.service import HEIGHT_NOTES, PointHeight, Terrain, get_terrain
 from tests.helpers import admin_area, error_code
 from tests.terrain.fakes import TO_LONLAT, decode_png, local_mirror, local_terrain, write_source_tile
@@ -123,6 +125,41 @@ def test_a_tile_without_the_current_version_is_cached_for_an_hour(api: TestClien
     response = api.get(f"/tiles/lidar/composite/15/{x}/{y}.png{query}")
     assert response.status_code == 200
     assert response.headers["cache-control"] == "public, max-age=3600"
+
+
+def timed(header: str) -> dict[str, float]:
+    """A `Server-Timing` header as each step's name and its milliseconds, in the order sent."""
+    steps: dict[str, float] = {}
+    for part in header.split(", "):
+        name, duration = part.split(";dur=")
+        steps[name] = float(duration)
+    return steps
+
+
+@pytest.mark.usefixtures("mirrored")
+@pytest.mark.parametrize("path", ["lidar/slope", "dem"])
+def test_a_tile_says_where_its_time_went(api: TestClient, path: str) -> None:
+    x, y = tile_at(*INSIDE, 15)
+    made = timed(api.get(f"/tiles/{path}/15/{x}/{y}.png").headers["server-timing"])
+    assert list(made)[:5] == ["wait", "select", "cache", "elev-cache", "read"]
+    # Last, what its thread spent outside every step.
+    assert list(made)[-3:] == ["encode", "store", "other"]
+    assert all(milliseconds >= 0 for milliseconds in made.values())
+    again = api.get(f"/tiles/{path}/15/{x}/{y}.png")
+    assert list(timed(again.headers["server-timing"])) == ["wait", "select", "cache", "other"]
+    # Names the header's grammar allows, and milliseconds to one decimal place.
+    assert re.fullmatch(
+        r"[a-z-]+;dur=[0-9]+\.[0-9](, [a-z-]+;dur=[0-9]+\.[0-9])*", again.headers["server-timing"]
+    )
+
+
+def test_the_wait_is_what_the_thread_didnt_take_and_other_what_no_step_did() -> None:
+    tile = RenderedTile(
+        b"png", cacheable=True, version="v", steps=(("cache", 0.25), ("draw", 0.5)), seconds=1.0
+    )
+    assert server_timing(tile, 1.5) == "wait;dur=500.0, cache;dur=250.0, draw;dur=500.0, other;dur=250.0"
+    # Clocks read a moment apart never make a time less than nothing.
+    assert server_timing(tile, 0.9).startswith("wait;dur=0.0, ")
 
 
 @pytest.mark.usefixtures("mirrored")

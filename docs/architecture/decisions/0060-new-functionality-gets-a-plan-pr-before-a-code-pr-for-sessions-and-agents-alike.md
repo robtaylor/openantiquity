@@ -1,6 +1,6 @@
 # Decision 0060 — New functionality gets a plan PR before a code PR, for sessions and agents alike
 
-**Status:** Accepted (partial) (2026-12-19).
+**Status:** Accepted (2026-12-20).
 
 **Current architecture:** [`CLAUDE.md`, "Plan before code"](../../../CLAUDE.md#plan-before-code), and for the fix run [Issue agent](../issue-agent.md).
 

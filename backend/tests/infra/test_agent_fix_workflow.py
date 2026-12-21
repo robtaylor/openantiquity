@@ -59,6 +59,7 @@ SECRET = "ANTHROPIC_API_KEY"
 # The machine account's token, which opens the pull request. Never the API key's job's.
 PR_SECRET = "AGENT_PR_TOKEN"
 RUNNER = '"$RUNNER_TEMP/trusted/infra/agent_runner.py"'
+CHECK = '"$RUNNER_TEMP/trusted/infra/agent_check.py"'
 FIX = '"$RUNNER_TEMP/trusted/infra/agent_fix.py"'
 FIRST_ATTEMPT = "github.run_attempt == 1"
 
@@ -171,7 +172,7 @@ def test_every_step_of_fix_has_a_limit_and_no_other_jobs_step_has_one() -> None:
     before = ("tools", "check", "clone", "install")
     assert {name: step("fix", name)["timeout-minutes"] for name in before} == {
         "tools": 5,
-        "check": 10,
+        "check": 12,
         "clone": 10,
         "install": 15,
     }
@@ -324,7 +325,7 @@ def test_each_step_of_fix_runs_one_command_of_mains_scripts() -> None:
     expected = {
         "branch": f"/usr/bin/python3 {FIX} branch",
         "tools": f"/usr/bin/python3 {RUNNER} tools",
-        "check": f"/usr/bin/python3 {RUNNER} check",
+        "check": f"/usr/bin/python3 {CHECK} check",
         "clone": f"/usr/bin/python3 {RUNNER} clone",
         "install": f"/usr/bin/python3 {RUNNER} install",
         "brief": f"/usr/bin/python3 {FIX} brief --deliver",
@@ -534,7 +535,7 @@ def test_no_event_value_reaches_a_shell_line() -> None:
 def test_every_run_is_the_move_or_one_line_running_a_script_of_mains() -> None:
     one_line = re.compile(
         r"(/usr/bin/)?python3 "
-        r'(infra/agent_(issue|fix)\.py|"\$RUNNER_TEMP/trusted/infra/agent_(fix|runner)\.py") '
+        r'(infra/agent_(issue|fix)\.py|"\$RUNNER_TEMP/trusted/infra/agent_(fix|runner|check)\.py") '
         r"[a-z]+( --label agent:fix| --deliver)?"
     )
     for job, each in every_step():
@@ -690,6 +691,7 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
         "agent_rules",
         "agent_runner",
         "agent_api",
+        "agent_fetch",
         "agent_words",
         "ci_changes",
     }

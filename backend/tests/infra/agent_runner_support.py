@@ -1,15 +1,17 @@
-"""What the tests of `infra/agent_runner.py` share: the scripts, loaded once and in order, the
-stand-in machine's fixtures as plain functions, and the helpers more than one of the files uses.
+"""What the tests of `infra/agent_runner.py` and `infra/agent_check.py` share: the scripts, loaded once
+and in order, the stand-in machine's fixtures as plain functions, and the helpers more than one of the
+files uses.
 
 `test_agent_runner.py` says what the stand-ins are and why.
 """
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +21,7 @@ from tests.infra.support import (
     REPO_ROOT,
     LocalMachine,
     assert_no_runner_commands,
+    free_port,
     init,
     load_script,
     load_workflow,
@@ -31,7 +34,10 @@ from tests.infra.support import (
 agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_api = load_script(REPO_ROOT / "infra" / "agent_api.py")
+agent_fetch = load_script(REPO_ROOT / "infra" / "agent_fetch.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
+# The check after the runner, which it imports by name.
+agent_check = load_script(REPO_ROOT / "infra" / "agent_check.py")
 agent_words = load_script(REPO_ROOT / "infra" / "agent_words.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
 agent_probe = load_script(REPO_ROOT / "infra" / "agent_probe.py")
@@ -95,10 +101,16 @@ def machine_fixture(home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 
 
 def run(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: list[str], **env: str
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    *,
+    script: Any = agent_runner,
+    **env: str,
 ) -> tuple[int, str]:
+    """`script`'s `main(argv)`, `agent_runner`'s unless another is given, with `env` set as a step's."""
     set_step_env(monkeypatch, env)
-    status = agent_runner.main(argv)
+    status = script.main(argv)
     printed = capsys.readouterr()
     assert_no_runner_commands(printed.out + printed.err)
     return status, printed.out + printed.err
@@ -110,6 +122,52 @@ def unit(
     return agent_runner.unit_argv(
         "agent-fix-1-1", ["/usr/bin/true", "x"], network=network, cwd=cwd, limit=60, env=env
     )
+
+
+# A stand-in for Smokescreen: `agent_fetch_support`'s stand-in proxy, listening where its arguments say,
+# forwarding to the sites its configuration names, answering 502 for one it calls unreachable and 407 for
+# any other address, as Smokescreen does for a name that doesn't resolve and for an address it denies.
+# It writes its arguments down and a line to standard error, and with `"listen": false` listens nowhere.
+# It runs until it is stopped.
+SMOKESCREEN = """
+import json, sys, threading
+sys.path.insert(0, {support!r})
+from agent_fetch_support import StandInProxy
+config = json.loads(open({config!r}).read())
+args = sys.argv[1:]
+with open({seen!r}, "a") as out:
+    out.write(json.dumps(args) + "\\n")
+print("##[error]smokescreen's own words", file=sys.stderr, flush=True)
+if config.get("listen", True):
+    at = (args[args.index("--listen-ip") + 1], int(args[args.index("--listen-port") + 1]))
+    proxy = StandInProxy(at)
+    proxy.sites.update(config.get("sites", {{}}))
+    proxy.unreachable.update(config.get("unreachable", []))
+    proxy.__enter__()
+threading.Event().wait()
+"""
+
+
+def fetcher_fixture(machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """The fetcher's two services here: the stand-in for Smokescreen at a port of 127.0.0.1 nothing
+    holds, in place of 127.0.0.2, and the real front, run with the test's own interpreter. The test
+    writes the stand-in's configuration with `config`, sites among it, and reads its arguments from
+    `seen`."""
+    monkeypatch.setattr(agent_runner, "SMOKESCREEN_ADDRESS", ("127.0.0.1", free_port()))
+    config = tmp_path / "smokescreen.json"
+    config.write_text("{}")
+    seen = tmp_path / "smokescreen-seen.jsonl"
+    stand_in = tmp_path / "smokescreen.py"
+    stand_in.write_text(
+        SMOKESCREEN.format(support=str(Path(__file__).resolve().parent), config=str(config), seen=str(seen))
+    )
+    machine.services[(agent_runner.SMOKESCREEN,)] = [PY, str(stand_in)]
+    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [
+        PY,
+        "-I",
+        str(REPO_ROOT / "infra" / "agent_fetch.py"),
+    ]
+    return {"config": config, "seen": seen}
 
 
 SLEEPER = """
@@ -128,17 +186,21 @@ def step_seconds(name: str) -> int:
 
 
 def units_seconds(machine: LocalMachine) -> int:
-    """The limits of every unit started, added up: the longest they can take when systemd keeps each to
-    its own. A unit that systemd lets outlive its limit is budgeted for only in the session's step, the
-    one that leaves a note. In another step GitHub ends the step then, and the comment says the fix job
-    failed."""
+    """The limits of every unit of the agent's started, added up: the longest they can take when systemd
+    keeps each to its own. A unit that systemd lets outlive its limit is budgeted for only in the
+    session's step, the one that leaves a note. In another step GitHub ends the step then, and the
+    comment says the fix job failed.
+
+    The fetcher's services run beside the agent's units, so their limits aren't added. A step that starts
+    the fetcher adds `agent_runner.FETCHER_WAITS_SECONDS`, the longest its starting and stopping take."""
+    agents = [unit for unit in machine.units if "DynamicUser=yes" not in unit.properties]
     limits = [
         int(each.removeprefix("RuntimeMaxSec="))
-        for unit in machine.units
+        for unit in agents
         for each in unit.properties
         if each.startswith("RuntimeMaxSec=")
     ]
-    assert len(limits) == len(machine.units), "every unit has a limit"
+    assert len(limits) == len(agents), "every unit has a limit"
     return sum(limits)
 
 
@@ -166,3 +228,102 @@ def denied(*uses: str) -> dict[str, Any]:
     """A successful result message whose permission denials name the calls `uses`."""
     denials = [{"tool_name": "Skill", "tool_use_id": use, "tool_input": {}} for use in uses]
     return {"type": "result", "subtype": "success", "permission_denials": denials}
+
+
+# --- what a script's source may hold ---------------------------------------------------------------
+
+# The modules whose functions start or signal a process.
+PROCESS_MODULES = frozenset({"subprocess", "os", "pty", "asyncio", "multiprocessing", "signal"})
+# Their functions that start a process.
+STARTERS = frozenset(
+    {
+        "Popen",
+        "run",
+        "call",
+        "check_call",
+        "check_output",
+        "getoutput",
+        "getstatusoutput",
+        "system",
+        "popen",
+        "fork",
+        "forkpty",
+        "posix_spawn",
+        "posix_spawnp",
+        "create_subprocess_exec",
+        "create_subprocess_shell",
+        *(f"exec{form}" for form in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")),
+        *(f"spawn{form}" for form in ("l", "le", "lp", "lpe", "v", "ve", "vp", "vpe")),
+    }
+)
+# Calls that signal a process, by whatever they are reached through.
+SIGNALLERS = frozenset({"kill", "killpg", "terminate", "send_signal", "pidfd_send_signal", "pthread_kill"})
+
+
+def imported_modules(tree: ast.AST) -> set[str]:
+    """The modules a source imports, by `import` and by `from ... import`. A relative import of the
+    package itself names no module, and adds none."""
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module is not None:
+            found.add(node.module)
+    return found
+
+
+def dotted(node: ast.expr) -> list[str] | None:
+    """`a.b.c` as `["a", "b", "c"]`, or None when the callee isn't a chain of names."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return [node.id, *reversed(parts)]
+
+
+def assert_starts_and_signals_no_other(source: str, starts: Sequence[tuple[str, str]]) -> list[ast.Call]:
+    """Fail unless the only calls in `source` that start a process are `starts`, each as the function
+    it is in and the callee as written, such as `("start", "subprocess.Popen")`, and unless nothing in
+    it signals a process. Gives the starting calls, in `starts`' order.
+
+    A call starts a process when its callee is a function in `STARTERS` reached through one of
+    `PROCESS_MODULES`, directly or through another module's attribute, as `agent_runner.subprocess.run`
+    is, or when it is such a function imported by name. The scripts' own `run` and `start` are neither.
+    """
+    tree = ast.parse(source)
+    # The process modules' functions imported by name, under the names they are called by.
+    by_name = {
+        alias.asname or alias.name: alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module in PROCESS_MODULES
+        for alias in node.names
+    }
+    within: dict[ast.Call, str] = {}
+    # Outer functions are walked before the ones inside them, so each call ends with its innermost.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            for inner in ast.walk(node):
+                if isinstance(inner, ast.Call):
+                    within[inner] = node.name
+    started: list[tuple[str, str, ast.Call]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        # A method of anything signals, whatever it is called on: an item, a call's result, a name.
+        if isinstance(node.func, ast.Attribute):
+            assert node.func.attr not in SIGNALLERS, f"a process is signalled: {ast.unparse(node)}"
+        chain = dotted(node.func)
+        if chain is None:
+            continue
+        *through, name = chain
+        real = name if through else by_name.get(name)
+        if real in STARTERS and (not through or PROCESS_MODULES & set(through)):
+            started.append((within.get(node, "<module>"), ast.unparse(node.func), node))
+        assert real not in SIGNALLERS, f"a process is signalled: {ast.unparse(node)}"
+    assert "signal" not in imported_modules(tree), "the signal module is imported"
+    assert sorted((where, callee) for where, callee, _ in started) == sorted(starts), [
+        (where, ast.unparse(call)) for where, _, call in started
+    ]
+    return [next(call for where, callee, call in started if (where, callee) == each) for each in starts]
