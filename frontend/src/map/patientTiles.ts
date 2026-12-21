@@ -62,8 +62,11 @@ export function isSupplyNotSetUp(code: string | null): boolean {
   return code !== null && SUPPLY_NOT_SET_UP.has(code);
 }
 
+/** Where this site serves the terrain views it draws itself (the backend's `lidar_view`). */
+export const LIDAR_TILES_PATH = "/tiles/lidar/";
+
 /** The tiles the server draws on its tile workers, which are the ones it may put off (`api/tiles.py`). */
-const DRAWN_PATHS = ["/tiles/lidar/", "/tiles/dem/"] as const;
+const DRAWN_PATHS = [LIDAR_TILES_PATH, "/tiles/dem/"] as const;
 
 let registered = false;
 

@@ -4,7 +4,16 @@ import type { Meta } from "../api/meta.js";
 import { useNewerMeta } from "../api/useMeta.js";
 import { isMapLive } from "./MapPane.js";
 import { recordsCountsSourceId } from "./overlayLayers.js";
-import { DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, tileUrl, viewSourceId } from "./style.js";
+import {
+  coarseSourceId,
+  coarseTiles,
+  coarseZooms,
+  DEM_SOURCE,
+  DEM_TERRAIN_SOURCE,
+  overlaySourceId,
+  tileUrl,
+  viewSourceId,
+} from "./style.js";
 
 /**
  * Terrain and record tile addresses carry a version token (`?v=`) that
@@ -20,7 +29,10 @@ import { DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, tileUrl, viewSourceId 
 export function tileAddresses(meta: Meta): Map<string, readonly string[]> {
   const found = new Map<string, readonly string[]>();
   for (const view of meta.layers.views) {
-    if (view.type === "raster") found.set(viewSourceId(view.id), view.tiles);
+    if (view.type !== "raster") continue;
+    found.set(viewSourceId(view.id), view.tiles);
+    // A view's coarse stand-in reads the same tiles, so it takes a new token with the view.
+    if (coarseZooms(meta, view)) found.set(coarseSourceId(view.id), coarseTiles(view));
   }
   found.set(DEM_SOURCE, meta.layers.dem.tiles);
   found.set(DEM_TERRAIN_SOURCE, meta.layers.dem.tiles);

@@ -1,9 +1,11 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { RasterView } from "../api/meta.js";
 import type { FakeMap } from "../test/fakeMapLibre.js";
 import { metaFixture } from "../test/fixtures/meta.js";
-import { liveMaps, mapReady, renderShell, setUpShellTests } from "../test/shellHarness.js";
+import { liveMaps, mapReady, metaResponse, renderShell, setUpShellTests } from "../test/shellHarness.js";
 import { DEM_TROUBLE_KEY, overlayTroubleKey, useMapStore, viewTroubleKey } from "./store.js";
+import { coarseLayerId, coarseSourceId, viewLayerId } from "./style.js";
 import { RETRY_DELAY_MS, SETTLE_MS } from "./tileErrors.js";
 import { noticesFor } from "./tileNotices.js";
 
@@ -12,7 +14,7 @@ vi.mock("maplibre-gl", async () => {
   return { Map: fake.FakeMap };
 });
 
-setUpShellTests();
+const harness = setUpShellTests();
 
 afterEach(() => {
   vi.useRealTimers();
@@ -188,6 +190,43 @@ describe("a view whose tiles fail", () => {
     act(() => useMapStore.getState().setMainView("slope"));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(useMapStore.getState().failing[viewTroubleKey("composite")]).toBe(false);
+  });
+
+  describe("drawn by this site, with a coarse stand-in under it", () => {
+    /** The composite view drawn by this site, as the backend's catalogue has it, so it has a stand-in. */
+    function serveOwnComposite(): void {
+      const meta = structuredClone(metaFixture);
+      const composite = meta.layers.views.find((view) => view.id === "composite") as RasterView;
+      composite.tiles = ["/tiles/lidar/composite/{z}/{x}/{y}.png?v=t1"];
+      composite.minzoom = 7;
+      harness.answer("/meta", () => metaResponse(meta));
+    }
+
+    it("never says the view is failing when only its stand-in's tiles fail, and keeps both layers on", async () => {
+      serveOwnComposite();
+      const map = await ready("/");
+      expect(map.getSource(coarseSourceId("composite"))).toBeDefined();
+      failTwice(map, coarseSourceId("composite"));
+      // Tried once more by itself, as any source is, but never marked.
+      expect(map.refreshTiles).toHaveBeenCalledWith(coarseSourceId("composite"));
+      wait(SETTLE_MS + RETRY_DELAY_MS);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(useMapStore.getState().failing[viewTroubleKey("composite")]).toBeFalsy();
+      expect(map.isVisible(viewLayerId("composite"))).toBe(true);
+      expect(map.isVisible(coarseLayerId("composite"))).toBe(true);
+    });
+
+    it("asks for the stand-in again too when the view is tried again", async () => {
+      serveOwnComposite();
+      const map = await ready("/");
+      failTwice(map, "view-composite");
+      const notice = screen.getByRole("alert");
+      expect(notice).toHaveTextContent("The Composite layer isn't loading.");
+      map.refreshTiles.mockClear();
+      fireEvent.click(within(notice).getByRole("button", { name: "Try again" }));
+      expect(map.refreshTiles).toHaveBeenCalledWith("view-composite");
+      expect(map.refreshTiles).toHaveBeenCalledWith(coarseSourceId("composite"));
+    });
   });
 
   it("reports the elevation data while raking light or 3D is using it", async () => {

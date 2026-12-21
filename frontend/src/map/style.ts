@@ -13,6 +13,7 @@ import {
   type Overlay,
   type OverlayType,
   type RasterView,
+  type View,
 } from "../api/meta.js";
 import { clamp } from "../ui/math.js";
 import { COLOURS } from "../ui/tokens.js";
@@ -28,7 +29,7 @@ import {
   recordsLiveSourceId,
   recordsSelectionSourceId,
 } from "./overlayLayers.js";
-import { patientUrl } from "./patientTiles.js";
+import { LIDAR_TILES_PATH, patientUrl } from "./patientTiles.js";
 import type { OverlayState, SunState, TerrainState } from "./permalink.js";
 import { overlayTroubleKey } from "./trouble.js";
 
@@ -139,6 +140,70 @@ export function viewLayerId(viewId: string): string {
   return `view-${viewId}`;
 }
 
+/**
+ * The coarse stand-in under a view: its own tiles of the zooms below the
+ * one-metre data, enlarged, until the sharp tiles arrive over them.
+ */
+export function coarseSourceId(viewId: string): string {
+  return `coarse-${viewId}`;
+}
+
+export function coarseLayerId(viewId: string): string {
+  return `coarse-${viewId}`;
+}
+
+/**
+ * Ends each tile address of a stand-in. A fragment is sent to no server and
+ * is no part of the browser's cache key, so the tiles are the view's own. It
+ * is there so that a refusal of one can be told from a refusal of the view's
+ * (`terrainLoading.ts`): a stand-in that doesn't arrive leaves nothing blank.
+ */
+export const COARSE_MARK = "#coarse";
+
+/** A view's tile addresses as its stand-in asks for them. */
+export function coarseTiles(view: RasterView): string[] {
+  return view.tiles.map((url) => `${url}${COARSE_MARK}`);
+}
+
+/** Whether a tile's address is one a stand-in asked for. */
+export function isCoarseTile(url: string): boolean {
+  return url.endsWith(COARSE_MARK);
+}
+
+export interface CoarseZooms {
+  /** The stand-in's source: the view's own lowest zoom, and the last zoom before the one-metre data. */
+  minzoom: number;
+  maxzoom: number;
+  /** The map zoom from which the stand-in's layer is shown: where the view first asks for a slow tile. */
+  from: number;
+}
+
+/** The tile size at which a source's zoom is the map's own. A source of smaller tiles asks a zoom sooner for each halving. */
+const MAP_TILE_SIZE = 512;
+
+/**
+ * The zooms of a view's coarse stand-in, or null for a view that has none.
+ *
+ * Only this site's own terrain views have one. Their zooms below
+ * `terrain.fine_minzoom` are drawn from the national overview, and are the
+ * ones made ahead of time, while from that zoom up each tile is drawn from
+ * the one-metre data when first asked for, which takes seconds (Decision
+ * 0063). Other publishers' views aren't drawn here, so a stand-in would only
+ * ask them for more tiles. A view needs zooms on both sides of the split:
+ * one that stops short of it is already coarse, and one that starts at it
+ * has nothing coarse to show.
+ */
+export function coarseZooms(meta: Meta, view: View): CoarseZooms | null {
+  if (view.type !== "raster") return null;
+  if (!view.tiles.every((url) => url.startsWith(LIDAR_TILES_PATH))) return null;
+  const fine = meta.terrain.fine_minzoom;
+  if (view.minzoom >= fine || view.maxzoom < fine) return null;
+  // MapLibre rounds a raster source's zoom, so the view asks for the tiles of `fine` from half a zoom
+  // below it, and the stand-in has to be there by then.
+  const from = fine - 0.5 - Math.log2(MAP_TILE_SIZE / view.tile_size);
+  return { minzoom: view.minzoom, maxzoom: fine - 1, from };
+}
+
 export function overlaySourceId(overlayId: string): string {
   return `overlay-${overlayId}`;
 }
@@ -177,6 +242,22 @@ function rasterSource(view: RasterView, origin: string): SourceSpecification {
     minzoom: view.minzoom,
     maxzoom: view.maxzoom,
     attribution: view.attribution,
+    ...(view.bounds ? { bounds: view.bounds } : {}),
+  };
+}
+
+/**
+ * A view's coarse stand-in: the view's own addresses, marked, asked for only up to
+ * the zoom before the one-metre data and enlarged past it. It carries no
+ * attribution, because credits come from /meta, once a view.
+ */
+function coarseSource(view: RasterView, origin: string, zooms: CoarseZooms): SourceSpecification {
+  return {
+    type: "raster",
+    tiles: coarseTiles(view).map((url) => tileUrl(url, origin)),
+    tileSize: view.tile_size,
+    minzoom: zooms.minzoom,
+    maxzoom: zooms.maxzoom,
     ...(view.bounds ? { bounds: view.bounds } : {}),
   };
 }
@@ -324,7 +405,12 @@ function catalogueFor(meta: Meta, origin: string): Catalogue {
 
   const sources: Record<string, SourceSpecification> = {};
   for (const view of meta.layers.views) {
-    if (view.type === "raster") sources[viewSourceId(view.id)] = rasterSource(view, origin);
+    if (view.type !== "raster") continue;
+    // The stand-in comes first. MapLibre asks for tiles source by source in this order, sixteen at a
+    // time, so declared second its few tiles would wait behind a large screen's slow sharp ones.
+    const coarse = coarseZooms(meta, view);
+    if (coarse) sources[coarseSourceId(view.id)] = coarseSource(view, origin, coarse);
+    sources[viewSourceId(view.id)] = rasterSource(view, origin);
   }
   sources[DEM_SOURCE] = demSource(meta.layers.dem, origin, HILLSHADE_DEM_SCALE);
   sources[DEM_TERRAIN_SOURCE] = demSource(meta.layers.dem, origin);
@@ -382,12 +468,12 @@ export function dynamicProperties(
 
   for (const candidate of meta.layers.views) {
     if (candidate.type !== "raster") continue;
-    props.push({
-      layer: viewLayerId(candidate.id),
-      kind: "layout",
-      name: "visibility",
-      value: visibility(candidate.id === viewId),
-    });
+    const shown = visibility(candidate.id === viewId);
+    props.push({ layer: viewLayerId(candidate.id), kind: "layout", name: "visibility", value: shown });
+    // The coarse stand-in is shown and hidden with its view. A view has no opacity of its own to follow.
+    if (coarseZooms(meta, candidate)) {
+      props.push({ layer: coarseLayerId(candidate.id), kind: "layout", name: "visibility", value: shown });
+    }
   }
 
   const raking = view.type === "raking";
@@ -434,8 +520,9 @@ function terrainFor(state: StyleState): TerrainSpecification | null {
 
 /**
  * Build the MapLibre style for one pane from the layer catalogue in /meta.
- * Every raster view gets a source and a layer, but only `viewId` is visible,
- * and a hidden layer loads no tiles.
+ * Every raster view gets a source and a layer, and this site's own terrain
+ * views a coarse stand-in under it (`coarseZooms`), but only `viewId` and
+ * its stand-in are visible, and a hidden layer loads no tiles.
  */
 export function buildStyle(
   meta: Meta,
@@ -469,6 +556,18 @@ export function buildStyle(
   ];
   for (const view of meta.layers.views) {
     if (view.type !== "raster") continue;
+    // Directly under the view, and only from the zoom whose tiles take seconds to draw. It shows the
+    // moment a tile arrives; the sharp layer over it keeps MapLibre's fade, so the change to sharp is one.
+    const coarse = coarseZooms(meta, view);
+    if (coarse) {
+      layers.push({
+        id: coarseLayerId(view.id),
+        type: "raster",
+        source: coarseSourceId(view.id),
+        minzoom: coarse.from,
+        paint: { "raster-fade-duration": 0 },
+      });
+    }
     layers.push({ id: viewLayerId(view.id), type: "raster", source: viewSourceId(view.id) });
   }
   // Each layer is copied so the cached catalogue is never mutated.

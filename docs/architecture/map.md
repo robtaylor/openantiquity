@@ -95,6 +95,7 @@ Three helpers serve features that draw over the map:
 Nothing in the frontend builds a tile address. Every one is a `/meta` template, made absolute with the page's origin by `absoluteUrl` and passed through `patientUrl` for this site's own terrain tiles. `buildStyle` (`map/style.ts`) turns the catalogue into a style once for each `/meta` document and origin, and copies it for each pane:
 
 - Each raster view is a source and a layer. Only the pane's own view is visible, and a hidden layer loads no tiles.
+- Each of this site's own terrain views has a coarse stand-in under it, a second source and layer ([The coarse stand-in](#the-coarse-stand-in)).
 - The elevation is two sources over the same tiles. `dem` declares them as a custom encoding whose heights come out multiplied by `HILLSHADE_DEM_SCALE` (8), for the raking light. `dem-terrain` reads true metres, for 3D.
 - Each overlay adds sources and layers by its type, drawn in a fixed order whatever order the catalogue lists them in (`STACKING`): scan coverage, then the street map, then records, then findings. A layer marked `onTop`, such as a place name, goes above them all.
 - The street map's glyphs, from the `openmaptiles` overlay, are the style's glyphs.
@@ -109,6 +110,20 @@ Nothing in the frontend builds a tile address. Every one is a `/meta` template, 
 `dynamicProperties` lists every layout and paint property that follows the store: which view is visible, the sun, the relief, each overlay layer's visibility and its opacity scaled by the overlay's. `buildStyle` bakes them in and `applyMapState` sets them on a live map, so the two can't disagree. An overlay is drawn while `overlayShown` holds: its switch is on, its trouble key isn't marked failing, and it isn't held. A layer with `onlyWith` also waits for that switch, `showRuledOut` or `showRecordCounts`.
 
 Each pane is made with `attributionControl: false`, `crossSourceCollisions: false`, `hash: false` and a 150 ms fade. Credits are drawn from `/meta` instead, as [Credits](#credits) describes. Each source's symbols, such as record counts and the street map's names, are placed among themselves. The style's transition is 0, so sliders and the sun dial take effect at once.
+
+### The coarse stand-in
+
+A terrain tile from the zoom where the one-metre data starts is drawn on the server when first asked for, which takes seconds, and the map was blank until it came. So each of this site's own terrain views has a stand-in under it: the view's own tiles of the zooms below that one, enlarged, which the sharp tiles draw over as they arrive ([Decision 0063](decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md), point 2).
+
+`coarseZooms` in `map/style.ts` says which views have one. A view has one when it is a raster view whose every tile address starts `/tiles/lidar/`, which is where this site serves the views it draws, and whose zooms lie on both sides of `terrain.fine_minzoom` in `/meta`. Another publisher's view has none, since a stand-in would only ask it for more tiles. Nor has a view that stops below that zoom, which is coarse already, or one that starts at it.
+
+The stand-in's source, `coarse-<view>`, has the view's tile addresses, tile size and bounds, the view's lowest zoom, and `fine_minzoom - 1` as its highest, so past that zoom MapLibre enlarges its tiles. Its layer, of the same name, sits directly under the view's and has no fade, so a coarse tile shows the moment it arrives. The layer is shown from half a zoom below `fine_minzoom` (`CoarseZooms.from`): MapLibre rounds a raster source's zoom, so from there the view already asks for its first slow tiles. Below that the stand-in loads nothing, since it would only ask for the tiles the view is asking for. The view's layer keeps MapLibre's fade, which makes the change to sharp a cross-fade. `dynamicProperties` shows and hides the stand-in with its view. A view has no opacity of its own, so there is none to follow.
+
+The stand-in's source is declared before its view's. MapLibre asks for image tiles source by source in that order and has at most sixteen on their way at once, and a large screen wants more sharp tiles than that. Declared second, the coarse tiles would wait behind them.
+
+Each of the stand-in's addresses ends `#coarse` (`COARSE_MARK`, `coarseTiles`). A fragment is sent to no server and is no part of the browser's cache key, so the tiles are the view's own at those zooms and the server draws nothing more. The mark lets a refusal of a stand-in's tile be told from a refusal of the view's (`isCoarseTile`).
+
+A stand-in that doesn't arrive leaves nothing blank, so it is never marked as failing: `MapPane` doesn't watch its source, and the terrain notice leaves its refusals out ([The terrain notice](#the-terrain-notice)). It is fetched patiently, as the view's tiles are, and "Try again" on the view reloads it with the view.
 
 ### Record counts
 
@@ -167,7 +182,7 @@ Attribution strings may hold HTML. `parseAttribution` keeps only text and links,
 
 ## Keeping tile addresses current
 
-Terrain and record tile addresses carry a `?v=` token that changes when the rendering or the data does. `useTileRefresh` (`map/tileRefresh.ts`) reads the page's newer copy of `/meta` (`useNewerMeta`, [API](api.md#reading-meta)), which is asked for again every 30 minutes, and when the window regains focus if the last answer is older than that. `changedTiles` compares each tiled source's addresses with those the panes were built from, and `applyTileChanges` gives a changed source its new ones with `setTiles`, which reloads it without rebuilding the map. A source the fresh catalogue lacks is left alone.
+Terrain and record tile addresses carry a `?v=` token that changes when the rendering or the data does. `useTileRefresh` (`map/tileRefresh.ts`) reads the page's newer copy of `/meta` (`useNewerMeta`, [API](api.md#reading-meta)), which is asked for again every 30 minutes, and when the window regains focus if the last answer is older than that. `changedTiles` compares each tiled source's addresses with those the panes were built from, and `applyTileChanges` gives a changed source its new ones with `setTiles`, which reloads it without rebuilding the map. A view's coarse stand-in is listed with the view's addresses, marked, so it takes a new token when the view does. A source the fresh catalogue lacks is left alone.
 
 ## When a layer doesn't load
 
@@ -224,7 +239,7 @@ The words for a refusal (`refusalWords`) are the `note` the tile route sent with
 
 A refusal that carries no `note`, because its code has none or the server is older than the notes, says nothing; the tile is still asked for again as the `Retry-After` says. While the notice says the terrain is blank and staying so, and the catalogue's `openmaptiles` overlay is switched off, it offers "Show the streets" (`StreetsOffer`). The terrain is blank and staying so for a tile given up, for a supply that isn't set up, and for a view with no one-metre elevation anywhere in it. With that overlay off, such a view shows only the dark background and any findings or records. The button switches the overlay on, and if focus went with the button it goes to the main pane's map (`MAIN_MAP_CANVAS`). It isn't offered while a tile is being asked for again. The notices let the pointer through, so a drag that starts on one moves the map, and the button takes its own presses. The notice offers no "Try again" of its own. A terrain view that goes on failing gets the view's toast with "Try again", as any layer does, and the notice and the toast can be on screen together. A tile answered blank for a supply that isn't set up raises no error, so it gets no toast.
 
-`useTerrainLoadingOnMap` (`features/layers/terrainLoading.ts`) watches one pane, and `MapView` runs it for the main pane and for the comparison pane while there is one. Only the main pane's watcher says the terrain is being prepared. Each notes a refusal for its own pane when the tile's address starts with that pane's view's template up to its first placeholder (`terrainTilePrefix`). A refusal being asked for again never replaces one given up, and is forgotten once the terrain is in or the pane starts to move. A refusal given up stays said until another view is chosen for that pane, the comparison is closed, or the pane goes idle having drawn a tile of the terrain and had none refused since it was last idle. MapLibre keeps a failed tile that is still in view and doesn't ask for it again, so that happens after a move to ground that draws, or after another attempt at the source that succeeds.
+`useTerrainLoadingOnMap` (`features/layers/terrainLoading.ts`) watches one pane, and `MapView` runs it for the main pane and for the comparison pane while there is one. Only the main pane's watcher says the terrain is being prepared. Each notes a refusal for its own pane when the tile's address starts with that pane's view's template up to its first placeholder (`terrainTilePrefix`) and isn't one the coarse stand-in asked for (`refusalIsOf`). A refusal being asked for again never replaces one given up, and is forgotten once the terrain is in or the pane starts to move. A refusal given up stays said until another view is chosen for that pane, the comparison is closed, or the pane goes idle having drawn a tile of the terrain and had none refused since it was last idle. MapLibre keeps a failed tile that is still in view and doesn't ask for it again, so that happens after a move to ground that draws, or after another attempt at the source that succeeds.
 
 Each map notice, this one and the findings' "Not every finding in view is drawn" ([Findings](findings.md#drawing-findings-on-the-map)), is a `role="status"` region that stays on the page empty, so a screen reader hears the words when they come.
 
@@ -308,6 +323,7 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 | The map store, the permalink and the address | `frontend/src/map/store.ts`, `permalink.ts`, `usePermalink.ts` |
 | The panes, the style from `/meta`, and the crash and WebGL notices | `frontend/src/map/MapView.tsx`, `MapPane.tsx`, `style.ts`, `MapFailure.tsx` |
 | The street map, records, findings and scan coverage overlays' layers | `frontend/src/map/osmLayers.ts`, `overlayLayers.ts` |
+| The coarse stand-in under this site's own terrain views | `frontend/src/map/style.ts`, `tileRefresh.ts`, `MapPane.tsx`, `frontend/src/features/layers/terrainLoading.ts` |
 | Raking light, 3D and the camera controls | `frontend/src/map/style.ts`, `RakingControl.tsx`, `SunDial.tsx`, `CameraControls.tsx` |
 | Compare | `frontend/src/map/syncMaps.ts`, `SwipeHandle.tsx` |
 | The layer panel and the view previews | `frontend/src/map/LayerPanel.tsx`, `frontend/src/features/layers/ViewPreview.tsx`, `tiles.ts`, `hillshade.ts` |
@@ -336,3 +352,4 @@ Unit and component tests sit beside the code in `frontend/src/map/` and `fronten
 - [Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own](decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.md)
 - [Decision 0036 — The map puts findings first, and record counts are a choice](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)
 - [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 17
+- [Decision 0063 — The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles](decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md), point 2, the coarse stand-in

@@ -2,7 +2,7 @@
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import type { LayerSpecification, StyleSpecification, TerrainSpecification } from "maplibre-gl";
 import { describe, expect, it, vi } from "vitest";
-import type { Meta } from "../api/meta.js";
+import type { Meta, RasterView, View } from "../api/meta.js";
 import { metaFixture } from "../test/fixtures/meta.js";
 import { COLOURS, TIER_COLOURS } from "../ui/tokens.js";
 import {
@@ -22,11 +22,15 @@ import {
   applyMapState,
   applyTerrain,
   buildStyle,
+  COARSE_MARK,
+  coarseLayerId,
+  coarseSourceId,
   DEM_SOURCE,
   DEM_TERRAIN_SOURCE,
   dynamicProperties,
   HILLSHADE_DEM_SCALE,
   hillshadeExaggerationParam,
+  isCoarseTile,
   MapStyleError,
   overlaySourceId,
   RAKING_BASE_LAYER,
@@ -700,6 +704,209 @@ describe("applyMapState", () => {
   it("fails loudly when the map is missing a layer", () => {
     const { map } = fakeMap({ version: 8, sources: {}, layers: [] });
     expect(() => applyMapState(map, metaFixture, stateFor(metaFixture), "composite", OPTIONS)).toThrow(MapStyleError);
+  });
+});
+
+describe("the coarse stand-in under this site's own terrain views", () => {
+  const composite = contractMeta.layers.views.find((view) => view.id === "composite") as RasterView;
+  const ea = metaFixture.layers.views.find((view) => view.id === "ea_hillshade") as RasterView;
+  const osm = metaFixture.layers.views.find((view) => view.id === "osm_standard") as RasterView;
+  const raking = contractMeta.layers.views.find((view) => view.id === "raking") as View;
+
+  /** One of this site's own terrain views, served as the backend serves them, with its zoom range. */
+  function ownView(id: string, minzoom: number, maxzoom: number): RasterView {
+    return {
+      ...composite,
+      id,
+      title: id,
+      tiles: [`/tiles/lidar/${id}/{z}/{x}/{y}.png?v=t1`],
+      minzoom,
+      maxzoom,
+      default: false,
+    };
+  }
+
+  /**
+   * Two of this site's terrain views that span the one-metre data's first
+   * zoom; one that stops short of it and one that starts at it; another
+   * publisher's hillshade and street map; and raking light.
+   */
+  const meta: Meta = {
+    ...contractMeta,
+    layers: {
+      ...contractMeta.layers,
+      views: [
+        composite,
+        ownView("slope", 7, 16),
+        ownView("overview_only", 7, 12),
+        ownView("sharp_only", 13, 16),
+        { ...ea, default: false },
+        osm,
+        raking,
+      ],
+    },
+  };
+  const FINE = meta.terrain.fine_minzoom;
+  const WITH_COARSE = ["composite", "slope"];
+
+  it("starts from the one-metre data's first zoom as /meta gives it", () => {
+    expect(FINE).toBe(13);
+  });
+
+  it("gives each of this site's own terrain views a second source on the same addresses, up to the zoom before the one-metre data", () => {
+    const style = buildStyle(meta, stateFor(meta), "composite", OPTIONS);
+    for (const id of WITH_COARSE) {
+      const own = style.sources[viewSourceId(id)] as Record<string, unknown>;
+      const coarse = style.sources[coarseSourceId(id)] as Record<string, unknown>;
+      expect(coarse, id).toBeDefined();
+      expect(coarse.type).toBe("raster");
+      // The very addresses the view asks for at the coarse zooms, so the server gains nothing to draw.
+      // They are marked, so that a refusal of one isn't taken for the view's.
+      const ownTiles = own.tiles as string[];
+      const coarseTiles = coarse.tiles as string[];
+      expect(coarseTiles).toEqual(ownTiles.map((url) => `${url}${COARSE_MARK}`));
+      expect(coarseTiles.every(isCoarseTile)).toBe(true);
+      expect(ownTiles.some(isCoarseTile)).toBe(false);
+      expect(coarse.tileSize).toBe(own.tileSize);
+      expect(coarse.minzoom).toBe(own.minzoom);
+      expect(coarse.maxzoom).toBe(FINE - 1);
+      // Credits come from /meta, once a view, so the stand-in carries none of its own.
+      expect("attribution" in coarse).toBe(false);
+    }
+    expect(style.sources[coarseSourceId("composite")]).toMatchObject({
+      tiles: [`https://fieldclub.test/tiles/lidar/composite/{z}/{x}/{y}.png${COARSE_MARK}`],
+      minzoom: 7,
+      maxzoom: 12,
+    });
+  });
+
+  it("keeps a view's bounds on its stand-in", () => {
+    const bounded: Meta = {
+      ...meta,
+      layers: { ...meta.layers, views: [{ ...composite, bounds: [-7.11, 49.85, 2.09, 55.88] }, raking] },
+    };
+    const style = buildStyle(bounded, stateFor(bounded), "composite", OPTIONS);
+    expect(style.sources[coarseSourceId("composite")]).toMatchObject({ bounds: [-7.11, 49.85, 2.09, 55.88] });
+  });
+
+  it("draws the stand-in directly under its view's layer, only from the one-metre data's first zoom, without a fade", () => {
+    const style = buildStyle(meta, stateFor(meta), "composite", OPTIONS);
+    const ids = style.layers.map((l) => l.id);
+    for (const id of WITH_COARSE) {
+      expect(ids.indexOf(coarseLayerId(id)), id).toBe(ids.indexOf(viewLayerId(id)) - 1);
+      const coarse = layer(style, coarseLayerId(id)) as LooseLayer & { minzoom?: number; maxzoom?: number };
+      expect(coarse.type).toBe("raster");
+      expect(coarse.source).toBe(coarseSourceId(id));
+      // MapLibre rounds a raster source's zoom, so the view asks for its first slow tiles half a zoom early.
+      expect(coarse.minzoom).toBe(FINE - 0.5);
+      expect(coarse.maxzoom).toBeUndefined();
+      // It shows the moment it arrives. The sharp layer over it keeps its fade, so the change to sharp reads as one.
+      expect(coarse.paint["raster-fade-duration"]).toBe(0);
+      expect(layer(style, viewLayerId(id)).paint["raster-fade-duration"]).toBeUndefined();
+    }
+    expect(validateStyleMin(style)).toEqual([]);
+  });
+
+  it("gives no stand-in to another publisher's view, raking light, or a view the one-metre zooms don't split", () => {
+    const style = buildStyle(meta, stateFor(meta), "composite", OPTIONS);
+    for (const id of ["overview_only", "sharp_only", "ea_hillshade", "osm_standard", "raking"]) {
+      expect(style.sources[coarseSourceId(id)], id).toBeUndefined();
+      expect(
+        style.layers.some((l) => l.id === coarseLayerId(id)),
+        id,
+      ).toBe(false);
+    }
+    // Fixture mode draws every terrain view from another publisher's hillshade, so it has no stand-ins at all.
+    const fixture = buildStyle(metaFixture, stateFor(metaFixture), "composite", OPTIONS);
+    expect(Object.keys(fixture.sources).filter((id) => id.startsWith("coarse-"))).toEqual([]);
+    expect(fixture.layers.filter((l) => l.id.startsWith("coarse-"))).toEqual([]);
+  });
+
+  it("takes its zooms from /meta's one-metre zoom", () => {
+    const earlier: Meta = { ...meta, terrain: { ...meta.terrain, fine_minzoom: 12 } };
+    const style = buildStyle(earlier, stateFor(earlier), "composite", OPTIONS);
+    expect(style.sources[coarseSourceId("composite")]).toMatchObject({ minzoom: 7, maxzoom: 11 });
+    expect((rawLayer(style, coarseLayerId("composite")) as { minzoom?: number }).minzoom).toBe(11.5);
+    // A view that stops at 12 is now split by the one-metre zooms, and gets one.
+    expect(style.sources[coarseSourceId("overview_only")]).toMatchObject({ minzoom: 7, maxzoom: 11 });
+  });
+
+  it("declares the stand-in's source before its view's, so its tiles are asked for first", () => {
+    const ids = Object.keys(buildStyle(meta, stateFor(meta), "composite", OPTIONS).sources);
+    for (const id of WITH_COARSE) {
+      expect(ids.indexOf(coarseSourceId(id)), id).toBeGreaterThanOrEqual(0);
+      expect(ids.indexOf(coarseSourceId(id)), id).toBeLessThan(ids.indexOf(viewSourceId(id)));
+    }
+  });
+
+  it("starts a whole zoom earlier still for a view of 256-pixel tiles, whose every zoom is asked for one sooner", () => {
+    const small: Meta = structuredClone(meta);
+    const composite = small.layers.views.find((view) => view.id === "composite") as RasterView;
+    composite.tile_size = 256;
+    const style = buildStyle(small, stateFor(small), "composite", OPTIONS);
+    expect((rawLayer(style, coarseLayerId("composite")) as { minzoom?: number }).minzoom).toBe(FINE - 1.5);
+    expect(validateStyleMin(style)).toEqual([]);
+  });
+
+  it("is shown only with its own view, in each pane", () => {
+    for (const viewId of ["composite", "slope", "osm_standard", "raking"]) {
+      const style = buildStyle(meta, stateFor(meta), viewId, OPTIONS);
+      for (const id of WITH_COARSE) {
+        expect(visible(style, coarseLayerId(id)), `${id} on ${viewId}`).toBe(id === viewId);
+        expect(visible(style, viewLayerId(id))).toBe(visible(style, coarseLayerId(id)));
+      }
+    }
+  });
+
+  it("follows its view when the views are switched on a live map", () => {
+    const state = stateFor(meta);
+    const ids = new Set(buildStyle(meta, state, "composite", OPTIONS).layers.map((l) => l.id));
+    const layout = vi.fn();
+    const map: StyleTarget = {
+      getLayer: (id) => (ids.has(id) ? { id } : undefined),
+      setLayoutProperty: layout,
+      setPaintProperty: vi.fn(),
+      getTerrain: () => null,
+      setTerrain: vi.fn(),
+    };
+    const applied = new Map<string, unknown>();
+    applyMapState(map, meta, state, "composite", { ...OPTIONS, applied });
+    expect(layout).toHaveBeenCalledWith(coarseLayerId("composite"), "visibility", "visible");
+    expect(layout).toHaveBeenCalledWith(coarseLayerId("slope"), "visibility", "none");
+
+    layout.mockClear();
+    applyMapState(map, meta, state, "slope", { ...OPTIONS, applied });
+    expect(layout).toHaveBeenCalledWith(coarseLayerId("composite"), "visibility", "none");
+    expect(layout).toHaveBeenCalledWith(coarseLayerId("slope"), "visibility", "visible");
+
+    layout.mockClear();
+    applyMapState(map, meta, state, "raking", { ...OPTIONS, applied });
+    expect(layout).toHaveBeenCalledWith(coarseLayerId("slope"), "visibility", "none");
+    expect(layout.mock.calls.some(([id, , value]) => id === coarseLayerId("composite") && value === "visible")).toBe(
+      false,
+    );
+  });
+
+  it("is left alone when an overlay's opacity changes, as its view is: a view has no opacity of its own", () => {
+    const state = stateFor(meta);
+    const ids = new Set(buildStyle(meta, state, "composite", OPTIONS).layers.map((l) => l.id));
+    const paint = vi.fn();
+    const map: StyleTarget = {
+      getLayer: (id) => (ids.has(id) ? { id } : undefined),
+      setLayoutProperty: vi.fn(),
+      setPaintProperty: paint,
+      getTerrain: () => null,
+      setTerrain: vi.fn(),
+    };
+    const applied = new Map<string, unknown>();
+    applyMapState(map, meta, state, "composite", { ...OPTIONS, applied });
+    paint.mockClear();
+    const faded = { ...state, overlays: { ...state.overlays, osm: { visible: true, opacity: 0.3 } } };
+    applyMapState(map, meta, faded, "composite", { ...OPTIONS, applied });
+    expect(paint).toHaveBeenCalled();
+    expect(paint.mock.calls.some(([id]) => String(id).startsWith("coarse-") || String(id).startsWith("view-"))).toBe(
+      false,
+    );
   });
 });
 

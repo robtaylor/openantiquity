@@ -374,6 +374,7 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 
 | Part | Gap | Tracking |
 |---|---|---|
+| Tiles of zooms 7 to 12 made ahead of time | Every tile is drawn when first asked for. [Decision 0063](decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md), proposed, has the coarse zooms made ahead for each style and the heights, by `fieldclub-terrain warm` on a machine with the web app's settings. The map's coarse stand-in, which shows them, is built ([The map](map.md#the-coarse-stand-in)) | [Plan: a coarse first look at the terrain](../plans/a-coarse-first-look-at-the-terrain.md), WS1 and WS3 |
 | Elevation for Wales, Scotland and Northern Ireland | The catalogue, the mirror and the overview are England's 2022 composite alone, where Decision 0049 point 4 has one mosaic for each nation as the aim | [Plan: v1 England](../plans/v1-england.md), deferred to a successor plan |
 | The North York Moors | 351 km² with no data, drawn at sea level by the DEM, until Defra's post-2022 tiles fill it | [Plan: v1 England](../plans/v1-england.md), WS2 |
 | A profile's length limit | `MAX_PROFILE_M` isn't in `/meta`; the interface doesn't check a line's length, and the server's 400 says it is too long | [Interface leftovers](../plans/interface-leftovers.md) |
@@ -388,3 +389,4 @@ The terrain's tests are in `backend/tests/terrain/`, over small synthetic mirror
 - [Decision 0027 — The web app never fetches elevation, and a deploy checks the mirror first](decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.md)
 - [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), point 3
 - [Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade](decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.md)
+- [Decision 0063 — The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles](decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md), proposed

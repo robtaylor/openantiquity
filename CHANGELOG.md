@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The terrain no longer starts blank where nobody has looked before. A softer picture of the ground shows at once and sharpens as the detail is drawn, which can take a few seconds.
 - "Report a problem" offers "Email it" beside "Open a GitHub issue" and "Copy the details", so you can send a report with no GitHub account. It goes to `help@openantiquity.org`, and the privacy notice says who reads it.
 - The address to write to is now `help@openantiquity.org`, on the About page and in the notices.
 - For someone reading the docs site: a page can show a diagram, drawn from a text file beside the docs. The first shows how a pull request's preview of the docs is built and published, in "Layout and conventions", under "Docs previews". On GitHub the page shows a broken image in its place, with text that says what the diagram shows, and the page's words say the same without it.

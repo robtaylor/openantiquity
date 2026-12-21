@@ -8,7 +8,7 @@ import { findView, type Meta } from "../../api/meta.js";
 import { isMapLive } from "../../map/MapPane.js";
 import { onTileRefused, type TileRefusal } from "../../map/patientTiles.js";
 import { useMapStore } from "../../map/store.js";
-import { absoluteUrl, DEM_SOURCE, viewSourceId } from "../../map/style.js";
+import { absoluteUrl, DEM_SOURCE, isCoarseTile, viewSourceId } from "../../map/style.js";
 import { tileAddresses } from "../../map/tileRefresh.js";
 
 /**
@@ -99,6 +99,16 @@ export function terrainTilePrefix(meta: Meta, viewId: string, origin: string): s
 }
 
 /**
+ * Whether a refused tile is one of a terrain view's own, given the start of
+ * that view's tile addresses (`terrainTilePrefix`). A tile of the coarse
+ * stand-in under the view starts the same and isn't: the sharp tiles draw
+ * over it, so one that doesn't arrive leaves nothing blank to speak of.
+ */
+export function refusalIsOf(prefix: string | null, url: string): boolean {
+  return prefix !== null && url.startsWith(prefix) && !isCoarseTile(url);
+}
+
+/**
  * Watches one pane's terrain source. For the main pane, once it has been
  * loading for a while, `useTerrainLoading` says so; when its tiles are in, or
  * the map is idle, it stops saying so. For either pane, a refusal of one of
@@ -162,7 +172,7 @@ export function useTerrainLoadingOnMap(meta: Meta, map: MapLibreMap | null, pane
     const onRefused = ({ url, code, note, retrying }: TileRefusal): void => {
       const view = paneView(useMapStore.getState());
       const prefix = view === null ? null : terrainTilePrefix(meta, view, window.location.origin);
-      if (prefix === null || !url.startsWith(prefix)) return;
+      if (!refusalIsOf(prefix, url)) return;
       refused = true;
       setRefusal({ code, note, retrying });
     };

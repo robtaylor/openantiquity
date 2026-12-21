@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Meta, RasterView } from "../api/meta.js";
 import { metaFixture } from "../test/fixtures/meta.js";
 import { recordsCountsSourceId } from "./overlayLayers.js";
-import { DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, viewSourceId } from "./style.js";
+import { COARSE_MARK, coarseSourceId, DEM_SOURCE, DEM_TERRAIN_SOURCE, overlaySourceId, viewSourceId } from "./style.js";
 import { applyTileChanges, changedTiles, tileAddresses } from "./tileRefresh.js";
 
 /** The fixture with every terrain address given a new version token. */
@@ -71,6 +71,34 @@ describe("changedTiles", () => {
     const fresh = structuredClone(metaFixture);
     fresh.layers.views = fresh.layers.views.filter((view) => view.id !== "slope");
     expect(changedTiles(metaFixture, fresh).has(viewSourceId("slope"))).toBe(false);
+  });
+});
+
+describe("a coarse stand-in's addresses", () => {
+  /** The fixture with the composite view drawn by this site, as the backend's catalogue has it. */
+  function withOwnComposite(token: string): Meta {
+    const next = structuredClone(metaFixture);
+    const composite = next.layers.views.find((view) => view.id === "composite") as RasterView;
+    composite.tiles = [`/tiles/lidar/composite/{z}/{x}/{y}.png?v=${token}`];
+    composite.minzoom = 7;
+    return next;
+  }
+
+  it("are its view's, listed under its own source", () => {
+    const meta = withOwnComposite("one");
+    const addresses = tileAddresses(meta);
+    expect(addresses.get(coarseSourceId("composite"))).toEqual(
+      addresses.get(viewSourceId("composite"))?.map((url) => `${url}${COARSE_MARK}`),
+    );
+    // Views drawn by other publishers have no stand-in to refresh.
+    expect(addresses.has(coarseSourceId("ea_hillshade"))).toBe(false);
+    expect(addresses.has(coarseSourceId("slope"))).toBe(false);
+  });
+
+  it("take the new token with their view", () => {
+    const changes = changedTiles(withOwnComposite("one"), withOwnComposite("two"));
+    expect([...changes.keys()].sort()).toEqual([coarseSourceId("composite"), viewSourceId("composite")].sort());
+    expect(changes.get(coarseSourceId("composite"))?.[0]).toContain("?v=two");
   });
 });
 

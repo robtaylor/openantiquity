@@ -1,6 +1,6 @@
 # Plan — A coarse first look at the terrain: tiles made ahead for zooms 7 to 12, shown under the sharp ones
 
-**Status:** Proposed.
+**Status:** Active. The owner approved it on 2026-12-21. The map's coarse layer is built and on a pull request. No tile has been made ahead yet.
 
 ## Goal
 
@@ -14,15 +14,17 @@ Wherever the map opens in England, coarse terrain is on the screen within about 
 ## What is known and what isn't
 
 - The map opens at zoom 14 on Avebury with 3D off, so a first look asks for styled tiles and no heights.
-- A view's tiles at zoom 12 and below come from the national overview alone. What a cold one takes to draw has not been measured.
+- A view's tiles at zoom 12 and below come from the national overview alone. On the live site on 2026-12-21, eight of them nobody had opened took 1.2 to 1.9 s to their first byte, as a sharp tile does, and 0.22 to 0.28 s once cached.
 - A tile's address carries a version made from the style's version and both elevation editions. How often it has changed is not known.
 - `fieldclub-terrain warm` draws and caches a box of tiles at given zooms and styles. Nothing runs it on a schedule.
 - The tile cache deletes a tile 180 days after it was written.
 - The hourly jobs app on Fly has no settings for the tile cache's bucket. The web app has.
 
-## Where things stand (2026-12-20)
+## Where things stand (2026-12-21)
 
-- WS1 to WS5: not started. The plan waits for the owner's approval.
+- WS1: not started.
+- WS2: built, on a pull request. Its exit criteria wait for CI, for WS1's tiles and for the owner's look at a preview.
+- WS3 to WS5: not started.
 
 ## Workstreams
 
@@ -45,7 +47,11 @@ Run `fieldclub-terrain warm` over England at zooms 7 to 12 on a machine of the w
 
 ### WS2 — The coarse layer in the map
 
-**Status:** Not started. Can be built beside WS1, and is seen on the live site once WS1 has run.
+**Status:** Built, on a pull request (2026-12-21). It is seen on the live site once WS1 has run.
+
+The build departed from the text below in five ways. A view has no opacity of its own, so the layer follows its view's visibility alone. Only the views this site draws have the layer, told by their tile addresses, since other publishers' raster views would only be asked for more tiles. The layer's tile addresses end `#coarse`, so that a refusal of one of them isn't said to leave the view blank. The layer is shown from zoom 12.5 and not 13, because MapLibre rounds a raster source's zoom and the view asks for its zoom-13 tiles from there. And the layer's source is declared before its view's: MapLibre has at most sixteen image tiles on their way at once, and a desktop screen's sharp tiles alone can fill that, which left the coarse tiles waiting behind them in the browser test.
+
+One thing is left open. Where a sharp tile is given up, the coarse one now stays on screen, and the notice still says those parts are blank. The wording wants a look once WS1's tiles are on the live site.
 
 For each raster view, a second source on the same tile addresses with its highest zoom at 12, and a layer under the view's own, shown from zoom 13. `/meta` already says where the 1 m data starts (`fine_minzoom`). The layer follows its view's opacity and visibility.
 

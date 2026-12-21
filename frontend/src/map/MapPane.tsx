@@ -13,6 +13,8 @@ import {
   applyMapState,
   applyTerrain,
   buildStyle,
+  coarseSourceId,
+  coarseZooms,
   DEM_SOURCE,
   DEM_TERRAIN_SOURCE,
   overlaySourceId,
@@ -96,6 +98,20 @@ function watchedSources(meta: Meta): Record<string, string> {
 }
 
 /**
+ * Each view's coarse stand-in, with its view's trouble key. A stand-in is
+ * asked for again when its view is tried again, but is not watched: a
+ * coarse tile that fails while the sharp ones arrive mustn't say the view
+ * isn't loading.
+ */
+function standIns(meta: Meta): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const view of meta.layers.views) {
+    if (coarseZooms(meta, view)) found[coarseSourceId(view.id)] = viewTroubleKey(view.id);
+  }
+  return found;
+}
+
+/**
  * One MapLibre instance showing one view, kept in step with the map store.
  * Memoised, so that a swipe or a new view area re-renders only a pane whose
  * own props changed.
@@ -176,6 +192,8 @@ export const MapPane = memo(function MapPane({ meta, viewId, pane: paneRole, fin
     }
 
     const watched = watchedSources(meta);
+    /** What "Try again" reloads for each trouble key: the watched sources and the stand-ins under views. */
+    const retriedWith = { ...watched, ...standIns(meta) };
     const findingsOverlay = findOverlay(meta, "findings");
     const findingsSource = findingsOverlay ? overlaySourceId(findingsOverlay.id) : null;
 
@@ -361,7 +379,7 @@ export const MapPane = memo(function MapPane({ meta, viewId, pane: paneRole, fin
     const unsubscribe = useMapStore.subscribe((next, previous) => {
       if (changedAny(next, previous, STYLE_KEYS)) apply();
       if (styleReady && next.retries !== previous.retries) {
-        for (const [sourceId, key] of Object.entries(watched)) {
+        for (const [sourceId, key] of Object.entries(retriedWith)) {
           if (next.retries[key] === previous.retries[key]) continue;
           health.retried(sourceId);
           reload(sourceId);
