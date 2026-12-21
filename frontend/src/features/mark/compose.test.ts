@@ -15,7 +15,9 @@ import { history, type LngLat, type Path } from "./path.js";
 
 const meta = parseMeta(metaFixture);
 const AVEBURY: LngLat = [-1.8542, 51.4286];
-const map = { ...defaultsFromMeta(meta), meta };
+const defaults = defaultsFromMeta(meta);
+/** The opening map, but flat: a test that wants 3D says so. */
+const map = { ...defaults, terrain: { ...defaults.terrain, enabled: false }, meta };
 
 function drawn(points: LngLat[], closed = false): MarkFields["shape"] {
   const path: Path = { closed, points: points.map(([lon, lat]) => ({ lon, lat, kind: "corner" })) };

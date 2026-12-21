@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { FLAT, flatWhereUnsaid } from "../../e2e/support/app.js";
 import { stubUpstream, tilesRoute } from "../../e2e/support/network.js";
 import { collectViolations, watchPolicy } from "./policy.js";
 
@@ -15,8 +16,19 @@ import { collectViolations, watchPolicy } from "./policy.js";
  * (`watchPolicy`), in the test's page and in every other person's browser
  * the test opens (`people.ts`). `csp` holds what was seen, for a test that
  * means to cause one.
+ *
+ * An address that says nothing opens flat, as in fixture mode (`flatWhereUnsaid`),
+ * unless a test sets `openFlat` false: 3D is the slowest thing the test browser draws.
  */
-export const test = base.extend<{ stubs: undefined; csp: string[] }>({
+export const test = base.extend<{ stubs: undefined; csp: string[]; openFlat: boolean; flatFirstVisit: undefined }>({
+  openFlat: [true, { option: true }],
+  flatFirstVisit: [
+    async ({ context, openFlat }, use) => {
+      if (openFlat) await context.addInitScript(flatWhereUnsaid, FLAT);
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   csp: [
     async ({ page }, use) => {
       const violations: string[] = [];

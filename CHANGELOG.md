@@ -10,6 +10,7 @@ service, so entries are dated, not versioned.
 
 OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.
 
+- The map opens in 3D, tilted as the 3D button tilts it, so the lie of the land shows from the start. Press the button for a flat map, and the link keeps it flat. A map address copied before this change opens as it did.
 - The terrain no longer starts blank where nobody has looked before. A softer picture of the ground shows at once and sharpens as the detail is drawn, which can take a few seconds.
 - "Report a problem" offers "Email it" beside "Open a GitHub issue" and "Copy the details", so you can send a report with no GitHub account. It goes to `help@openantiquity.org`, and the privacy notice says who reads it.
 - The address to write to is now `help@openantiquity.org`, on the About page and in the notices.

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { openMap } from "../e2e/support/app.js";
+import { FLAT, flatWhereUnsaid, openMap } from "../e2e/support/app.js";
 import { expect, test } from "./support/fixtures.js";
 import { emailedLink } from "./support/inbox.js";
 import { stub } from "./support/people.js";
@@ -42,6 +42,8 @@ test("signs straight in from a link opened in the browser that asked, and the li
   await expect(page.getByRole("dialog", { name: "Welcome to OpenAntiquity" })).toBeVisible();
   expect(page.url()).not.toContain("token=");
   expect(new URL(page.url()).pathname).toBe("/account");
+  // The link's page opened flat, as every page of this suite does: 3D would take most of the test's time.
+  await expect.poll(() => new URL(page.url()).hash).toContain("t=0/");
   const me = await page.request.get("/api/v1/auth/me");
   expect(me.status()).toBe(200);
   expect(await me.json()).toMatchObject({ email, needs_welcome: true });
@@ -62,6 +64,7 @@ test("signs in from a link opened in another browser only when the person types 
 
   // Another browser: no link cookie, no session.
   const elsewhere = await browser.newContext({ viewport: page.viewportSize(), locale: "en-GB" });
+  await elsewhere.addInitScript(flatWhereUnsaid, FLAT);
   const other = await elsewhere.newPage();
   await stub(other);
   await other.goto(link);
@@ -98,6 +101,7 @@ test("never saves drafts left in a browser to the account a link from elsewhere 
   // Someone asks for a link to their own address, in their own browser.
   const sender = address("sender", testInfo.project.name);
   const theirs = await browser.newContext({ viewport: page.viewportSize(), locale: "en-GB" });
+  await theirs.addInitScript(flatWhereUnsaid, FLAT);
   const theirPage = await theirs.newPage();
   await stub(theirPage);
   await askForLink(theirPage, sender);

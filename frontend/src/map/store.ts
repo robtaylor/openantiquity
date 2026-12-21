@@ -35,9 +35,11 @@ const DEFAULT_VISIBLE: Record<OverlayType, boolean> = {
  */
 export const DEFAULT_SUN: SunState = { azimuth: 315, altitude: 20 };
 export const DEFAULT_HILLSHADE_EXAGGERATION = 2;
-export const DEFAULT_TERRAIN: TerrainState = { enabled: false, exaggeration: 1.5 };
+export const DEFAULT_TERRAIN: TerrainState = { enabled: true, exaggeration: 1.5 };
 /** Pitch applied when 3D is switched on from a flat view. */
 export const TERRAIN_PITCH = 60;
+/** The opening tilt: the one the 3D control gives when 3D starts on, level when it starts off. */
+const DEFAULT_PITCH = DEFAULT_TERRAIN.enabled ? TERRAIN_PITCH : 0;
 
 export interface MapState extends PermalinkState {
   /** The catalogue the state was built from. Null until `initialise` runs. */
@@ -107,7 +109,7 @@ export function defaultsFromMeta(meta: Meta): PermalinkState {
   const overlays: Record<string, OverlayState> = {};
   for (const overlay of meta.layers.overlays) overlays[overlay.id] = defaultOverlayState(overlay);
   return {
-    camera: { lng, lat, zoom: meta.layers.initial_view.zoom, bearing: 0, pitch: 0 },
+    camera: { lng, lat, zoom: meta.layers.initial_view.zoom, bearing: 0, pitch: DEFAULT_PITCH },
     mainView: defaultView(meta).id,
     compareView: null,
     sun: { ...DEFAULT_SUN },
@@ -138,13 +140,24 @@ export function mergePermalink(base: PermalinkState, permalink: Partial<Permalin
       overlays[id] = { visible: overlay.visible, opacity: clamp(overlay.opacity, 0, 1) };
   }
 
+  // `encodePermalink` always writes `t`, so a link that names a place or a view
+  // without it was made by hand, when 3D started off. It opens flat, as it did then.
+  const namesPlaceOrView = permalink.camera !== undefined || permalink.mainView !== undefined;
+  let terrain = base.terrain;
+  if (permalink.terrain) terrain = { ...permalink.terrain };
+  else if (namesPlaceOrView) terrain = { ...base.terrain, enabled: false };
+
+  // Turning 3D off levels the map, as the 3D control does, unless the link gives the tilt itself.
+  let camera = permalink.camera ? { ...permalink.camera } : base.camera;
+  if (!permalink.camera && base.terrain.enabled && !terrain.enabled) camera = { ...camera, pitch: 0 };
+
   return {
-    camera: permalink.camera ? { ...permalink.camera } : base.camera,
+    camera,
     mainView,
     compareView,
     sun: permalink.sun ? { ...permalink.sun } : base.sun,
     hillshadeExaggeration: permalink.hillshadeExaggeration ?? base.hillshadeExaggeration,
-    terrain: permalink.terrain ? { ...permalink.terrain } : base.terrain,
+    terrain,
     overlays,
     showRuledOut: permalink.showRuledOut ?? base.showRuledOut,
     showRecordCounts: permalink.showRecordCounts ?? base.showRecordCounts,
@@ -188,7 +201,7 @@ export const useMapStore = create<MapState>()((set, get) => {
     retries: {},
     cameraRequest: 0,
     held: [],
-    camera: { lng: 0, lat: 0, zoom: 0, bearing: 0, pitch: 0 },
+    camera: { lng: 0, lat: 0, zoom: 0, bearing: 0, pitch: DEFAULT_PITCH },
     mainView: "",
     compareView: null,
     sun: { ...DEFAULT_SUN },
@@ -212,7 +225,8 @@ export const useMapStore = create<MapState>()((set, get) => {
       const meta = requireReady();
       const state = get();
       const merged = mergePermalink(state, permalink, meta);
-      set({ ...merged, cameraRequest: permalink.camera ? state.cameraRequest + 1 : state.cameraRequest });
+      // The camera is a new object only when the link moved it or levelled it.
+      set({ ...merged, cameraRequest: merged.camera !== state.camera ? state.cameraRequest + 1 : state.cameraRequest });
     },
 
     setMainView: (id) => {

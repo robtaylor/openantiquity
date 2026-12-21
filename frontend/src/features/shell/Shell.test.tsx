@@ -75,6 +75,8 @@ describe("Shell", () => {
   });
 
   it("has a main landmark, a top-level heading and distinct names for its controls", async () => {
+    // Flat, so the panel's sliders are the opacity ones alone.
+    window.history.replaceState(null, "", "/#t=0/1.5");
     renderShell("/?panel=layers");
     await mapReady();
     expect(screen.getByRole("heading", { level: 1, name: metaFixture.app.name })).toBeInTheDocument();
@@ -197,18 +199,24 @@ describe("Shell", () => {
     await user.click(within(panel).getByRole("switch", { name: "Show explained findings" }));
     expect(map.isVisible("findings-ruled-out")).toBe(true);
 
-    // The 3D button keeps one name. Its pressed state says whether 3D is on.
+    // The 3D button keeps one name. Its pressed state says whether 3D is on, as it is on a first
+    // visit, tilted as the button tilts a flat map.
     const threeD = screen.getByRole("button", { name: "Tilt into 3D" });
-    expect(threeD).toHaveAttribute("aria-pressed", "false");
-    await user.click(threeD);
-    expect(map.setTerrain).toHaveBeenLastCalledWith({ source: "dem-terrain", exaggeration: 1.5 });
-    expect(map.easeTo).toHaveBeenLastCalledWith(expect.objectContaining({ pitch: 60 }), expect.anything());
-    expect(within(panel).getByRole("switch", { name: "Tilt into 3D" })).toBeChecked();
+    expect(map.getPitch()).toBe(60);
     expect(threeD).toHaveAttribute("aria-pressed", "true");
     expect(threeD).toHaveAccessibleName("Tilt into 3D");
     expect(threeD).toHaveAttribute("title", "Back to a flat map");
+    expect(within(panel).getByRole("switch", { name: "Tilt into 3D" })).toBeChecked();
     await user.click(threeD);
     expect(map.setTerrain).toHaveBeenLastCalledWith(null);
+    expect(map.getPitch()).toBe(0);
+    expect(threeD).toHaveAttribute("aria-pressed", "false");
+    expect(threeD).toHaveAttribute("title", "Tilt into 3D");
+    await user.click(threeD);
+    expect(map.setTerrain).toHaveBeenLastCalledWith({ source: "dem-terrain", exaggeration: 1.5 });
+    expect(map.easeTo).toHaveBeenLastCalledWith(expect.objectContaining({ pitch: 60 }), expect.anything());
+    expect(threeD).toHaveAttribute("aria-pressed", "true");
+    await user.click(threeD);
     expect(map.getPitch()).toBe(0);
 
     act(() => useMapStore.getState().setMainView("raking"));

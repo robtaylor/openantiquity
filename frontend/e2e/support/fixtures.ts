@@ -1,4 +1,5 @@
 import { test as base, type ConsoleMessage, expect } from "@playwright/test";
+import { FLAT, flatWhereUnsaid } from "./app.js";
 import { type NetworkLog, stubNetwork } from "./network.js";
 
 /**
@@ -25,6 +26,12 @@ function isSignedOutAnswer(message: ConsoleMessage): boolean {
 
 interface Fixtures {
   pageProblems: PageProblems;
+  /**
+   * Open an address that says nothing as `FLAT`, not in 3D as a first visit does (`flatWhereUnsaid`).
+   * True unless a test of the first visit sets it false.
+   */
+  openFlat: boolean;
+  flatFirstVisit: undefined;
   /** The network stubs, set up before every test. A test that lets a request past them fails. */
   network: NetworkLog;
 }
@@ -32,10 +39,19 @@ interface Fixtures {
 /**
  * Playwright's `test`, with every request that would leave the dev server
  * answered by `stubNetwork`, and the page watched for problems. Both are
- * checked when the test ends.
+ * checked when the test ends. An address that says nothing opens flat
+ * unless the test sets `openFlat` false.
  */
 export const test = base.extend<Fixtures>({
   pageProblems: ["all", { option: true }],
+  openFlat: [true, { option: true }],
+  flatFirstVisit: [
+    async ({ context, openFlat }, use) => {
+      if (openFlat) await context.addInitScript(flatWhereUnsaid, FLAT);
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   network: [
     async ({ page, pageProblems }, use) => {
       const network = await stubNetwork(page);

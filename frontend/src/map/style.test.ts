@@ -92,7 +92,8 @@ function stateFor(meta: Meta, overrides: Partial<StyleState> = {}): StyleState {
   return {
     sun: defaults.sun,
     hillshadeExaggeration: defaults.hillshadeExaggeration,
-    terrain: defaults.terrain,
+    // Flat, as a test that wants 3D says.
+    terrain: { ...defaults.terrain, enabled: false },
     overlays: defaults.overlays,
     showRuledOut: false,
     showRecordCounts: false,

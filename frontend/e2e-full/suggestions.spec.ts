@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { openMap } from "../e2e/support/app.js";
+import { FLAT, flatWhereUnsaid, openMap } from "../e2e/support/app.js";
 import { WEB_PORT } from "./support/env.js";
 import { expect, test } from "./support/fixtures.js";
 import { helper, join, stub } from "./support/people.js";
@@ -116,6 +116,7 @@ test("a member suggests a change, the keeper accepts it and hands the marking on
       viewport: page.viewportSize(),
       locale: "en-GB",
     });
+    await outsider.addInitScript(flatWhereUnsaid, FLAT);
     try {
       const reader = await outsider.newPage();
       await stub(reader);

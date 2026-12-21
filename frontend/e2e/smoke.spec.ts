@@ -1,4 +1,4 @@
-import { openMap } from "./support/app.js";
+import { BARE_MAP, openMap, SLOW_MAP } from "./support/app.js";
 import { expect, test } from "./support/fixtures.js";
 import { STUB_GRID_REF, STUB_HEIGHT_M } from "./support/network.js";
 
@@ -141,20 +141,35 @@ test.describe("desktop", () => {
     await expect.poll(() => network.served.findings ?? 0).toBe(2);
   });
 
-  test("turns 3D on and off", async ({ page }) => {
-    test.slow();
-    await openMap(page);
-    // One button, with one name. Its pressed state says whether 3D is on.
-    const threeD = page.getByRole("button", { name: "Tilt into 3D" });
-    await expect(threeD).toHaveAttribute("aria-pressed", "false");
-    await threeD.click();
-    await expect(threeD).toHaveAttribute("aria-pressed", "true");
-    await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/60&.*\bt=1\/1\.5\b/);
-    // Tilted but still north-up, there is nothing for the compass to do.
-    await expect(page.getByRole("button", { name: "Reset to north-up" })).toHaveCount(0);
-    await threeD.click();
-    await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/0&.*\bt=0\/1\.5\b/);
-    await expect(page.getByRole("button", { name: "Reset to north-up" })).toHaveCount(0);
+  test.describe("a first visit", () => {
+    test.use({ openFlat: false });
+
+    test("opens in 3D, turns it off and on, and stays flat across a reload", async ({ page }) => {
+      test.slow();
+      await openMap(page, BARE_MAP, SLOW_MAP);
+      // One button, with one name. Its pressed state says whether 3D is on.
+      const threeD = page.getByRole("button", { name: "Tilt into 3D" });
+      await expect(threeD).toHaveAttribute("aria-pressed", "true");
+      // Tilted as the button tilts a flat map, with the relief at its default.
+      await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/60&.*\bt=1\/1\.5\b/);
+      // Tilted but still north-up, there is nothing for the compass to do.
+      await expect(page.getByRole("button", { name: "Reset to north-up" })).toHaveCount(0);
+
+      await threeD.click();
+      await expect(threeD).toHaveAttribute("aria-pressed", "false");
+      await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/0&.*\bt=0\/1\.5\b/);
+      await expect(page.getByRole("button", { name: "Reset to north-up" })).toHaveCount(0);
+
+      // The address keeps it flat.
+      await page.reload();
+      await expect(page.locator(".fc-map")).toHaveAttribute("data-ready", "true");
+      await expect(threeD).toHaveAttribute("aria-pressed", "false");
+      await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/0&.*\bt=0\/1\.5\b/);
+
+      await threeD.click();
+      await expect(threeD).toHaveAttribute("aria-pressed", "true");
+      await expect(page).toHaveURL(/#m=14\/[\d.-]+\/[\d.-]+\/0\/60&.*\bt=1\/1\.5\b/);
+    });
   });
 
   test("shows a titled panel for each mode and keeps the map mounted", async ({ page }) => {

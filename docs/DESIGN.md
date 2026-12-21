@@ -33,7 +33,7 @@ LIDAR is the base layer, drawn in visualisations made for archaeology, not the s
 | Slope | Sharp edges of platforms, lynchets and quarries |
 | Raking light | Drawn in the browser from elevation tiles. You drag the sun round and watch faint ridges appear |
 
-Over or beside the LIDAR you can show aerial imagery, historic Ordnance Survey maps, the OpenStreetMap standard map, and geology. An OpenStreetMap overlay draws roads, paths, water and place names as thin lines on top of the terrain, so you always know where you are. Any two layers can be compared with a swipe handle. The terrain can be tilted into 3D with exaggerated height.
+Over or beside the LIDAR you can show aerial imagery, historic Ordnance Survey maps, the OpenStreetMap standard map, and geology. An OpenStreetMap overlay draws roads, paths, water and place names as thin lines on top of the terrain, so you always know where you are. Any two layers can be compared with a swipe handle. The map opens with the terrain tilted into 3D, with exaggerated height, and one button lays it flat.
 
 The map shows the grid reference, coordinates and ground height under the pointer. A line tool draws a height profile across a bank or ditch. Every view has a link that reopens it exactly, including layer and sun position.
 

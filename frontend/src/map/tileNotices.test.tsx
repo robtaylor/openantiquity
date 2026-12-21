@@ -289,6 +289,7 @@ describe("noticesFor", () => {
       ...useMapStore.getInitialState(),
       mainView: "composite",
       compareView: null,
+      terrain: { enabled: false, exaggeration: 1.5 },
       overlays: { osm: { visible: true, opacity: 1 }, records: { visible: false, opacity: 1 } },
       failing: {
         [overlayTroubleKey("osm")]: true,

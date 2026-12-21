@@ -953,7 +953,8 @@ describe("coverage", () => {
 describe("the camera and the status bar", () => {
   it("offers plan view whenever the map is tilted, and goes back to it", async () => {
     const user = userEvent.setup();
-    open("/");
+    // Flat, where a first visit would open tilted in 3D.
+    open("/#t=0/1.5");
     const map = await mapReady();
     expect(screen.queryByRole("button", { name: "Back to plan view" })).toBeNull();
     act(() => map.userMove({ pitch: 45, bearing: 30 }));

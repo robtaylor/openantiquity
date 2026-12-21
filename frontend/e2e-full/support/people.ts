@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page } from "@playwright/test";
+import { FLAT, flatWhereUnsaid } from "../../e2e/support/app.js";
 import { stubUpstream, tilesRoute } from "../../e2e/support/network.js";
 import { WEB_PORT } from "./env.js";
 import { watchPolicy } from "./policy.js";
@@ -40,6 +41,7 @@ export async function helper(
     viewport,
     locale: "en-GB",
   });
+  await context.addInitScript(flatWhereUnsaid, FLAT);
   const page = await context.newPage();
   await stub(page);
   await join(page, handle, role);

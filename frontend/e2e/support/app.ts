@@ -21,6 +21,32 @@ export async function openMap(page: Page, path = BARE_MAP, wait?: { timeout: num
 }
 
 /**
+ * An address that turns 3D off and says nothing else, so the map opens flat where it opens.
+ * A first visit, with no address, opens in 3D.
+ */
+export const FLAT = "#t=0/1.5";
+
+/**
+ * Give an address that says nothing a `FLAT` one, before the app reads it. The suite's `test`
+ * (`fixtures.ts`) runs this in every page, because 3D is the slowest thing the test browser
+ * draws and most tests are about something else. A test of the first visit itself sets the
+ * `openFlat` option to false. An address that names a place or a view is already flat unless it
+ * says `t=1`. A context a spec makes for itself with `browser.newContext` adds this script itself.
+ */
+export function flatWhereUnsaid(hash: string): void {
+  if (window !== window.top || !window.location.protocol.startsWith("http")) return;
+  const flatten = () => {
+    if (window.location.hash !== "") return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, "", `${pathname}${search}${hash}`);
+  };
+  flatten();
+  // The emailed sign-in link's page takes its token, and the whole hash, out of the address as
+  // the app's script loads. Look again once it has, which is before the map reads the address.
+  document.addEventListener("DOMContentLoaded", flatten, { once: true });
+}
+
+/**
  * Avebury on the composite view at zoom 16, with the street map, the
  * records and the findings switched on but hidden, so the terrain shows
  * alone. Add it after a path, such as `/?panel=none${AVEBURY}`.

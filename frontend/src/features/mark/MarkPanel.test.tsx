@@ -753,7 +753,16 @@ describe("saving, signed in", () => {
       feature_class: "enclosure",
       period: "unknown",
       description: "Faint ring by the barn.",
-      view_state: { layer: "composite", sun_azimuth: 120, sun_altitude: 15, zoom: 14, bearing: 0, pitch: 0 },
+      // The map opens in 3D, so the view is the tilted one, with its height exaggeration.
+      view_state: {
+        layer: "composite",
+        sun_azimuth: 120,
+        sun_altitude: 15,
+        zoom: 14,
+        bearing: 0,
+        pitch: 60,
+        exaggeration: 1.5,
+      },
     });
 
     expect(body.client_ref).toEqual(expect.any(String));

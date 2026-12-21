@@ -40,15 +40,17 @@ The shell's floating controls, the map notices, the drafts bar, the raking light
 
 | Setting | Default | Limits (`LIMITS`) |
 |---|---|---|
-| Camera | `/meta`'s `initial_view`, bearing 0, pitch 0 | zoom 0 to 22, pitch 0 to 75 |
+| Camera | `/meta`'s `initial_view`, bearing 0, pitch 60 (`TERRAIN_PITCH`) | zoom 0 to 22, pitch 0 to 75 |
 | Main view | the view marked `default` in `/meta` | a view the catalogue has |
 | Comparison view | none | any other view |
 | Sun (`DEFAULT_SUN`) | azimuth 315°, altitude 20° | altitude 15° to 70° |
 | Raking relief (`DEFAULT_HILLSHADE_EXAGGERATION`) | 2 | 0.5 to 10 |
-| 3D (`DEFAULT_TERRAIN`) | off, exaggeration 1.5 | 0.5 to 5 |
+| 3D (`DEFAULT_TERRAIN`) | on, exaggeration 1.5 | 0.5 to 5 |
 | Overlays (`DEFAULT_VISIBLE`) | street map, records and findings on; scan coverage off; opacity from `default_opacity` or 1 | opacity 0 to 1 |
 | Ruled-out findings | off | |
 | Record counts when zoomed out | off | |
+
+A first visit with no address opens in 3D, tilted to 60°, which is how the opening view looks after "Tilt into 3D". The opening pitch follows `DEFAULT_TERRAIN`, and is 0 when 3D starts off. A phone opens the same way.
 
 The map itself is created with the zoom and pitch limits, so a link can't ask for a view the map can't show.
 
@@ -74,7 +76,7 @@ The hash, from `encodePermalink`:
 | `rc` | present when record counts are drawn zoomed out |
 | `r` | present when ruled-out findings are shown |
 
-`decodePermalink` leaves out anything missing or malformed, so a damaged link restores what it can. A link that names a place or a view also fixes the comparison, `r` and `rc`, so one made before a switch existed opens with it off. `mergePermalink` drops view and overlay ids the catalogue lacks, and a comparison view equal to the main one. The "Where there's one-metre LIDAR" switch isn't in the hash.
+`decodePermalink` leaves out anything missing or malformed, so a damaged link restores what it can. A link that names a place or a view also fixes the comparison, `r` and `rc`, so one made before a switch existed opens with it off. `mergePermalink` treats 3D the same way: a link that names a place or a view and has no `t` opens flat. `encodePermalink` has always written `t`, so such a link was made by hand, and it opens as it did when 3D started off. When a link turns 3D off and has no `m`, `mergePermalink` levels the map as "Tilt into 3D" does, and `applyPermalink` asks the map to move. `mergePermalink` also drops view and overlay ids the catalogue lacks, and a comparison view equal to the main one. The "Where there's one-metre LIDAR" switch isn't in the hash.
 
 ### Other map state
 
@@ -141,7 +143,7 @@ The raking view is a MapLibre `hillshade` layer on the `dem` source with the `ba
 
 ## 3D
 
-"Tilt into 3D", in the layer panel and as a floating button, sets terrain on the `dem-terrain` source. `setTerrainEnabled(true)` tilts a map flatter than 20° to 60° (`TERRAIN_PITCH`), and switching off levels it to 0. "Height exaggeration" runs from 0.5 to 5 in 0.25 steps. A pane switches terrain on or off at once, and waits 250 ms (`TERRAIN_SETTLE_MS`) after the slider stops before rebuilding it for a new exaggeration. `applyTerrain` always clears terrain before setting a new one, which releases MapLibre's render-to-texture pool at once.
+"Tilt into 3D", in the layer panel and as a floating button, sets terrain on the `dem-terrain` source. The map opens with it on, as [the map store](#the-map-store-and-the-address) says. `setTerrainEnabled(true)` tilts a map flatter than 20° to 60° (`TERRAIN_PITCH`), and switching off levels it to 0. "Height exaggeration" runs from 0.5 to 5 in 0.25 steps. A pane switches terrain on or off at once, and waits 250 ms (`TERRAIN_SETTLE_MS`) after the slider stops before rebuilding it for a new exaggeration. `applyTerrain` always clears terrain before setting a new one, which releases MapLibre's render-to-texture pool at once.
 
 `CameraControls` (`map/CameraControls.tsx`) adds zoom buttons, a compass that shows while the map is turned and turns it north-up without changing the tilt, and "Back to plan view" while the pitch is 1° or more, which looks straight down, north-up.
 

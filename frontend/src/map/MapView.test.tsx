@@ -208,6 +208,8 @@ describe("a fault in the map", () => {
 
 describe("3D terrain", () => {
   it("rebuilds the terrain once after the height slider settles, clearing the old one first", async () => {
+    // Open flat, so the test sees 3D switched on.
+    window.history.replaceState(null, "", "/#t=0/1.5");
     renderShell("/?panel=layers");
     const map = await mapReady();
     act(() => useMapStore.getState().setTerrainEnabled(true));

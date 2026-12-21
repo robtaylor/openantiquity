@@ -38,9 +38,10 @@ describe("initialise", () => {
     expect(state.meta).toBe(metaFixture);
     expect(state.mainView).toBe("composite");
     expect(state.compareView).toBeNull();
-    expect(state.camera).toEqual({ lng: -1.8542, lat: 51.4286, zoom: 14, bearing: 0, pitch: 0 });
+    // In 3D, tilted as the 3D control tilts a flat map.
+    expect(state.camera).toEqual({ lng: -1.8542, lat: 51.4286, zoom: 14, bearing: 0, pitch: TERRAIN_PITCH });
     expect(state.sun).toEqual(DEFAULT_SUN);
-    expect(state.terrain.enabled).toBe(false);
+    expect(state.terrain).toEqual({ enabled: true, exaggeration: 1.5 });
     expect(state.overlays).toEqual({
       osm: { visible: true, opacity: 0.8 },
       records: { visible: true, opacity: 1 },
@@ -80,6 +81,45 @@ describe("initialise", () => {
     expect(state.showRuledOut).toBe(true);
     // A link without record counts leaves them off.
     expect(state.showRecordCounts).toBe(false);
+  });
+
+  it("keeps a link that names a place or a view and says nothing of 3D flat, as it was made", () => {
+    store().initialise(metaFixture, decodePermalink("#m=12/51.4/-1.8/0/0&v=slope"));
+    expect(store().terrain).toEqual({ enabled: false, exaggeration: 1.5 });
+    expect(store().camera.pitch).toBe(0);
+    store().initialise(metaFixture, decodePermalink("#v=slope"));
+    expect(store().terrain.enabled).toBe(false);
+    expect(store().camera.pitch).toBe(0);
+  });
+
+  it("keeps a link that names a place alone flat, at the tilt the link gives", () => {
+    store().initialise(metaFixture, decodePermalink("#m=12/51.4/-1.8/0/30"));
+    expect(store().terrain.enabled).toBe(false);
+    expect(store().camera.pitch).toBe(30);
+  });
+
+  it("opens in 3D from a link that names neither a place, a view nor 3D", () => {
+    store().initialise(metaFixture, decodePermalink("#s=200/40"));
+    expect(store().terrain.enabled).toBe(true);
+    expect(store().camera.pitch).toBe(TERRAIN_PITCH);
+  });
+
+  it("levels the opening view for a link that turns 3D off and leaves the camera alone", () => {
+    store().initialise(metaFixture, decodePermalink("#t=0/2"));
+    expect(store().terrain).toEqual({ enabled: false, exaggeration: 2 });
+    expect(store().camera.pitch).toBe(0);
+  });
+
+  it("keeps 3D off through the permalink once it is turned off", () => {
+    store().initialise(metaFixture);
+    store().setTerrainEnabled(false);
+    const hash = encodePermalink(selectPermalinkState(store()));
+    expect(hash).toMatch(/^#m=14\/[\d.-]+\/[\d.-]+\/0\/0&.*\bt=0\/1\.5\b/);
+
+    useMapStore.setState(useMapStore.getInitialState(), true);
+    store().initialise(metaFixture, decodePermalink(hash));
+    expect(store().terrain).toEqual({ enabled: false, exaggeration: 1.5 });
+    expect(store().camera.pitch).toBe(0);
   });
 
   it("starts with record counts off, and turns them on from a link or a switch", () => {
@@ -247,6 +287,7 @@ describe("sun and terrain", () => {
   });
 
   it("tilts the camera when 3D goes on and levels it when 3D goes off", () => {
+    store().setTerrainEnabled(false);
     const requests = store().cameraRequest;
     store().setTerrainEnabled(true);
     expect(store().terrain.enabled).toBe(true);
@@ -264,6 +305,7 @@ describe("sun and terrain", () => {
   });
 
   it("keeps a pitch the user already chose", () => {
+    store().setTerrainEnabled(false);
     store().setCamera({ ...store().camera, pitch: 40 });
     store().setTerrainEnabled(true);
     expect(store().camera.pitch).toBe(40);
@@ -294,6 +336,15 @@ describe("camera", () => {
     expect(store().cameraRequest).toBe(requests + 2);
     store().applyPermalink({ sun: { azimuth: 10, altitude: 20 } });
     expect(store().cameraRequest).toBe(requests + 2);
+  });
+
+  it("levels the map and asks it to move when a pasted link turns 3D off", () => {
+    expect(store().terrain.enabled).toBe(true);
+    const requests = store().cameraRequest;
+    store().applyPermalink(decodePermalink("#t=0/1.5"));
+    expect(store().terrain.enabled).toBe(false);
+    expect(store().camera.pitch).toBe(0);
+    expect(store().cameraRequest).toBe(requests + 1);
   });
 
   it("zooms by whole levels, building on a zoom already asked for, and stops at the limits", () => {
