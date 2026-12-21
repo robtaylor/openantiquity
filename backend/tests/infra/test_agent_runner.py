@@ -1,7 +1,8 @@
-"""`infra/agent_runner.py` runs the fix run's agent in transient systemd units, the key on the runner's side.
+"""`infra/agent_runner.py` runs the fix run's agent in transient systemd units, the key on the runner's side,
+and `infra/agent_sandbox.py` beneath it holds the units and the fetcher's services.
 
 This machine has no systemd, no user `agent` and no `sudo` a test may use, so the
-script starts every process through one function, `start`, and `local_machine` in
+scripts start every process through one function, `agent_sandbox.start`, and `local_machine` in
 `support.py` puts a `LocalMachine` in its place. It runs each unit's command here,
 as this user, in a temporary folder that stands in for the agent's home, and
 answers `sudo`, `systemctl` and `pgrep` itself. Claude Code and the probe are
@@ -37,11 +38,14 @@ from tests.infra.agent_runner_support import (
     agent_fetch,
     agent_issue,
     agent_runner,
+    agent_sandbox,
     assert_starts_and_signals_no_other,
+    early_reads,
     fetcher_fixture,
     home_fixture,
     imported_modules,
     machine_fixture,
+    replaced_names,
     run,
     step_seconds,
     unit,
@@ -65,7 +69,19 @@ def machine(home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iter
     yield from machine_fixture(home, tmp_path, monkeypatch)
 
 
-SOURCE = (REPO_ROOT / "infra" / "agent_runner.py").read_text()
+# The one file that starts a process for the runner and the check.
+SOURCE = (REPO_ROOT / "infra" / "agent_sandbox.py").read_text()
+INFRA = REPO_ROOT / "infra"
+# What each of the agent's scripts starts itself, by the function it is in and the callee as written:
+# `agent_sandbox.start`, and what each other script started before the units moved there. A script
+# missing here starts nothing itself.
+OWN_STARTS = {
+    "agent_sandbox.py": [("start", "subprocess.Popen")],
+    "agent_fix.py": [("git", "subprocess.run")],
+    "agent_issue.py": [("gh", "subprocess.run")],
+    "agent_landed.py": [("python_script", "subprocess.run"), ("run", "subprocess.run")],
+    "agent_probe.py": [("refused", "subprocess.run")],
+}
 
 
 def python(source: str) -> list[str]:
@@ -104,18 +120,18 @@ def test_a_unit_is_started_by_root_as_the_agent_and_waited_for() -> None:
 
 def test_the_two_networks_differ_only_in_their_network_properties() -> None:
     open_, closed = props(unit("open")), props(unit("closed"))
-    for one in agent_runner.SANDBOX:
+    for one in agent_sandbox.SANDBOX:
         assert one in open_
         assert one in closed
-    assert set(open_) - set(closed) == set(agent_runner.NETWORK["open"])
-    assert set(closed) - set(open_) == set(agent_runner.NETWORK["closed"])
+    assert set(open_) - set(closed) == set(agent_sandbox.NETWORK["open"])
+    assert set(closed) - set(open_) == set(agent_sandbox.NETWORK["closed"])
     assert unit("open")[: unit("open").index("-p")] == unit("closed")[: unit("closed").index("-p")]
-    assert agent_runner.NETWORK["closed"] == ("IPAddressDeny=any", "IPAddressAllow=127.0.0.1 ::1")
+    assert agent_sandbox.NETWORK["closed"] == ("IPAddressDeny=any", "IPAddressAllow=127.0.0.1 ::1")
     deny = (
         "169.254.0.0/16 168.63.129.16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 "
         "100.64.0.0/10 0.0.0.0/8 198.18.0.0/15 fe80::/10 fc00::/7"
     )
-    assert agent_runner.NETWORK["open"] == (
+    assert agent_sandbox.NETWORK["open"] == (
         "BindReadOnlyPaths=/opt/agent-tools/resolv.conf:/run/systemd/resolve/stub-resolv.conf",
         f"IPAddressDeny={deny} 127.0.0.0/8 ::1",
     )
@@ -142,7 +158,7 @@ def test_the_sandbox_is_these_properties() -> None:
         "SystemCallFilter=@system-service",
         "SystemCallErrorNumber=EPERM",
     ):
-        assert one in agent_runner.SANDBOX, one
+        assert one in agent_sandbox.SANDBOX, one
 
 
 def test_a_units_environment_is_exactly_the_fixed_names_and_those_passed(
@@ -167,33 +183,33 @@ def test_a_units_environment_is_exactly_the_fixed_names_and_those_passed(
 @pytest.mark.parametrize("command", ["true", "usr/bin/true", ""])
 def test_a_command_not_named_by_its_full_path_is_refused(command: str) -> None:
     with pytest.raises(AssertionError):
-        agent_runner.unit_argv("u", [command], network="closed", cwd="/home/agent", limit=1, env=())
+        agent_sandbox.unit_argv("u", [command], network="closed", cwd="/home/agent", limit=1, env=())
 
 
 @pytest.mark.parametrize("cwd", ["/home/agentx", "/tmp", "/home", "home/agent", "/home/runner/work"])
 def test_a_working_folder_outside_the_agents_home_is_refused(cwd: str) -> None:
     with pytest.raises(AssertionError):
-        agent_runner.unit_argv("u", ["/usr/bin/true"], network="closed", cwd=cwd, limit=1, env=())
+        agent_sandbox.unit_argv("u", ["/usr/bin/true"], network="closed", cwd=cwd, limit=1, env=())
 
 
 # --- boxed, through the stand-in ------------------------------------------------------------------
 
 
 def test_a_units_output_is_capped_and_says_so(machine: LocalMachine) -> None:
-    ended = agent_runner.boxed(python("import sys; sys.stdout.write('x' * 5000)"), out_max=1000)
+    ended = agent_sandbox.boxed(python("import sys; sys.stdout.write('x' * 5000)"), out_max=1000)
     assert ended.out == b"x" * 1000
     assert ended.cut
-    ended = agent_runner.boxed(python("import sys; sys.stdout.write('x' * 1000)"), out_max=1000)
+    ended = agent_sandbox.boxed(python("import sys; sys.stdout.write('x' * 1000)"), out_max=1000)
     assert ended.out == b"x" * 1000
     assert not ended.cut
-    ended = agent_runner.boxed(python("import sys; sys.stdout.write('x' * 1001)"), out_max=1000)
+    ended = agent_sandbox.boxed(python("import sys; sys.stdout.write('x' * 1001)"), out_max=1000)
     assert ended.out == b"x" * 1000
     assert ended.cut
 
 
 def test_a_units_output_can_go_to_a_file_on_the_runners_side(machine: LocalMachine, tmp_path: Path) -> None:
     sink = tmp_path / "out.bin"
-    ended = agent_runner.boxed(
+    ended = agent_sandbox.boxed(
         python("import sys; sys.stdout.buffer.write(bytes(range(256)) * 400)"), out_file=sink, out_max=50_000
     )
     assert ended.out == b""
@@ -204,7 +220,7 @@ def test_a_units_output_can_go_to_a_file_on_the_runners_side(machine: LocalMachi
 def test_a_unit_is_given_its_standard_input_and_its_status_and_errors_come_back(
     machine: LocalMachine,
 ) -> None:
-    ended = agent_runner.boxed(
+    ended = agent_sandbox.boxed(
         python(
             "import sys; data = sys.stdin.buffer.read(); sys.stdout.buffer.write(data[::-1]); "
             "sys.stderr.write('a fault'); sys.exit(7)"
@@ -217,8 +233,8 @@ def test_a_unit_is_given_its_standard_input_and_its_status_and_errors_come_back(
 
 
 def test_each_unit_has_a_name_of_its_own(machine: LocalMachine) -> None:
-    agent_runner.boxed(python("pass"))
-    agent_runner.boxed(python("pass"))
+    agent_sandbox.boxed(python("pass"))
+    agent_sandbox.boxed(python("pass"))
     first, second = (each.name for each in machine.units)
     assert first != second
     assert first.startswith("agent-fix-")
@@ -227,11 +243,11 @@ def test_each_unit_has_a_name_of_its_own(machine: LocalMachine) -> None:
 def test_a_unit_past_this_sides_limit_is_stopped_by_name_and_ran_out_even_with_status_0(
     machine: LocalMachine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(agent_runner, "BACKSTOP_SECONDS", -1)
-    ended = agent_runner.boxed(python(SLEEPER), limit=2)
+    monkeypatch.setattr(agent_sandbox, "BACKSTOP_SECONDS", -1)
+    ended = agent_sandbox.boxed(python(SLEEPER), limit=2)
     [only] = machine.units
     assert machine.stopped == [only.name]
-    assert [agent_runner.SUDO, agent_runner.SYSTEMCTL, "stop", only.name] in machine.calls
+    assert [agent_sandbox.SUDO, agent_sandbox.SYSTEMCTL, "stop", only.name] in machine.calls
     assert ended.status == 0
     assert ended.stopped
     assert ended.ran_out
@@ -241,18 +257,18 @@ def test_a_unit_past_this_sides_limit_is_stopped_by_name_and_ran_out_even_with_s
 def test_a_stop_by_name_that_itself_hangs_raises(
     machine: LocalMachine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(agent_runner, "BACKSTOP_SECONDS", -1)
-    monkeypatch.setattr(agent_runner, "STOP_WAIT_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "BACKSTOP_SECONDS", -1)
+    monkeypatch.setattr(agent_sandbox, "STOP_WAIT_SECONDS", 0.5)
     machine.stop_hangs = True
-    with pytest.raises(agent_runner.SandboxError, match="couldn't be stopped"):
-        agent_runner.boxed(python(SLEEPER), limit=2)
+    with pytest.raises(agent_sandbox.SandboxError, match="couldn't be stopped"):
+        agent_sandbox.boxed(python(SLEEPER), limit=2)
 
 
 def test_a_process_of_the_agents_left_alive_after_a_unit_raises(machine: LocalMachine) -> None:
     machine.left = ["4242"]
-    with pytest.raises(agent_runner.SandboxError, match="still alive"):
-        agent_runner.boxed(python("pass"))
-    assert machine.calls[-1] == [agent_runner.PGREP, "-u", "agent"]
+    with pytest.raises(agent_sandbox.SandboxError, match="still alive"):
+        agent_sandbox.boxed(python("pass"))
+    assert machine.calls[-1] == [agent_sandbox.PGREP, "-u", "agent"]
 
 
 # A unit whose command leaves a process behind that holds its output open after the command ends.
@@ -265,17 +281,17 @@ subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1.5)"])
 def test_a_unit_whose_output_is_still_held_open_after_it_ends_raises(
     machine: LocalMachine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(agent_runner, "STOP_WAIT_SECONDS", 0.5)
-    with pytest.raises(agent_runner.SandboxError, match="still holds its output open"):
-        agent_runner.boxed(python(HOLDER))
+    monkeypatch.setattr(agent_sandbox, "STOP_WAIT_SECONDS", 0.5)
+    with pytest.raises(agent_sandbox.SandboxError, match="still holds its output open"):
+        agent_sandbox.boxed(python(HOLDER))
 
 
 def test_a_unit_stopped_by_name_with_status_0_didnt_succeed() -> None:
-    ended = agent_runner.Ended(0, b"", b"", 1.0, 10, False, True)
+    ended = agent_sandbox.Ended(0, b"", b"", 1.0, 10, False, True)
     with pytest.raises(agent_issue.AgentIssueError, match="ran out of time"):
-        agent_runner.succeeded(ended, "A unit")
-    finished = agent_runner.Ended(0, b"", b"", 1.0, 10, False, False)
-    assert agent_runner.succeeded(finished, "A unit") is finished
+        agent_sandbox.succeeded(ended, "A unit")
+    finished = agent_sandbox.Ended(0, b"", b"", 1.0, 10, False, False)
+    assert agent_sandbox.succeeded(finished, "A unit") is finished
 
 
 @pytest.mark.parametrize(
@@ -291,21 +307,22 @@ def test_a_unit_stopped_by_name_with_status_0_didnt_succeed() -> None:
 def test_a_unit_ran_out_when_it_was_stopped_or_failed_at_its_limit(
     status: int, seconds: float, stopped: bool, ran_out: bool
 ) -> None:
-    assert agent_runner.Ended(status, b"", b"", seconds, 10, False, stopped).ran_out is ran_out
+    assert agent_sandbox.Ended(status, b"", b"", seconds, 10, False, stopped).ran_out is ran_out
 
 
 def test_the_session_and_this_sides_overrun_fit_its_step_with_a_minute_to_spare() -> None:
-    assert agent_runner.SESSION_LIMIT_SECONDS == 135 * 60
-    assert agent_runner.OVERRUN_MAX_SECONDS == 225
+    assert agent_sandbox.SESSION_LIMIT_SECONDS == 135 * 60
+    assert agent_sandbox.OVERRUN_MAX_SECONDS == 225
     assert (
-        step_seconds("session") >= agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS + 60
+        step_seconds("session")
+        >= agent_sandbox.SESSION_LIMIT_SECONDS + agent_sandbox.OVERRUN_MAX_SECONDS + 60
     )
 
 
 def test_a_unit_gets_the_short_limit_unless_it_is_given_another(machine: LocalMachine) -> None:
-    agent_runner.boxed(["/usr/bin/true"])
-    agent_runner.boxed(["/usr/bin/true"], limit=77)
-    assert agent_runner.QUICK_LIMIT_SECONDS == 30
+    agent_sandbox.boxed(["/usr/bin/true"])
+    agent_sandbox.boxed(["/usr/bin/true"], limit=77)
+    assert agent_sandbox.QUICK_LIMIT_SECONDS == 30
     assert units_seconds(machine) == 30 + 77
 
 
@@ -314,17 +331,90 @@ def test_a_unit_gets_the_short_limit_unless_it_is_given_another(machine: LocalMa
 
 def test_every_process_is_started_in_one_place_with_its_output_captured() -> None:
     [popen] = assert_starts_and_signals_no_other(SOURCE, [("start", "subprocess.Popen")])
+    assert isinstance(popen, ast.Call), "`start` calls Popen"
     given = {keyword.arg: ast.unparse(keyword.value) for keyword in popen.keywords}
     for stream in ("stdin", "stdout", "stderr"):
         assert given[stream] == "subprocess.PIPE", stream
+
+
+@pytest.mark.parametrize("script", sorted(path.name for path in INFRA.glob("agent_*.py")))
+def test_no_script_of_the_agents_starts_a_process_by_a_way_of_its_own(script: str) -> None:
+    """The runner and the check start nothing themselves: every process of theirs goes through
+    `agent_sandbox.start`, which the stand-in replaces."""
+    assert_starts_and_signals_no_other((INFRA / script).read_text(), OWN_STARTS.get(script, []))
+
+
+def test_no_script_copies_a_name_of_the_sandboxs_that_a_test_replaces() -> None:
+    """A name copied by `from agent_sandbox import`, or read from the module when a script or a class is
+    loaded or a default is made, keeps the real one when a test replaces it, so what the tests replace,
+    `start` above all, is read as `agent_sandbox.<name>` at each use, everywhere."""
+    replaced = replaced_names(test.read_text() for test in Path(__file__).parent.glob("*.py"))
+    assert {
+        "start",
+        "AGENT_HOME",
+        "boxed",
+        "deliver",
+        "SMOKESCREEN_ADDRESS",
+        "SESSION_LIMIT_SECONDS",
+    } <= replaced
+    for path in INFRA.glob("*.py"):
+        assert early_reads(path.read_text(), replaced) == [], path.name
+
+
+def test_the_replaced_names_are_read_however_a_setattr_is_laid_out() -> None:
+    source = (
+        "def t(monkeypatch):\n"
+        "    monkeypatch.setattr(\n"
+        "        agent_sandbox,\n"
+        '        "boxed",\n'
+        "        None,\n"
+        "    )\n"
+    )
+    assert replaced_names([source, 'setattr(sandbox, "start", 1)\nsetattr(other, "run", 1)\n']) == {
+        "boxed",
+        "start",
+    }
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("from agent_sandbox import start\n", id="copied by name"),
+        pytest.param("from agent_sandbox import *\n", id="copied by star"),
+        pytest.param("import agent_sandbox\nstart = agent_sandbox.start\n", id="at module scope"),
+        pytest.param('import agent_sandbox\nWORK = f"{agent_sandbox.AGENT_HOME}/work"\n', id="in a string"),
+        pytest.param(
+            "import agent_sandbox\ndef f(home=agent_sandbox.AGENT_HOME):\n    return home\n", id="a default"
+        ),
+        pytest.param(
+            "import agent_sandbox\nf = lambda go=agent_sandbox.start: go\n", id="a lambda's default"
+        ),
+        pytest.param("import agent_sandbox\nclass C:\n    go = agent_sandbox.start\n", id="a class body"),
+        pytest.param("import agent_sandbox\n@agent_sandbox.start\ndef f():\n    pass\n", id="a decorator"),
+        pytest.param("import agent_sandbox as sb\ngo = sb.start\n", id="the module's alias"),
+        pytest.param("import agent_sandbox\nsb = agent_sandbox\ngo = sb.start\n", id="the module copied"),
+    ],
+)
+def test_the_early_read_check_catches_each_way_a_replaced_name_is_held(source: str) -> None:
+    assert early_reads(source, {"start", "AGENT_HOME"}) != []
+
+
+def test_the_early_read_check_passes_a_read_at_each_use() -> None:
+    source = (
+        "import agent_sandbox\nfrom agent_sandbox import SUDO\n"
+        "def f():\n    return agent_sandbox.start([agent_sandbox.AGENT_HOME])\n"
+        "class C:\n    def m(self):\n        return agent_sandbox.start\n"
+        "g = lambda: agent_sandbox.start\n"
+    )
+    assert early_reads(source, {"start", "AGENT_HOME"}) == []
 
 
 @pytest.mark.parametrize("program", ["/usr/bin/python3", "/usr/local/bin/python3.12", "/opt/python"])
 def test_the_stand_in_refuses_any_python_but_the_tests_own(machine: LocalMachine, program: str) -> None:
     """The probe must never run here, whichever script would start the machine's Python."""
     with pytest.raises(AssertionError, match="machine's Python"):
-        agent_runner.boxed([program, "-c", "pass"])
-    assert agent_runner.boxed(python("pass")).status == 0
+        agent_sandbox.boxed([program, "-c", "pass"])
+    assert agent_sandbox.boxed(python("pass")).status == 0
 
 
 @pytest.mark.parametrize(
@@ -338,6 +428,27 @@ def test_the_stand_in_refuses_any_python_but_the_tests_own(machine: LocalMachine
         pytest.param("import os\nos.posix_spawn('/x', ['x'], {})\n", id="posix_spawn"),
         pytest.param("import os\nos.spawnvpe(0, 'x', ['x'], {})\n", id="spawn"),
         pytest.param("from subprocess import run as go\ngo(['x'])\n", id="imported by name"),
+        pytest.param("import subprocess as sp\ndef f():\n    sp.run(['x'])\n", id="a module's alias"),
+        pytest.param(
+            "import subprocess\nsp = subprocess\ndef f():\n    sp.run(['x'])\n", id="a module copied"
+        ),
+        pytest.param(
+            "import subprocess\ngo = subprocess.Popen\ndef f():\n    go(['x'])\n", id="a starter copied"
+        ),
+        pytest.param(
+            "import functools, subprocess\nf = functools.partial(subprocess.run, ['x'])\n",
+            id="a starter handed on",
+        ),
+        pytest.param("from os import system\nstarters = [system]\n", id="a starter by name, uncalled"),
+        pytest.param("import os as o\no.system('x')\n", id="os's alias"),
+        pytest.param("__import__('subprocess').run(['x'])\n", id="__import__"),
+        pytest.param("import multiprocessing\n", id="multiprocessing"),
+        pytest.param("from multiprocessing import Process\n", id="from multiprocessing"),
+        pytest.param("import pty\n", id="pty"),
+        pytest.param("import concurrent.futures\n", id="concurrent.futures"),
+        pytest.param("from concurrent.futures import ProcessPoolExecutor\n", id="from concurrent.futures"),
+        pytest.param("import importlib\n", id="importlib"),
+        pytest.param("import importlib.util\n", id="importlib's part"),
     ],
 )
 def test_the_source_check_catches_a_process_started_any_way(source: str) -> None:
@@ -359,6 +470,44 @@ def test_the_source_check_catches_a_process_started_any_way(source: str) -> None
 def test_the_source_check_catches_a_signal(source: str) -> None:
     with pytest.raises(AssertionError, match="signal"):
         assert_starts_and_signals_no_other(source, [])
+
+
+@pytest.mark.parametrize(
+    ("source", "allowed"),
+    [
+        pytest.param(
+            "import multiprocessing\nmultiprocessing.Process(target=print)\n", "multiprocessing", id="Process"
+        ),
+        pytest.param("import multiprocessing as mp\nmp.Pool(2)\n", "multiprocessing", id="Pool"),
+        pytest.param(
+            "import multiprocessing as mp\nmp.spawn.get_command_line()\n", "multiprocessing", id="spawn"
+        ),
+        pytest.param(
+            "import concurrent.futures\nconcurrent.futures.ProcessPoolExecutor()\n",
+            "concurrent.futures",
+            id="ProcessPoolExecutor",
+        ),
+        pytest.param(
+            "from concurrent import futures\nfutures.ProcessPoolExecutor()\n",
+            "concurrent.futures",
+            id="ProcessPoolExecutor through its module",
+        ),
+    ],
+)
+def test_the_source_check_catches_a_starter_of_a_module_a_script_is_allowed(
+    source: str, allowed: str
+) -> None:
+    """A module allowed to be imported still may not start a process."""
+    with pytest.raises(AssertionError, match=r"Process|Pool|spawn"):
+        assert_starts_and_signals_no_other(source, [], frozenset({allowed}))
+
+
+def test_the_source_check_passes_an_allowed_import_and_an_annotation() -> None:
+    source = (
+        "import importlib\nimport subprocess\n"
+        "def f(p: subprocess.Popen[bytes]) -> subprocess.Popen[bytes]:\n    return p\n"
+    )
+    assert assert_starts_and_signals_no_other(source, [], frozenset({"importlib"})) == []
 
 
 def test_the_source_check_passes_a_scripts_own_run_and_start() -> None:
@@ -651,7 +800,7 @@ def test_a_download_with_another_digest_is_refused_before_it_is_unpacked(
 ) -> None:
     wanted = "0" * 64
     monkeypatch.setattr(agent_runner, "SMOKESCREEN_SHA256", wanted)
-    with pytest.raises(agent_runner.SandboxError) as refused:
+    with pytest.raises(agent_sandbox.SandboxError) as refused:
         agent_runner.smokescreen_from(tmp_path)
     assert wanted in str(refused.value)
     assert hashlib.sha256(release["archive"].read_bytes()).hexdigest() in str(refused.value)
@@ -674,7 +823,7 @@ def test_an_archive_without_the_binary_as_a_regular_file_is_refused(
     release["remake"](*members)
     folder = tmp_path / "download"
     folder.mkdir()
-    with pytest.raises(agent_runner.SandboxError, match="one regular file"):
+    with pytest.raises(agent_sandbox.SandboxError, match="one regular file"):
         agent_runner.smokescreen_from(folder)
     assert [each.name for each in folder.iterdir()] == ["smokescreen.tar.gz"]
 
@@ -753,7 +902,7 @@ def test_every_program_the_tools_start_is_named_by_its_full_path(
     assert machine.calls
     for argv in machine.calls:
         assert argv[0].startswith("/"), argv
-        if argv[0] == agent_runner.SUDO:
+        if argv[0] == agent_sandbox.SUDO:
             assert argv[1].startswith("/"), argv
 
 
@@ -849,12 +998,12 @@ FETCHER_LOOPBACK = "IPAddressAllow=127.0.0.1 127.0.0.2"
 
 
 def test_a_service_is_boxed_as_the_agent_is_but_for_the_agents_home() -> None:
-    assert set(agent_runner.SANDBOX) - set(agent_runner.SERVICE) == {
+    assert set(agent_sandbox.SANDBOX) - set(agent_sandbox.SERVICE) == {
         "ProtectHome=tmpfs",
         "BindPaths=/home/agent",
         "UMask=0022",
     }
-    assert set(agent_runner.SERVICE) - set(agent_runner.SANDBOX) == {"DynamicUser=yes", "ProtectHome=yes"}
+    assert set(agent_sandbox.SERVICE) - set(agent_sandbox.SANDBOX) == {"DynamicUser=yes", "ProtectHome=yes"}
 
 
 def service_head(name: str) -> list[str]:
@@ -878,9 +1027,9 @@ def with_p(properties: list[str]) -> list[str]:
 def test_smokescreens_unit_is_pinned() -> None:
     # Names are looked up at the open network's public resolvers, so the machine's stub is out of reach.
     resolver = "BindReadOnlyPaths=/opt/agent-tools/resolv.conf:/run/systemd/resolve/stub-resolv.conf"
-    private = "IPAddressDeny=" + " ".join((*agent_runner.PRIVATE_ADDRESSES, "127.0.0.0/8", "::1"))
-    assert agent_runner.service_argv(
-        "agent-fix-1-2", agent_runner.smokescreen_command(), "smokescreen", 600
+    private = "IPAddressDeny=" + " ".join((*agent_sandbox.PRIVATE_ADDRESSES, "127.0.0.0/8", "::1"))
+    assert agent_sandbox.service_argv(
+        "agent-fix-1-2", agent_sandbox.smokescreen_command(), "smokescreen", 600
     ) == [
         *service_head("agent-fix-1-2"),
         *with_p([*SERVICE, resolver, private, FETCHER_LOOPBACK, "RuntimeMaxSec=600"]),
@@ -895,7 +1044,7 @@ def test_smokescreens_unit_is_pinned() -> None:
 
 
 def test_the_fronts_unit_is_pinned() -> None:
-    assert agent_runner.service_argv("agent-fix-1-3", agent_runner.front_command(), "front", 600) == [
+    assert agent_sandbox.service_argv("agent-fix-1-3", agent_sandbox.front_command(), "front", 600) == [
         *service_head("agent-fix-1-3"),
         *with_p([*SERVICE, "IPAddressDeny=any", FETCHER_LOOPBACK, "RuntimeMaxSec=600"]),
         "--",
@@ -909,11 +1058,20 @@ def test_the_fronts_unit_is_pinned() -> None:
 
 
 def test_the_fetchers_services_last_as_long_as_the_session_can() -> None:
-    assert agent_runner.FETCHER_LIMIT_SECONDS == (
-        agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS
+    assert agent_sandbox.Fetcher().limit == (
+        agent_sandbox.SESSION_LIMIT_SECONDS + agent_sandbox.OVERRUN_MAX_SECONDS
     )
+    assert agent_sandbox.Fetcher(limit=60).limit == 60
     # A unit's name is `boxed`'s kind, so `pack` stops one left running.
-    assert agent_runner.UNIT_NAME.fullmatch(agent_runner.unit_name() + ".service")
+    assert agent_sandbox.UNIT_NAME.fullmatch(agent_sandbox.unit_name() + ".service")
+
+
+def test_the_fetchers_limit_follows_the_sessions_limit_when_it_is_made(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The limit is worked out when a `Fetcher` is made, not when the module is loaded."""
+    monkeypatch.setattr(agent_sandbox, "SESSION_LIMIT_SECONDS", 100)
+    assert agent_sandbox.Fetcher().limit == 100 + agent_sandbox.OVERRUN_MAX_SECONDS
 
 
 @pytest.fixture
@@ -941,7 +1099,7 @@ def all_ended(machine: LocalMachine) -> bool:
 def test_the_fetcher_starts_both_services_and_keeps_the_records_the_front_hands_on(
     machine: LocalMachine, services: dict[str, Any], site: Origin, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    with agent_runner.Fetcher(limit=120) as running:
+    with agent_sandbox.Fetcher(limit=120) as running:
         assert running.address.startswith("http://127.0.0.1:")
         assert ask(port_of(running.address), "http://origin.test/a").status == 200
         assert ask(port_of(running.address), "http://denied.test/").status == 502
@@ -966,11 +1124,11 @@ def test_the_fetcher_starts_both_services_and_keeps_the_records_the_front_hands_
     assert running.hosts() == ["origin.test"]
     assert running.faults == 0
     smokescreen, front = machine.units
-    assert smokescreen.argv[0] == agent_runner.SMOKESCREEN
-    assert front.argv[:3] == [agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT]
+    assert smokescreen.argv[0] == agent_sandbox.SMOKESCREEN
+    assert front.argv[:3] == [agent_sandbox.PYTHON, "-I", agent_sandbox.FETCH_SCRIPT]
     # Smokescreen is started with the ranges to deny, and each unit with no environment but these two.
     [given] = [json.loads(line) for line in services["seen"].read_text().splitlines()]
-    assert given == agent_runner.smokescreen_command()[1:]
+    assert given == agent_sandbox.smokescreen_command()[1:]
     for each in (smokescreen, front):
         assert each.env == {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
         [started] = [argv for argv in machine.calls if f"--unit={each.name}" in argv]
@@ -986,9 +1144,9 @@ def test_the_fetcher_starts_both_services_and_keeps_the_records_the_front_hands_
 def test_a_smokescreen_that_never_listens_fails_with_its_own_words_and_starts_no_front(
     machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_START_SECONDS", 1)
     services["config"].write_text(json.dumps({"listen": False}))
-    with pytest.raises(agent_runner.SandboxError) as failed, agent_runner.Fetcher():
+    with pytest.raises(agent_sandbox.SandboxError) as failed, agent_sandbox.Fetcher():
         raise AssertionError("the fetcher never started")
     assert "Smokescreen didn't listen" in str(failed.value)
     assert "  smokescreen: ## [error]smokescreen's own words" in str(failed.value)
@@ -1001,15 +1159,15 @@ def test_a_smokescreen_that_ends_at_once_fails_with_its_words_however_slowly_the
     machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     said = "import sys; print('listen tcp 127.0.0.2:4750: address already in use', file=sys.stderr)"
-    machine.services[(agent_runner.SMOKESCREEN,)] = [PY, "-c", said]
-    read = agent_runner.Said.read
+    machine.services[(agent_sandbox.SMOKESCREEN,)] = [PY, "-c", said]
+    read = agent_sandbox.Said.read
 
     def slowly(self: Any, source: Any) -> None:
         time.sleep(0.5)
         read(self, source)
 
-    monkeypatch.setattr(agent_runner.Said, "read", slowly)
-    with pytest.raises(agent_runner.SandboxError) as failed, agent_runner.Fetcher():
+    monkeypatch.setattr(agent_sandbox.Said, "read", slowly)
+    with pytest.raises(agent_sandbox.SandboxError) as failed, agent_sandbox.Fetcher():
         raise AssertionError("the fetcher never started")
     assert "  smokescreen: listen tcp 127.0.0.2:4750: address already in use" in str(failed.value)
 
@@ -1023,10 +1181,10 @@ ODD_FRONT = "import sys, time; print('not a port', flush=True); time.sleep(60)"
 def test_a_front_that_never_gives_its_port_fails_and_both_are_stopped(
     machine: LocalMachine, services: dict[str, Any], monkeypatch: pytest.MonkeyPatch, front: str
 ) -> None:
-    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
-    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
-    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [PY, "-c", front]
-    with pytest.raises(agent_runner.SandboxError, match="didn't give its port"), agent_runner.Fetcher():
+    monkeypatch.setattr(agent_sandbox, "FETCHER_START_SECONDS", 1)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_CLOSE_SECONDS", 0.5)
+    machine.services[(agent_sandbox.PYTHON, "-I", agent_sandbox.FETCH_SCRIPT)] = [PY, "-c", front]
+    with pytest.raises(agent_sandbox.SandboxError, match="didn't give its port"), agent_sandbox.Fetcher():
         raise AssertionError("the fetcher never started")
     assert machine.stopped == [unit.name for unit in machine.units]
     assert len(machine.units) == 2
@@ -1055,7 +1213,11 @@ def writing_front(machine: LocalMachine, tmp_path: Path, lines: list[bytes]) -> 
     written.write_bytes(b"".join(lines))
     script = tmp_path / "writing_front.py"
     script.write_text(WRITING_FRONT)
-    machine.services[(agent_runner.PYTHON, "-I", agent_runner.FETCH_SCRIPT)] = [PY, str(script), str(written)]
+    machine.services[(agent_sandbox.PYTHON, "-I", agent_sandbox.FETCH_SCRIPT)] = [
+        PY,
+        str(script),
+        str(written),
+    ]
 
 
 def line(record: Any) -> bytes:
@@ -1097,7 +1259,7 @@ def test_a_line_of_the_fronts_that_isnt_a_record_is_counted_and_not_kept(
         tmp_path,
         [line(GOOD), bad, line({**GOOD, "fetch": 2})] if bad.endswith(b"\n") else [line(GOOD), bad],
     )
-    with agent_runner.Fetcher() as running:
+    with agent_sandbox.Fetcher() as running:
         assert running.address == "http://127.0.0.1:4321"
     kept = [GOOD, {**GOOD, "fetch": 2}] if bad.endswith(b"\n") else [GOOD]
     assert running.records == kept
@@ -1115,9 +1277,9 @@ def test_the_records_kept_and_printed_are_capped_and_the_rest_counted(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(agent_runner, "RECORDS_MAX", 2)
+    monkeypatch.setattr(agent_sandbox, "RECORDS_MAX", 2)
     writing_front(machine, tmp_path, [line({**GOOD, "fetch": n}) for n in (1, 2, 3, 4)])
-    with agent_runner.Fetcher() as running:
+    with agent_sandbox.Fetcher() as running:
         pass
     assert [record["fetch"] for record in running.records] == [1, 2]
     printed = capsys.readouterr().out
@@ -1129,15 +1291,15 @@ def test_the_records_kept_and_printed_are_capped_and_the_rest_counted(
 def test_a_fault_inside_the_fetchers_with_goes_on_up_and_both_are_stopped(
     machine: LocalMachine, services: dict[str, Any], site: Origin
 ) -> None:
-    with pytest.raises(ValueError, match="the caller's own fault"), agent_runner.Fetcher():
+    with pytest.raises(ValueError, match="the caller's own fault"), agent_sandbox.Fetcher():
         raise ValueError("the caller's own fault")
     assert len(machine.stopped) == 2
     assert all_ended(machine)
 
 
 def hanging_stops(machine: LocalMachine, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(agent_runner, "FETCHER_STOP_SECONDS", 0.5)
-    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_CLOSE_SECONDS", 0.5)
     machine.stop_hangs = True
 
 
@@ -1145,7 +1307,7 @@ def test_a_stop_that_hangs_raises(
     machine: LocalMachine, services: dict[str, Any], site: Origin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     hanging_stops(machine, monkeypatch)
-    with pytest.raises(agent_runner.SandboxError, match="couldn't be stopped"), agent_runner.Fetcher():
+    with pytest.raises(agent_sandbox.SandboxError, match="couldn't be stopped"), agent_sandbox.Fetcher():
         pass
 
 
@@ -1153,5 +1315,5 @@ def test_a_stop_that_hangs_doesnt_take_the_place_of_a_fault_in_flight(
     machine: LocalMachine, services: dict[str, Any], site: Origin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     hanging_stops(machine, monkeypatch)
-    with pytest.raises(ValueError, match="the caller's own fault"), agent_runner.Fetcher():
+    with pytest.raises(ValueError, match="the caller's own fault"), agent_sandbox.Fetcher():
         raise ValueError("the caller's own fault")

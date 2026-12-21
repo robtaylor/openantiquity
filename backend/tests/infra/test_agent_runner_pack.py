@@ -18,6 +18,7 @@ from tests.infra.agent_runner_support import (
     SHA,
     agent_rules,
     agent_runner,
+    agent_sandbox,
     agent_time,
     answer,
     call,
@@ -330,7 +331,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
         f"{home}/work.bundle",
     ]
     for each in machine.units:
-        assert set(agent_runner.NETWORK["closed"]) <= set(each.properties)
+        assert set(agent_sandbox.NETWORK["closed"]) <= set(each.properties)
     # Writing the bundle and reading it back get the longer limit, and every other unit the short one.
     limits = {
         ("bundle" if "bundle" in each.argv else Path(each.argv[0]).name, prop.removeprefix("RuntimeMaxSec="))
@@ -479,7 +480,7 @@ def test_a_count_of_commits_that_isnt_digits_is_a_plain_error(
     write_log(tmp_path, [fix_init()])
     script = tmp_path / "count.py"
     script.write_text(f"import sys\nsys.stdout.write({count!r})\n")
-    machine.programs[agent_runner.GIT] = [PY, str(script)]
+    machine.programs[agent_sandbox.GIT] = [PY, str(script)]
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 1
     assert "isn't a count" in printed
@@ -654,17 +655,19 @@ def test_pack_stops_a_unit_left_running_and_then_packs_the_work(
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     assert machine.stopped == ["agent-fix-77-3.service"]
-    listing = [argv for argv in machine.calls if argv[:2] == [agent_runner.SYSTEMCTL, "list-units"]]
+    listing = [argv for argv in machine.calls if argv[:2] == [agent_sandbox.SYSTEMCTL, "list-units"]]
     assert listing == [
-        [agent_runner.SYSTEMCTL, "list-units", "--all", "--plain", "--no-legend", "--full", "agent-fix-*"]
+        [agent_sandbox.SYSTEMCTL, "list-units", "--all", "--plain", "--no-legend", "--full", "agent-fix-*"]
     ]
-    first_unit = next(at for at, argv in enumerate(machine.calls) if argv[1:2] == [agent_runner.SYSTEMD_RUN])
-    stop = machine.calls.index([agent_runner.SUDO, agent_runner.SYSTEMCTL, "stop", "agent-fix-77-3.service"])
+    first_unit = next(at for at, argv in enumerate(machine.calls) if argv[1:2] == [agent_sandbox.SYSTEMD_RUN])
+    stop = machine.calls.index(
+        [agent_sandbox.SUDO, agent_sandbox.SYSTEMCTL, "stop", "agent-fix-77-3.service"]
+    )
     assert stop < first_unit
     assert record_of(tmp_path)["ended"] == "limit"
     assert (out_of(tmp_path) / "work.bundle").exists()
     # With a unit to stop, the wait for its processes and every unit of its own, `pack` fits its step.
-    waits = agent_runner.STOP_WAIT_SECONDS + agent_runner.PACK_WAIT_SECONDS
+    waits = agent_sandbox.STOP_WAIT_SECONDS + agent_runner.PACK_WAIT_SECONDS
     assert waits + units_seconds(machine) + 60 <= step_seconds("pack")
 
 
@@ -723,7 +726,7 @@ def test_pack_writes_no_record_when_the_agents_commits_cant_be_bundled(
     # The bundle is read back with `head`, which fails here.
     script = tmp_path / "fails.py"
     script.write_text("import sys\nsys.exit(3)\n")
-    machine.programs[agent_runner.HEAD] = [PY, str(script)]
+    machine.programs[agent_sandbox.HEAD] = [PY, str(script)]
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 1
     assert "head" in printed
@@ -794,6 +797,6 @@ def test_a_flood_of_lines_notes_no_more_times_than_the_cap_and_the_log_is_copied
     arrived: list[float] = []
     log = tmp_path / "log"
     with log.open("wb") as sink:
-        agent_runner.drain(io.BytesIO(flood), sink, [], len(flood), threading.Event(), arrived)
+        agent_sandbox.drain(io.BytesIO(flood), sink, [], len(flood), threading.Event(), arrived)
     assert len(arrived) == agent_time.TIMES_MAX
     assert log.read_bytes() == flood

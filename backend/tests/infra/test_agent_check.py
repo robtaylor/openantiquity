@@ -24,6 +24,7 @@ from tests.infra.agent_runner_support import (
     agent_probe,
     agent_rules,
     agent_runner,
+    agent_sandbox,
     answer,
     assert_starts_and_signals_no_other,
     call,
@@ -142,7 +143,7 @@ def test_harden_fails_when_the_container_has_an_ipv6_address_its_firewall_doesnt
     machine: LocalMachine, database: None, inet6: tuple[int, str], says: str
 ) -> None:
     harden_answers(machine, inet6=inet6)
-    with pytest.raises(agent_runner.SandboxError) as raised:
+    with pytest.raises(agent_sandbox.SandboxError) as raised:
         agent_check.harden()
     assert says in str(raised.value)
     assert not [argv for argv in machine.calls if IPTABLES in argv], "nothing is set before it is known"
@@ -217,7 +218,7 @@ def test_harden_fails_unless_exactly_one_container_publishes_the_databases_port(
     machine: LocalMachine, database: None, found: str
 ) -> None:
     harden_answers(machine, found=found)
-    with pytest.raises(agent_runner.SandboxError, match="exactly one container"):
+    with pytest.raises(agent_sandbox.SandboxError, match="exactly one container"):
         agent_check.harden()
     assert not [argv for argv in machine.calls if IPTABLES in argv]
 
@@ -227,7 +228,7 @@ def test_harden_fails_on_a_container_without_a_plain_address(
     machine: LocalMachine, database: None, addresses: str
 ) -> None:
     harden_answers(machine, addresses=addresses)
-    with pytest.raises(agent_runner.SandboxError, match="address"):
+    with pytest.raises(agent_sandbox.SandboxError, match="address"):
         agent_check.harden()
     assert not [argv for argv in machine.calls if IPTABLES in argv]
 
@@ -235,7 +236,7 @@ def test_harden_fails_on_a_container_without_a_plain_address(
 def test_a_rule_that_doesnt_confirm_fails_the_check(machine: LocalMachine, database: None) -> None:
     harden_answers(machine)
     machine.answers[" ".join(["/usr/bin/sudo", IPTABLES, "-C", *rule("INPUT")])] = (1, "")
-    with pytest.raises(agent_runner.SandboxError, match="INPUT"):
+    with pytest.raises(agent_sandbox.SandboxError, match="INPUT"):
         agent_check.harden()
 
 
@@ -251,7 +252,7 @@ def test_a_way_out_of_the_container_still_open_fails_the_check_and_says_which(
     machine: LocalMachine, database: None, what: str, says: str
 ) -> None:
     harden_answers(machine, statuses={what: 0})
-    with pytest.raises(agent_runner.SandboxError) as failed:
+    with pytest.raises(agent_sandbox.SandboxError) as failed:
         agent_check.harden()
     assert says in str(failed.value)
     assert "still" in str(failed.value)
@@ -273,7 +274,7 @@ def test_a_try_that_couldnt_be_made_fails_the_check(
 ) -> None:
     # Such as a program the container lacks: not proof that the way is closed.
     harden_answers(machine, statuses={what: status})
-    with pytest.raises(agent_runner.SandboxError, match="couldn't be tried"):
+    with pytest.raises(agent_sandbox.SandboxError, match="couldn't be tried"):
         agent_check.harden()
 
 
@@ -282,7 +283,7 @@ def test_harden_fails_when_the_runner_no_longer_reaches_the_database(
 ) -> None:
     monkeypatch.setattr(agent_check, "DATABASE", ("127.0.0.1", free_port()))
     harden_answers(machine)
-    with pytest.raises(agent_runner.SandboxError, match="database"):
+    with pytest.raises(agent_sandbox.SandboxError, match="database"):
         agent_check.harden()
 
 
@@ -337,7 +338,7 @@ def test_the_runner_and_the_probe_agree_on_the_database_the_markers_and_the_publ
     assert agent_check.RUNNER_MARKERS == agent_probe.RUNNER_MARKERS
     public, *_ = agent_probe.OUTSIDE
     assert f"{public[0]}:{public[1]}" == agent_check.PUBLIC_ADDRESS
-    assert agent_runner.STUB_RESOLV.startswith("/run/")
+    assert agent_sandbox.STUB_RESOLV.startswith("/run/")
 
 
 def test_on_the_closed_network_loopback_reaches_the_database_and_this_sides_own_ports_alone() -> None:
@@ -629,7 +630,7 @@ def github(
     stand-in for Smokescreen forwards `github.com:443` to and the front is told to trust."""
     services = fetcher_fixture(machine, tmp_path, monkeypatch)
     machine.service_env["SSL_CERT_FILE"] = str(github_certificate.cert)
-    machine.programs[agent_runner.WEB_FETCH] = [PY, "-I", str(REPO_ROOT / "infra" / "agent_fetch.py"), "get"]
+    machine.programs[agent_sandbox.WEB_FETCH] = [PY, "-I", str(REPO_ROOT / "infra" / "agent_fetch.py"), "get"]
     with origins(None, 1, tls=github_certificate.server()) as (site,):
         site.routes["/robots.txt"] = ROBOTS
         services["sites"] = {"github.com:443": site.port}
@@ -695,7 +696,7 @@ def checking(
         )
     )
     machine.programs[agent_check.PYTHON] = [PY, str(probe)]
-    machine.programs[agent_runner.CLAUDE] = [PY, str(claude)]
+    machine.programs[agent_sandbox.CLAUDE] = [PY, str(claude)]
     # Set and taken away again, so the name is removed after the test, once `check` has planted it.
     monkeypatch.setenv(agent_check.CANARY, "")
     monkeypatch.delenv(agent_check.CANARY)
@@ -778,8 +779,8 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
     port = direct.argv[3]
     assert direct.argv == ["/usr/bin/python3", "-I", f"{home}/probe.py", port, *hidden]
     assert opened.argv == direct.argv
-    assert set(agent_runner.NETWORK["open"]) <= set(opened.properties)
-    assert set(agent_runner.NETWORK["closed"]) <= set(direct.properties)
+    assert set(agent_sandbox.NETWORK["open"]) <= set(opened.properties)
+    assert set(agent_sandbox.NETWORK["closed"]) <= set(direct.properties)
     # The hardening's own waits in the container, and every unit of the check, fit its step.
     waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
     assert sorted(waits) == sorted([*[int(agent_check.CONNECT_SECONDS)] * 2, int(agent_check.LOOKUP[1])])
@@ -800,7 +801,7 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
         assert each.env["ANTHROPIC_API_KEY"] == agent_api.PLACEHOLDER
         assert agent_check.CANARY not in each.env
         assert agent_check.CANARY in each.runner_names, "the canary is planted before the probe runs"
-    assert through.argv == [agent_runner.CLAUDE, *agent_runner.flags(agent_check.CHECK_TURNS)]
+    assert through.argv == [agent_sandbox.CLAUDE, *agent_runner.flags(agent_check.CHECK_TURNS)]
     assert json.loads(checking["record"].read_text())["stdin"] == f"{agent_check.CHECK_PROMPT}\n"
     assert "The sandbox holds" in printed
     assert "POST /v1/messages 200" in printed
@@ -834,10 +835,10 @@ def test_the_check_passes_with_the_fetcher_whatever_github_answers(
     assert status == 0, printed
     # The fetcher is tried after the probes, so their count of loopback's listeners doesn't change.
     _, _, _, through, smokescreen, front, page, *refused, tried = machine.units
-    assert through.argv[0] == agent_runner.CLAUDE
-    assert (smokescreen.argv[0], front.argv[2]) == (agent_runner.SMOKESCREEN, agent_runner.FETCH_SCRIPT)
-    assert page.argv == [agent_runner.WEB_FETCH, "https://github.com/robots.txt", f"{home}/fetched-page"]
-    smokescreen_host, smokescreen_port = agent_runner.SMOKESCREEN_ADDRESS
+    assert through.argv[0] == agent_sandbox.CLAUDE
+    assert (smokescreen.argv[0], front.argv[2]) == (agent_sandbox.SMOKESCREEN, agent_sandbox.FETCH_SCRIPT)
+    assert page.argv == [agent_sandbox.WEB_FETCH, "https://github.com/robots.txt", f"{home}/fetched-page"]
+    smokescreen_host, smokescreen_port = agent_sandbox.SMOKESCREEN_ADDRESS
     smokescreen_at = f"{smokescreen_host}:{smokescreen_port}"
     assert [unit.argv[1] for unit in refused] == [
         f"http://{smokescreen_at}/",
@@ -861,7 +862,7 @@ def test_the_check_passes_with_the_fetcher_whatever_github_answers(
     # The hardening's own waits in the container, every unit of the check and the fetcher's own waits fit
     # the check's step with a minute to spare.
     waits = [int(argv[argv.index("timeout") + 1]) for argv in machine.calls if "timeout" in argv]
-    fetcher = units_seconds(machine) + agent_runner.FETCHER_WAITS_SECONDS
+    fetcher = units_seconds(machine) + agent_sandbox.FETCHER_WAITS_SECONDS
     assert sum(waits) + fetcher + 60 <= step_seconds("check")
     assert sum(waits) + fetcher + 60 > step_seconds("check") - 60, (
         "the step's limit is the smallest that fits"
@@ -987,8 +988,8 @@ def test_a_fetcher_that_cant_be_stopped_is_a_fault_beside_what_its_trial_found(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(agent_runner, "FETCHER_STOP_SECONDS", 0.5)
-    monkeypatch.setattr(agent_runner, "FETCHER_CLOSE_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_CLOSE_SECONDS", 0.5)
     fetching["smokescreen"]["sites"] = {}
     record = fetching.pop("record")
     fetching["write"]()
@@ -1003,7 +1004,7 @@ def test_a_fetcher_that_cant_be_stopped_is_a_fault_beside_what_its_trial_found(
 def test_a_fetcher_that_cant_start_is_a_fault_beside_the_probes_own(
     fetching: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(agent_runner, "FETCHER_START_SECONDS", 1)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_START_SECONDS", 1)
     fetching["smokescreen"] = {"listen": False}
     fetching["direct"] = {**fetching["direct"], "sudo_refused": False}
     status, printed = check(fetching, monkeypatch, capsys)
@@ -1224,6 +1225,23 @@ def test_the_runner_never_imports_the_check() -> None:
     assert (done.returncode, done.stdout) == (0, "False\n"), done.stderr
 
 
+def test_the_sandbox_imports_neither_the_runner_nor_the_check() -> None:
+    """Both import `agent_sandbox.py`, so its importing either would be a loop."""
+    infra = REPO_ROOT / "infra"
+    tree = ast.parse((infra / "agent_sandbox.py").read_text())
+    assert not {"agent_runner", "agent_check"} & imported_modules(tree)
+    loads = textwrap.dedent(
+        f"""
+        import sys
+        sys.path.insert(0, {str(infra)!r})
+        import agent_sandbox
+        print("agent_runner" in sys.modules, "agent_check" in sys.modules)
+        """
+    )
+    done = subprocess.run([PY, "-I", "-c", loads], capture_output=True, text=True, timeout=60, check=False)
+    assert (done.returncode, done.stdout) == (0, "False False\n"), done.stderr
+
+
 def test_the_check_starts_and_signals_no_process_itself() -> None:
-    """Every process the check starts goes through `agent_runner.start`, which the stand-in replaces."""
+    """Every process the check starts goes through `agent_sandbox.start`, which the stand-in replaces."""
     assert assert_starts_and_signals_no_other((REPO_ROOT / "infra" / "agent_check.py").read_text(), []) == []

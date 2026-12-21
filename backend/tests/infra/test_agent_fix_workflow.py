@@ -48,6 +48,7 @@ from tests.infra.support import (
 
 NAME = "agent-fix.yml"
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
+agent_sandbox = load_script(REPO_ROOT / "infra" / "agent_sandbox.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
 agent_words = load_script(REPO_ROOT / "infra" / "agent_words.py")
 agent_fix = load_script(REPO_ROOT / "infra" / "agent_fix.py")
@@ -235,9 +236,9 @@ def test_each_job_has_a_time_limit_and_fixs_fits_every_one_of_its_steps() -> Non
 def test_the_session_stops_itself_before_its_step_and_its_step_before_the_job() -> None:
     session = step("fix", "session")
     assert session["timeout-minutes"] == 140
-    assert agent_fix.DEADLINE_MINUTES < agent_runner.SESSION_LIMIT_SECONDS // 60 < session["timeout-minutes"]
+    assert agent_fix.DEADLINE_MINUTES < agent_sandbox.SESSION_LIMIT_SECONDS // 60 < session["timeout-minutes"]
     # The session's unit, and the longest the script then takes to stop it, end a minute before the step.
-    overrun = agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS
+    overrun = agent_sandbox.SESSION_LIMIT_SECONDS + agent_sandbox.OVERRUN_MAX_SECONDS
     assert overrun + 60 <= session["timeout-minutes"] * 60
 
 
@@ -835,6 +836,7 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
         "agent_issue",
         "agent_rules",
         "agent_runner",
+        "agent_sandbox",
         "agent_api",
         "agent_fetch",
         "agent_time",

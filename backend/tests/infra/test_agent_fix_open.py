@@ -1,7 +1,7 @@
 """`infra/agent_fix.py open`, the title in the agent's report, the pull request's body, and the comment
 that names the pull request.
 
-`open` runs `gh` by its full path, `agent_fix.GH`, through `agent_runner.start`. The tests put the
+`open` runs `gh` by its full path, `agent_fix.GH`, through `agent_sandbox.start`. The tests put the
 stand-in `gh` of `gh_stand_in.py` at that path, and wrap `start` so that any program but that one fails
 the test. The stand-in answers from files and settings the test writes, and records each call and what
 it was sent on standard input.
@@ -24,7 +24,12 @@ from tests.infra.agent_fix_support import (
     outputs_at,
     report,
 )
-from tests.infra.agent_runner_support import agent_issue, agent_rules, agent_runner, agent_words
+from tests.infra.agent_runner_support import (
+    agent_issue,
+    agent_rules,
+    agent_sandbox,
+    agent_words,
+)
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_fix_comment import BOTH as BOTH_SAID
 from tests.infra.test_agent_fix_comment import LINK, REVIEWED, SIMPLIFIED, post, pushed
@@ -357,13 +362,13 @@ def opener(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     """The stand-in `gh` at the full path `open` runs, and the step's environment, with nothing open."""
     stand_in = gh_fixture(tmp_path, monkeypatch)
     monkeypatch.setattr(agent_fix, "GH", str(stand_in.bin / "gh"))
-    real_start = agent_runner.start
+    real_start = agent_sandbox.start
 
     def start(argv: list[str], cwd: str | None = None) -> Any:
         assert argv[0] == agent_fix.GH, f"open started something other than gh by its full path: {argv}"
         return real_start(argv, cwd=cwd)
 
-    monkeypatch.setattr(agent_runner, "start", start)
+    monkeypatch.setattr(agent_sandbox, "start", start)
     event = tmp_path / "event.json"
     event.write_text(json.dumps(issue_event()))
     (stand_in.folder / "pulls.json").write_text("[]")

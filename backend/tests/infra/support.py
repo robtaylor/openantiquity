@@ -4,8 +4,9 @@ A stand-in is a small Python program put on `PATH` under the name of the command
 it replaces, such as `fly` or `gh`. It records each call as a line of JSON in a
 log, which `logged_calls` reads back.
 
-`agent_runner.py` names its commands by full path, so a stand-in on `PATH` can't
-take their place. It starts every process through one function, `start`, and
+`agent_runner.py` and `agent_check.py` name their commands by full path, so a
+stand-in on `PATH` can't take their place. They start every process through one
+function, `agent_sandbox.start`, and
 `LocalMachine` takes that function's place: it runs a unit's command here, as
 this user, a service of the fetcher's among them, and answers `sudo`,
 `systemctl` and `pgrep` itself. Every test that
@@ -533,12 +534,12 @@ def secrets_named(value: Any) -> list[str]:
     return [inner for inner in expressions(value) if re.search(r"\bsecrets\b", inner, re.I)]
 
 
-# --- a machine for agent_runner.py's units --------------------------------------------------------
+# --- a machine for agent_sandbox.py's units -------------------------------------------------------
 
 
 @dataclass
 class Unit:
-    """One unit `agent_runner.boxed` asked systemd for, as `LocalMachine` read it from the command."""
+    """One unit `agent_sandbox.boxed` asked systemd for, as `LocalMachine` read it from the command."""
 
     name: str
     argv: list[str]
@@ -551,7 +552,7 @@ class Unit:
 
 @dataclass
 class LocalMachine:
-    """Stands in for the runner's `sudo`, systemd, `systemctl` and `pgrep`, behind `agent_runner.start`.
+    """Stands in for the runner's `sudo`, systemd, `systemctl` and `pgrep`, behind `agent_sandbox.start`.
 
     A unit's command runs here as this user, in its working folder, with the unit's `--setenv` values
     and nothing of this process's environment. A command named in `programs` runs the local command
@@ -560,7 +561,7 @@ class LocalMachine:
     command named in `answers`, is answered with a status and an output and runs nothing.
     """
 
-    runner: Any
+    sandbox: Any
     home: Path
     programs: dict[str, list[str]] = field(default_factory=dict)
     # Commands the runner's side starts itself, such as `curl`, each run as the local command given,
@@ -593,18 +594,18 @@ class LocalMachine:
         argv = [str(arg) for arg in argv]
         self.calls.append(argv)
         self.cwds.append(cwd)
-        runner = self.runner
+        sandbox = self.sandbox
         # Every program the runner's side starts, and every one it starts through `sudo`, by its full path.
         assert argv[0].startswith("/"), f"a program not named by its full path: {argv}"
-        if argv[0] == runner.SUDO:
+        if argv[0] == sandbox.SUDO:
             assert len(argv) > 1, argv
             assert argv[1].startswith("/"), f"a program sudo would look up on its own path: {argv}"
-        if argv[:2] == [runner.SUDO, runner.SYSTEMD_RUN]:
+        if argv[:2] == [sandbox.SUDO, sandbox.SYSTEMD_RUN]:
             return self.unit(argv)
-        if argv[:2] == [runner.SYSTEMCTL, "list-units"]:
+        if argv[:2] == [sandbox.SYSTEMCTL, "list-units"]:
             listed = "".join(f"{name} loaded active running A unit\n" for name in self.lingering)
             return self.answer(0, listed)
-        if argv[:3] == [runner.SUDO, runner.SYSTEMCTL, "stop"]:
+        if argv[:3] == [sandbox.SUDO, sandbox.SYSTEMCTL, "stop"]:
             assert argv[3:], "a stop names a unit"
             self.stopped += argv[3:]
             for name in argv[3:]:
@@ -619,9 +620,9 @@ class LocalMachine:
                 if stopping is not None and stopping.poll() is None:
                     stopping.terminate()
             return self.answer(0, "")
-        if argv[0] == runner.PGREP:
+        if argv[0] == sandbox.PGREP:
             # As procps does: 2 for a user it doesn't know, 1 for no process, 0 with the list.
-            if self.answers.get(f"{runner.ID} -u {runner.AGENT}", (0, ""))[0] != 0:
+            if self.answers.get(f"{sandbox.ID} -u {sandbox.AGENT}", (0, ""))[0] != 0:
                 return self.answer(2, "")
             listed = "".join(f"{pid}\n" for pid in self.left)
             if self.left and not self.lingering and self.goes_after:
@@ -631,13 +632,13 @@ class LocalMachine:
             return self.answer(0 if listed else 1, listed)
         if argv[0] in self.runner_programs:
             return self.local([*self.runner_programs[argv[0]], *argv[1:]])
-        program = argv[1] if argv[0] == runner.SUDO and len(argv) > 1 else argv[0]
+        program = argv[1] if argv[0] == sandbox.SUDO and len(argv) > 1 else argv[0]
         for name in (" ".join(argv), program):
             if name in self.answers:
                 return self.answer(*self.answers[name])
-        if argv[0] == runner.SUDO:
+        if argv[0] == sandbox.SUDO:
             return self.answer(0, "")
-        raise AssertionError(f"agent_runner started a command the test didn't expect: {argv}")
+        raise AssertionError(f"agent_sandbox started a command the test didn't expect: {argv}")
 
     def unit(self, argv: list[str]) -> subprocess.Popen[bytes]:
         command = argv[argv.index("--") + 1 :]
@@ -721,15 +722,16 @@ class LocalMachine:
 
 
 @contextlib.contextmanager
-def local_machine(monkeypatch: Any, runner: Any, home: Path) -> Iterator[LocalMachine]:
-    """`agent_runner`'s `start` replaced by a `LocalMachine` whose agent's home is `home`, for one test.
+def local_machine(monkeypatch: Any, sandbox: Any, home: Path) -> Iterator[LocalMachine]:
+    """`agent_sandbox`'s `start` replaced by a `LocalMachine` whose agent's home is `home`, for one test.
 
-    `runner` is the test's copy of `agent_runner.py`. Its `AGENT_HOME` becomes `home`.
+    `sandbox` is the test's copy of `agent_sandbox.py`, the one the runner, the check and `agent_fix.py`
+    import. Its `AGENT_HOME` becomes `home`.
     """
-    machine = LocalMachine(runner, home)
-    machine.answers[f"{runner.ID} -u {runner.AGENT}"] = (0, "1002\n")
-    monkeypatch.setattr(runner, "AGENT_HOME", str(home))
-    monkeypatch.setattr(runner, "start", machine.start)
+    machine = LocalMachine(sandbox, home)
+    machine.answers[f"{sandbox.ID} -u {sandbox.AGENT}"] = (0, "1002\n")
+    monkeypatch.setattr(sandbox, "AGENT_HOME", str(home))
+    monkeypatch.setattr(sandbox, "start", machine.start)
     try:
         yield machine
     finally:

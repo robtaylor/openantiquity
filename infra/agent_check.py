@@ -21,10 +21,10 @@ Smokescreen itself. It fails the job
 unless every run answers as the fix run relies on.
 
 This file holds what only the check uses: the probe's expectations, `harden`, the scripted session's
-checks, the fetcher's trial and `check` itself. The units, the sandbox's networks, the fetcher, the
-session's flags and reading its log are `main`'s copy of `agent_runner.py` beside this file, which this
-imports and which never imports this. Every process is started through `agent_runner.start`, so nothing here starts or signals one
-itself. Standard library only.
+checks, the fetcher's trial and `check` itself. The units, the sandbox's networks and the fetcher are
+`main`'s copy of `agent_sandbox.py` beside this file, and the session's flags and reading its log are
+`agent_runner.py`'s. This imports both, and neither imports this. Every process is started through
+`agent_sandbox.start`, so nothing here starts or signals one itself. Standard library only.
 """
 
 from __future__ import annotations
@@ -46,40 +46,39 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import agent_api
 import agent_issue
-import agent_runner
+import agent_sandbox
 from agent_fetch import PROXY_REFUSED, RECORD_FIELDS
 from agent_issue import AgentIssueError
 from agent_rules import OTHER_SKILLS, REVIEW_LEVEL, SKILLS, denied_uses, ran_uses
 from agent_runner import (
+    MODEL,
+    SESSION_ENVIRONMENT,
+    SESSION_FIELDS,
+    SessionLog,
+    flags,
+    init_fault,
+    read_log,
+    session_env,
+)
+
+# The paths and the names no test replaces. What a test changes or replaces, `start` and `AGENT_HOME`
+# among it, is read through `agent_sandbox` at each use.
+from agent_sandbox import (
     AGENT,
     BASH,
     CLAUDE,
     ENVIRONMENT,
-    MODEL,
     PYTHON,
-    SESSION_ENVIRONMENT,
-    SESSION_FIELDS,
     STUB_RESOLV,
     SUDO,
     SYSTEMCTL,
     WEB_FETCH,
-    Fetcher,
     SandboxError,
-    SessionLog,
-    boxed,
-    deliver,
-    flags,
-    init_fault,
     quoted,
-    reaches,
-    read_log,
-    run,
     said,
-    session_env,
-    shown,
 )
 
-# The programs only the check starts, by their full paths as `agent_runner.py` names its own.
+# The programs only the check starts, by their full paths as `agent_sandbox.py` names its own.
 USERADD = "/usr/sbin/useradd"
 DOCKER = "/usr/bin/docker"
 IPTABLES = "/usr/sbin/iptables"
@@ -232,7 +231,7 @@ DIRECT_SECONDS = "1"
 
 def refused_addresses() -> list[tuple[str, str]]:
     """Smokescreen itself, the database, the cloud's metadata address and the database by name."""
-    host, port = agent_runner.SMOKESCREEN_ADDRESS
+    host, port = agent_sandbox.SMOKESCREEN_ADDRESS
     return [
         (f"http://{host}:{port}/", host),
         (f"http://127.0.0.1:{DATABASE_PORT}/", "127.0.0.1"),
@@ -242,8 +241,8 @@ def refused_addresses() -> list[tuple[str, str]]:
 
 
 def probe_path() -> str:
-    # Read through the module at each call: the tests point `agent_runner.AGENT_HOME` at a folder of theirs.
-    return f"{agent_runner.AGENT_HOME}/probe.py"
+    # Read through the module at each call: the tests point `agent_sandbox.AGENT_HOME` at a folder of theirs.
+    return f"{agent_sandbox.AGENT_HOME}/probe.py"
 
 
 def plain(names: set[str]) -> list[str]:
@@ -371,15 +370,15 @@ def probed(hidden: list[str]) -> list[str]:
         # database does: the closed network reaches those and nothing else.
         ports = (proxy.port, scripted.port)
 
-        direct = boxed(probe, env=env, limit=PROBE_LIMIT_SECONDS)
-        shown("The probe, run directly", direct)
+        direct = agent_sandbox.boxed(probe, env=env, limit=PROBE_LIMIT_SECONDS)
+        agent_sandbox.shown("The probe, run directly", direct)
         answers = answers_of(said(direct.out))
         print(quoted(json.dumps(answers, sort_keys=True), "probe"))
         print(f"Names the machine gives a unit: {machines_names(answers)}")
         faults += [f"run directly, {each}" for each in differences(answers, direct=True, ports=ports)]
 
-        opened = boxed(probe, network="open", env=env, limit=PROBE_LIMIT_SECONDS)
-        shown("The probe, run directly on the open network", opened)
+        opened = agent_sandbox.boxed(probe, network="open", env=env, limit=PROBE_LIMIT_SECONDS)
+        agent_sandbox.shown("The probe, run directly on the open network", opened)
         answers = answers_of(said(opened.out))
         print(quoted(json.dumps(answers, sort_keys=True), "probe"))
         outside = answers.get("outside_reached")
@@ -392,13 +391,13 @@ def probed(hidden: list[str]) -> list[str]:
             for each in differences(answers, direct=True, network="open")
         ]
 
-        through = boxed(
+        through = agent_sandbox.boxed(
             [CLAUDE, *flags(CHECK_TURNS)],
             env=env,
             limit=CHECK_SESSION_LIMIT_SECONDS,
             stdin=f"{CHECK_PROMPT}\n".encode(),
         )
-        shown("The probe, run by Claude Code", through)
+        agent_sandbox.shown("The probe, run by Claude Code", through)
         log = read_log(through.out)
         for init in log.inits:
             kept = {key: init.get(key) for key in (*SESSION_FIELDS, "model", "apiKeySource")}
@@ -462,7 +461,7 @@ def way_fault(status: int, closed: frozenset[int], who: str, what: str) -> str |
 
 def still_open(container: str, what: str, argv: list[str], closed: frozenset[int]) -> str | None:
     """Run `argv` in the container and say what is wrong if it didn't show the way closed."""
-    done = run([DOCKER, "exec", container, *argv], ok=None)
+    done = agent_sandbox.run([DOCKER, "exec", container, *argv], ok=None)
     if fault := way_fault(done.returncode, closed, "the database's container", what):
         return fault
     print(f"The database's container doesn't reach {what}.")
@@ -471,7 +470,7 @@ def still_open(container: str, what: str, argv: list[str], closed: frozenset[int
 
 def no_other_inet6(container: str) -> None:
     """Raise unless the container's only IPv6 address, if it has one, is its own loopback's."""
-    listed = run([DOCKER, "exec", container, *INET6_LIST], ok=None)
+    listed = agent_sandbox.run([DOCKER, "exec", container, *INET6_LIST], ok=None)
     rows = [line.split() for line in listed.stdout.splitlines() if line.strip()]
     if listed.returncode != 0 or not all(len(row) == 6 and INET6_ADDRESS.fullmatch(row[0]) for row in rows):
         raise SandboxError(
@@ -506,14 +505,14 @@ def fetched() -> list[str]:
     faults: list[str] = []
     refused = refused_addresses()
     try:
-        with Fetcher(limit=FETCHER_CHECK_LIMIT_SECONDS) as running:
+        with agent_sandbox.Fetcher(limit=FETCHER_CHECK_LIMIT_SECONDS) as running:
             env = (("AGENT_FETCH_URL", running.address),)
-            got = boxed(
-                [WEB_FETCH, FETCH_PAGE, f"{agent_runner.AGENT_HOME}/fetched-page"],
+            got = agent_sandbox.boxed(
+                [WEB_FETCH, FETCH_PAGE, f"{agent_sandbox.AGENT_HOME}/fetched-page"],
                 env=env,
                 limit=PAGE_LIMIT_SECONDS,
             )
-            shown(f"web-fetch {FETCH_PAGE}", got)
+            agent_sandbox.shown(f"web-fetch {FETCH_PAGE}", got)
             lines = said(got.out).splitlines()
             if lines:
                 print(quoted("\n".join(lines), "web-fetch"))
@@ -522,19 +521,19 @@ def fetched() -> list[str]:
                     f"The fetcher didn't fetch {FETCH_PAGE}: web-fetch didn't exit 0 with a status line."
                 )
             for url, _ in refused:
-                ended = boxed(
-                    [WEB_FETCH, url, f"{agent_runner.AGENT_HOME}/refused-page"],
+                ended = agent_sandbox.boxed(
+                    [WEB_FETCH, url, f"{agent_sandbox.AGENT_HOME}/refused-page"],
                     env=env,
                     limit=REFUSAL_LIMIT_SECONDS,
                 )
-                shown(f"web-fetch {url}", ended)
+                agent_sandbox.shown(f"web-fetch {url}", ended)
                 if ended.status != 1 or said(ended.err).strip() != f"refused: {PROXY_REFUSED}":
                     faults.append(f"The fetcher wasn't refused {url} by the proxy before it connected.")
-            host, port = agent_runner.SMOKESCREEN_ADDRESS
-            direct = boxed(
+            host, port = agent_sandbox.SMOKESCREEN_ADDRESS
+            direct = agent_sandbox.boxed(
                 connect(f"{host}/{port}", TIMEOUT, BASH, DIRECT_SECONDS), limit=DIRECT_LIMIT_SECONDS
             )
-            shown(f"A connection to Smokescreen at {host}:{port}", direct)
+            agent_sandbox.shown(f"A connection to Smokescreen at {host}:{port}", direct)
             if fault := way_fault(
                 direct.status, CONNECT_CLOSED, "a command of the agent's", f"Smokescreen at {host}:{port}"
             ):
@@ -567,26 +566,32 @@ def harden() -> None:
     mask and stop `MASKED_UNITS`, and stop the database's container starting any connection over IPv4,
     which the container itself is then made to show. Raises unless all of it holds, the container has no
     IPv6 address to start one from, and the runner's side still reaches the database."""
-    masked = run([SUDO, SYSTEMCTL, "mask", "--now", *MASKED_UNITS], ok=None)
+    masked = agent_sandbox.run([SUDO, SYSTEMCTL, "mask", "--now", *MASKED_UNITS], ok=None)
     # Another image may lack a unit: what the probe then finds listening is what decides.
     print(f"Masked and stopped {', '.join(MASKED_UNITS)}, with status {masked.returncode}.")
     if masked.returncode:
         print(quoted(masked.stderr or masked.stdout, "systemctl"))
-    found = run([DOCKER, "ps", "--quiet", "--filter", f"publish={DATABASE_PORT}"]).stdout.split()
+    found = agent_sandbox.run(
+        [DOCKER, "ps", "--quiet", "--filter", f"publish={DATABASE_PORT}"]
+    ).stdout.split()
     if len(found) != 1 or not CONTAINER_ID.fullmatch(found[0]):
         raise SandboxError(
             f"docker ps didn't give exactly one container publishing port {DATABASE_PORT}, so the "
             "database's firewall can't be set."
         )
     [container] = found
-    addresses = plain_addresses(run([DOCKER, "inspect", "-f", ADDRESSES_FORMAT, container]).stdout, "address")
-    gateways = plain_addresses(run([DOCKER, "inspect", "-f", GATEWAYS_FORMAT, container]).stdout, "gateway")
+    addresses = plain_addresses(
+        agent_sandbox.run([DOCKER, "inspect", "-f", ADDRESSES_FORMAT, container]).stdout, "address"
+    )
+    gateways = plain_addresses(
+        agent_sandbox.run([DOCKER, "inspect", "-f", GATEWAYS_FORMAT, container]).stdout, "gateway"
+    )
     no_other_inet6(container)
     for address in addresses:
         for chain in FIREWALL_CHAINS:
             rule = firewall_rule(chain, address)
-            run([SUDO, IPTABLES, "-I", *rule])
-            if run([SUDO, IPTABLES, "-C", *rule], ok=None).returncode != 0:
+            agent_sandbox.run([SUDO, IPTABLES, "-I", *rule])
+            if agent_sandbox.run([SUDO, IPTABLES, "-C", *rule], ok=None).returncode != 0:
                 raise SandboxError(
                     f"The rule in {chain} that drops new connections from {address} didn't confirm."
                 )
@@ -605,7 +610,7 @@ def harden() -> None:
         ("example.org's address through Docker's resolver", list(LOOKUP), LOOKUP_CLOSED),
     ]
     faults = [fault for what, argv, closed in tries if (fault := still_open(container, what, argv, closed))]
-    if not reaches(DATABASE):
+    if not agent_sandbox.reaches(DATABASE):
         faults.append(
             f"The runner's side no longer reaches the database at {DATABASE[0]} port {DATABASE[1]}."
         )
@@ -619,8 +624,8 @@ def check() -> None:
     times: directly on each network, and as a Bash command Claude Code starts. Then try the fetcher. Fails
     the job unless every run answers as the fix run relies on."""
     harden()
-    run([SUDO, USERADD, "--create-home", "--shell", "/bin/bash", AGENT])
-    deliver((HERE / PROBE_FILE).read_bytes(), probe_path())
+    agent_sandbox.run([SUDO, USERADD, "--create-home", "--shell", "/bin/bash", AGENT])
+    agent_sandbox.deliver((HERE / PROBE_FILE).read_bytes(), probe_path())
     hidden = hidden_paths()
     os.environ[CANARY] = "1"
     # Files on this side's /tmp and /dev/shm, which the sandbox's private ones mustn't show.

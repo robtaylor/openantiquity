@@ -42,7 +42,15 @@ from tests.infra.agent_fix_support import (
     session,
     work_and_push,
 )
-from tests.infra.agent_runner_support import FIX_SKILLS, FIX_TOOLS, SHA, agent_issue, agent_rules, agent_time
+from tests.infra.agent_runner_support import (
+    FIX_SKILLS,
+    FIX_TOOLS,
+    SHA,
+    agent_issue,
+    agent_rules,
+    agent_sandbox,
+    agent_time,
+)
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_issue import labelled, result
 from tests.infra.test_agent_runner_pack import BOTH_RAN
@@ -240,7 +248,7 @@ def test_the_brief_reaches_the_agent_on_a_units_standard_input(
     desk: Desk, gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     delivered = []
-    monkeypatch.setattr(agent_runner, "deliver", lambda data, target: delivered.append((data, target)))
+    monkeypatch.setattr(agent_sandbox, "deliver", lambda data, target: delivered.append((data, target)))
     (gh.folder / "events.json").write_text(json.dumps([labelled(LABELLED_AT, "agent:fix")]))
     (gh.folder / "comments.json").write_text("[]")
     monkeypatch.setenv("FAKE_GH_EVENTS", str(gh.folder / "events.json"))

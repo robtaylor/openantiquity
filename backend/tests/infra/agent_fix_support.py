@@ -21,6 +21,7 @@ from tests.infra.agent_runner_support import (
     agent_fix,
     agent_rules,
     agent_runner,
+    agent_sandbox,
     agent_words,
     fix_init,
     git,
@@ -213,7 +214,7 @@ def pack(
     if out.exists():
         shutil.rmtree(out)
     monkeypatch.setenv("SHA", base)
-    with monkeypatch.context() as inside, local_machine(inside, agent_runner, work.parent):
+    with monkeypatch.context() as inside, local_machine(inside, agent_sandbox, work.parent):
         status = agent_runner.main(["pack"])
     printed = capsys.readouterr()
     assert status == 0, printed.err

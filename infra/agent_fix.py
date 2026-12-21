@@ -48,15 +48,16 @@ number through `agent_issue.issue_number`.
   the admin role. It gives a pull request already open from `claude/issue-N`, as `found` when the
   token's account opened it onto `main` and as `other` otherwise, and else opens one with a title and
   a body made here, as `opened`. It writes `number=` and `state=` to `$GITHUB_OUTPUT`. It starts `gh`
-  by its full path, `GH`, through `agent_runner.start`.
+  by its full path, `GH`, through `agent_sandbox.start`.
 - `comment` posts one comment on the issue and removes the label, in every case but a dispatch.
 
-`main`'s copies of five scripts beside this file give the rest: `agent_issue.py` the gate,
+`main`'s copies of seven scripts beside this file give the rest: `agent_issue.py` the gate,
 the brief, the credential check and the cleaning, `agent_rules.py` the agent's schema, the
 path rule, the issue's branch and the name its commits carry, `agent_runner.py` the record
-`pack` writes and the way a file reaches the agent's home, `agent_time.py` the shape of the
-record's part on where the session's time went, and `agent_words.py` the words of the comment
-and of the pull request's description, with the label.
+`pack` writes, `agent_sandbox.py` the way a file reaches the agent's home and the one place
+`gh` is started, `agent_time.py` the shape of the record's part on where the session's time
+went, `agent_words.py` the words of the comment and of the pull request's description, with
+the label, and `ci_changes.py` which paths are documents.
 Standard library only, so the workflows run it with the runner's own `python3`.
 """
 
@@ -82,6 +83,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import agent_issue
 import agent_rules
 import agent_runner
+import agent_sandbox
 import agent_time
 import agent_words
 import ci_changes
@@ -883,11 +885,11 @@ class OpenError(Exception):
 
 
 def gh_by_path(*args: str, send: str | None = None) -> str:
-    """Run `gh` by its full path, through `agent_runner.start`, given `send` on standard input, and give
+    """Run `gh` by its full path, through `agent_sandbox.start`, given `send` on standard input, and give
     what it printed. Raises `OpenError` when it fails or can't be started."""
     named = " ".join(arg for arg in args if not arg.startswith("-"))
     try:
-        process = agent_runner.start([GH, *args])
+        process = agent_sandbox.start([GH, *args])
     except OSError as failed:
         raise OpenError(f"gh couldn't be started: {failed}") from failed
     out, err = process.communicate(send.encode() if send is not None else None)
@@ -1169,7 +1171,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"the deadline {said['deadline']}, and handoff {said['handoff']}."
                 )
             if args.deliver:
-                agent_runner.deliver(out.read_bytes(), f"{agent_runner.work_dir()}/{BRIEF_PATH.as_posix()}")
+                agent_sandbox.deliver(out.read_bytes(), f"{agent_runner.work_dir()}/{BRIEF_PATH.as_posix()}")
         elif args.command == "push":
             return push(args.remote)
         elif args.command == "open":

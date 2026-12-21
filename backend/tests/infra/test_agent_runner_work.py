@@ -24,6 +24,7 @@ from tests.infra.agent_runner_support import (
     agent_issue,
     agent_rules,
     agent_runner,
+    agent_sandbox,
     agent_time,
     git,
     home_fixture,
@@ -74,7 +75,7 @@ def fake_git(
     log = tmp_path / "tools.log"
     script = tmp_path / "fake_git.py"
     script.write_text(FAKE_GIT.format(log=str(log), head=head, base=base, ancestor=ancestor))
-    machine.programs[agent_runner.GIT] = [PY, str(script)]
+    machine.programs[agent_sandbox.GIT] = [PY, str(script)]
     return log
 
 
@@ -124,9 +125,9 @@ def test_the_agent_clones_the_public_repository_on_the_open_network_with_no_toke
     assert units_seconds(machine) + 60 <= step_seconds("clone")
     for each in (clone, fetch):
         assert "RuntimeMaxSec=180" in each.properties
-        assert set(agent_runner.NETWORK["open"]) <= set(each.properties)
+        assert set(agent_sandbox.NETWORK["open"]) <= set(each.properties)
     for each in rest:
-        assert set(agent_runner.NETWORK["closed"]) <= set(each.properties)
+        assert set(agent_sandbox.NETWORK["closed"]) <= set(each.properties)
     for each in machine.units:
         assert not any("TOKEN" in name for name in each.env)
 
@@ -164,7 +165,7 @@ sys.exit(int({status!r}.get(" ".join(sys.argv[1:]), 0)))
 def fake_tools(machine: LocalMachine, tmp_path: Path, status: dict[str, int]) -> Path:
     """Stand-ins for uv and pnpm, which write what they were asked to the log `fake_git` writes to too."""
     log = tmp_path / "tools.log"
-    for name, path in (("uv", agent_runner.UV), ("pnpm", agent_runner.PNPM)):
+    for name, path in (("uv", agent_sandbox.UV), ("pnpm", agent_sandbox.PNPM)):
         script = tmp_path / f"fake_{name}.py"
         script.write_text(FAKE_TOOL.format(log=str(log), name=name, status=status))
         machine.programs[path] = [PY, str(script)]
@@ -198,10 +199,10 @@ def test_the_installs_run_as_the_agent_on_the_open_network_and_pyrights_download
         ["git", "-C", work, *hooks, "rev-parse", "HEAD"],
     ]
     for each in machine.units:
-        if each.argv[0] == agent_runner.GIT:
-            assert set(agent_runner.NETWORK["closed"]) <= set(each.properties)
+        if each.argv[0] == agent_sandbox.GIT:
+            assert set(agent_sandbox.NETWORK["closed"]) <= set(each.properties)
         else:
-            assert set(agent_runner.NETWORK["open"]) <= set(each.properties)
+            assert set(agent_sandbox.NETWORK["open"]) <= set(each.properties)
             assert "RuntimeMaxSec=240" in each.properties
     assert units_seconds(machine) + 60 <= step_seconds("install")
     assert "pyright" in printed
@@ -291,7 +292,7 @@ def record_installs(machine: LocalMachine, tmp_path: Path) -> Path:
     log = tmp_path / "seen.log"
     script = tmp_path / "recording_tool.py"
     script.write_text(RECORDING_TOOL.format(log=str(log)))
-    for path in (agent_runner.UV, agent_runner.PNPM):
+    for path in (agent_sandbox.UV, agent_sandbox.PNPM):
         machine.programs[path] = [PY, str(script)]
     return log
 
@@ -428,30 +429,34 @@ def test_an_install_that_fails_fails_the_job(
     status, printed = run(monkeypatch, capsys, ["install"], SHA=SHA)
     assert status == 1
     assert "uv sync exited 1" in printed
-    assert [each.argv[0] for each in machine.units] == [agent_runner.GIT, agent_runner.GIT, agent_runner.UV]
+    assert [each.argv[0] for each in machine.units] == [
+        agent_sandbox.GIT,
+        agent_sandbox.GIT,
+        agent_sandbox.UV,
+    ]
 
 
 def test_a_file_reaches_the_agents_home_on_a_units_standard_input(machine: LocalMachine, home: Path) -> None:
     target = f"{home}/work/var/agent-fix/issue.md"
-    agent_runner.deliver(b"# Issue 7\n", target)
+    agent_sandbox.deliver(b"# Issue 7\n", target)
     assert Path(target).read_bytes() == b"# Issue 7\n"
     [only] = machine.units
     assert only.argv[:2] == ["/usr/bin/bash", "-c"]
     assert only.argv[-1] == target
-    assert set(agent_runner.NETWORK["closed"]) <= set(only.properties)
+    assert set(agent_sandbox.NETWORK["closed"]) <= set(only.properties)
     assert not any(argv[:2] == ["/usr/bin/sudo", "install"] for argv in machine.calls)
 
 
 def test_a_file_outside_the_agents_home_isnt_delivered(machine: LocalMachine, tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
-        agent_runner.deliver(b"x", str(tmp_path / "elsewhere"))
+        agent_sandbox.deliver(b"x", str(tmp_path / "elsewhere"))
     assert machine.units == []
 
 
 def test_a_delivery_that_fails_raises(machine: LocalMachine, home: Path) -> None:
     (home / "work").write_text("a file where a folder should be")
     with pytest.raises(agent_issue.AgentIssueError):
-        agent_runner.deliver(b"x", f"{home}/work/var/issue.md")
+        agent_sandbox.deliver(b"x", f"{home}/work/var/issue.md")
 
 
 # --- the session ----------------------------------------------------------------------------------
@@ -495,7 +500,7 @@ def fake_session(
     record = tmp_path / "session.json"
     script = tmp_path / "fake_session.py"
     script.write_text(FAKE_SESSION.format(record=str(record), init=init_, result=result, more=more))
-    machine.programs[agent_runner.CLAUDE] = [PY, str(script)]
+    machine.programs[agent_sandbox.CLAUDE] = [PY, str(script)]
     return record
 
 
@@ -514,10 +519,10 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
     [only] = machine.units
     assert "ANTHROPIC_API_KEY" not in only.runner_names
     assert KEY not in " ".join(machine.calls[-2])
-    assert only.argv == [agent_runner.CLAUDE, *agent_runner.flags()]
+    assert only.argv == [agent_sandbox.CLAUDE, *agent_runner.flags()]
     assert only.cwd == f"{home}/work"
-    assert f"RuntimeMaxSec={agent_runner.SESSION_LIMIT_SECONDS}" in only.properties
-    assert set(agent_runner.NETWORK["closed"]) <= set(only.properties)
+    assert f"RuntimeMaxSec={agent_sandbox.SESSION_LIMIT_SECONDS}" in only.properties
+    assert set(agent_sandbox.NETWORK["closed"]) <= set(only.properties)
     seen = json.loads(record.read_text())
     assert seen["prompt"] == agent_rules.PROMPT
     assert KEY not in json.dumps(seen)
@@ -612,9 +617,9 @@ def test_a_session_whose_unit_ran_out_of_time_leaves_a_note_saying_so(
 ) -> None:
     script = tmp_path / "sleeper.py"
     script.write_text(SLEEPER)
-    machine.programs[agent_runner.CLAUDE] = [PY, str(script)]
-    monkeypatch.setattr(agent_runner, "SESSION_LIMIT_SECONDS", 2)
-    monkeypatch.setattr(agent_runner, "BACKSTOP_SECONDS", -1)
+    machine.programs[agent_sandbox.CLAUDE] = [PY, str(script)]
+    monkeypatch.setattr(agent_sandbox, "SESSION_LIMIT_SECONDS", 2)
+    monkeypatch.setattr(agent_sandbox, "BACKSTOP_SECONDS", -1)
     status, printed = run(monkeypatch, capsys, ["session"])
     assert status == 1
     assert "ran out of time: yes" in printed
@@ -664,7 +669,7 @@ def test_a_session_that_fails_on_the_runners_side_notes_a_fault_and_one_interrup
     def fails(*args: Any, **kwargs: Any) -> Any:
         raise error
 
-    monkeypatch.setattr(agent_runner, "boxed", fails)
+    monkeypatch.setattr(agent_sandbox, "boxed", fails)
     with pytest.raises(type(error)):
         run(monkeypatch, capsys, ["session"])
     note = tmp_path / "runner-temp" / "agent-fix-session" / "ended"
@@ -736,7 +741,7 @@ def test_times_that_cant_be_written_never_take_the_place_of_an_interrupt(
     def unwritable(*args: Any) -> None:
         raise error
 
-    monkeypatch.setattr(agent_runner, "boxed", fails)
+    monkeypatch.setattr(agent_sandbox, "boxed", fails)
     monkeypatch.setattr(agent_time, "write_times", unwritable)
     with pytest.raises(KeyboardInterrupt):
         run(monkeypatch, capsys, ["session"])
@@ -824,4 +829,4 @@ def test_one_command_may_run_as_long_as_the_prompt_says_and_no_longer_than_the_s
     minutes unless this is set, and the backend's whole suite takes 14 in the sandbox."""
     limit = int(dict(agent_runner.SESSION_ENVIRONMENT)["BASH_MAX_TIMEOUT_MS"])
     assert limit == agent_rules.COMMAND_MINUTES_MAX * 60 * 1000
-    assert 14 * 60 * 1000 < limit < agent_runner.SESSION_LIMIT_SECONDS * 1000
+    assert 14 * 60 * 1000 < limit < agent_sandbox.SESSION_LIMIT_SECONDS * 1000
