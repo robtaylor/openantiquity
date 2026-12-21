@@ -101,6 +101,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0061](0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.md) | The fix run's session has a session's tools and skills, and a feature starts with a plan PR | Accepted (2026-12-20) |
 | [0062](0062-the-fix-run-reads-the-public-web-through-a-guarded-fetcher-on-the-runner-s-side.md) | The fix run reads the public web through a guarded fetcher on the runner's side | Proposed |
 | [0063](0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.md) | The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles | Proposed |
+| [0064](0064-a-landed-plan-starts-its-build-run-and-the-flow-rebases-an-agent-s-pull-request-that-conflicts-with-main.md) | A landed plan starts its build run, and the flow rebases an agent's pull request that conflicts with main | Proposed |
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
 
