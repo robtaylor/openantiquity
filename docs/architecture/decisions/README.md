@@ -111,4 +111,4 @@ Write all three in the same present tense and a reader can't tell *why we did it
 uv run docs/scripts/doctool.py new decision "Short title"
 ```
 
-That copies `0000-template.md` to the next free number and adds the index row. The four-digit number is a stable ID, cited as "Decision NNNN" from docs, code, and commits. Never reuse or renumber it, including after a record moves to `archive/`. Then add the `**Current architecture:**` link to the area doc this decision shapes, and a link back from that area doc's "Decisions behind this" section.
+That copies `0000-template.md` to the next free number and adds the index row. The four-digit number is a stable ID, cited as "Decision NNNN" from docs, code, and commits. Never reuse or renumber it, including after a record moves to `archive/`. The one exception is a record that has not landed and whose number another branch landed first: `uv run docs/scripts/doctool.py renumber <file.md>` gives it the next free number, and moves its index row and every link to it. Then add the `**Current architecture:**` link to the area doc this decision shapes, and a link back from that area doc's "Decisions behind this" section.

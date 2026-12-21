@@ -7,6 +7,7 @@
     uv run docs/scripts/doctool.py lint [--people N] [--strict]
     uv run docs/scripts/doctool.py archive <file.md>... [--dry-run] [--force]
     uv run docs/scripts/doctool.py new decision|spike|plan|handoff|area "<title>"
+    uv run docs/scripts/doctool.py renumber <decision.md> [--to N]
 
 Layout (relative to the repo root; override the docs dir with --docs):
 
@@ -606,7 +607,7 @@ def cmd_new(layout: Layout, args: argparse.Namespace) -> int:
     home = layout.dir_of(kind)
     template = home / kind.template
     is_decision = kind.name == "decision"
-    num = f"{max((int(decision_num(p)) for p in decision_files(layout)), default=0) + 1:04d}" if is_decision else ""
+    num = f"{next_decision_num(layout):04d}" if is_decision else ""
     dest = home / kind.filename.format(slug=slugify(args.title), num=num)
     if not template.is_file():
         raise DocToolError(f"template {layout.rel(template)} not found")
@@ -629,25 +630,138 @@ def cmd_new(layout: Layout, args: argparse.Namespace) -> int:
     return 0
 
 
+def next_decision_num(layout: Layout) -> int:
+    """One above the highest number any decision record holds, archived ones included."""
+    return max((int(decision_num(p)) for p in decision_files(layout)), default=0) + 1
+
+
+def index_table_rows(lines: list[str]) -> list[int]:
+    """Indexes into ``lines`` of the table under '## Index', header and separator included."""
+    start = next((i for i, ln in enumerate(lines) if re.match(r"^##\s+Index\b", ln)), None)
+    rows: list[int] = []
+    for i in range(start + 1 if start is not None else len(lines), len(lines)):
+        if is_table_row(lines[i]):
+            rows.append(i)
+        elif (rows and lines[i].strip()) or lines[i].startswith("#"):
+            break
+    return rows
+
+
+def insert_row(lines: list[str], at: int, row: str) -> None:
+    """Put a table row at ``at``. A table that ends its file may end with no newline, as may the row."""
+    if at > 0 and not lines[at - 1].endswith("\n"):
+        lines[at - 1] += "\n"
+    lines.insert(at, row if row.endswith("\n") else row + "\n")
+
+
 def add_index_row(layout: Layout, num: str, dest: Path, title: str) -> None:
     index = layout.decision_index
     if not index.is_file():
         print(f"No {layout.rel(index)}; add the index row by hand.")
         return
     lines = layout.text(index).splitlines(keepends=True)
-    start = next((i for i, ln in enumerate(lines) if re.match(r"^##\s+Index\b", ln)), None)
-    last = None
-    for i in range(start + 1 if start is not None else len(lines), len(lines)):
-        if is_table_row(lines[i]):
-            last = i
-        elif (last is not None and lines[i].strip()) or lines[i].startswith("#"):
-            break
-    if last is None:
+    rows = index_table_rows(lines)
+    if not rows:
         print(f"No table under '## Index' in {layout.rel(index)}; add the row by hand.")
         return
-    lines.insert(last + 1, f"| [{num}]({dest.name}) | {title} | Proposed |\n")
+    insert_row(lines, rows[-1] + 1, f"| [{num}]({dest.name}) | {title} | Proposed |\n")
     index.write_text("".join(lines), encoding="utf-8")
     print(f"Added index row to {layout.rel(index)}")
+
+
+# --------------------------------------------------------------------------
+# renumber
+
+
+def positive_number(value: str) -> int:
+    # Not `\d`, which also takes the digits of other scripts.
+    if not re.fullmatch(r"[0-9]+", value) or int(value) < 1:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a positive whole number")
+    return int(value)
+
+
+def index_row_num(line: str, base: Path) -> int | None:
+    """The number of the decision a table row links to, if it links to one."""
+    return next((int(decision_num(t)) for _, t in local_links(line, base) if DECISION_RE.match(t.name)), None)
+
+
+def renumber_index_row(layout: Layout, text: str, src: Path, dest: Path, old: str, new: str) -> tuple[str, str]:
+    """The index with the row that links to ``dest`` renumbered and put in number order, and a note.
+
+    ``text`` already links to ``dest``. The row is found by the file it links to, never by its
+    number, since the number it had is the one another record's row also shows.
+    """
+    base = layout.decisions
+    lines = text.splitlines(keepends=True)
+    hits = [i for i, ln in enumerate(lines) if is_table_row(ln) and any(t == dest for _, t in local_links(ln, base))]
+    rel_index = layout.rel(layout.decision_index)
+    if not hits:
+        return text, f"  {rel_index}: no row links to {src.name}; add one by hand"
+    if len(hits) > 1:
+        raise DocToolError(f"{len(hits)} rows of {rel_index} link to {src.name}; leave one and run again")
+    line = lines.pop(hits[0])
+    edits = []
+    for span, target in local_links(line, base):
+        m = re.search(r"\[([^\[\]]*)\]\(\s*<?$", line[:span.start])
+        if target == dest and m:
+            edits.append((m.start(1), m.end(1), re.sub(rf"\b{old}\b", new, m.group(1))))
+    row = apply_edits(line, edits)
+    # Before the first row with a higher number, else where `new decision` adds one: the end.
+    rows = index_table_rows(lines)
+    later = (i for i in rows if (n := index_row_num(lines[i], base)) is not None and n > int(new))
+    at = next(later, rows[-1] + 1) if rows else hits[0]
+    insert_row(lines, at, row)
+    return "".join(lines), f"  {rel_index}: row {old} is now {new}, in number order"
+
+
+def cmd_renumber(layout: Layout, args: argparse.Namespace) -> int:
+    src = norm(Path(args.file).absolute())
+    if not src.is_file():
+        raise DocToolError(f"{args.file}: no such file")
+    if src.parent != norm(layout.decisions) or src.name in TEMPLATE_NAMES or not DECISION_RE.match(src.name):
+        raise DocToolError(f"{layout.rel(src)} is not a decision record in {layout.rel(layout.decisions)}/")
+    old = decision_num(src)
+    used = {int(decision_num(p)): p for p in decision_files(layout) if p != src}
+    if args.to is None:
+        if int(old) not in used:
+            raise DocToolError(f"nothing to do: no other record uses {old}. Pass --to N to renumber it anyway.")
+        num = next_decision_num(layout)
+    else:
+        num = args.to
+        holder = used.get(num, src if num == int(old) else None)
+        if holder is not None:
+            raise DocToolError(f"{num:04d} is already used by {layout.rel(holder)}")
+    if num > 9999:
+        raise DocToolError(f"{num} doesn't fit a decision record's four digits")
+    new = f"{num:04d}"
+    dest = src.with_name(new + src.name[len(old):])
+    # The record stays in its folder, so its own relative links still lead where they did.
+    assert dest.parent == src.parent, dest
+    assert DECISION_RE.match(dest.name), dest
+    if dest.exists():
+        raise DocToolError(f"{layout.rel(dest)} already exists")
+
+    changes, notes, leftovers = plan_archive(layout, {src: dest})
+    heading_re = re.compile(rf"^(#[ \t]+Decision[ \t]+){old}\b", re.MULTILINE)
+    changes[dest], headed = heading_re.subn(rf"\g<1>{new}", changes.get(dest, layout.text(src)), count=1)
+    notes.append(f"  {layout.rel(dest)}: heading now says Decision {new}" if headed
+                 else f"  {layout.rel(dest)}: no '# Decision {old}' heading; check its title by hand")
+    index = layout.decision_index
+    if index.is_file():
+        changes[index], note = renumber_index_row(layout, changes.get(index, layout.text(index)), src, dest, old, new)
+        notes.append(note)
+
+    print(f"move: {layout.rel(src)} -> {layout.rel(dest)}")
+    print("\n".join(notes))
+    git_mv(layout, src, dest)
+    for path, text in changes.items():
+        path.write_text(text, encoding="utf-8")
+    if leftovers:
+        print(f"\n{len(leftovers)} mention(s) left for a manual check:")
+        print("\n".join(leftovers))
+    print(f"\nDone. Words such as 'Decision {old}' in prose were left as they are, since they may name "
+          "another record. Then run lint.")
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -678,6 +792,11 @@ def main(argv: list[str] | None = None) -> int:
     np_.add_argument("kind", choices=list(KINDS))
     np_.add_argument("title")
 
+    rnp = sub.add_parser("renumber", help="give a decision record a new number, and repoint its index row and links")
+    rnp.add_argument("file", metavar="FILE")
+    rnp.add_argument("--to", type=positive_number, metavar="N",
+                     help="the number to give it (default: the next free one, if another record shares its number)")
+
     args = ap.parse_args(argv)
     root = norm((args.root or find_root(Path.cwd())).absolute())
     layout = Layout(root=root, docs=norm(root / args.docs))
@@ -685,7 +804,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {layout.docs} is not a directory", file=sys.stderr)
         return 2
     try:
-        return {"lint": cmd_lint, "archive": cmd_archive, "new": cmd_new}[args.cmd](layout, args)
+        commands = {"lint": cmd_lint, "archive": cmd_archive, "new": cmd_new, "renumber": cmd_renumber}
+        return commands[args.cmd](layout, args)
     except DocToolError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

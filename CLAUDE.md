@@ -149,6 +149,10 @@ criterion: add it.
 - `uv run docs/scripts/doctool.py archive <file.md>` moves a finished plan
   or superseded decision to `archive/` and repoints every reference to it
   (and the moved file's own links). Never move these files by hand.
+- `uv run docs/scripts/doctool.py renumber <file.md>` gives a decision
+  record that hasn't landed the next free number, when another branch has
+  landed its number first. It moves the file, its index row and every
+  link to it, and leaves the words "Decision NNNN" in prose for you.
 - `uv run docs/scripts/doctool.py new decision "<title>"` creates the next
   numbered record and its index row. Also `new spike|plan|handoff|area`.
 - `uv run docs/scripts/build-book.py --check` checks that `docs/nav.toml`,
