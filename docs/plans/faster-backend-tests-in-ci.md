@@ -33,7 +33,7 @@ The job's "Stop containers" step prints the database's log: 606 of the job's 1,4
 ## What was looked at and set aside
 
 - **Choosing tests from the architecture documents.** `fieldclub.main` reaches 148 of the application's 200 modules, so a change to almost any of them would still choose almost every test.
-- **The frontend job.** It is one job that runs Vitest, the type check, the linter, the build and every end-to-end test in turn. Nothing here measured it. It gets a plan of its own if it is next.
+- **The frontend job.** It ran Vitest, the type check, the linter, the build and every browser test in turn, and the browser tests took 22 of its 25 minutes on one runner. They are dealt out to four runners since 2026-12-21, outside this plan, and [the testing doc](../architecture/testing.md) says how.
 
 ## Where things stand (2026-12-21)
 

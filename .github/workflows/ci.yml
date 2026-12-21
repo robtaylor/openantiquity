@@ -54,10 +54,10 @@
 # contributor's runs, with a read-only token and no secrets. The base clause
 # protects against a stranger who leaves this file alone.
 #
-# A pull request into `main` that changes documents alone skips the three slow
-# jobs, Backend, Frontend and End to end, and still runs Docs and Deployment
-# code. A document is a `.md` file under `docs/` or at the top of the
-# repository; everything else is code, Markdown elsewhere included
+# A pull request into `main` that changes documents alone skips the slow jobs,
+# Backend, Frontend, the browser tests and End to end, and still runs Docs and
+# Deployment code. A document is a `.md` file under `docs/` or at the top of
+# the repository; everything else is code, Markdown elsewhere included
 # (infra/ci_changes.py, `is_document`). `gate` sets a second output,
 # `only_documents`, from that script, which asks GitHub to compare the two
 # commits the event names. A push never skips: it checks nothing out and
@@ -213,9 +213,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'yes' && needs.gate.outputs.only_documents != 'yes'
     runs-on: ubuntu-24.04
-    # A slow runner takes about 20 minutes. The cap leaves room for the slowest end-to-end
-    # test to run out its eight minutes twice, so its trace is still uploaded when it hangs.
-    timeout-minutes: 45
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -239,6 +237,37 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build
+
+  browser:
+    name: Browser tests, ${{ matrix.shard }} of 4
+    needs: gate
+    if: needs.gate.outputs.run == 'yes' && needs.gate.outputs.only_documents != 'yes'
+    runs-on: ubuntu-24.04
+    # The browser tests in fixture mode, dealt out to four runners: one took 22 minutes over them.
+    # A shard that fails leaves the others to finish, so one run shows every failing test.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # A shard takes about six minutes. The cap leaves room for the slowest test to run out its
+    # eight minutes twice, so its trace is still uploaded when it hangs.
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.review.commit_id }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12.16.1"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
       - name: Find the Playwright version
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -252,11 +281,14 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
       # Fixture mode: no backend and no network, as the e2e specs require.
-      - run: pnpm e2e
+      - run: pnpm e2e --shard="$SHARD/4"
+        env:
+          SHARD: ${{ matrix.shard }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-results
+          # A name for each shard: two uploads of one name in a run refuse each other.
+          name: playwright-results-${{ matrix.shard }}
           path: frontend/test-results
           retention-days: 7
 

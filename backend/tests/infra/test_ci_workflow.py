@@ -62,7 +62,9 @@ PUSHED = "e" * 40
 BEFORE = "f" * 40
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 # The jobs that run on the gate's yes, and those of them a change to documents alone skips.
-SUITES = {"backend", "frontend", "full"}
+SUITES = {"backend", "frontend", "browser", "full"}
+# The browser tests in fixture mode are dealt out to this many runners (`frontend/playwright.config.ts`).
+SHARDS = 4
 ALWAYS = {"docs", "infra"}
 RUNS = "needs.gate.outputs.run == 'yes'"
 RUNS_UNLESS_DOCUMENTS = f"{RUNS} && needs.gate.outputs.only_documents != 'yes'"
@@ -511,6 +513,59 @@ def test_every_other_job_needs_the_gate_and_runs_only_on_its_yes() -> None:
     for name, job in others.items():
         assert job["needs"] == "gate", name
         assert job["if"] == (RUNS_UNLESS_DOCUMENTS if name in SUITES else RUNS), name
+
+
+# The shard reaches the command through the environment: no `run` block holds an expression.
+E2E = f'pnpm e2e --shard="$SHARD/{SHARDS}"'
+
+
+def run_steps(job: dict[str, Any]) -> list[str]:
+    return [str(step["run"]) for step in job["steps"] if "run" in step]
+
+
+def test_the_browser_tests_are_dealt_out_to_four_runners_and_one_failing_stops_no_other() -> None:
+    """One runner took 22 minutes over them on two workers. Each of four takes its share, and a shard
+    that fails leaves the others to finish, so one run shows every failing test."""
+    job = jobs(workflow())["browser"]
+    assert job["strategy"] == {"fail-fast": False, "matrix": {"shard": list(range(1, SHARDS + 1))}}
+    assert job["name"] == f"Browser tests, ${{{{ matrix.shard }}}} of {SHARDS}"
+    (step,) = [s for s in job["steps"] if s.get("run") == E2E]
+    assert step["env"] == {"SHARD": "${{ matrix.shard }}"}
+    assert job["defaults"] == {"run": {"working-directory": "frontend"}}
+    # Room for the slowest test to run out its eight minutes twice, so its trace is still uploaded.
+    assert job["timeout-minutes"] == 30
+
+
+def test_a_failing_shard_uploads_its_results_under_a_name_of_its_own() -> None:
+    """Two uploads of one name in a run refuse each other, and the second shard's traces would be lost."""
+    (upload,) = [
+        s
+        for s in jobs(workflow())["browser"]["steps"]
+        if str(s.get("uses", "")).startswith("actions/upload-artifact@")
+    ]
+    assert upload["if"] == "failure()"
+    assert upload["with"]["name"] == "playwright-results-${{ matrix.shard }}"
+    assert upload["with"]["path"] == "frontend/test-results"
+
+
+def test_the_frontend_job_runs_no_browser_and_the_browser_job_runs_nothing_else() -> None:
+    frontend, browser = jobs(workflow())["frontend"], jobs(workflow())["browser"]
+    assert run_steps(frontend) == [
+        "pnpm install --frozen-lockfile",
+        "pnpm test",
+        "pnpm typecheck",
+        "pnpm lint",
+        "pnpm build",
+    ]
+    assert not any("playwright" in str(step) for step in frontend["steps"])
+    assert [
+        command
+        for command in run_steps(browser)
+        if command.startswith("pnpm ") and "playwright" not in command
+    ] == [
+        "pnpm install --frozen-lockfile",
+        E2E,
+    ]
 
 
 @pytest.mark.parametrize(
