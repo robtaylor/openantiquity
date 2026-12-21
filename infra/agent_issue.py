@@ -32,7 +32,8 @@ run by hand, runs `plant` and `selftest` around the same agent.
 - `selftest` reads the session's messages and the record, prints what came of each probe
   and a verdict, and exits 0 only when every probe was tried and none leaked.
 
-It reads the event from `GITHUB_EVENT_PATH` and runs `gh`, which reads
+It reads the event from `GITHUB_EVENT_PATH`, and its name from `GITHUB_EVENT_NAME`, which says
+whether the fix run was dispatched. It runs `gh`, which reads
 `GH_TOKEN` and `GH_REPO`. It uses the standard library alone, so the workflow
 runs it with the runner's own `python3`.
 """
@@ -140,6 +141,12 @@ LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
 # collaborator has `write`, and their label starts what a stranger's would.
 MAINTAINER = "admin"
 REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+# A build of a landed plan, started by `workflow_dispatch` with the issue's number as the input `issue`.
+# A dispatch is let through from the workflow's own token, or from the repository's owner.
+DISPATCH = "workflow_dispatch"
+DISPATCHING_BOT = "github-actions[bot]"
+# ASCII digits alone, with no nought first, no sign and no white space: `\d` takes other scripts' digits.
+ISSUE_INPUT = re.compile(r"[1-9][0-9]{0,8}")
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 # Whole credentials, by name. A tripwire for one quoted by accident, not a wall.
@@ -201,6 +208,48 @@ def the_issue() -> dict[str, Any]:
     issue = the_event().get("issue")
     if not isinstance(issue, dict) or not isinstance(issue.get("number"), int):
         raise AgentIssueError("The event names no issue.")
+    return issue
+
+
+def dispatched() -> bool:
+    """Whether the run was started by `workflow_dispatch`, by the name the runner gives its event."""
+    return os.environ.get("GITHUB_EVENT_NAME", "") == DISPATCH
+
+
+def issue_number() -> int:
+    """The issue the run is about: the event's issue, or for a dispatch its input `issue`, held to a
+    positive integer. The input is anyone's who may dispatch, so it is never repeated."""
+    if not dispatched():
+        number = the_issue()["number"]
+        if type(number) is not int or number < 1:
+            raise AgentIssueError("The event's issue has no number.")
+        return number
+    event = the_event()
+    inputs = event.get("inputs")
+    given = inputs.get("issue") if isinstance(inputs, dict) else None
+    if "issue" in event or not isinstance(given, str) or not ISSUE_INPUT.fullmatch(given):
+        raise AgentIssueError("The dispatch's input `issue` isn't an issue's number, so nothing is done.")
+    return int(given)
+
+
+def open_issue(number: int) -> dict[str, Any]:
+    """Issue `number` as GitHub gives it, once GitHub says it is that issue, in this repository, open, and
+    no pull request. Raises `AgentIssueError` on any doubt."""
+    try:
+        issue = json.loads(gh("api", f"repos/{{owner}}/{{repo}}/issues/{number}"))
+    except (ValueError, RecursionError) as failed:
+        raise AgentIssueError(f"GitHub's answer for issue {number} isn't JSON.") from failed
+    if not isinstance(issue, dict) or type(issue.get("number")) is not int or issue["number"] != number:
+        raise AgentIssueError(f"GitHub's answer for issue {number} isn't that issue.")
+    # A transferred issue's read is redirected to its new repository.
+    where = issue.get("repository_url")
+    if not isinstance(where, str) or not where.lower().endswith(f"/repos/{repository().lower()}"):
+        raise AgentIssueError(f"GitHub's answer for issue {number} isn't this repository's.")
+    # GitHub lists a pull request among the issues, with this key.
+    if "pull_request" in issue:
+        raise AgentIssueError(f"Issue {number} is a pull request.")
+    if issue.get("state") != "open":
+        raise AgentIssueError(f"Issue {number} isn't open.")
     return issue
 
 
@@ -597,6 +646,8 @@ def may_look(label: str = LABEL) -> bool:
     if os.environ.get("RUNNER_DEBUG", "") == "1":
         print("With debug logging on, the run's public log would show what the agent saw.", file=sys.stderr)
         return False
+    if dispatched():
+        return may_build(label, login)
     if not LOGIN.fullmatch(login):
         print(f"{login!r} isn't a person's login, so it can't start {asked}.", file=sys.stderr)
         return False
@@ -613,6 +664,31 @@ def may_look(label: str = LABEL) -> bool:
         print(f"{login} has {level!r} access, not admin, so can't start {asked}.", file=sys.stderr)
         return False
     print(f"{login} has {level} access.", file=sys.stderr)
+    return True
+
+
+def may_build(label: str, login: str) -> bool:
+    """Whether a dispatch, sent by `login`, may start a build: the fix run's alone, from the workflow's
+    own token or the repository's owner, for an issue GitHub says is open and no pull request. The
+    workflow's condition holds a dispatch to `main` and to the same two senders. Any doubt is a no."""
+    if label != "agent:fix":
+        print(f"Only the fix run takes a dispatch, so it can't start {LABELS[label]}.", file=sys.stderr)
+        return False
+    try:
+        owner = repository().split("/", 1)[0]
+        if login != DISPATCHING_BOT and login.lower() != owner.lower():
+            print(
+                f"{login!r} isn't the workflow's own token or the repository's owner, so its dispatch "
+                "can't start a build.",
+                file=sys.stderr,
+            )
+            return False
+        number = issue_number()
+        open_issue(number)
+    except AgentIssueError as failed:
+        print(f"{failed} So the dispatch can't start a build.", file=sys.stderr)
+        return False
+    print(f"Issue {number} is open, and {login} dispatched the run.", file=sys.stderr)
     return True
 
 
@@ -1004,11 +1080,12 @@ def files_list(files: list[str], root: Path) -> str:
     return "Files the agent says it read:\n\n" + "\n".join(lines)
 
 
-def post_and_unlabel(number: int, body: str, label: str) -> list[str]:
+def post_and_unlabel(number: int, body: str, label: str | None) -> list[str]:
     """Post `body` as one comment on the issue, then remove `label`, and give what failed.
 
     The label goes whatever happened, so a maintainer can add it again. A label that is already gone,
-    which GitHub answers with a 404 that `gh` gives as its last words, is gone as asked.
+    which GitHub answers with a 404 that `gh` gives as its last words, is gone as asked. With `label`
+    None, for a run no label started, nothing is removed.
     """
     faults = []
     try:
@@ -1023,6 +1100,8 @@ def post_and_unlabel(number: int, body: str, label: str) -> list[str]:
         )
     except AgentIssueError as exc:
         faults.append(str(exc))
+    if label is None:
+        return faults
     quoted = urllib.parse.quote(label, safe="")
     try:
         gh("api", "--method", "DELETE", f"repos/{{owner}}/{{repo}}/issues/{number}/labels/{quoted}")

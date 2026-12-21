@@ -507,6 +507,16 @@ OWNER_ONLY = {
         "check",
     ): f"{OWNER_STARTED} || (github.event_name == 'schedule' && {FIRST_ATTEMPT})",
 }
+# A workflow whose dispatch comes from the workflow's own token, which no person starts, so its jobs can't
+# name the owner as the attempt's starter. Its gate goes on for a dispatch on `main` alone, from that
+# token or the owner, by the condition given here, and every job after it runs on a first attempt alone.
+# `test_agent_fix_workflow.py` pins the whole condition.
+DISPATCHED_BY_A_WORKFLOW = {
+    "agent-fix.yml": (
+        "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' "
+        "&& (github.actor == 'github-actions[bot]' || github.actor == github.repository_owner)"
+    ),
+}
 # Every job that is given an environment. A new one fails the test until someone who has read who can
 # start it adds it here. The rule itself is a tripwire and no more: it looks for a guard against a later
 # attempt, and it is the gate's part (`gate`, `decide`) to refuse a first one. Each of these has its
@@ -549,13 +559,44 @@ def test_every_job_with_an_environment_says_who_may_start_it() -> None:
     assert {(file, name) for file, name, _ in held} == HELD, "a job has gained or lost an environment"
     for file, name, job in held:
         condition = job.get("if", "")
-        if "workflow_dispatch" in triggers(load_workflow(file)):
+        if file in DISPATCHED_BY_A_WORKFLOW:
+            assert FIRST_ATTEMPT in condition, (file, name)
+            assert "needs.gate.outputs.allowed == 'yes'" in condition, (file, name)
+            assert DISPATCHED_BY_A_WORKFLOW[file] in jobs(load_workflow(file))["gate"]["if"], file
+        elif "workflow_dispatch" in triggers(load_workflow(file)):
             # Started by hand, a first attempt is anyone's with write access.
             assert OWNER_STARTED in condition, (file, name)
         else:
             assert OWNER_STARTED in condition or FIRST_ATTEMPT in condition, (file, name)
         if (file, name) in OWNER_ONLY:
             assert condition == OWNER_ONLY[(file, name)], (file, name)
+
+
+# The jobs whose token may start a workflow: none. `agent-fix.yml` lets a dispatch from
+# `github-actions[bot]` start a build, which runs a paid session, and the workflow's own token of any
+# job holding `actions: write` dispatches as that bot. A job given it is added here once that is read.
+ACTIONS_WRITERS: set[tuple[str, str]] = set()
+
+
+def grants_actions_write(permissions: Any) -> bool:
+    """Whether a `permissions:` value lets the token start a workflow. None, no `permissions:` at either
+    level, counts, since a repository's default token may."""
+    if permissions is None or permissions == "write-all":
+        return True
+    return isinstance(permissions, dict) and permissions.get("actions") == "write"
+
+
+def test_no_job_holds_actions_write_but_those_listed() -> None:
+    holders = set()
+    for path in WORKFLOW_FILES:
+        workflow = yaml.safe_load(path.read_text())
+        if "permissions" in workflow and grants_actions_write(workflow["permissions"]):
+            holders.add((path.name, "(the workflow)"))
+    holders |= {(file, name) for file, name, _, given in every_job() if grants_actions_write(given)}
+    assert holders == ACTIONS_WRITERS, (
+        "agent-fix.yml trusts a dispatch from github-actions[bot], so any job holding actions: write "
+        f"can start a paid build session: {sorted(holders - ACTIONS_WRITERS)}"
+    )
 
 
 def test_no_workflow_starts_on_a_trigger_nobody_has_read() -> None:

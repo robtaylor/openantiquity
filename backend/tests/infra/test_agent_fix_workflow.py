@@ -10,8 +10,9 @@ These tests are allow-lists in the manner of `test_preview_workflow.py`: each
 says what one part of the workflow may be, so anything added to it fails until
 a test says it may be there.
 
-    gate    contents: read, pull-requests: read. The look run's gate, for `agent:fix`,
-            then what the run is, which every later job is held to
+    gate    contents: read, issues: read, pull-requests: read. The look run's gate, for
+            `agent:fix`, or a dispatched build's, then what the run is, which every later job is
+            held to
     fix     contents: read, issues: read, the `agent` environment and the API key
             in one step. Checks the sandbox, runs the session in it, packs
     push    contents: write. Checks the bundle as a stranger's and pushes it
@@ -33,7 +34,9 @@ import pytest
 from tests.infra.support import (
     REPO_ROOT,
     WORKFLOWS_DIR,
+    evaluate,
     expressions,
+    interpolated,
     jobs,
     load_script,
     load_workflow,
@@ -74,8 +77,27 @@ MOVE = '/usr/bin/mv trusted "$RUNNER_TEMP/trusted"\n'
 # The fix job's shell, named by its full path, reading no profile.
 FIX_SHELL = "/usr/bin/bash --noprofile --norc -eo pipefail {0}"
 CONCURRENCY_GROUP = (
-    "agent-fix-${{ github.event.issue.number }}"
-    "${{ github.event.label.name != 'agent:fix' && '-other-label' || '' }}"
+    "agent-fix-${{ github.event.issue.number || inputs.issue }}"
+    "${{ github.event_name == 'issues' && github.event.label.name != 'agent:fix' && '-other-label' || '' }}"
+    "${{ github.event_name == 'workflow_dispatch' && (github.ref != 'refs/heads/main' "
+    "|| (github.actor != 'github-actions[bot]' && github.actor != github.repository_owner)) "
+    "&& '-unchecked' || '' }}"
+)
+# A build of a landed plan, which a workflow on `main` dispatches with the issue's number.
+DISPATCH = {
+    "inputs": {
+        "issue": {
+            "description": "The number of the issue whose landed plan the run builds",
+            "required": True,
+            "type": "string",
+        }
+    }
+}
+GATE_IF = (
+    "(github.event.label.name == 'agent:fix' && !github.event.issue.pull_request "
+    "&& github.event.sender.type == 'User') || (github.event_name == 'workflow_dispatch' "
+    "&& github.ref == 'refs/heads/main' && (github.actor == 'github-actions[bot]' "
+    "|| github.actor == github.repository_owner))"
 )
 
 
@@ -106,8 +128,8 @@ def every_step(flow: dict[Any, Any] | None = None) -> list[tuple[str, dict[str, 
 # --- the workflow --------------------------------------------------------------------------------
 
 
-def test_it_runs_only_when_an_issue_is_labelled() -> None:
-    assert triggers(workflow()) == {"issues": {"types": ["labeled"]}}
+def test_it_runs_only_when_an_issue_is_labelled_or_a_build_is_dispatched() -> None:
+    assert triggers(workflow()) == {"issues": {"types": ["labeled"]}, "workflow_dispatch": DISPATCH}
 
 
 def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
@@ -117,7 +139,7 @@ def test_the_workflow_is_these_keys_and_grants_nothing() -> None:
 
 def test_a_run_is_titled_for_its_issue() -> None:
     """Without a title of `main`'s a run has its issue's, which anyone writes."""
-    assert workflow()["run-name"] == "Agent fix for issue ${{ github.event.issue.number }}"
+    assert workflow()["run-name"] == "Agent fix for issue ${{ github.event.issue.number || inputs.issue }}"
 
 
 def test_runs_for_one_issue_never_overlap_and_another_label_cant_displace_one() -> None:
@@ -126,13 +148,69 @@ def test_runs_for_one_issue_never_overlap_and_another_label_cant_displace_one() 
     assert f"!= '{agent_words.LABEL}'" in CONCURRENCY_GROUP
 
 
+def labelled_context(label: str = "agent:fix", number: int = 7) -> dict[str, Any]:
+    return {
+        "github": {"event_name": "issues", "event": {"label": {"name": label}, "issue": {"number": number}}}
+    }
+
+
+def dispatched_context(issue: str = "7", **github: Any) -> dict[str, Any]:
+    context = {"event_name": "workflow_dispatch", "event": {"inputs": {"issue": issue}}, **github}
+    return {"github": context, "inputs": {"issue": issue}}
+
+
+def test_a_dispatched_run_and_a_labels_run_for_one_issue_share_a_group_and_a_name() -> None:
+    """The suffix for another label is for an `issues` event alone: a dispatch names no label."""
+    group = workflow()["concurrency"]["group"]
+    name = workflow()["run-name"]
+    admitted = dispatched_context(ref="refs/heads/main", actor="github-actions[bot]", repository_owner="o")
+    assert interpolated(group, labelled_context()) == "agent-fix-7"
+    assert interpolated(group, admitted) == "agent-fix-7"
+    assert interpolated(group, labelled_context("bug")) == "agent-fix-7-other-label"
+    assert interpolated(name, labelled_context()) == "Agent fix for issue 7"
+    assert interpolated(name, dispatched_context()) == "Agent fix for issue 7"
+
+
+@pytest.mark.parametrize(
+    ("github", "group"),
+    [
+        pytest.param({"ref": "refs/heads/main", "actor": "github-actions[bot]"}, "agent-fix-7", id="the bot"),
+        pytest.param({"ref": "refs/heads/main", "actor": "The-Owner"}, "agent-fix-7", id="the owner"),
+        pytest.param(
+            {"ref": "refs/heads/main", "actor": "a-collaborator"}, "agent-fix-7-unchecked", id="anyone else"
+        ),
+        pytest.param(
+            {"ref": "refs/heads/claude/issue-7", "actor": "github-actions[bot]"},
+            "agent-fix-7-unchecked",
+            id="another branch",
+        ),
+        pytest.param({"ref": "refs/tags/v1", "actor": "the-owner"}, "agent-fix-7-unchecked", id="a tag"),
+    ],
+)
+def test_a_dispatch_the_gate_refuses_has_a_group_of_its_own(github: dict[str, str], group: str) -> None:
+    """So it can't take the place of a run waiting for the same issue."""
+    context = dispatched_context(repository_owner="the-owner", **github)
+    assert interpolated(workflow()["concurrency"]["group"], context) == group
+    assert bool(evaluate(the_jobs()["gate"]["if"], context)) is (group == "agent-fix-7")
+
+
+def test_the_input_is_read_only_for_the_runs_name_and_its_group() -> None:
+    """The scripts read the input from the event's file, so no step is given it."""
+    read = [inner for inner in expressions(workflow()) if "inputs" in inner]
+    assert read == [
+        "github.event.issue.number || inputs.issue",
+        "github.event.issue.number || inputs.issue",
+    ]
+    assert not [job for job in the_jobs().values() if "inputs" in str(job)]
+
+
 def test_it_has_five_jobs() -> None:
     assert list(the_jobs()) == ["gate", "fix", "push", "open", "report"]
 
 
 def test_each_jobs_permissions_are_exactly_these() -> None:
     assert {name: job["permissions"] for name, job in the_jobs().items()} == {
-        "gate": {"contents": "read", "pull-requests": "read"},
+        "gate": {"contents": "read", "issues": "read", "pull-requests": "read"},
         "fix": {"contents": "read", "issues": "read"},
         "push": {"contents": "write"},
         "open": {"contents": "read"},
@@ -187,16 +265,77 @@ def test_only_fix_and_open_name_an_environment_and_each_its_own() -> None:
 # --- gate ----------------------------------------------------------------------------------------
 
 
-def test_the_gate_answers_only_for_the_label_on_an_issue_from_a_person() -> None:
+def test_the_gate_answers_only_for_the_label_from_a_person_or_a_dispatch_on_main_from_the_bot_or_owner() -> (
+    None
+):
     gate = the_jobs()["gate"]
-    assert gate["if"] == (
-        "github.event.label.name == 'agent:fix' && !github.event.issue.pull_request "
-        "&& github.event.sender.type == 'User'"
-    )
+    assert gate["if"] == GATE_IF
+    # `kind` writes `allowed=no` for a dispatch it finds nothing to build for, and nothing else.
     assert gate["outputs"] == {
-        "allowed": "${{ steps.ask.outputs.allowed }}",
+        "allowed": "${{ steps.kind.outputs.allowed || steps.ask.outputs.allowed }}",
         "kind": "${{ steps.kind.outputs.kind }}",
+        "landed": "${{ steps.kind.outputs.landed }}",
     }
+
+
+OWNER = "the-owner"
+
+
+@pytest.mark.parametrize(
+    ("context", "goes_on"),
+    [
+        pytest.param(labelled_context(), True, id="the label"),
+        pytest.param(labelled_context("bug"), False, id="another label"),
+        pytest.param(
+            dispatched_context(ref="refs/heads/main", actor="github-actions[bot]", repository_owner=OWNER),
+            True,
+            id="the bot's dispatch on main",
+        ),
+        pytest.param(
+            dispatched_context(ref="refs/heads/main", actor="The-Owner", repository_owner=OWNER),
+            True,
+            id="the owner's dispatch on main",
+        ),
+        pytest.param(
+            dispatched_context(ref="refs/heads/main", actor="a-collaborator", repository_owner=OWNER),
+            False,
+            id="anyone else's dispatch",
+        ),
+        pytest.param(
+            dispatched_context(ref="refs/heads/main", actor="dependabot[bot]", repository_owner=OWNER),
+            False,
+            id="another bot's dispatch",
+        ),
+        pytest.param(
+            dispatched_context(
+                ref="refs/heads/claude/issue-7", actor="github-actions[bot]", repository_owner=OWNER
+            ),
+            False,
+            id="a dispatch on another branch",
+        ),
+        pytest.param(
+            dispatched_context(ref="refs/tags/main", actor=OWNER, repository_owner=OWNER),
+            False,
+            id="a dispatch on a tag",
+        ),
+    ],
+)
+def test_the_gate_goes_on_for_these_alone(context: dict[str, Any], goes_on: bool) -> None:
+    labelled = context["github"]["event"].get("label")
+    if labelled is not None:
+        context["github"]["event"]["sender"] = {"type": "User"}
+    assert bool(evaluate(the_jobs()["gate"]["if"], context)) is goes_on
+
+
+@pytest.mark.parametrize(
+    ("ask", "kind", "allowed"),
+    [("yes", None, "yes"), ("no", None, "no"), (None, None, None), ("yes", "no", "no")],
+)
+def test_the_gates_answer_is_the_asks_unless_kind_found_nothing_to_build(
+    ask: str | None, kind: str | None, allowed: str | None
+) -> None:
+    context = {"steps": {"ask": {"outputs": {"allowed": ask}}, "kind": {"outputs": {"allowed": kind}}}}
+    assert evaluate(the_jobs()["gate"]["outputs"]["allowed"], context) == allowed
 
 
 def test_the_gate_is_the_look_runs_given_the_fix_runs_label() -> None:
@@ -358,6 +497,7 @@ def test_each_step_of_fix_is_given_exactly_this() -> None:
             "REF": "${{ steps.branch.outputs.ref }}",
             "SHA": sha,
             "KIND": KIND,
+            "LANDED": "${{ needs.gate.outputs.landed }}",
         },
         "session": {SECRET: f"${{{{ secrets.{SECRET} }}}}"},
         "pack": {"SHA": sha},
@@ -561,6 +701,10 @@ def test_the_workflow_reads_nothing_from_the_event_but_what_it_needs() -> None:
     conditions = [job.get("if", "") for job in the_jobs().values()]
     read |= {found for text in conditions for found in re.findall(r"github(?:\.[\w-]+)+", text)}
     assert read <= {
+        "github.actor",
+        "github.event_name",
+        "github.ref",
+        "github.repository_owner",
         "github.event.sender.login",
         "github.event.label.name",
         "github.event.issue.pull_request",

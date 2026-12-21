@@ -102,7 +102,15 @@ def gh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     monkeypatch.setenv("GH_REPO", "example/site")
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-job")
     monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "github_output"))
-    for name in ("FAKE_GH_FAIL", "FAKE_GH_MARKDOWN", "ANSWER", "WITHHELD", "COMMENTS", "LABELLED_AT"):
+    for name in (
+        "FAKE_GH_FAIL",
+        "FAKE_GH_MARKDOWN",
+        "ANSWER",
+        "WITHHELD",
+        "COMMENTS",
+        "LABELLED_AT",
+        "GITHUB_EVENT_NAME",
+    ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(REPO_ROOT)
     return stand_in

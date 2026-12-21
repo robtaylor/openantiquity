@@ -2,7 +2,9 @@
 # (Claude) writes a failing test and the change for it, the work is pushed
 # to the branch claude/issue-N, and finished work gets a pull request opened
 # as the project's machine account, for a maintainer to read. On an
-# enhancement whose plan hasn't landed, it writes the plan instead.
+# enhancement whose plan hasn't landed, it writes the plan instead. A run
+# dispatched on main with the issue's number builds a plan that has landed,
+# with none of the issue's text in its brief.
 # docs/architecture/issue-agent.md says how it works, and
 # backend/tests/infra/test_agent_fix_workflow.py pins this file.
 #
@@ -32,8 +34,9 @@
 #
 # Every job after the gate runs only on a run's first attempt: "Re-run
 # failed jobs" doesn't run the gate again. Runs for one issue never
-# overlap, and a label other than agent:fix has a group of its own, so it
-# can't take a waiting run's place.
+# overlap, a dispatched one included. A label other than agent:fix, and a
+# dispatch the gate refuses, each have a group of their own, so neither can
+# take a waiting run's place.
 #
 # A run on an issue labelled `enhancement` writes its plan alone, on
 # claude/issue-N-plan, until a pull request from that branch has landed on
@@ -41,48 +44,72 @@
 # and every later job is given that answer through `KIND` and never asks
 # again, since a maintainer can land the plan while a run is going.
 #
-# Event values reach a script only through `env:`: an expression in a shell
-# line is pasted in before the shell reads it.
+# Event values reach a script only through `env:` or the event's file: an
+# expression in a shell line is pasted in before the shell reads it. The
+# dispatch's input is read from the event's file alone, and held to a number.
 #
 # A run is titled for its issue. Without `run-name` its title would be the
 # issue's, which anyone writes.
 name: Agent fix
-run-name: Agent fix for issue ${{ github.event.issue.number }}
+run-name: Agent fix for issue ${{ github.event.issue.number || inputs.issue }}
 
 on:
   issues:
     types: [labeled]
+  # A build of a landed plan, which a workflow on main dispatches with the
+  # issue's number. The gate lets a dispatch through on main alone, from the
+  # workflow's own token or the repository's owner.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: The number of the issue whose landed plan the run builds
+        required: true
+        type: string
 
 permissions: {}
 
 concurrency:
   group: >-
-    agent-fix-${{ github.event.issue.number }}${{ github.event.label.name != 'agent:fix'
-    && '-other-label' || '' }}
+    agent-fix-${{ github.event.issue.number || inputs.issue }}${{ github.event_name == 'issues'
+    && github.event.label.name != 'agent:fix' && '-other-label' || '' }}${{ github.event_name ==
+    'workflow_dispatch' && (github.ref != 'refs/heads/main' || (github.actor != 'github-actions[bot]'
+    && github.actor != github.repository_owner)) && '-unchecked' || '' }}
   cancel-in-progress: false
 
 jobs:
   gate:
     name: Check the labeller is a maintainer
-    if: github.event.label.name == 'agent:fix' && !github.event.issue.pull_request && github.event.sender.type == 'User'
+    if: >-
+      (github.event.label.name == 'agent:fix' && !github.event.issue.pull_request
+      && github.event.sender.type == 'User') || (github.event_name == 'workflow_dispatch'
+      && github.ref == 'refs/heads/main' && (github.actor == 'github-actions[bot]'
+      || github.actor == github.repository_owner))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       # To check out the script.
       contents: read
+      # For a dispatch, to read the issue: whether it is open and no pull
+      # request, and its labels.
+      issues: read
       # To ask whether a pull request from the issue's plan branch has
       # landed on main, which decides whether the run writes a plan.
       pull-requests: read
     outputs:
-      allowed: ${{ steps.ask.outputs.allowed }}
+      # `kind` writes `allowed=no` for a dispatch it finds nothing to build
+      # for, and nothing else, so then no later job runs.
+      allowed: ${{ steps.kind.outputs.allowed || steps.ask.outputs.allowed }}
       kind: ${{ steps.kind.outputs.kind }}
+      # For a dispatched build, the commit its plan landed as.
+      landed: ${{ steps.kind.outputs.landed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The look run's gate: only a maintainer passes, a re-run is refused,
-      # and any doubt is a no.
+      # and any doubt is a no. A dispatch passes from the workflow's own
+      # token or the owner, for an issue GitHub says is open.
       - name: Ask GitHub
         id: ask
         env:
@@ -97,7 +124,8 @@ jobs:
       # `build:P` once pull request P from claude/issue-N-plan has been
       # merged into main, and `fix` otherwise. `stale:P` when the plan
       # landed but claude/issue-N holds work from before it: no agent then
-      # starts. Any doubt fails the job: no kind is guessed.
+      # starts. Any doubt fails the job: no kind is guessed. A dispatch
+      # starts nothing for any kind but `build:P` and `stale:P`.
       - name: Decide what the run writes
         id: kind
         if: steps.ask.outputs.allowed == 'yes'
@@ -248,7 +276,9 @@ jobs:
 
       # The issue as it stood when the label was added, the deadline, and
       # whether GitHub has the handoff at the commit, put in the agent's clone
-      # through a unit's standard input. It prints one line for the log.
+      # through a unit's standard input. It prints one line for the log. A
+      # dispatched build's holds none of the issue's text, and names the
+      # commit its plan landed as.
       - name: Write the issue's text for the agent
         id: brief
         timeout-minutes: 3
@@ -258,6 +288,7 @@ jobs:
           REF: ${{ steps.branch.outputs.ref }}
           SHA: ${{ steps.branch.outputs.sha }}
           KIND: ${{ needs.gate.outputs.kind }}
+          LANDED: ${{ needs.gate.outputs.landed }}
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_fix.py" brief --deliver
 
       # Claude Code in a unit with this machine alone for a network, told the
@@ -408,7 +439,8 @@ jobs:
           persist-credentials: false
 
       # The outputs are empty when a job failed, timed out or was cancelled:
-      # the script then says so.
+      # the script then says so. A dispatched run's label isn't there, so
+      # it isn't removed.
       - name: Post what happened and remove the label
         id: comment
         env:

@@ -15,8 +15,10 @@ say what happened.
     python3 infra/agent_fix.py comment
 
 `.github/workflows/agent-fix.yml` runs these when a maintainer adds the label
-`agent:fix` to an issue, around `infra/agent_runner.py`, which runs the agent in a
-sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label agent:fix`.
+`agent:fix` to an issue, or when a workflow on `main` dispatches it to build a landed
+plan, around `infra/agent_runner.py`, which runs the agent in a sandbox systemd makes.
+Its gate is `python3 infra/agent_issue.py gate --label agent:fix`. Each reads the issue's
+number through `agent_issue.issue_number`.
 `docs/architecture/issue-agent.md` says what each does and why.
 
 - `kind` runs in the gate, before any session starts, and writes `kind=` to `$GITHUB_OUTPUT`:
@@ -24,7 +26,9 @@ sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label ag
   has landed on `main`, `build:P` once pull request P has, and `fix` otherwise. It writes
   `stale:P` when the plan has landed but `claude/issue-N` holds work from before it: no agent
   starts, and the comment says why. Every later job is given that answer in `KIND`, never asks
-  GitHub again, and refuses any value that isn't a run it does.
+  GitHub again, and refuses any value that isn't a run it does. For a dispatch it reads the issue
+  from GitHub, adds `landed=` and the commit the plan landed as to a build, and writes `allowed=no`
+  in place of any kind but a build or a stale one.
 - `branch` writes `ref=` the run's branch when GitHub has it, `claude/issue-N-plan` for a
   plan run and `claude/issue-N` otherwise, and `ref=main` when it hasn't, and `sha=` the
   commit GitHub has for it, to `$GITHUB_OUTPUT`.
@@ -44,7 +48,7 @@ sandbox systemd makes. Its gate is `python3 infra/agent_issue.py gate --label ag
   token's account opened it onto `main` and as `other` otherwise, and else opens one with a title and
   a body made here, as `opened`. It writes `number=` and `state=` to `$GITHUB_OUTPUT`. It starts `gh`
   by its full path, `GH`, through `agent_runner.start`.
-- `comment` posts one comment on the issue and removes the label, in every case.
+- `comment` posts one comment on the issue and removes the label, in every case but a dispatch.
 
 `main`'s copies of four scripts beside this file give the rest: `agent_issue.py` the gate,
 the brief, the credential check and the cleaning, `agent_rules.py` the agent's schema, the
@@ -61,6 +65,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import unicodedata
@@ -225,12 +230,13 @@ def remote_of(given: str | None) -> str:
 # --- kind ----------------------------------------------------------------------------------------
 
 
-def run_kind(repo: str, issue: dict[str, Any]) -> tuple[str, int | None]:
+def run_kind(repo: str, issue: dict[str, Any]) -> tuple[str, int | None, str | None]:
     """What the run is, decided once in the gate: a plan run on an issue labelled `enhancement` with no
-    plan landed, a build run of the plan that landed, and a fix run on any other issue.
+    plan landed, a build run of the plan that landed, and a fix run on any other issue. A build, or a
+    stale one, comes with the plan's pull request and the commit that pull request landed as.
 
-    The labels are the event's, which needs no token. Labels the event doesn't give by name stop the run,
-    and so does any doubt in GitHub's answer: neither kind is guessed.
+    The labels are the event's, which needs no token, or for a dispatch GitHub's. Labels not given by name
+    stop the run, and so does any doubt in GitHub's answer: neither kind is guessed.
     """
     labels = issue.get("labels")
     if not isinstance(labels, list) or not all(
@@ -238,14 +244,14 @@ def run_kind(repo: str, issue: dict[str, Any]) -> tuple[str, int | None]:
     ):
         raise AgentIssueError("The event doesn't give the issue's labels by name.")
     if ENHANCEMENT not in {label["name"] for label in labels}:
-        return FIX, None
+        return FIX, None, None
     landed = landed_plan(repo, issue["number"])
     if landed is None:
-        return PLAN, None
-    plan_pr, landed_as = landed
+        return PLAN, None, None
+    plan_pr, first_landed, last_landed = landed
     # A build works on the issue's code branch when GitHub has it, so that branch must hold a plan.
-    holds = branch_holds(repo, agent_rules.branch_of(issue["number"]), landed_as)
-    return (agent_rules.STALE if holds is False else BUILD), plan_pr
+    holds = branch_holds(repo, agent_rules.branch_of(issue["number"]), first_landed)
+    return (agent_rules.STALE if holds is False else BUILD), plan_pr, last_landed
 
 
 def branch_holds(repo: str, branch: str, sha: str) -> bool | None:
@@ -275,11 +281,12 @@ def branch_holds(repo: str, branch: str, sha: str) -> bool | None:
     return status in ("ahead", "identical")
 
 
-def landed_plan(repo: str, number: int) -> tuple[int, str] | None:
-    """The pull request that landed the issue's plan, and the commit a plan first landed as, or None. Of
-    those GitHub lists as closed from the plan branch in this repository, the ones merged into `main`
-    count. The run is told the last of them. The commit is the first one's, since a code branch built
-    from `main` after any of them holds that commit, and one from before every plan doesn't.
+def landed_plan(repo: str, number: int) -> tuple[int, str, str] | None:
+    """The pull request that landed the issue's plan, the commit a plan first landed as, and the commit
+    that pull request landed as, or None. Of those GitHub lists as closed from the plan branch in this
+    repository, the ones merged into `main` count. The run is told the last of them. The first commit is
+    the first one's, since a code branch built from `main` after any of them holds that commit, and one
+    from before every plan doesn't.
 
     Anything that isn't an entry GitHub gives, a landed one without the commit included, raises
     `AgentIssueError`.
@@ -300,7 +307,8 @@ def landed_plan(repo: str, number: int) -> tuple[int, str] | None:
             landed.append((merged, found, landed_as))
     if not landed:
         return None
-    return max(landed)[1], min(landed)[2]
+    last = max(landed)
+    return last[1], min(landed)[2], last[2]
 
 
 def gh_api_json(path: str) -> Any:
@@ -339,10 +347,23 @@ def pulls_from(
 
 
 def decide_kind() -> int:
-    """Decide what the run is and write it to `$GITHUB_OUTPUT` as `kind=`, with a line for the log."""
-    issue = agent_issue.the_issue()
-    number = issue["number"]
-    found, plan_pr = run_kind(agent_issue.repository(), issue)
+    """Decide what the run is and write it to `$GITHUB_OUTPUT` as `kind=`, with a line for the log.
+
+    A dispatch has its issue read from GitHub. It may start a build alone, told the commit the plan
+    landed as in `landed=`, or post that the code branch is stale. For any other kind it writes
+    `allowed=no`, which the gate's answer takes, so nothing starts and nothing is posted."""
+    number = agent_issue.issue_number()
+    dispatched = agent_issue.dispatched()
+    issue = agent_issue.open_issue(number) if dispatched else agent_issue.the_issue()
+    found, plan_pr, landed_as = run_kind(agent_issue.repository(), issue)
+    if dispatched and found not in (BUILD, agent_rules.STALE):
+        agent_issue.append_output("allowed=no")
+        why = f"is an {ENHANCEMENT} with no plan landed" if found == PLAN else f"isn't labelled {ENHANCEMENT}"
+        print(
+            f"Issue {number} {why}, so a dispatched run has no plan to build: it starts nothing and posts "
+            "nothing."
+        )
+        return 0
     if found == agent_rules.STALE:
         assert plan_pr is not None, "a stale build has a plan's pull request"
         agent_issue.append_output(f"kind={agent_rules.stale_value(plan_pr)}")
@@ -352,6 +373,9 @@ def decide_kind() -> int:
         )
         return 0
     agent_issue.append_output(f"kind={agent_rules.kind_value(found, plan_pr)}")
+    if dispatched:
+        assert landed_as is not None, "a build has the commit its plan landed as"
+        agent_issue.append_output(f"landed={landed_as}")
     if found == PLAN:
         print(f"Issue {number} is an {ENHANCEMENT} with no plan landed, so this run writes the plan.")
     elif found == BUILD:
@@ -371,7 +395,7 @@ def branch(remote: str) -> tuple[str, str]:
     """The branch to work on, the run's own when GitHub has it and `main` otherwise, and its commit. A
     plan run's own is the plan branch, and any other run's the issue's."""
     found, _ = agent_words.handed_kind(AgentIssueError)
-    own = work_branch(agent_issue.the_issue()["number"], found)
+    own = work_branch(agent_issue.issue_number(), found)
     if sha := remote_head(remote, own):
         return own, sha
     sha = remote_head(remote, BASE_BRANCH)
@@ -393,8 +417,12 @@ def handoff_at(path: str, sha: str) -> bool:
 
 def brief(out: Path, now: datetime) -> dict[str, str]:
     """Write the issue for the agent, and the deadline, the handoff and what a plan or build run is to do
-    outside its frame."""
-    number = agent_issue.the_issue()["number"]
+    outside its frame.
+
+    A dispatched run builds a landed plan alone, and its brief holds none of the issue's text: the issue's
+    number, the plan's pull request and the commit it landed as, from `LANDED`, and the frame's two lines
+    with nothing between them."""
+    number = agent_issue.issue_number()
     found, plan_pr = agent_words.handed_kind(AgentIssueError)
     ref, sha = os.environ.get("REF", ""), os.environ.get("SHA", "")
     own = work_branch(number, found)
@@ -402,7 +430,19 @@ def brief(out: Path, now: datetime) -> dict[str, str]:
         raise AgentIssueError(
             f"REF and SHA aren't a branch this run works on and a commit: {ref!r}, {sha!r}."
         )
-    count, stamp = agent_issue.brief(out, label=LABEL)
+    said: dict[str, str] = {}
+    landed = None
+    if agent_issue.dispatched():
+        landed = os.environ.get("LANDED", "")
+        if found != BUILD or not SHA.fullmatch(landed):
+            raise AgentIssueError(
+                "A dispatched run builds a landed plan alone, and the gate didn't hand on one."
+            )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("\n".join(agent_words.dispatched_head(number, secrets.token_hex(16))))
+    else:
+        count, stamp = agent_issue.brief(out, label=LABEL)
+        said = {"comments": str(count), "labelled_at": stamp}
     deadline = (now + timedelta(minutes=DEADLINE_MINUTES)).strftime("%Y-%m-%dT%H:%M:%SZ")
     handoff = handoff_of(number)
     exists = handoff_at(handoff, sha)
@@ -434,15 +474,10 @@ def brief(out: Path, now: datetime) -> dict[str, str]:
     if found == PLAN:
         tail += agent_words.plan_section()
     elif plan_pr is not None:
-        tail += agent_words.build_section(plan_pr)
+        tail += agent_words.build_section(plan_pr, landed)
     with out.open("a") as written:
         written.write("\n".join(tail))
-    return {
-        "comments": str(count),
-        "labelled_at": stamp,
-        "deadline": deadline,
-        "handoff": "yes" if exists else "no",
-    }
+    return said | {"deadline": deadline, "handoff": "yes" if exists else "no"}
 
 
 # --- push ------------------------------------------------------------------------------------------
@@ -761,7 +796,7 @@ def push(given_remote: str | None) -> int:
 
 
 def pushed_or_refused(remote: str, work: Path) -> int:
-    number = agent_issue.the_issue()["number"]
+    number = agent_issue.issue_number()
     kind, _ = agent_words.handed_kind(RefusedError)
     found, session, ended, ran = handed_on(work)
     if ended is None:
@@ -1005,7 +1040,7 @@ def open_pull_request() -> int:
         agent_issue.append_output(f"state={agent_words.NONE}")
         return 0
     try:
-        pr, state = opened_or_found(agent_issue.the_issue()["number"], agent_issue.repository())
+        pr, state = opened_or_found(agent_issue.issue_number(), agent_issue.repository())
     except (OpenError, AgentIssueError) as failed:
         print(f"No pull request was opened. {failed}", file=sys.stderr)
         return 1
@@ -1024,31 +1059,35 @@ def open_pull_request() -> int:
 
 
 def comment() -> None:
-    number = agent_issue.the_issue()["number"]
+    """Post one comment, and remove the label a label's run started on. A dispatched run's comment says
+    it was started without the label, and no label is removed, since none was added."""
+    number = agent_issue.issue_number()
     repo = agent_issue.repository()
+    dispatched = agent_issue.dispatched()
+    notice = agent_words.DISPATCHED_NOTICE if dispatched else agent_words.NOTICE
     fault = ""
     try:
-        body, red = agent_words.comment_body(number, repo)
+        body, red = agent_words.comment_body(number, repo, notice)
     # Whatever went wrong, the label still comes off, and the run shows red.
     except agent_words.StaleBranchError as exc:
         # The plan landed, but the code branch holds work from before it, so no agent started.
         fault = f"The gate found a stale branch: {exc}"
-        body, red = f"{agent_words.NOTICE}\n\n{agent_words.stale_words(repo, exc.branch, exc.plan_pr)}", True
+        body, red = f"{notice}\n\n{agent_words.stale_words(repo, exc.branch, exc.plan_pr)}", True
     except agent_words.UndecidedError as exc:
         # The gate failed deciding what the run is, so no agent started.
         fault = f"The gate didn't say what the run is: {exc}"
-        body, red = f"{agent_words.NOTICE}\n\n{agent_words.UNDECIDED}", True
+        body, red = f"{notice}\n\n{agent_words.UNDECIDED}", True
     except Exception as exc:
         fault = f"The run's results couldn't be made into a comment: {exc}"
-        body, red = f"{agent_words.NOTICE}\n\n{agent_words.UNDESCRIBED}", True
+        body, red = f"{notice}\n\n{agent_words.UNDESCRIBED}", True
         if isinstance(exc, agent_words.UndescribedPullError):
             body += f" {agent_words.look_first(exc.branch)}"
     # The body about to be posted is read again, whatever it was made from.
     if shape := agent_issue.tripwire(body):
-        body, red = f"{agent_words.NOTICE}\n\n{agent_words.WITHHELD}", True
+        body, red = f"{notice}\n\n{agent_words.WITHHELD}", True
     shape = shape or os.environ.get("WITHHELD", "")
     assert len(body.encode()) <= agent_issue.POSTED_MAX_BYTES, "a comment must fit under GitHub's limit"
-    faults = agent_issue.post_and_unlabel(number, body, LABEL)
+    faults = agent_issue.post_and_unlabel(number, body, None if dispatched else LABEL)
     if fault:
         faults.insert(0, fault)
     if faults:
@@ -1058,7 +1097,8 @@ def comment() -> None:
         raise AgentIssueError(
             f"The agent's work on issue {number} held text shaped like {named}, so it was withheld."
         )
-    print(f"Posted the comment on issue {number} and removed the label {LABEL}.", file=sys.stderr)
+    removed = "" if dispatched else f" and removed the label {LABEL}"
+    print(f"Posted the comment on issue {number}{removed}.", file=sys.stderr)
     if red:
         raise AgentIssueError(
             f"The agent's work on issue {number} was refused, couldn't be described, ended in an error, "
@@ -1097,11 +1137,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "brief":
             out = args.out or agent_issue.runner_temp() / BRIEF_DIR / "issue.md"
             said = brief(out, datetime.now(UTC))
-            comments = agent_issue.counted(int(said["comments"]), "comment")
-            print(
-                f"Wrote the brief with {comments} made before the label at {said['labelled_at']}, "
-                f"the deadline {said['deadline']}, and handoff {said['handoff']}."
-            )
+            if "labelled_at" in said:
+                comments = agent_issue.counted(int(said["comments"]), "comment")
+                print(
+                    f"Wrote the brief with {comments} made before the label at {said['labelled_at']}, "
+                    f"the deadline {said['deadline']}, and handoff {said['handoff']}."
+                )
+            else:
+                print(
+                    "Wrote the brief of a dispatched build, with none of the issue's text, "
+                    f"the deadline {said['deadline']}, and handoff {said['handoff']}."
+                )
             if args.deliver:
                 agent_runner.deliver(out.read_bytes(), f"{agent_runner.work_dir()}/{BRIEF_PATH.as_posix()}")
         elif args.command == "push":

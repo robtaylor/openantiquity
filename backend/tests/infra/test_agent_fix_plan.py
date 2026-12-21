@@ -866,6 +866,9 @@ def test_the_plans_body_says_it_is_part_of_the_issue_and_closes_nothing(summary:
     assert f"the plan for issue #{NUMBER}" in outside
     assert "part of" in outside
     assert agent_words.PR_OF_ITS_RUN in outside
+    flat = " ".join(outside.split())
+    assert "Landing it starts the run that builds what the plan says." in flat
+    assert "adds the label `agent:fix` to the issue only to have a build carry on." in flat
     assert "/simplify" not in body
     assert "/code-review" not in body
     assert "session's log" not in body
@@ -952,8 +955,8 @@ def test_a_plan_runs_comment_says_where_the_plan_is_how_to_change_it_and_that_la
         "labelled `enhancement`",
         "a plan and no code",
         "writes on this issue what to change and adds the label `agent:fix` again",
-        "Landing the plan's pull request is the approval",
-        "the label `agent:fix` starts the run that builds what the plan says",
+        "Landing the plan's pull request is the approval, and starts the run that builds what the plan says",
+        "a maintainer adds the label `agent:fix` only to have a build carry on",
     ):
         assert words in flat, words
     assert "/simplify" not in body

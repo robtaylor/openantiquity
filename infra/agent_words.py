@@ -57,6 +57,12 @@ NOTICE = (
     "**An AI agent (Claude) wrote this comment, after a maintainer asked it to work on this issue. "
     "It can be wrong. A maintainer reads its work before anything is done.**"
 )
+# The notice in its place on a run that `workflow_dispatch` started, which no label did.
+DISPATCHED_NOTICE = (
+    "**An AI agent (Claude) wrote this comment, in a run started without the label to build this "
+    "issue's plan, which has landed. It can be wrong. A maintainer reads its work before anything is "
+    "done.**"
+)
 WITHHELD = (
     "The agent's work was withheld, because its report or its commits held text shaped like a "
     "credential. Nothing was pushed. The run failed, so the owner is told."
@@ -101,8 +107,8 @@ PLAN_RUN = (
 PLAN_NEXT = (
     "A maintainer reads the plan on its pull request. To have it changed, a maintainer writes on this issue "
     f"what to change and adds the label `{LABEL}` again, and the next run changes it on the same branch. "
-    f"Landing the plan's pull request is the approval: after that, the label `{LABEL}` starts the run that "
-    "builds what the plan says."
+    "Landing the plan's pull request is the approval, and starts the run that builds what the plan says. "
+    f"After that, a maintainer adds the label `{LABEL}` only to have a build carry on."
 )
 # The environment variable that carries what the gate decided to every later job.
 KIND_INPUT = "KIND"
@@ -227,15 +233,38 @@ def plan_section() -> list[str]:
     ]
 
 
-def build_section(plan_pr: int) -> list[str]:
-    """The brief's section for a build run, which names the plan's pull request."""
+def dispatched_head(number: int, mark: str) -> list[str]:
+    """The start of a dispatched build's brief, which holds none of the issue's text, and the frame's two
+    lines with nothing between them, so the prompt reads the sections after it as it reads any brief's."""
+    assert type(number) is int and number > 0, "an issue has a number"
+    return [
+        f"# Issue {number}, whose plan has landed",
+        "",
+        (
+            f"This run was started without the label, to build the plan for issue {number}, which has "
+            f"landed on {BASE_BRANCH}. A maintainer read the plan and landed it. None of the issue's text is in "
+            "this file: not its title, its body or its comments. So nothing lies between the two marked "
+            "lines below."
+        ),
+        "",
+        f"----- begin issue text {mark} -----",
+        f"{agent_rules.ISSUE_TEXT_END} {mark} -----",
+        "",
+    ]
+
+
+def build_section(plan_pr: int, landed: str | None = None) -> list[str]:
+    """The brief's section for a build run, which names the plan's pull request, and for a dispatched
+    run the commit it landed as."""
     assert type(plan_pr) is int and plan_pr > 0, "a plan's pull request has a number"
+    assert landed is None or SHA.fullmatch(landed), "a plan landed as a commit"
+    as_commit = f", as commit {landed}" if landed else ""
     return [
         f"## {BUILD_HEADING}",
         "",
         (
             f"The issue is labelled {ENHANCEMENT}, and its plan landed on {BASE_BRANCH} in pull request "
-            f"{plan_pr}. Its commits are on {BASE_BRANCH}: git log origin/main shows them. Build what the "
+            f"{plan_pr}{as_commit}. Its commits are on {BASE_BRANCH}: git log origin/main shows them. Build what the "
             "plan says, following the steps in your instructions, and record in the plan where the "
             "implementation departs from it."
         ),
@@ -268,8 +297,9 @@ def pull_request_body(
     if kind == PLAN:
         opening = (
             f"This pull request is the plan for issue #{number}, and part of that issue's work. It leaves "
-            f"the issue open. Once it has landed, the label `{LABEL}` on the issue starts the run that "
-            f"builds what the plan says.\n\n{PR_OF_ITS_RUN}"
+            "the issue open. Landing it starts the run that builds what the plan says. After that, a "
+            f"maintainer adds the label `{LABEL}` to the issue only to have a build carry on.\n\n"
+            f"{PR_OF_ITS_RUN}"
         )
         return framed(opening, report, "", repo, notice=PR_PLAN_NOTICE, cut_note=PR_CUT_NOTE)
     built = f"It builds the plan that landed in #{plan_pr}.\n\n" if plan_pr is not None else ""
@@ -387,8 +417,8 @@ def closing_lines(repo: str, report: dict[str, str], env: dict[str, str], branch
     return found
 
 
-def comment_body(number: int, repo: str) -> tuple[str, bool]:
-    """The comment, and whether the run should show red once it is posted."""
+def comment_body(number: int, repo: str, notice: str = NOTICE) -> tuple[str, bool]:
+    """The comment, opening with `notice`, and whether the run should show red once it is posted."""
     env = {name: os.environ.get(name, "") for name in COMMENT_INPUTS}
     if (stale := agent_rules.stale_of(env[KIND_INPUT])) is not None:
         branch = agent_rules.branch_of(number)
@@ -396,19 +426,19 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
     kind, _ = handed_kind(UndecidedError)
     branch = work_branch(number, kind)
     if env["WITHHELD"]:
-        return f"{NOTICE}\n\n{WITHHELD}", True
+        return f"{notice}\n\n{WITHHELD}", True
     if reason := env["REFUSED"]:
         # This script's own words, but handed on by a job that held the agent's data: escaped as the
         # summary is.
         said = agent_issue.defused(escaped(one_line(reason, 500)), repo)
         words = f"The agent's work was checked before it was pushed, and refused: {said} Nothing was pushed."
-        return f"{NOTICE}\n\n{words}", True
+        return f"{notice}\n\n{words}", True
     if env["STARTED"] == "no":
         words = (
             "The fix job failed before the agent started. Nothing was pushed. A maintainer can add the label "
             f"`{LABEL}` again once the run has been looked at."
         )
-        return f"{NOTICE}\n\n{words}", env["FIX_RESULT"] == "success"
+        return f"{notice}\n\n{words}", env["FIX_RESULT"] == "success"
     if env["PUSHED"] in ("yes", "no"):
         report = agent_issue.parsed(env["REPORT"])
         known = (*OUTCOMES, STOPPED)
@@ -433,7 +463,7 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
                 said = skills_lines(ran)
             opening = f"{pushed_lines(number, report, env, branch)}\n\n{said}"
             closing, unopened = closing_lines(repo, report, env, branch)
-            return framed(opening, report, closing, repo), red or unopened
+            return framed(opening, report, closing, repo, notice=notice), red or unopened
         if report["outcome"] == "cannot_reproduce":
             opening = (
                 "The agent couldn't make a test fail for the reason the issue gives, so it stopped. "
@@ -464,20 +494,20 @@ def comment_body(number: int, repo: str) -> tuple[str, bool]:
             closing = ""
         else:
             raise UndescribedError("Nothing was pushed for an outcome that pushes.")
-        return framed(opening, report, closing, repo), red
+        return framed(opening, report, closing, repo, notice=notice), red
     if env["FIX_RESULT"] == "cancelled":
         words = (
             f"This run was cancelled. Nothing was pushed. A maintainer can add the label `{LABEL}` again to "
             "try again."
         )
-        return f"{NOTICE}\n\n{words}", False
+        return f"{notice}\n\n{words}", False
     fix, pushing = (RESULT_WORDS.get(env[name], "didn't run") for name in ("FIX_RESULT", "PUSH_RESULT"))
     words = (
         f"The run ended before the agent's work could be checked and pushed: the job that ran the agent "
         f"{fix}, and the job that pushes {pushing}. Nothing was pushed. A maintainer can add the label "
         f"`{LABEL}` again once the run has been looked at."
     )
-    return f"{NOTICE}\n\n{words}", env["FIX_RESULT"] == env["PUSH_RESULT"] == "success"
+    return f"{notice}\n\n{words}", env["FIX_RESULT"] == env["PUSH_RESULT"] == "success"
 
 
 # Where `escaped` puts a zero-width space, as `agent_issue.defused` does for a mention: after every `@`,

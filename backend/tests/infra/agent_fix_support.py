@@ -167,7 +167,8 @@ def desk_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, desk_template:
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setenv("GH_REPO", "example/site")
     monkeypatch.setenv("GH_TOKEN", "a-token-of-the-push-job")
-    for name in ("SHA", "REF", *agent_words.COMMENT_INPUTS):
+    # A run on an `issues` event unless a test says otherwise: a test run on GitHub has its own event.
+    for name in ("SHA", "REF", "LANDED", "GITHUB_EVENT_NAME", *agent_words.COMMENT_INPUTS):
         monkeypatch.delenv(name, raising=False)
     # What the gate decided, which every later job is given: a fix run unless a test says otherwise.
     monkeypatch.setenv("KIND", "fix")
@@ -281,6 +282,14 @@ def gh_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
     stand_in = Gh(tmp_path / "gh")
     monkeypatch.setenv("PATH", f"{stand_in.bin}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_GH_LOG", str(stand_in.log))
-    for name in ("FAKE_GH_FAIL", "FAKE_GH_MARKDOWN", "FAKE_GH_CONTENTS", "FAKE_GH_REF", "FAKE_GH_COMPARE"):
+    for name in (
+        "FAKE_GH_FAIL",
+        "FAKE_GH_MARKDOWN",
+        "FAKE_GH_CONTENTS",
+        "FAKE_GH_REF",
+        "FAKE_GH_COMPARE",
+        "FAKE_GH_ISSUE",
+        "GITHUB_EVENT_NAME",
+    ):
         monkeypatch.delenv(name, raising=False)
     return stand_in
