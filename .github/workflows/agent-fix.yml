@@ -144,7 +144,7 @@ jobs:
     # Every step's limit and ten minutes more, for starting the database's
     # container and the steps GitHub adds, so a slow step before the session
     # can't end the job in the middle of it.
-    timeout-minutes: 223
+    timeout-minutes: 224
     environment: agent
     # Folders on the runner's PATH can be written by anyone, so the shell and
     # the program each step starts are named by their full paths. Of the
@@ -293,20 +293,22 @@ jobs:
 
       # Claude Code in a unit with this machine alone for a network, told the
       # API is at a proxy in this step's own process, which holds the key and
-      # passes on requests for a message alone. No GitHub token. The unit
-      # stops at 135 minutes.
+      # passes on requests for a message alone, and the web fetcher's front at
+      # its own address. The fetcher is Smokescreen and that front, each a
+      # service of its own without the key, started before the session and
+      # stopped after it. No GitHub token. The unit stops at 135 minutes.
       - name: Run the agent
         id: session
-        timeout-minutes: 140
+        timeout-minutes: 141
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: /usr/bin/python3 "$RUNNER_TEMP/trusted/infra/agent_runner.py" session
 
       # Records the report, with no report and no session when the agent
-      # never started, and where the session's time went, by the times the
-      # session's step noted. Has the agent's git bundle the commits since the
-      # branch's commit, read out on a unit's standard output. Nothing
-      # trusts it.
+      # never started, where the session's time went, by the times the
+      # session's step noted, and what it fetched, by the fetcher's
+      # record. Has the agent's git bundle the commits since the branch's
+      # commit, read out on a unit's standard output. Nothing trusts it.
       - name: Pack the work
         id: pack
         timeout-minutes: 10
@@ -348,6 +350,7 @@ jobs:
       ended: ${{ steps.push.outputs.ended }}
       skills_run: ${{ steps.push.outputs.skills_run }}
       past_deadline: ${{ steps.push.outputs.past_deadline }}
+      fetched: ${{ steps.push.outputs.fetched }}
       refused: ${{ steps.push.outputs.refused }}
       withheld: ${{ steps.push.outputs.withheld }}
     steps:
@@ -419,6 +422,7 @@ jobs:
           BRANCH: ${{ needs.push.outputs.branch }}
           REPORT: ${{ needs.push.outputs.report }}
           SKILLS_RUN: ${{ needs.push.outputs.skills_run }}
+          FETCHED: ${{ needs.push.outputs.fetched }}
         run: python3 infra/agent_fix.py open
 
   report:
@@ -462,6 +466,7 @@ jobs:
           ENDED: ${{ needs.push.outputs.ended }}
           SKILLS_RUN: ${{ needs.push.outputs.skills_run }}
           PAST_DEADLINE: ${{ needs.push.outputs.past_deadline }}
+          FETCHED: ${{ needs.push.outputs.fetched }}
           REFUSED: ${{ needs.push.outputs.refused }}
           WITHHELD: ${{ needs.push.outputs.withheld }}
           OPEN_RESULT: ${{ needs.open.result }}

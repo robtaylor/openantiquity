@@ -41,6 +41,9 @@ FULLWIDTH_HASH = chr(0xFF03)
 FULLWIDTH_AT = chr(0xFF20)
 FULLWIDTH_STOP = chr(0xFF0E)
 FALLBACK = f"Work on issue {NUMBER}"
+# What `push` hands on for a run that fetched nothing, as it is said and as it is read.
+NO_FETCH = '{"fetches":0,"hosts":[],"more":0}'
+NO_FETCHED = {"fetches": 0, "hosts": [], "more": 0}
 
 # --- the title, as `push` shapes it ---------------------------------------------------------------
 
@@ -177,7 +180,7 @@ SIMPLIFIED_AND_REVIEWED = f"{OF_ITS_RUN} {SIMPLIFIED} {REVIEWED}"
 
 def body_of(ran: list[str] | None = None, **changes: Any) -> str:
     return agent_words.pull_request_body(
-        NUMBER, REPO, report(**changes), BOTH if ran is None else ran, "fix", None
+        NUMBER, REPO, report(**changes), BOTH if ran is None else ran, "fix", None, fetched=NO_FETCHED
     )
 
 
@@ -208,7 +211,7 @@ def test_the_body_quotes_the_summary_exactly_as_the_comment_does() -> None:
     summary = "See [x](https://e.example) and #3 and @someone.\n<b>bold</b>"
     shaped = report(summary=summary)
     comment = agent_words.framed("Opening.", shaped, "", REPO)
-    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None, fetched=NO_FETCHED)
     quoted = [line for line in comment.splitlines() if line.startswith(">")]
     assert quoted
     assert [line for line in body.splitlines() if line.startswith(">")] == quoted
@@ -309,7 +312,7 @@ def test_the_body_says_from_the_log_whether_the_work_was_simplified_and_reviewed
 def test_the_body_quotes_the_account_of_the_review_as_the_comment_does() -> None:
     shaped = report(summary="Done.", review="See [x](https://e.example) and #3 and @someone.")
     comment = agent_words.framed("Opening.", shaped, "", REPO)
-    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, BOTH, "fix", None, fetched=NO_FETCHED)
     account = "The agent's own account of the review follows. Nothing has checked it."
     assert f"{account}\n\n> See \\[x\\]" in body
     assert [line for line in body.splitlines() if line.startswith(">")] == [
@@ -382,6 +385,7 @@ def opener(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
         "BRANCH": BRANCH,
         "REPORT": json.dumps(agent_fix.shaped_report(report())),
         "SKILLS_RUN": json.dumps(BOTH),
+        "FETCHED": NO_FETCH,
         "FAKE_GH_USER": json.dumps({"login": MACHINE, "type": "User"}),
         "FAKE_GH_PERMISSION": json.dumps(permission()),
         "FAKE_GH_PULLS": str(stand_in.folder / "pulls.json"),
@@ -459,7 +463,7 @@ def test_it_opens_the_pull_request_as_the_token_asking_who_it_is_first(
         "head": BRANCH,
         "base": "main",
         "body": agent_words.pull_request_body(
-            NUMBER, REPO, agent_fix.shaped_report(report()), BOTH, "fix", None
+            NUMBER, REPO, agent_fix.shaped_report(report()), BOTH, "fix", None, fetched=NO_FETCHED
         ),
         "draft": False,
     }
@@ -741,6 +745,8 @@ def test_a_credentials_shape_in_what_would_be_sent_withholds_the_pull_request(
         pytest.param({"SKILLS_RUN": '["dataviz"]'}, id="another skill"),
         pytest.param({"SKILLS_RUN": '["code-review","simplify"]'}, id="skills out of order"),
         pytest.param({"SKILLS_RUN": '["simplify","simplify"]'}, id="a skill twice"),
+        pytest.param({"FETCHED": ""}, id="nothing said of what was fetched"),
+        pytest.param({"FETCHED": '{"fetches":1,"hosts":["@someone"],"more":0}'}, id="a mention for a host"),
     ],
 )
 def test_what_push_handed_on_must_be_finished_work_on_the_issues_branch(

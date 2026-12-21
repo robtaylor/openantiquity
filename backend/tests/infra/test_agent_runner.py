@@ -310,13 +310,20 @@ def test_a_unit_ran_out_when_it_was_stopped_or_failed_at_its_limit(
     assert agent_sandbox.Ended(status, b"", b"", seconds, 10, False, stopped).ran_out is ran_out
 
 
-def test_the_session_and_this_sides_overrun_fit_its_step_with_a_minute_to_spare() -> None:
+def test_the_session_this_sides_overrun_and_the_fetcher_fit_its_step_with_a_minute_to_spare() -> None:
+    """The session's step starts the fetcher before the session and stops it after, so the longest its
+    waits take is in the sum too."""
     assert agent_sandbox.SESSION_LIMIT_SECONDS == 135 * 60
     assert agent_sandbox.OVERRUN_MAX_SECONDS == 225
-    assert (
-        step_seconds("session")
-        >= agent_sandbox.SESSION_LIMIT_SECONDS + agent_sandbox.OVERRUN_MAX_SECONDS + 60
+    assert agent_sandbox.FETCHER_WAITS_SECONDS == 60
+    longest = (
+        agent_sandbox.SESSION_LIMIT_SECONDS
+        + agent_sandbox.OVERRUN_MAX_SECONDS
+        + agent_sandbox.FETCHER_WAITS_SECONDS
     )
+    assert step_seconds("session") >= longest + 60
+    # And by the fewest whole minutes.
+    assert step_seconds("session") - 60 < longest + 60
 
 
 def test_a_unit_gets_the_short_limit_unless_it_is_given_another(machine: LocalMachine) -> None:

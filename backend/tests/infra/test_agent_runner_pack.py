@@ -318,6 +318,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
         "ended": "reported",
         "skills_run": [],
         "time": None,
+        "fetched": None,
     }
     hooks = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
     assert [each.argv[:7] for each in machine.units if each.argv[0] == "/usr/bin/git"] == [
@@ -394,13 +395,14 @@ def test_pack_without_a_session_bundles_nothing(
     write_log(tmp_path, messages)
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
-    # With no session to read the agent never started, and the record says so in all five.
+    # With no session to read the agent never started, and the record says so in all six.
     assert record_of(tmp_path) == {
         "report": None,
         "session": session,
         "ended": ended,
         "skills_run": None if session is None else [],
         "time": None,
+        "fetched": None,
     }
     assert ("the agent never started" in printed) == (session is None)
     assert not (out_of(tmp_path) / "work.bundle").exists()
@@ -424,6 +426,7 @@ def test_pack_with_no_commit_to_start_from_records_that_the_agent_never_started(
         "ended": None,
         "skills_run": None,
         "time": None,
+        "fetched": None,
     }
     assert "no commit to start from" in printed
     assert machine.units == []
@@ -445,6 +448,7 @@ def test_pack_with_no_user_agent_records_that_the_agent_never_started(
         "ended": None,
         "skills_run": None,
         "time": None,
+        "fetched": None,
     }
     assert "There is no user agent" in printed
     assert machine.units == []
@@ -462,6 +466,7 @@ def test_pack_with_no_clone_records_that_the_agent_never_started(
         "ended": None,
         "skills_run": None,
         "time": None,
+        "fetched": None,
     }
     assert "There is no clone" in printed
     assert len(machine.units) == 1
@@ -543,7 +548,7 @@ def test_pack_records_how_the_session_ended_and_a_report_only_when_it_reported(
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     record = record_of(tmp_path)
-    assert set(record) == {"report", "session", "ended", "skills_run", "time"}
+    assert set(record) == {"report", "session", "ended", "skills_run", "time", "fetched"}
     assert record["ended"] == ended
     assert record["report"] == (REPORT if ended == "reported" else None)
     assert record["session"] is not None
@@ -800,3 +805,138 @@ def test_a_flood_of_lines_notes_no_more_times_than_the_cap_and_the_log_is_copied
         agent_sandbox.drain(io.BytesIO(flood), sink, [], len(flood), threading.Event(), arrived)
     assert len(arrived) == agent_time.TIMES_MAX
     assert log.read_bytes() == flood
+
+
+# --- what the session fetched -----------------------------------------------------------------------
+
+
+def hop(fetch: int, host: str = "origin.test", status: int | None = 200, **more: Any) -> dict[str, Any]:
+    """A record as the fetcher's front makes one."""
+    return {
+        "fetch": fetch,
+        "url": f"http://{host}/",
+        "host": host,
+        "status": status,
+        "bytes": 0 if status is None else 3,
+        "refused": None if status is not None else agent_sandbox.agent_fetch.PROXY_REFUSED,
+    } | more
+
+
+FETCHED = [hop(1), hop(2, "a.test", 301), hop(2, "b.test"), hop(3, "denied.test", None)]
+
+
+def write_fetched(tmp_path: Path, given: Any) -> None:
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / agent_sandbox.FETCHED_NAME).write_text(given if isinstance(given, str) else json.dumps(given))
+
+
+def test_pack_records_what_the_session_fetched_and_says_how_much_in_numbers_alone(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    write_fetched(tmp_path, FETCHED)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    assert record_of(tmp_path)["fetched"] == FETCHED
+    said = "The fetcher's record holds 4 requests, for 3 fetches, with 3 hosts a site answered from."
+    assert said in printed
+    assert "origin.test" not in printed
+
+
+def test_pack_records_no_fetch_as_an_empty_list(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    write_fetched(tmp_path, [])
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    assert record_of(tmp_path)["fetched"] == []
+    assert "The fetcher's record holds no request." in printed
+
+
+NO_FETCHED = "The record of what the session fetched couldn't be read, so none of it is recorded."
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        pytest.param(None, id="no file"),
+        pytest.param("not json", id="not JSON"),
+        pytest.param({"records": FETCHED}, id="not a list"),
+        pytest.param([hop(1, more=1)], id="a field more"),
+        pytest.param([hop(0)], id="no fetch's number"),
+        pytest.param([hop(1, refused="::error::x")], id="a refusal the front doesn't make"),
+        pytest.param([hop(1)] * 7, id="more requests for one fetch than its redirects allow"),
+        pytest.param([hop(n % 100 + 1) for n in range(601)], id="more records than the fetcher keeps"),
+    ],
+)
+def test_no_fault_in_what_the_session_fetched_costs_the_work_its_record(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    given: Any,
+) -> None:
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    if given is not None:
+        write_fetched(tmp_path, given)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    record = record_of(tmp_path)
+    assert record["fetched"] is None
+    assert record["ended"] == "reported"
+    assert record["report"] == REPORT
+    assert printed.count(NO_FETCHED) == 1
+    assert "::error::" not in printed
+
+
+@pytest.mark.parametrize("name", ["read_fetched", "fetched_fits"])
+def test_a_fault_reading_what_the_session_fetched_leaves_that_part_null(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+) -> None:
+    def raises(*_: Any) -> Any:
+        raise RuntimeError("::error::a fault with a stranger's text")
+
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    write_fetched(tmp_path, FETCHED)
+    monkeypatch.setattr(agent_sandbox, name, raises)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    assert record_of(tmp_path)["fetched"] is None
+    assert record_of(tmp_path)["report"] == REPORT
+    assert printed.count(NO_FETCHED) == 1
+    assert "::error::" not in printed
+
+
+def test_pack_records_nothing_fetched_for_an_agent_that_never_started(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    make_work(home)
+    write_log(tmp_path, [])
+    write_fetched(tmp_path, FETCHED)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
+    assert status == 0, printed
+    assert record_of(tmp_path)["fetched"] is None

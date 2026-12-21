@@ -74,6 +74,8 @@ def poster(gh: Gh, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Gh:
 
 
 COMMIT = SHA
+# What `push` hands on for a run that fetched nothing.
+NO_FETCH = '{"fetches":0,"hosts":[],"more":0}'
 BOTH = '["simplify","code-review"]'
 LINK = "https://github.com/example/site/compare/main...claude/issue-7?expand=1"
 
@@ -95,6 +97,7 @@ def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> d
         "REPORT": json.dumps(shaped),
         "SKILLS_RUN": BOTH,
         "PAST_DEADLINE": "no",
+        "FETCHED": NO_FETCH,
         # `open` runs for finished work alone, and its tests are in `test_agent_fix_open.py`.
         "OPEN_RESULT": "skipped",
         **changes,
@@ -233,6 +236,7 @@ def test_an_agent_that_stopped_short_gives_its_summary_and_no_branch(
         "PUSH_RESULT": "success",
         "PUSHED": "no",
         "ENDED": "reported",
+        "FETCHED": NO_FETCH,
         "REPORT": json.dumps(report(outcome)),
     }
     status, body, printed = post(poster, monkeypatch, capsys, settings)
@@ -401,6 +405,7 @@ def test_a_comment_on_work_not_pushed_says_nothing_of_the_skills(
         "PUSH_RESULT": "success",
         "PUSHED": "no",
         "ENDED": "reported",
+        "FETCHED": NO_FETCH,
         "REPORT": json.dumps(report(outcome)),
         "SKILLS_RUN": "[]",
     }
@@ -928,6 +933,7 @@ def test_a_session_that_ended_with_no_report_and_no_commits_pushes_nothing_and_s
         "ended": ended,
         "skills_run": "[]",
         "past_deadline": "no",
+        "fetched": "null",
     }
 
 
@@ -944,6 +950,7 @@ def test_the_comment_on_a_session_that_ended_in_an_error_with_no_commits_says_so
         "PUSH_RESULT": "success",
         "PUSHED": "no",
         "ENDED": "error",
+        "FETCHED": NO_FETCH,
         "REPORT": STOPPED_REPORT,
     }
     status, body, _ = post(poster, monkeypatch, capsys, settings)
@@ -962,6 +969,7 @@ def test_the_comment_on_a_session_that_reached_the_time_limit_with_no_commits_sa
         "PUSH_RESULT": "success",
         "PUSHED": "no",
         "ENDED": "limit",
+        "FETCHED": NO_FETCH,
         "REPORT": STOPPED_REPORT,
     }
     status, body, printed = post(poster, monkeypatch, capsys, settings)

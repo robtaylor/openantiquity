@@ -41,8 +41,10 @@ number through `agent_issue.issue_number`.
   writes `pushed=` and what was pushed, `refused=` and why, or `withheld=` and a
   credential's shape, to `$GITHUB_OUTPUT`. Beside the report it writes `ended=`, how
   the session ended, `skills_run=`, which of the two skills the session's log shows
-  ran, and `past_deadline=`, whether the runner measured a session as long as the
-  deadline gives, or `started=no` when the record says the agent never started.
+  ran, `past_deadline=`, whether the runner measured a session as long as the
+  deadline gives, and `fetched=`, the count of fetches and the hosts a site answered
+  from, worked out from the runner's record, or `started=no` when the record says the
+  agent never started.
 - `open` runs with the machine account's token in `GH_TOKEN`, and with `push`'s outputs. With no
   token it reads nothing else, writes `state=none` and succeeds. It refuses a token whose account has
   the admin role. It gives a pull request already open from `claude/issue-N`, as `found` when the
@@ -54,10 +56,11 @@ number through `agent_issue.issue_number`.
 `main`'s copies of seven scripts beside this file give the rest: `agent_issue.py` the gate,
 the brief, the credential check and the cleaning, `agent_rules.py` the agent's schema, the
 path rule, the issue's branch and the name its commits carry, `agent_runner.py` the record
-`pack` writes, `agent_sandbox.py` the way a file reaches the agent's home and the one place
-`gh` is started, `agent_time.py` the shape of the record's part on where the session's time
-went, `agent_words.py` the words of the comment and of the pull request's description, with
-the label, and `ci_changes.py` which paths are documents.
+`pack` writes, `agent_sandbox.py` the way a file reaches the agent's home, the one place
+`gh` is started and the shape of the record's part on what the session fetched, `agent_time.py`
+the shape of the record's part on where the session's time went, `agent_words.py` the words of
+the comment and of the pull request's description, with the label, and `ci_changes.py` which
+paths are documents.
 Standard library only, so the workflows run it with the runner's own `python3`.
 """
 
@@ -123,7 +126,7 @@ from agent_words import LABEL, one_line
 BRIEF_PATH = Path("var/agent-fix/issue.md")
 BRIEF_DIR = "agent-fix-brief"
 # How long the agent has, from when the brief is written, before it must write a handoff and stop.
-# The session stops itself at 135 minutes and its step at 140.
+# The session stops itself at 135 minutes and its step at 141.
 DEADLINE_MINUTES = 120
 # The folder under `$RUNNER_TEMP` that `push` reads. The workflow's artifact carries `pack`'s to it.
 WORK_IN = "agent-fix-in"
@@ -177,7 +180,7 @@ NOTIFYING = (
 # `open` starts `gh` by the path GitHub's runner image has it at, so nothing on `PATH` stands in for it.
 GH = "/usr/bin/gh"
 # The environment `open` reads, from `push`'s outputs, beside the token and the repository.
-OPEN_INPUTS = (agent_words.KIND_INPUT, "PUSHED", "BRANCH", "REPORT", "SKILLS_RUN")
+OPEN_INPUTS = (agent_words.KIND_INPUT, "PUSHED", "BRANCH", "REPORT", "SKILLS_RUN", "FETCHED")
 # The roles GitHub's `permission` field gives. Any other answer is a refusal, and so is `admin`.
 ROLES = frozenset({"admin", "maintain", "write", "triage", "read", "none"})
 
@@ -535,15 +538,25 @@ def shaped_report(found: Any) -> dict[str, str]:
     }
 
 
+def fetched_fault(fetched: Any) -> str | None:
+    """What is wrong with the record's part on what the session fetched, or None: it is null or records
+    that `agent_sandbox.fetched_fits`, the one rule `pack` holds it to too. That holds each host a site
+    answered from to `agent_fetch.HOST_NAME`, since the comment lists those."""
+    if fetched is None or agent_sandbox.fetched_fits(fetched):
+        return None
+    return "The fix job's record of what the session fetched isn't one `pack` makes."
+
+
 def handed_on(
     work: Path,
-) -> tuple[Any, dict[str, Any] | None, str | None, list[str] | None, dict[str, Any] | None]:
-    """The report, the session's set-up, how the session ended, the skills that ran and where the
-    session's time went, as `pack` recorded them.
+) -> tuple[Any, dict[str, Any] | None, str | None, list[str] | None, dict[str, Any] | None, list[Any] | None]:
+    """The report, the session's set-up, how the session ended, the skills that ran, where the session's
+    time went and what it fetched, as `pack` recorded them.
 
-    `ended` is None only when the agent never started, with the skills that ran and the time, and
-    `reported` is the one ending a report comes with. The time is None or a summary `agent_time.fits`.
-    The record is the fix job's data, so anything else is refused.
+    `ended` is None only when the agent never started, with the skills that ran, the time and what was
+    fetched, and `reported` is the one ending a report comes with. The time is None or a summary
+    `agent_time.fits`, and what was fetched None or records `fetched_fault` finds nothing wrong with. The
+    record is the fix job's data, so anything else is refused.
     """
     try:
         record = json.loads((work / REPORT_NAME).read_text(errors="replace"))
@@ -553,13 +566,15 @@ def handed_on(
         ) from failed
     if not isinstance(record, dict) or set(record) != set(RECORD_FIELDS):
         raise RefusedError("The fix job's record of the agent's report isn't one `pack` makes.")
-    found, session, ended, ran, spent = (record[field] for field in RECORD_FIELDS)
+    found, session, ended, ran, spent, fetched = (record[field] for field in RECORD_FIELDS)
     if session is not None and (not isinstance(session, dict) or set(session) != set(SESSION_FIELDS)):
         raise RefusedError("The fix job's record of the agent's session isn't one `pack` makes.")
     if spent is not None and not agent_time.fits(spent):
         raise RefusedError("The fix job's record of where the session's time went isn't one `pack` makes.")
+    if fault := fetched_fault(fetched):
+        raise RefusedError(fault)
     if ended is None:
-        fits = found is None and session is None and ran is None and spent is None
+        fits = found is None and session is None and ran is None and spent is None and fetched is None
     else:
         fits = (
             ended in ENDINGS
@@ -572,7 +587,7 @@ def handed_on(
             "The fix job's record of how the agent's session ended, or of the skills it ran, isn't one "
             "`pack` makes."
         )
-    return found, session, ended, ran, spent
+    return found, session, ended, ran, spent, fetched
 
 
 def past_deadline(spent: dict[str, Any] | None) -> bool:
@@ -814,7 +829,7 @@ def push(given_remote: str | None) -> int:
 def pushed_or_refused(remote: str, work: Path) -> int:
     number = agent_issue.issue_number()
     kind, _ = agent_words.handed_kind(RefusedError)
-    found, session, ended, ran, spent = handed_on(work)
+    found, session, ended, ran, spent, fetched = handed_on(work)
     if ended is None:
         agent_issue.append_output("pushed=no")
         agent_issue.append_output("started=no")
@@ -828,13 +843,15 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     assert len(line) <= agent_issue.OUTPUT_LINE_MAX, (
         "the report must fit in one environment string of the next job"
     )
-    # How the session ended, the skills that ran and whether the deadline passed go wherever the report
-    # does.
+    # How the session ended, the skills that ran, whether the deadline passed and the hosts it fetched from
+    # go wherever the report does.
+    handed = None if fetched is None else agent_words.fetched_summary(fetched)
     said = (
         line,
         f"ended={ended}",
         "skills_run=" + json.dumps(ran, separators=(",", ":")),
         f"past_deadline={'yes' if past_deadline(spent) else 'no'}",
+        "fetched=" + json.dumps(handed, separators=(",", ":")),
     )
     if report["outcome"] != STOPPED and not OUTCOMES[report["outcome"]]:
         for each in ("pushed=no", *said):
@@ -1016,8 +1033,9 @@ def opened_or_found(number: int, repo: str) -> tuple[int, str]:
     head = work_branch(number, kind)
     report = handed_report(number, kind)
     ran = agent_words.handed_skills(os.environ.get("SKILLS_RUN", ""), OpenError)
+    fetched = agent_words.handed_fetched(os.environ.get("FETCHED", ""), OpenError)
     title = titled(report["title"], number, kind)
-    body = agent_words.pull_request_body(number, repo, report, ran, kind, plan_pr)
+    body = agent_words.pull_request_body(number, repo, report, ran, kind, plan_pr, fetched=fetched)
     # What is about to be sent is read, whatever `push` checked before.
     if shape := agent_issue.shape_in([title, body]):
         raise OpenError(

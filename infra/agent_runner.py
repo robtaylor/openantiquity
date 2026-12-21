@@ -23,12 +23,13 @@ the sandbox is in `infra/agent_check.py`.
   versions of pnpm and Claude Code.
 - `clone` has the agent clone the repository at `SHA` into its home, with no token.
 - `install` runs the suites' installs as the agent.
-- `session` holds the key in a proxy on this side and runs Claude Code in the sandbox,
-  told the API is at the proxy, with its log written on this side and the time each of
-  its lines arrived noted beside it.
+- `session` holds the key in a proxy on this side, starts the fetcher beside it, and runs
+  Claude Code in the sandbox, told the API is at the proxy and the fetcher's front is at
+  its own address, with its log written on this side, the time each of its lines arrived
+  noted beside it, and what it fetched written there once the fetcher has stopped.
 - `pack` stops whatever of the agent's is still running, records the report, how the
-  session ended, its set-up and where its time went, as `infra/agent_time.py` reads it,
-  and bundles the commits since `SHA`, for `push`.
+  session ended, its set-up, where its time went, as `infra/agent_time.py` reads it, and
+  what it fetched, and bundles the commits since `SHA`, for `push`.
 
 This file holds the job's commands. The units and the fetcher's services are in
 `infra/agent_sandbox.py` beside it, which this imports and which never imports this.
@@ -64,6 +65,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import agent_api
+import agent_fetch
 import agent_issue
 import agent_sandbox
 import agent_time
@@ -151,9 +153,9 @@ ENDED_NOTE = "ended"
 NOTED_LIMIT, NOTED_RETURNED, NOTED_FAULT = "limit", "returned", "fault"
 # The record `pack` writes for `push`, and how it says a session that started ended: Claude Code's last
 # result was a success carrying a report, the session's time was up while it ran, or anything else.
-# `skills_run` is which of the two skills the log shows ran, and `time` where the session's time went, from
-# `agent_time.py`.
-RECORD_FIELDS = ("report", "session", "ended", "skills_run", "time")
+# `skills_run` is which of the two skills the log shows ran, `time` where the session's time went, from
+# `agent_time.py`, and `fetched` the fetcher's records of what the session fetched.
+RECORD_FIELDS = ("report", "session", "ended", "skills_run", "time", "fetched")
 REPORTED, LIMIT, ERROR = "reported", "limit", "error"
 ENDINGS = (REPORTED, LIMIT, ERROR)
 WORK_OUT = "agent-fix-out"
@@ -274,9 +276,11 @@ def flags(turns: int = SESSION_TURNS) -> list[str]:
     ]
 
 
-def session_env(address: str) -> tuple[tuple[str, str], ...]:
-    """A session's names: the proxy's address and `SESSION_ENVIRONMENT`, and nothing else."""
-    return (("ANTHROPIC_BASE_URL", address), *SESSION_ENVIRONMENT)
+def session_env(address: str, front: str | None = None) -> tuple[tuple[str, str], ...]:
+    """A session's names: the proxy's address, the fetcher's front's when there is one, which the agent's
+    `web-fetch` reads, and `SESSION_ENVIRONMENT`, and nothing else. The check's probe has no fetcher."""
+    fetcher = () if front is None else ((agent_fetch.FRONT_VARIABLE, front),)
+    return (("ANTHROPIC_BASE_URL", address), *fetcher, *SESSION_ENVIRONMENT)
 
 
 def github_remote(repo: str) -> str:
@@ -643,58 +647,76 @@ def session_log() -> SessionLog:
 
 
 def session() -> bool:
-    """Run Claude Code in the sandbox, told the API is at the proxy on this side, which holds the key. Says
-    whether the session's log holds an init message."""
+    """Run Claude Code in the sandbox, told the API is at the proxy on this side, which holds the key, and
+    the fetcher's front is beside it. Says whether the session's log holds an init message.
+
+    A proxy or a fetcher that can't start starts no session. A fetcher that ends during the session leaves
+    it running, and the agent's `web-fetch` then fails with its own line."""
     key = os.environ.pop("ANTHROPIC_API_KEY", "")
     if not key or key != key.strip() or "\n" in key:
         raise AgentIssueError("ANTHROPIC_API_KEY isn't set to one line, so the agent can't be started.")
     log = session_dir() / SESSION_LOG
-    # On this side, where the agent can't write: how the unit ended, and when each line of the log came,
-    # for `pack`.
+    # On this side, where the agent can't write: how the unit ended, when each line of the log came, and
+    # what the session fetched, for `pack`.
     note = session_dir() / ENDED_NOTE
     arrived: list[float] = []
-    with agent_api.KeyProxy(key, (MODEL,), UPSTREAM) as proxy:
-        began = time.monotonic()
-        try:
-            ended = agent_sandbox.boxed(
-                [CLAUDE, *flags()],
-                cwd=work_dir(),
-                env=session_env(proxy.address),
-                limit=agent_sandbox.SESSION_LIMIT_SECONDS,
-                stdin=PROMPT.encode(),
-                out_file=log,
-                out_max=SESSION_LOG_MAX_BYTES,
-                arrived=arrived,
-            )
-            note.write_text(NOTED_LIMIT if ended.ran_out else NOTED_RETURNED)
-        except Exception:
-            # Failing on this side isn't the time limit: with this note `pack` says an error, whatever the
-            # log holds. An interrupt, which is how GitHub ends a step at its limit, isn't caught and
-            # leaves no note.
-            note.write_text(NOTED_FAULT)
-            raise
-        finally:
-            # The note is written and the proxy's lines are out before the times, which are written
-            # whatever ended the session, an interrupt among them, and never in its place. A copy, since a
-            # thread still reading the log could add to it.
-            for line in proxy.lines:
-                print(quoted(line, "proxy"))
+    fetcher = agent_sandbox.Fetcher()
+    try:
+        with agent_api.KeyProxy(key, (MODEL,), UPSTREAM) as proxy, fetcher:
+            began = time.monotonic()
             try:
-                agent_time.write_times(
-                    session_dir() / agent_time.TIMES_NAME, began, list(arrived), time.monotonic()
+                ended = agent_sandbox.boxed(
+                    [CLAUDE, *flags()],
+                    cwd=work_dir(),
+                    env=session_env(proxy.address, fetcher.address),
+                    limit=agent_sandbox.SESSION_LIMIT_SECONDS,
+                    stdin=PROMPT.encode(),
+                    out_file=log,
+                    out_max=SESSION_LOG_MAX_BYTES,
+                    arrived=arrived,
                 )
+                note.write_text(NOTED_LIMIT if ended.ran_out else NOTED_RETURNED)
             except Exception:
-                print("The times of the session's lines couldn't be written.")
+                # Failing on this side isn't the time limit: with this note `pack` says an error, whatever
+                # the log holds. An interrupt, which is how GitHub ends a step at its limit, isn't caught
+                # and leaves no note.
+                note.write_text(NOTED_FAULT)
+                raise
+            finally:
+                # The note is written and the proxy's lines are out before the times, which are written
+                # whatever ended the session, an interrupt among them, and never in its place. A copy, since
+                # a thread still reading the log could add to it.
+                for line in proxy.lines:
+                    print(quoted(line, "proxy"))
+                try:
+                    agent_time.write_times(
+                        session_dir() / agent_time.TIMES_NAME, began, list(arrived), time.monotonic()
+                    )
+                except Exception:
+                    print("The times of the session's lines couldn't be written.")
+            # How the session went, before the fetcher is stopped, so a fault in stopping it, which fails
+            # the step, comes after these lines.
+            agent_sandbox.shown("Claude Code", ended)
+            found = session_log()
+            # The number is formatted here, so nothing of the log's is printed.
+            cost = session_cost(found.results)
+            print(
+                "Claude Code's log gives no cost for the session that can be read."
+                if cost is None
+                else f"Claude Code reports the session cost {cost:.2f} US dollars."
+            )
+    finally:
+        # Once the fetcher has stopped, so a fetch still running when the session ended is in it, and
+        # never in the place of what ended the session. Stopping the fetcher can take half a minute, and
+        # GitHub's runner follows the interrupt that cancels a step with a kill a few seconds later, so a
+        # cancelled step can end before this, and `pack` doesn't run then either. Only a fetcher that
+        # started.
+        if fetcher.port is not None:
+            try:
+                agent_sandbox.write_fetched(session_dir() / agent_sandbox.FETCHED_NAME, fetcher.records)
+            except Exception:
+                print("The record of what the session fetched couldn't be written.")
     del key
-    agent_sandbox.shown("Claude Code", ended)
-    found = session_log()
-    # The number is formatted here, so nothing of the log's is printed.
-    cost = session_cost(found.results)
-    print(
-        "Claude Code's log gives no cost for the session that can be read."
-        if cost is None
-        else f"Claude Code reports the session cost {cost:.2f} US dollars."
-    )
     if not found.inits:
         print("The session's log holds no init message, so the agent never started.", file=sys.stderr)
         print(quoted(said(ended.err), "claude"), file=sys.stderr)
@@ -822,14 +844,42 @@ def time_spent(log: SessionLog) -> dict[str, Any] | None:
     return spent
 
 
+def fetched() -> list[dict[str, Any]] | None:
+    """What the session fetched, as its step wrote it once the fetcher had stopped, with its size printed
+    for the step's log in numbers alone. None, said in one line, when there is no record that
+    `agent_sandbox.fetched_fits` or anything about it fails: no fault here costs the work its record."""
+    try:
+        found = agent_sandbox.read_fetched(
+            agent_issue.runner_temp() / SESSION_DIR / agent_sandbox.FETCHED_NAME
+        )
+        if found is None:
+            raise ValueError("no record that fits")
+        sizes = (len(found), agent_fetch.fetches_of(found), len(agent_fetch.hosts_of(found)))
+    except Exception:
+        # The fault's own words could hold a stranger's text, so none of them are printed.
+        print("The record of what the session fetched couldn't be read, so none of it is recorded.")
+        return None
+    requests, fetches, hosts = sizes
+    if not requests:
+        print("The fetcher's record holds no request.")
+    else:
+        print(
+            f"The fetcher's record holds {agent_issue.counted(requests, 'request')}, for {fetches} "
+            f"fetch{'' if fetches == 1 else 'es'}, with {agent_issue.counted(hosts, 'host')} a site answered "
+            "from."
+        )
+    return found
+
+
 def pack() -> None:
     """End whatever of the agent's is still running, then record the report, how the session ended and
     its set-up, and bundle what the agent committed, for `push`.
 
-    The record is `{"report", "session", "ended", "skills_run", "time"}`. All five are null when the agent
-    never started, which includes a log with no session to read, and none of `session`, `ended` and
-    `skills_run` is null otherwise. `time` is null too when the session's step left no times that can be
-    read. A report is kept only when the session ended `reported`. The record
+    The record is `{"report", "session", "ended", "skills_run", "time", "fetched"}`. All six are null when
+    the agent never started, which includes a log with no session to read, and none of `session`, `ended`
+    and `skills_run` is null otherwise. `time` is null too when the session's step left no times that can
+    be read, and `fetched` when it left no record of what it fetched that can be read. A report is kept
+    only when the session ended `reported`. The record
     is written last, so one is never there without the bundle it speaks of: when something of the
     agent's won't end, or its commits can't be counted or bundled, this raises and writes no record.
     """
@@ -875,7 +925,9 @@ def pack() -> None:
     ran = log.skills_run
     print(f"Of the two skills, the session's log shows {listed(ran) or 'neither'} ran.")
     spent = time_spent(log)
-    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, (report, session, ended, ran, spent), strict=True))))
+    read = fetched()
+    parts = (report, session, ended, ran, spent, read)
+    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, parts, strict=True))))
     print(f"Packed {agent_issue.counted(count, 'commit')} and the agent's report.")
 
 

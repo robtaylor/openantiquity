@@ -58,7 +58,8 @@ body's bytes read; and `refused`, None or the hop's line from `REASONS`. A reque
 such as a bad address, has no record. Every value but the numbers is the agent's or a stranger's text:
 each string is printable ASCII and at most `RECORD_TEXT_MAX` characters, so it can be printed in a log,
 but it is still to be quoted wherever it is shown. `hosts()` gives the hosts a site answered from, each
-once, in the order first seen. `on_record`, when given, is handed each record as its hop ends.
+once, in the order first seen, and `fetches_of` how many fetches a list of records is of. `on_record`, when
+given, is handed each record as its hop ends.
 
 It has two commands, and reads no setting of the environment but the one `get` names:
 
@@ -137,6 +138,11 @@ NAME = re.compile(r"[a-z0-9_-]+(\.[a-z0-9_-]+)*")
 # percent-encoded.
 CONTROL_BYTES = re.compile(b"[\x00-\x1f\x7f]")
 LITERAL = re.compile(r"[0-9a-f:.]+")
+# A host as `host_of` gives one: a name of lower-case labels joined by dots, which an IPv4 address is too, or
+# an IPv6 address in its short form, of hex digits and colons. A record of an answer from a site holds its
+# host in this form, and the comment lists such hosts, so none holds an `@`, `#`, `/`, backtick, space or
+# capital.
+HOST_NAME = re.compile(r"[a-z0-9_-]+(?:\.[a-z0-9_-]+)*|[0-9a-f]*:[0-9a-f:]*")
 NOT_PRINTABLE = re.compile("[^\x20-\x7e]")
 
 BAD_ADDRESS = (
@@ -184,8 +190,9 @@ RECORD_FIELDS = ("fetch", "url", "host", "status", "bytes", "refused")
 
 def record_of(value: object) -> dict[str, Any] | None:
     """`value` as a record the front makes, or None: the six fields, each of its type, every string
-    printable ASCII, and each within the front's own limits. The runner holds each line the front prints
-    to this."""
+    printable ASCII, each within the front's own limits, and the host of an answer from a site in
+    `HOST_NAME`'s form, as `host_of` writes it. The runner holds each line the front prints to this, and
+    `pack` and `push` each record they read."""
     if not isinstance(value, dict) or set(value) != set(RECORD_FIELDS):
         return None
     record = cast(dict[str, Any], value)
@@ -201,6 +208,7 @@ def record_of(value: object) -> dict[str, Any] | None:
         and text(record["url"], RECORD_TEXT_MAX)
         and text(record["host"], HOST_MAX)
         and (record["status"] is None or number(record["status"], 100, 999))
+        and (record["status"] is None or bool(HOST_NAME.fullmatch(record["host"])))
         and number(record["bytes"], 0, FETCH_MAX_BYTES + CHUNK_BYTES)
         and (record["refused"] is None or record["refused"] in REASONS)
     )
@@ -210,6 +218,11 @@ def record_of(value: object) -> dict[str, Any] | None:
 def hosts_of(records: list[dict[str, Any]]) -> list[str]:
     """The hosts a site answered from, each once, in the order first seen."""
     return list(dict.fromkeys(record["host"] for record in records if record["status"] is not None))
+
+
+def fetches_of(records: list[dict[str, Any]]) -> int:
+    """How many fetches the records are of: a fetch's redirects are records of their own."""
+    return len({record["fetch"] for record in records})
 
 
 class RefusedError(Exception):

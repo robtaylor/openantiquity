@@ -294,6 +294,7 @@ def test_finished_work_is_pushed_to_the_issues_branch_and_nowhere_else(
         "ended",
         "skills_run",
         "past_deadline",
+        "fetched",
     }
     assert outputs["past_deadline"] == "no", "no times were noted, so nothing shows the deadline passed"
     assert outputs["handoff"] == "no"
@@ -995,7 +996,7 @@ def recorded(given: Any) -> Any:
         return given
     if given.get("session") == "set up":
         given = given | {"session": locked_session()}
-    return {"skills_run": None if given.get("session") is None else [], "time": None} | given
+    return {"skills_run": None if given.get("session") is None else [], "time": None, "fetched": None} | given
 
 
 # Where a session's time went, as `pack` records it.
@@ -1054,6 +1055,7 @@ def test_the_record_hands_on_the_report_the_session_how_it_ended_the_skills_that
         ended,
         record["skills_run"],
         record["time"],
+        record["fetched"],
     )
 
 
@@ -1079,7 +1081,7 @@ def test_the_record_hands_on_the_report_the_session_how_it_ended_the_skills_that
         ),
         pytest.param({"report": report(), "session": "set up", "ended": "limit"}, id="a report at the limit"),
         pytest.param({"report": report(), "session": "set up", "ended": "error"}, id="a report and an error"),
-        pytest.param(["report", "session", "ended", "skills_run", "time"], id="not an object"),
+        pytest.param(["report", "session", "ended", "skills_run", "time", "fetched"], id="not an object"),
         pytest.param(
             {"report": None, "session": None, "ended": None, "time": SPENT}, id="a time but never started"
         ),
@@ -1141,8 +1143,10 @@ def test_a_record_pack_doesnt_make_is_refused(tmp_path: Path, given: Any) -> Non
         agent_fix.handed_on(tmp_path)
 
 
-@pytest.mark.parametrize("field", ["skills_run", "time"])
-def test_a_record_without_the_skills_that_ran_or_its_time_is_refused(tmp_path: Path, field: str) -> None:
+@pytest.mark.parametrize("field", ["skills_run", "time", "fetched"])
+def test_a_record_without_the_skills_that_ran_its_time_or_its_fetches_is_refused(
+    tmp_path: Path, field: str
+) -> None:
     record = recorded({"report": None, "session": "set up", "ended": "limit"})
     del record[field]
     (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(record))

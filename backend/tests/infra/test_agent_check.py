@@ -794,6 +794,8 @@ def test_the_check_passes_when_both_runs_answer_as_expected(
         assert each.env["ANTHROPIC_BASE_URL"] == f"http://127.0.0.1:{port}"
         assert each.env["ANTHROPIC_API_KEY"] == agent_api.PLACEHOLDER
         assert agent_check.CANARY not in each.env
+        # The probe runs with no fetcher, so it is given no front's address.
+        assert "AGENT_FETCH_URL" not in each.env
         assert agent_check.CANARY in each.runner_names, "the canary is planted before the probe runs"
     for each in (direct, through):
         assert "IPAddressDeny=any" in each.properties

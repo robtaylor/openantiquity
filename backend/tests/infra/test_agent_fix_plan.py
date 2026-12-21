@@ -58,6 +58,8 @@ MERGED_AT = "2026-12-10T09:00:00Z"
 # The commit GitHub says the plan's pull request landed as, and a commit the issue's code branch is at.
 MERGED_SHA = "c" * 40
 BRANCH_SHA = "d" * 40
+# What `push` hands on for a run that fetched nothing, as it is read.
+NO_FETCHED = {"fetches": 0, "hosts": [], "more": 0}
 # The closing keywords GitHub reads before an issue's number.
 CLOSING = re.compile(r"\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b[\s:]*#?" + str(NUMBER) + r"\b", re.I)
 
@@ -850,7 +852,9 @@ def test_a_plans_title_falls_back_to_the_plan_for_the_issue() -> None:
 
 def plan_body(**changes: Any) -> str:
     shaped = agent_fix.shaped_report(report("plan", **changes))
-    return agent_words.pull_request_body(NUMBER, REPO, shaped, ["simplify", "code-review"], "plan", None)
+    return agent_words.pull_request_body(
+        NUMBER, REPO, shaped, ["simplify", "code-review"], "plan", None, fetched=NO_FETCHED
+    )
 
 
 @pytest.mark.parametrize(
@@ -882,7 +886,7 @@ def test_the_plans_body_breaks_every_closing_keyword_the_agents_words_hold() -> 
 
 def test_a_build_runs_body_closes_the_issue_and_names_the_plan() -> None:
     shaped = agent_fix.shaped_report(report())
-    body = agent_words.pull_request_body(NUMBER, REPO, shaped, ["simplify"], "build", 81)
+    body = agent_words.pull_request_body(NUMBER, REPO, shaped, ["simplify"], "build", 81, fetched=NO_FETCHED)
     outside = unquoted(body)
     assert f"Closes #{NUMBER}." in outside
     assert any("#81" in line and "plan" in line for line in outside), outside

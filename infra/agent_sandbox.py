@@ -17,7 +17,9 @@ sandbox and the fetcher do and why.
   unit to end, stops it by name when systemd's own limit doesn't, and fails when a process of the
   agent's outlives it. `deliver` writes a file into the agent's home on a unit's standard input.
 - The fetcher: `Fetcher` starts Smokescreen and the front of `agent_fetch.py`, each a service with a
-  user systemd makes for it, and stops both by name when it is left.
+  user systemd makes for it, and stops both by name when it is left. `write_fetched` and
+  `read_fetched` keep its records beside the session's log, and `fetched_fits` is the shape they are
+  held to.
 
 Every process of the runner's and the check's, and `agent_fix.py`'s `gh`, is started through `start`,
 with its output captured. The scripts above this one reach it only through this module, by
@@ -91,8 +93,8 @@ SMOKESCREEN = f"{TOOLS_BIN}/smokescreen"
 FETCH_SCRIPT = f"{TOOLS_DIR}/lib/agent_fetch.py"
 WEB_FETCH = f"{TOOLS_BIN}/web-fetch"
 # The session's own limit, here because the fetcher's services run as long as it. The workflow's step
-# stops at 140 minutes, and a test checks that this limit and the longest `boxed` can take past it fit
-# inside the step with a minute to spare.
+# stops at 141 minutes, and a test checks that this limit, the longest `boxed` can take past it and the
+# fetcher's own waits fit inside the step with a minute to spare.
 SESSION_LIMIT_SECONDS = 135 * 60
 # A unit's limit when it is given no other: git reading its own clone, a file written, a folder tested.
 QUICK_LIMIT_SECONDS = 30
@@ -495,6 +497,34 @@ RECORD_LINE_MAX = 16384
 SAID_LINES = 20
 # What reads a service's output, in a thread of its own.
 Reader = Callable[[BinaryIO], None]
+# The file of what the session fetched, which `session` writes beside the session's log once the fetcher
+# has stopped, and `pack` reads.
+FETCHED_NAME = "fetched.json"
+
+
+def fetched_fits(found: Any) -> bool:
+    """Whether `found` is a list of records the fetcher keeps: at most `RECORDS_MAX`, each held to
+    `agent_fetch.record_of`, and no fetch with more requests than its redirects allow. `pack` and `push`
+    both hold the record to this, so the two can't come apart."""
+    if not isinstance(found, list) or len(found) > RECORDS_MAX:
+        return False
+    if not all(agent_fetch.record_of(each) == each for each in found):
+        return False
+    hops = collections.Counter(each["fetch"] for each in found)
+    return all(count <= agent_fetch.REDIRECTS_MAX + 1 for count in hops.values())
+
+
+def write_fetched(path: Path, records: list[dict[str, Any]]) -> None:
+    path.write_text(json.dumps(records))
+
+
+def read_fetched(path: Path) -> list[dict[str, Any]] | None:
+    """What the session fetched, or None when there is no file of it that `fetched_fits`."""
+    try:
+        found = json.loads(path.read_text())
+    except (OSError, ValueError, RecursionError):
+        return None
+    return found if fetched_fits(found) else None
 
 
 def service_argv(name: str, argv: list[str], network: str, limit: int) -> list[str]:

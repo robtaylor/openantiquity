@@ -7,9 +7,16 @@ agent's own words through `framed`, which escapes, defuses and cuts them. The na
 the rest of `agent_fix.py`, the label, the states `open` writes and the kind of run the gate decided,
 are kept here too, so this module never imports `agent_fix.py`.
 
-`main`'s copies of three scripts beside this file give the rest: `agent_issue.py` the cleaning, the
-defusing and the cutting, `agent_rules.py` the report's schema and the two skills, and
-`agent_runner.py` how a session ends. Nothing here starts a process. Standard library only.
+What the run fetched from the web is said from the hosts and the count `push` worked out from the
+runner's record, never from the agent's words: `fetched_summary` makes what `push` hands on,
+`handed_fetched` holds it to that shape again, and `fetched_line` says it, each host in a code span,
+held to `HOST_NAME`, so none can become a link or a mention. A host shaped like a credential is counted
+and never named, so it can't withhold the pull request or the comment.
+
+`main`'s copies of four scripts beside this file give the rest: `agent_issue.py` the cleaning, the
+defusing and the cutting, `agent_rules.py` the report's schema and the two skills, `agent_runner.py`
+how a session ends, and `agent_fetch.py` the fetcher's record and caps. Nothing here starts a process.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -18,10 +25,12 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 # The copies beside this file are the ones imported, whatever the working folder holds.
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_fetch
 import agent_issue
 import agent_rules
 from agent_rules import (
@@ -128,6 +137,7 @@ COMMENT_INPUTS = (
     "ENDED",
     "SKILLS_RUN",
     "PAST_DEADLINE",
+    "FETCHED",
     "WITHHELD",
     "REFUSED",
     "OPEN_RESULT",
@@ -282,8 +292,106 @@ def handed_skills(given: str, error: type[Exception]) -> list[str]:
     return ran
 
 
+# --- what the run fetched ------------------------------------------------------------------------------
+
+# The most hosts the comment and the pull request name. The rest are counted.
+HOSTS_SHOWN = 10
+# What `push` hands on: how many fetches the record is of, the first hosts a site answered from, and how
+# many more there were.
+FETCHED_FIELDS = ("fetches", "hosts", "more")
+# A host as the front writes one, the pattern the fetcher's records are held to, so in a code span it is
+# shown as it is.
+HOST_NAME = agent_fetch.HOST_NAME
+# The most hosts the records of a run can name: each of a fetch's requests can be to another host.
+HOPS_MAX = agent_fetch.REDIRECTS_MAX + 1
+
+
+def host_fits(host: object) -> bool:
+    return isinstance(host, str) and len(host) <= agent_fetch.HOST_MAX and bool(HOST_NAME.fullmatch(host))
+
+
+def nameable(host: str) -> bool:
+    """Whether a host may be named in the comment: it fits `HOST_NAME` and isn't shaped like a credential.
+    Any site can redirect to a name of the agent's choosing behind wildcard DNS, and a name the tripwire
+    trips would withhold the pull request and the whole comment."""
+    return host_fits(host) and agent_issue.tripwire(host) is None
+
+
+def fetched_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """What `push` hands on of records that `agent_sandbox.fetched_fits`: the count of fetches, the first
+    `HOSTS_SHOWN` hosts a site answered from that are `nameable`, and how many more answered, those left out
+    for their shape among them."""
+    hosts = agent_fetch.hosts_of(records)
+    assert all(host_fits(host) for host in hosts), "a record a site answered holds a host's name"
+    shown = [host for host in hosts if nameable(host)][:HOSTS_SHOWN]
+    return {"fetches": agent_fetch.fetches_of(records), "hosts": shown, "more": len(hosts) - len(shown)}
+
+
+def handed_fetched(given: str, error: type[Exception]) -> dict[str, Any] | None:
+    """What the run fetched, as `push` handed it on: None for no record, as `null`, or what
+    `fetched_summary` makes. Raises `error` for anything else."""
+    if given == "null":
+        return None
+    found = agent_issue.parsed(given)
+
+    def count(value: Any, most: int) -> bool:
+        return type(value) is int and 0 <= value <= most
+
+    fits = (
+        isinstance(found, dict)
+        and set(found) == set(FETCHED_FIELDS)
+        and count(found["fetches"], agent_fetch.FETCHES_MAX)
+        and isinstance(found["hosts"], list)
+        and len(found["hosts"]) <= HOSTS_SHOWN
+        and all(nameable(host) for host in found["hosts"])
+        and len(set(found["hosts"])) == len(found["hosts"])
+        and count(found["more"], agent_fetch.FETCHES_MAX * HOPS_MAX)
+        and len(found["hosts"]) + found["more"] <= found["fetches"] * HOPS_MAX
+    )
+    if not fits:
+        raise error("What the run fetched isn't said as `push` says it.")
+    return found
+
+
+def fetched_line(handed: dict[str, Any] | None) -> str:
+    """The line on what the run fetched, from what `handed_fetched` read: none for no fetch. Each host is
+    in a code span, which `HOST_NAME` keeps whole."""
+    if handed is None:
+        return "The run kept no record of what the agent fetched from the web, so none of it is listed here."
+    count = handed["fetches"]
+    if not count:
+        return ""
+    fetches = f"{count} fetch{'' if count == 1 else 'es'}"
+    if not handed["hosts"] and handed["more"]:
+        # Every host that answered was left out for its shape.
+        unnamed = "which isn't" if handed["more"] == 1 else "which aren't"
+        hosts = agent_issue.counted(handed["more"], "host")
+        return f"The run's own record shows {fetches} from the web. {hosts} answered, {unnamed} named here."
+    names = [f"`{host}`" for host in handed["hosts"]]
+    if handed["more"]:
+        names.append(agent_issue.counted(handed["more"], "other host"))
+    if not names:
+        answered = "it" if count == 1 else "any of them"
+        return f"The run's own record shows {fetches} from the web, and no site answered {answered}."
+    hosts = "The host that answered" if len(names) == 1 else "The hosts that answered"
+    return f"The run's own record shows {fetches} from the web. {hosts}: {agent_rules.listed(names)}."
+
+
+def with_fetched(opening: str, handed: dict[str, Any] | None) -> str:
+    """`opening`, and the line on what the run fetched after it when there is one."""
+    line = fetched_line(handed)
+    return f"{opening}\n\n{line}" if line else opening
+
+
 def pull_request_body(
-    number: int, repo: str, report: dict[str, str], ran: list[str], kind: str, plan_pr: int | None
+    number: int,
+    repo: str,
+    report: dict[str, str],
+    ran: list[str],
+    kind: str,
+    plan_pr: int | None,
+    *,
+    fetched: dict[str, Any] | None,
 ) -> str:
     """The pull request's description: the notice, the line that closes the issue, what the log says of
     the two skills, and the agent's summary, account of the review and first test, quoted, defused and
@@ -292,7 +400,7 @@ def pull_request_body(
     A plan's says it is part of the issue, closes nothing, and says nothing of the two skills, which a
     plan run doesn't call. A later run pushes to the pull request it finds open and never rewrites this,
     so it says it is of the run that opened it, and nothing in it can pass for a fact about a later head
-    commit."""
+    commit. What the run fetched follows, from `fetched`, as the comment says it."""
     assert type(number) is int, "the issue's number is a number, never text"
     assert (plan_pr is not None) == (kind == agent_rules.BUILD), "a build run alone has a plan's number"
     if kind == PLAN:
@@ -302,9 +410,10 @@ def pull_request_body(
             f"maintainer adds the label `{LABEL}` to the issue only to have a build carry on.\n\n"
             f"{PR_OF_ITS_RUN}"
         )
+        opening = with_fetched(opening, fetched)
         return framed(opening, report, "", repo, notice=PR_PLAN_NOTICE, cut_note=PR_CUT_NOTE)
     built = f"It builds the plan that landed in #{plan_pr}.\n\n" if plan_pr is not None else ""
-    opening = f"Closes #{number}.\n\n{built}{PR_OF_ITS_RUN} {skills_lines(ran)}"
+    opening = with_fetched(f"Closes #{number}.\n\n{built}{PR_OF_ITS_RUN} {skills_lines(ran)}", fetched)
     return framed(opening, report, "", repo, notice=PR_NOTICE, cut_note=PR_CUT_NOTE)
 
 
@@ -460,6 +569,8 @@ def comment_body(number: int, repo: str, notice: str = NOTICE) -> tuple[str, boo
         # An error ends the session early, and the owner is told. The time limit is the run working as
         # designed.
         red = stopped and env["ENDED"] == ERROR
+        # From the runner's record, as `push` handed it on, and never from the agent's words.
+        fetched = handed_fetched(env["FETCHED"], UndescribedError)
         if env["PUSHED"] == "yes":
             ran = handed_skills(env["SKILLS_RUN"], UndescribedError)
             # A plan run calls neither skill, so its comment says what the run was in their place.
@@ -467,7 +578,7 @@ def comment_body(number: int, repo: str, notice: str = NOTICE) -> tuple[str, boo
                 said = PLAN_RUN + (f" {PLAN_NEXT}" if report["outcome"] == PLAN_OUTCOME else "")
             else:
                 said = skills_lines(ran)
-            opening = f"{pushed_lines(number, report, env, branch)}\n\n{said}"
+            opening = with_fetched(f"{pushed_lines(number, report, env, branch)}\n\n{said}", fetched)
             closing, unopened = closing_lines(repo, report, env, branch)
             return framed(opening, report, closing, repo, notice=notice), red or unopened
         if report["outcome"] == "cannot_reproduce":
@@ -500,7 +611,7 @@ def comment_body(number: int, repo: str, notice: str = NOTICE) -> tuple[str, boo
             closing = ""
         else:
             raise UndescribedError("Nothing was pushed for an outcome that pushes.")
-        return framed(opening, report, closing, repo, notice=notice), red
+        return framed(with_fetched(opening, fetched), report, closing, repo, notice=notice), red
     if env["FIX_RESULT"] == "cancelled":
         words = (
             f"This run was cancelled. Nothing was pushed. A maintainer can add the label `{LABEL}` again to "

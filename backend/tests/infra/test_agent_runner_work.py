@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from tests.infra.agent_fetch_support import origins
 from tests.infra.agent_runner_support import (
     FIX_SKILLS,
     FIX_TOOLS,
@@ -21,11 +22,13 @@ from tests.infra.agent_runner_support import (
     SLEEPER,
     agent_api,
     agent_check,
+    agent_fetch,
     agent_issue,
     agent_rules,
     agent_runner,
     agent_sandbox,
     agent_time,
+    fetcher_fixture,
     git,
     home_fixture,
     machine_fixture,
@@ -34,6 +37,7 @@ from tests.infra.agent_runner_support import (
     units_seconds,
 )
 from tests.infra.support import (
+    REPO_ROOT,
     LocalMachine,
 )
 
@@ -463,14 +467,19 @@ def test_a_delivery_that_fails_raises(machine: LocalMachine, home: Path) -> None
 
 
 FAKE_SESSION = """
-import json, os, pathlib, sys, urllib.request
+import json, os, pathlib, subprocess, sys, urllib.request
 prompt = sys.stdin.read()
-seen = {{"argv": sys.argv[1:], "env": dict(os.environ), "prompt": prompt}}
-pathlib.Path({record!r}).write_text(json.dumps(seen))
+seen = {{"argv": sys.argv[1:], "env": dict(os.environ), "prompt": prompt, "fetched": []}}
 body = json.dumps({{"model": "claude-sonnet-5-5", "max_tokens": 1, "messages": []}})
 request = urllib.request.Request(os.environ["ANTHROPIC_BASE_URL"] + "/v1/messages", data=body.encode(),
     headers={{"x-api-key": os.environ["ANTHROPIC_API_KEY"], "content-type": "application/json"}})
 urllib.request.urlopen(request, timeout=10).read()
+# What the agent's `web-fetch` runs, with the unit's own environment.
+for url in {fetch!r}:
+    done = subprocess.run([sys.executable, "-I", {front!r}, "get", url, os.environ["HOME"] + "/page"],
+        capture_output=True, text=True, timeout=60, env=dict(os.environ))
+    seen["fetched"].append([done.returncode, done.stdout, done.stderr])
+pathlib.Path({record!r}).write_text(json.dumps(seen))
 if {init!r}:
     print(json.dumps({{"type": "system", "subtype": "init", "tools": []}}))
 if {result!r}:
@@ -481,27 +490,64 @@ print("##[group]and another", file=sys.stderr)
 
 
 @pytest.fixture
+def services(machine: LocalMachine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """The fetcher's two services: the stand-in for Smokescreen and the real front."""
+    return fetcher_fixture(machine, tmp_path, monkeypatch)
+
+
+@pytest.fixture
 def session_desk(
-    machine: LocalMachine, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    services: dict[str, Any],
 ) -> Iterator[Any]:
-    """A stand-in for Claude Code, and the scripted API behind the proxy in place of Anthropic's."""
+    """A stand-in for Claude Code, the scripted API behind the proxy in place of Anthropic's, and the
+    fetcher, whose stand-in for Smokescreen forwards `origin.test` to a site on loopback."""
     (home / "work").mkdir()
     monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
-    with agent_api.ScriptedApi("true", scripts=agent_check.CHECK_SCRIPTS) as api:
+    with (
+        agent_api.ScriptedApi("true", scripts=agent_check.CHECK_SCRIPTS) as api,
+        origins(None, 1) as (site,),
+    ):
+        site.routes["/a"] = (200, [("Content-Type", "text/plain")], b"a page")
+        services["config"].write_text(json.dumps({"sites": {"origin.test:80": site.port}}))
         monkeypatch.setattr(agent_runner, "UPSTREAM", agent_api.Upstream("127.0.0.1", api.port, tls=False))
         yield api
 
 
 def fake_session(
-    machine: LocalMachine, tmp_path: Path, init_: bool = True, result: bool = False, more: str = "{}"
+    machine: LocalMachine,
+    tmp_path: Path,
+    init_: bool = True,
+    result: bool = False,
+    more: str = "{}",
+    fetch: tuple[str, ...] = (),
 ) -> Path:
     """A stand-in for Claude Code. With `result` its log ends in a result message, holding the JSON
-    object `more` besides."""
+    object `more` besides. It runs the agent's `web-fetch` for each address in `fetch`."""
     record = tmp_path / "session.json"
     script = tmp_path / "fake_session.py"
-    script.write_text(FAKE_SESSION.format(record=str(record), init=init_, result=result, more=more))
+    front = str(REPO_ROOT / "infra" / "agent_fetch.py")
+    script.write_text(
+        FAKE_SESSION.format(
+            record=str(record), init=init_, result=result, more=more, fetch=list(fetch), front=front
+        )
+    )
     machine.programs[agent_sandbox.CLAUDE] = [PY, str(script)]
     return record
+
+
+def agents_units(machine: LocalMachine) -> list[Any]:
+    """The units of the agent's, without the fetcher's services."""
+    return [unit for unit in machine.units if "DynamicUser=yes" not in unit.properties]
+
+
+def fetched_record(tmp_path: Path) -> Any:
+    """What `session` wrote of what the session fetched, beside its log."""
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    return json.loads((folder / agent_sandbox.FETCHED_NAME).read_text())
 
 
 def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_the_proxy(
@@ -516,9 +562,9 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
     status, printed = run(monkeypatch, capsys, ["session"])
     assert status == 0, printed
     assert "ANTHROPIC_API_KEY" not in os.environ
-    [only] = machine.units
+    [only] = agents_units(machine)
     assert "ANTHROPIC_API_KEY" not in only.runner_names
-    assert KEY not in " ".join(machine.calls[-2])
+    assert all(KEY not in " ".join(call) for call in machine.calls)
     assert only.argv == [agent_sandbox.CLAUDE, *agent_runner.flags()]
     assert only.cwd == f"{home}/work"
     assert f"RuntimeMaxSec={agent_sandbox.SESSION_LIMIT_SECONDS}" in only.properties
@@ -532,6 +578,7 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
         "LANG",
         "CI",
         "ANTHROPIC_BASE_URL",
+        "AGENT_FETCH_URL",
         *dict(agent_runner.SESSION_ENVIRONMENT),
     }
     [asked] = session_desk.requests
@@ -542,6 +589,96 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
     log = tmp_path / "runner-temp" / "agent-fix-session" / "session.jsonl"
     assert json.loads(log.read_text().splitlines()[0])["subtype"] == "init"
     assert (log.parent / "ended").read_text() == "returned"
+    # The fetcher ran beside the session, and neither of its services was given the key.
+    smokescreen, front = (unit for unit in machine.units if unit not in agents_units(machine))
+    assert smokescreen.argv[0] == agent_sandbox.SMOKESCREEN
+    assert front.argv[:3] == [agent_sandbox.PYTHON, "-I", agent_sandbox.FETCH_SCRIPT]
+    assert sorted(machine.stopped) == sorted([smokescreen.name, front.name])
+    assert fetched_record(tmp_path) == []
+
+
+def test_a_session_is_given_the_fronts_address_and_the_checks_probe_isnt() -> None:
+    front = "http://127.0.0.1:4321"
+    given = dict(agent_runner.session_env("http://127.0.0.1:1", front))
+    assert given["AGENT_FETCH_URL"] == front
+    assert "AGENT_FETCH_URL" not in dict(agent_runner.session_env("http://127.0.0.1:1"))
+
+
+def test_the_sessions_web_fetch_finds_the_front_and_the_runner_records_and_prints_each_fetch(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    record = fake_session(machine, tmp_path, fetch=("http://origin.test/a", "http://denied.test/"))
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    [only] = agents_units(machine)
+    assert agent_fetch.FRONT_URL.fullmatch(only.env["AGENT_FETCH_URL"])
+    seen = json.loads(record.read_text())
+    [page, refused] = seen["fetched"]
+    assert page[0] == 0, page
+    assert "status: 200" in page[1]
+    assert refused == [1, "", f"refused: {agent_fetch.PROXY_REFUSED}\n"]
+    records = fetched_record(tmp_path)
+    assert [(each["fetch"], each["host"], each["status"], each["refused"]) for each in records] == [
+        (1, "origin.test", 200, None),
+        (2, "denied.test", None, agent_fetch.PROXY_REFUSED),
+    ]
+    # One line in the job's log for each fetch, from the runner's record, behind the runner's prefix.
+    assert printed.count("  fetched: ") == 2
+    assert '"url": "http://origin.test/a"' in printed
+
+
+def test_a_fetcher_that_cant_start_starts_no_session(
+    session_desk: Any,
+    services: dict[str, Any],
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """As the key proxy's: the prompt says the fetcher is there, and the check has tried it."""
+    fake_session(machine, tmp_path)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_START_SECONDS", 1)
+    services["config"].write_text(json.dumps({"listen": False}))
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 1
+    assert "Smokescreen didn't listen" in printed
+    assert agents_units(machine) == []
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    assert not (folder / "ended").exists()
+    assert not (folder / "session.jsonl").exists()
+    assert not (folder / agent_sandbox.FETCHED_NAME).exists()
+
+
+# A front that gives a port nothing listens on and ends at once, as a front that died would leave it.
+DEAD_FRONT = """
+import json, socket
+held = socket.socket()
+held.bind(("127.0.0.1", 0))
+print(json.dumps({"port": held.getsockname()[1]}), flush=True)
+"""
+
+
+def test_a_fetcher_that_dies_during_the_session_doesnt_end_it_and_web_fetch_says_so(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    script = tmp_path / "dead_front.py"
+    script.write_text(DEAD_FRONT)
+    machine.services[(agent_sandbox.PYTHON, "-I", agent_sandbox.FETCH_SCRIPT)] = [PY, str(script)]
+    record = fake_session(machine, tmp_path, result=True, fetch=("http://origin.test/a",))
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    [fetched] = json.loads(record.read_text())["fetched"]
+    assert fetched == [2, "", f"{agent_fetch.NO_FRONT}\n"]
+    assert (tmp_path / "runner-temp" / "agent-fix-session" / "ended").read_text() == "returned"
+    assert fetched_record(tmp_path) == []
 
 
 def test_the_runner_notes_when_each_line_of_the_log_arrives_beside_it(
@@ -748,6 +885,76 @@ def test_times_that_cant_be_written_never_take_the_place_of_an_interrupt(
     assert not (tmp_path / "runner-temp" / "agent-fix-session" / "ended").exists()
 
 
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(OSError("the unit couldn't be started"), id="a fault"),
+        pytest.param(KeyboardInterrupt(), id="an interrupt"),
+    ],
+)
+def test_what_was_fetched_is_written_whatever_ended_the_session(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: BaseException,
+) -> None:
+    def fails(*args: Any, **kwargs: Any) -> Any:
+        raise error
+
+    monkeypatch.setattr(agent_sandbox, "boxed", fails)
+    with pytest.raises(type(error)):
+        run(monkeypatch, capsys, ["session"])
+    assert fetched_record(tmp_path) == []
+
+
+@pytest.mark.parametrize("error", [OSError("no room"), ValueError("not a number")], ids=["os", "other"])
+def test_a_record_of_fetches_that_cant_be_written_leaves_the_note_the_proxys_lines_and_the_times(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    def unwritable(*args: Any) -> None:
+        raise error
+
+    fake_session(machine, tmp_path, result=True, fetch=("http://origin.test/a",))
+    monkeypatch.setattr(agent_sandbox, "write_fetched", unwritable)
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    assert (folder / "ended").read_text() == "returned"
+    assert agent_time.read_times(folder / agent_time.TIMES_NAME) is not None
+    assert "POST /v1/messages 200" in printed
+    assert "The record of what the session fetched couldn't be written." in printed
+    assert str(error) not in printed
+
+
+@pytest.mark.parametrize("error", [OSError("no room"), ValueError("not a number")], ids=["os", "other"])
+def test_a_record_of_fetches_that_cant_be_written_never_takes_the_place_of_an_interrupt(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    def fails(*args: Any, **kwargs: Any) -> Any:
+        raise KeyboardInterrupt
+
+    def unwritable(*args: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(agent_sandbox, "boxed", fails)
+    monkeypatch.setattr(agent_sandbox, "write_fetched", unwritable)
+    with pytest.raises(KeyboardInterrupt):
+        run(monkeypatch, capsys, ["session"])
+    assert not (tmp_path / "runner-temp" / "agent-fix-session" / "ended").exists()
+
+
 @pytest.mark.parametrize("key", ["", f"{KEY}\nmore", f" {KEY}"])
 def test_a_session_without_a_key_of_one_line_never_starts(
     session_desk: Any,
@@ -830,3 +1037,29 @@ def test_one_command_may_run_as_long_as_the_prompt_says_and_no_longer_than_the_s
     limit = int(dict(agent_runner.SESSION_ENVIRONMENT)["BASH_MAX_TIMEOUT_MS"])
     assert limit == agent_rules.COMMAND_MINUTES_MAX * 60 * 1000
     assert 14 * 60 * 1000 < limit < agent_sandbox.SESSION_LIMIT_SECONDS * 1000
+
+
+def test_a_fetcher_that_cant_be_stopped_after_a_good_session_fails_the_step_after_saying_how_it_went(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fake_session(
+        machine, tmp_path, result=True, more='{"total_cost_usd": 0.5}', fetch=("http://origin.test/a",)
+    )
+    monkeypatch.setattr(agent_sandbox, "FETCHER_STOP_SECONDS", 0.5)
+    monkeypatch.setattr(agent_sandbox, "FETCHER_CLOSE_SECONDS", 0.5)
+    machine.stop_hangs = True
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 1
+    assert "couldn't be stopped" in printed
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    assert (folder / "ended").read_text() == "returned"
+    assert agent_time.read_times(folder / agent_time.TIMES_NAME) is not None
+    assert [each["host"] for each in fetched_record(tmp_path)] == ["origin.test"]
+    # A red step still says how the session went, before the fetcher's fault.
+    for said in ("POST /v1/messages 200", "Claude Code: status 0", "the session cost 0.50 US dollars"):
+        assert said in printed, said
+        assert printed.index(said) < printed.index("couldn't be stopped")
