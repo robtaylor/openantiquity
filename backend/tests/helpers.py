@@ -251,3 +251,15 @@ def meanwhile[T](database: Engine, db: Session, ask: Callable[[Session], T]) -> 
             raise
         db.commit()
         return answer.result(timeout=20)
+
+
+def quiet_log(name: str) -> str:
+    """The statement that has the server log a crash in the database `name`, and not a refusal.
+
+    The tests provoke refusals by the hundred, such as a broken constraint or a lock timeout, and
+    the server would log each with its statement, which CI prints when the job ends. The setting
+    is the named database's alone, so the development database on the same server logs as before.
+    Sessions opened after it take it. The role needs the right to set it, as a superuser has.
+    """
+    assert name.replace("_", "").isalnum(), name
+    return f"ALTER DATABASE \"{name}\" SET log_min_messages = 'fatal'"

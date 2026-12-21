@@ -23,6 +23,7 @@ from fieldclub.db import Base, _split_sql, create_schema, extras_statements, get
 from fieldclub.models import User
 from fieldclub.models.common import values_check_text
 from fieldclub.vocab import ActivityKind, FeatureClass, ModerationActionKind, ShapeKind
+from tests.helpers import quiet_log
 
 EXPECTED_TABLES = {
     "users",
@@ -104,6 +105,26 @@ def test_extensions_are_installed(database: Engine) -> None:
     assert version.startswith("3.")
 
 
+def test_the_test_database_logs_a_crash_and_not_a_refusal(database: Engine) -> None:
+    """The tests provoke refusals by the hundred: constraints, timeouts, locks. Each would be logged
+    with its statement, and CI prints the server's log. The setting is this database's alone."""
+    with database.connect() as conn:
+        assert conn.execute(text("SHOW log_min_messages")).scalar_one() == "fatal"
+        mine = conn.execute(
+            text(
+                "SELECT s.setconfig FROM pg_db_role_setting s JOIN pg_database d ON d.oid = s.setdatabase "
+                "WHERE d.datname = current_database() AND s.setrole = 0"
+            )
+        ).scalar_one()
+    assert mine == ["log_min_messages=fatal"]
+
+
+def test_a_scratch_database_is_as_quiet(scratch_database: Engine) -> None:
+    """The upgrade tests provoke a lock timeout in one, which the server logged with its statement."""
+    with scratch_database.connect() as conn:
+        assert conn.execute(text("SHOW log_min_messages")).scalar_one() == "fatal"
+
+
 def test_every_table_exists(database: Engine) -> None:
     assert set(inspect(database).get_table_names()) >= EXPECTED_TABLES
 
@@ -147,6 +168,8 @@ def scratch_database(database: Engine) -> Iterator[Engine]:
         conn.execute(text(f'CREATE DATABASE "{name}"'))
     engine = create_engine(database.url.set(database=name), poolclass=NullPool)
     try:
+        with admin.connect() as conn:
+            conn.execute(text(quiet_log(name)))
         yield engine
     finally:
         engine.dispose()

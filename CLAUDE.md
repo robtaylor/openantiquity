@@ -23,6 +23,7 @@ Backend, from `backend/`:
 ```
 uv sync
 uv run pytest                     # each session creates and drops its own database
+uv run pytest -n 4                # the same on four processes
 uv run ruff check . && uv run ruff format --check .
 uv run pyright
 uv run fieldclub-api              # serves on :8000, or on FIELDCLUB_PORT

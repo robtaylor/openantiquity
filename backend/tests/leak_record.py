@@ -56,6 +56,9 @@ _current = _Current()
 RESULTS: dict[str, set[Route]] = {}
 # Every test function this session runs, as "module:name".
 COLLECTED: set[str] = set()
+# `RESULTS` is one process's. On several processes (pytest-xdist) every leak test and the test that
+# reads their records carry this `xdist_group`, which `--dist loadgroup` keeps in one process.
+GROUP = "leaks"
 
 
 def start() -> None:

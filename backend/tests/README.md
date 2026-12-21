@@ -10,6 +10,7 @@ Then, from `backend/`:
 
 ```
 uv run pytest                          # everything except live tests
+uv run pytest -n 4                     # the same on four processes, as CI runs it on every core
 uv run pytest tests/auth -q            # one area
 uv run pytest -k sensitivity           # by name
 uv run pytest --cov=fieldclub --cov-report=term-missing

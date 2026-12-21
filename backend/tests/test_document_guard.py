@@ -74,6 +74,18 @@ def test_the_message_names_the_file_and_says_where_the_test_goes() -> None:
     assert "tests/docs/" in message
 
 
+def test_a_workers_stray_reads_reach_the_process_that_started_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Under pytest-xdist a worker's exit status and summary reach nobody."""
+    monkeypatch.setattr(document_guard, "STRAY", ["docs/DESIGN.md"])
+    sent: dict[str, object] = {}
+    document_guard.hand_on(sent)
+    monkeypatch.setattr(document_guard, "STRAY", [])
+    document_guard.take(sent)
+    # A worker that died sent nothing.
+    document_guard.take({})
+    assert document_guard.STRAY == ["docs/DESIGN.md"]
+
+
 def test_the_hook_is_installed_once() -> None:
     assert document_guard.installed()
     document_guard.install()

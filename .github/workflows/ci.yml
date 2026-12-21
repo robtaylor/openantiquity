@@ -205,7 +205,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright
-      - run: uv run pytest
+      # On every core of the runner. Each process has a database of its own (`tests/conftest.py`).
+      - run: uv run pytest -n auto
 
   frontend:
     name: Frontend

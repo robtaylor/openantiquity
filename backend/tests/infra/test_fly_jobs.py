@@ -11,7 +11,6 @@ import os
 import stat
 import subprocess
 import sys
-import time
 import tomllib
 from datetime import timedelta
 from pathlib import Path
@@ -69,11 +68,31 @@ def run(fly: dict[str, Path], *args: str, **env: str) -> subprocess.CompletedPro
     return subprocess.run(command, env=environ, capture_output=True, text=True, timeout=60, check=False)
 
 
-def run_here(fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch, *args: str, **env: str) -> int | str:
-    """The script's exit status, or what it stopped with, run in this process with its waits cut short."""
+class Clock:
+    """The script's clock, which only its own sleeps move on.
+
+    So a wait takes no time, and a machine too busy to start the stand-in `fly` at once can't use
+    a wait up before the script has looked twice.
+    """
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        assert seconds >= 0
+        self.now += seconds
+
+
+def run_here(
+    fly: dict[str, Path], monkeypatch: pytest.MonkeyPatch, *args: str, clock: Clock | None = None, **env: str
+) -> int | str:
+    """The script's exit status, or what it stopped with, run in this process on a clock of its own."""
     script = load_script(SCRIPT)
+    monkeypatch.setattr(script, "time", clock or Clock())
     monkeypatch.setattr(script, "LOOK_EVERY_S", 0.05)
-    monkeypatch.setattr(script, "TRY_AGAIN_S", 0.01)
     use_env(monkeypatch, script_env(fly["bin"], FAKE_FLY_LOG=str(fly["log"]), **env))
     try:
         return script.main(list(args))
@@ -293,16 +312,18 @@ def test_schedule_doesnt_try_the_update_again_once_the_machine_has_started(
     """Fly's hourly start can land between a failed update and the next try, and updating a started
     machine stops it. So each further try looks first, and refuses as the first look does."""
 
-    def note_the_wait(_: float) -> None:
-        with fly["log"].open("a") as out:
-            out.write('["sleep"]\n')
+    class NotingClock(Clock):
+        def sleep(self, seconds: float) -> None:
+            super().sleep(seconds)
+            with fly["log"].open("a") as out:
+                out.write('["sleep"]\n')
 
     # The look comes after the wait, just before the try, or the start could land between them.
-    monkeypatch.setattr(time, "sleep", note_the_wait)
     status = run_here(
         fly,
         monkeypatch,
         *("--image", IMAGE, "schedule"),
+        clock=NotingClock(),
         FAKE_FLY_MACHINES=machines(STOPPED),
         FAKE_FLY_MACHINES_LATER=machines(RUNNING),
         FAKE_FLY_FAIL="update",
@@ -380,7 +401,8 @@ def test_schedule_asked_to_wait_gives_up_when_the_machine_is_still_running(
     assert isinstance(status, str)
     assert "Run this again once" in status
     looks = [call[:2] for call in calls(fly)]
-    assert len(looks) > 1, "it looked once and didn't wait"
+    # Every 0.05 s for 0.3 s, by the script's own clock.
+    assert len(looks) >= 6, "it didn't look for as long as it was given"
     assert set(map(tuple, looks)) == {("machine", "list")}
     # It says once that it is waiting, not at every look.
     assert capsys.readouterr().out.count("Waiting") == 1

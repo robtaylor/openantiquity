@@ -106,6 +106,23 @@ def _audit(event: str, args: tuple[Any, ...]) -> None:
         REFUSED.append((running, name))
 
 
+# Under pytest-xdist each process keeps its own `STRAY`, and the one that starts the others is the
+# one whose exit status and summary anyone sees. So a worker hands its reads on as it ends.
+HANDED_ON = "stray_documents"
+
+
+def hand_on(workeroutput: dict[str, object]) -> None:
+    """A worker's part: leave its stray reads where pytest-xdist sends them to the controller."""
+    workeroutput[HANDED_ON] = list(STRAY)
+
+
+def take(workeroutput: dict[str, object]) -> None:
+    """The controller's part: count a finished worker's stray reads as its own."""
+    handed = workeroutput.get(HANDED_ON, [])
+    assert isinstance(handed, list), handed
+    STRAY.extend(str(name) for name in handed)
+
+
 def install() -> None:
     """Add the hook, once. An audit hook can't be removed, so it stays for the life of the process."""
     global _installed

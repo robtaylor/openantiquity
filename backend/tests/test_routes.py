@@ -458,6 +458,18 @@ def leak_test(name: str) -> Callable[..., Any] | None:
     return getattr(module, test_name, None)
 
 
+def leak_tests() -> dict[tuple[str, str], str]:
+    """Each row's leak test, as `tests.leak_record` names a test function."""
+    named = {}
+    for key, expect in ROUTES.items():
+        if expect.leak_test is None:
+            continue
+        test = leak_test(expect.leak_test)
+        assert test is not None, f"{key}: there is no {expect.leak_test}"
+        named[key] = f"{test.__module__}:{test.__name__}"
+    return named
+
+
 def test_each_route_that_returns_a_position_has_a_leak_test() -> None:
     for key, expect in ROUTES.items():
         if expect.leak_test is not None:
@@ -484,14 +496,7 @@ def test_every_leak_test_includes_a_line_finding(every_route: dict[tuple[str, st
     `tests/findings/test_two_levels.py` pins that every signed-in member sees
     every level exactly; if that ever stops holding, those rows need proof again.
     """
-    named = {}
-    for key, expect in ROUTES.items():
-        if expect.leak_test is None:
-            continue
-        test = leak_test(expect.leak_test)
-        assert test is not None, f"{key}: there is no {expect.leak_test}"
-        named[key] = f"{test.__module__}:{test.__name__}"
-    ran = {key: name for key, name in named.items() if name in leak_record.COLLECTED}
+    ran = {key: name for key, name in leak_tests().items() if name in leak_record.COLLECTED}
     if not ran:
         pytest.skip("run with the leak tests, which record what they proved of a line")
     unrecorded = sorted({name for name in ran.values() if name not in leak_record.RESULTS})
@@ -510,6 +515,25 @@ def test_every_leak_test_includes_a_line_finding(every_route: dict[tuple[str, st
         "these leak tests never read a line through their route as someone who sees only its square, "
         f"and checked the response: {unproved}"
     )
+
+
+def test_the_leak_tests_and_the_test_that_reads_their_records_share_a_process(
+    request: pytest.FixtureRequest,
+) -> None:
+    """On several processes (pytest-xdist, `--dist loadgroup`) each has its own `leak_record`.
+
+    So every leak test this session runs carries one group, and so does the
+    test that reads what they recorded, which `conftest.py` also runs last.
+    """
+    grouped = {
+        f"{item.function.__module__}:{item.function.__name__}"
+        for item in request.session.items
+        if isinstance(item, pytest.Function)
+        and [mark.args for mark in item.iter_markers("xdist_group")] == [(leak_record.GROUP,)]
+    }
+    reader = f"{__name__}:{test_every_leak_test_includes_a_line_finding.__name__}"
+    # Those of them this session runs, and nothing else is held to that process.
+    assert grouped == (set(leak_tests().values()) | {reader}) & leak_record.COLLECTED
 
 
 def test_every_write_says_who_may_make_it_and_every_read_how_it_is_checked() -> None:

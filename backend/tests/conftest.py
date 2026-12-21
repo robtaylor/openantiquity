@@ -127,7 +127,7 @@ from fieldclub.models.common import db_point  # noqa: E402
 from fieldclub.services import findings, ids, sensitivity  # noqa: E402
 from fieldclub.vocab import AgeBand, FeatureClass, Role, Sensitivity  # noqa: E402
 from tests import leak_record  # noqa: E402
-from tests.helpers import AVEBURY, BASE_URL  # noqa: E402
+from tests.helpers import AVEBURY, BASE_URL, quiet_log  # noqa: E402
 
 TERMS_ACCEPTED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -361,6 +361,15 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     for item in last:
         items.remove(item)
     items.extend(last)
+    # Here and not at the top: it is a test module, and pytest imports those once collection begins.
+    from tests.test_routes import leak_tests
+
+    together = set(leak_tests().values())
+    for item in items:
+        function = getattr(item, "function", None)
+        named = function is not None and f"{function.__module__}:{function.__name__}" in together
+        if named or item in last:
+            item.add_marker(pytest.mark.xdist_group(leak_record.GROUP))
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:
@@ -392,7 +401,33 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     elif document_guard.STRAY and session.exitstatus == pytest.ExitCode.OK:
         # A document read outside any test, as at import time. `pytest_terminal_summary` names it.
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
+    workeroutput = getattr(session.config, "workeroutput", None)
+    if workeroutput is not None:
+        # A worker of pytest-xdist: its exit status and summary reach nobody, so its reads go on.
+        document_guard.hand_on(workeroutput)
     shutil.rmtree(VAR_DIR, ignore_errors=True)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node: Any, error: object) -> None:
+    """pytest-xdist's, in the process that started the workers, as each one ends."""
+    document_guard.take(getattr(node, "workeroutput", None) or {})
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Refuse a way of dealing tests out to several processes that splits an `xdist_group`.
+
+    `tests/leak_record.py` is one process's, so the leak tests and the test that reads their
+    records carry a group, and `pyproject.toml` asks for `loadgroup`, which keeps a group
+    together. A `--dist` on the command line would win over it. A worker's own is always `no`.
+    """
+    dist = config.option.dist
+    if dist not in ("no", "loadgroup"):
+        raise pytest.UsageError(
+            f"Dealing tests out by '{dist}' would split the leak tests from the test that reads "
+            "their records. "
+            "Give -n alone, which keeps them together."
+        )
 
 
 def _admin_engine() -> Engine:
@@ -431,6 +466,9 @@ def database() -> Iterator[Engine]:
     _reap_stale_databases(admin)
     engine = fieldclub_db.configure_engine(TEST_URL.render_as_string(hide_password=False))
     try:
+        # Inside the `try`, so a role that may not set it leaves no database behind.
+        with admin.connect() as conn:
+            conn.execute(text(quiet_log(TEST_DATABASE)))
         fieldclub_db.create_schema(engine)
         yield engine
     finally:

@@ -35,18 +35,19 @@ The job's "Stop containers" step prints the database's log: 606 of the job's 1,4
 - **Choosing tests from the architecture documents.** `fieldclub.main` reaches 148 of the application's 200 modules, so a change to almost any of them would still choose almost every test.
 - **The frontend job.** It is one job that runs Vitest, the type check, the linter, the build and every end-to-end test in turn. Nothing here measured it. It gets a plan of its own if it is next.
 
-## Where things stand (2026-12-20)
+## Where things stand (2026-12-21)
 
-- WS1: not started.
-- WS2: not started.
-- WS3: waits on WS1's numbers.
-- WS4: waits on WS1's numbers.
+- WS1: built, on pull request 140. Its three runs in CI took the pytest step from about 18 minutes to 9 min 43 s, 6 min 39 s and 7 min 38 s, and passed the same tests. Every exit criterion is met.
+- WS2: built, on the same pull request. Its second run printed no `ERROR` line where `main` printed 155.
+- WS3 and WS4: not started. WS1's numbers are in, and whether either is still worth building is not decided.
 
 ## Workstreams
 
 ### WS1 — Run the tests on every core
 
-**Status:** Not started.
+**Status:** Built, on pull request 140 (2026-12-21). On the laptop, on four processes, the whole suite took about seven minutes. Its three exit criteria are met.
+
+The build added two things the plan didn't name. A `--dist` given on the command line that would split the leak tests' group is refused. And a worker hands the documents it read outside any test to the process that started it, since a worker's own exit status reaches nobody. The scheduling script's tests also moved to a clock of their own, after one failed on a busy machine.
 
 `pytest-xdist` joins the backend's `dev` group, and the Backend job runs `uv run pytest -n auto --dist loadgroup`. `uv run pytest` alone stays one process, as now.
 
@@ -63,13 +64,13 @@ Anything else that turns out to share state between processes is fixed where it 
 
 **Exit criteria:**
 
-- [ ] The Backend job's pytest step takes under ten minutes on a pull request.
-- [ ] It passes as many tests as the one-process run of the same commit.
-- [ ] Three runs in a row of the job pass, on `main` or a pull request.
+- [x] The Backend job's pytest step takes under ten minutes on a pull request. Met on 2026-12-21: 9 min 43 s on pull request 140, on the runner's four cores, against 17 min 52 s for one process on `main` the day before. The second run took 6 min 39 s, so the time moves by minutes from one runner to the next.
+- [x] It passes as many tests as the one-process run of the same commit. Met on 2026-12-21: 10,078 passed on pull request 140, which is the 10,075 that passed in one process on `main` and the three tests the change adds.
+- [x] Three runs in a row of the job pass, on `main` or a pull request. Met on 2026-12-21, on three runs of pull request 140.
 
 ### WS2 — Quiet the database's log
 
-**Status:** Not started.
+**Status:** Built, on the same pull request as WS1 (2026-12-21). Its exit criterion is met.
 
 The test session sets `log_min_messages` to `fatal` on the database it creates. A refusal the tests provoke is then not logged, and a crash still is. The setting belongs to the test database alone, so the development database on the same server logs as before, and CI and the laptop get the same quiet from one line.
 
@@ -81,7 +82,7 @@ A failing test still shows its error: pytest prints the exception the driver rai
 
 **Exit criteria:**
 
-- [ ] The "Stop containers" step of a Backend job prints no `ERROR` line.
+- [x] The "Stop containers" step of a Backend job prints no `ERROR` line. Met on 2026-12-21, on the second run of pull request 140: no `ERROR` line and 108 lines in all, where `main` printed 155 and 606. The first run printed one, from a scratch database of `test_db.py`, which then took the setting too.
 
 ### WS3 — The slowest file
 

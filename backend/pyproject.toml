@@ -47,6 +47,7 @@ dev = [
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
     "pyyaml>=6.0.3",
     "respx>=0.23.1",
     "ruff>=0.17.4",
@@ -61,7 +62,11 @@ default-groups = ["dev"]
 testpaths = ["tests"]
 # Lets a test import a helper beside it, as in `from tests.ingest.fakes import ...`.
 pythonpath = ["."]
-addopts = "-ra --strict-markers --strict-config --import-mode=importlib -m 'not live'"
+# `--dist loadgroup` does nothing on one process. On several (`-n 4`, pytest-xdist) it keeps the
+# tests of one `xdist_group` in one process, which the leak tests need (`tests/leak_record.py`).
+# It is here and not set by a hook: each worker reads the command line again, not the first
+# process's options. `tests/conftest.py` refuses a `--dist` given over it.
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib -m 'not live' --dist loadgroup"
 markers = [
     "live: talks to a real third-party service. Deselected by default; run with -m live.",
 ]
