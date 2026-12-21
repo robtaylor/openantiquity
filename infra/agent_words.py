@@ -581,3 +581,90 @@ def shares(sizes: list[int], budget: int) -> list[int]:
         rooms[at] = min(sizes[at], left // (len(sizes) - done))
         left -= rooms[at]
     return rooms
+
+
+# --- the rebase after a push to main -----------------------------------------------------------------
+# `agent_landed.py rebase` comments on an agent's pull request once for each head: the one it pushed, or
+# the one it couldn't rebase. Each comment holds this script's words, commit ids and decision numbers
+# alone, and nothing GitHub or the branch gave, so nothing in it needs escaping.
+
+REBASE_NOTICE = (
+    "**The workflow that runs after each push to `main` wrote this comment. No AI agent took part in it.**"
+)
+REBASE_REASON = (
+    "This pull request conflicted with `main`, or added a decision record whose number `main` holds."
+)
+REBASE_NEXT = (
+    "CI and the preview don't run on the new head until the owner's go-ahead review names it. An earlier "
+    "review names a commit that is no longer the head."
+)
+# Why a pull request wasn't rebased, by the key `agent_landed.NotRebasedError` carries.
+NOT_REBASED_WHY = {
+    "git_files": (
+        "a commit on the branch adds, changes or removes a `.gitattributes` or `.gitmodules` file, which "
+        "would change how git reads the branch."
+    ),
+    "merge": (
+        "the branch holds a merge commit. A rebase would drop the merge and replay what it merged, losing "
+        "any change the merge itself made, so a branch with a merge is rebased by hand."
+    ),
+    "root": "the branch holds a commit with no parent, which a rebase would replay as it stands.",
+    "stale": (
+        "it is an issue's code branch with work from before the plan, which has since landed for that "
+        "issue. Rebased onto `main`, the branch would hold the plan and read as a build of it, so a build "
+        "would carry on from that work."
+    ),
+    "plan_unknown": (
+        "it is an issue's code branch, and the workflow couldn't tell from GitHub whether the issue's plan "
+        "has landed and whether the branch holds it."
+    ),
+    "link": "a commit on the branch adds a symbolic link.",
+    "submodule": "a commit on the branch adds a submodule.",
+    "history": "the branch shares no history with `main`.",
+    "commits": "the branch has more commits than the workflow rebases.",
+    "conflict": (
+        "the rebase stopped on a conflict that keeping both sides' rows of the decision index doesn't settle."
+    ),
+    "renumber": "renumbering a decision record whose number `main` holds failed.",
+    "checks": "`main`'s checks of the docs failed on the rebased branch. The run's log says what they found.",
+    "push": "GitHub refused the push, which named the head the workflow had fetched.",
+    "error": "something went wrong partway through. The run's log says what.",
+}
+
+
+def rebase_mark(head: str) -> str:
+    """The hidden line that says which head a comment is about, so each head gets one."""
+    assert SHA.fullmatch(head), "a head is a commit"
+    return f"<!-- agent-landed: {head} -->"
+
+
+def rebased_comment(head: str, base: str, renamed: dict[str, str]) -> str:
+    """The comment for a branch the workflow rebased and pushed, naming its new head and each decision
+    number it changed."""
+    assert SHA.fullmatch(head), "a head is a commit"
+    assert SHA.fullmatch(base), "a base is a commit"
+    assert all(re.fullmatch(r"[0-9]{4}", n) for pair in renamed.items() for n in pair), "numbers"
+    said = f"{REBASE_REASON} So the branch was rebased onto `main` at {base}, and pushed."
+    lines = [REBASE_NOTICE, "", f"{said} Its new head is {head}.", ""]
+    if renamed:
+        pairs = ", ".join(f"{old} is now {new}" for old, new in sorted(renamed.items()))
+        lines += [
+            (
+                f"Decision records renumbered, since `main` holds their numbers: {pairs}. The words "
+                '"Decision" and an old number were changed to match on the lines this branch added, and '
+                "on no other line."
+            ),
+            "",
+        ]
+    lines += [REBASE_NEXT, "", rebase_mark(head), ""]
+    return "\n".join(lines)
+
+
+def not_rebased_comment(head: str, why: str) -> str:
+    """The comment for a pull request the workflow couldn't rebase, which it left as it was."""
+    assert why in NOT_REBASED_WHY, "a reason of this script's own"
+    said = (
+        f"{REBASE_REASON} The workflow couldn't rebase its head, {head}, because "
+        f"{NOT_REBASED_WHY[why]} The branch was left as it was. A maintainer rebases it by hand."
+    )
+    return "\n".join([REBASE_NOTICE, "", said, "", rebase_mark(head), ""])

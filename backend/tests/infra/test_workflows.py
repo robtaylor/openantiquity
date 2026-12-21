@@ -572,10 +572,12 @@ def test_every_job_with_an_environment_says_who_may_start_it() -> None:
             assert condition == OWNER_ONLY[(file, name)], (file, name)
 
 
-# The jobs whose token may start a workflow: none. `agent-fix.yml` lets a dispatch from
-# `github-actions[bot]` start a build, which runs a paid session, and the workflow's own token of any
-# job holding `actions: write` dispatches as that bot. A job given it is added here once that is read.
-ACTIONS_WRITERS: set[tuple[str, str]] = set()
+# The jobs whose token may start a workflow. `agent-fix.yml` lets a dispatch from `github-actions[bot]`
+# start a build, which runs a paid session, and the workflow's own token of any job holding
+# `actions: write` dispatches as that bot. A job given it is added here once that is read.
+# `agent-landed.yml`'s `dispatch` runs `main`'s script alone, reads only GitHub's own facts about the
+# push and its pull requests, and dispatches `agent-fix.yml` for a plan a maintainer landed.
+ACTIONS_WRITERS: set[tuple[str, str]] = {("agent-landed.yml", "dispatch")}
 
 
 def grants_actions_write(permissions: Any) -> bool:

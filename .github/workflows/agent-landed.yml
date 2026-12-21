@@ -1,0 +1,103 @@
+# After each push to main, two jobs that run main's script alone and hold
+# no secret. `dispatch` starts agent-fix.yml's build of each plan the push
+# landed: a pull request merged into main from claude/issue-N-plan in this
+# repository, whose merge commit is one of the push's. `rebase` rebases each
+# open agent pull request from a branch under claude/, not opened by the
+# owner, that conflicts with main or adds a decision number main holds. It
+# renumbers such a record, runs main's docs checks on the result, pushes to
+# that branch alone with --force-with-lease, and comments once for each head.
+# docs/architecture/issue-agent.md says how it works, and
+# backend/tests/infra/test_agent_landed_workflow.py pins this file.
+#
+# `dispatch` holds actions: write, since a dispatch is how a build starts,
+# and agent-fix.yml's gate lets one through from this workflow's token on
+# main. It reads only GitHub's own facts about the push and its pull
+# requests, runs on a run's first attempt alone, so a run again starts no
+# second paid build, and dispatches nothing at the first doubt.
+#
+# `rebase` holds a token that can write branches under claude/, and runs git
+# on an agent's commits. Nothing from a branch's tree runs: its clone is the
+# script's own, with no hook and none of the machine's or the user's git
+# settings, a branch that holds a merge or touches .gitattributes or
+# .gitmodules or adds a link or a submodule is refused, and the docs checks
+# are this checkout's. An issue's code branch from before its plan landed
+# is left alone, so a rebase can't make it read as a build of the plan.
+# The rebases wait for each other in a group of their own. The dispatches
+# have none, so no landed plan's dispatch is dropped behind another run.
+#
+# Event values reach the script through the event's file alone. A run is
+# titled by this file: without `run-name` it would take the head commit's
+# message.
+name: Agent flow after a push to main
+run-name: Agent flow after a push to main
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Start the build of each plan the push landed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # To dispatch agent-fix.yml.
+      actions: write
+      # To check out the script and compare the push's two commits.
+      contents: read
+      # To list the closed pull requests into main.
+      pull-requests: read
+    steps:
+      - name: Check out main's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: infra
+          persist-credentials: false
+
+      # Fails, and dispatches nothing, when GitHub's comparison may not list
+      # the whole push, or its page of closed pull requests may not hold every
+      # one the push landed.
+      - name: Dispatch a build for each plan the push landed
+        id: dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 infra/agent_landed.py dispatch
+
+  rebase:
+    name: Rebase each agent pull request that conflicts with main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # One rebase at a time. A later push's run waits, and takes the place of
+    # one already waiting, which would have rebased onto an older main.
+    concurrency:
+      group: agent-landed-rebase
+      cancel-in-progress: false
+    permissions:
+      # To push a rebased branch under claude/.
+      contents: write
+      # To list the open pull requests and comment on them.
+      pull-requests: write
+    steps:
+      # The script and main's two docs checks, which the job never writes.
+      # The branches are cloned under $RUNNER_TEMP.
+      - name: Check out main's scripts and docs checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            infra
+            docs/scripts
+          persist-credentials: false
+
+      # A pull request it can't rebase is left as it was, with one comment,
+      # and the others are still done.
+      - name: Rebase each agent pull request that conflicts with main
+        id: rebase
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 infra/agent_landed.py rebase
