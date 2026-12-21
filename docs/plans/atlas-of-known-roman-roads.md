@@ -68,7 +68,7 @@ Read the cached export, which the ingest keeps under `var/ingest/`, and count ro
 
 ### WS2 — Roads and their segments
 
-**Status:** Not started. Needs WS1.
+**Status:** Built (2026-12-21), without WS1: the grouping key is the stripped `raw` name as it is, with no normalisation, until the spike says otherwise. `models/records.py` has `Road` and `RoadSegment`, `services/roads.py` has `refresh_roads`, and `ingest/runner.py` calls it after a run of a road source. The tables are in `data-model.md`. A road's key is `<source>:name:<name>`, or `<source>:segment:<external id>` for a segment with no name.
 
 The two tables in `models/records.py`, their checks and indexes, the rebuild service called from `ingest/runner.py`, and the data model's rows.
 
