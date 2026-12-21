@@ -908,7 +908,7 @@ def test_a_body_that_names_a_key_twice_is_refused(proxy: Any, upstream: Upstream
 
 
 def test_the_count_of_requests_is_kept(upstream: Upstream) -> None:
-    assert agent_api.REQUESTS_MAX == 600
+    assert agent_api.REQUESTS_MAX == 1600
     port = upstream.port  # type: ignore[attr-defined]
     with agent_api.KeyProxy(
         KEY, (MODEL,), agent_api.Upstream("127.0.0.1", port, tls=False), requests_max=2

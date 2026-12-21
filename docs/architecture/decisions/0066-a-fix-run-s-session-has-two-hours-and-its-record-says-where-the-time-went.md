@@ -20,7 +20,7 @@ Proposed, open the Context with one line on what the code does today.
 
 ## Context
 
-Today a fix run's session is told a deadline 40 minutes after its brief is written, and is stopped at 50. Its step has 55. The key proxy passes 600 requests in a run. [Decision 0059](0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md), point 11, set these: the session had about an hour.
+Today a fix run's session is told a deadline 40 minutes after its brief is written, and is stopped at 50. Its step has 55. The key proxy passes 600 requests in a run, and the session may take 150 turns. [Decision 0059](0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.md), point 11, set these: the session had about an hour.
 
 The first build of a landed plan, for issue 30 on 2026-12-21, ended after 21 minutes of its 50 with one workstream of six built, no `/simplify` and no `/code-review`. Its report said the deadline came first. It had run the whole backend suite once, which took about 18 minutes in one process at the time. Claude Code reported a cost of 0.44 US dollars.
 
@@ -33,9 +33,9 @@ Each unfinished run needs a maintainer to add the label again. A plan of six wor
 ## Decision
 
 1. **A session has two hours.** The deadline in the brief is 120 minutes after the brief is written. The session is stopped at 135 minutes, and its step's limit follows from that as it does today. The job's limit stays the sum of its steps' limits and ten minutes. This changes point 11 of Decision 0059 and nothing else in it.
-2. **The requests a run may make rise in step.** The key proxy passes 1,600 requests in a run, the same share for each minute as 600 was of 50.
+2. **The requests and the turns rise in step.** The key proxy passes 1,600 requests in a run, and the session may take 400 turns, each about the same share for a minute as before. A session out of turns ends in an error with no handoff, so the turns must not run out before the time does.
 3. **A command still has 30 minutes at most.** No test suite needs more.
-4. **The record says where the time went.** The runner notes the time each line of the session's log arrives. `pack` writes, in the step's log and in the record, the session's length, the time spent inside tool calls, and its ten longest tool calls, each as a length, the tool's name and, for a command, one word from a fixed list that its first word matches, or "other". No text the session wrote is printed.
+4. **The record says where the time went.** The runner notes the time each line of the session's log arrives. `pack` writes, in the step's log and in the record, the session's length, the time spent inside tool calls, and its ten longest tool calls, each as a length, the tool's name and, for a command, one word from a fixed list, or "other": the first of its words that names a test suite or a check, and failing that its first word. It also writes the turns the session took. No text the session wrote is printed.
 5. **The comment says what happened.** A comment on unfinished work says the agent stopped before it finished. It says the deadline or the limit was reached only when the runner's record shows it.
 
 ## Alternatives considered
@@ -48,12 +48,12 @@ Each unfinished run needs a maintainer to add the label again. A plan of six wor
 
 ## Consequences
 
-- A steered session can spend for 135 minutes and 1,600 requests where it could for 50 and 600. The spending limit on the key's workspace still bounds the whole.
+- A steered session can spend for 135 minutes, 1,600 requests and 400 turns where it could for 50, 600 and 150. The spending limit on the key's workspace still bounds the whole.
 - A run that uses its time costs of the order of a few dollars where one cost less than one.
 - A run can hold a GitHub runner for well over two hours. The repository is public, so the minutes cost nothing.
 - The first run after this shows from its record whether the time goes on tests.
 
 ## Walk-back options
 
-- The three numbers are constants: `DEADLINE_MINUTES`, `SESSION_LIMIT_SECONDS` and `REQUESTS_MAX`. Putting them back is one change, with the tests that pin them.
+- The four numbers are constants: `DEADLINE_MINUTES`, `SESSION_LIMIT_SECONDS`, `REQUESTS_MAX` and `SESSION_TURNS`. Putting them back is one change, with the tests that pin them.
 - If the record shows sessions ending early with time in hand, the time was not the limit, and the prompt or the size of a plan's workstreams is the thing to change.

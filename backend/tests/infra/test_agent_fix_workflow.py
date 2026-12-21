@@ -234,7 +234,7 @@ def test_each_job_has_a_time_limit_and_fixs_fits_every_one_of_its_steps() -> Non
 
 def test_the_session_stops_itself_before_its_step_and_its_step_before_the_job() -> None:
     session = step("fix", "session")
-    assert session["timeout-minutes"] == 55
+    assert session["timeout-minutes"] == 140
     assert agent_fix.DEADLINE_MINUTES < agent_runner.SESSION_LIMIT_SECONDS // 60 < session["timeout-minutes"]
     # The session's unit, and the longest the script then takes to stop it, end a minute before the step.
     overrun = agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS
@@ -244,7 +244,7 @@ def test_the_session_stops_itself_before_its_step_and_its_step_before_the_job() 
 def test_every_step_of_fix_has_a_limit_and_no_other_jobs_step_has_one() -> None:
     for each in steps(workflow(), "fix"):
         assert isinstance(each.get("timeout-minutes"), int), each["id"]
-        assert 1 <= each["timeout-minutes"] <= 55, each["id"]
+        assert 1 <= each["timeout-minutes"] <= step("fix", "session")["timeout-minutes"], each["id"]
     assert {job for job, each in every_step() if "timeout-minutes" in each} == {"fix"}
     # On GitHub's runner these took 9 s, 51 s, 1 s and 4 s.
     before = ("tools", "check", "clone", "install")
@@ -578,6 +578,7 @@ PUSH_OUTPUTS = (
     "report",
     "ended",
     "skills_run",
+    "past_deadline",
     "refused",
     "withheld",
 )
@@ -836,6 +837,7 @@ def test_open_needs_nothing_outside_infra_so_its_sparse_checkout_holds_the_scrip
         "agent_runner",
         "agent_api",
         "agent_fetch",
+        "agent_time",
         "agent_words",
         "ci_changes",
     }

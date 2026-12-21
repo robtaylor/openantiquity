@@ -24,6 +24,7 @@ from tests.infra.agent_runner_support import (
     agent_issue,
     agent_rules,
     agent_runner,
+    agent_time,
     git,
     home_fixture,
     machine_fixture,
@@ -538,6 +539,27 @@ def test_the_key_stays_with_the_runner_and_the_session_reaches_the_api_through_t
     assert (log.parent / "ended").read_text() == "returned"
 
 
+def test_the_runner_notes_when_each_line_of_the_log_arrives_beside_it(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fake_session(machine, tmp_path, result=True)
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    log = (folder / "session.jsonl").read_bytes()
+    found = agent_time.read_times(folder / agent_time.TIMES_NAME)
+    assert found is not None
+    seconds, lines = found
+    # One time for each line the log holds, in the order they came, none after the session ended.
+    assert len(lines) == log.count(b"\n") == 3
+    assert lines == sorted(lines)
+    assert 0 < lines[-1] <= seconds
+
+
 @pytest.mark.parametrize(
     ("more", "said"),
     [
@@ -647,6 +669,8 @@ def test_a_session_that_fails_on_the_runners_side_notes_a_fault_and_one_interrup
         run(monkeypatch, capsys, ["session"])
     note = tmp_path / "runner-temp" / "agent-fix-session" / "ended"
     assert (note.read_text() if note.exists() else None) == noted
+    # The times are written whatever ended the session, with none for a log that was never written.
+    assert agent_time.read_times(note.parent / agent_time.TIMES_NAME) == (pytest.approx(0, abs=1), [])
 
 
 def test_a_session_whose_log_has_no_init_fails_and_shows_its_errors_quoted(
@@ -674,6 +698,49 @@ def test_a_session_whose_log_has_messages_but_no_init_fails(
     status, printed = run(monkeypatch, capsys, ["session"])
     assert status == 1
     assert "no init message" in printed
+
+
+@pytest.mark.parametrize("error", [OSError("no room"), ValueError("not a number")], ids=["os", "other"])
+def test_times_that_cant_be_written_leave_the_note_and_the_proxys_lines(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    def unwritable(*args: Any) -> None:
+        raise error
+
+    fake_session(machine, tmp_path, result=True)
+    monkeypatch.setattr(agent_time, "write_times", unwritable)
+    status, printed = run(monkeypatch, capsys, ["session"])
+    assert status == 0, printed
+    assert (tmp_path / "runner-temp" / "agent-fix-session" / "ended").read_text() == "returned"
+    assert "POST /v1/messages 200" in printed
+    assert "The times of the session's lines couldn't be written." in printed
+
+
+@pytest.mark.parametrize("error", [OSError("no room"), ValueError("not a number")], ids=["os", "other"])
+def test_times_that_cant_be_written_never_take_the_place_of_an_interrupt(
+    session_desk: Any,
+    machine: LocalMachine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    def fails(*args: Any, **kwargs: Any) -> Any:
+        raise KeyboardInterrupt
+
+    def unwritable(*args: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(agent_runner, "boxed", fails)
+    monkeypatch.setattr(agent_time, "write_times", unwritable)
+    with pytest.raises(KeyboardInterrupt):
+        run(monkeypatch, capsys, ["session"])
+    assert not (tmp_path / "runner-temp" / "agent-fix-session" / "ended").exists()
 
 
 @pytest.mark.parametrize("key", ["", f"{KEY}\nmore", f" {KEY}"])
@@ -725,7 +792,11 @@ def test_claude_codes_flags_are_these() -> None:
         "--json-schema",
         json.dumps(agent_rules.REPORT_SCHEMA, separators=(",", ":")),
     ]
-    assert agent_runner.flags() == agent_runner.flags(150)
+    assert agent_runner.flags() == agent_runner.flags(400)
+    # Turns in step with the session's time. A session out of turns ends in an error with no handoff, and
+    # no record says a session made more turns than any can.
+    assert agent_runner.SESSION_TURNS == 400
+    assert agent_runner.SESSION_TURNS <= agent_runner.agent_time.TURNS_MAX
     assert agent_runner.flags(6)[7] == "6"
 
 

@@ -29,6 +29,7 @@ Steps 1 to 11 were carried out on 2026-11-12, and step 12 on 2026-11-27. Each of
 | `agent_runner.py` | Runs every command of the fix run's agent in a sandbox systemd makes: hardens the runner, checks the sandbox, clones, installs, runs the session and packs the work |
 | `agent_rules.py` | What the fix run's agent is told and what its work is held to: the prompt, the path rule, the commit rule and the report's schema. The two scripts above import it |
 | `agent_api.py` | The proxy that holds the fix run's API key on the runner's side, and the scripted stand-in for the API that the check uses |
+| `agent_time.py` | Where the fix run's session spent its time: the summary `agent_runner.py pack` records from the times the session's step noted, and its shape, which `agent_fix.py push` checks |
 | `agent_probe.py` | The probe the fix run's check runs inside the sandbox. It refuses to run anywhere but as `agent` on the runner: never run it at a desk |
 | `jobs/mirror_shard.py` | Shares of the whole-country elevation copy, run inside the image |
 | `jobs/cache_lifecycle.py` | The tile cache bucket's expiry rule, set through the S3 lifecycle interface, run inside the image |

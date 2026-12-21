@@ -42,7 +42,7 @@ from tests.infra.agent_fix_support import (
     session,
     work_and_push,
 )
-from tests.infra.agent_runner_support import FIX_SKILLS, FIX_TOOLS, SHA, agent_issue, agent_rules
+from tests.infra.agent_runner_support import FIX_SKILLS, FIX_TOOLS, SHA, agent_issue, agent_rules, agent_time
 from tests.infra.gh_stand_in import Gh
 from tests.infra.test_agent_issue import labelled, result
 from tests.infra.test_agent_runner_pack import BOTH_RAN
@@ -169,14 +169,14 @@ def brief_said(printed: str) -> dict[str, str]:
     return found.groupdict()
 
 
-def test_the_brief_is_the_issue_as_labelled_with_a_deadline_forty_minutes_on(
+def test_the_brief_is_the_issue_as_labelled_with_a_deadline_two_hours_on(
     desk: Desk, gh: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     brief, printed, before, after = write_brief(desk, gh, monkeypatch, capsys)
     assert brief.startswith("# Issue 7, as it stood when a maintainer asked for a fix\n")
     assert "It shows nothing." in brief
     deadline = datetime.fromisoformat(printed["deadline"])
-    assert before + timedelta(minutes=40) <= deadline <= after + timedelta(minutes=40)
+    assert before + timedelta(minutes=120) <= deadline <= after + timedelta(minutes=120)
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", printed["deadline"])
     assert printed["comments"] == "0"
     assert printed["labelled_at"] == LABELLED_AT
@@ -285,7 +285,9 @@ def test_finished_work_is_pushed_to_the_issues_branch_and_nowhere_else(
         "report",
         "ended",
         "skills_run",
+        "past_deadline",
     }
+    assert outputs["past_deadline"] == "no", "no times were noted, so nothing shows the deadline passed"
     assert outputs["handoff"] == "no"
     assert "a-token-of-the-push-job" not in printed
 
@@ -985,7 +987,16 @@ def recorded(given: Any) -> Any:
         return given
     if given.get("session") == "set up":
         given = given | {"session": locked_session()}
-    return {"skills_run": None if given.get("session") is None else []} | given
+    return {"skills_run": None if given.get("session") is None else [], "time": None} | given
+
+
+# Where a session's time went, as `pack` records it.
+SPENT = {
+    "seconds": 1200,
+    "in_tools": 700,
+    "turns": 104,
+    "longest": [{"seconds": 600, "tool": "Bash", "command": "pytest"}],
+}
 
 
 @pytest.mark.parametrize(
@@ -1012,14 +1023,30 @@ def recorded(given: Any) -> Any:
             "limit",
             id="a review ran before the time limit",
         ),
+        pytest.param(
+            {"report": report(), "session": "set up", "ended": "reported", "time": SPENT},
+            "reported",
+            id="where the time went",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "time": SPENT},
+            "limit",
+            id="where the time went before the time limit",
+        ),
     ],
 )
-def test_the_record_hands_on_the_report_the_session_how_it_ended_and_the_skills_that_ran(
+def test_the_record_hands_on_the_report_the_session_how_it_ended_the_skills_that_ran_and_its_time(
     tmp_path: Path, given: dict[str, Any], ended: str | None
 ) -> None:
     record = recorded(given)
     (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(record))
-    assert agent_fix.handed_on(tmp_path) == (record["report"], record["session"], ended, record["skills_run"])
+    assert agent_fix.handed_on(tmp_path) == (
+        record["report"],
+        record["session"],
+        ended,
+        record["skills_run"],
+        record["time"],
+    )
 
 
 @pytest.mark.parametrize(
@@ -1044,7 +1071,34 @@ def test_the_record_hands_on_the_report_the_session_how_it_ended_and_the_skills_
         ),
         pytest.param({"report": report(), "session": "set up", "ended": "limit"}, id="a report at the limit"),
         pytest.param({"report": report(), "session": "set up", "ended": "error"}, id="a report and an error"),
-        pytest.param(["report", "session", "ended", "skills_run"], id="not an object"),
+        pytest.param(["report", "session", "ended", "skills_run", "time"], id="not an object"),
+        pytest.param(
+            {"report": None, "session": None, "ended": None, "time": SPENT}, id="a time but never started"
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "time": SPENT | {"more": 1}},
+            id="a time with a key more",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "time": SPENT | {"seconds": 1200.5}},
+            id="a time that isn't whole",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "time": SPENT | {"in_tools": 1300}},
+            id="more time in tools than the session's",
+        ),
+        pytest.param(
+            {
+                "report": None,
+                "session": "set up",
+                "ended": "limit",
+                "time": SPENT | {"longest": [{"seconds": 600, "tool": "Bash", "command": "rm -rf /"}]},
+            },
+            id="a command's own text",
+        ),
+        pytest.param(
+            {"report": None, "session": "set up", "ended": "limit", "time": "20 minutes"}, id="a time as text"
+        ),
         pytest.param(
             {"report": None, "session": "set up", "ended": "limit", "skills_run": None}, id="no skills"
         ),
@@ -1079,12 +1133,47 @@ def test_a_record_pack_doesnt_make_is_refused(tmp_path: Path, given: Any) -> Non
         agent_fix.handed_on(tmp_path)
 
 
-def test_a_record_without_the_skills_that_ran_is_refused(tmp_path: Path) -> None:
+@pytest.mark.parametrize("field", ["skills_run", "time"])
+def test_a_record_without_the_skills_that_ran_or_its_time_is_refused(tmp_path: Path, field: str) -> None:
     record = recorded({"report": None, "session": "set up", "ended": "limit"})
-    del record["skills_run"]
+    del record[field]
     (tmp_path / agent_runner.REPORT_NAME).write_text(json.dumps(record))
     with pytest.raises(agent_fix.RefusedError, match="record"):
         agent_fix.handed_on(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("seconds", "past"),
+    [
+        pytest.param(None, "no", id="no time noted"),
+        pytest.param(agent_fix.DEADLINE_MINUTES * 60 - 1, "no", id="a second short of the deadline"),
+        pytest.param(agent_fix.DEADLINE_MINUTES * 60, "yes", id="as long as the deadline"),
+    ],
+)
+def test_push_says_the_deadline_passed_only_when_the_session_ran_as_long_as_it(
+    desk: Desk,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    seconds: int | None,
+    past: str,
+) -> None:
+    """The deadline is counted from the brief, which is written before the session starts, so a session
+    that ran that long ended past it. The runner measured the length, and the agent's words aren't read."""
+    work = agent_clone(desk)
+    base = git(work, "rev-parse", "HEAD")
+    commit(work, {"frontend/src/map.test.ts": "test('x')\n", HANDOFF: "# Handoff\n"})
+    claimed = report("unfinished", summary="I reached my deadline.")
+    out = pack(desk, monkeypatch, capsys, work, base, [*session(), result(claimed)])
+    record = json.loads((out / "report.json").read_text())
+    record["time"] = (
+        None if seconds is None else {"seconds": seconds, "in_tools": 0, "turns": None, "longest": []}
+    )
+    assert record["time"] is None or agent_time.fits(record["time"])
+    (out / "report.json").write_text(json.dumps(record))
+    status, outputs, printed = push(desk, monkeypatch, capsys)
+    assert status == 0, printed
+    assert outputs["pushed"] == "yes"
+    assert outputs["past_deadline"] == past
 
 
 def test_any_fault_in_push_ends_as_a_refusal_and_a_red_job(

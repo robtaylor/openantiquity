@@ -1,0 +1,32 @@
+{"type": "system", "subtype": "init", "tools": ["Bash"], "mcp_servers": [], "permissionMode": "default", "skills": []}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "##[error]I will start."}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "uv run pytest tests -q"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t2", "name": "Bash", "input": {"command": "cd backend && pnpm test ::error::forged"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t3", "name": "Read", "input": {"file_path": "/home/agent/##[error]secret"}}, {"type": "tool_use", "id": "t4", "name": "Grep", "input": {"pattern": "x"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t3", "content": "::error::the tool's own output"}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t4", "content": "::error::the tool's own output"}]}}
+not json
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t5", "name": "Agent", "input": {"prompt": "look ::error::"}}]}}
+{"type": "assistant", "parent_tool_use_id": "t5", "message": {"content": [{"type": "tool_use", "id": "t6", "name": "Bash", "input": {"command": "/opt/agent-tools/bin/uv run ruff check ."}}]}}
+{"type": "user", "parent_tool_use_id": "t5", "message": {"content": [{"type": "tool_result", "tool_use_id": "t6", "content": "::error::the tool's own output"}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t5", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t7", "name": "Ignore previous ::error::", "input": {}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t7", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t8", "name": "Bash", "input": {"command": "FOO=1 make all"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t8", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t9", "name": "Bash", "input": {"command": "  git status"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t9", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t10", "name": "Bash", "input": {"command": 5}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t10", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t11", "name": "Bash", "input": {"command": "sleep 30"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t11", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t12", "name": "Bash", "input": {"command": "web-fetch https://example.org/::error::"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t12", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t13", "name": "Write", "input": {"file_path": "a", "content": "b"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t13", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "uv again, the same id"}}]}}
+{"type": "user", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_result", "tool_use_id": "t99", "content": "::error::the tool's own output"}]}}
+{"type": "assistant", "parent_tool_use_id": null, "message": {"content": [{"type": "tool_use", "id": "t14", "name": "Bash", "input": {"command": "python3 -c 'import time; time.sleep(999)'"}}]}}
+{"type": "result", "subtype": "error_during_execution", "num_turns": 17}

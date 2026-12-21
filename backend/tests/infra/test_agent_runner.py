@@ -295,7 +295,7 @@ def test_a_unit_ran_out_when_it_was_stopped_or_failed_at_its_limit(
 
 
 def test_the_session_and_this_sides_overrun_fit_its_step_with_a_minute_to_spare() -> None:
-    assert agent_runner.SESSION_LIMIT_SECONDS == 50 * 60
+    assert agent_runner.SESSION_LIMIT_SECONDS == 135 * 60
     assert agent_runner.OVERRUN_MAX_SECONDS == 225
     assert (
         step_seconds("session") >= agent_runner.SESSION_LIMIT_SECONDS + agent_runner.OVERRUN_MAX_SECONDS + 60

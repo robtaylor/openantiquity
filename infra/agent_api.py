@@ -12,7 +12,7 @@ puts the real key on, and sends it to the API over TLS. So the key is in no proc
 what a steered agent can do with the account is what such a request can do: ask one of the models the
 proxy passes on, with the body's fields, tools and content sources and the headers and beta values below,
 while the session lasts and for no more than the count of requests here. That isn't a bound on spending
-beyond the count: one request may still ask for up to the model's largest answer, and the count is 600.
+beyond the count: one request may still ask for up to the model's largest answer, and the count is 1,600.
 
 It passes nothing else on: no other path (batches and hosted agents would go on spending after the run); no
 query but the one Claude Code sends (`QUERIES`); no body that isn't a JSON object in UTF-8 with no byte-order
@@ -144,7 +144,7 @@ DRAIN_MAX_BYTES = 32 * 1024 * 1024
 # request at once over the loopback, so it never waits on itself for anything like a minute; a client that
 # declares a body and never sends it gives up its thread after this.
 READ_TIMEOUT_SECONDS = 60
-REQUESTS_MAX = 600
+REQUESTS_MAX = 1600
 # A small model Claude Code may ask for housekeeping, whatever model the session runs on.
 SMALL_MODELS = "claude-haiku-"
 PLAIN_NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")

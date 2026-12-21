@@ -127,6 +127,7 @@ COMMENT_INPUTS = (
     "REPORT",
     "ENDED",
     "SKILLS_RUN",
+    "PAST_DEADLINE",
     "WITHHELD",
     "REFUSED",
     "OPEN_RESULT",
@@ -350,7 +351,12 @@ def pushed_lines(number: int, report: dict[str, str], env: dict[str, str], branc
     elif report["outcome"] == PLAN_OUTCOME:
         opening = f"The agent finished the plan and pushed {what}."
     elif report["outcome"] == "unfinished":
-        opening = f"The agent reached its deadline before it finished, and pushed {what}. {notes} {AGAIN}"
+        # The agent says unfinished whether or not its deadline came. Only `push`'s reading of the
+        # runner's own times names it.
+        if env["PAST_DEADLINE"] not in ("yes", "no"):
+            raise UndescribedError("Whether the deadline passed isn't said.")
+        late = ", after its deadline had passed," if env["PAST_DEADLINE"] == "yes" else ","
+        opening = f"The agent stopped before it finished{late} and pushed {what}. {notes} {AGAIN}"
     elif report["outcome"] == STOPPED and env["ENDED"] == LIMIT:
         opening = (
             "The agent's session reached the run's time limit before the agent gave its report. What the "

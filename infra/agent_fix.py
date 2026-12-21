@@ -40,8 +40,9 @@ number through `agent_issue.issue_number`.
   run's to documents. It
   writes `pushed=` and what was pushed, `refused=` and why, or `withheld=` and a
   credential's shape, to `$GITHUB_OUTPUT`. Beside the report it writes `ended=`, how
-  the session ended, and `skills_run=`, which of the two skills the session's log shows
-  ran, or `started=no` when the record says the agent never started.
+  the session ended, `skills_run=`, which of the two skills the session's log shows
+  ran, and `past_deadline=`, whether the runner measured a session as long as the
+  deadline gives, or `started=no` when the record says the agent never started.
 - `open` runs with the machine account's token in `GH_TOKEN`, and with `push`'s outputs. With no
   token it reads nothing else, writes `state=none` and succeeds. It refuses a token whose account has
   the admin role. It gives a pull request already open from `claude/issue-N`, as `found` when the
@@ -50,11 +51,12 @@ number through `agent_issue.issue_number`.
   by its full path, `GH`, through `agent_runner.start`.
 - `comment` posts one comment on the issue and removes the label, in every case but a dispatch.
 
-`main`'s copies of four scripts beside this file give the rest: `agent_issue.py` the gate,
+`main`'s copies of five scripts beside this file give the rest: `agent_issue.py` the gate,
 the brief, the credential check and the cleaning, `agent_rules.py` the agent's schema, the
 path rule, the issue's branch and the name its commits carry, `agent_runner.py` the record
-`pack` writes and the way a file reaches the agent's home, and `agent_words.py` the words of
-the comment and of the pull request's description, with the label.
+`pack` writes and the way a file reaches the agent's home, `agent_time.py` the shape of the
+record's part on where the session's time went, and `agent_words.py` the words of the comment
+and of the pull request's description, with the label.
 Standard library only, so the workflows run it with the runner's own `python3`.
 """
 
@@ -80,6 +82,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 import agent_issue
 import agent_rules
 import agent_runner
+import agent_time
 import agent_words
 import ci_changes
 from agent_issue import AgentIssueError
@@ -118,8 +121,8 @@ from agent_words import LABEL, one_line
 BRIEF_PATH = Path("var/agent-fix/issue.md")
 BRIEF_DIR = "agent-fix-brief"
 # How long the agent has, from when the brief is written, before it must write a handoff and stop.
-# The session stops itself at 50 minutes and its step at 55.
-DEADLINE_MINUTES = 40
+# The session stops itself at 135 minutes and its step at 140.
+DEADLINE_MINUTES = 120
 # The folder under `$RUNNER_TEMP` that `push` reads. The workflow's artifact carries `pack`'s to it.
 WORK_IN = "agent-fix-in"
 # The ref `pack` puts in the bundle, and the refs `push` fetches into, which no branch can be.
@@ -530,12 +533,15 @@ def shaped_report(found: Any) -> dict[str, str]:
     }
 
 
-def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None, list[str] | None]:
-    """The report, the session's set-up, how the session ended and the skills that ran, as `pack`
-    recorded them.
+def handed_on(
+    work: Path,
+) -> tuple[Any, dict[str, Any] | None, str | None, list[str] | None, dict[str, Any] | None]:
+    """The report, the session's set-up, how the session ended, the skills that ran and where the
+    session's time went, as `pack` recorded them.
 
-    `ended` is None only when the agent never started, with the skills that ran, and `reported` is the
-    one ending a report comes with. The record is the fix job's data, so anything else is refused.
+    `ended` is None only when the agent never started, with the skills that ran and the time, and
+    `reported` is the one ending a report comes with. The time is None or a summary `agent_time.fits`.
+    The record is the fix job's data, so anything else is refused.
     """
     try:
         record = json.loads((work / REPORT_NAME).read_text(errors="replace"))
@@ -545,11 +551,13 @@ def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None, list[
         ) from failed
     if not isinstance(record, dict) or set(record) != set(RECORD_FIELDS):
         raise RefusedError("The fix job's record of the agent's report isn't one `pack` makes.")
-    found, session, ended, ran = (record[field] for field in RECORD_FIELDS)
+    found, session, ended, ran, spent = (record[field] for field in RECORD_FIELDS)
     if session is not None and (not isinstance(session, dict) or set(session) != set(SESSION_FIELDS)):
         raise RefusedError("The fix job's record of the agent's session isn't one `pack` makes.")
+    if spent is not None and not agent_time.fits(spent):
+        raise RefusedError("The fix job's record of where the session's time went isn't one `pack` makes.")
     if ended is None:
-        fits = found is None and session is None and ran is None
+        fits = found is None and session is None and ran is None and spent is None
     else:
         fits = (
             ended in ENDINGS
@@ -562,7 +570,13 @@ def handed_on(work: Path) -> tuple[Any, dict[str, Any] | None, str | None, list[
             "The fix job's record of how the agent's session ended, or of the skills it ran, isn't one "
             "`pack` makes."
         )
-    return found, session, ended, ran
+    return found, session, ended, ran, spent
+
+
+def past_deadline(spent: dict[str, Any] | None) -> bool:
+    """Whether the session ran as long as the agent's deadline gives, by the runner's measure. The deadline
+    counts from the brief, which is written before the session starts, so such a session ended past it."""
+    return spent is not None and spent["seconds"] >= DEADLINE_MINUTES * 60
 
 
 def notifying(message: str) -> str | None:
@@ -798,7 +812,7 @@ def push(given_remote: str | None) -> int:
 def pushed_or_refused(remote: str, work: Path) -> int:
     number = agent_issue.issue_number()
     kind, _ = agent_words.handed_kind(RefusedError)
-    found, session, ended, ran = handed_on(work)
+    found, session, ended, ran, spent = handed_on(work)
     if ended is None:
         agent_issue.append_output("pushed=no")
         agent_issue.append_output("started=no")
@@ -812,8 +826,14 @@ def pushed_or_refused(remote: str, work: Path) -> int:
     assert len(line) <= agent_issue.OUTPUT_LINE_MAX, (
         "the report must fit in one environment string of the next job"
     )
-    # How the session ended and the skills that ran go wherever the report does.
-    said = (line, f"ended={ended}", "skills_run=" + json.dumps(ran, separators=(",", ":")))
+    # How the session ended, the skills that ran and whether the deadline passed go wherever the report
+    # does.
+    said = (
+        line,
+        f"ended={ended}",
+        "skills_run=" + json.dumps(ran, separators=(",", ":")),
+        f"past_deadline={'yes' if past_deadline(spent) else 'no'}",
+    )
     if report["outcome"] != STOPPED and not OUTCOMES[report["outcome"]]:
         for each in ("pushed=no", *said):
             agent_issue.append_output(each)

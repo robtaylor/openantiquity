@@ -35,6 +35,7 @@ agent_rules = load_script(REPO_ROOT / "infra" / "agent_rules.py")
 agent_issue = load_script(REPO_ROOT / "infra" / "agent_issue.py")
 agent_api = load_script(REPO_ROOT / "infra" / "agent_api.py")
 agent_fetch = load_script(REPO_ROOT / "infra" / "agent_fetch.py")
+agent_time = load_script(REPO_ROOT / "infra" / "agent_time.py")
 agent_runner = load_script(REPO_ROOT / "infra" / "agent_runner.py")
 # The check after the runner, which it imports by name.
 agent_check = load_script(REPO_ROOT / "infra" / "agent_check.py")

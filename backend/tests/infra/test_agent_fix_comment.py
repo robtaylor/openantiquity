@@ -94,6 +94,7 @@ def pushed(outcome: str = "fixed", ended: str = "reported", **changes: Any) -> d
         "HANDOFF": "yes",
         "REPORT": json.dumps(shaped),
         "SKILLS_RUN": BOTH,
+        "PAST_DEADLINE": "no",
         # `open` runs for finished work alone, and its tests are in `test_agent_fix_open.py`.
         "OPEN_RESULT": "skipped",
         **changes,
@@ -148,11 +149,45 @@ def test_unfinished_work_says_a_handoff_is_on_the_branch_and_how_to_carry_on(
 ) -> None:
     status, body, printed = post(poster, monkeypatch, capsys, pushed("unfinished"))
     assert status == 0, printed
-    assert "deadline" in body
+    assert "The agent stopped before it finished, and pushed 2 commits" in body
     assert HANDOFF in body
     assert "add the label `agent:fix` again" in body
     assert LINK in body
     assert "The style loaded after the map." in body
+
+
+@pytest.mark.parametrize(
+    ("past", "opening"),
+    [
+        pytest.param("no", "The agent stopped before it finished, and pushed 2 commits", id="not shown"),
+        pytest.param(
+            "yes",
+            "The agent stopped before it finished, after its deadline had passed, and pushed 2 commits",
+            id="shown",
+        ),
+    ],
+)
+def test_unfinished_work_names_the_deadline_only_when_the_runner_measured_a_session_that_long(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], past: str, opening: str
+) -> None:
+    """The agent's report says unfinished whether or not its deadline came, so its word isn't taken. Its
+    summary here claims the deadline, and only `push`'s reading of the runner's times can say it."""
+    claimed = report("unfinished", summary="Stopped at the deadline.")
+    settings = pushed("unfinished", PAST_DEADLINE=past, REPORT=json.dumps(claimed))
+    status, body, printed = post(poster, monkeypatch, capsys, settings)
+    assert status == 0, printed
+    assert opening in body
+    assert ("deadline" in body.replace("Stopped at the deadline.", "")) == (past == "yes")
+    assert "time limit" not in body
+
+
+@pytest.mark.parametrize("given", ["", "maybe"])
+def test_unfinished_work_without_a_word_on_the_deadline_cant_be_described(
+    poster: Gh, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], given: str
+) -> None:
+    status, body, printed = post(poster, monkeypatch, capsys, pushed("unfinished", PAST_DEADLINE=given))
+    assert status == 1, printed
+    assert body == f"{NOTICE}\n\n{agent_words.UNDESCRIBED}"
 
 
 def test_work_from_a_session_that_reached_the_time_limit_is_pushed_and_isnt_red(
@@ -892,6 +927,7 @@ def test_a_session_that_ended_with_no_report_and_no_commits_pushes_nothing_and_s
         ),
         "ended": ended,
         "skills_run": "[]",
+        "past_deadline": "no",
     }
 
 

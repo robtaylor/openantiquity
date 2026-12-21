@@ -18,6 +18,7 @@ from tests.infra.agent_runner_support import (
     SHA,
     agent_rules,
     agent_runner,
+    agent_time,
     answer,
     call,
     denied,
@@ -315,6 +316,7 @@ def test_pack_bundles_the_agents_commits_and_records_its_report(
         "session": {"tools": FIX_TOOLS, "mcp_servers": [], "permissionMode": "default", "skills": FIX_SKILLS},
         "ended": "reported",
         "skills_run": [],
+        "time": None,
     }
     hooks = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
     assert [each.argv[:7] for each in machine.units if each.argv[0] == "/usr/bin/git"] == [
@@ -391,12 +393,13 @@ def test_pack_without_a_session_bundles_nothing(
     write_log(tmp_path, messages)
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
-    # With no session to read the agent never started, and the record says so in all four.
+    # With no session to read the agent never started, and the record says so in all five.
     assert record_of(tmp_path) == {
         "report": None,
         "session": session,
         "ended": ended,
         "skills_run": None if session is None else [],
+        "time": None,
     }
     assert ("the agent never started" in printed) == (session is None)
     assert not (out_of(tmp_path) / "work.bundle").exists()
@@ -414,7 +417,13 @@ def test_pack_with_no_commit_to_start_from_records_that_the_agent_never_started(
     monkeypatch.delenv("SHA", raising=False)
     status, printed = run(monkeypatch, capsys, ["pack"])
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
+    assert record_of(tmp_path) == {
+        "report": None,
+        "session": None,
+        "ended": None,
+        "skills_run": None,
+        "time": None,
+    }
     assert "no commit to start from" in printed
     assert machine.units == []
 
@@ -429,7 +438,13 @@ def test_pack_with_no_user_agent_records_that_the_agent_never_started(
     machine.answers["/usr/bin/id -u agent"] = (1, "")
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
+    assert record_of(tmp_path) == {
+        "report": None,
+        "session": None,
+        "ended": None,
+        "skills_run": None,
+        "time": None,
+    }
     assert "There is no user agent" in printed
     assert machine.units == []
 
@@ -440,7 +455,13 @@ def test_pack_with_no_clone_records_that_the_agent_never_started(
     write_log(tmp_path, [fix_init()])
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=SHA)
     assert status == 0, printed
-    assert record_of(tmp_path) == {"report": None, "session": None, "ended": None, "skills_run": None}
+    assert record_of(tmp_path) == {
+        "report": None,
+        "session": None,
+        "ended": None,
+        "skills_run": None,
+        "time": None,
+    }
     assert "There is no clone" in printed
     assert len(machine.units) == 1
 
@@ -521,7 +542,7 @@ def test_pack_records_how_the_session_ended_and_a_report_only_when_it_reported(
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     record = record_of(tmp_path)
-    assert set(record) == {"report", "session", "ended", "skills_run"}
+    assert set(record) == {"report", "session", "ended", "skills_run", "time"}
     assert record["ended"] == ended
     assert record["report"] == (REPORT if ended == "reported" else None)
     assert record["session"] is not None
@@ -553,6 +574,67 @@ def test_pack_records_which_of_the_two_skills_the_log_shows_ran(
     assert record_of(tmp_path)["skills_run"] == ran
     named = " and ".join(ran) or "neither"
     assert f"Of the two skills, the session's log shows {named} ran." in printed
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "agent"
+
+
+def test_pack_records_and_shows_where_the_sessions_time_went_from_the_runners_times(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """From the made-up log `test_agent_time.py` reads, and the times a runner would have noted for it."""
+    sha = make_work(home)
+    write_log(tmp_path, None, "returned")
+    folder = tmp_path / "runner-temp" / "agent-fix-session"
+    (folder / "session.jsonl").write_bytes((FIXTURES / "timed-session.jsonl").read_bytes())
+    (folder / agent_time.TIMES_NAME).write_text((FIXTURES / "timed-session-times.json").read_text())
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    times = json.loads((FIXTURES / "timed-session-times.json").read_text())
+    # The turns are the log's last result's, as `read_log` reads it.
+    expected = agent_time.summary(
+        (FIXTURES / "timed-session.jsonl").read_bytes(), times["seconds"], times["lines"], 17
+    )
+    assert record_of(tmp_path)["time"] == expected
+    assert expected["seconds"] == 1200
+    assert expected["turns"] == 17
+    assert "\n".join(agent_time.shown(expected)) in printed
+    for text in (
+        "::error::",
+        "##[error]",
+        "secret",
+        "tests -q",
+        "backend",
+        "example",
+        "Ignore",
+        "FOO",
+        "check .",
+    ):
+        assert text not in printed, text
+        assert text not in json.dumps(record_of(tmp_path)["time"]), text
+
+
+@pytest.mark.parametrize("times", [None, "not json"], ids=["no times", "times that can't be read"])
+def test_pack_without_the_runners_times_records_no_time_and_says_so(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    times: str | None,
+) -> None:
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    if times is not None:
+        (tmp_path / "runner-temp" / "agent-fix-session" / agent_time.TIMES_NAME).write_text(times)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    assert record_of(tmp_path)["time"] is None
+    assert "There is no record of when the session's lines arrived, so none of its time." in printed
 
 
 def test_pack_stops_a_unit_left_running_and_then_packs_the_work(
@@ -661,3 +743,57 @@ def test_pack_ignores_a_listed_name_that_isnt_one_of_its_units(
     status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
     assert status == 0, printed
     assert machine.stopped == []
+
+
+@pytest.mark.parametrize(
+    ("name", "made"),
+    [
+        pytest.param(
+            "summary", lambda *_: {"seconds": -1, "in_tools": 0, "turns": None, "longest": []}, id="unfit"
+        ),
+        pytest.param("summary", None, id="summary raises"),
+        pytest.param("read_times", None, id="reading raises"),
+        pytest.param("shown", None, id="showing raises"),
+    ],
+)
+def test_no_fault_in_the_sessions_time_costs_the_work_its_record(
+    machine: LocalMachine,
+    home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+    made: Any,
+) -> None:
+    def raises(*_: Any) -> Any:
+        raise RuntimeError("::error::a fault with the session's text")
+
+    sha = make_work(home)
+    write_log(tmp_path, [fix_init(), SUCCESS], "returned")
+    agent_time.write_times(
+        tmp_path / "runner-temp" / "agent-fix-session" / agent_time.TIMES_NAME, 0, [1, 2], 3
+    )
+    monkeypatch.setattr(agent_time, name, made or raises)
+    status, printed = run(monkeypatch, capsys, ["pack"], SHA=sha)
+    assert status == 0, printed
+    record = record_of(tmp_path)
+    assert record["time"] is None
+    assert record["ended"] == "reported"
+    assert record["report"] == REPORT
+    assert "The session's time couldn't be made into a record, so none of it is recorded." in printed
+    assert "::error::" not in printed
+
+
+def test_a_flood_of_lines_notes_no_more_times_than_the_cap_and_the_log_is_copied_whole(
+    tmp_path: Path,
+) -> None:
+    import io
+    import threading
+
+    flood = b"\n" * (agent_time.TIMES_MAX + 5000) + b"the end\n"
+    arrived: list[float] = []
+    log = tmp_path / "log"
+    with log.open("wb") as sink:
+        agent_runner.drain(io.BytesIO(flood), sink, [], len(flood), threading.Event(), arrived)
+    assert len(arrived) == agent_time.TIMES_MAX
+    assert log.read_bytes() == flood

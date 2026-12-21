@@ -24,9 +24,11 @@ the sandbox is in `infra/agent_check.py`.
 - `clone` has the agent clone the repository at `SHA` into its home, with no token.
 - `install` runs the suites' installs as the agent.
 - `session` holds the key in a proxy on this side and runs Claude Code in the sandbox,
-  told the API is at the proxy, with its log written on this side.
+  told the API is at the proxy, with its log written on this side and the time each of
+  its lines arrived noted beside it.
 - `pack` stops whatever of the agent's is still running, records the report, how the
-  session ended and its set-up, and bundles the commits since `SHA`, for `push`.
+  session ended, its set-up and where its time went, as `infra/agent_time.py` reads it,
+  and bundles the commits since `SHA`, for `push`.
 
 Every command of the agent's is a transient systemd unit that `boxed` starts with `sudo
 systemd-run`: the machine read-only but the agent's home, no privilege to gain, and a
@@ -68,6 +70,7 @@ if str(HERE) not in sys.path:
 import agent_api
 import agent_fetch
 import agent_issue
+import agent_time
 from agent_issue import AgentIssueError
 from agent_rules import (
     BASE_BRANCH,
@@ -151,8 +154,9 @@ ENDED_NOTE = "ended"
 NOTED_LIMIT, NOTED_RETURNED, NOTED_FAULT = "limit", "returned", "fault"
 # The record `pack` writes for `push`, and how it says a session that started ended: Claude Code's last
 # result was a success carrying a report, the session's time was up while it ran, or anything else.
-# `skills_run` is which of the two skills the log shows ran.
-RECORD_FIELDS = ("report", "session", "ended", "skills_run")
+# `skills_run` is which of the two skills the log shows ran, and `time` where the session's time went, from
+# `agent_time.py`.
+RECORD_FIELDS = ("report", "session", "ended", "skills_run", "time")
 REPORTED, LIMIT, ERROR = "reported", "limit", "error"
 ENDINGS = (REPORTED, LIMIT, ERROR)
 WORK_OUT = "agent-fix-out"
@@ -160,9 +164,9 @@ BUNDLE_NAME = "work.bundle"
 REPORT_NAME = "report.json"
 BUNDLE_MAX_BYTES = 20 * 1024 * 1024
 SESSION_LOG_MAX_BYTES = 256 * 1024 * 1024
-# The session's own limit. The workflow's step stops at 55 minutes, and a test checks that this limit
+# The session's own limit. The workflow's step stops at 140 minutes, and a test checks that this limit
 # and the longest `boxed` can take past it fit inside the step with a minute to spare.
-SESSION_LIMIT_SECONDS = 50 * 60
+SESSION_LIMIT_SECONDS = 135 * 60
 # One unit's limit in the clone step and in the install step. A test adds up each step's units and
 # checks they fit the step's limit in the workflow with a minute to spare, so a unit that hangs is ended
 # here and said to have run out of time. On GitHub's runner the clone takes two seconds and the three
@@ -218,7 +222,9 @@ def init_fault(inits: list[Any]) -> str | None:
     return skills_fault(init.get("skills"))
 
 
-SESSION_TURNS = 150
+# The session's turns, in step with its time: the first build of a plan wrote 104 messages in 21 minutes.
+# A session out of turns ends in an error with no handoff, since the agent isn't told of the cap.
+SESSION_TURNS = 400
 # Without this, Claude Code tells the model to end each commit message with a trailer that holds an
 # address, which `push` refuses for its `@`.
 SETTINGS = {"includeCoAuthoredBy": False}
@@ -512,14 +518,26 @@ def joined(threads: Iterable[threading.Thread], seconds: float) -> bool:
     return not any(thread.is_alive() for thread in threads)
 
 
-def drain(source: BinaryIO, sink: BinaryIO | None, kept: list[bytes], cap: int, cut: threading.Event) -> None:
-    """Copy up to `cap` bytes to the sink, or keep them, and read the rest away so the writer never blocks."""
+def drain(
+    source: BinaryIO,
+    sink: BinaryIO | None,
+    kept: list[bytes],
+    cap: int,
+    cut: threading.Event,
+    arrived: list[float] | None = None,
+) -> None:
+    """Copy up to `cap` bytes to the sink, or keep them, and read the rest away so the writer never blocks.
+    With `arrived`, note there when each line copied came, on this side's monotonic clock, for no more than
+    `agent_time.TIMES_MAX` lines."""
     room = cap
     while chunk := source.read1(CHUNK):  # type: ignore[attr-defined]
         if len(chunk) > room:
             cut.set()
         take = chunk[:room]
         room -= len(take)
+        if arrived is not None and len(arrived) < agent_time.TIMES_MAX:
+            lines = min(take.count(b"\n"), agent_time.TIMES_MAX - len(arrived))
+            arrived.extend(itertools.repeat(time.monotonic(), lines))
         if take:
             if sink is None:
                 kept.append(take)
@@ -537,11 +555,13 @@ def boxed(
     stdin: bytes = b"",
     out_file: Path | None = None,
     out_max: int = OUTPUT_MAX_BYTES,
+    arrived: list[float] | None = None,
 ) -> Ended:
     """Run one command as the agent in the sandbox and wait for the unit to end, with nothing of it left.
 
     Standard output is kept, or written to `out_file`, up to `out_max` bytes; standard error up to a
-    megabyte. Whatever they hold is the agent's: quote it before printing it. When systemd's own limit
+    megabyte. Whatever they hold is the agent's: quote it before printing it. With `arrived`, the time each
+    line of standard output came is noted there, as `drain` says. When systemd's own limit
     doesn't end the unit, it is stopped by name, since this side has no right to signal `sudo`.
     """
     name = unit_name()
@@ -565,7 +585,7 @@ def boxed(
 
     threads = [
         threading.Thread(target=feed, daemon=True),
-        threading.Thread(target=drain, args=(unit.stdout, sink, out, out_max, cut), daemon=True),
+        threading.Thread(target=drain, args=(unit.stdout, sink, out, out_max, cut, arrived), daemon=True),
         threading.Thread(target=drain, args=(unit.stderr, None, err, OUTPUT_MAX_BYTES, lost), daemon=True),
     ]
     for thread in threads:
@@ -1259,9 +1279,12 @@ def session() -> bool:
     if not key or key != key.strip() or "\n" in key:
         raise AgentIssueError("ANTHROPIC_API_KEY isn't set to one line, so the agent can't be started.")
     log = session_dir() / SESSION_LOG
-    # On this side, where the agent can't write: how the unit ended, for `pack`.
+    # On this side, where the agent can't write: how the unit ended, and when each line of the log came,
+    # for `pack`.
     note = session_dir() / ENDED_NOTE
+    arrived: list[float] = []
     with agent_api.KeyProxy(key, (MODEL,), UPSTREAM) as proxy:
+        began = time.monotonic()
         try:
             ended = boxed(
                 [CLAUDE, *flags()],
@@ -1271,7 +1294,9 @@ def session() -> bool:
                 stdin=PROMPT.encode(),
                 out_file=log,
                 out_max=SESSION_LOG_MAX_BYTES,
+                arrived=arrived,
             )
+            note.write_text(NOTED_LIMIT if ended.ran_out else NOTED_RETURNED)
         except Exception:
             # Failing on this side isn't the time limit: with this note `pack` says an error, whatever the
             # log holds. An interrupt, which is how GitHub ends a step at its limit, isn't caught and
@@ -1279,10 +1304,18 @@ def session() -> bool:
             note.write_text(NOTED_FAULT)
             raise
         finally:
+            # The note is written and the proxy's lines are out before the times, which are written
+            # whatever ended the session, an interrupt among them, and never in its place. A copy, since a
+            # thread still reading the log could add to it.
             for line in proxy.lines:
                 print(quoted(line, "proxy"))
+            try:
+                agent_time.write_times(
+                    session_dir() / agent_time.TIMES_NAME, began, list(arrived), time.monotonic()
+                )
+            except Exception:
+                print("The times of the session's lines couldn't be written.")
     del key
-    note.write_text(NOTED_LIMIT if ended.ran_out else NOTED_RETURNED)
     shown("Claude Code", ended)
     found = session_log()
     # The number is formatted here, so nothing of the log's is printed.
@@ -1388,13 +1421,41 @@ def end_whats_left() -> None:
         time.sleep(0.5)
 
 
+def time_spent(log: SessionLog) -> dict[str, Any] | None:
+    """Where the session's time went, from its log, the times its step noted and the turns `log`'s last
+    result gives, printed for the step's log. None, said so, when there are no times or anything about
+    them fails: no fault here costs the work its record."""
+    try:
+        folder = agent_issue.runner_temp() / SESSION_DIR
+        times = agent_time.read_times(folder / agent_time.TIMES_NAME)
+        if times is None:
+            print("There is no record of when the session's lines arrived, so none of its time.")
+            return None
+        try:
+            data = (folder / SESSION_LOG).read_bytes()
+        except OSError:
+            data = b""
+        spent = agent_time.summary(data, *times, agent_time.turns_of(log.results))
+        if not agent_time.fits(spent):
+            raise ValueError("the summary doesn't fit")
+        lines = agent_time.shown(spent)
+    except Exception:
+        # The fault's own words could hold the session's text, so none of them are printed.
+        print("The session's time couldn't be made into a record, so none of it is recorded.")
+        return None
+    for line in lines:
+        print(line)
+    return spent
+
+
 def pack() -> None:
     """End whatever of the agent's is still running, then record the report, how the session ended and
     its set-up, and bundle what the agent committed, for `push`.
 
-    The record is `{"report", "session", "ended", "skills_run"}`. All four are null when the agent never
-    started, which includes a log with no session to read, and none of `session`, `ended` and
-    `skills_run` is null otherwise. A report is kept only when the session ended `reported`. The record
+    The record is `{"report", "session", "ended", "skills_run", "time"}`. All five are null when the agent
+    never started, which includes a log with no session to read, and none of `session`, `ended` and
+    `skills_run` is null otherwise. `time` is null too when the session's step left no times that can be
+    read. A report is kept only when the session ended `reported`. The record
     is written last, so one is never there without the bundle it speaks of: when something of the
     agent's won't end, or its commits can't be counted or bundled, this raises and writes no record.
     """
@@ -1439,7 +1500,8 @@ def pack() -> None:
         )
     ran = log.skills_run
     print(f"Of the two skills, the session's log shows {listed(ran) or 'neither'} ran.")
-    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, (report, session, ended, ran), strict=True))))
+    spent = time_spent(log)
+    record.write_text(json.dumps(dict(zip(RECORD_FIELDS, (report, session, ended, ran, spent), strict=True))))
     print(f"Packed {agent_issue.counted(count, 'commit')} and the agent's report.")
 
 
