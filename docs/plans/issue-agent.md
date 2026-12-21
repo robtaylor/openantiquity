@@ -37,6 +37,7 @@ A bug or an enhancement raised on GitHub is looked at by an agent once a maintai
 - WS5 The session's tools, the review and plan before code: in flight. It was designed on 2026-12-18, and the owner approved the design on 2026-12-19, as pull request 117. Decisions 0060 and 0061 are accepted, and the spike is resolved. Its first four questions passed on 2026-12-19, on the laptop and in a trial on GitHub's runner. The second step, the session's tools and prompt, the third, what the run says, and the fourth, plan before code, were built on 2026-12-19. Of step 5, the check's session with the new tools was built on 2026-12-20 and passed on GitHub's runner that day, in run 50562765239. The owner chose that day to go to real runs with no trial of the job's later steps. A fix run on issue 88 simplified and reviewed its work and opened pull request 130, and plan runs on issues 30 and 27 opened pull requests 128 and 129, each as the machine account. Two exit criteria are open: a build run once a maintainer lands one of those plans, and CI's result on an agent's second push. Fix runs on issues 88 and 27 on 2026-12-18 opened pull requests 115 and 116 as the machine account. Neither had been simplified or reviewed, and the run on issue 27, an enhancement, wrote code with no plan PR first. The owner had both closed unmerged, to have WS5 before the flow is run again.
 - WS6 Reading the web: in flight. It was designed on 2026-12-20, after the owner asked for it that day. Decision 0062 is proposed. Its spike was resolved that day: the fix run's fetcher can be built as designed, and the look run's `WebFetch` goes behind Smokescreen too. The owner approved the design that day, as pull request 126. Step 2, the front, was built that day. The first half of step 3 was built that day too: the tools' install, the fetcher's two services and the check's trial of them, which passed on GitHub's runner. No session is given a fetcher yet: that is step 3's second half.
 - WS7 A landed plan starts its build, and the flow rebases an agent's pull request: in progress. The owner approved its design on 2026-12-21. Decision 0064 is proposed. `doctool.py renumber`, its first step, is on `main` and proposed to `claude-project-discipline`, and the rest is not on `main`. The owner landed pull request 128 by hand on 2026-12-21, so the flow's rebase waits for the next agent's pull request that conflicts with `main`.
+- WS8 A longer session, and a record of where its time went: proposed. Decision 0066 is proposed, and nothing is built. The first build of a landed plan, for issue 30, ended unfinished after 21 minutes of its 50.
 
 ## What the review of 2026-12-06 changed
 
@@ -391,6 +392,23 @@ It builds on WS5: the dispatched build run is WS5's build run, started another w
 - A push to `main` that lands no plan dispatches nothing, and an agent pull request that is only behind `main` is left alone. Seen on the runs of the new workflow that follow the code PR's landing.
 - `agent:fix` on an issue whose plan has landed still starts a build run with the issue's text in its brief. Held by tests, until a real run shows it.
 - [x] `doctool.py renumber` is proposed to `claude-project-discipline`. Met on 2026-12-21, as that repository's pull request 4.
+
+### WS8 — A longer session, and a record of where its time went
+
+**Status:** Proposed. [Decision 0066](../architecture/decisions/0066-a-fix-run-s-session-has-two-hours-and-its-record-says-where-the-time-went.md) records the design and is proposed. Nothing is built.
+
+The first build of a landed plan, for issue 30 on 2026-12-21, ended after 21 minutes of its 50 with one workstream of six built and neither skill run. Its report said the deadline came first, and nothing kept shows how the time was spent. Decision 0066 has the reasons for each choice below.
+
+1. **The limits.** `DEADLINE_MINUTES` becomes 120, `SESSION_LIMIT_SECONDS` 135 minutes and `REQUESTS_MAX` 1,600. The session's step in `agent-fix.yml` and the job's limit follow by the sums the tests already hold. The tests that pin the numbers change first.
+2. **The comment's words.** A comment on unfinished work says the agent stopped before it finished, and names the deadline or the limit only when the runner's record shows it. This one is a fault in today's words and can land ahead of the rest.
+3. **Where the time went.** The runner notes when each line of the session's log arrives. `pack` writes the session's length, the time inside tool calls and the ten longest tool calls to the step's log and to the record, each as a length, a tool's name and one word from a fixed list. `push` holds the new part of the record to its shape, as it does the rest. Tests first, with a recorded log as the fixture.
+4. **The area doc.** "The fix run", "Packing the work" and "The comment on a fix" say what was built, and the list of what a steered session can spend takes the new numbers. Once Decision 0066 is accepted, the Status line of Decision 0059 names it for point 11.
+
+**Exit criteria:**
+
+- Decision 0066 is approved, and accepted once the code is on `main` and the next criterion has been seen.
+- A fix run on `main`'s new limits ends, and its step's log and its record show the session's length, the time inside tool calls and its longest tool calls. Its comment's opening matches how the session ended.
+- The tests that add up the limits of a step's units still hold each sum inside the step's limit.
 
 ## Follow-ups, not built
 
