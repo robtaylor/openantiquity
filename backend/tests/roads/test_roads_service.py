@@ -19,7 +19,10 @@ def segment(db: Session, source: Source, external_id: str, name: str, certainty:
         geom=LineString([(x, 51.0), (x + 0.1, 51.0)]),
         external_id=external_id,
         category="monument",
-        raw={"name": name if not name.startswith("Roman road segment") else None, "segmentCertainty": certainty},
+        raw={
+            "name": name if not name.startswith("Roman road segment") else None,
+            "segmentCertainty": certainty,
+        },
     )
 
 
@@ -44,7 +47,11 @@ def test_segments_with_one_name_make_one_road_and_an_unnamed_one_stands_alone(db
     assert watling.certainties == ["Conjectured", "Hypothetical"]
     assert by_name["Roman road segment 3"].segment_count == 1
     members = {(m.road_id, m.record_id) for m in db.scalars(select(RoadSegment))}
-    assert members == {(watling.id, first.id), (watling.id, second.id), (by_name["Roman road segment 3"].id, lone.id)}
+    assert members == {
+        (watling.id, first.id),
+        (watling.id, second.id),
+        (by_name["Roman road segment 3"].id, lone.id),
+    }
     assert watling.key != by_name["Roman road segment 3"].key
 
 

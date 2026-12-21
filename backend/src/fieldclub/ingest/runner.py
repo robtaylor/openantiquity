@@ -81,7 +81,7 @@ from fieldclub.ingest.errors import (
 from fieldclub.models import IngestRun, Record, Source
 from fieldclub.models.common import SRID
 from fieldclub.schemas import common
-from fieldclub.services import record_tiles
+from fieldclub.services import record_tiles, roads
 from fieldclub.vocab import IngestStatus, Period, RecordCategory
 
 logger = logging.getLogger(__name__)
@@ -468,6 +468,8 @@ def _finish(
     db.execute(update(Source).where(Source.key == source_key).values(**values))
     # Low-zoom record tiles read stored counts. A failed run may have committed batches, so always.
     record_tiles.refresh_counts(db, source_key)
+    if source_key in roads.ROAD_SOURCE_KEYS:
+        roads.refresh_roads(db, source_key)
     db.commit()
 
 

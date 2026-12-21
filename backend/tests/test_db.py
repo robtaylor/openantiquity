@@ -45,6 +45,8 @@ EXPECTED_TABLES = {
     "sources",
     "records",
     "record_cell_counts",
+    "roads",
+    "road_segments",
     "ingest_runs",
     "refresh_runs",
     "places",
@@ -642,6 +644,7 @@ def test_geometry_columns_are_wgs84(database: Engine) -> None:
         ("places", "geom"): (4326, "POINT"),
         ("records", "centroid"): (4326, "POINT"),
         ("records", "geom"): (4326, "GEOMETRY"),
+        ("roads", "geom"): (4326, "GEOMETRY"),
         ("shape_suggestions", "outline_mid"): (4326, "GEOMETRY"),
         ("square_surveys", "geom"): (4326, "POLYGON"),
     }

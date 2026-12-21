@@ -32,7 +32,17 @@ from fieldclub.models.people import (
     User,
     UserSession,
 )
-from fieldclub.models.records import AdminArea, IngestRun, Place, Record, RecordCellCount, RefreshRun, Source
+from fieldclub.models.records import (
+    AdminArea,
+    IngestRun,
+    Place,
+    Record,
+    RecordCellCount,
+    RefreshRun,
+    Road,
+    RoadSegment,
+    Source,
+)
 
 __all__ = [
     "Activity",
@@ -62,6 +72,8 @@ __all__ = [
     "ReleasedHandle",
     "Report",
     "ReputationEvent",
+    "Road",
+    "RoadSegment",
     "ShapeSuggestion",
     "Source",
     "SquareSurvey",

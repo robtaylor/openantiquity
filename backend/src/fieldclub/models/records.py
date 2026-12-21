@@ -145,6 +145,39 @@ class RecordCellCount(Base):
     count: Mapped[int] = mapped_column(Integer)
 
 
+class Road(Base):
+    """A road: the segments of one source that share a name. Derived, never edited.
+
+    Rebuilt from `records` by `services.roads.refresh_roads` after each ingest
+    of a road source. `key` is the source and the name (or, for a segment with
+    no name, the segment), so a road keeps its id across a re-ingest.
+    """
+
+    __tablename__ = "roads"
+    __table_args__ = (CheckConstraint("segment_count > 0", name="has_segments"),)
+
+    id: Mapped[IdPk]
+    created_at: Mapped[CreatedAt]
+    source_key: Mapped[str] = mapped_column(Text, ForeignKey("sources.key", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(Text, unique=True)
+    name: Mapped[str] = mapped_column(Text)
+    segment_count: Mapped[int] = mapped_column(Integer)
+    # The distinct `segmentCertainty` values of its segments, sorted.
+    certainties: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # The union of the segments' lines.
+    geom: Mapped[WKBElement] = mapped_column(any_geometry())
+
+
+class RoadSegment(Base):
+    """Says a record is a segment of a road. A record is a segment of at most one."""
+
+    __tablename__ = "road_segments"
+
+    created_at: Mapped[CreatedAt]
+    record_id: Mapped[int] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), primary_key=True)
+    road_id: Mapped[int] = mapped_column(ForeignKey("roads.id", ondelete="CASCADE"), index=True)
+
+
 class IngestRun(Base):
     __tablename__ = "ingest_runs"
     __table_args__ = (enum_check("status", IngestStatus),)
@@ -217,4 +250,4 @@ class AdminArea(Base):
     geom: Mapped[WKBElement] = mapped_column(multipolygon())
 
 
-__all__ = ["AdminArea", "IngestRun", "Place", "Record", "RecordCellCount", "Source"]
+__all__ = ["AdminArea", "IngestRun", "Place", "Record", "RecordCellCount", "Road", "RoadSegment", "Source"]
