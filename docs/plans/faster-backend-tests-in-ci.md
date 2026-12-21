@@ -37,15 +37,15 @@ The job's "Stop containers" step prints the database's log: 606 of the job's 1,4
 
 ## Where things stand (2026-12-21)
 
-- WS1: built, on pull request 140. Its three runs in CI took the pytest step from about 18 minutes to 9 min 43 s, 6 min 39 s and 7 min 38 s, and passed the same tests. Every exit criterion is met.
-- WS2: built, on the same pull request. Its second run printed no `ERROR` line where `main` printed 155.
+- WS1: on `main`, as pull request 140. Its three runs in CI took the pytest step from about 18 minutes to 9 min 43 s, 6 min 39 s and 7 min 38 s, and passed the same tests. Every exit criterion is met.
+- WS2: on `main`, in the same pull request. Its second run printed no `ERROR` line where `main` printed 155.
 - WS3 and WS4: not started. WS1's numbers are in, and whether either is still worth building is not decided.
 
 ## Workstreams
 
 ### WS1 — Run the tests on every core
 
-**Status:** Built, on pull request 140 (2026-12-21). On the laptop, on four processes, the whole suite took about seven minutes. Its three exit criteria are met.
+**Status:** On `main` since 2026-12-21, as pull request 140. On the laptop, on four processes, the whole suite took about seven minutes. Its three exit criteria are met.
 
 The build added two things the plan didn't name. A `--dist` given on the command line that would split the leak tests' group is refused. And a worker hands the documents it read outside any test to the process that started it, since a worker's own exit status reaches nobody. The scheduling script's tests also moved to a clock of their own, after one failed on a busy machine.
 
@@ -70,7 +70,7 @@ Anything else that turns out to share state between processes is fixed where it 
 
 ### WS2 — Quiet the database's log
 
-**Status:** Built, on the same pull request as WS1 (2026-12-21). Its exit criterion is met.
+**Status:** On `main` since 2026-12-21, in the same pull request as WS1. Its exit criterion is met.
 
 The test session sets `log_min_messages` to `fatal` on the database it creates. A refusal the tests provoke is then not logged, and a crash still is. The setting belongs to the test database alone, so the development database on the same server logs as before, and CI and the laptop get the same quiet from one line.
 
@@ -110,7 +110,7 @@ On four processes those tests are about a minute of the job, and a gate is one m
 
 When all of these are true, this plan closes:
 
-- [ ] WS1 and WS2 are on `main` and their exit criteria met.
+- [x] WS1 and WS2 are on `main` and their exit criteria met. Met on 2026-12-21, when pull request 140 landed.
 - [ ] WS3 and WS4 are each built or dropped.
 
 ## References

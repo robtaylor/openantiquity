@@ -1,6 +1,6 @@
 # Plan — A coarse first look at the terrain: tiles made ahead for zooms 7 to 12, shown under the sharp ones
 
-**Status:** Active. The owner approved it on 2026-12-21. The map's coarse layer is built and on a pull request. No tile has been made ahead yet.
+**Status:** Active. The owner approved it on 2026-12-21. The coarse tiles for England are made, in all six styles, and the map's coarse layer is live. On the live site a coarse tile often waits behind the sharp ones being drawn, and WS6, proposed, is about that. Keeping the tiles made, their weight and the heights for 3D are not started.
 
 ## Goal
 
@@ -22,15 +22,26 @@ Wherever the map opens in England, coarse terrain is on the screen within about 
 
 ## Where things stand (2026-12-21)
 
-- WS1: not started.
-- WS2: built, on a pull request. Its exit criteria wait for CI, for WS1's tiles and for the owner's look at a preview.
+- WS1: done. A run on Fly made the tiles on 2026-12-21, and twenty of them answered from the cache on the live site.
+- WS2: on `main` and live, as pull request 143. Its browser test passes in CI. Its one-second criterion is not met: four of six coarse tiles measured on the live site arrived after 1.6 to 4.0 s.
 - WS3 to WS5: not started.
+- WS6: proposed, for the wait WS2's measurement found. It waits for the owner's word.
 
 ## Workstreams
 
 ### WS1 — Make the coarse tiles once, by hand, and measure
 
-**Status:** Not started.
+**Status:** Done on 2026-12-21. Both exit criteria are met.
+
+The run was one machine on Fly in the web app's organisation, of the web app's image, with four dedicated cores and 8 GB, started by hand for the run and removed when it ended. It ran `warm` three times with eight tiles in hand at once, and nothing failed:
+
+| Step | Tiles | Time |
+|---|---|---|
+| England at zooms 7 to 12, the opening style and the heights | 14,893 map tiles, each a picture and a height tile | about 40 min |
+| The opening view at zooms 13 to 16, the opening style | 277 map tiles | 38 s |
+| England at zooms 7 to 12, the other five styles | 14,893 map tiles, five pictures each | 1 h 04 min |
+
+That is about 89,000 pictures and 15,000 height tiles. The bytes stored were not read from the store. The twenty tiles of the first exit criterion weighed 73 to 417 kB, 173 kB on average, which puts the pictures at something like 15 GB. A coarse tile nobody had made took 0.7 to 1.5 s on the live site before the run. `warm` needed no change.
 
 Run `fieldclub-terrain warm` over England at zooms 7 to 12 on a machine of the web app's image on Fly, started for the run and gone after it. The opening style and the heights first, then the other five styles. The same run makes the opening view's sharp tiles. `warm` gains what the run shows it needs, such as skipping the heights or a count of tiles already cached.
 
@@ -42,12 +53,12 @@ Run `fieldclub-terrain warm` over England at zooms 7 to 12 on a machine of the w
 
 **Exit criteria:**
 
-- [ ] Twenty coarse tiles at places nobody has opened, across the six styles, answer from the cache on the live site: their `Server-Timing` holds a `cache` step and no `read`.
-- [ ] The run's numbers are in this plan.
+- [x] Twenty coarse tiles at places nobody has opened, across the six styles, answer from the cache on the live site: their `Server-Timing` holds a `cache` step and no `draw`. Met on 2026-12-21. All twenty held `wait`, `select`, `cache` and `other` and nothing else. The first byte came after 0.23 to 0.39 s for sixteen of them, and after 0.56, 0.93 and 1.14 s for the rest. The criterion said no `read` when it was written. A coarse tile has no `read` step either way, and `draw` is what a tile made on demand shows.
+- [x] The run's numbers are in this plan. Met on 2026-12-21, in the table above.
 
 ### WS2 — The coarse layer in the map
 
-**Status:** Built, on a pull request (2026-12-21). It is seen on the live site once WS1 has run.
+**Status:** On `main` and live since 2026-12-21, as pull request 143. Its second exit criterion is not met: on the live site a coarse tile often waits behind the sharp ones being drawn, and WS6 is about that.
 
 The build departed from the text below in five ways. A view has no opacity of its own, so the layer follows its view's visibility alone. Only the views this site draws have the layer, told by their tile addresses, since other publishers' raster views would only be asked for more tiles. The layer's tile addresses end `#coarse`, so that a refusal of one of them isn't said to leave the view blank. The layer is shown from zoom 12.5 and not 13, because MapLibre rounds a raster source's zoom and the view asks for its zoom-13 tiles from there. And the layer's source is declared before its view's: MapLibre has at most sixteen image tiles on their way at once, and a desktop screen's sharp tiles alone can fill that, which left the coarse tiles waiting behind them in the browser test.
 
@@ -63,13 +74,13 @@ For each raster view, a second source on the same tile addresses with its highes
 
 **Exit criteria:**
 
-- [ ] The browser test passes in CI.
-- [ ] On the live site, at three places nobody has opened, at zoom 14, coarse terrain is painted within a second of the map's first tile request. Seen in a browser, with the times recorded here.
-- [ ] The owner has looked at the change from coarse to sharp on a preview and is content with how it reads.
+- [x] The browser test passes in CI. Met on 2026-12-21, on pull request 143, at both screen sizes.
+- [ ] On the live site, at three places nobody has opened, at zoom 14, coarse terrain is painted within a second of the map's first tile request. Seen in a browser, with the times recorded here. Not met on 2026-12-21. In Chrome on the laptop, at three such places, the six coarse tiles asked for had arrived 0.18, 0.84, 1.59, 2.61, 3.98 and 3.98 s after the first tile request, and the last sharp tile after 2.8 to 5.1 s. Every one was read from the cache, in 59 to 374 ms. The four late ones had waited 1.1 to 3.1 s for a thread first.
+- [ ] The owner has looked at the change from coarse to sharp on a preview and is content with how it reads. The owner looked on the live site on 2026-12-21 and found it much faster. How the change from coarse to sharp reads has not been asked.
 
 ### WS3 — Keep the coarse tiles made
 
-**Status:** Not started. Waits on WS1's numbers.
+**Status:** Not started. WS1's numbers are in.
 
 Something has to run WS1 again when a tile's version changes, and before 180 days are up. WS1 says how long a run is, which decides between a step of the deploy, a scheduled machine, and a note in the owner's actions to run it by hand.
 
@@ -96,6 +107,27 @@ Find out, in a browser against a preview, whether the map's 3D terrain uses a co
 **Exit criteria:**
 
 - [ ] The answer is in this plan, with either a workstream to build it or the reason not to.
+
+### WS6 — A tile already made doesn't wait behind one being drawn
+
+**Status:** Proposed on 2026-12-21. It waits for the owner's word.
+
+A machine draws at most four tiles at once, and every tile request takes one of those four threads before the cache is looked in. A screen of sharp tiles nobody has opened holds each thread for a second or more, so a coarse tile that takes 59 to 374 ms to read waits behind them: 1.1 to 3.1 s at four of the six measured for WS2.
+
+Two ways, the first the smaller:
+
+- tiles below `fine_minzoom` get a few threads of their own. Those are the tiles WS1 makes and WS3 keeps made, so they are nearly always a read
+- every tile's look in the cache runs on threads of its own, and only a tile that isn't there takes a drawing thread. A sharp tile opened before gains too. It changes more of the drawing path
+
+**Deliverables:**
+
+- the change, with tests that a made tile is answered while every drawing thread is held
+- its times before it lands, measured on a preview as the cold path's were
+- `docs/architecture/terrain.md` says which threads a tile takes
+
+**Exit criteria:**
+
+- [ ] WS2's second exit criterion is met on the live site.
 
 ## What this plan leaves alone
 
