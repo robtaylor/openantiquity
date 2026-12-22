@@ -11,6 +11,7 @@ Reuse class and mode follow [Decision 0004](../architecture/decisions/0004-field
 | Source | Publisher | Coverage | Licence | Reuse | Mode | Records |
 |---|---|---|---|---|---|---|
 | National Heritage List for England | Historic England | England | OGL v3.0 | open | bulk | 379,685 listed; 20,006 scheduled |
+| List entries' descriptions, addresses, types and periods, sent as an extract | Historic England | England | Not stated with the files | to confirm | none until confirmed | 379,635 in the listed buildings' files; 21,849 in the others |
 | Open Data Hub download API | Historic England | England | OGL v3.0 | open | bulk | 17 datasets |
 | Aerial Investigation and Mapping data | Historic England | England, partial | OGL v3.0 | open | bulk | 498,295 |
 | Conservation Areas, Heritage at Risk, HER boundaries, Research Spatial Reports, de-designated sites, London APAs, Turning the Plough 2 | Historic England | England | OGL v3.0 | open | bulk | 8,749; 4,989; 83; 13,543; 2,733; 981; 2,030 |
@@ -85,6 +86,42 @@ The official designation register as a public ArcGIS service, in eleven layers.
 - Layer 3 held 379,685 polygons, but only 10,080 had `area_ha` above zero. The other 369,605 had it null and were about 2.5 m triangles around the point. Historic England's field notes said polygons existed only for buildings listed or substantively amended since 4 April 2011.
 - `dataLastEditDate` was 2026-11-10 06:53 UTC, so the service refreshed daily. No OGC API endpoint existed ("Invalid URL").
 - Suggested use: draw points for every listed building and polygons only where `area_ha IS NOT NULL`. Key records on `ListEntry`.
+
+## List entries' words, sent as an extract
+
+Two archives that Historic England sent on 2026-12-22, after the owner's letter of 2026-12-19 asked for a list entry's statutory address and description as data. They came as links to a file transfer, with no covering message and no statement of terms. Nothing from them is stored or shown, and they are in no repository. [Owner actions](../plans/owner-actions.md), WS6, has the letter and the question about terms that followed.
+
+| | |
+|---|---|
+| Access | Two zip archives, sent on request. No public address |
+| Read on 2026-12-22 | Yes. Each file was read whole from its archive by a streaming parser on the owner's machine, and every figure below is a count from that read |
+| Format and CRS | XML in the MIDAS Heritage schema, `http://www.heritage-standards.org/midas/schema/1.0`. Each file is titled "Unified Designation System data in MIDAS XML format". Coordinates are in EPSG:27700 |
+| Size | 1.70 GB in 47 files of listed buildings, one for each county or district. 129 MB in five more: scheduled monuments, parks and gardens, battlefields, protected wrecks and World Heritage Sites |
+| Extract dates | Listed buildings 21 and 23 October 2026. World Heritage Sites 15 October 2026. The other four files 20 November 2026 |
+| Licence | Not stated. Each file's header gives the copyright as Historic England and the source as the National Record of the Historic Environment, and names no licence. A list entry's own page says its text is under the Open Government Licence v3.0 except where otherwise stated |
+| Reuse class | To confirm with Historic England |
+| Suggested mode | None until the terms are confirmed. Then bulk, joined to the National Heritage List layers on the list entry number |
+
+| File | Records | With a description | Median description, characters |
+|---|---|---|---|
+| Listed buildings, 47 files | 379,635 | 379,635 | about 900 in a typical county's file |
+| Scheduled monuments | 20,006 | 20,005 | 1,133 |
+| Parks and gardens | 1,721 | 1,721 | 10,949 |
+| Protected wrecks | 57 | 57 | 3,227 |
+| Battlefields | 47 | 47 | 2,231 |
+| World Heritage Sites | 18 | 0 | none |
+
+- Each record is keyed on its list entry number, the `ListEntry` of the open data layers, written as an identifier of type "System Uid" in the namespace `UDS`.
+- A record has its name, its description as plain text with line breaks, the designation's kind, grade and date, the names of its parish and authority, one or more grid references and a point. The descriptions come to about 454 million characters for the listed buildings and 55 million for the rest.
+- A record also has what the open data has never had: monument types from Historic England's thesaurus, in the namespace `EH_TMT2`, each with a period given as a first and last date and a phrase such as "Bronze Age construction", and the materials. The scheduled monuments carry 63,865 type terms, 1,270 of them distinct. The commonest are EARTHWORK with 10,855, BOWL BARROW with 5,692 and SUB SURFACE DEPOSIT with 5,053. The listed buildings carry 1,017,253 type terms and 1,180,847 materials, and HOUSE leads with 231,236.
+- Addresses are there for buildings: 397,186 street lines across the 379,635 records. Postcodes are on about 19,000. Of the scheduled monuments 312 have an address.
+- The geometry is a point. Every scheduled monument's shape is labelled a polygon and holds one pair of coordinates. The outlines stay with the open data layers.
+- The entry numbers were compared with the National Heritage List records in the development database on 2026-12-22. Every scheduled monument, park and garden, battlefield and wreck held is in the extract, and the extract has none besides. Of the 379,685 listed buildings held, 379,490 are in the extract and 195 aren't, and seven of the extract's listed buildings aren't held.
+- The two archives hold 401,484 records of 401,346 entries. The listed buildings' files hold 94 records of another kind, 79 schedulings, 14 parks and gardens and one battlefield, and each repeats a record in the other files. Another 44 listed buildings are in those files twice.
+- A type's two dates are whole years, negative before the common era. About one in ten is empty.
+- Among the scheduled monuments' descriptions, 2,998 begin with a notice that the record was generated from an old county number scheduling record, and 1,496 with a notice of a minor enhancement. A line reading "MAP EXTRACT" and a sentence about a map follow the description in 13,961. Whatever prepares the text for loading has to decide what to do with each.
+- There are no photographs, and no description for a World Heritage Site.
+- Each file's header names a member of Historic England's staff as the publisher's contact, with an email address. Nothing reads the header, and nothing in it is to be stored or shown.
 
 ## Open Data Hub bulk download API
 

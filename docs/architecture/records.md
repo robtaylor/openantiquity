@@ -255,6 +255,7 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 
 | Part | Gap | Tracking |
 |---|---|---|
+| A list entry's words on a record, in [Decision 0067](decisions/0067-a-list-entry-s-words-are-stored-once-keyed-on-its-number-from-the-extract-historic-england-sent.md), proposed | A record from the National Heritage List has no description, address, monument type or period. Historic England sent them as an extract on 2026-12-22 without stating its terms, and nothing is built or loaded | [Plan: a list entry's own words](../plans/a-list-entry-s-own-words.md) |
 | Dates on a record's page | Written in the browser's own time zone, so a date can differ by a day between readers | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | The zoom of single records and the precision of a square | `/meta`'s `limits.records` serves `FEATURES_FROM_ZOOM` and `SQUARE_PRECISION_M`, and the interface still holds `RECORD_FEATURES_FROM_ZOOM` and `SQUARE_PRECISION_M` as copies until the deploy after | [Plan: interface leftovers](../plans/interface-leftovers.md) |
 | A new live-source host | Must be added to `data/live_sources.json` and shown before the interface can ask it, because the Content-Security-Policy is built from it | [Plan: interface leftovers](../plans/interface-leftovers.md) |
@@ -271,3 +272,4 @@ The backend's tests are in `backend/tests/records/`: the service and routes, til
 - [Decision 0011 — The Wikidata cross-walk is stored but kept off the map](decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.md)
 - [Decision 0036 — The map puts findings first, and record counts are a choice](decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.md)
 - [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 18 and 29 to 31
+- [Decision 0067 — A list entry's words are stored once, keyed on its number, from the extract Historic England sent](decisions/0067-a-list-entry-s-words-are-stored-once-keyed-on-its-number-from-the-extract-historic-england-sent.md), proposed

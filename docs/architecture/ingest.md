@@ -302,6 +302,7 @@ The runner, base, registry, CLI, loader base and lock tests are in `backend/test
 
 | Part | Gap | Tracking |
 |---|---|---|
+| A loader for list entries' words, in [Decision 0067](decisions/0067-a-list-entry-s-words-are-stored-once-keyed-on-its-number-from-the-extract-historic-england-sent.md), proposed | No loader reads a file that was supplied by hand, and no table holds a list entry's description, address, types or periods | [Plan: a list entry's own words](../plans/a-list-entry-s-own-words.md) |
 | The LERC abort | The import order stays until a pyogrio release carries the fix. The newest, 0.13.0, doesn't | [geopandas/pyogrio#705](https://github.com/geopandas/pyogrio/issues/705). When a later release is out, raise the pin and run the abort without the order |
 | A WFS source | `adapters/wfs.py` is built and tested, and no connector uses it | Not planned |
 
@@ -313,3 +314,4 @@ The runner, base, registry, CLI, loader base and lock tests are in `backend/test
 - [Decision 0043 — A download removes the copy it replaces before it fetches, and its partial file when the disk fills](decisions/0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.md)
 - [Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind](decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.md)
 - [Decision 0047 — The build contract's choices that no other record explains are kept as one record, a point for each](decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.md), points 12 and 28 to 33
+- [Decision 0067 — A list entry's words are stored once, keyed on its number, from the extract Historic England sent](decisions/0067-a-list-entry-s-words-are-stored-once-keyed-on-its-number-from-the-extract-historic-england-sent.md), proposed
