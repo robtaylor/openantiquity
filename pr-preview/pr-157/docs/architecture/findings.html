@@ -1,0 +1,617 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Findings - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="findings"><a class="header" href="#findings">Findings</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>A finding is something a member has marked on the map as a possible earthwork: a place, a feature class, a period, a level of protection and a step on the confidence ladder. The backend’s code is <code>api/findings.py</code>, <code>api/markings.py</code>, <code>services/findings.py</code> and <code>schemas/findings.py</code>, with the shape services named under <a href="#shapes">Shapes</a>. The neighbours hold the rest. The ladder, second looks and the review queue are in <a href="confidence.html">Confidence</a>. What each reader is sent about where a finding is, beyond its shape, is in <a href="sensitivity.html">Location sensitivity</a>. Evidence, comments, the timeline and downloads are in <a href="evidence-and-discussion.html">Evidence and discussion</a>, and the map itself is in <a href="map.html">The map</a>. Marking a finding in the interface, the findings data the interface’s features share and Explore are in <a href="marking-and-explore.html">Marking and Explore</a>.</p>
+<h2 id="what-a-finding-is-made-of"><a class="header" href="#what-a-finding-is-made-of">What a finding is made of</a></h2>
+<p>A finding is one <code>findings</code> row (<code>models/findings.py</code>). <a href="data-model.html">Data model</a> lists the columns and their types. This table says what each holds. The shape’s columns are under <a href="#what-is-stored">What is stored</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Column</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>public_id</code></td><td>The id in every address, such as <code>/f/&lt;id&gt;</code>. <code>ids.insert_with_public_id</code> makes it and inserts again on a clash. An id in a request is normalised first (<code>findings.normalise_public_id</code>), and one that can’t be an id is 404 <code>finding_not_found</code></td></tr>
+<tr><td><code>author_id</code></td><td>The finder, who is the credit and never changes</td></tr>
+<tr><td><code>keeper_id</code>, <code>keeping_offered_to</code>, <code>keeping_offered_at</code></td><td>Who keeps the marking and may change it, and the one standing offer of it. See <a href="#keeping-and-suggestions">Keeping and suggestions</a></td></tr>
+<tr><td><code>title</code></td><td>1 to 120 characters (<code>schemas.findings.TITLE_MAX</code>). Without one sent, <code>findings.suggested_title</code>: the class’s label and the 1 km square of the anchor, spaced as the interface writes a square, such as “Enclosure in SU 10 69” or “Moat in J 33 74”. A point on neither grid gets the label alone</td></tr>
+<tr><td><code>title_public</code></td><td>The title with every position written in it replaced, written on every save. A search by someone who doesn’t see the finding exactly matches this column (<a href="sensitivity.html">Location sensitivity</a>)</td></tr>
+<tr><td><code>description</code></td><td>The finder’s note, up to 5,000 characters (<code>TEXT_MAX</code>), or null</td></tr>
+<tr><td><code>feature_class</code></td><td>The finder’s class, one of <code>vocab.FeatureClass</code>. A stored class this version has no name for is read as <code>unknown</code> (<a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035</a>)</td></tr>
+<tr><td><code>period</code></td><td>One of <code>vocab.Period</code>, <code>unknown</code> unless the finder says otherwise</td></tr>
+<tr><td><code>location</code></td><td>The anchor, the one point everything that places a finding by a point uses. See <a href="#the-anchor">The anchor</a></td></tr>
+<tr><td><code>location_derived</code></td><td>True when the server chose the anchor from the shape, false once someone places a point. See <a href="#the-anchor">The anchor</a></td></tr>
+<tr><td><code>location_public</code>, <code>grid_ref</code>, <code>nation</code></td><td>Kept in step with the anchor. <code>location_public</code> is the anchor for an open finding and the centre of its 1 km square otherwise. <code>grid_ref</code> is the anchor’s 10 m reference, null off both grids. Listeners on the model write the first two on every save</td></tr>
+<tr><td><code>sensitivity</code></td><td><code>open</code> or <code>protected</code>. A new finding starts at the higher of its class’s level and the level asked for, and below the class’s level only for a moderator (<code>sensitivity.starting_sensitivity</code>). A change to a more sensitive class raises it and never lowers it. The rest is in <a href="sensitivity.html">Location sensitivity</a></td></tr>
+<tr><td><code>view_state</code></td><td>What the finder was looking at: <code>layer</code>, <code>zoom</code>, <code>bearing</code>, <code>pitch</code>, <code>sun_azimuth</code>, <code>sun_altitude</code> and <code>exaggeration</code>, each bounded, and no other key (<code>schemas.findings.ViewState</code>). The finding’s page opens on it. A reader who doesn’t see the finding exactly gets it without <code>zoom</code> (<code>sensitivity.visible_view_state</code>)</td></tr>
+<tr><td><code>community_class</code>, <code>tier</code>, <code>state</code>, <code>state_reason</code>, <code>confidence</code>, <code>assessment</code>, <code>open_steps</code>, <code>answers_to_next</code>, <code>tier_changed_at</code></td><td>The assessment, written together by <code>findings.reassess</code>. See <a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>observation_count</code>, <code>evidence_count</code>, <code>comment_count</code>, <code>mention_count</code></td><td>Counts kept on the row for lists. <code>reassess</code> writes the first two, leaving out the finder’s own answer. Adding and removing comments and mentions move the others</td></tr>
+<tr><td><code>hidden_at</code></td><td>Set while a moderator hides the finding. Only its finder and moderators then see it (<code>findings.may_see_hidden</code>). See <a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>client_ref</code></td><td>The browser’s own name for the draft the finding was saved from, never shown. Unique per finder where set (<code>uq_findings_author_client_ref</code>)</td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td>When it was made, and when the row last changed</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="routes"><a class="header" href="#routes">Routes</a></h2>
+<p>Every write takes a contributor: signed in, not banned, and through the welcome step (<code>auth/deps.current_contributor</code>). Every answer is private and varies by cookie, because what it holds depends on who asks.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Who may</th><th>Answer</th><th>Rate limit an hour</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings</code></td><td>Anyone</td><td>A page of <code>FindingSummary</code>, or GeoJSON for the map. See <a href="#listing-findings">Listing findings</a></td><td></td></tr>
+<tr><td><code>GET /findings/export</code></td><td>Anyone</td><td>The same filters as a GeoJSON or CSV download, with the next cursor in <code>X-Next-Cursor</code> (<a href="evidence-and-discussion.html">Evidence and discussion</a>)</td><td>60, <code>findings_export</code></td></tr>
+<tr><td><code>POST /findings</code></td><td>A contributor</td><td>201 <code>FindingDetail</code>, or 200 with the finding already made for a <code>client_ref</code> the same person sent before</td><td>60, <code>findings_create</code></td></tr>
+<tr><td><code>GET /findings/{public_id}</code></td><td>Anyone who may see it</td><td><code>FindingDetail</code></td><td></td></tr>
+<tr><td><code>PATCH /findings/{public_id}</code></td><td>The keeper</td><td><code>FindingDetail</code></td><td>120, <code>findings_edit</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/withdraw</code></td><td>The finder</td><td><code>FindingDetail</code></td><td>120, <code>findings_edit</code></td></tr>
+<tr><td><code>PUT /findings/{public_id}/sensitivity</code></td><td>The finder, a trusted member or a moderator, to raise the level (<a href="sensitivity.html">Location sensitivity</a>)</td><td><code>FindingDetail</code></td><td>60, <code>findings_sensitivity</code></td></tr>
+<tr><td><code>GET /findings/{public_id}/export</code></td><td>Anyone who may see it</td><td>One finding as GeoJSON or CSV</td><td>60, <code>findings_export</code></td></tr>
+<tr><td>Suggestions and keeping (<code>api/markings.py</code>)</td><td>See <a href="#keeping-and-suggestions">Keeping and suggestions</a> and <a href="#suggestions">Suggestions</a></td><td></td><td>30, <code>suggestions</code>, for a new suggestion; 120, <code>findings_edit</code>, for the rest</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>FindingSummary</code> holds <code>public_id</code>, <code>title</code>, <code>feature_class</code>, <code>period</code>, <code>tier</code>, <code>state</code>, <code>state_reason</code>, <code>confidence</code>, <code>sensitivity</code>, <code>location</code>, <code>author</code>, <code>created_at</code>, <code>updated_at</code> and the evidence, comment and mention counts. <code>FindingDetail</code> adds <code>description</code>, <code>nation</code>, <code>view_state</code>, <code>assessment</code>, <code>evidence</code>, <code>credits</code>, <code>answers_visible</code>, <code>my_observation</code>, <code>following</code>, <code>keeper</code>, <code>keeping</code> and <code>actions</code>. <code>actions</code> says for each thing a viewer might do whether the route would allow it, and the code it would refuse with (<code>services/actions.py</code>). Its <code>edit</code> runs <code>findings.check_keeper</code> and its <code>withdraw</code> <code>findings.check_may_withdraw</code>. Titles, descriptions and the position in every answer pass through <code>services/sensitivity.py</code>.</p>
+<h2 id="creating-editing-and-withdrawing"><a class="header" href="#creating-editing-and-withdrawing">Creating, editing and withdrawing</a></h2>
+<h3 id="creating-a-finding"><a class="header" href="#creating-a-finding">Creating a finding</a></h3>
+<p><code>POST /findings</code> takes <code>feature_class</code>, and a <code>location</code>, a <code>path</code>, or both. A <code>location</code> is a GeoJSON point. Without either it is 400 <code>location_required</code>. It also takes <code>title</code>, <code>description</code>, <code>period</code>, <code>view_state</code>, <code>sensitivity</code> and <code>client_ref</code>. It also takes <code>outline</code>, a <code>LineString</code> or a one-ring <code>Polygon</code>, in place of <code>path</code>, and reads it as an all-corner path.</p>
+<p><code>findings.create_finding</code> then:</p>
+<ol>
+<li>reads the shape and holds it to the limits (<code>shape_edits.shape_from_request</code>);</li>
+<li>places the anchor, the point sent or one on the shape, and holds it to the British Isles (<code>shape_edits.place_anchor</code>), with <code>location_derived</code> set when the server chose it;</li>
+<li>sets the starting level and refuses, for any level but <code>open</code>, a title or description that writes down a position finer than the 1 km square, with 422 <code>position_in_text</code> naming each field (<code>check_text_for_level</code>);</li>
+<li>stores the finding with a new public id, the suggested title when none was sent, and the shape at revision 0;</li>
+<li>follows it for the finder, records <code>finding_created</code>, and assesses it under its row lock.</li>
+</ol>
+<p>A <code>client_ref</code> is 1 to 64 printable ASCII characters without spaces. <code>findings.create_finding_once</code> takes a transaction-level advisory lock on the person and the reference, then looks for a finding that person made with it. If there is one, the answer is 200 with that finding, whatever else the request says, and nothing is stored. So two requests at once, from two tabs, make one finding (<code>tests/findings/test_client_ref.py</code>).</p>
+<h3 id="editing-a-finding"><a class="header" href="#editing-a-finding">Editing a finding</a></h3>
+<p><code>PATCH /findings/{public_id}</code> takes any of <code>location</code>, <code>feature_class</code>, <code>title</code>, <code>description</code>, <code>period</code>, <code>path</code> with <code>path_revision</code>, <code>outline</code> and <code>view_state</code>, and leaves out what isn’t sent. Only the keeper edits: anyone else is 403 <code>not_keeper</code> (<a href="decisions/0038-found-by-is-the-credit-kept-by-is-who-may-change-a-marking-and-keeping-passes-by-offer-and-acceptance.html">Decision 0038</a>). <code>findings.update_finding</code> runs under the finding’s row lock.</p>
+<ul>
+<li><strong>A new point.</strong> <code>location: null</code> is 400 <code>location_required</code>. A point is held to the British Isles. When the shape isn’t changed in the same request, the finding’s shape must come within 1,000 m of the point, or, for a finding with no shape, the point must stay within 250 m of the ground second looks were given on (<code>looked_at.check</code>). A point sent always clears <code>location_derived</code>.</li>
+<li><strong>A new shape</strong> goes to <code>apply_shape_change</code>. See <a href="#changing-a-shape">Changing a shape</a>.</li>
+<li><strong>A new class</strong> reassesses the finding and can raise the level (<a href="confidence.html">Confidence</a>).</li>
+<li><strong>Text.</strong> A raised level checks the title and description kept as well as those sent. <code>description: null</code> clears the note. A title can be replaced and never cleared.</li>
+<li><strong>The suggested title.</strong> A title that is still the one the server suggested follows the finding when the anchor moves or the class changes and no title is sent, so it never names a square the finding has left. A title someone wrote stays.</li>
+</ul>
+<p>Editing doesn’t look at the finding’s state, so the keeper can still edit and reshape a withdrawn finding.</p>
+<h3 id="withdrawing-a-finding"><a class="header" href="#withdrawing-a-finding">Withdrawing a finding</a></h3>
+<p><code>POST /findings/{public_id}/withdraw</code> is the finder’s alone: anyone else, the keeper included, is 403 <code>not_finder</code>, and a finding already withdrawn is 409 <code>finding_withdrawn</code> (<code>findings.check_may_withdraw</code>). The finding is reassessed with the state <code>withdrawn</code>, which records <code>state_changed</code>. No route undoes it. A withdrawn finding keeps its page. <code>GET /findings</code> and the export leave it out unless <code>state=withdrawn</code> is asked for, a person’s findings always leave it out, and an investigation keeps it as an item marked withdrawn (<a href="investigations.html">Investigations</a>). Answers, evidence, votes, verification, mentions, suggestions, new investigation items and taking the keeping on are each refused with 409 <code>finding_withdrawn</code> (<code>findings.check_open</code>). Comments are still taken. In the interface, “Withdraw” on the finding’s page asks first (<code>features/finding/Tools.tsx</code>).</p>
+<h2 id="listing-findings"><a class="header" href="#listing-findings">Listing findings</a></h2>
+<p><code>GET /findings</code> lists the findings a viewer may see (<code>findings.list_findings</code>, <code>findings_query</code>). A hidden finding is listed only to its finder and moderators.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Parameter</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bbox</code></td><td>West, south, east, north in degrees. It matches the position the viewer may see: an obscured finding by the centre of its square, and a line or area seen exactly wherever it crosses the box (<code>sensitivity.visible_match_clause</code>)</td></tr>
+<tr><td><code>tier</code>, <code>state</code>, <code>feature_class</code></td><td>Repeatable, each value at most once. Without <code>state</code> every state but <code>withdrawn</code> is listed. <code>feature_class=unknown</code> also matches a stored class this version has no name for</td></tr>
+<tr><td><code>author</code></td><td>A handle, up to 64 characters. A deleted account’s findings aren’t matched</td></tr>
+<tr><td><code>q</code></td><td>1 to 100 characters, matched anywhere in the title, case aside, or exactly as a public id. Someone who doesn’t see a finding exactly searches its <code>title_public</code></td></tr>
+<tr><td><code>sort</code></td><td><code>newest</code> (the default) and <code>oldest</code> by <code>created_at</code>, <code>confidence</code> highest first, <code>updated</code> newest first. Ties go by id</td></tr>
+<tr><td><code>format</code></td><td><code>json</code> (the default) or <code>geojson</code></td></tr>
+<tr><td><code>zoom</code></td><td>For GeoJSON only: 9 to 22, 14 by default, which sets how simplified each shape is</td></tr>
+<tr><td><code>limit</code>, <code>cursor</code></td><td>A page holds 50 by default and at most 200. GeoJSON holds 500 by default and at most 1,000. A larger <code>limit</code> for a page is 422</td></tr>
+</tbody>
+</table>
+</div>
+<p>Paging is by cursor on the sort’s column and the id. The JSON answer is <code>{items, next_cursor}</code> of <code>FindingSummary</code>, whose <code>location</code> has no outline and gives <code>shape_kind</code> only to someone who sees the finding exactly. The GeoJSON answer is a <code>FeatureCollection</code> with <code>next_cursor</code> as a foreign member. Each feature is a <code>Point</code> at the position the viewer may see, with <code>public_id</code>, <code>title</code>, <code>feature_class</code>, <code>period</code>, <code>tier</code>, <code>state</code>, <code>confidence</code>, <code>sensitivity</code>, <code>obscured</code>, <code>square</code>, <code>grid_ref</code>, and <code>shape</code> for a line or area seen exactly (<code>schemas.findings.finding_feature</code>). How the shape is simplified and cut is under <a href="#what-each-reader-is-sent">What each reader is sent</a>.</p>
+<h2 id="shapes"><a class="header" href="#shapes">Shapes</a></h2>
+<p>A finding is a spot, a line or a closed shape. A spot is its anchor point alone. A line or a shape is a path of tapped points, and the server draws the stored geometry from the path with one named curve (<a href="decisions/0028-a-finding-s-shape-is-its-tapped-points-under-one-fixed-curve-within-size-caps-around-an-anchor-that-stays-put.html">Decision 0028</a>). The backend’s code is <code>services/shapes.py</code> (the path, the curve, the limits, the anchor), <code>services/shape_edits.py</code> (applying a change, and the map’s shapes), <code>services/looked_at.py</code> (what second looks were given on), <code>services/keeping.py</code> (who keeps a marking, handing it on, and an admin’s removal) and <code>services/suggestions.py</code> (other people’s proposed changes). The frontend’s is <code>src/features/mark/</code>.</p>
+<h3 id="the-path"><a class="header" href="#the-path">The path</a></h3>
+<p>A path is JSON:</p>
+<pre><code class="language-json">{
+  "closed": false,
+  "curve": "catmull-rom-centripetal-1",
+  "points": [
+    {"lon": -1.234567, "lat": 51.234567, "kind": "corner"},
+    {"lon": -1.23, "lat": 51.24, "kind": "smooth"}
+  ]
+}
+</code></pre>
+<ul>
+<li><code>kind</code> is <code>corner</code>, which the interface calls straight, or <code>smooth</code>, which it calls curved.</li>
+<li>An open path has 2 points or more and a closed one 3 or more. A closed path doesn’t repeat its first point.</li>
+<li>A request may leave <code>curve</code> out, and the server writes it. Any other name is 422 <code>unknown_curve</code>.</li>
+<li>Two neighbouring points, and for a closed path the last and the first, must be at least <code>1e-6</code> degrees apart in the curve’s projected plane, or the request is 422 <code>points_too_close</code>.</li>
+<li>Tapped points are stored as sent, rounded to 7 decimal places.</li>
+</ul>
+<p>An outline saved before paths existed is read as an all-corner path when it is one <code>LineString</code> or one <code>Polygon</code> without holes (<code>shapes.path_from_outline</code>). An outline of several parts, or with holes, has no path. It is served with <code>path: null</code>, and both the drawing tool and the finder’s part of the finding page say it can be replaced but not changed point by point.</p>
+<h3 id="the-curve-catmull-rom-centripetal-1"><a class="header" href="#the-curve-catmull-rom-centripetal-1">The curve, <code>catmull-rom-centripetal-1</code></a></h3>
+<p>The server’s geometry is the stored truth. The browser’s preview (<code>src/features/mark/curve.ts</code>) follows the same definition. Both suites check their output against the shared vectors in <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/docs/architecture/curve-vectors.json"><code>curve-vectors.json</code></a> to 1e-7 degrees (<code>backend/tests/services/test_shapes.py</code>, <code>frontend/src/features/mark/curve.test.ts</code>).</p>
+<ol>
+<li><strong>Segments.</strong> An open path of <code>n</code> points has segments <code>P[i] → P[i+1]</code> for <code>i = 0 … n−2</code>. A closed path also has <code>P[n−1] → P[0]</code>, and its indices wrap.</li>
+<li><strong>Straight segments.</strong> A segment whose ends are both corners emits its end point alone.</li>
+<li><strong>Neighbours.</strong> Otherwise call the ends <code>A</code> and <code>B</code>. <code>prev</code> is the point before <code>A</code> when <code>A</code> is smooth and that point exists, and <code>next</code> the point after <code>B</code> when <code>B</code> is smooth and it exists. A corner end, or an open path’s end, gets a phantom made in the projected plane: <code>prev' = 2A' − B'</code> or <code>next' = 2B' − A'</code>.</li>
+<li><strong>Projection.</strong> Each segment has its own scale <code>k = cos(radians((A.lat + B.lat) / 2))</code>. A point maps to <code>(lon · k, lat)</code> and back by <code>lon = x / k</code>. Only a segment’s own ends set <code>k</code>, so extending a path changes no segment more than one away from the new point.</li>
+<li><strong>Knots.</strong> <code>t0 = 0</code>, <code>t1 = t0 + d(prev', A')^0.5</code>, <code>t2 = t1 + d(A', B')^0.5</code>, <code>t3 = t2 + d(B', next')^0.5</code>, where <code>d</code> is the Euclidean distance in the projected plane.</li>
+<li><strong>Samples.</strong> With <code>L = d(A', B')</code>, a segment has <code>N = min(16, max(2, ceil(L / 0.0003)))</code> steps, about one every 33 m. It emits the curve at <code>t1 + (t2 − t1) · j / N</code> for <code>j = 1 … N−1</code>, then <code>B</code> itself.</li>
+<li><strong>Evaluation</strong>, the Barry–Goldman form, with <code>P0 … P3 = prev', A', B', next'</code>:
+<ul>
+<li><code>A1 = ((t1 − t)·P0 + (t − t0)·P1) / (t1 − t0)</code>, <code>A2 = ((t2 − t)·P1 + (t − t1)·P2) / (t2 − t1)</code>, <code>A3 = ((t3 − t)·P2 + (t − t2)·P3) / (t3 − t2)</code></li>
+<li><code>B1 = ((t2 − t)·A1 + (t − t0)·A2) / (t2 − t0)</code>, <code>B2 = ((t3 − t)·A2 + (t − t1)·A3) / (t3 − t1)</code></li>
+<li><code>C = ((t2 − t)·B1 + (t − t1)·B2) / (t2 − t1)</code></li>
+</ul>
+</li>
+<li><strong>Output.</strong> The geometry starts at <code>P[0]</code> and appends each segment’s points in order. An open path is a <code>LineString</code>. A closed one ends back on <code>P[0]</code> and is a one-ring <code>Polygon</code>. Every coordinate is rounded to 7 decimal places.</li>
+</ol>
+<h3 id="limits"><a class="header" href="#limits">Limits</a></h3>
+<p>The limits are constants in <code>services/shapes.py</code> and <code>services/looked_at.py</code>. <code>GET /meta</code> serves them as <code>shapes</code>. The frontend reads them there and checks a path before it is sent (<code>pathProblem</code> in <code>src/features/mark/path.ts</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Limit</th><th>Value</th><th>Constant</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td>Points in a path</td><td>5,000</td><td><code>PATH_MAX_POINTS</code></td><td>422 <code>path_too_many_points</code></td></tr>
+<tr><td>Vertices in the derived shape, counted before it is drawn</td><td>50,000</td><td><code>SHAPE_MAX_VERTICES</code></td><td>422 <code>shape_too_complex</code></td></tr>
+<tr><td>A closed shape across: the larger of its east–west width at its middle latitude and its north–south height</td><td>25 km</td><td><code>SHAPE_MAX_ACROSS_M</code></td><td>422 <code>shape_too_big</code></td></tr>
+<tr><td>A line’s geodesic length</td><td>600 km</td><td><code>LINE_MAX_LENGTH_M</code></td><td>422 <code>line_too_long</code></td></tr>
+<tr><td>A shape’s distance from an anchor the finder placed</td><td>1,000 m</td><td><code>SHAPE_MAX_GAP_M</code></td><td>422 <code>outline_too_far</code></td></tr>
+<tr><td>A closed shape’s ring crossing itself</td><td>none allowed</td><td></td><td>422 <code>shape_crosses_itself</code></td></tr>
+<tr><td>Every point in the British Isles</td><td></td><td></td><td>422 <code>outside_british_isles</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A line has no limit across. The schema’s general cap on client shapes, 2,000 positions and 200 parts (<code>geometry_too_complex</code>), applies to an <code>outline</code> sent in place of a path.</p>
+<p>At the API, the request model parses every point of a path before <code>shapes.read_path</code> counts them. What bounds that work is the 1 MB limit on a request body (<code>security.BODY_MAX_BYTES</code>), which is refused with 413 <code>request_too_large</code> before it is read.</p>
+<h3 id="the-anchor"><a class="header" href="#the-anchor">The anchor</a></h3>
+<p>Every finding keeps one point, its anchor, in <code>findings.location</code>. Everything that places a finding by one point uses it: <code>location_public</code>, <code>grid_ref</code>, <code>nation</code>, the suggested title, the activity square, the obscured square, search and the suggested records.</p>
+<ul>
+<li><strong>One point.</strong> The interface sends one point as <code>location</code> with no <code>path</code>, and the anchor is that point.</li>
+<li><strong>A path and no point.</strong> The interface sends two points or more as a <code>path</code> with no <code>location</code>, and the server places the anchor (<code>shapes.derived_anchor</code>). For a line it is the point half way along, measured on the ellipsoid. For an area it is the centroid when that lies inside, and <code>point_on_surface</code> otherwise. <code>location_derived</code> is set.</li>
+<li><strong>A path and a point.</strong> The API still takes both, and the shape must come within 1,000 m of the point (<code>outline_too_far</code>).</li>
+<li><strong>When the shape changes.</strong> An anchor the finder placed never moves by itself: the new shape must come within 1,000 m of it. A derived anchor stays where it is while the new shape passes within 25 m of it (<code>ANCHOR_KEEP_M</code>), so extending a line at its ends leaves it alone. Otherwise it moves to the point of the new shape nearest where it was. Removing the shape leaves the anchor where it is. When the anchor moves, <code>grid_ref</code>, <code>nation</code>, <code>location_public</code> and the activity rows follow, and so does a title that is still the suggested one, whatever moved the anchor: an edit, an accepted suggestion or an admin’s removal (<code>findings.apply_shape_change</code>). A title someone wrote stays.</li>
+</ul>
+<h3 id="what-is-stored"><a class="header" href="#what-is-stored">What is stored</a></h3>
+<p>On <code>findings</code> (<code>models/findings.py</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Column</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>path</code> jsonb</td><td>The path. Null for a spot, and for an old outline until it is next saved</td></tr>
+<tr><td><code>outline</code> Geometry, GIST index, and a second over shaped findings alone (<code>shape_kind</code> not null), which the map’s box query uses</td><td>The derived shape</td></tr>
+<tr><td><code>outline_mid</code> Geometry</td><td><code>outline</code> simplified at 0.00005° (about 3 to 5 m), for map zooms 13 to 15 and the finding page</td></tr>
+<tr><td><code>outline_low</code> Geometry, GIST index</td><td><code>outline</code> simplified at 0.0005° (about 35 to 55 m), for map zooms 9 to 12</td></tr>
+<tr><td><code>shape_kind</code> text</td><td><code>line</code> or <code>area</code>, null without a shape</td></tr>
+<tr><td><code>shape_length_m</code> real</td><td>A line’s geodesic length, or an area’s perimeter</td></tr>
+<tr><td><code>shape_revision</code> int</td><td>0 for a finding as made, raised by one on every change to the shape</td></tr>
+<tr><td><code>location_derived</code> bool</td><td>True when the server chose the anchor</td></tr>
+<tr><td><code>looked_at</code> Geometry</td><td>The ground second looks were given on</td></tr>
+<tr><td><code>added_since_looked_m</code> real</td><td>How much of the shape lies further than 250 m from <code>looked_at</code></td></tr>
+<tr><td><code>added_view</code> jsonb</td><td>A centre and zoom framing that part</td></tr>
+<tr><td><code>keeper_id</code></td><td>Who keeps the marking and may change it. Null while the finder keeps it, so nothing is backfilled</td></tr>
+<tr><td><code>keeping_offered_to</code>, <code>keeping_offered_at</code></td><td>The one standing offer of the keeping, and when it was made</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>observations.shape_revision</code> holds the finding’s <code>shape_revision</code> when the answer was given. Each change to the shape writes a <code>finding_shape_changes</code> row: <code>finding_id</code>, <code>user_id</code> (who made the change), <code>revision</code>, <code>kind</code> (<code>drawn</code>, <code>extended</code>, <code>reshaped</code>, <code>closed</code>, <code>opened</code> or <code>removed</code>), <code>points_before</code>, <code>points_after</code>, <code>length_before_m</code>, <code>length_after_m</code>, <code>added_length_m</code> and <code>added_view</code> for an extension, <code>path_before</code>, and <code>created_at</code>. It is unique on finding and revision. A finding made with its shape has no row until the shape first changes.</p>
+<p>Each suggestion is a <code>shape_suggestions</code> row: <code>finding_id</code>, <code>user_id</code> (who suggested it), <code>base_revision</code> (the shape’s revision it was made on), <code>path</code> and <code>outline_mid</code> (the whole proposed path, and its derived shape simplified as <code>outline_mid</code> is), <code>kind</code> and <code>length_m</code> (<code>classify_change</code> against the shape it was made on, and its length), <code>state</code> (<code>pending</code>, <code>accepted</code>, <code>declined</code> or <code>withdrawn</code>), <code>decided_by</code>, <code>decided_at</code> and <code>applied_revision</code> (the revision accepting it made, which names its <code>finding_shape_changes</code> row). A partial unique index, <code>uq_shape_suggestions_pending</code>, allows one pending suggestion per person per finding.</p>
+<p>A new database gets these from <code>create_all</code>. An existing one gets the columns from <code>models/extras.sql</code>, which adds each set only when it is missing, under the names <code>create_all</code> gives, and builds the indexes with <code>IF NOT EXISTS</code>. <code>create_all</code> adds <code>shape_suggestions</code>, and <code>db._sync_enum_checks</code> widens the checks on <code>activity.kind</code> and <code>moderation_actions.action</code>. <code>tests/test_db.py</code> builds a database as <code>main</code> made it and proves one schema step brings it to what a new database has, with every keeper null, and that a second step changes nothing. <code>python -m fieldclub.services.shapes backfill</code> fills the simplified copies, the kind and the length of outlines saved before paths, and seeds <code>looked_at</code> for findings answered before it existed. A second run changes nothing.</p>
+<h3 id="changing-a-shape"><a class="header" href="#changing-a-shape">Changing a shape</a></h3>
+<p>Only the marking’s keeper changes, extends or removes a shape, and edits its title, description, class and period. The keeper is the finder until the marking is handed on (see <a href="#keeping-and-suggestions">Keeping and suggestions</a>). <code>PATCH /findings/{public_id}</code> checks <code>findings.check_keeper</code> and answers anyone else 403 <code>not_keeper</code>. Withdrawing stays the finder’s alone, 403 <code>not_finder</code> for anyone else, keeper included (<a href="decisions/0029-only-the-finder-changes-a-shape-a-change-keeps-the-second-looks-and-most-of-what-was-looked-at-stays.html">Decision 0029</a>). The interface offers “Change the shape” on the finding page to whoever the server’s <code>actions.edit</code> allows, and opens the drawing tool at <code>/mark/finding/:publicId</code> with the saved path (<code>ChangeShapePanel.tsx</code>). Anyone else at that address is told only the keeper changes the shape, and offered “Suggest a change” where <code>actions.suggest</code> allows it.</p>
+<ul>
+<li><code>path</code> replaces the whole path, and <code>path: null</code> removes the shape. Either needs <code>path_revision</code>, equal to the finding’s <code>shape_revision</code>. Missing is 422 <code>path_revision_required</code>, and different is 409 <code>shape_changed</code>.</li>
+<li>The interface sends the revision the change began on. When the finding is fetched again with a newer shape while it is open, the tool takes the newer shape up if nothing has been changed there. Otherwise, and after a 409 <code>shape_changed</code>, it keeps the change and its undo, turns Save off, says the shape was changed elsewhere and the change wasn’t saved, and asks the map for the findings again so the shape as it now is is drawn (<code>ChangedUnderYou.tsx</code>). “Save it over the shape as it is now” names the newer revision (<code>markStore.rename</code>) and saves. “Start again from the shape as it is now” asks before it discards the change. “Suggest a change” does the same with its own words.</li>
+<li>A path deleted down to one point is sent as <code>path: null</code> with that point as <code>location</code>, and the finding becomes a spot there. An old shape the tool can’t read as a path, of several parts or with holes, opens as the finding’s point, and the interface sends nothing for it until a new shape of two points or more is drawn, so Save never removes it.</li>
+<li><code>outline</code> is still read, as an all-corner path. Any other geometry is 422 <code>outline_not_a_path</code>, and <code>outline</code> with <code>path</code> is 422 <code>outline_and_path</code>.</li>
+<li><code>services/shape_edits.change_shape</code> holds the new shape to the limits and the British Isles, places the anchor, checks the ground looked at, writes the change row and raises the revision, all under the finding’s row lock. <code>findings.apply_shape_change</code> calls it and does what follows: the reassessment when the length beyond <code>looked_at</code> moved, <code>shape_extended</code>, and <code>activity.relocate</code> when the anchor moved. An edit, an accepted suggestion and an admin’s removal all go through it.</li>
+<li>The change is classed for the timeline (<code>shapes.classify_change</code>). It is <code>extended</code> when the old open path appears whole and in order inside a longer new open path. Otherwise it is <code>drawn</code> (no shape before), <code>removed</code>, <code>closed</code>, <code>opened</code> or <code>reshaped</code>.</li>
+<li>An extension, or a reshape of an open line that leaves it an open line at least 200 m longer, records the activity kind <code>shape_extended</code>, which tells the finding’s followers. A closed shape never records it. The length before an old outline’s first change is measured from its geometry when the backfill hasn’t stored it (<code>shape_edits.stored_length</code>). The feed lists it only to someone who sees the finding exactly.</li>
+</ul>
+<h3 id="second-looks-and-the-ground-they-cover"><a class="header" href="#second-looks-and-the-ground-they-cover">Second looks and the ground they cover</a></h3>
+<p>A change of shape leaves the tier, every answer and its weight as they were (Decision 0029). What it changes is the ground that has been looked at, and what lies beyond it.</p>
+<ul>
+<li><strong>Each answer</strong> records the <code>shape_revision</code> it was given on. <code>PUT /findings/{public_id}/observation</code> takes <code>shape_revision</code>, and one that differs from the finding’s is 409 <code>shape_changed</code>, decided under the finding’s lock, with nothing stored. Without it, the answer is taken as given on the shape as it is. A review card and a help-wanted task give the revision only to someone who sees the finding exactly. An answer kept in the browser as a draft carries the revision it was begun on, and one begun on a shape that has since changed is removed and not offered, on the finding’s page and in the review queue (<code>answerDrafts.ts</code>). A draft kept before answers named a revision counts as given on revision 0.</li>
+<li><strong><code>looked_at</code></strong> grows with each second look (<code>looked_at.grow</code>). What is added is the finding’s shape then, an area as its edge, or its point when it has no shape, simplified to 5 m. It never shrinks, and is kept under 5,000 vertices by simplifying it further, up to 62.5 m.</li>
+<li><strong>The rule.</strong> While <code>looked_at</code> is set, an edit must keep every looked-at point, and at least three-quarters (<code>LOOKED_AT_MIN_KEPT = 0.75</code>) of the length of the looked-at lines, within 250 m (<code>LOOKED_AT_MAX_MOVE_M</code>) of the new shape, or of the new point when there would be no shape. An area counts as all of its inside. Otherwise the edit is 422 <code>looked_at_moved</code>, which says how much would be left. Distances are measured on the national grid under what was looked at. A finding answered before <code>looked_at</code> existed is seeded from its stored shape first (<code>looked_at.seed</code>). A finding with no second look standing and no <code>looked_at</code> changes freely.</li>
+<li><strong>What was added.</strong> After every change of shape and every second look, <code>added_since_looked_m</code> is the length of the shape, or of an area’s edge, lying further than 250 m from <code>looked_at</code>, and <code>added_view</code> frames it (<code>looked_at.refresh_added</code>). Above 200 m (<code>confidence.NEW_PART_LOOK_M</code>) the finding gains the next step <code>look_at_new_part</code>, which never moves the tier. The step goes when a second look covers the new part or the part is cut away.</li>
+<li><strong>A keeper’s own look.</strong> A keeper who isn’t the finder can’t give a second look on the marking they keep: <code>review.check_may_answer</code> refuses them 422 <code>own_marking</code>, and the review queue leaves the marking out. An answer they gave before they took it on stands.</li>
+<li><strong>On the page.</strong> The finding page says “N added since the last second look” with “Show the new part on the map”, and lists the newest 50 changes in the timeline (<code>findings.SHAPE_CHANGES_SHOWN</code>), an extension with its length and “Show what was added” (<code>features/finding/shapeChanges.tsx</code>). While the keeper changes a shape, <code>looked_at</code> is drawn as a faint wide line under the path, and the panel says how much of it has to stay.</li>
+</ul>
+<h3 id="what-each-reader-is-sent"><a class="header" href="#what-each-reader-is-sent">What each reader is sent</a></h3>
+<p>One function decides each reader’s view of a shape, <code>sensitivity.visible_shape</code>, with <code>sees_exact</code> as the rule (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>, <a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032</a>). An open finding is exact for everyone. A protected one is exact for every signed-in member, and a 1 km square for a signed-out visitor.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>A reader who sees the finding exactly</th><th>A signed-out reader of a protected finding</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings/{public_id}</code> <code>location</code></td><td><code>outline</code> (the <code>outline_mid</code> copy), <code>path</code>, and <code>shape</code> with <code>kind</code>, <code>length_m</code>, <code>revision</code>, <code>extent</code>, the newest 50 changes oldest first, each with its date and an extension’s length and view, <code>added_since_looked_m</code> and <code>added_view</code>. <code>shape.looked_at</code> goes only to someone who may change the finding</td><td>The square. <code>outline</code>, <code>path</code> and <code>extent</code> are null, and <code>shape</code> holds only a <code>{"kind": "changed", "on": …}</code> entry for each of the newest 50 changes. The finder’s saved view loses its zoom, as every hidden finding’s does</td></tr>
+<tr><td><code>GET /findings</code>, <code>/users/{handle}/findings</code>, investigation items, activity, mentions</td><td>No outline. <code>location.shape_kind</code> says <code>line</code> or <code>area</code></td><td>No outline, and <code>shape_kind</code> null</td></tr>
+<tr><td><code>GET /review/tasks</code></td><td>No outline. <code>place.shape_kind</code> says <code>line</code> or <code>area</code>, and a task gives the finding’s <code>shape_revision</code>. A <code>look_at_new_part</code> task is offered, with its place and zoom framing the finding’s <code>added_view</code></td><td>The task’s place is the square, with no outline, no <code>shape_kind</code>, no <code>shape_revision</code> and the finder’s view without its zoom. No <code>look_at_new_part</code> task is offered</td></tr>
+<tr><td><code>GET /review/next</code></td><td>A card holds the place, the finder’s view and <code>shape_revision</code>. A <code>look_at_new_part</code> card’s place and zoom frame the finding’s <code>added_view</code></td><td>No card: the queue offers only findings the reader sees exactly</td></tr>
+<tr><td><code>GET /records/{record_id}/findings</code></td><td>The finding’s public id, title, class, tier and state, with no position or shape</td><td>Left out: the list holds only findings the reader sees exactly</td></tr>
+<tr><td><code>GET /geo/search</code> by public id</td><td>The anchor, the saved zoom or 17, and for a line or area a <code>bbox</code> framing all of it</td><td>The square’s centre at zoom 14, <code>obscured</code>, and the square as the <code>bbox</code></td></tr>
+<tr><td><code>GET /events/stream</code></td><td>The same for every reader: an event’s id and kind, and the public ids of its finding, investigation and actor, only for events a signed-out visitor’s feed lists</td><td>The same. <code>shape_extended</code> on a protected finding isn’t announced, since that feed doesn’t list it</td></tr>
+<tr><td><code>GET /findings?format=geojson&amp;zoom=</code></td><td><code>properties.shape</code>: <code>outline_low</code> below zoom 13, <code>outline_mid</code> to 15, <code>outline</code> from 16, each cut to the box widened by 500 m (<code>ST_ClipByBox2D</code>), so a shape may arrive as a <code>MultiLineString</code> or <code>MultiPolygon</code>. The <code>bbox</code> matches the shape as well as the anchor</td><td>No <code>shape</code>. The <code>bbox</code> matches the square’s centre alone</td></tr>
+<tr><td>Downloads</td><td>The anchor as the geometry, with <code>shape_kind</code>, <code>shape_length_m</code> and the whole derived shape as the <code>outline</code> property. For a protected finding this goes only to the finder and trusted people</td><td>The square, with no <code>outline</code>. A member who isn’t trusted downloads a protected finding the same way</td></tr>
+<tr><td><code>location.shape.suggestions</code></td><td>The pending suggestions, newest first, each with its path, outline, kind, length, suggester and whether it is behind the shape, to a signed-in member</td><td>An empty list, the same whatever waits. A signed-out reader of an open finding gets an empty list too</td></tr>
+<tr><td><code>location.shape.changes[].suggested_by</code></td><td>Who suggested a change the keeper accepted</td><td>Null: a change is <code>{"kind": "changed", "on": …}</code></td></tr>
+<tr><td><code>keeper</code>, <code>keeping</code></td><td><code>keeper</code> to everyone who may open the page. <code>keeping</code>, the standing offer, only to the keeper, the person offered and moderators</td><td><code>keeper</code> is sent, since a name says nothing of a place. <code>keeping</code> is null</td></tr>
+<tr><td><code>finding_shape_changes</code></td><td>Never served whole. <code>path_before</code> goes only to admins, through <code>GET /mod/findings/{public_id}/shapes</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Downloads pass no suggestion. <code>shape.looked_at</code> goes only to someone <code>actions.edit</code> allows, the keeper, so a suggester never gets it.</p>
+<p>Investigations hold back what is drawn within 1.5 km of a finding the reader doesn’t see exactly, measured to its point or anywhere along its line or area (<code>sensitivity.hidden_near</code>, <code>PositionGuard.near</code>, <a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030</a>). A finding a moderator has hidden takes no part in that rule: <code>hidden_near</code> and <code>near_hidden_clause</code> leave out any finding with <code>hidden_at</code> set. An investigation that holds or has held a hidden finding still holds back what is written beside it. An investigation’s area that comes that near is shown as the whole 1 km squares it covers (<code>PositionGuard.area</code>). An open finding’s shape is shown by its own level, whatever protected findings it passes near.</p>
+<h3 id="keeping-and-suggestions"><a class="header" href="#keeping-and-suggestions">Keeping and suggestions</a></h3>
+<p>A finding’s finder is its credit and never changes. Its keeper, <code>findings.keeper_of(finding)</code>, is who may change it: <code>keeper_id</code>, or the finder while that is null. Everything else tied to the finder stays with the finder: withdrawing, seeing the finding while a moderator has hidden it, raising its level, exact downloads, and the finder’s class in the assessment. A keeper who isn’t the finder sees a hidden finding no more than any member does. Every route below finds the finding through <code>get_finding</code>, so anyone who can’t see a hidden finding gets 404 <code>finding_not_found</code> before any refusal about the finding itself.</p>
+<p><strong>Handing on</strong> is an offer and an acceptance (<code>services/keeping.py</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Who may</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PUT /findings/{public_id}/keeping/offer</code> <code>{handle}</code></td><td>The keeper, and an admin when the marking is orphaned</td><td>403 <code>not_keeper</code> for anyone else, whatever the keeper’s standing; 409 <code>finding_hidden</code> (only those who see a hidden finding get this far); 404 <code>user_not_found</code>, with one body, for an unknown, deleted or banned handle; 422 <code>already_keeper</code></td></tr>
+<tr><td><code>DELETE /findings/{public_id}/keeping/offer</code></td><td>The person offered, the keeper, and an admin on an orphaned marking</td><td>403 <code>not_offered</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/keeping/accept</code></td><td>The person offered</td><td>403 <code>not_offered</code>; 409 <code>finding_withdrawn</code>; 409 <code>finding_hidden</code> (only those who see a hidden finding get this far)</td></tr>
+</tbody>
+</table>
+</div>
+<p>One offer stands at a time and a new one replaces it. The person offered gets a <code>keeping_offered</code> notification with no actor, so an admin’s offer reads as a keeper’s, an offer made again to the same person while theirs stands sends nothing, and an offer made while the person offered has an unread notification of an offer of that finding sends nothing either, so taking an offer back and making it again can’t pester them. Refusing an offer or taking it up marks that notification read, so a later offer is news. An offer to an account since deleted or banned reads as no offer. Taking it on makes them the keeper, or null when they are the finder, clears the offer, follows the finding for them, and records <code>keeper_changed</code>, which tells the followers and names the new keeper and no shape. <code>FindingDetail</code> carries <code>keeper</code>, and <code>keeping</code> (<code>{offered_to, offered_at}</code>) for the keeper, the person offered and moderators.</p>
+<p><strong>Orphaned</strong> means the keeper’s account is deleted or banned. Deleting an account (<code>keeping.forget_keeping</code>) keeps the keeping with the account, clears offers on what it kept and to it, withdraws its pending suggestions, and gives each active admin one <code>keeper_gone</code> notification with <code>details.markings</code>, the count and nothing else. A ban keeps the keeping with the person, and clears every offer made to them (<code>findings.clear_offers_to</code>), as a deletion does, so to the keeper it reads as a refusal and nothing comes back with the ban lifted to say it was a ban. Lifting a ban clears every standing offer on the markings the person keeps (<code>findings.clear_offers_kept_by</code>), so an admin’s offer made while they were away can’t take a marking from them once they are back. <code>actions.hand_on</code> runs <code>keeping.check_may_offer</code>, which lets the keeper through and an admin only on an orphaned marking and refuses everyone else with <code>not_keeper</code>, then <code>keeping.check_not_hidden</code>, so a member’s refusal never says a keeper is banned.</p>
+<h3 id="suggestions"><a class="header" href="#suggestions">Suggestions</a></h3>
+<p>Anyone signed in but the keeper may suggest a change to a finding’s shape, which the keeper accepts or declines (<code>services/suggestions.py</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Answer</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /findings/{public_id}/suggestions</code> <code>{path, path_revision}</code></td><td>201 <code>Suggestion</code></td><td>409 <code>finding_withdrawn</code>, 422 <code>own_marking</code> (the keeper), 422 <code>path_revision_required</code>, 409 <code>shape_changed</code>, the path limits, 422 <code>suggestion_unchanged</code>, 409 <code>too_many_suggestions</code>, 422 <code>outline_too_far</code>, 429</td></tr>
+<tr><td><code>DELETE /findings/{public_id}/suggestions/{suggestion_id}</code></td><td>204</td><td>404 <code>suggestion_not_found</code>, 403 <code>not_suggester</code>, 409 <code>suggestion_decided</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/suggestions/{suggestion_id}/accept</code> <code>{shape_revision}</code></td><td>200 <code>FindingDetail</code></td><td>404 <code>suggestion_not_found</code>, 403 <code>not_keeper</code>, 409 <code>finding_withdrawn</code>, 409 <code>suggestion_decided</code>, 422 <code>own_marking</code>, 409 <code>shape_changed</code>, then what the change refuses, <code>looked_at_moved</code> (with its figure, since only the keeper accepts) and <code>outline_too_far</code> among them</td></tr>
+<tr><td><code>POST /findings/{public_id}/suggestions/{suggestion_id}/decline</code></td><td>200 <code>Suggestion</code></td><td>404 <code>suggestion_not_found</code>, 403 <code>not_keeper</code>, 409 <code>suggestion_decided</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Making one.</strong> The path names <code>path_revision</code>, which must be the shape’s revision now. It is held to the limits and the anchor when it is made, and not to <code>looked_at</code>: any member may suggest, and even a yes or a no would let shapes sent one after another map the ground second looks covered. Making one never answers <code>looked_at_moved</code>. The keeper meets the rule on accepting. A person has one pending suggestion on a finding, and a new one withdraws the old. A finding holds at most <code>SUGGESTIONS_MAX_PENDING = 20</code>. Suggesting is limited to 30 an hour per member (<code>suggestions</code>). The suggester follows the finding, and the keeper gets <code>shape_suggested</code>, except while the keeper still has an unread one from that suggester about that finding, so replacing a suggestion again and again doesn’t pester them. Accepting or declining marks that notification read, so the suggester’s next suggestion is news.</li>
+<li><strong>Accepting.</strong> Under the finding’s lock, <code>suggestions.accept</code> checks the keeper, that the finding isn’t withdrawn, that the suggestion is pending, and that <code>shape_revision</code> is the shape’s revision now. It then calls <code>apply_shape_change</code> with the suggester as the one who made the change, held to the limits, the anchor and <code>looked_at</code> as they are now. A suggestion made on an older shape is accepted on the revision the keeper saw, and replaces the changes since. One that <code>looked_at</code> has outgrown since is refused with <code>looked_at_moved</code> and stays pending. The change row credits the suggester, the suggestion records the keeper as <code>decided_by</code> and, when the shape changed, the revision it made (<code>applied_revision</code>), and the suggester gets <code>suggestion_decided</code> with <code>details.accepted</code>. The finding’s followers hear of an accepted change only when it extends the line, as <code>shape_extended</code>, the same rule as for the keeper’s own edit. Any other accepted change tells the suggester alone.</li>
+<li><strong>Declining</strong> sets the state and tells the suggester, with no reason: talk goes in the comments.</li>
+<li><strong>A banned or deleted suggester.</strong> Their pending suggestions are left out of every list and count (<code>findings.suggestions_listed_clause</code>), and accepting, declining or withdrawing one is <code>suggestion_not_found</code>. A banned person’s come back when the ban is lifted. A deleted account’s are withdrawn when it goes, and the clause covers a deletion that crossed one.</li>
+<li><strong>A decided suggestion</strong>, accepted, declined or withdrawn, is found only by its suggester and the keeper. Anyone else gets <code>suggestion_not_found</code>, so nobody learns the id was there.</li>
+<li><strong>A keeper’s own suggestion.</strong> Taking a marking on withdraws the new keeper’s pending suggestion on it, and accepting a suggestion of one’s own is 422 <code>own_marking</code>. Nobody is ever sent <code>suggestion_decided</code> for their own decision.</li>
+</ul>
+<h3 id="keeping-and-suggestions-in-the-interface"><a class="header" href="#keeping-and-suggestions-in-the-interface">Keeping and suggestions in the interface</a></h3>
+<p>The interface shows only what the API sends and offers only what the finding’s <code>actions</code> allow. It never works out for itself who keeps a marking, whether it is orphaned, or what a suggester may see.</p>
+<ul>
+<li><strong>The byline.</strong> The finding page reads “Found by X on date”, and adds “Kept by Y” when <code>keeper</code> isn’t the finder (<code>FindingHead.tsx</code>).</li>
+<li><strong>Suggesting.</strong> Where <code>actions.suggest</code> allows, the page’s “Its shape” section offers “Suggest a change”, and so does the change tool’s address to someone <code>actions.edit</code> refuses. It opens the drawing tool at <code>/mark/suggest/:publicId</code> (<code>SuggestPanel.tsx</code>) on the keeper’s shape, under the editing key <code>suggest:&lt;id&gt;:&lt;revision&gt;</code>, so a suggestion and a change never share a path in the tool (<code>editingKey.ts</code>). The tool itself is the one “Change the shape” uses, and both panels take the shape up and ask about what is in the way through <code>savedShape.ts</code>. “Send the suggestion” posts the whole path with the revision it began on. Nothing of <code>looked_at</code> is drawn or said, and nothing is refused for it.</li>
+<li><strong>An unfinished suggestion</strong> is held as an unfinished marking is. Close and Escape keep it in hand. While the tool isn’t on it, it is drawn dashed with the “not saved” ring at its first point, which takes the tool back to it (<code>MarkLayer.tsx</code>). “Mark a finding”, “Change the shape” and the suggestion tool for another finding each say what would be discarded and offer “Go back to it” before they take the tool. <code>unsavedInHand</code> in <code>markStore.ts</code> names it a <code>suggestion</code>, and the store forgets it when the person changes. Only Cancel, or a choice to discard it where something asks, throws it away.</li>
+<li><strong>Nothing unsent is lost without asking.</strong> Whatever takes the tool asks first over anything unsent it would replace: “Mark a finding” over a change, a suggestion or a draft whose line changed, opening a draft over anything else, and the change and suggestion tools over anything not theirs (<code>inTheWayOfMarking</code> in <code>MarkPanel.tsx</code>, <code>inTheWayOf</code> in <code>savedShape.ts</code>). Arriving at either tool settles what “Mark a finding” set aside while it asked. When the server no longer lets the person send what they hold, because the finding was withdrawn or the keeping moved, the tool’s page says it wasn’t sent and offers to discard it, and to someone who now keeps the marking it offers “Change the shape with your drawing”, which carries the drawing over as a change begun on the shape it was drawn on (<code>HeldHere.tsx</code>). A person with a suggestion waiting is told before they draw that sending another replaces it.</li>
+<li><strong>Suggested changes</strong> (<code>SuggestedChanges.tsx</code>) lists the pending suggestions the server sends, with who and when, what each would do and “Made on an earlier shape” when it is behind. “Show on the map” draws one as a wide dashed band beneath the finding’s own line (<code>dashedShape.ts</code>), so where they run together the finding’s solid line shows down its middle, and where they part each shows alone. Accept and Decline appear only where <code>actions.decide_suggestions</code> allows. Accepting sends the revision on the page, and one made on an earlier shape is asked about first. A refused accept is said beside the suggestion in the server’s words. A suggester’s own suggestion has “Withdraw it”, found by comparing its suggester’s handle with the viewer’s. When a card the person acted on goes, focus moves to the next card’s first control, the one before, or the panel’s title (<code>focusWhenGone.ts</code>), and answering an offer or taking one back does the same. An accept, a decline, a marking taken on and an admin’s offer or removal ask again for the activity feed, and an admin’s acts for the admins’ list (<code>refreshLists.ts</code>). The timeline says “Suggested by X” on an accepted change.</li>
+<li><strong>Handing on</strong> (<code>Keeping.tsx</code>). “Hand it on” is among the keeper’s tools where <code>actions.hand_on</code> allows and <code>actions.remove_marking</code> doesn’t. It asks for a handle. Every <code>user_not_found</code> is answered with one sentence, whatever the server’s message. The standing offer, with “Take back the offer”, is shown only where <code>hand_on</code> allows. The person offered is asked at the top of the page, with “Take it on” and “No thanks”, only where <code>actions.take_keeping</code> allows. A moderator, who is sent <code>keeping</code>, is shown nothing of it.</li>
+<li><strong>For admins.</strong> Where <code>actions.remove_marking</code> allows, which only ever an admin on an orphaned marking is, the page has a “No keeper” section with “Remove the marking”, and “Offer it to someone” with the standing offer where <code>actions.hand_on</code> allows. Moderation’s “No keeper” section, <code>/mod/markings</code>, lists <code>GET /mod/markings/orphaned</code> and is offered to admins alone. A moderator who types its address is taken to their first section, and the list isn’t asked for. The <code>keeper_gone</code> notification opens it. “Remove the marking” opens <code>/mod/markings/:publicId</code> (<code>RemoveMarkingPanel.tsx</code>), which asks for the earlier shapes only where <code>actions.remove_marking</code> allows, draws the chosen one the same way beneath the marking, says that the finding, its second looks and its evidence stay, and asks for a reason. An admin on a marking that has a keeper is told it has one and that a moderator can hide it. Anyone else is told the page is for admins.</li>
+</ul>
+<h3 id="removing-an-orphaned-marking"><a class="header" href="#removing-an-orphaned-marking">Removing an orphaned marking</a></h3>
+<p>An admin takes back an orphaned marking’s shape and never deletes the finding. Each route is 403 <code>admins_only</code> to anyone who isn’t an admin, moderators included.</p>
+<ul>
+<li><code>GET /mod/markings/orphaned</code> lists the findings whose keeper is deleted or banned, newest first, hidden and withdrawn ones included, each with its keeper and <code>keeper_gone</code> (<code>deleted</code> or <code>banned</code>).</li>
+<li><code>GET /mod/findings/{public_id}/shapes</code> lists every change to the shape, newest first, 50 a page, each with its kind, date, who made it, <code>path_before</code> and whether that earlier shape can be put back. It is the one route that sends <code>path_before</code>.</li>
+<li><code>PUT /mod/findings/{public_id}/marking</code> <code>{to_revision, shape_revision, reason}</code> puts the shape back to how it was at <code>to_revision</code>, or removes it when that is null. Refusals come in this order: <code>admins_only</code>, 409 <code>not_orphaned</code>, 409 <code>shape_changed</code>, 422 <code>no_such_revision</code>. It never answers <code>outline_too_far</code>.</li>
+</ul>
+<p>The change goes through <code>apply_shape_change</code> with <code>held_to_looked_at=False</code>, because an earlier shape may lie outside ground looked at since. <code>looked_at</code> itself is kept and still measures what lies beyond it, so the finding is reassessed when that changed. The anchor follows <code>place_anchor</code> as for any change, with one exception: when the shape put back doesn’t come within 1,000 m of a point someone placed (<code>location_derived</code> false), the server places the point by that shape, as for a point nobody placed, and marks it <code>location_derived</code>. So a marking whose point a keeper dragged away can always be put back, after a removal too. The finding’s events and a default title follow its square. The finding, its tier, its answers and its evidence stay. The change row names the admin, and the moderation log records <code>remove_marking</code> with the reason and <code>data = {"from_revision": n, "to_revision": m}</code>, never a shape, because <code>log_action</code> writes <code>data</code> to the host’s log. Putting back the shape it has changes nothing and logs nothing. A removal records no <code>shape_extended</code> and reassesses with no actor, and the timeline names nobody for a change, so nothing a non-admin is sent, the page, the feed, the event stream or a notification, names the admin or says an admin acted. The finding still asks for a look at a new part where there is one.</p>
+<h3 id="drawing-findings-on-the-map"><a class="header" href="#drawing-findings-on-the-map">Drawing findings on the map</a></h3>
+<p><code>map/findingsData.ts</code> turns each feature’s <code>shape</code> into a line or area feature with its kind and its size (a line’s length, an area’s extent), beside the anchor marker every finding keeps. The marker is a fill in the tier colour inside a light ring and a dark outline (<code>findings-points</code> over <code>findings-points-casing</code>), as <code>docs/UI.md</code> sets out under “Markers”. <code>map/overlayLayers.ts</code> draws the shapes under the markers, in the tier colour, at every zoom:</p>
+<ul>
+<li>A line is 2.5 px wide on a casing 1.5 px wider on each side in <code>--bg</code>, with round joins and caps. A known finding’s line is 1.5 px.</li>
+<li>An area is its edge, 2 px on the same casing, over a fill at 4% opacity, so the terrain inside stays readable. A known finding’s edge is 1.25 px.</li>
+<li>A ruled-out finding’s line or edge is 1.5 px in <code>--state-ruled-out</code>, shown only with the ruled-out switch.</li>
+<li>An obscured finding is its dashed square and never a line.</li>
+</ul>
+<p>The overlay asks for the findings in view at every zoom, sends the map’s zoom with the box, and hides with the rest of the findings during a blind second look. Below zoom 9 it sends 9, the furthest out the server simplifies shapes for. The server answers at most a set number for one box and sets <code>next_cursor</code> when more matched. The map draws what came, isn’t paged through the rest, and says on the map “Not every finding in view is drawn. Zoom in to see the rest.” until an answer is whole again (<code>FindingsCutShortNotice</code> in <code>features/layers/MapNotices.tsx</code>).</p>
+<h3 id="picking-one-of-overlapping-findings"><a class="header" href="#picking-one-of-overlapping-findings">Picking one of overlapping findings</a></h3>
+<p><code>map/findingHits.ts</code> decides what a click or tap opens (<a href="decisions/0031-a-point-s-kind-is-switched-by-a-control-or-a-long-press-on-its-handle-and-overlapping-findings-are-picked-by-their-edges.html">Decision 0031</a>).</p>
+<ol>
+<li>Candidates are finding markers, lines and areas’ edges within a box round the tap: 16 px for a finger, 6 px for a mouse or a pen. The kind of pointer is the click event’s <code>pointerType</code>. Where a browser doesn’t give one, it is the kind of the last pointer to go down on the page. An area’s inside is never a candidate.</li>
+<li>Markers beat lines and lines beat area edges. Among the best kind present, the smaller wins only when it is under half the next one’s size. Two markers in reach, or two lines or areas alike in size, open the chooser.</li>
+<li>The chooser (<code>features/explore/FindingChooser.tsx</code>, on <code>ui/Chooser.tsx</code>) says “N findings here” and lists each with its title, tier and class, in that order, at most 8 and then “Show all in Explore”. On a computer it is a popover beside the pointer and on a phone a short sheet, placed so it never covers the tap. Hovering or focusing an entry highlights its shape. The arrow keys, Home and End move through it, Enter opens, and Escape closes it and puts focus back on the map.</li>
+<li>On a computer the pointer, checked once a frame, highlights what a click would open, or says “N findings here” where it would open the chooser.</li>
+<li>Findings win over records. Obscured squares aren’t candidates: a tap inside one opens its finding, or brings Explore to a square holding several.</li>
+<li>Explore’s list is the keyboard route to every finding in view, and focusing or hovering an entry highlights its shape.</li>
+<li>While the marking panel is open, taps belong to the drawing tool and other findings don’t take them.</li>
+</ol>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>A finding always has one point. A title is 1 to 120 characters and a note at most 5,000. A <code>client_ref</code> is 1 to 64 printable ASCII characters.</li>
+<li>A page of <code>GET /findings</code> holds at most 200 findings and a GeoJSON answer at most 1,000. The map sends no <code>limit</code>, so it gets the default 500, and doesn’t ask for a next page: in a box with more, the rest aren’t drawn.</li>
+<li>Withdrawing can’t be undone.</li>
+<li>A finding has one part. A path of several parts, or an area with holes, can’t be drawn, and an old outline of either kind can only be replaced.</li>
+<li>Smooth points take their curve from their neighbours. There are no handles to drag.</li>
+<li>Only the keeper changes a marking. One whose keeper has left can be handed on, or have its shape taken back, only by an admin.</li>
+<li>An earlier version, serving beside this one during a deploy or gone back to, knows nothing of <code>keeper_id</code>: it lets the finder edit a marking they handed on, and doesn’t let the keeper.</li>
+<li>The anchor’s square is the only place a signed-out reader of a protected finding is given. Suggested records start from the anchor, not from the whole line.</li>
+<li>Where members have drawn investigation areas along a protected line, the squares those areas are shown as tell a signed-out reader roughly where the line runs, to within about 2 km (Decision 0030, point 4).</li>
+<li>Every change of shape keeps the path before it, and nothing limits how many a finding may have beyond the hourly limit on writes. The page serves the newest 50. The rows of a finding changed over and over stay in <code>finding_shape_changes</code> until someone removes them.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The path, the curve, the limits and the anchor</td><td><code>backend/src/fieldclub/services/shapes.py</code></td></tr>
+<tr><td>Applying a change, and the map’s shapes</td><td><code>backend/src/fieldclub/services/shape_edits.py</code></td></tr>
+<tr><td>The ground looked at, and what was added</td><td><code>backend/src/fieldclub/services/looked_at.py</code></td></tr>
+<tr><td>What each reader is sent</td><td><code>backend/src/fieldclub/services/sensitivity.py</code></td></tr>
+<tr><td>Keeping, handing on, orphaned markings and an admin’s removal</td><td><code>backend/src/fieldclub/services/keeping.py</code></td></tr>
+<tr><td>Suggestions</td><td><code>backend/src/fieldclub/services/suggestions.py</code></td></tr>
+<tr><td>The drawing tool, “Change the shape” and “Suggest a change”</td><td><code>frontend/src/features/mark/</code></td></tr>
+<tr><td>The byline, suggested changes and handing on, on the finding page</td><td><code>frontend/src/features/finding/FindingHead.tsx</code>, <code>SuggestedChanges.tsx</code>, <code>Keeping.tsx</code>, <code>Tools.tsx</code></td></tr>
+<tr><td>The admins’ list of markings without a keeper, and a removal</td><td><code>frontend/src/features/moderation/OrphanedMarkings.tsx</code>, <code>RemoveMarkingPanel.tsx</code></td></tr>
+<tr><td>Findings: the row, creating, editing, withdrawing and listing</td><td><code>backend/src/fieldclub/api/findings.py</code>, <code>services/findings.py</code>, <code>schemas/findings.py</code>, <code>models/findings.py</code></td></tr>
+<tr><td>Suggestion and keeping routes</td><td><code>backend/src/fieldclub/api/markings.py</code></td></tr>
+<tr><td>Drawing and picking on the map</td><td><code>frontend/src/map/findingsData.ts</code>, <code>overlayLayers.ts</code>, <code>findingHits.ts</code>, <code>frontend/src/features/explore/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Followers told of an accepted suggestion</td><td>Decision 0039 says an accepted change tells the finding’s followers. Only one that extends the line does, as <code>shape_extended</code></td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>The withdraw dialog’s words</td><td>The dialog and its toast say a withdrawn finding stays on the map (<code>features/finding/Tools.tsx</code>). It leaves the map and every list but an investigation’s, and keeps its page</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Route docstrings</td><td><code>PATCH /findings/{public_id}</code> says “The finder corrects their finding”, though the keeper edits, and <code>POST /findings/{public_id}/withdraw</code> says the finding “stays visible” (<code>api/findings.py</code>). Both reach the OpenAPI document</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Undoing a saved change</td><td><code>path_before</code> is kept but nothing offers it</td><td>Not planned. <a href="../plans/lines-phase-2.html">Plan: lines and shapes, phase 2</a> leaves it out</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0028-a-finding-s-shape-is-its-tapped-points-under-one-fixed-curve-within-size-caps-around-an-anchor-that-stays-put.html">Decision 0028 — A finding’s shape is its tapped points under one fixed curve, within size caps, around an anchor that stays put</a></li>
+<li><a href="decisions/0029-only-the-finder-changes-a-shape-a-change-keeps-the-second-looks-and-most-of-what-was-looked-at-stays.html">Decision 0029 — Only the finder changes a shape, a change keeps the second looks, and most of what was looked at stays</a></li>
+<li><a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030 — The privacy guard measures to a protected finding’s whole shape, and open shapes near one aren’t generalised</a></li>
+<li><a href="decisions/0031-a-point-s-kind-is-switched-by-a-control-or-a-long-press-on-its-handle-and-overlapping-findings-are-picked-by-their-edges.html">Decision 0031 — A point’s kind is switched by a control or a long press on its handle, and overlapping findings are picked by their edges</a></li>
+<li><a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032 — Findings are open or protected, and the restricted level is dropped</a></li>
+<li><a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035 — A version reads a stored class it has no name for as not sure</a></li>
+<li><a href="decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.html">Decision 0036 — The map puts findings first, and record counts are a choice</a></li>
+<li><a href="decisions/0038-found-by-is-the-credit-kept-by-is-who-may-change-a-marking-and-keeping-passes-by-offer-and-acceptance.html">Decision 0038 — Found by is the credit, kept by is who may change a marking, and keeping passes by offer and acceptance</a></li>
+<li><a href="decisions/0039-other-people-s-changes-to-a-marking-are-suggestions-its-keeper-accepts-or-declines.html">Decision 0039 — Other people’s changes to a marking are suggestions its keeper accepts or declines</a></li>
+<li><a href="decisions/0040-an-admin-takes-back-an-orphaned-marking-s-shape-and-never-deletes-the-finding.html">Decision 0040 — An admin takes back an orphaned marking’s shape and never deletes the finding</a></li>
+<li><a href="decisions/0041-the-admins-shapes-route-alone-sends-the-shape-before-a-change.html">Decision 0041 — The admins’ shapes route alone sends the shape before a change</a></li>
+<li><a href="decisions/0042-nothing-drawn-and-not-sent-is-replaced-or-thrown-away-without-asking.html">Decision 0042 — Nothing drawn and not sent is replaced or thrown away without asking</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/accounts.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/marking-and-explore.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/accounts.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/marking-and-explore.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

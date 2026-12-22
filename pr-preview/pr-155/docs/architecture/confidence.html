@@ -1,0 +1,565 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Confidence and second looks - OpenAntiquity (pull request 155)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-ba1c57e6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-a80b5941.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 155)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="confidence-and-second-looks"><a class="header" href="#confidence-and-second-looks">Confidence and second looks</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>The confidence ladder says how far a finding has been checked: a tier, a state, a 0 to 100 score and the next steps that would move it up (<a href="decisions/0003-confidence-ladder.html">Decision 0003</a>). Second looks are the blind answers to “can you see a feature there?” that feed it (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>), given on a finding’s page or in the queue at <code>/review</code>, and help wanted at <code>/help</code> offers every other open step as a task. The backend’s code is <code>services/confidence.py</code> (the engine), <code>services/reputation.py</code> (points), <code>services/review.py</code> (answers, the queue and the tasks), <code>api/observations.py</code> and <code>api/review.py</code>, with the vocabularies in <code>vocab.py</code> and the ladder’s numbers served by <code>services/meta.py</code>. The interface’s is <code>src/features/review/</code>, <code>src/features/help/</code>, <code>src/features/finding/secondLook/</code> and the ladder section of <code>src/features/guide/</code>. Evidence, votes and the rest of a finding’s page are in <a href="evidence-and-discussion.html">Evidence and discussion</a>, the ground a second look covers in <a href="findings.html#second-looks-and-the-ground-they-cover">Findings</a>, roles, bans and the trusted list in <a href="moderation.html">Moderation</a>, and the whole of the document the API serves at <code>GET /meta</code> in <a href="api.html#the-meta-document">API</a>.</p>
+<h2 id="the-engine"><a class="header" href="#the-engine">The engine</a></h2>
+<p><code>services/confidence.py</code> exposes one pure function, <code>assess(inputs, thresholds=THRESHOLDS) -&gt; Assessment</code>. It reads nothing from the database and imports nothing from FastAPI or SQLAlchemy. Its inputs are a <code>FindingInputs</code>: the finder’s id and role, the finder’s feature class, the stored state, every <code>ObservationInput</code>, every <code>EvidenceInput</code> with its <code>VoteInput</code>s, and <code>added_since_looked_m</code>. The caller passes every observation and every evidence item, the finder’s and deleted ones included, and the engine decides what counts. Stored strings are turned into their enums on the way in, so a bad value fails loudly. Inputs that break an assumption raise <code>InvalidInputsError</code> (<code>invalid_confidence_inputs</code>): two observations by one person, a vote that isn’t +1 or −1, two votes by one person on one item, a repeated evidence id, a verifier given without the verifier’s role or a role without a verifier, or a negative added length.</p>
+<p>Every number the rules use is a field of the frozen <code>Thresholds</code> dataclass, and <code>THRESHOLDS</code> is the one instance. Its <code>__post_init__</code> asserts that <code>seen_ratio</code>, <code>class_agreement</code> and the two disputed ratios lie between 0 and 1, that the disputed band isn’t empty, that <code>ruled_out_ratio</code> is at or below it, and that the three counts are at least 1. Role weights are in <code>vocab.ROLES</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Value</th><th>Used by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>seen_weight</code>, <code>seen_observers</code>, <code>seen_ratio</code></td><td>2.0, 2, 2/3</td><td>Seen</td></tr>
+<tr><td><code>corroborating_strands</code>, <code>class_agreement</code>, <code>class_support</code>, <code>class_people</code></td><td>2, 2/3, 2.0, 2</td><td>Corroborated</td></tr>
+<tr><td><code>check_weight</code>, <code>check_margin</code></td><td>2.0, 2.0</td><td>Clearing a check</td></tr>
+<tr><td><code>probable_seen_without_reviewer</code></td><td>7.0</td><td>Probable without a reviewer (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>)</td></tr>
+<tr><td><code>endorsement_weight</code>, <code>known_weight</code></td><td>1.0, 2.0</td><td>Endorsement, <code>known</code></td></tr>
+<tr><td><code>disputed_weight</code>, <code>disputed_ratio_low</code>, <code>disputed_ratio_high</code></td><td>2.0, 0.33, 2/3</td><td><code>disputed</code></td></tr>
+<tr><td><code>ruled_out_unseen</code>, <code>ruled_out_ratio</code>, <code>ruled_out_explanation</code></td><td>3.0, 0.33, 3.0</td><td><code>ruled_out</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Comparisons allow for rounding with <code>_EPS = 1e-9</code>. Every two-thirds figure is exactly <code>2 / 3</code>.</p>
+<h2 id="weights"><a class="header" href="#weights">Weights</a></h2>
+<p>A person’s weight is set by their role (<code>vocab.ROLES</code>, read through <code>role_weight</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Role</th><th>Label</th><th>Weight</th></tr>
+</thead>
+<tbody>
+<tr><td><code>member</code></td><td>Member</td><td>1.0</td></tr>
+<tr><td><code>trusted</code></td><td>Trusted member</td><td>1.5</td></tr>
+<tr><td><code>expert</code></td><td>Archaeologist</td><td>3.0</td></tr>
+<tr><td><code>moderator</code></td><td>Moderator</td><td>1.5</td></tr>
+<tr><td><code>admin</code></td><td>Admin</td><td>1.5</td></tr>
+</tbody>
+</table>
+</div>
+<p>Moderators and admins weigh as trusted members. <code>TRUSTED_ROLES</code> is trusted, expert, moderator and admin, and <code>REVIEWER_ROLES</code>, whose yes counts as an experienced review for Probable, is the same set. <code>VERIFIER_ROLES</code>, who may verify an official item, is expert, moderator and admin. Every contributor is a signed-in account, so there is no weight for anonymous input.</p>
+<p>What weight each input carries depends on what it is (<a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019</a>). <code>findings.gather_inputs</code> builds the inputs:</p>
+<ul>
+<li><strong>An answer</strong> is weighed by <code>observations.role_at_answer</code>, the role its giver had when they gave it. <strong>A vote</strong> is weighed by <code>evidence_votes.role_at_vote</code>, set when it is cast or changed. Both keep counting through a ban.</li>
+<li><strong>The finder’s feature class</strong> and <strong>each evidence item</strong> are weighed by the person’s role today. Evidence that is deleted, hidden by a moderator, or added by a banned account is passed to the engine as deleted (<code>findings.standing_evidence_clause</code>), so a banned person’s evidence stops counting while the ban lasts. A banned verifier’s verification stops counting too.</li>
+<li><strong>The finder’s own answer</strong> is ignored for everything. Their class counts once, through the finding’s feature class.</li>
+</ul>
+<h2 id="quantities"><a class="header" href="#quantities">Quantities</a></h2>
+<p>The engine works out these from the inputs, leaving out the finder’s own answer and every deleted item:</p>
+<ul>
+<li>
+<p><strong>Seeing it.</strong> Only a “yes” with no explanation counts as seeing it. <code>seen</code> is the summed weight of those answers, <code>observers</code> the number of them, and <code>unseen</code> the summed weight of “no” answers. “Not sure” counts towards neither. <code>seen_ratio = seen / (seen + unseen)</code> when that is positive, otherwise none. <code>reviewers</code> are the people who saw it with a role in <code>REVIEWER_ROLES</code>.</p>
+</li>
+<li>
+<p><strong>Explanations.</strong> Each answer that gives an explanation (<code>modern</code>, <code>natural</code>, <code>artefact</code>) adds its weight to that explanation, whatever its <code>visible</code>. A “yes” with an explanation counts only this way.</p>
+</li>
+<li>
+<p><strong>Class support.</strong> Weight per feature class, summed over the finder’s class and the class of each answer that counts as seeing it. <code>unknown</code> is ignored. <code>class_agreement</code> is the top class’s share of the total. The leader is the top class when there is no tie. It becomes <code>community_class</code> when agreement is at least 2/3 and total support at least 2.0.</p>
+</li>
+<li>
+<p><strong>Checks.</strong> <code>not_modern</code>, <code>not_natural</code> and <code>not_artefact</code> each pair with an explanation (<code>vocab.CHECK_EXPLANATIONS</code>). A check is cleared when the weight of answers that count as seeing it and assert it is at least 2.0 and more than twice the weight given to the matching explanation.</p>
+</li>
+<li>
+<p><strong>Votes.</strong> Votes by an item’s own contributor and by the finder are ignored (<code>counted_votes</code>). An item’s <code>vote_total</code> is the sum of weight × value of the rest. It’s <strong>standing</strong> when that total isn’t negative. It’s <strong>endorsed</strong> when the +1 votes weigh at least 1.0 (<code>endorsement_weight</code>). A finding’s page gives each item its total and how many people endorsed and disputed it, counted the same way, banned voters included.</p>
+</li>
+<li>
+<p><strong>Independence.</strong> An item is independent when someone other than the finder added it, or when it is endorsed.</p>
+</li>
+<li>
+<p><strong>Direction.</strong> A field item points the way its <code>outcome</code> says: <code>supports</code>, <code>contradicts</code>, or <code>inconclusive</code>, which is neutral. Without an outcome, and for every other kind, its <code>stance</code> decides.</p>
+</li>
+<li>
+<p><strong>Strands.</strong> Each evidence kind belongs to one strand (<code>vocab.EVIDENCE_KINDS</code>, <code>strand_for</code>):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Strand</th><th>Kinds</th><th>Group</th></tr>
+</thead>
+<tbody>
+<tr><td><code>lidar</code></td><td><code>lidar_view</code></td><td>desk</td></tr>
+<tr><td><code>aerial</code></td><td><code>aerial</code></td><td>desk</td></tr>
+<tr><td><code>historic_map</code></td><td><code>historic_map</code></td><td>desk</td></tr>
+<tr><td><code>records</code></td><td><code>record_link</code> with relation <code>related</code> or <code>part_of</code></td><td>desk</td></tr>
+<tr><td><code>literature</code></td><td><code>document</code></td><td>desk</td></tr>
+<tr><td><code>ground</code></td><td><code>photo</code>, <code>field_visit</code></td><td>field</td></tr>
+<tr><td><code>survey</code></td><td><code>geophysics</code>, <code>excavation</code></td><td>field</td></tr>
+<tr><td><code>official</code></td><td><code>her_record</code>, <code>designation</code>, <code>publication</code></td><td>official</td></tr>
+</tbody>
+</table>
+</div>
+<p>A <code>record_link</code> with relation <code>same_as</code> has no strand: it says the finding is the record. <code>DESK_STRANDS</code> are the first five. A strand is <strong>supporting</strong> when it has a standing, independent item pointing <code>supports</code>, and <strong>contradicting</strong> likewise with <code>contradicts</code>, counted over every strand.</p>
+</li>
+<li>
+<p><strong>On the ground.</strong> Only standing, independent field items count. <code>ground_supports</code> is true when one has outcome <code>supports</code>, and <code>ground_contradicts</code> when one has outcome <code>contradicts</code>.</p>
+</li>
+<li>
+<p><strong>Known.</strong> A standing <code>same_as</code> record link whose contributor’s weight plus its endorsement weight reaches 2.0 (<code>known_weight</code>) matches a record.</p>
+</li>
+</ul>
+<h2 id="tiers"><a class="header" href="#tiers">Tiers</a></h2>
+<p>A tier is the highest whose own rule is met (<code>assess</code>, <code>vocab.TIERS</code>). The desk tiers build on each other. The top two don’t need them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tier</th><th>Label</th><th>Base score</th><th>Requires</th></tr>
+</thead>
+<tbody>
+<tr><td><code>spotted</code></td><td>Spotted</td><td>10</td><td>Nothing. Every finding starts here</td></tr>
+<tr><td><code>seen</code></td><td>Seen by others</td><td>30</td><td><code>seen &gt;= 2.0</code>, <code>observers &gt;= 2</code> and <code>seen_ratio &gt;= 2/3</code></td></tr>
+<tr><td><code>corroborated</code></td><td>Corroborated</td><td>50</td><td>Seen, two supporting desk strands, and a <code>community_class</code> named by at least two people</td></tr>
+<tr><td><code>probable</code></td><td>Probable</td><td>70</td><td>Corroborated, all three checks cleared, and a yes from a reviewer or <code>seen &gt;= 7.0</code></td></tr>
+<tr><td><code>ground_checked</code></td><td>Checked on the ground</td><td>85</td><td>A standing field item with outcome <code>supports</code> that is endorsed, or that someone other than the finder with a role in <code>TRUSTED_ROLES</code> added</td></tr>
+<tr><td><code>confirmed</code></td><td>On record</td><td>100</td><td>A standing official item pointing <code>supports</code>, verified by someone in <code>VERIFIER_ROLES</code> who is neither the finder nor its contributor</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Assessment.satisfied</code> holds every tier whose own rule is met, so a finding on record can also be Seen. Reputation pays from it.</p>
+<h2 id="states"><a class="header" href="#states">States</a></h2>
+<p>A finding’s state is separate from its tier (<code>vocab.STATES</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>State</th><th>Label</th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td><code>open</code></td><td>Open</td><td>Nothing below holds</td></tr>
+<tr><td><code>known</code></td><td>Matches a known record</td><td>A record link matches a record (see Quantities)</td></tr>
+<tr><td><code>disputed</code></td><td>Disputed</td><td><code>seen</code> and <code>unseen</code> both at least 2.0 with <code>0.33 &lt; seen_ratio &lt; 2/3</code>; or at least one contradicting strand and no fewer contradicting than supporting strands; or <code>ground_supports</code> and <code>ground_contradicts</code> together</td></tr>
+<tr><td><code>ruled_out</code></td><td>Explained</td><td>A ruled-out rule holds and the tier is below <code>ground_checked</code></td></tr>
+<tr><td><code>withdrawn</code></td><td>Withdrawn</td><td>The finder withdrew it</td></tr>
+</tbody>
+</table>
+</div>
+<p>The ruled-out rules, each with its <code>state_reason</code> (<code>_ruled_out_reason</code>):</p>
+<ol>
+<li><code>ground_check</code>: <code>ground_contradicts</code> without <code>ground_supports</code>.</li>
+<li>The explanation itself (<code>modern</code>, <code>natural</code> or <code>artefact</code>): one explanation weighs at least 3.0 and more than <code>seen</code>. When several do, the heaviest.</li>
+<li><code>not_visible</code>: <code>unseen &gt;= 3.0</code> and <code>seen_ratio &lt;= 0.33</code>.</li>
+</ol>
+<p>When several hold, the reason is the first in that order.</p>
+<p>A finding is <code>known</code> from one record link whose contributor’s weight plus its endorsement weight reaches 2.0, and the link needn’t be independent of the finder (<code>_evidence_status</code>, <code>matches_record</code>). The finder’s own votes don’t count towards it, but an archaeologist finder weighs 3.0, so their own <code>same_as</code> link makes their finding <code>known</code> with nobody else’s input, and pays them the <code>known_record</code> point. A member, trusted, moderator or admin finder can’t do this alone.</p>
+<p>Precedence is withdrawn, ruled out, disputed, known, open. A ruled-out rule that holds at <code>ground_checked</code> or above makes the finding <code>disputed</code>, with that rule’s reason. <code>withdrawn</code> is the one state the engine is told, through <code>FindingInputs.state</code>. Every other state passed in is worked out afresh. A known finding that is later disputed shows as disputed, and <code>Assessment.known</code> still says it matches.</p>
+<h2 id="score-and-next-steps"><a class="header" href="#score-and-next-steps">Score and next steps</a></h2>
+<p><code>score</code> is the 0 to 100 number for the meter, stored as <code>findings.confidence</code>. It is the tier’s base plus the gap to the next tier’s base times the share of the next tier’s requirements met, rounded down. The requirements are: for Seen, the weight, the observer count and the ratio; for Corroborated, each of the two strands and the class agreement; for Probable, each check and the review; for the top two, their one item each. At On record the score is 100. A ruled-out finding scores 0, and a withdrawn one its tier’s base.</p>
+<p><code>next_steps</code> lists the unmet requirements of the next tier, each a <code>NextStep</code> with a <code>code</code>, an English <code>prompt</code> and the numbers a person needs. A ruled-out or withdrawn finding has none (<code>CLOSED_STATES</code>). A finding on record has no tier step, but can still be asked for <code>look_at_new_part</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>Offered when the next tier is</th><th>Fields</th></tr>
+</thead>
+<tbody>
+<tr><td><code>need_observers</code></td><td>Seen. One step for all three requirements</td><td><code>people</code>: the fewest extra members of weight 1.0 that meet them</td></tr>
+<tr><td><code>need_strand</code></td><td>Corroborated</td><td><code>strands_needed</code>, <code>missing_strands</code> (desk strands not yet supporting), <code>pending_evidence</code> (desk items that would count once endorsed)</td></tr>
+<tr><td><code>need_class_agreement</code></td><td>Corroborated</td><td><code>people</code></td></tr>
+<tr><td><code>need_check</code></td><td>Probable, one per uncleared check</td><td><code>people</code>, <code>check</code></td></tr>
+<tr><td><code>need_trusted_review</code></td><td>Probable</td><td><code>people: 1</code>, <code>weight_needed</code> (7.0 − <code>seen</code>)</td></tr>
+<tr><td><code>need_ground</code></td><td>Checked on the ground</td><td><code>people: 1</code>, <code>pending_evidence</code></td></tr>
+<tr><td><code>need_official</code></td><td>On record</td><td><code>people: 1</code>, <code>pending_evidence</code></td></tr>
+<tr><td><code>look_at_new_part</code></td><td>Any, after the others</td><td><code>people: 1</code>. Added when <code>added_since_looked_m</code> is over <code>NEW_PART_LOOK_M</code> (200 m) and the state isn’t closed. It is no tier’s requirement and moves neither tier nor score (<a href="findings.html#second-looks-and-the-ground-they-cover">Findings</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The prompt changes when evidence is waiting: “A site report that supports it needs someone else to endorse it”, or “An archaeologist or a moderator needs to verify the official record linked to it”.</p>
+<p><code>STEP_RULES</code> says what meets each step. A <code>StepRule</code> has <code>met_by</code> (<code>second_look</code> or <code>evidence</code>) and, for evidence, the kinds that count, the relations a <code>record_link</code> needs, the outcome or stance the item must point, whether it needs an endorsement (<code>not_needed</code>, <code>if_added_by_finder</code>, <code>unless_added_by_trusted_other</code>) and whether it needs a verification. <code>StepRule.counts</code> says whether one item meets the step. <code>SECOND_LOOK_CODES</code> are <code>need_observers</code>, <code>need_class_agreement</code>, <code>need_check</code>, <code>need_trusted_review</code> and <code>look_at_new_part</code>, and <code>findings.ANSWER_CODES</code> is that set. <code>/meta</code> serves the rules as <code>vocab.next_steps</code>, each with the label and description from <code>vocab.NEXT_STEPS</code> (“Second looks”, “Another kind of evidence”, “Look on the ground” and so on).</p>
+<h2 id="storing-an-assessment"><a class="header" href="#storing-an-assessment">Storing an assessment</a></h2>
+<p><code>findings.reassess</code> runs the engine after every change to a finding’s answers, evidence, votes or verifications, after a change of shape, on withdrawal, and when a moderator changes the standing of someone the finding’s own rules bear on. It holds the finding’s row lock. It writes <code>tier</code>, <code>state</code>, <code>state_reason</code>, <code>confidence</code>, <code>community_class</code>, <code>assessment</code> (the JSON of <code>Assessment.to_json()</code>), <code>open_steps</code> (the step codes), <code>answers_to_next</code>, <code>observation_count</code>, <code>evidence_count</code> and, when the tier moved, <code>tier_changed_at</code> (<a href="data-model.html">Data model</a>). When the tier changes it records <code>tier_changed</code> with <code>from</code>, <code>to</code> and the <code>cause</code> its caller names, and <code>evidence_id</code> when an item’s adding, removal or verification caused it. When the state changes it records <code>state_changed</code> with <code>from</code>, <code>to</code> and <code>reason</code> (<a href="activity.html">Activity</a>). Then it writes the reputation awards.</p>
+<p><code>answers_to_next</code> is how many more members’ answers would move the finding up, for the queue’s order. It is set only when there is at least one open step besides <code>look_at_new_part</code> and every such step is met by a second look. It is the largest number any one step needs, with a trusted review counting as <code>ceil(weight_needed)</code> members, capped at 32767 (<code>ANSWERS_TO_NEXT_MAX</code>). Otherwise it is null.</p>
+<p>The stored JSON carries <code>version: 1</code> (<code>ASSESSMENT_VERSION</code>). <code>load_assessment</code> reads it back and returns None for the empty default or another version. A stored step whose code this version has no name for is left out (<a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033</a>), and a class it has no name for reads as <code>unknown</code>, except in <code>class_support</code>, where it is left out (<a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035</a>). <code>Assessment.credits</code> lists who did what for the page, one <code>Credit</code> per person and kind: <code>spotted</code>, <code>saw_it</code>, <code>could_not_see</code>, <code>unsure</code>, <code>explained</code>, <code>added_evidence</code>, <code>endorsed</code>, <code>verified</code>.</p>
+<h2 id="reputation"><a class="header" href="#reputation">Reputation</a></h2>
+<p><code>reputation.awards(old, new)</code> is pure and compares the stored assessment with the new one. <code>record_awards</code> writes each award as a <code>reputation_events</code> row and adds it to <code>users.reputation</code>. The table is unique on user, finding and reason, and an award already held is skipped, so each is paid once however often a finding drops and climbs back. There are no penalties.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Award</th><th>Points</th><th>Paid to</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>The finding newly meets Seen, Corroborated, Probable, Checked on the ground, On record</td><td>2, 5, 10, 20, 30</td><td>The finder</td><td><code>tier_&lt;tier&gt;</code></td></tr>
+<tr><td>The finding newly meets Corroborated, for each answer that counts as seeing it</td><td>1</td><td>That answerer</td><td><code>observation_corroborated</code></td></tr>
+<tr><td>The finding becomes ruled out, for each answer that says “no” or gives an explanation</td><td>1</td><td>That answerer</td><td><code>observation_ruled_out</code></td></tr>
+<tr><td>An item stands and two people other than its contributor and the finder endorse it</td><td>1</td><td>Its contributor</td><td><code>evidence_endorsed_&lt;id&gt;</code></td></tr>
+<tr><td>The finding newly matches a known record</td><td>1</td><td>The finder</td><td><code>known_record</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A finding earns the points of every tier whose rule it newly meets, not only the one it lands on. While it is ruled out it earns no tier or known-record points, and earns them if it comes back. Nothing at all is awarded on a withdrawn finding.</p>
+<p>An active, unbanned member who reaches 50 points (<code>TRUSTED_AT</code>) becomes eligible for trusted. <code>record_awards</code> logs it, and moderators list such members at <code>GET /mod/users/eligible</code>. Promotion is a moderator’s decision, never automatic (<a href="moderation.html">Moderation</a>). A profile shows everyone else the total without the points from answers (<code>reputation.ANSWER_REASONS</code>, <code>people.public_reputation</code>, <a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010</a>). The trusted list keeps its own copy of those reasons (<code>moderation.ANSWER_REASONS</code>), built from the same two constants, so a new answer reason has to be added there too. The full total and the itemised list at <code>GET /users/{handle}/points</code> are for the person alone, and anyone else is 403 <code>points_are_private</code> (<a href="accounts.html">Accounts</a>).</p>
+<h2 id="the-ladders-numbers-in-meta-and-the-guide"><a class="header" href="#the-ladders-numbers-in-meta-and-the-guide">The ladder’s numbers in /meta and the guide</a></h2>
+<p><code>/meta</code> gives the ladder’s numbers in its <code>ladder</code> block, built by <code>meta.build_ladder</code> from <code>THRESHOLDS</code> and the role weights, never copied: <code>weights</code> (every role, <code>member</code>, <code>trusted</code>, <code>expert</code>, <code>moderator</code> and <code>admin</code>), <code>seen</code>, <code>corroborated</code>, <code>probable</code>, <code>evidence</code>, <code>disputed</code> and <code>ruled_out</code>. <code>vocab.tiers</code> gives each tier’s label, description and <code>base_score</code>, and <code>vocab.states</code>, <code>vocab.checks</code>, <code>vocab.explanations</code> and <code>vocab.next_steps</code> the rest.</p>
+<p>The guide’s section “How a finding climbs” (<code>features/guide/GuidePanel.tsx</code>, <code>ladder.ts</code>) writes each rule in words with the numbers from <code>/meta</code>, and names every step and state by its <code>/meta</code> label. It holds no threshold. The sentences around the numbers are the interface’s own, in <code>TIER_WORDS</code> and <code>STATE_WORDS</code>. A step or state with no entry there shows its <code>/meta</code> description alone, as Spotted and On record do. <code>shareWords</code> writes a share as “2 in 3” when it is a fraction with a denominator up to 10, and as a percentage otherwise. <code>shareRangeWords</code> writes the two ends of the disputed band alike, so with <code>/meta</code>’s 0.33 they read “33%” and “67%”. The weights sentence names every role <code>ladder.weights</code> gives: beside the role whose weight it shares, or with its own weight when it shares none (<code>weightWords</code>). From a server older than <code>moderator</code> and <code>admin</code> it names members, trusted members and archaeologists alone.</p>
+<h2 id="second-looks"><a class="header" href="#second-looks">Second looks</a></h2>
+<p>A second look is an <code>observations</code> row: one per person per finding, never the finder’s, from someone who sees the finding’s exact position (<code>services/review.py</code>, <a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). It says <code>visible</code> (<code>yes</code>, <code>unsure</code> or <code>no</code>), and optionally a feature class, a period, an explanation, the three checks and a note. A check can’t be asserted with its matching explanation, which is 422.</p>
+<h3 id="routes"><a class="header" href="#routes">Routes</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PUT /findings/{public_id}/observation</code></td><td>Give an answer, restore one taken back, or change its note. Replies <code>Reveal</code>, or <code>AnswerHeld</code> with <code>detail_follows</code></td></tr>
+<tr><td><code>POST /findings/{public_id}/observation/reveal</code></td><td>Add the detail to an answer given with <code>detail_follows</code>, or nothing to skip it. Replies <code>Reveal</code></td></tr>
+<tr><td><code>DELETE /findings/{public_id}/observation</code></td><td>Take the answer back. 204</td></tr>
+<tr><td><code>GET /findings/{public_id}/observations</code></td><td>Everyone’s standing answers, oldest first, paged. 403 <code>answer_first</code> to anyone who may not see answers</td></tr>
+</tbody>
+</table>
+</div>
+<p>The first three take <code>Contributor</code>: signed in, not banned and through the welcome step. They share a limit of 600 requests an hour (<code>ANSWER_LIMIT</code>). Each reply is private.</p>
+<p><code>review.check_may_answer</code> refuses an answer on a withdrawn finding (409 <code>finding_withdrawn</code>), from the finder (403 <code>own_finding</code>), from the marking’s keeper (422 <code>own_marking</code>) and from someone who doesn’t see the exact position (403 <code>location_hidden</code>, <code>findings.require_exact</code>). Every active signed-in account sees the exact position, so through the routes <code>location_hidden</code> can’t arise. The check is there for a service caller that skips them. An answer that names a <code>shape_revision</code> other than the finding’s is 409 <code>shape_changed</code>, with nothing stored. Each answer stores <code>role_at_answer</code> and the <code>shape_revision</code> it was given on.</p>
+<h3 id="an-answer-is-final"><a class="header" href="#an-answer-is-final">An answer is final</a></h3>
+<p>An answer can’t change once given (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). <code>PUT</code> with anything but the note different from the stored answer is 409 <code>answer_final</code>. <code>DELETE</code> sets <code>withdrawn_at</code>, which stops the answer counting, and the row stays. The same answer given again restores it, and a different one is <code>answer_final</code>. Taking back an answer that isn’t there, or reveal on one taken back, is 404 <code>observation_not_found</code>.</p>
+<h3 id="two-steps"><a class="header" href="#two-steps">Two steps</a></h3>
+<p>An answer can come in two steps, so the detail is asked for after it (<a href="../UI.html">docs/UI.md</a>).</p>
+<ol>
+<li><code>PUT .../observation</code> with <code>detail_follows: true</code> carries <code>visible</code> alone. Anything else with it is 422. The answer is stored and counts at once, and the reply is <code>{revealed: false, observation}</code>. The observation keeps the finding’s tier and state from before it (<code>tier_at_answer</code>, <code>state_at_answer</code>).</li>
+<li><code>POST .../observation/reveal</code> adds the class, period, explanation, checks and note, or nothing, once. It sets <code>revealed_at</code>, and its reply is the reveal. The detail counts exactly as detail sent with the answer.</li>
+</ol>
+<p>Asked again after the reveal, the reveal route gives the same reveal while the detail sent matches what is stored, changes the note if one is sent, and answers <code>answer_final</code> otherwise. A <code>PUT</code> of the whole answer on one still waiting adds its detail the same way, and a <code>PUT</code> with <code>detail_follows</code> and the same <code>visible</code> leaves it waiting. A reveal that carries any detail or a note is refused wherever the <code>PUT</code> would be. One that carries nothing is allowed wherever the <code>PUT</code> would be refused: on a finding withdrawn since the answer, for someone who has since become its keeper, and for someone who no longer sees the exact position. The answers owed to the reviewer are never stranded. A request with the answer and its detail and without <code>detail_follows</code> reveals at once.</p>
+<p>The reveal (<code>Reveal</code>) carries the observation, the finding’s full page as the reviewer now sees it, and a <code>comparison</code>: the finder’s class, the community class, whether the reviewer’s class matches the finder’s (null when they named none), and everyone else’s answers counted as <code>yes</code>, <code>unsure</code> and <code>no</code>. <code>tier_before</code> and <code>state_before</code> are from before the first step, so the reveal shows the move the answer made, and <code>moved_up</code> says whether the tier rose. Answering follows the finding for the reviewer.</p>
+<h3 id="who-may-see-answers"><a class="header" href="#who-may-see-answers">Who may see answers</a></h3>
+<p>“May see answers” means being the finder, or having an answer whose <code>revealed_at</code> is set, even if it was taken back later (<code>findings.answers_visible</code>). A banned or deleted viewer may not. Until the reveal, a reviewer is someone who hasn’t seen the answers on every route, and a finding’s page gives them <code>my_observation</code> with <code>revealed: false</code>, so they can finish from there.</p>
+<p>To anyone else, a finding’s page gives the title, claim, tier, state and score, and:</p>
+<ul>
+<li><code>assessment.tallies</code> is null. Tallies hold the answer count, <code>seen</code>, <code>unseen</code>, <code>observers</code>, the ratio, class support, agreement, the community class, explanations and checks.</li>
+<li>The next steps that second looks meet come without <code>people</code>, <code>weight_needed</code> or a number in the prompt (“More people need to say whether they can see it.”, <code>review.blind_step</code>). Other steps come as they are.</li>
+<li>The credits leave out every answer credit, so the people who answered get neither a name nor a count (<a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010</a>). Credits for evidence, endorsements and verification stay.</li>
+<li>Suggested records weigh a record’s fit with the community class only for those who may see answers, so neither <code>type_fit</code> nor the order gives the class away (<code>records.suggest_for_finding</code>, <a href="records.html">Records</a>).</li>
+</ul>
+<p><code>observation_added</code> is recorded with no actor and no data. A tier or state change that an answer or its withdrawal causes is recorded with no actor, and its data is only the <code>from</code> and <code>to</code> steps, with the <code>reason</code> for a state and, for a tier, the <code>cause</code> <code>second_look</code> or, for a look taken back, <code>second_look_withdrawn</code>, never an <code>evidence_id</code>. A finding’s page shows a look taken back only as <code>counts_changed</code> (<a href="activity.html#who-a-step-or-a-change-of-state-names">Activity</a>). The person who answered isn’t notified of any of them (<code>quiet_for</code> in <code>activity.record</code>). A profile counts and lists the findings a person took a second look at only to that person. Everyone else gets <code>counts.second_looks</code> as null and an empty <code>kind=second_look</code> list (<code>services/people.py</code>, <a href="accounts.html">Accounts</a>).</p>
+<h3 id="changes-of-standing"><a class="header" href="#changes-of-standing">Changes of standing</a></h3>
+<p>A change of someone’s role, a ban and its lifting reassess only the findings their present role still bears on: their own, and those with evidence they added or verified (<code>moderation.standing_findings</code>). The events carry no actor. Answers and votes keep the weight they were given with, so nothing moves through them, and the ban and unban replies say nothing about findings reassessed (<a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019</a>).</p>
+<h3 id="known-limits"><a class="header" href="#known-limits">Known limits</a></h3>
+<p>These are accepted:</p>
+<ul>
+<li>A finder’s feature class is weighed by the finder’s role today, so changing a finder’s role can move class agreement on their findings. That says how unnamed people classed the feature in aggregate, never who said what.</li>
+<li>A review card carries the finding’s <code>public_id</code>, because the answer is sent to it. A reviewer who opens the finding’s page first sees the claim there, as Decision 0008 allows.</li>
+<li>The tier, the score and the queue’s order follow from other people’s answers and reach people who haven’t answered. None carries a name, but someone who watches a page can tell that an unnamed answer moved the score.</li>
+<li>The feed, notifications and the event stream announce each <code>observation_added</code> as it happens, so they say that someone answered and when, not who.</li>
+<li>An answer given in two steps counts at the first, so before choosing the detail the reviewer can see the tier, score and next steps move with it, as any visitor can.</li>
+<li>The queue and the help-wanted lists page by an offset held in the cursor, because their order changes as people answer, so a card can move between pages or appear twice.</li>
+</ul>
+<h2 id="the-second-look-on-a-findings-page"><a class="header" href="#the-second-look-on-a-findings-page">The second look on a finding’s page</a></h2>
+<p><code>secondLook/SecondLook.tsx</code> offers the second look to anyone the finding’s <code>actions.answer</code> allows, or would once they sign in. It goes in two steps (Decision 0008, point 8).</p>
+<ul>
+<li><strong>The answer.</strong> Three buttons (<code>AnswerButtons.tsx</code>). One press sends the answer at once, alone, as <code>PUT .../observation</code> with <code>detail_follows</code> (<code>giveAnswer</code> in <code>finding/api.ts</code>). The detail step shows “Sending your answer…” at once, then “Your answer is in, and it counts.”, and goes back with a toast if the server refuses it. The page takes the held answer as its own <code>my_observation</code> and leaves the tier and score as they were until the reveal shows the move (<code>onHeld</code> in <code>FindingPanel.tsx</code>).</li>
+<li><strong>The detail.</strong> <code>DetailStep.tsx</code> and <code>AnswerDetail.tsx</code> ask what they think it is, whether each ordinary explanation could account for it, and a note. The class question starts with nothing chosen, and its empty choice is “Don’t know”, so it never reads like the answer “Not sure”. Saying yes to one explanation clears yes from the others (<code>withCheck</code> in <code>answer.ts</code>). One button, “See how it compares” or “Add this and see how it compares”, sends the detail, or nothing, as <code>POST .../observation/reveal</code>.</li>
+<li><strong>The reveal.</strong> <code>RevealSummary.tsx</code> appears in a live region that is on the page, empty, before the answer, so it is read out. The section scrolls to its heading, which takes focus in place of the button that went. When another tab had already revealed the answer with other detail, the server refuses this detail, so the reveal is asked for again with none and a toast says the detail added here wasn’t kept (<code>revealAsAsked</code> in <code>finding/api.ts</code>, which the queue uses too).</li>
+<li><strong>Afterwards.</strong> <code>GivenAnswer.tsx</code> shows the answer, lets the note change, and takes the answer back or counts it again. One taken back before its reveal is counted again still waiting for its detail. Someone who leaves between the steps finds the detail offered again, because the page has <code>my_observation</code> with <code>revealed: false</code>.</li>
+<li><strong>Other people’s answers.</strong> <code>People.tsx</code> asks for <code>GET .../observations</code> only when <code>answers_visible</code> is set, so nothing about them reaches the page early.</li>
+<li><strong>On a phone.</strong> While the detail is asked, a fully open sheet comes down to half-way and the map pans if it must so the place is above the sheet (<code>useAnswerInSight.ts</code>).</li>
+<li><strong>A changed shape.</strong> When the answer is refused with <code>shape_changed</code>, the page says the finder changed the shape while the person looked, so the answer wasn’t counted, and asks for the finding again.</li>
+</ul>
+<p>Signed out, an answer is an <code>observation</code> draft (<code>secondLook/answerDrafts.ts</code>). The press keeps the answer as a draft and offers the detail. “Sign in to see how it compares” adds the detail to the draft, asks for the reveal and opens the sign-in sheet. After sign-in the drafts machinery sends them in order: the answer alone, then, if the person asked for the comparison, the detail with the reveal. A draft taken over at sign-in waits for the person to send it (“Send it and see how it compares”), and until then “Change my answer” discards it (<a href="accounts.html">Accounts</a>). A draft from an earlier build, whose answer and detail went in one request, is read as one that asked for the reveal. A draft begun on a shape that has since changed is removed. What saving a draft revealed is shown only by a page for that finding opened before the save, once, and the page then asks for the finding again. An answer sent at once, signed in, discards any draft answer to the same finding that failed to save.</p>
+<h2 id="the-second-look-queue"><a class="header" href="#the-second-look-queue">The second-look queue</a></h2>
+<h3 id="on-the-server"><a class="header" href="#on-the-server">On the server</a></h3>
+<p><code>GET /review/next</code> gives findings waiting for a second look from this viewer, as <code>Page[ReviewCard]</code>. <code>limit</code> defaults to 10 and is at most 50. <code>lon</code> and <code>lat</code>, given together or not at all (400 <code>invalid_point</code> otherwise), prefer nearby findings. A card carries <code>public_id</code>, <code>place</code> (<code>lon</code>, <code>lat</code>, <code>grid_ref</code>), <code>view_state</code>, the finder’s view, and <code>shape_revision</code>. It has no title, class, description, tier or anyone’s answers. While the finding asks for a look at a line’s new part, the place and zoom frame that part (<code>review.new_part_view</code>).</p>
+<p>The queue (<code>review.review_queue</code>) holds findings the viewer sees exactly, not hidden, in state <code>open</code>, <code>known</code> or <code>disputed</code>, not the viewer’s own, not kept by the viewer and not yet answered by them. A signed-out visitor gets only findings at the open level, the only ones exact for them (<a href="sensitivity.html">Location sensitivity</a>). Without a point the order is <code>answers_to_next</code>, with null counted as 32767 so it comes last, then oldest first. With one, findings within 25 km (<code>NEARBY_M</code>) come first, then by <code>answers_to_next</code>, then by distance. Nothing about the finder’s claim enters the order. Pages are by offset.</p>
+<h3 id="in-the-interface"><a class="header" href="#in-the-interface">In the interface</a></h3>
+<p>Second look, at <code>/review</code>, lives in <code>features/review/</code>. It is blind (Decision 0008).</p>
+<ul>
+<li><strong>The cards.</strong> The panel asks <code>GET /review/next</code> for ten cards at a time (<code>CARDS_PER_PAGE</code>), from where the map was when the queue opened, rounded to three decimal places of a degree, about 100 m (<code>nearFrom</code> in <code>queue.ts</code>). Pages are asked for again after five minutes. Before an answer the browser holds a card’s public id, place, view and revision and nothing else. The panel’s title and the page title are “Second look” for every card (<code>REVIEW_TITLE</code>), and moving between cards changes neither the address nor the history.</li>
+<li><strong>The map.</strong> <code>ReviewLayer.tsx</code>, mounted by the shell so it holds while the layer panel is open over the queue, does four things while <code>/review</code> is open. It holds the findings overlay back through <code>map/hiddenFindings.ts</code> from the moment the queue opens, so the map neither asks for the findings in view nor draws their markers. It drops every findings query, every help-wanted query, the recent mentions feed, the activity feed and the notifications from the cache (<code>forgetClaims.ts</code>), and the unread count is neither asked for nor shown until the queue closes (<code>useUnreadCount</code>). It holds the heritage records overlay, the live sources’ records among it, off the map from the moment the queue opens until the card’s reveal is shown, through the map store’s <code>held</code> list (<code>map/heldOverlays.ts</code>), which <code>overlayShown</code> reads, leaving the person’s switch as it was (<a href="decisions/0015-records-are-hidden-during-a-blind-second-look.html">Decision 0015</a>). And for each card it moves the map once to the place in the finder’s view (<code>seeViewAt</code> in <code>finding/mapView.ts</code>) after the panel or sheet has stopped moving (<code>whenStageSettled</code>), and draws a frame of four corners round the place, open in the middle.</li>
+<li><strong>The store.</strong> <code>reviewStore.ts</code> keeps the current card, the answer on its way, the answer the server holds for its detail (<code>held</code>, with whose it is), the detail being given, what the reveal showed and the cards answered or skipped in this visit, outside the panel, because the shell unmounts the panel while the layer panel is open. While the card’s answer waits for its detail or as a draft, the card is kept in <code>sessionStorage</code> under <code>fieldclub.review.card</code>, so a reload or a provider’s sign-in comes back to it. It is read back only while its draft is still there or for the account whose answer it holds, and a copy that isn’t wanted is removed on load. A change of person starts a fresh queue.</li>
+<li><strong>Answering.</strong> A card is answered in the same two steps as on a finding’s page, through <code>useCardAnswers</code> in <code>useReviewQueue.ts</code>, with the shared answer buttons, the detail step and the drafts. The keys 1, 2 and 3 answer too (<code>useAnswerKeys.ts</code>), except in a text field, with a dialog open or with a modifier held. Each card’s question takes focus as it appears, unless focus is somewhere else on purpose or the page has only just loaded. After an answer pressed, focus goes to the line saying it is in. After one given by its key it goes to “See how it compares” once the answer is in, so a number and Enter answer a card. An answer refused with <code>shape_changed</code> shows the card again as it now is, if the queue still offers it.</li>
+<li><strong>The reveal.</strong> <code>RevealCard.tsx</code> shows how the answer compares, whether it moved the finding up, and the finding as the finder marked it: title, tier, meter, class, period, finder, description and the first next step. Focus goes to “Next finding”, which the comparison describes, so it is read out with the button. “Open its page” links to the finding.</li>
+<li><strong>Moving on.</strong> “Skip this one” sends nothing. On a phone, “Next finding” and “Skip this one” bring a fully open sheet down to half-way before the map moves. The queue steps past cards answered, skipped or waiting as a draft. A used-up page leads to the next, and the top is asked for again once before the queue is called empty (<code>pickNext</code> in <code>queue.ts</code>). An empty queue offers “Scan a square”, “Help wanted” and the cards skipped in this visit.</li>
+</ul>
+<h2 id="help-wanted"><a class="header" href="#help-wanted">Help wanted</a></h2>
+<h3 id="on-the-server-1"><a class="header" href="#on-the-server-1">On the server</a></h3>
+<p><code>GET /review/tasks</code> gives the open next steps across findings, grouped by code (<code>review.tasks</code>). Without <code>code</code>, every group comes with its first <code>limit</code> tasks. With <code>code</code>, that group alone, paged by <code>cursor</code>. A cursor without a code is 400 <code>code_required</code>. <code>strand</code> narrows <code>need_strand</code> to the findings lacking that kind of desk evidence, and with any other code is 400 <code>strand_needs_need_strand</code>. Each group has <code>code</code>, <code>total</code>, <code>items</code>, <code>next_cursor</code>, and for <code>need_strand</code> alone <code>strands</code>: its findings counted by each desk strand they lack, read from the stored assessments, a finding lacking several counted under each.</p>
+<p>A task for a step that a second look meets is as blind as a review card: its <code>step</code> and <code>finding</code> are null, and it lists only findings the queue would offer this viewer, in the queue’s order. A task for evidence shows the finding’s title, class, tier and state and the step itself. It lists unhidden findings with that step open, newest change first. A task’s <code>place</code> follows what the viewer may see of the finding, and <code>shape_revision</code> is null for a viewer who sees only the square (<a href="sensitivity.html">Location sensitivity</a>).</p>
+<h3 id="in-the-interface-1"><a class="header" href="#in-the-interface-1">In the interface</a></h3>
+<p>Help wanted, at <code>/help</code>, lives in <code>features/help/</code>. It asks <code>GET /review/tasks</code> with <code>limit=1</code> for every group’s count and offers the work by kind (<code>kinds.ts</code>):</p>
+<ul>
+<li><strong>Second looks</strong>, counted by the busiest of the groups second looks meet, which <code>/meta</code>’s rules say (<code>isAnswerStep</code>). They go to <code>/review</code> and are never listed by finding, whatever the address: <code>/help/second-look</code> redirects there.</li>
+<li><strong>One kind for each desk strand</strong> of the evidence kinds that <code>/meta</code>’s rule for <code>need_strand</code> names, in the vocabulary’s order, counted by the group’s <code>strands</code>.</li>
+<li><strong>Field walkers</strong> for <code>need_ground</code> and <strong>Record keepers</strong> for <code>need_official</code>.</li>
+</ul>
+<p>Each kind has a name for the people who do it, such as “Map detectives”, and a line on what the work is, from <code>/meta</code>’s <code>vocab.help_kinds</code> (<code>vocab.HELP_KINDS</code>), by <code>second_look</code>, the strand’s id or the step code. The icons and which step codes are a kind of their own (<code>FIELD_CODES</code>) are <code>kinds.ts</code>’s. A strand the server names no helper for, as an older server names none, takes the label and hint of its first evidence kind, and second looks and a step code take <code>/meta</code>’s <code>label</code> and <code>description</code> for the step. A step code with no helper is still listed, by those, or for a code that page’s <code>/meta</code> lacks too, by its code and the task’s prompt. Any kind but second looks opens <code>/help/:kind</code>, a list of 50 at a time (<code>TASKS_PER_PAGE</code>) paged by the group’s cursor, a strand’s asked for with <code>code=need_strand&amp;strand=</code>. Each finding opens its page with the right form ready through <code>stepLink.ts</code> (<a href="evidence-and-discussion.html">Evidence and discussion</a>).</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The engine’s tests are in <code>backend/tests/confidence/</code>: every tier and state boundary from both sides (<code>test_tiers.py</code>, <code>test_states.py</code>), the next steps, the step rules held to the engine, the settled cases of the module docstring, adversarial cases, invariants over seeded random findings (<code>generate.py</code>) and reputation. Second looks over HTTP are in <code>backend/tests/findings/</code> (<code>test_blind.py</code>, <code>test_two_step_answers.py</code>, <code>test_answers_are_final.py</code>, <code>test_leaks.py</code>). The interface’s are beside the code in <code>features/review/</code>, <code>features/help/</code>, <code>features/finding/secondLook/</code> and <code>features/guide/ladder.test.ts</code>, with <code>e2e/review.spec.ts</code> and <code>e2e/help.spec.ts</code> (<a href="testing.html">Testing</a>).</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li><code>assess</code> must stay pure: no database, no FastAPI, no SQLAlchemy. Everything it needs arrives in <code>FindingInputs</code>.</li>
+<li>A change to the shape of <code>Assessment.to_json()</code> bumps <code>ASSESSMENT_VERSION</code>, except a field added with a default, which an older stored assessment reads with that default.</li>
+<li>A person gives at most one observation of a finding. A withdrawn answer keeps its row, so a different answer can never replace it.</li>
+<li>Answers, evidence and votes need the exact position. Comments don’t.</li>
+<li>Weights are sums of 1.0, 1.5 and 3.0, which floats hold exactly. Ratios aren’t exact, so every comparison goes through <code>_ge</code>, <code>_gt</code>, <code>_le</code> and <code>_lt</code>.</li>
+<li><code>answers_to_next</code> is a smallint, capped at 32767.</li>
+<li>Cards: 10 by default, 50 at most, nearby within 25 km. The answer routes allow 600 requests an hour per person.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The engine, thresholds, step rules and credits</td><td><code>backend/src/fieldclub/services/confidence.py</code></td></tr>
+<tr><td>Tiers, states, roles, weights, strands and step words</td><td><code>backend/src/fieldclub/vocab.py</code></td></tr>
+<tr><td>Gathering inputs, reassessing and <code>answers_to_next</code></td><td><code>backend/src/fieldclub/services/findings.py</code></td></tr>
+<tr><td>Reputation</td><td><code>backend/src/fieldclub/services/reputation.py</code></td></tr>
+<tr><td>Answers, the queue and the tasks</td><td><code>backend/src/fieldclub/services/review.py</code>, <code>api/observations.py</code>, <code>api/review.py</code></td></tr>
+<tr><td>The <code>ladder</code> block and <code>vocab.next_steps</code> in <code>/meta</code></td><td><code>backend/src/fieldclub/services/meta.py</code></td></tr>
+<tr><td>The second look on a finding’s page</td><td><code>frontend/src/features/finding/secondLook/</code></td></tr>
+<tr><td>The queue at <code>/review</code></td><td><code>frontend/src/features/review/</code></td></tr>
+<tr><td>Help wanted at <code>/help</code></td><td><code>frontend/src/features/help/</code></td></tr>
+<tr><td>The ladder in the guide</td><td><code>frontend/src/features/guide/ladder.ts</code>, <code>GuidePanel.tsx</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>The disputed share in <code>/meta</code></td><td><code>ladder.disputed.ratio_low</code> and <code>ruled_out.ratio</code> are 0.33, so the guide writes “33%” beside “67%”. The sentences around the numbers are the interface’s own (<code>TIER_WORDS</code>, <code>STATE_WORDS</code>)</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a>, WS1</td></tr>
+<tr><td><code>known</code> from the finder’s own record link</td><td>An archaeologist finder’s own <code>same_as</code> link (weight 3.0, above <code>known_weight</code> 2.0) makes the finding <code>known</code> with nobody else’s input, against <a href="decisions/0003-confidence-ladder.html">Decision 0003</a> point 5. <code>_evidence_status</code> tests no independence for <code>matches_record</code></td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0003-confidence-ladder.html">Decision 0003 — Confidence is a ladder of rules</a></li>
+<li><a href="decisions/0008-second-looks-are-blind.html">Decision 0008 — Second looks are blind</a></li>
+<li><a href="decisions/0010-people-who-answered-are-named-only-to-those-who-may-see-answers.html">Decision 0010 — People who answered are named only to those who may see answers</a></li>
+<li><a href="decisions/0015-records-are-hidden-during-a-blind-second-look.html">Decision 0015 — Records are hidden during a blind second look</a></li>
+<li><a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019 — Answers and votes keep the weight they were given with</a></li>
+<li><a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033 — A version passes over stored values a later one added</a></li>
+<li><a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035 — A version reads a stored class it has no name for as not sure</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/sensitivity.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/evidence-and-discussion.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/sensitivity.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/evidence-and-discussion.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

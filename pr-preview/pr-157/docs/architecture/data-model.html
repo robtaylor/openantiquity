@@ -1,0 +1,589 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Data model - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="data-model"><a class="header" href="#data-model">Data model</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>The data model is every table in OpenAntiquity’s PostgreSQL database, what holds each one to its shape, and how the schema is built and changed. The tables are SQLAlchemy models in <code>backend/src/fieldclub/models/</code> (<code>people.py</code>, <code>findings.py</code>, <code>records.py</code>, <code>collaboration.py</code>, <code>moderation.py</code>, with shared column helpers in <code>common.py</code>). What <code>create_all</code> can’t express is in <code>models/extras.sql</code>. <code>backend/src/fieldclub/db.py</code> builds the schema, and <code>vocab.py</code> holds the vocabularies the text columns are checked against. This doc says what each table is for in a clause and links the area that owns its behaviour. <a href="layout-and-conventions.html">Layout and conventions</a> holds the stack and the settings, and <a href="testing.html">Testing</a> how the suites run.</p>
+<h2 id="conventions-every-table-follows"><a class="header" href="#conventions-every-table-follows">Conventions every table follows</a></h2>
+<ul>
+<li><strong>Keys.</strong> A table’s <code>id</code> is <code>BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY</code> (<code>IdPk</code> in <code>models/common.py</code>). The exceptions are named in their rows below: <code>sources</code> is keyed by <code>key</code>, <code>released_handles</code> by <code>handle</code>, <code>record_cell_counts</code> by five columns, and <code>evidence_votes</code>, <code>follows</code>, <code>investigation_members</code> and <code>investigation_held_findings</code> by their two ids. Public addresses use <code>findings.public_id</code>, <code>investigations.public_id</code> and <code>users.handle</code>, never an <code>id</code>.</li>
+<li><strong>Times.</strong> Every table has <code>created_at timestamptz NOT NULL DEFAULT now()</code> (<code>CreatedAt</code>). Every timestamp is <code>timestamptz</code>. <code>tests/test_db.py</code> fails on a timestamp without a zone and on a table without <code>created_at</code>.</li>
+<li><strong>Vocabularies</strong> are <code>StrEnum</code> classes in <code>vocab.py</code>, stored as <code>TEXT</code>. There are no native PostgreSQL enums. <code>enum_check</code> in <code>models/common.py</code> adds a check named <code>ck_&lt;table&gt;_&lt;column&gt;_valid</code> that keeps the column inside the enumeration, and names the column and enumeration in the check’s <code>info</code> so the schema step can make it again (see <a href="#stored-vocabularies">Stored vocabularies</a>). A check passes on NULL, so nullability comes from the column alone.</li>
+<li><strong>Geometry</strong> is EPSG:4326 (<code>SRID = 4326</code>). The helpers <code>point</code>, <code>polygon</code>, <code>multipolygon</code> and <code>any_geometry</code> make GeoAlchemy columns, and each gets a GIST index named <code>idx_&lt;table&gt;_&lt;column&gt;</code> unless it is made with <code>spatial_index=False</code>. Distance queries cast to <code>geography</code>, and <code>extras.sql</code> makes the casts on <code>findings.location</code>, <code>findings.location_public</code> and <code>records.centroid</code> indexable.</li>
+<li><strong>JSON</strong> is <code>jsonb</code> written with <code>none_as_null</code>, so Python <code>None</code> is SQL <code>NULL</code> and <code>IS NULL</code> means what it says.</li>
+<li><strong>Names</strong> follow <code>db.NAMING_CONVENTION</code>: <code>ix_&lt;table&gt;_&lt;columns&gt;</code>, <code>uq_&lt;table&gt;_&lt;columns&gt;</code>, <code>ck_&lt;table&gt;_&lt;name&gt;</code>, <code>fk_&lt;table&gt;_&lt;column&gt;_&lt;referred table&gt;</code> and <code>pk_&lt;table&gt;</code>. <code>db.is_unique_violation</code> matches an <code>IntegrityError</code> by constraint name, and <code>db.constraint_name</code> gives the name, which is safe to log where the message isn’t.</li>
+<li><strong>Large columns load only when read.</strong> These are <code>deferred</code> in the model: <code>findings.outline</code>, <code>path</code>, <code>outline_mid</code>, <code>outline_low</code> and <code>looked_at</code>, <code>finding_shape_changes.path_before</code>, <code>shape_suggestions.path</code> and <code>outline_mid</code>, and <code>records.search</code>.</li>
+</ul>
+<p>A column marked <code>*</code> in the tables below is <code>NOT NULL</code>. <code>id</code> and <code>created_at</code> aren’t listed.</p>
+<h2 id="people"><a class="header" href="#people">People</a></h2>
+<p>The people tables belong to <a href="accounts.html">Accounts</a>, apart from <code>reputation_events</code>, which belongs to <a href="confidence.html">Confidence</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Constraints and indexes</th><th>Referred to by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>users</code>: one account</td><td><code>handle*</code> citext, <code>display_name*</code>, <code>email</code> citext, <code>email_verified_at</code>, <code>avatar_url</code>, <code>age_band</code> (<code>AgeBand</code>), <code>terms_accepted_at</code>, <code>role*</code> (<code>Role</code>, default <code>member</code>), <code>reputation*</code> float (default 0), <code>bio</code>, <code>settings</code> jsonb, <code>last_seen_at</code>, <code>banned_at</code>, <code>deleted_at</code></td><td><code>uq_users_handle</code>, <code>uq_users_email</code>, both case-blind through citext; checks on <code>role</code> and <code>age_band</code></td><td>Nearly every table: see below</td></tr>
+<tr><td><code>auth_identities</code>: a sign-in from an outside provider</td><td><code>user_id*</code>, <code>provider*</code>, <code>subject*</code>, <code>email</code> citext (the address the provider asserted)</td><td>Unique on <code>provider, subject</code>; <code>ix_auth_identities_user_id</code></td><td></td></tr>
+<tr><td><code>sessions</code>: a browser session</td><td><code>user_id*</code>, <code>token_hash*</code>, <code>expires_at*</code>, <code>last_used_at</code>, <code>user_agent</code>, <code>ip_hash</code></td><td><code>uq_sessions_token_hash</code>; <code>ix_sessions_user_id</code></td><td></td></tr>
+<tr><td><code>magic_links</code>: a one-time sign-in link sent by email</td><td><code>email*</code> citext, <code>token_hash*</code>, <code>user_id</code>, <code>expires_at*</code>, <code>used_at</code>, <code>browser_hash</code></td><td><code>uq_magic_links_token_hash</code>; <code>ix_magic_links_email</code></td><td></td></tr>
+<tr><td><code>released_handles</code>: a handle someone gave up and hasn’t taken back, held back from everyone else for good (<a href="accounts.html">Accounts</a>)</td><td><code>handle</code> citext primary key, <code>released_at*</code>, <code>user_id</code> (who gave it up, so they may take it back; empty when nobody may)</td><td>No <code>id</code></td><td></td></tr>
+<tr><td><code>reputation_events</code>: one itemised award of points</td><td><code>user_id*</code>, <code>delta*</code> float, <code>reason*</code>, <code>finding_id</code></td><td>Unique on <code>user_id, finding_id, reason</code>, which <code>services.reputation</code> inserts against with <code>ON CONFLICT DO NOTHING</code>; indexes on <code>user_id</code> and <code>finding_id</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Only hashes of tokens are stored: <code>sessions.token_hash</code>, <code>magic_links.token_hash</code> and <code>magic_links.browser_hash</code>. <code>users.age_band</code> and <code>terms_accepted_at</code> stay empty until the welcome step is done (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>). <code>users.avatar_url</code> is never written, and <code>auth/signin.py</code>, <code>auth/onboarding.py</code> and <code>auth/accounts.py</code> empty it (<a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020</a>). A deleted account keeps its <code>users</code> row, stripped of what is personal and marked by <code>deleted_at</code>, so its contributions keep an author.</p>
+<p><strong>What refers to <code>users</code>.</strong> Deleting a <code>users</code> row removes its <code>auth_identities</code>, <code>sessions</code>, <code>magic_links</code>, <code>reputation_events</code>, <code>follows</code>, <code>investigation_members</code> and <code>notifications</code> (<code>ON DELETE CASCADE</code>). It empties <code>released_handles.user_id</code>, <code>mentions.user_id</code>, <code>media.approved_by</code> and <code>rejected_by</code>, <code>activity.actor_id</code> and <code>notifications.actor_id</code> (<code>SET NULL</code>). Every other reference has no <code>ON DELETE</code> rule, so the row can’t be deleted while it is the author of a finding, an answer, a shape change, a suggestion, evidence, a vote, a comment, a photo, an investigation or its item, a square survey, a report or a moderation action: <code>findings.author_id</code>, <code>keeper_id</code> and <code>keeping_offered_to</code>, <code>observations.user_id</code>, <code>finding_shape_changes.user_id</code>, <code>shape_suggestions.user_id</code> and <code>decided_by</code>, <code>evidence.user_id</code> and <code>verified_by</code>, <code>evidence_votes.user_id</code>, <code>comments.user_id</code>, <code>media.user_id</code>, <code>investigations.owner_id</code>, <code>investigation_items.added_by</code>, <code>square_surveys.user_id</code>, <code>reports.reporter_id</code> and <code>resolved_by</code>, and <code>moderation_actions.actor_id</code>.</p>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<p>A finding and everything attached to one, in <code>models/findings.py</code>. What a finding is and how its shape works is <a href="findings.html">Findings</a>. The ladder that <code>tier</code>, <code>state</code>, <code>confidence</code>, <code>assessment</code>, <code>open_steps</code> and <code>answers_to_next</code> hold is <a href="confidence.html">Confidence</a>. What each reader is sent of <code>location</code>, <code>location_public</code> and <code>title_public</code> is <a href="sensitivity.html">Sensitivity</a>. What gathers on a finding’s page is <a href="evidence-and-discussion.html">Evidence and discussion</a>.</p>
+<h3 id="findings-1"><a class="header" href="#findings-1"><code>findings</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Column</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>public_id*</code></td><td>The finding’s address. Unique</td></tr>
+<tr><td><code>author_id*</code></td><td>The finder, who is the credit and never changes. Indexed</td></tr>
+<tr><td><code>keeper_id</code>, <code>keeping_offered_to</code>, <code>keeping_offered_at</code></td><td>Who keeps the marking, and the one standing offer of it. Both ids are indexed. See <a href="findings.html#what-is-stored">Findings, “What is stored”</a></td></tr>
+<tr><td><code>title*</code>, <code>title_public</code>, <code>description</code></td><td><code>title_public</code> is the title with every position written in it replaced, which a search by someone who doesn’t see the exact position matches</td></tr>
+<tr><td><code>feature_class*</code>, <code>community_class</code></td><td><code>FeatureClass</code></td></tr>
+<tr><td><code>period*</code></td><td><code>Period</code>, default <code>unknown</code></td></tr>
+<tr><td><code>location*</code> Point</td><td>The anchor. GIST index, and a second on <code>location::geography</code></td></tr>
+<tr><td><code>location_public*</code> Point</td><td>The position anyone may see: <code>location</code> when open, the centre of its 1 km grid square otherwise. GIST index, and a second on <code>location_public::geography</code></td></tr>
+<tr><td><code>path</code>, <code>outline</code>, <code>outline_mid</code>, <code>outline_low</code>, <code>shape_kind</code>, <code>shape_length_m</code>, <code>shape_revision*</code>, <code>location_derived*</code>, <code>looked_at</code>, <code>added_since_looked_m</code>, <code>added_view</code></td><td>The shape and the ground looked at. Described in <a href="findings.html#what-is-stored">Findings, “What is stored”</a></td></tr>
+<tr><td><code>sensitivity*</code></td><td><code>Sensitivity</code>: <code>open</code> or <code>protected</code> (<a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032</a>). The column’s default is <code>open</code>, but the ORM gives a new finding its class’s default level when none is set</td></tr>
+<tr><td><code>view_state*</code> jsonb</td><td>What the finder was looking at: <code>layer</code>, <code>zoom</code>, <code>bearing</code>, <code>pitch</code>, <code>sun_azimuth</code>, <code>sun_altitude</code> and <code>exaggeration</code>. Default <code>{}</code></td></tr>
+<tr><td><code>nation</code>, <code>grid_ref</code></td><td><code>Nation</code>, and the 10 m grid reference of <code>location</code>, or null off both grids</td></tr>
+<tr><td><code>tier*</code>, <code>state*</code>, <code>state_reason</code></td><td><code>Tier</code> (default <code>spotted</code>), <code>FindingState</code> (default <code>open</code>) and <code>StateReason</code></td></tr>
+<tr><td><code>confidence*</code> smallint</td><td>0 to 100 (<code>ck_findings_confidence_range</code>), default 10</td></tr>
+<tr><td><code>assessment*</code> jsonb</td><td>The stored assessment. Default <code>{}</code></td></tr>
+<tr><td><code>observation_count*</code>, <code>evidence_count*</code>, <code>comment_count*</code>, <code>mention_count*</code></td><td>Counts, default 0</td></tr>
+<tr><td><code>updated_at*</code>, <code>tier_changed_at</code>, <code>hidden_at</code></td><td><code>updated_at</code> moves on every update. <code>hidden_at</code> is set by a moderator</td></tr>
+<tr><td><code>open_steps*</code> text[]</td><td>The codes of the assessment’s next steps, default <code>{}</code>. GIN index (<code>ix_findings_open_steps</code>), for the help-wanted queue</td></tr>
+<tr><td><code>answers_to_next</code> smallint</td><td>How many more second looks at a member’s weight would move it up a tier. Null when answers alone can’t</td></tr>
+<tr><td><code>client_ref</code></td><td>The browser’s name for the draft it was saved from. Never shown. Unique per author where set (<code>uq_findings_author_client_ref</code>, partial on <code>client_ref IS NOT NULL</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Further indexes: <code>ix_findings_created_at_id</code> on <code>(created_at, id)</code> for lists sorted newest first, and the three on the shape (<code>idx_findings_outline</code>, <code>idx_findings_outline_shaped</code> and <code>idx_findings_outline_low</code>), which <a href="findings.html#what-is-stored">Findings</a> describes.</p>
+<p><strong>Kept in step on every save.</strong> Two ORM listeners in <code>models/findings.py</code> run before a finding is inserted or updated. Before an insert, a missing <code>sensitivity</code> takes <code>sensitivity.default_sensitivity(feature_class)</code>, and <code>location_public</code>, <code>grid_ref</code> and <code>title_public</code> are written. Before an update, a move to a more sensitive class raises the level and never lowers it, <code>location_public</code> is written again when <code>location</code> or <code>sensitivity</code> changed or it is empty, <code>grid_ref</code> follows a moved <code>location</code>, and <code>title_public</code> is written again every time. A bulk <code>UPDATE</code> skips the listeners, so a change of level or location always goes through the ORM. The one bulk write of <code>title_public</code> is the backfill’s (<code>sensitivity.backfill_title_public</code>), which stores what the listener would.</p>
+<p><strong>The trigger behind them.</strong> <code>findings_location_public_check</code> in <code>extras.sql</code> runs before an insert, and before an update of <code>sensitivity</code>, <code>location</code> or <code>location_public</code>. It refuses with <code>check_violation</code> and the message <code>location_public_mismatch</code> an open finding whose public position differs from its location, and a change from open to another level that leaves the public position exact (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>). It can’t check the square itself, because the grid is only in Python, so a write that moves a protected finding within its square, or leaves a stale square after a move, isn’t caught.</p>
+<p><strong>What refers to <code>findings</code>.</strong> Deleting a finding removes its <code>observations</code>, <code>finding_shape_changes</code>, <code>shape_suggestions</code>, <code>evidence</code>, <code>comments</code>, <code>mentions</code>, <code>follows</code>, <code>investigation_items</code>, <code>investigation_held_findings</code>, <code>activity</code> and <code>notifications</code>, and empties <code>reputation_events.finding_id</code>. <code>reports</code> name a finding by <code>target_id</code> with no foreign key. <code>tests/test_db.py</code> checks that every table with a <code>finding_id</code> has an index led by it.</p>
+<h3 id="the-tables-attached-to-a-finding"><a class="header" href="#the-tables-attached-to-a-finding">The tables attached to a finding</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Constraints and indexes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>observations</code>: one person’s second look (<a href="confidence.html">Confidence</a>)</td><td><code>finding_id*</code>, <code>user_id*</code>, <code>visible*</code> (<code>Visible</code>), <code>feature_class</code>, <code>period</code>, <code>explanation</code> (<code>Explanation</code>), <code>not_modern</code>, <code>not_natural</code>, <code>not_artefact</code> bool, <code>note</code>, <code>updated_at*</code>, <code>withdrawn_at</code>, <code>revealed_at</code>, <code>tier_at_answer</code> and <code>state_at_answer</code> (the finding’s tier and state before an answer given in two steps first counted, which its reveal shows), <code>role_at_answer*</code> (<code>Role</code>), <code>shape_revision</code></td><td>Unique on <code>finding_id, user_id</code>; a check on each vocabulary column; <code>ix_observations_user_id</code></td></tr>
+<tr><td><code>finding_shape_changes</code>: one change to a finding’s shape</td><td><code>finding_id*</code>, <code>user_id*</code>, <code>revision*</code>, <code>kind*</code> (<code>ShapeChangeKind</code>), <code>points_before*</code>, <code>points_after*</code>, <code>length_before_m</code>, <code>length_after_m</code>, <code>added_length_m</code>, <code>added_view</code> jsonb, <code>path_before</code> jsonb</td><td>Unique on <code>finding_id, revision</code>; <code>ix_finding_shape_changes_user_id</code>. The columns are <a href="findings.html#what-is-stored">Findings, “What is stored”</a></td></tr>
+<tr><td><code>shape_suggestions</code>: a change someone other than the keeper proposed</td><td><code>finding_id*</code>, <code>user_id*</code>, <code>base_revision*</code>, <code>path*</code> jsonb, <code>outline_mid*</code> Geometry with no spatial index, <code>kind*</code> (<code>ShapeChangeKind</code>), <code>length_m*</code>, <code>state*</code> (<code>SuggestionState</code>, default <code>pending</code>), <code>decided_by</code>, <code>decided_at</code>, <code>applied_revision</code></td><td><code>uq_shape_suggestions_pending</code>, unique on <code>finding_id, user_id</code> where <code>state = 'pending'</code>; indexes on <code>finding_id</code> and <code>user_id</code>. The columns are <a href="findings.html#what-is-stored">Findings, “What is stored”</a></td></tr>
+<tr><td><code>evidence</code>: something that bears on a finding</td><td><code>finding_id*</code>, <code>user_id*</code>, <code>kind*</code> (<code>EvidenceKind</code>), <code>stance*</code> (<code>Stance</code>, default <code>supports</code>), <code>title</code>, <code>note</code>, <code>url</code>, <code>record_id</code>, <code>relation</code> (<code>Relation</code>), <code>media_id</code>, <code>occurred_on</code> date, <code>organisation</code>, <code>reference</code>, <code>outcome</code> (<code>Outcome</code>), <code>data</code> jsonb (a saved <code>view</code>, and a record link’s <code>source_key</code>), <code>verified_by</code>, <code>verified_at</code>, <code>deleted_at</code>, <code>hidden_at</code></td><td>Indexes on <code>finding_id</code>, <code>user_id</code> and <code>record_id</code>. <code>record_id</code> and <code>media_id</code> are <code>SET NULL</code> when the record or photo goes</td></tr>
+<tr><td><code>evidence_votes</code>: an endorsement or objection to a piece of evidence</td><td><code>evidence_id</code>, <code>user_id</code>, <code>value*</code> smallint, <code>role_at_vote*</code> (<code>Role</code>)</td><td>Primary key on <code>evidence_id, user_id</code>; <code>value IN (-1, 1)</code> (<code>ck_evidence_votes_value_valid</code>). Removed with its evidence</td></tr>
+<tr><td><code>comments</code>: talk on a finding</td><td><code>finding_id*</code>, <code>user_id*</code>, <code>body*</code>, <code>parent_id</code>, <code>edited_at</code>, <code>deleted_at</code>, <code>hidden_at</code></td><td>Indexes on <code>finding_id</code> and <code>user_id</code>. A reply is removed with its parent (<code>parent_id</code> cascades)</td></tr>
+<tr><td><code>mentions</code>: somewhere a finding was talked about</td><td><code>finding_id*</code>, <code>user_id</code>, <code>kind*</code> (<code>MentionKind</code>), <code>url*</code>, <code>canonical_url*</code>, <code>match_key*</code> (defaults to <code>canonical_url</code>), <code>provider</code>, <code>title</code>, <code>author_name</code>, <code>thumbnail_url</code>, <code>published_at</code>, <code>start_seconds</code>, <code>note</code>, <code>auto_detected*</code> (default false), <code>deleted_at</code>, <code>hidden_at</code></td><td><code>uq_mentions_finding_id_match_key</code>, unique on <code>finding_id, match_key</code> where <code>deleted_at IS NULL OR hidden_at IS NOT NULL</code> (<code>MENTION_HOLDS_ADDRESS</code>), so a hidden mention holds its address even once removed; <code>ix_mentions_finding_id</code></td></tr>
+<tr><td><code>follows</code>: a person following a finding</td><td><code>user_id</code>, <code>finding_id</code></td><td>Primary key on <code>user_id, finding_id</code>; <code>ix_follows_finding_id</code>. Removed with either</td></tr>
+<tr><td><code>media</code>: an uploaded file, whose bytes live in storage under <code>storage_key</code></td><td><code>user_id*</code>, <code>storage_key*</code>, <code>content_type*</code>, <code>width</code>, <code>height</code>, <code>bytes*</code> bigint, <code>sha256*</code>, <code>approved_at</code>, <code>approved_by</code>, <code>rejected_at</code>, <code>rejected_by</code>, <code>hidden_at</code></td><td><code>uq_media_storage_key</code>; indexes on <code>user_id</code> and <code>sha256</code>; <code>approved_at IS NULL OR rejected_at IS NULL</code> (<code>ck_media_approved_or_rejected</code>). Referred to by <code>evidence.media_id</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>role_at_answer</code> and <code>role_at_vote</code> hold the person’s role when they answered or voted, which sets the answer’s or vote’s weight for good (<a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019</a>). An observation’s <code>withdrawn_at</code> keeps the row after the answer is taken back, so a later answer can’t replace it, and <code>revealed_at</code> stays empty while an answer waits for its detail (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). A photo is shown to nobody but its uploader until <code>approved_at</code> is set (Decision 0009), and a rejected photo keeps its row, with the bytes deleted, so an identical upload can be refused by <code>sha256</code>.</p>
+<h2 id="records"><a class="header" href="#records">Records</a></h2>
+<p>The heritage record index, in <code>models/records.py</code>. Its behaviour is <a href="records.html">Records</a>, and the runs that fill it are <a href="ingest.html">Ingest</a>. The source catalogue is <a href="../sources/README.html"><code>docs/sources/</code></a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Constraints and indexes</th><th>Referred to by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sources</code>: an external dataset</td><td><code>key</code> text primary key, <code>name*</code>, <code>publisher*</code>, <code>licence*</code>, <code>licence_url</code>, <code>attribution*</code>, <code>licence_label</code>, <code>credit</code>, <code>reuse*</code> (<code>SourceReuse</code>, no default), <code>homepage</code>, <code>coverage</code>, <code>category*</code>, <code>access*</code> (<code>SourceAccess</code>), <code>record_count</code>, <code>last_ingest_at</code>, <code>enabled*</code> (default true)</td><td><code>btrim(licence) &lt;&gt; '' AND btrim(attribution) &lt;&gt; ''</code> (<code>ck_sources_licence_and_attribution_given</code>); checks on <code>reuse</code> and <code>access</code>. <code>category</code> is unchecked, since sources that feed no records name their own kind</td><td><code>records</code>, <code>record_cell_counts</code> and <code>ingest_runs</code>, all removed with the source</td></tr>
+<tr><td><code>records</code>: one heritage record from one source, never edited here</td><td><code>source_key*</code>, <code>external_id*</code>, <code>name*</code>, <code>summary</code>, <code>category*</code> (<code>RecordCategory</code>), <code>record_type</code>, <code>monument_types</code> text[], <code>periods</code> text[], <code>geom*</code> Geometry, <code>centroid*</code> Point, <code>precision_m</code> float, <code>url</code>, <code>raw</code> jsonb, <code>source_updated_at</code>, <code>ingested_at*</code>, <code>search</code> tsvector</td><td>Unique on <code>source_key, external_id</code>; <code>NOT ST_IsEmpty(centroid)</code> (<code>ck_records_centroid_not_empty</code>); <code>idx_records_geom</code> GIST; <code>ix_records_category</code>; <code>ix_records_name_trgm</code> GIN trigram; and from <code>extras.sql</code> <code>ix_records_search</code> GIN, <code>ix_records_centroid_geography</code>, <code>ix_records_centroid</code> GIST and <code>ix_records_name_prefix</code> on <code>lower(name) text_pattern_ops</code></td><td><code>evidence.record_id</code> and <code>investigation_items.record_id</code>, both <code>SET NULL</code></td></tr>
+<tr><td><code>record_cell_counts</code>: records of one source and category per Web Mercator cell, for low-zoom record tiles</td><td><code>level</code>, <code>cx</code>, <code>cy</code>, <code>category</code> (<code>RecordCategory</code>), <code>source_key</code>, <code>count*</code></td><td>Primary key on the first five, no <code>id</code>; <code>ix_record_cell_counts_source_key</code></td><td></td></tr>
+<tr><td><code>ingest_runs</code>: one run of a connector</td><td><code>source_key*</code>, <code>started_at*</code>, <code>finished_at</code>, <code>status*</code> (<code>IngestStatus</code>), <code>stats</code> jsonb, <code>error</code></td><td><code>ix_ingest_runs_source_key</code></td><td></td></tr>
+<tr><td><code>refresh_runs</code>: one run of the source refresh</td><td><code>started_at*</code>, <code>finished_at</code>, <code>stats</code> jsonb</td><td><code>ix_refresh_runs_started_at</code>. <code>finished_at</code> and <code>stats</code> stay empty for a run stopped part way or still going (<a href="decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.html">Decision 0044</a>)</td><td></td></tr>
+<tr><td><code>places</code>: the gazetteer for the search box</td><td><code>name*</code>, <code>kind*</code>, <code>district</code>, <code>county</code>, <code>nation</code> (<code>Nation</code>), <code>geom*</code> Point, <code>rank*</code>, <code>source*</code></td><td><code>ix_places_name_trgm</code> GIN trigram; <code>idx_places_geom</code> GIST</td><td></td></tr>
+<tr><td><code>admin_areas</code>: a nation or county boundary, used to say where a point is</td><td><code>kind*</code> (<code>AdminAreaKind</code>), <code>code*</code> (a nation’s is its <code>Nation</code> value), <code>name*</code>, <code>geom*</code> MultiPolygon</td><td>Unique on <code>kind, code</code>; <code>idx_admin_areas_geom</code> GIST</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>sources.reuse</code> classes a source by what its licence allows (<a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004</a>), and <code>sources.access</code> by how it may be held: <code>bulk</code> is stored in <code>records</code>, <code>live</code> is queried by the browser and never stored, and <code>deeplink</code> is only linked (<a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>). The licence and attribution check holds the rule that a source is stored before any of its data. <code>records.precision_m</code> says how exact the position is, 1000 for a find published to a 1 km square. <code>records.centroid</code> is a point on the geometry. <code>records.search</code> is generated by PostgreSQL from <code>name</code> (weight A), <code>record_type</code> and <code>monument_types</code> (B) and <code>summary</code> (C), in the <code>english</code> configuration. <code>extras.sql</code> adds it, with the helper <code>fieldclub_join_text</code>, an <code>IMMUTABLE</code> wrapper round <code>array_to_string</code>, and the model marks it <code>system=True</code> so no <code>INSERT</code> names it. <code>record_cell_counts</code> is rebuilt for a source after each ingest run (<code>services.record_tiles.refresh_counts</code>).</p>
+<h2 id="collaboration-around-findings"><a class="header" href="#collaboration-around-findings">Collaboration around findings</a></h2>
+<p>Investigations, square surveys, activity and notifications, in <code>models/collaboration.py</code>. Investigations and square surveys are <a href="investigations.html">Investigations</a>. Activity and notifications are <a href="activity.html">Activity</a>. <code>watch_channels</code> is scanned by the channel job in <a href="ingest.html">Ingest</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Constraints and indexes</th><th>Referred to by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>investigations</code>: a shared notebook tied to the map</td><td><code>public_id*</code>, <code>owner_id*</code>, <code>title*</code>, <code>summary</code>, <code>notes</code> (Markdown), <code>area</code> Geometry, <code>area_squares</code> Polygon, <code>visibility*</code> (<code>Visibility</code>, default <code>private</code>), <code>updated_at*</code>, <code>hidden_at</code></td><td><code>uq_investigations_public_id</code>; <code>ix_investigations_owner_id</code>; GIST on <code>area</code> and <code>area_squares</code>; <code>(area IS NULL) = (area_squares IS NULL)</code> (<code>ck_investigations_area_squares_with_area</code>); the trigger <code>investigations_private_check</code></td><td><code>investigation_members</code>, <code>investigation_items</code>, <code>investigation_held_findings</code>, <code>activity</code> and <code>notifications</code>, all removed with it</td></tr>
+<tr><td><code>investigation_members</code>: a member or an invitation</td><td><code>investigation_id</code>, <code>user_id</code>, <code>role*</code> (<code>InvestigationRole</code>), <code>accepted_at</code></td><td>Primary key on both ids; <code>ix_investigation_members_user_id</code>; <code>role &lt;&gt; 'owner' OR accepted_at IS NOT NULL</code> (<code>ck_investigation_members_owner_accepted</code>); the trigger <code>investigation_members_private_check</code></td><td></td></tr>
+<tr><td><code>investigation_items</code>: one entry in an investigation</td><td><code>investigation_id*</code>, <code>kind*</code> (<code>InvestigationItemKind</code>), <code>finding_id</code>, <code>record_id</code>, <code>title</code>, <code>note</code>, <code>data</code> jsonb, <code>position*</code>, <code>added_by*</code></td><td>Unique on <code>investigation_id, position</code>, <code>DEFERRABLE INITIALLY DEFERRED</code>, so a reorder can renumber rows one at a time inside its transaction; indexes on <code>investigation_id</code> and <code>finding_id</code>. An item goes with its finding, and keeps its row with <code>record_id</code> emptied when its record goes</td><td></td></tr>
+<tr><td><code>investigation_held_findings</code>: every finding an investigation has held, kept when its item is taken off</td><td><code>investigation_id</code>, <code>finding_id</code></td><td>Primary key on both; <code>ix_investigation_held_findings_finding_id</code></td><td></td></tr>
+<tr><td><code>square_surveys</code>: one person’s scan of one 1 km grid square</td><td><code>user_id*</code>, <code>square*</code> (a 1 km grid reference such as <code>SU1069</code>), <code>geom*</code> Polygon, <code>result*</code> (<code>SurveyResult</code>), <code>findings_count*</code> (default 0), <code>seconds</code></td><td>Unique on <code>user_id, square</code>; <code>ix_square_surveys_square</code>; <code>idx_square_surveys_geom</code> GIST</td><td></td></tr>
+<tr><td><code>activity</code>: something that happened, for feeds and the event stream</td><td><code>kind*</code> (<code>ActivityKind</code>), <code>actor_id</code>, <code>finding_id</code>, <code>investigation_id</code>, <code>data</code> jsonb, <code>location</code> Point</td><td><code>ix_activity_created_at</code> on <code>created_at DESC</code>; <code>ix_activity_kind_id</code> on <code>(kind, id DESC)</code>, for the feed filtered by kind; <code>idx_activity_location</code> GIST; indexes on <code>actor_id</code>, <code>finding_id</code> and <code>investigation_id</code></td><td></td></tr>
+<tr><td><code>notifications</code>: something one person is told</td><td><code>user_id*</code>, <code>kind*</code>, <code>actor_id</code>, <code>finding_id</code>, <code>investigation_id</code> (an invitation’s), <code>data</code> jsonb, <code>read_at</code></td><td><code>ix_notifications_user_id_read_at</code> on <code>(user_id, read_at)</code>; <code>ix_notifications_user_id_id</code> on <code>(user_id, id DESC)</code>, for one person’s notifications newest first; indexes on <code>finding_id</code> and <code>investigation_id</code></td><td></td></tr>
+<tr><td><code>watch_channels</code>: a channel scanned for links back to findings</td><td><code>provider*</code>, <code>channel_id*</code>, <code>title</code>, <code>last_checked_at</code>, <code>enabled*</code> (default true), <code>etag</code>, <code>last_modified</code>, <code>last_error</code></td><td>Unique on <code>provider, channel_id</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>investigations.area_squares</code> is the whole 1 km grid squares the area’s bounding box covers, set with the area (<code>sensitivity.square_cover</code>). <code>investigation_held_findings</code> lets the guard on an investigation’s text count every finding it has ever held (<a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023</a>).</p>
+<p><strong>A private investigation has one member.</strong> Two triggers in <code>extras.sql</code> hold the rule for any write that skips <code>services.investigations</code> (Decision 0009, point 5). <code>investigation_members_private_check</code> runs before a member row is inserted, or its <code>investigation_id</code> or <code>user_id</code> updated. It reads the investigation <code>FOR SHARE</code> and refuses anyone but the owner of a private one. <code>investigations_private_check</code> runs before an update of <code>visibility</code> or <code>owner_id</code>, and refuses making an investigation private while it has another member. Both raise <code>check_violation</code> with the message <code>private_investigation_has_one_member</code>.</p>
+<p><code>activity.location</code> is the centre of the finding’s 1 km grid square whatever its level, never an exact position, for filtering a feed by area. <code>notifications.kind</code> takes <code>ActivityKind</code> values in the code but has no check in the database. <code>activity.kind</code> has one.</p>
+<h2 id="moderation"><a class="header" href="#moderation">Moderation</a></h2>
+<p>Reports and the moderation log. Their behaviour is <a href="moderation.html">Moderation</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Constraints and indexes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>reports</code> (<code>models/collaboration.py</code>): a report of something, for moderators</td><td><code>reporter_id*</code>, <code>target_kind*</code> (<code>ReportTarget</code>), <code>target_id*</code> bigint (the target’s own <code>id</code>, with no foreign key), <code>reason*</code> (<code>ReportReason</code>), <code>note</code>, <code>status*</code> (<code>ReportStatus</code>, default <code>open</code>), <code>resolved_by</code>, <code>resolved_at</code></td><td><code>uq_reports_open_per_reporter</code>, unique on <code>reporter_id, target_kind, target_id</code> where <code>status = 'open'</code>; <code>ix_reports_status_created_at</code>; <code>ix_reports_target_kind_target_id</code></td></tr>
+<tr><td><code>moderation_actions</code> (<code>models/moderation.py</code>): one thing a moderator, or a trusted member approving photos, did</td><td><code>actor_id*</code>, <code>action*</code> (<code>ModerationActionKind</code>), <code>target_kind*</code> (<code>ReportTarget</code>), <code>target_id*</code> bigint, <code>reason</code>, <code>data</code> jsonb (what the action changed)</td><td><code>ix_moderation_actions_target_kind_target_id</code>; <code>ix_moderation_actions_created_at</code> on <code>created_at DESC</code>; <code>ix_moderation_actions_actor_id</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The code never updates a <code>moderation_actions</code> row. Nothing in the database stops an update.</p>
+<h2 id="stored-vocabularies"><a class="header" href="#stored-vocabularies">Stored vocabularies</a></h2>
+<p>Every vocabulary column below is checked against its enumeration in <code>vocab.py</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Enumeration</th><th>Values</th><th>Columns</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Role</code></td><td><code>member</code>, <code>trusted</code>, <code>expert</code>, <code>moderator</code>, <code>admin</code></td><td><code>users.role</code>, <code>observations.role_at_answer</code>, <code>evidence_votes.role_at_vote</code></td></tr>
+<tr><td><code>AgeBand</code></td><td><code>16_17</code>, <code>18_plus</code></td><td><code>users.age_band</code></td></tr>
+<tr><td><code>FeatureClass</code></td><td>22 classes, <code>unknown</code> among them</td><td><code>findings.feature_class</code>, <code>findings.community_class</code>, <code>observations.feature_class</code></td></tr>
+<tr><td><code>Period</code></td><td><code>prehistoric</code>, <code>neolithic</code>, <code>bronze_age</code>, <code>iron_age</code>, <code>roman</code>, <code>early_medieval</code>, <code>medieval</code>, <code>post_medieval</code>, <code>modern</code>, <code>unknown</code></td><td><code>findings.period</code>, <code>observations.period</code></td></tr>
+<tr><td><code>Sensitivity</code></td><td><code>open</code>, <code>protected</code></td><td><code>findings.sensitivity</code></td></tr>
+<tr><td><code>Tier</code></td><td><code>spotted</code>, <code>seen</code>, <code>corroborated</code>, <code>probable</code>, <code>ground_checked</code>, <code>confirmed</code></td><td><code>findings.tier</code>, <code>observations.tier_at_answer</code></td></tr>
+<tr><td><code>FindingState</code></td><td><code>open</code>, <code>known</code>, <code>disputed</code>, <code>ruled_out</code>, <code>withdrawn</code></td><td><code>findings.state</code>, <code>observations.state_at_answer</code></td></tr>
+<tr><td><code>StateReason</code></td><td><code>not_visible</code>, <code>modern</code>, <code>natural</code>, <code>artefact</code>, <code>ground_check</code></td><td><code>findings.state_reason</code></td></tr>
+<tr><td><code>Nation</code></td><td><code>england</code>, <code>scotland</code>, <code>wales</code>, <code>northern_ireland</code></td><td><code>findings.nation</code>, <code>places.nation</code></td></tr>
+<tr><td><code>ShapeKind</code></td><td><code>line</code>, <code>area</code></td><td><code>findings.shape_kind</code></td></tr>
+<tr><td><code>ShapeChangeKind</code></td><td><code>drawn</code>, <code>extended</code>, <code>reshaped</code>, <code>closed</code>, <code>opened</code>, <code>removed</code></td><td><code>finding_shape_changes.kind</code>, <code>shape_suggestions.kind</code></td></tr>
+<tr><td><code>SuggestionState</code></td><td><code>pending</code>, <code>accepted</code>, <code>declined</code>, <code>withdrawn</code></td><td><code>shape_suggestions.state</code></td></tr>
+<tr><td><code>Visible</code></td><td><code>yes</code>, <code>unsure</code>, <code>no</code></td><td><code>observations.visible</code></td></tr>
+<tr><td><code>Explanation</code></td><td><code>modern</code>, <code>natural</code>, <code>artefact</code></td><td><code>observations.explanation</code></td></tr>
+<tr><td><code>EvidenceKind</code></td><td><code>lidar_view</code>, <code>aerial</code>, <code>historic_map</code>, <code>record_link</code>, <code>document</code>, <code>photo</code>, <code>field_visit</code>, <code>geophysics</code>, <code>excavation</code>, <code>her_record</code>, <code>designation</code>, <code>publication</code></td><td><code>evidence.kind</code></td></tr>
+<tr><td><code>Stance</code></td><td><code>supports</code>, <code>neutral</code>, <code>contradicts</code></td><td><code>evidence.stance</code></td></tr>
+<tr><td><code>Relation</code></td><td><code>same_as</code>, <code>part_of</code>, <code>related</code></td><td><code>evidence.relation</code></td></tr>
+<tr><td><code>Outcome</code></td><td><code>supports</code>, <code>inconclusive</code>, <code>contradicts</code></td><td><code>evidence.outcome</code></td></tr>
+<tr><td><code>MentionKind</code></td><td><code>video</code>, <code>article</code>, <code>podcast</code>, <code>paper</code>, <code>broadcast</code>, <code>social</code></td><td><code>mentions.kind</code></td></tr>
+<tr><td><code>SourceReuse</code></td><td><code>open</code>, <code>share_alike</code>, <code>non_commercial</code>, <code>link_only</code></td><td><code>sources.reuse</code></td></tr>
+<tr><td><code>SourceAccess</code></td><td><code>bulk</code>, <code>live</code>, <code>deeplink</code></td><td><code>sources.access</code></td></tr>
+<tr><td><code>RecordCategory</code></td><td><code>designation</code>, <code>monument</code>, <code>find</code>, <code>event</code>, <code>document</code>, <code>community</code>, <code>map_label</code></td><td><code>records.category</code>, <code>record_cell_counts.category</code></td></tr>
+<tr><td><code>IngestStatus</code></td><td><code>running</code>, <code>completed</code>, <code>failed</code></td><td><code>ingest_runs.status</code></td></tr>
+<tr><td><code>AdminAreaKind</code></td><td><code>nation</code>, <code>county</code></td><td><code>admin_areas.kind</code></td></tr>
+<tr><td><code>Visibility</code></td><td><code>public</code>, <code>unlisted</code>, <code>private</code></td><td><code>investigations.visibility</code></td></tr>
+<tr><td><code>InvestigationRole</code></td><td><code>owner</code>, <code>editor</code>, <code>viewer</code></td><td><code>investigation_members.role</code></td></tr>
+<tr><td><code>InvestigationItemKind</code></td><td><code>finding</code>, <code>record</code>, <code>view</code>, <code>note</code>, <code>reference</code>, <code>profile</code></td><td><code>investigation_items.kind</code></td></tr>
+<tr><td><code>SurveyResult</code></td><td><code>nothing</code>, <code>marked</code>, <code>skipped</code></td><td><code>square_surveys.result</code></td></tr>
+<tr><td><code>ActivityKind</code></td><td>16 kinds; five of them are only ever notifications</td><td><code>activity.kind</code></td></tr>
+<tr><td><code>ReportStatus</code></td><td><code>open</code>, <code>upheld</code>, <code>dismissed</code></td><td><code>reports.status</code></td></tr>
+<tr><td><code>ReportTarget</code></td><td><code>finding</code>, <code>comment</code>, <code>evidence</code>, <code>mention</code>, <code>photo</code>, <code>user</code>, <code>investigation</code></td><td><code>reports.target_kind</code>, <code>moderation_actions.target_kind</code></td></tr>
+<tr><td><code>ReportReason</code></td><td><code>location_risk</code>, <code>illegal</code>, <code>intimate_image</code>, <code>privacy</code>, <code>defamation</code>, <code>abuse</code>, <code>under_age</code>, <code>spam</code>, <code>misleading</code>, <code>other</code></td><td><code>reports.reason</code></td></tr>
+<tr><td><code>ModerationActionKind</code></td><td><code>hide</code>, <code>unhide</code>, <code>resolve_report</code>, <code>change_role</code>, <code>ban</code>, <code>unban</code>, <code>change_sensitivity</code>, <code>approve_photo</code>, <code>reject_photo</code>, <code>remove_marking</code></td><td><code>moderation_actions.action</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Text columns with no check: <code>notifications.kind</code>, <code>sources.category</code>, <code>places.kind</code>, <code>places.source</code>, <code>auth_identities.provider</code> and <code>reputation_events.reason</code>. Inside <code>jsonb</code>, the next steps’ codes in <code>findings.assessment</code> and <code>findings.open_steps</code> are <code>NextStepCode</code> values with no check in the database.</p>
+<p><strong>Values a version has no name for.</strong> A deploy changes the schema before it swaps the machines, so an earlier version can meet rows a later one stored. A version passes over an activity kind or a next step it has no name for (<a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033</a>), and reads a stored feature class it has no name for as <code>unknown</code> through <code>vocab.stored_class</code> (<a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035</a>). The stored value is left as it is. <code>tests/test_stored_class_is_never_read_strictly.py</code> fails on a call to <code>FeatureClass(...)</code> outside <code>vocab.stored_class</code>, <code>services.findings.create_finding</code> and <code>update_finding</code>, and on a response model field typed as the bare enumeration. How the schema step keeps such values in a check is under <a href="#changing-the-schema">Changing the schema</a>.</p>
+<h2 id="the-engine-and-its-connections"><a class="header" href="#the-engine-and-its-connections">The engine and its connections</a></h2>
+<p><code>db.py</code> builds one SQLAlchemy engine for each process, at import, from <code>Settings.database_url</code>. Building it opens no connection, so a command that never touches the database runs without one. The setting is read from <code>FIELDCLUB_DATABASE_URL</code>, and <code>config.database_address</code> turns it into the address connected with (<a href="layout-and-conventions.html">Layout and conventions</a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Connections kept open</td><td><code>FIELDCLUB_DB_POOL_SIZE</code>, default 5</td></tr>
+<tr><td>More opened in a burst</td><td><code>FIELDCLUB_DB_MAX_OVERFLOW</code>, default 5</td></tr>
+<tr><td>A connection checked before it is used</td><td><code>pool_pre_ping=True</code></td></tr>
+<tr><td>A connection replaced after</td><td>1,800 s (<code>pool_recycle</code>)</td></tr>
+<tr><td>Isolation, set on the engine whatever the server’s default</td><td><code>READ COMMITTED</code>: a statement sees what was committed before it began, which the read after a handle is written counts on (<a href="accounts.html">Accounts</a>)</td></tr>
+<tr><td>TCP keepalives on every connection (<code>db.KEEPALIVES</code>)</td><td><code>keepalives=1</code>, idle 30 s, interval 10 s, count 3</td></tr>
+<tr><td>Sent data left unanswered before the connection ends</td><td>30,000 ms (<code>tcp_user_timeout</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The keepalives find a connection the database dropped while Fly had the machine suspended, however idle it is. Every process logs <code>Connected to the database at &lt;address&gt;</code> once, at the engine’s first connection, and <code>fieldclub-api</code> also logs <code>The database is &lt;address&gt;</code> as it starts (<code>main.run</code>). Both mask the password (<code>db.describe</code>).</p>
+<p>Sessions come from <code>SessionLocal</code>, which keeps objects loaded after a commit (<code>expire_on_commit=False</code>). Inside a request the <code>get_db</code> dependency gives one session and rolls it back when the request fails. Services flush and don’t commit: the router, command or job that owns the unit of work commits. The two backfills are the exception, in <code>services/shapes.py</code> and <code>services/looked_at.py</code>, which commit each batch. <code>get_engine()</code> gives the current engine, and <code>configure_engine(url)</code> points <code>SessionLocal</code> at another database, which the tests use.</p>
+<h2 id="creating-the-schema"><a class="header" href="#creating-the-schema">Creating the schema</a></h2>
+<p>There’s no migration history. <code>db.create_schema()</code> builds what the database lacks from the models and <code>models/extras.sql</code>, and running it again changes nothing.</p>
+<p>It runs in four places:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>How</th></tr>
+</thead>
+<tbody>
+<tr><td>A deploy</td><td><code>fieldclub-release</code> (<code>release.py</code>), the <code>release_command</code> in <code>fly.toml</code>, runs once before any machine is replaced. It runs <code>fieldclub-terrain check</code> first and returns its status, with the schema untouched, when that fails (<a href="decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.html">Decision 0027</a>). Then it calls <code>db.main</code>, which is <code>python -m fieldclub.db</code>. <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/infra/README.md"><code>infra/README.md</code></a> is the deploy runbook</td></tr>
+<tr><td>The API starting</td><td><code>main._lifespan</code> calls <code>create_schema</code> when <code>Settings.should_create_schema</code> is true: <code>FIELDCLUB_AUTO_CREATE_SCHEMA</code> when set, otherwise only when <code>FIELDCLUB_ENV</code> is <code>dev</code>. Production leaves it to the release</td></tr>
+<tr><td>By hand</td><td><code>uv run python -m fieldclub.db</code> builds the schema in <code>FIELDCLUB_DATABASE_URL</code> and prints where, with the password masked</td></tr>
+<tr><td>The backend tests</td><td><code>tests/conftest.py</code> creates a database for the session and calls <code>create_schema</code> on it</td></tr>
+</tbody>
+</table>
+</div>
+<p>The jobs app never builds the schema, so a jobs image newer than the web app’s can need a table that doesn’t exist yet. The runbook deploys the web app first.</p>
+<p><code>create_schema</code> works in two transactions, each under the advisory lock <code>pg_advisory_xact_lock(5867001)</code> (<code>_SCHEMA_LOCK_ID</code>), so two processes starting at once don’t trip over each other. Each sets <code>lock_timeout</code> to <code>SCHEMA_LOCK_TIMEOUT_MS</code>, 5,000 ms, so a step that would queue behind a long query fails the whole run instead, and the transaction changes nothing. The first transaction, in order:</p>
+<ol>
+<li>creates the extensions <code>postgis</code>, <code>pg_trgm</code> and <code>citext</code> if they’re missing (<code>EXTENSIONS</code>);</li>
+<li>runs <code>Base.metadata.create_all</code>, which creates each missing table with its columns, constraints and indexes;</li>
+<li>runs every statement of <code>extras.sql</code> in order (<code>extras_statements</code>);</li>
+<li>gives every row holding a dropped value the value that replaced it (<code>_move_dropped_values</code>);</li>
+<li>makes again each vocabulary check whose values are out of step, <code>NOT VALID</code> (<code>_sync_enum_checks</code>).</li>
+</ol>
+<p>The second transaction validates each vocabulary check left <code>NOT VALID</code> (<code>_validate_checks</code>). <code>VALIDATE CONSTRAINT</code> lets reads and writes go on while it scans the table.</p>
+<h3 id="extrassql"><a class="header" href="#extrassql"><code>extras.sql</code></a></h3>
+<p><code>extras.sql</code> holds what <code>create_all</code> can’t express, and what it makes only with a new table. It runs after the tables exist on every run, on the live database while the earlier version still serves. Its rules:</p>
+<ul>
+<li>Each statement is safe to repeat: <code>CREATE OR REPLACE</code>, <code>CREATE INDEX IF NOT EXISTS</code>, and <code>ADD COLUMN IF NOT EXISTS</code> inside a <code>DO</code> block.</li>
+<li>An <code>ALTER TABLE</code> takes the strongest lock even when it changes nothing, so each one runs only when <code>fieldclub_has_columns(table, columns)</code> finds a column missing. <code>tests/test_db.py</code> proves an up-to-date schema waits for no reader.</li>
+<li>A statement ends with a semicolon at the end of a line. <code>db._split_sql</code> keeps a <code>$$</code> body whole, and asserts the file has no unterminated statement or <code>$$</code> block.</li>
+<li>No <code>%</code> anywhere, since the driver reads it as a placeholder. <code>extras_statements</code> asserts this.</li>
+</ul>
+<p>What it holds today:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>What</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fieldclub_has_columns</code></td><td>Whether a table has every column named</td></tr>
+<tr><td><code>fieldclub_join_text</code></td><td><code>array_to_string</code> wrapped as <code>IMMUTABLE</code>, for <code>records.search</code></td></tr>
+<tr><td>The shape columns of <code>findings</code>, and <code>observations.shape_revision</code></td><td>Added to a database made before them, with the definitions <code>create_all</code> gives, including <code>ck_findings_shape_kind_valid</code> written by hand. A test holds that check to <code>ShapeKind</code></td></tr>
+<tr><td><code>findings.keeper_id</code>, <code>keeping_offered_to</code>, <code>keeping_offered_at</code></td><td>Added the same way, with the foreign keys under <code>create_all</code>’s names, and <code>ix_findings_keeper_id</code> and <code>ix_findings_keeping_offered_to</code></td></tr>
+<tr><td><code>idx_findings_outline_shaped</code></td><td>The partial GIST index on shaped findings. <code>idx_findings_outline</code> and <code>idx_findings_outline_low</code>, which <code>create_all</code> makes on a new database, are made here for one built before the shape columns</td></tr>
+<tr><td><code>records.search</code> and <code>ix_records_search</code></td><td>The generated column and its GIN index</td></tr>
+<tr><td><code>ix_records_centroid_geography</code>, <code>ix_findings_location_geography</code>, <code>ix_findings_location_public_geography</code></td><td>GIST indexes on the <code>geography</code> casts</td></tr>
+<tr><td><code>ix_records_centroid</code>, <code>ix_records_name_prefix</code></td><td>For record tiles, and for names that start with the search text</td></tr>
+<tr><td><code>fieldclub_check_private_member</code>, <code>fieldclub_check_private_investigation</code> and their triggers</td><td>A private investigation has one member</td></tr>
+<tr><td><code>fieldclub_check_location_public</code> and <code>findings_location_public_check</code></td><td><code>location_public</code> agrees with the level</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="changing-the-schema"><a class="header" href="#changing-the-schema">Changing the schema</a></h2>
+<p>A change reaches a deployed database through the release’s <code>create_schema</code>, which only ever adds. It drops no table, column or index, renames nothing and changes no column’s type.</p>
+<ul>
+<li><strong>A new table</strong> is a new model. <code>create_all</code> creates it with its indexes. Add it to <code>EXPECTED_TABLES</code> in <code>tests/test_db.py</code>.</li>
+<li><strong>A new column on an existing table</strong> goes in the model, and in <code>extras.sql</code> as a guarded <code>DO</code> block that adds it with <code>IF NOT EXISTS</code> under the names <code>create_all</code> gives, so an old database ends as a new one begins. <code>create_all</code> never adds a column to a table that exists. Every column <code>extras.sql</code> adds is nullable or has a default. Nothing is backfilled by the schema step. A backfill is a command of its own, as <code>python -m fieldclub.services.shapes backfill</code> is for shapes (<a href="findings.html#what-is-stored">Findings</a>).</li>
+<li><strong>A new index on an existing table</strong> goes in <code>extras.sql</code> as <code>CREATE INDEX IF NOT EXISTS</code>, since <code>create_all</code> makes indexes only with a table it creates.</li>
+<li><strong>A new value in a vocabulary</strong> needs nothing but the enumeration. <code>create_all</code> makes a check only with its table, so <code>_sync_enum_checks</code> makes again, <code>NOT VALID</code>, each <code>enum_check</code> whose stored definition lacks a value of the enumeration or still admits a value in <code>_DROPPED_VALUES</code>, and the second transaction validates it.</li>
+<li><strong>A value a later version added.</strong> A check is never made narrower. A value the stored check admits that this version has no name for is kept, even when the check is made again for a value of this version’s own. An image gone back to then accepts what a later one stored (Decision 0035).</li>
+<li><strong>A dropped value</strong> is named in <code>_DROPPED_VALUES</code> with the value it becomes. <code>_move_dropped_values</code> rewrites the rows in the first transaction, before the check is made again, and only while the stored check still admits the dropped value. The one entry moves <code>findings.sensitivity</code> from <code>restricted</code> to <code>protected</code> (Decision 0032).</li>
+</ul>
+<p><code>tests/test_db.py</code> builds databases as <code>main</code> made them before the shape columns and before keeping, and proves one run brings each to what a new database has, keeps every row, and that a second run changes nothing. It also proves a run that can’t get its lock fails within the timeout and leaves no part of its change.</p>
+<h2 id="indexes-the-queries-rely-on"><a class="header" href="#indexes-the-queries-rely-on">Indexes the queries rely on</a></h2>
+<p>Each index below serves a query named in the code.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Index</th><th>Serves</th></tr>
+</thead>
+<tbody>
+<tr><td><code>idx_findings_location</code>, <code>ix_findings_location_geography</code></td><td>Box and distance queries on the anchor</td></tr>
+<tr><td><code>idx_findings_location_public</code>, <code>ix_findings_location_public_geography</code></td><td>The same queries for readers served <code>location_public</code></td></tr>
+<tr><td><code>idx_findings_outline_shaped</code></td><td>The shapes that cross a map box (<code>sensitivity.visible_match_clause</code>)</td></tr>
+<tr><td><code>ix_findings_open_steps</code></td><td>The help-wanted queue’s lookup by next step</td></tr>
+<tr><td><code>ix_findings_created_at_id</code></td><td>Lists sorted newest first</td></tr>
+<tr><td><code>idx_records_geom</code>, <code>ix_records_centroid_geography</code></td><td>Record box and distance queries</td></tr>
+<tr><td><code>ix_records_centroid</code></td><td>Record tiles, which filter on the centroid</td></tr>
+<tr><td><code>ix_records_search</code>, <code>ix_records_name_trgm</code>, <code>ix_records_name_prefix</code></td><td>Record search: full text, similar names, and names that start with the query in name order</td></tr>
+<tr><td><code>ix_places_name_trgm</code>, <code>idx_places_geom</code></td><td>The gazetteer</td></tr>
+<tr><td><code>ix_notifications_user_id_read_at</code>, <code>ix_notifications_user_id_id</code></td><td>Unread notifications, and one person’s notifications newest first</td></tr>
+<tr><td><code>ix_activity_created_at</code>, <code>ix_activity_kind_id</code>, <code>idx_activity_location</code></td><td>The feed, the feed filtered by kind, and the feed filtered by box</td></tr>
+<tr><td>An index led by <code>finding_id</code> on every table that has one</td><td>A finding’s children</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>PostgreSQL with PostGIS 3, <code>pg_trgm</code> and <code>citext</code>. The schema step creates the extensions, so its login needs the right to.</li>
+<li>The schema step only adds. Dropping or renaming a column, changing a type, or narrowing a check other than through <code>_DROPPED_VALUES</code> needs a step that doesn’t exist.</li>
+<li>A column added to an existing table must be nullable or have a default, because the earlier version serves against the new schema during the swap and doesn’t write it.</li>
+<li>A schema step that waits more than 5 s for a table lock fails the release, and the machines keep the image they have.</li>
+<li><code>extras.sql</code> must not contain <code>%</code>, and each statement must end with a semicolon at the end of a line.</li>
+<li><code>reputation_events</code> is unique on <code>user_id, finding_id, reason</code>. Every award is written with its <code>finding_id</code> (<code>services.reputation</code>). PostgreSQL treats nulls as distinct, so the key wouldn’t hold for a row whose finding was deleted, and nothing deletes a finding.</li>
+<li>The <code>location_public</code> trigger can’t see the grid, so a protected finding moved within its square, or left with a stale square, isn’t refused by the database.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The tables</td><td><code>backend/src/fieldclub/models/</code></td></tr>
+<tr><td>Column helpers, vocabulary checks, the naming convention</td><td><code>backend/src/fieldclub/models/common.py</code>, <code>backend/src/fieldclub/db.py</code></td></tr>
+<tr><td>Triggers, generated column, indexes and added columns beyond <code>create_all</code></td><td><code>backend/src/fieldclub/models/extras.sql</code></td></tr>
+<tr><td>The engine, its connections and sessions</td><td><code>backend/src/fieldclub/db.py</code></td></tr>
+<tr><td>Building and changing the schema</td><td><code>backend/src/fieldclub/db.py</code> (<code>create_schema</code>), <code>backend/src/fieldclub/release.py</code></td></tr>
+<tr><td>The vocabularies</td><td><code>backend/src/fieldclub/vocab.py</code></td></tr>
+<tr><td>Tests</td><td><code>backend/tests/test_db.py</code>, <code>backend/tests/models/test_constraints.py</code>, <code>backend/tests/test_stored_class_is_never_read_strictly.py</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>A migration history</td><td>The schema step can’t drop, rename or retype a column</td><td>None</td></tr>
+<tr><td>Dropping <code>users.avatar_url</code></td><td>The column is never written and is emptied at sign-in, but stays, since nothing drops a column (Decision 0020, point 3)</td><td>None</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004 — Field Club is non-commercial</a></li>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007 — The record index stores only what licences allow</a></li>
+<li><a href="decisions/0008-second-looks-are-blind.html">Decision 0008 — Second looks are blind</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019 — Answers and votes keep the weight they were given with</a></li>
+<li><a href="decisions/0020-sign-in-providers-pictures-are-not-shown.html">Decision 0020 — Sign-in providers’ pictures are not shown</a></li>
+<li><a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023 — What is drawn near a protected finding is judged by distance and shown as whole squares</a></li>
+<li><a href="decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.html">Decision 0027 — The web app never fetches elevation, and a deploy checks the mirror first</a></li>
+<li><a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032 — Findings are open or protected, and the restricted level is dropped</a></li>
+<li><a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033 — A version passes over stored values a later one added</a></li>
+<li><a href="decisions/0035-a-version-reads-a-stored-class-it-has-no-name-for-as-not-sure.html">Decision 0035 — A version reads a stored class it has no name for as not sure</a></li>
+<li><a href="decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.html">Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 26 and 27</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/ingest.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/api.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/ingest.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/api.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

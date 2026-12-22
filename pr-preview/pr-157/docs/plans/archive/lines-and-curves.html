@@ -1,0 +1,660 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Lines and curves for marking findings - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--lines-and-curves-for-marking-findings-draw-a-finding-as-a-straight-or-curved-line-or-shape-and-extend-it-later"><a class="header" href="#plan--lines-and-curves-for-marking-findings-draw-a-finding-as-a-straight-or-curved-line-or-shape-and-extend-it-later">Plan — Lines and curves for marking findings: draw a finding as a straight or curved line or shape, and extend it later</a></h1>
+<p><strong>Status:</strong> Implemented (2026-11-13).</p>
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>A finder can mark a finding as a line or a closed shape made of straight and smooth points, the way Illustrator’s pen and curvature tools work, on a computer and on a phone. A line can be as long as a Roman road, and the finder can add to either end later. A protected finding’s shape never reaches anyone who sees it only as its 1 km square. This plan builds on Decisions 0005, 0008, 0019, 0021, 0022, 0023 and 0024, and needs the new records listed under “Decisions to write”.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>The owner’s answers in “Decided by the owner” below.</li>
+<li>A local PostGIS from <code>infra/docker-compose.yml</code> for the backend suite.</li>
+<li>Nothing deployed holds an outline that this plan can’t read. Every outline the interface has ever sent is a <code>LineString</code> or a single-ring <code>Polygon</code> (<code>frontend/src/features/mark/outline.ts</code>, <code>outlineGeometry</code>).</li>
+</ul>
+<h2 id="what-exists-2026-11-12"><a class="header" href="#what-exists-2026-11-12">What exists (2026-11-12)</a></h2>
+<p>Each claim here was checked by reading the code on <code>feat/lines-and-curves</code>.</p>
+<ul>
+<li><strong>Marking.</strong> <code>MarkForm.tsx</code> has an optional Outline step after the point is placed (<code>OutlineTool</code>). Taps add corners, “Add a corner at the cross” adds one at the map’s centre for keyboard and precise phone use, a tap within 14 px of the first corner closes the shape (<code>MarkLayer.tsx</code>, <code>CLOSE_TOLERANCE_PX</code>), and “Finish as a line” ends it open. Segments are straight. The preview is SVG, re-projected point by point on every render.</li>
+<li><strong>Storage.</strong> <code>findings.outline</code> is any geometry, with no spatial index (<code>any_geometry(spatial_index=False)</code>). <code>OUTLINE_TYPES</code> allows <code>Polygon</code>, <code>MultiPolygon</code>, <code>LineString</code> and <code>MultiLineString</code>. <code>check_outline</code> refuses an outline more than <code>OUTLINE_MAX_SPAN_DEG = 0.05</code> across (<code>outline_too_big</code>) or more than <code>OUTLINE_MAX_GAP_DEG = 0.01</code> from the point (<code>outline_too_far</code>). It doesn’t check that a polygon is valid. <code>schemas/shapes.py</code> caps any client shape at 2,000 positions and 200 parts (<code>geometry_too_complex</code>).</li>
+<li><strong>The point.</strong> <code>location</code> is required and is the finding’s anchor for <code>location_public</code>, <code>grid_ref</code>, <code>nation</code>, the suggested title, the activity square and every <code>bbox</code> match.</li>
+<li><strong>Editing.</strong> <code>PATCH /findings/{public_id}</code> is the only edit route, and <code>findings.check_finder</code> lets only the finder use it. It can replace <code>location</code> and <code>outline</code>. An edit leaves every second look standing and the tier where it was. Only a change of class reassesses. A move is recorded nowhere except that <code>activity.relocate</code> moves the finding’s activity rows to its new square. Nothing limits how far a finding with answers can be moved, beyond staying in the British Isles. The interface’s edit dialog (<code>features/finding/Tools.tsx</code>) changes title, description, class and period only.</li>
+<li><strong>Where a saved outline is drawn.</strong> Nowhere. No frontend code reads <code>location.outline</code> from a response. The map’s GeoJSON carries points only (<code>schemas/findings.py</code>, <code>finding_feature</code>, <code>with_outline=False</code>).</li>
+<li><strong>Where geometry leaves the API.</strong> <code>location_out</code> builds every position and calls <code>sensitivity.visible_location</code>, which drops the outline when the viewer doesn’t see the finding exactly. It is called with the outline for: <code>FindingSummary</code> (<code>GET /findings</code>, <code>GET /users/{handle}/findings</code>, investigation items), <code>FindingDetail</code>, <code>ActivityFinding</code> (the activity feed), <code>MentionedFinding</code> (<code>GET /mentions/recent</code>) and help-wanted tasks (<code>GET /review/tasks</code>). Review cards use the place alone. Downloads add the exact outline as an <code>outline</code> property for those who download exactly (<code>services/exports.py</code>). Search and suggested records use the visible point.</li>
+<li><strong>Near a protected finding.</strong> <code>sensitivity.hidden_near</code> and <code>PositionGuard.near</code> measure distance from <code>Finding.location</code> only (Decision 0023).</li>
+<li><strong>Hit testing.</strong> <code>findingPointAt</code> (<code>map/findingHits.ts</code>) asks MapLibre for rendered finding points at the exact tap position, with no tolerance, and Explore opens the first. Findings win over records, an obscured square is an outline only, and a square holding several obscured findings brings Explore to it (<code>features/explore/ExploreLayer.tsx</code>). While marking, taps belong to the mark tool.</li>
+<li><strong>Long press.</strong> A right click, or a long press where the browser fires <code>contextmenu</code>, already opens “open elsewhere” for the spot (<code>features/records/useRecordsOnMap.ts</code>).</li>
+<li><strong>Drafts.</strong> A finding draft is the <code>POST /findings</code> body with <code>outline</code> as GeoJSON (<code>findingDrafts.ts</code>), owned by the tab (Decisions 0022, 0024).</li>
+<li><strong>Schema changes.</strong> There’s no migration history. <code>create_schema</code> runs <code>create_all</code> and <code>models/extras.sql</code>, which already adds a column to an existing table with <code>ALTER TABLE … ADD COLUMN IF NOT EXISTS</code> (<code>records.search</code>). A deploy runs it through <code>fieldclub-release</code>.</li>
+</ul>
+<h2 id="decided-by-the-owner"><a class="header" href="#decided-by-the-owner">Decided by the owner</a></h2>
+<ul>
+<li>Smooth curves or straight lines through tapped points, closed by joining the ends, like Illustrator.</li>
+<li>A marking can be extended later. Only the person who marked a finding may change or extend it. Joining different people’s lines is left out.</li>
+<li>Extending a line keeps the finding’s step on the ladder. Second looks already given stand, the extension is recorded on the finding, and the page says how much has been added since anyone looked and invites fresh looks at the new part.</li>
+<li>Closed shapes are refused above 25 km across. Lines may run long, with a cap above the longest real feature.</li>
+<li>On a phone the interaction is designed for touch first. Shift-click is fine on a computer, and every gesture has a visible control that does the same.</li>
+<li>Overlapping findings are picked by their edges, and the more specific wins: markers, then lines, then area edges, then the smaller of two alike. A chooser settles what remains: a popover on a computer, a sheet on a phone, highlighting each shape as its entry is hovered or focused. A computer’s pointer shows what a click would select, a finger gets a wider reach, and the Explore list is the keyboard route.</li>
+<li>A reshape that moves earlier points is treated as an extension is: second looks stand and the change is recorded and shown, without the invitation to look at a new part.</li>
+<li>An open line that passes near somebody else’s protected finding is not generalised.</li>
+<li>Points can be moved, never a whole shape. Small tweaks stay possible once a finding has second looks, shortening a line among them, while most of what was looked at stays where it was. The owner agreed the figures: three-quarters of it, within 250 m.</li>
+<li>Later, as a second phase with a plan of its own: other people’s changes to a marking handled as suggestions its keeper accepts or declines, a marking that can be handed on, and a way for admins to remove orphaned markings that cause trouble. The owner agreed that “found by” is the credit and never changes, and that “kept by” is who may change a marking and accept suggestions, and is what passes on. See “Left out of the first version”.</li>
+<li>Marking is one flow that starts with a tap. A tap always adds a point and a drag moves one, and the side panel carries guidance that changes as the marking grows.</li>
+<li>The build goes ahead once the coordinator has checked this plan.</li>
+</ul>
+<h2 id="design"><a class="header" href="#design">Design</a></h2>
+<h3 id="the-data-model"><a class="header" href="#the-data-model">The data model</a></h3>
+<p>The path is the source of truth. The server derives the stored geometry from it with one fixed curve, so the finder can reopen it, move a point or extend it, and the curve can be re-derived if its definition ever changes.</p>
+<p>The browser-flattens alternative was weighed and rejected. If the browser sent only flattened geometry, the smooth and corner points would be lost and the path couldn’t be reopened. If it sent both, the server would still have to derive the geometry to check that the two agree, which is the same work with one more way to be wrong.</p>
+<p>New and changed columns on <code>findings</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Column</th><th>Type</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>path</code></td><td>jsonb, null</td><td>The tapped points and whether the shape is closed (see “The path”). Null for a point-only finding, and for an old outline until it is next edited</td></tr>
+<tr><td><code>outline</code></td><td>Geometry, now with a GIST index</td><td>The full derived shape, a <code>LineString</code> or <code>Polygon</code>. Unchanged for old findings</td></tr>
+<tr><td><code>outline_mid</code></td><td>Geometry, null</td><td><code>outline</code> simplified at 0.00005° (about 3 to 5 m), for zooms 13 to 15 and for the finding page</td></tr>
+<tr><td><code>outline_low</code></td><td>Geometry, null</td><td><code>outline</code> simplified at 0.0005° (about 35 to 55 m), for zooms 9 to 12</td></tr>
+<tr><td><code>shape_kind</code></td><td>text, null</td><td><code>line</code> or <code>area</code>, or null without a shape</td></tr>
+<tr><td><code>shape_length_m</code></td><td>real, null</td><td>Geodesic length of a line, or perimeter of an area</td></tr>
+<tr><td><code>shape_revision</code></td><td>int, default 0</td><td>Raised by one on every change to the shape. A finding made with its shape starts at 0 and has no change row</td></tr>
+<tr><td><code>looked_at</code></td><td>Geometry, null</td><td>The ground second looks were given on: the union of the finding’s shape, or point, at each second look. See “Once looked at, most of it stays”</td></tr>
+<tr><td><code>added_since_looked_m</code></td><td>real, null</td><td>How much of the shape lies further than 250 m from <code>looked_at</code>. See “Extending, and what it does to second looks”</td></tr>
+<tr><td><code>added_view</code></td><td>jsonb, null</td><td>A centre and zoom that frame that part</td></tr>
+<tr><td><code>location_derived</code></td><td>bool, default false</td><td>True when the server chose <code>location</code> from the shape</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>observations.shape_revision</code> (int, null) records the finding’s <code>shape_revision</code> when the answer was given, as <code>tier_at_answer</code> does for the tier.</p>
+<p>New table <code>finding_shape_changes</code>: <code>finding_id*</code>, <code>user_id*</code>, <code>revision*</code>, <code>kind*</code> (<code>drawn</code>, <code>extended</code>, <code>reshaped</code>, <code>closed</code>, <code>opened</code>, <code>removed</code>), <code>points_before*</code>, <code>points_after*</code>, <code>length_before_m</code>, <code>length_after_m</code>, <code>added_length_m</code>, <code>added_view</code> jsonb (a centre and zoom framing the added part, for an extension), <code>path_before</code> jsonb, <code>created_at</code>. Unique on finding and revision. Rows are never served whole: see “Sensitivity”.</p>
+<p>Migration: the columns go in through <code>create_all</code> for new databases and <code>ALTER TABLE findings ADD COLUMN IF NOT EXISTS …</code> in <code>models/extras.sql</code> for existing ones, with the GIST indexes on <code>outline</code> and <code>outline_low</code> as <code>CREATE INDEX IF NOT EXISTS</code>.</p>
+<p>The schema is built on the live database at every deploy, while the old version still serves, so <code>create_schema</code> is careful with locks. Each <code>ALTER TABLE</code> in <code>extras.sql</code> is skipped when its columns are there already (<code>fieldclub_has_columns</code>), because it takes an ACCESS EXCLUSIVE lock even when it changes nothing. The transaction sets <code>lock_timeout</code> to <code>SCHEMA_LOCK_TIMEOUT_MS = 5000</code>, so a deploy that can’t get a lock fails and changes nothing, and the old version goes on serving. Every vocabulary check (<code>models.common.enum_check</code>, such as the activity kinds that gain <code>shape_extended</code>) is made again when its stored values differ from its enumeration’s now. The new check is added <code>NOT VALID</code> and validated in a second transaction, so the table isn’t scanned under the strongest lock. Nothing is backfilled. An old outline gets its <code>path</code>, simplifications and kind when it is next saved, and <code>services/shapes</code> derives a path from it on read (see “Drafts and old data”). The simplified columns are filled for old outlines by an idempotent <code>fieldclub-ingest</code>-style command, <code>python -m fieldclub.services.shapes backfill</code>, run once by hand after the deploy. Each of its updates repeats the test it read the row by, with the revision read, so an edit committed meanwhile is left as it is, and an empty outline is logged and passed over.</p>
+<h3 id="the-path"><a class="header" href="#the-path">The path</a></h3>
+<pre><code class="language-json">{
+  "closed": false,
+  "curve": "catmull-rom-centripetal-1",
+  "points": [
+    {"lon": -1.234567, "lat": 51.234567, "kind": "corner"},
+    {"lon": -1.230000, "lat": 51.240000, "kind": "smooth"}
+  ]
+}
+</code></pre>
+<ul>
+<li><code>kind</code> is <code>corner</code> or <code>smooth</code>. A segment between two corners is straight.</li>
+<li><code>curve</code> names the definition below. A request may leave it out and the server writes it. A request naming another value is refused with 422 <code>unknown_curve</code>.</li>
+<li>An open path has 2 points or more, a closed one 3 or more. A closed path doesn’t repeat its first point.</li>
+<li>Two consecutive points, and for a closed path the last and the first, are at least 1e-6 degrees apart in the projected plane below (about 7 to 11 cm). Closer is 422 <code>points_too_close</code>, because the curve divides by that distance.</li>
+</ul>
+<h3 id="the-curve-catmull-rom-centripetal-1"><a class="header" href="#the-curve-catmull-rom-centripetal-1">The curve, <code>catmull-rom-centripetal-1</code></a></h3>
+<p>Two people implementing this must get the same shape. The server’s output is the stored truth. The browser’s preview only has to look the same, so the shared test vectors compare to 1e-7 degrees and don’t need byte equality.</p>
+<ol>
+<li><strong>Segments.</strong> An open path of <code>n</code> points has segments <code>P[i] → P[i+1]</code> for <code>i = 0 … n−2</code>. A closed path also has <code>P[n−1] → P[0]</code>, and indices wrap.</li>
+<li><strong>Straight segments.</strong> When both ends of a segment are corners, the segment emits its end point alone.</li>
+<li><strong>Neighbours.</strong> Otherwise call the ends <code>A</code> and <code>B</code>. <code>prev</code> is the point before <code>A</code> when <code>A</code> is smooth and that point exists. <code>next</code> is the point after <code>B</code> when <code>B</code> is smooth and that point exists. In a closed path both always exist. A corner end, or an open path’s end, has no real neighbour: it gets a phantom, made in the projected plane as <code>prev' = 2A' − B'</code> or <code>next' = 2B' − A'</code>. So a corner behaves like the end of a curve on each side, and the curve leaves it heading straight for the next point.</li>
+<li><strong>Projection.</strong> Each segment has its own scale <code>k = cos(radians((A.lat + B.lat) / 2))</code>. A point maps to <code>(x, y) = (lon · k, lat)</code> and back by <code>lon = x / k</code>. Only the segment’s own ends set <code>k</code>, so extending a path never changes a segment more than one away from the new point.</li>
+<li><strong>Knots.</strong> <code>t0 = 0</code>, <code>t1 = t0 + d(prev', A')^0.5</code>, <code>t2 = t1 + d(A', B')^0.5</code>, <code>t3 = t2 + d(B', next')^0.5</code>, where <code>d</code> is the Euclidean distance in the projected plane.</li>
+<li><strong>Samples.</strong> <code>L = d(A', B')</code>. The segment has <code>N = min(16, max(2, ceil(L / 0.0003)))</code> steps, about one every 33 m. For <code>j = 1 … N−1</code> it emits <code>C(t1 + (t2 − t1) · j / N)</code>, then <code>B</code> itself.</li>
+<li><strong>Evaluation</strong>, the Barry–Goldman form, with <code>P0 … P3 = prev', A', B', next'</code>:
+<ul>
+<li><code>A1 = ((t1 − t)·P0 + (t − t0)·P1) / (t1 − t0)</code>, <code>A2 = ((t2 − t)·P1 + (t − t1)·P2) / (t2 − t1)</code>, <code>A3 = ((t3 − t)·P2 + (t − t2)·P3) / (t3 − t2)</code></li>
+<li><code>B1 = ((t2 − t)·A1 + (t − t0)·A2) / (t2 − t0)</code>, <code>B2 = ((t3 − t)·A2 + (t − t1)·A3) / (t3 − t1)</code></li>
+<li><code>C = ((t2 − t)·B1 + (t − t1)·B2) / (t2 − t1)</code></li>
+</ul>
+</li>
+<li><strong>Output.</strong> The geometry starts with <code>P[0]</code> and appends each segment’s points in order. An open path is a <code>LineString</code>. A closed one ends back on <code>P[0]</code> and is a one-ring <code>Polygon</code>. Each derived coordinate is rounded to 7 decimal places. Tapped points are stored as sent, rounded the same way.</li>
+</ol>
+<p>The definition lives once in prose in the area doc, and once as data: <code>docs/architecture/curve-vectors.json</code>, a list of paths with their expected geometry, read by a pytest test and a Vitest test. The vectors cover a straight path, a single smooth point, mixed kinds, a closed all-smooth path, a closed path with one corner, a hairpin, unequal spacing, a path near 61° N and one at 49.9° N, and a path extended at each end, where every segment more than one from the new point must be unchanged.</p>
+<h3 id="limits-and-why-there-are-any"><a class="header" href="#limits-and-why-there-are-any">Limits, and why there are any</a></h3>
+<p>The owner asked why a size limit is needed. Without one, these break or can be abused:</p>
+<ul>
+<li><strong>Map views.</strong> Every map view sends a <code>bbox</code>, and a shape matches every box it crosses. A finding covering a county would be fetched and drawn in every view of that county, and would take one of the 1,000 places a GeoJSON page holds (<code>GEOJSON_MAX_LIMIT</code>).</li>
+<li><strong>“What’s here” queries.</strong> Explore, the nearby lists and the record matching treat a finding as being where its shape is. An area of 2,000 km² is “here” everywhere inside it, so every list in that area leads with it.</li>
+<li><strong>The privacy guard.</strong> Decision 0023 holds back every investigation view and profile within 1.5 km of a finding the reader doesn’t see exactly. Measured from the whole shape, a protected scribble across a county would hold back every view there. That is a denial of service on other people’s investigations.</li>
+<li><strong>Cost.</strong> Every derived vertex is stored, simplified and sent. 50,000 vertices is about 800 KB of WKB per finding.</li>
+<li><strong>What a second look means.</strong> A reviewer answers “can you see a feature here” from one view. A 100 km enclosure can’t be seen in any view, so an answer about it means nothing.</li>
+</ul>
+<p>The caps are set as loose as those reasons allow:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Limit</th><th>Value</th><th>Code</th><th>Sized against</th></tr>
+</thead>
+<tbody>
+<tr><td>Closed shape across</td><td>25 km, the larger of its east–west width at its middle latitude and its north–south height, in metres</td><td><code>shape_too_big</code></td><td>The owner’s figure. It takes the largest single earthworks, such as Stanwick’s oppidum ramparts at about 2.5 km and the Salisbury Plain field systems at several kilometres, with a wide margin. Inference: the feature sizes are from general knowledge, not measured here</td></tr>
+<tr><td>Line length</td><td>600 km, geodesic, of the derived line</td><td><code>line_too_long</code></td><td>Watling Street from Dover to Wroxeter, about 440 km, the Fosse Way at about 370 km, and Ermine Street at about 320 km. 600 km leaves room for a drawn line that wanders a little and for a road followed into its continuation. Inference: road lengths are from general knowledge</td></tr>
+<tr><td>Tapped points</td><td>5,000 per path, counted before the points are read</td><td><code>path_too_many_points</code></td><td>Watling Street with a point at every bend and every 100 m along curves. 5,000 points is about 300 KB of JSON, inside the 1 MB body limit</td></tr>
+<tr><td>Derived vertices</td><td>50,000</td><td><code>shape_too_complex</code></td><td>5,000 points of which most are smooth, at the sampling above. The message suggests using corners on the long straight stretches</td></tr>
+<tr><td>Shape to placed point</td><td>1,000 m, when the finder placed the point</td><td><code>outline_too_far</code></td><td>The current 0.01°, expressed in metres so it means the same at every latitude</td></tr>
+<tr><td>Closed shape validity</td><td>Its ring mustn’t cross itself</td><td><code>shape_crosses_itself</code></td><td>GEOS gives wrong answers on invalid polygons, and today nothing refuses one</td></tr>
+</tbody>
+</table>
+</div>
+<p>Lines have no “across” limit, so a 600 km road is fine. A length cap doesn’t stop someone scribbling 600 km back and forth inside one parish. That is left to moderation, which can hide the finding, and to the rate limits on creating and editing findings.</p>
+<p><code>OUTLINE_MAX_SPAN_DEG</code> and <code>OUTLINE_MAX_GAP_DEG</code> are replaced by <code>SHAPE_MAX_ACROSS_M = 25_000</code>, <code>LINE_MAX_LENGTH_M = 600_000</code> and <code>SHAPE_MAX_GAP_M = 1_000</code>, in <code>services/shapes.py</code> beside <code>PATH_MAX_POINTS = 5_000</code> and <code>SHAPE_MAX_VERTICES = 50_000</code>. The frontend mirrors them from <code>/meta</code>, not as constants of its own, so they can’t drift.</p>
+<h3 id="the-point-a-line-finding-keeps"><a class="header" href="#the-point-a-line-finding-keeps">The point a line finding keeps</a></h3>
+<p>A finding keeps its required point, now called its anchor in the docs. Everything that places a finding by one point goes on using it: <code>location_public</code>, <code>grid_ref</code>, <code>nation</code>, the suggested title, the activity square, the obscured square, search and suggested records.</p>
+<ul>
+<li><strong>When the finder places it.</strong> A finding of one point is where the finder tapped. The API still takes a placed point with a shape, which must come within 1,000 m of it, for findings made before this tool. The new tool never sends both.</li>
+<li><strong>When the line comes first.</strong> A <code>POST /findings</code> with a <code>path</code> and no <code>location</code> gets an anchor from the server: for a line, the point half way along the derived line, its length measured on the ellipsoid, so a straight line of two points is anchored at its middle and not at an end; for an area, its centroid when that lies inside, otherwise shapely’s <code>point_on_surface</code>. <code>location_derived</code> is set.</li>
+<li><strong>When the shape changes.</strong> A derived anchor stays where it is while the new shape passes within 25 m of it. Extending a line at its ends never moves it, because the middle of the line doesn’t change. When an edit moves the line away from it, the anchor moves to the point on the new shape nearest to where it was, not to the new middle. A placed anchor never moves by itself: the edit is refused with <code>outline_too_far</code> and the finder moves the point.</li>
+</ul>
+<p>Re-deriving the middle on every extension was the first idea and was rejected. Each new middle can fall in a new 1 km square, so someone who sees a protected line only as a square would see a trail of squares along it, one per extension. Keeping the anchor where it was shows them one square for the finding’s whole life, as a point finding does.</p>
+<p>When the anchor moves, <code>grid_ref</code>, <code>nation</code>, <code>location_public</code>, a suggested title and the activity rows follow, as they do today when the finder moves a point.</p>
+<h3 id="the-api-contract"><a class="header" href="#the-api-contract">The API contract</a></h3>
+<p>All under <code>/api/v1</code>. Mutating requests carry <code>X-OpenAntiquity-Client: web</code> as every route does.</p>
+<p><strong><code>POST /findings</code></strong> adds <code>path: Path | null</code>. <code>location</code> becomes optional when a <code>path</code> is given.</p>
+<ul>
+<li><code>outline</code> is still accepted for a release, and a <code>LineString</code> or one-ring <code>Polygon</code> becomes an all-corner path, so the derived shape equals what was sent. Any other type is 422 <code>outline_not_a_path</code>. Sending both <code>outline</code> and <code>path</code> is 422 <code>outline_and_path</code>.</li>
+<li>Without <code>path</code> and without <code>location</code>: 400 <code>location_required</code>, the status and code <code>PATCH</code> already uses. One code has one status.</li>
+<li>The limits above apply, then <code>outside_british_isles</code> for any point outside <code>BRITISH_ISLES</code>.</li>
+</ul>
+<p><strong><code>PATCH /findings/{public_id}</code></strong> adds <code>path: Path | null</code> and <code>path_revision: int</code>.</p>
+<ul>
+<li><code>path</code> replaces the whole path. <code>path: null</code> removes the shape, recorded as <code>removed</code>.</li>
+<li><code>path_revision</code> is required whenever <code>path</code> is sent, and must equal the finding’s <code>shape_revision</code>. Otherwise 409 <code>shape_changed</code>, so an edit in one tab can’t silently undo an extension made in another. Missing is 422 <code>path_revision_required</code>.</li>
+<li>Only the finder: 403 <code>not_finder</code>, as today.</li>
+<li>The server classifies the change. It is <code>extended</code> when the old points appear unchanged and in order as one run inside the new path, the new path adds points only before or after that run, and <code>closed</code> is unchanged. Otherwise it is <code>reshaped</code>, <code>closed</code>, <code>opened</code>, <code>drawn</code> (no shape before) or <code>removed</code>.</li>
+</ul>
+<p><strong><code>PUT /findings/{public_id}/observation</code></strong> adds <code>shape_revision: int | null</code>, the revision of the shape the answer was given on. A review card (<code>GET /review/next</code>) and a help-wanted task (<code>GET /review/tasks</code>) carry the finding’s <code>shape_revision</code>, and the finding page has it as <code>location.shape.revision</code>.</p>
+<ul>
+<li>When it is sent and differs from the finding’s, the answer is 409 <code>shape_changed</code>, the code <code>PATCH</code> uses, and nothing is stored. The client shows the finding again. Otherwise an answer would be credited to a shape the reviewer never saw, and <code>looked_at</code> would grow by ground nobody looked at.</li>
+<li>Left out, the answer is taken as given on the shape as it is now, so a tab opened before the deploy still works.</li>
+<li>The comparison is made under the finding’s row lock, which serialises answers and edits.</li>
+<li>A task gives <code>shape_revision</code> only to a viewer who sees the finding exactly, the only people who can answer. A viewer who sees only the square already gets one <code>changes</code> entry for every change, so the number would tell them nothing new.</li>
+</ul>
+<p><strong><code>FindingDetail.location</code></strong> gains, for a viewer who sees the finding exactly:</p>
+<pre><code class="language-json">{
+  "outline": {"type": "LineString", "coordinates": [[-1.2345678, 51.2345678]]},
+  "path": {"closed": false, "curve": "catmull-rom-centripetal-1", "points": []},
+  "shape": {
+    "kind": "line",
+    "length_m": 12400.0,
+    "revision": 3,
+    "extent": [-1.30, 51.20, -1.10, 51.30],
+    "changes": [
+      {"kind": "extended", "on": "2026-11-20", "added_length_m": 4200.0, "added_view": {"lon": -1.12, "lat": 51.28, "zoom": 15}}
+    ],
+    "added_since_looked_m": 4200.0,
+    "added_view": {"lon": -1.12, "lat": 51.28, "zoom": 13},
+    "looked_at": {"type": "LineString", "coordinates": [[-1.2345678, 51.2345678]]}
+  }
+}
+</code></pre>
+<ul>
+<li><code>outline</code> in the detail is <code>outline_mid</code>, so a 600 km road doesn’t cost a phone a megabyte. The full shape is in downloads and is re-derived from <code>path</code> by the editor.</li>
+<li><code>added_since_looked_m</code> is the length of the shape lying further than <code>LOOKED_AT_MAX_MOVE_M</code> from <code>looked_at</code>: for a line its length there, for an area the length of its edge there. It is null when <code>looked_at</code> is null or nothing lies beyond. <code>added_view</code> is a centre and zoom that frame that part. Both are worked out when the shape changes and when a second look is given, and stored on the finding.</li>
+<li><code>looked_at</code> is the ground second looks were given on, as GeoJSON, which the editor draws under the path. It goes only to someone who may change the finding (<code>actions.edit</code>), and is null before any second look.</li>
+<li>For a viewer who sees only the square, <code>outline</code>, <code>path</code> and <code>extent</code> are null, and <code>shape</code> is <code>{"kind": null, "changes": [{"kind": "changed", "on": "2026-11-20"}]}</code>: they learn that the shape changed and when, and nothing of its size, kind or place.</li>
+</ul>
+<p><strong>Summaries</strong> (<code>FindingSummary</code>, <code>ActivityFinding</code>, <code>MentionedFinding</code>, help-wanted tasks) no longer carry an outline: <code>location.outline</code> is always null there, and <code>location.shape_kind</code> says <code>line</code> or <code>area</code> to a viewer who sees the finding exactly and null otherwise. No frontend code reads a summary’s outline today, so nothing breaks, and a 200-finding page of long lines would otherwise be tens of megabytes.</p>
+<p><strong><code>GET /findings?format=geojson</code></strong> gains <code>zoom</code> (integer 9 to 22, default 14). Each feature’s properties gain <code>shape: GeoJSONGeometry | null</code>, given only to a viewer who sees the finding exactly: <code>outline_low</code> below zoom 13, <code>outline_mid</code> from 13 to 15 and <code>outline</code> from 16, each clipped with <code>ST_ClipByBox2D</code> to the requested box widened by 500 m. The <code>bbox</code> matches a finding’s shape as well as its point, but only for viewers who see it exactly. For anyone else it matches <code>location_public</code> alone, as now, because a match by shape would tell them the line passes through the box.</p>
+<p><strong><code>/meta</code></strong> gains <code>shapes: {path_max_points, shape_max_vertices, shape_max_across_m, line_max_length_m, shape_max_gap_m, curve}</code>.</p>
+<p><strong>Downloads</strong> keep the point as the geometry and the exact shape as the <code>outline</code> property for those who download exactly, as now, with the full derived shape and <code>shape_kind</code> and <code>shape_length_m</code> as columns. A line stays a property, not the feature’s geometry, so a Historic Environment Record import sees the same shape of file as before.</p>
+<h3 id="extending-and-what-it-does-to-second-looks"><a class="header" href="#extending-and-what-it-does-to-second-looks">Extending, and what it does to second looks</a></h3>
+<p>The owner decided this. In the code:</p>
+<ul>
+<li>An answer stores <code>shape_revision</code> when it is given, and is refused when it names an older one (see “The API contract”). The ladder, its weights and Decision 0019’s rule are untouched, because a shape change moves no tier. The finding is assessed again only so that <code>look_at_new_part</code> starts or stops being asked.</li>
+<li>Every change writes a <code>finding_shape_changes</code> row, with <code>path_before</code> kept for moderators and for a later undo.</li>
+<li>An extension’s change row records <code>added_length_m</code> and <code>added_view</code>, the centre and zoom of the vertices it added, for the timeline.</li>
+<li>What has been added since the last second look is measured from the ground, not from the kind of each change. It is the part of the shape further than 250 m from <code>looked_at</code> (<code>added_since_looked_m</code>, framed by the finding’s <code>added_view</code>). So a change that nudges an end point and adds 20 km is a reshape on the timeline and still counts, an area grown round what was looked at counts, and an extension later cut away no longer does. The classifier and each change’s <code>kind</code> only label the timeline.</li>
+<li>The finding page says, to everyone who sees it exactly, “4.2 km added since the last second look” with a button that opens the map at the finding’s <code>added_view</code>, and lists each change on the timeline.</li>
+<li>A change that leaves <code>added_since_looked_m</code> above 200 m adds a next step, <code>look_at_new_part</code>, to the finding’s <code>open_steps</code>. It appears in help wanted and in the review queue with the finding’s <code>added_view</code> as its view, and it never moves the tier. It clears when a second look is given, because that look’s shape joins <code>looked_at</code>, or when the part beyond is cut away. An answer taken back leaves <code>looked_at</code> as it was, so it brings back no invitation.</li>
+<li>An edit that stays within what was looked at invites nobody, and no change of shape moves the tier, the score or any answer’s weight.</li>
+<li>A reshape that moves points the reviewers looked at, while staying within 250 m of them, is recorded the same way, with “The shape was changed on 20 November” and no invitation, as the owner decided.</li>
+<li>An extension records the activity kind <code>shape_extended</code>, placed at the finding’s square like every other activity row, and notifies the finding’s followers. So does a reshape of an open line that leaves it an open line at least 200 m longer: a point nudged and 20 km added is a reshape to the classifier and an extension to everyone else. Answerers aren’t notified separately: the finder follows their own finding by default, and anyone who answered can follow it.</li>
+</ul>
+<p>People who can see answers (Decision 0010) also see which answers came before each change. Nobody else is told how many answers there were. “Added since the last second look” tells a viewer who hasn’t answered that some answer came before that date. The score already moves when answers come in, so the existence of an answer isn’t new to them, but the date is a little more. This is recorded in the decision so a later reader knows it was weighed.</p>
+<p>What would change if the owner later chose otherwise: if answers given before an extension stopped counting, the stored <code>shape_revision</code> lets a reassessment drop them, with no new data needed. That choice would let a finder wipe unwelcome “can’t see it” answers by adding a metre to a line, which is why it isn’t recommended.</p>
+<h3 id="once-looked-at-most-of-it-stays"><a class="header" href="#once-looked-at-most-of-it-stays">Once looked at, most of it stays</a></h3>
+<p>The owner’s answer to how far a finding with second looks may move: “you can only move points, not the whole shape”. They then added that people “should be able to make small tweaks to points, e.g. shortening lines”. Moving every point in turn is a move of the whole shape by another route, and a line can be extended to somewhere new and its first part then deleted. So the server holds a finding to the ground its second looks were given on, and leaves room for tweaks and for shortening (Decision 0029).</p>
+<ul>
+<li><strong>No whole-shape move.</strong> The tool moves, adds and deletes single points. The API takes a path, and a change of <code>location</code> alone never carries a shape with it.</li>
+<li><strong><code>findings.looked_at</code></strong>, a geometry, null until the first second look. When a second look is given, the finding’s shape then, or its point when it has no shape, is added to it with a union. An area is added as its edge. It only grows. What is added is simplified to <code>LOOKED_AT_SIMPLIFY_M = 5</code> m, far inside the 250 m rule, and the whole is kept under <code>LOOKED_AT_MAX_VERTICES = 5000</code> by simplifying it at twice the tolerance, and again, up to 62.5 m, so it stays small enough to send to the finder and buffer on each edit.</li>
+<li><strong>Second looks from before <code>looked_at</code>.</strong> A finding answered before the deploy that brought <code>looked_at</code>, or on a machine still running the old version during it, has it null. When such a finding has a second look that stands, the edit check first seeds <code>looked_at</code> from the finding’s shape as stored before the edit, or its point when it has no shape, and then applies the rule (<code>looked_at.seed</code>). <code>python -m fieldclub.services.shapes backfill</code> seeds every such finding the same way, each under its row lock, and changes nothing on a second run.</li>
+<li><strong>The check.</strong> While <code>looked_at</code> is set, an edit must keep most of it close. “Close” is within <code>LOOKED_AT_MAX_MOVE_M = 250</code> of the finding’s new shape, or of its new point when it would have no shape. Every point in <code>looked_at</code> must stay close, and at least <code>LOOKED_AT_MIN_KEPT = 0.75</code> of the length of its lines must stay close. Otherwise the edit is refused with 422 <code>looked_at_moved</code>. The message says how much of what others looked at would be left, that three-quarters has to stay, and that withdrawing the finding and marking it again starts afresh.</li>
+<li><strong>What it allows.</strong> Extending anywhere. Moving a point, while the shape still passes within 250 m of what was looked at. Shortening a line by up to a quarter of what was looked at, in one edit or over several, because <code>looked_at</code> doesn’t shrink. Moving a point-only finding up to 250 m.</li>
+<li><strong>What it refuses.</strong> Removing or dragging away more than a quarter of what others looked at, removing the shape, and moving a point-only finding further than 250 m.</li>
+<li><code>/meta</code>’s <code>shapes</code> gains <code>looked_at_max_move_m</code> and <code>looked_at_min_kept</code>. The tool shows the refusal beside the path, with the looked-at part drawn as a faint under-line while a finding with second looks is being changed. That under-line is shape, so it goes only to someone who sees the finding exactly and may change it.</li>
+</ul>
+<h3 id="sensitivity-every-place-a-shape-leaves"><a class="header" href="#sensitivity-every-place-a-shape-leaves">Sensitivity: every place a shape leaves</a></h3>
+<p>The rule stays Decision 0005’s: a viewer who doesn’t see a finding exactly gets nothing of its shape. A path is shape. Each place:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Where</th><th>What it does with a path or shape</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings/{id}</code></td><td><code>outline</code>, <code>path</code>, <code>extent</code> and sizes to exact viewers only. Square-only viewers get the change dates alone, and the finder’s saved view without its zoom, since a low zoom would hint that the finding is large. Every hidden finding loses its zoom alike, point or shape</td></tr>
+<tr><td><code>GET /findings</code> page, <code>/users/{handle}/findings</code>, investigation items, <code>GET /records/{id}/findings</code></td><td>No outline for anyone. <code>shape_kind</code> to exact viewers only</td></tr>
+<tr><td><code>GET /findings?format=geojson</code></td><td><code>shape</code> to exact viewers only. <code>bbox</code> matches the shape for exact viewers only</td></tr>
+<tr><td>Activity feed and event stream</td><td>No outline. Activity rows keep the square. Inference: the event stream sends ids, not positions; WS-A step 7 confirms it</td></tr>
+<tr><td><code>GET /mentions/recent</code>, <code>GET /review/tasks</code>, <code>GET /review/next</code></td><td>No outline. A review card keeps the place and view only (Decision 0008), and a <code>look_at_new_part</code> card uses <code>added_view</code>, which is itself shape, so it goes only to people the queue already offers exact findings to</td></tr>
+<tr><td>Search (<code>/geo/search</code>)</td><td>The <code>bbox</code> frames the shape’s extent for an exact viewer, and the square otherwise</td></tr>
+<tr><td>Suggested records</td><td>Unchanged: from the anchor for an exact viewer, from the square otherwise</td></tr>
+<tr><td>Downloads</td><td>The <code>outline</code> property only when <code>downloads_exact</code></td></tr>
+<tr><td><code>finding_shape_changes</code></td><td>Never served whole. <code>path_before</code> goes to moderators only</td></tr>
+<tr><td>Drafts</td><td>Kept in the browser, owned by the tab, as now</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Near a protected finding.</strong> Decision 0023 judges a drawing by its distance from the finding. For a line that must mean its whole shape: a height profile 1.4 km from a protected road’s middle is beside the road even when the anchor is 30 km away. <code>hidden_near</code> tests <code>ST_DWithin</code> against <code>location</code> or <code>outline</code>, using the new index, and <code>PositionGuard.near</code> measures to the exact shape. More views along protected lines are held back as a result. The default level for <code>road</code>, <code>trackway</code> and <code>linear</code> is open, so this touches few findings.</p>
+<p><strong>An open line passing a protected finding.</strong> An open road drawn past somebody else’s protected barrow shows the road, not the barrow. Nothing in the line says the barrow is there unless the line was drawn to point at it, and a member could already do that today with an open point finding on the barrow, which nothing refuses. Generalising every open line near a protected finding would hide most Roman roads from signed-out visitors, since barrows line them. The plan doesn’t generalise them, and records this as an accepted limit with a walk-back, as the owner decided.</p>
+<p><strong>The leak test.</strong> <code>tests/test_routes.py</code> names a leak test for every route. Each test in <code>tests/findings/test_leaks.py</code> gains a line finding and an area finding at every level, and checks that the path, the outline, the extent, <code>shape_kind</code>, the length and <code>added_view</code> never reach a viewer who sees the square, and that a <code>bbox</code> placed on the line’s far end doesn’t return the line to them. <code>tests/test_routes.py</code> proves at run time that each route’s leak test built one of those lines and, as a reader who sees it only as its square, made a request through that route whose response the test checked against it: <code>tests/leak_record.py</code> notes each line <code>draw_line</code> builds, every request with its route and the lines its reader didn’t see exactly, and every checked text. A leak test the session runs that leaves no record fails the proof.</p>
+<h3 id="drawing-findings-on-the-map"><a class="header" href="#drawing-findings-on-the-map">Drawing findings on the map</a></h3>
+<ul>
+<li>Exact line findings are a line layer coloured by tier with the same dark 1.5 px casing as the markers, <code>line-join: round</code>. Areas are their edge alone in the tier colour, with the faintest fill, so the terrain inside stays readable, as record outlines are drawn. Known findings are drawn dashed-free but thinner, and ruled-out ones in <code>--state-ruled-out</code> behind the ruled-out switch, as the markers are.</li>
+<li>Every finding keeps its tier marker at its anchor, so a line has one marker that names its tier and can be tapped.</li>
+<li>An obscured finding is still its dashed square, never a line.</li>
+<li>Cost at low zoom: the server sends <code>outline_low</code> below zoom 13 and clips every shape to the box. A straight Roman road at 35 to 55 m tolerance is a few hundred vertices however long it is. The findings overlay starts at zoom 9 (<code>FINDINGS_MIN_ZOOM</code>), so nothing is sent for a whole-country view.</li>
+<li>A blind second look hides the overlay (<code>hiddenFindings.ts</code>), and the new layers belong to the same overlay, so they hide with it.</li>
+</ul>
+<h3 id="picking-one-of-overlapping-shapes"><a class="header" href="#picking-one-of-overlapping-shapes">Picking one of overlapping shapes</a></h3>
+<p>Points inside enclosures, crossing roads and roads through field systems will overlap. The owner has decided the rules. The details below fit them to <code>findingHits.ts</code> and <code>ExploreLayer.tsx</code>, and say where they refine them.</p>
+<ol>
+<li><strong>Edges, not insides.</strong> An area is picked by its edge, never its inside, so a point or record inside a large area stays reachable.</li>
+<li><strong>Reach.</strong> Candidates are finding markers, lines and area edges within reach of the tap: 6 px for a mouse or pen, 16 px for a finger, chosen from <code>PointerEvent.pointerType</code> and queried as a box round the tap. Today’s query is at the exact tap position, so a marker under the pointer is always in reach and today’s behaviour is kept.</li>
+<li><strong>The more specific wins.</strong> Markers beat lines, lines beat area edges. Among candidates of the same kind the smaller wins: the shorter line, or the area with the smaller extent.</li>
+<li><strong>A chooser settles what remains.</strong> Refinement: “the smaller of two alike” only decides when one is clearly smaller, under half the other’s length or extent. Two roads crossing, or two markers within a finger’s reach, are alike, and a silent choice between them would be a guess. So those open the chooser. This keeps the owner’s rule and gives “more than one candidate remains” a definite test.</li>
+<li><strong>What the winner hides.</strong> A road drawn through a field system wins over the field system’s edge. The field system stays reachable by its anchor marker, which every shape finding keeps, by zooming in, and by the Explore list. On a computer, the hover hint names what else is within reach.</li>
+<li><strong>The chooser</strong> says “3 findings here” and lists each with its tier badge, class and title, in the order above. Hovering or focusing an entry highlights that shape on the map. It’s a popover beside the pointer on a computer and a short sheet on a phone, which never covers the spot tapped (UI.md). It holds at most 8 entries and then “Show all in Explore”. Arrow keys move through it, Enter opens, Escape closes it and returns focus to the map.</li>
+<li><strong>Hover on a computer.</strong> As the pointer moves, a frame-throttled query highlights what a click would open, or shows “3 findings here” when a click would open the chooser. This follows the records layer’s cursor change in <code>useRecordsOnMap.ts</code>.</li>
+<li><strong>Records.</strong> Findings still win over records. When no finding is in reach, records behave as today.</li>
+<li><strong>Obscured squares</strong> are unchanged: a square is an outline, and one holding several findings brings Explore to it. They aren’t candidates.</li>
+<li><strong>Keyboard.</strong> The Explore list stays the keyboard route to every finding in view, kept in step with the map. Focusing a list entry highlights its shape.</li>
+<li><strong>While drawing.</strong> Taps belong to the drawing tool, as they do while marking now (<code>useFindingClicks</code> stands down while <code>marking</code>). Other findings stay drawn but don’t take taps, and a hint says so. Picking one of your own path’s points uses the point handles, which are DOM buttons above the map canvas, so no shape under them can take the tap. Where several of your own points are within a finger’s reach, the nearest handle wins, and the selected-point bar’s “Previous point” and “Next point” reach the rest.</li>
+</ol>
+<h3 id="the-drawing-tool"><a class="header" href="#the-drawing-tool">The drawing tool</a></h3>
+<p>One tool marks a finding, whether it is a spot, a line or a shape. It replaces both the placing of a point under the cross and the outline step. It works on a computer by pointer and keyboard, and on a phone by touch, with the same visible controls on both.</p>
+<p><strong>One flow.</strong> The owner asked that marking “just go straight to selecting a point, which you can then extend into a shape”. The first tap places a point, and that alone is a finding at a spot. Each further tap adds a point, so it becomes a line, and a tap on the first point closes it into a shape. A tap always adds a point and never moves one: a point is moved by dragging its handle. Today a second tap moves the mark, and that goes.</p>
+<p><strong>The drawing bar</strong>, a <code>ChipGroup</code> and buttons in the mark panel, shown above the sheet’s peek stop on a phone:</p>
+<ul>
+<li>“Next point: Straight | Curved”, the kind a tap adds. It stays as set.</li>
+<li>“Add a point at the cross”, for keyboard, switch and precise phone use, as now.</li>
+<li>“Undo” and “Redo”, over a stack of 100 path states.</li>
+<li>“Close the shape”, enabled at 3 points on an open path, and “Finish”.</li>
+<li>A status line, <code>role="status"</code>: “12 points, 4.3 km. Tap the map to add the next one at the north end.”</li>
+</ul>
+<p><strong>Adding points.</strong> A click or tap on the map adds a point of the chosen kind at the active end. On a computer, Shift-click adds the other kind, so straight and curved points can be mixed without touching the bar. A tap on the first point, within 14 px, closes the shape. Enter finishes, Escape stops drawing and keeps the path.</p>
+<p><strong>Selecting a point.</strong> Each point has a handle: a 12 px dot inside a 44 px target, a <code>button</code> like today’s <code>PointHandle</code>. Tapping or clicking a handle selects it and shows the selected-point bar:</p>
+<ul>
+<li>“Point 12 of 340, curved, SU 1234 5678”</li>
+<li>“Make it straight” or “Make it curved”</li>
+<li>“Delete point”</li>
+<li>“Insert a point after”, midway along the next segment</li>
+<li>“Continue from this end”, on either end of an open path, which makes it the active end and moves the map to it</li>
+<li>“Previous point” and “Next point”</li>
+</ul>
+<p>A drag on a handle moves the point. The arrow keys nudge the selected point, with Shift for bigger steps, as they move the mark now. <code>[</code> and <code>]</code> step to the previous and next point, Delete removes it. Shift-click on a handle switches its kind. On a computer, Alt-click on a segment inserts a point there, as Illustrator’s pen does.</p>
+<p><strong>Handles in tab order.</strong> The path is one tab stop, a roving <code>tabindex</code> over its handles, so 2,000 points don’t mean 2,000 presses of Tab.</p>
+<p><strong>Phone gestures.</strong> The owner suggested long press or pressure for the shift-click actions. Each was weighed:</p>
+<ul>
+<li><strong>Long press on the bare map is not used.</strong> It already opens “open elsewhere” where the browser fires <code>contextmenu</code> (<code>useRecordsOnMap.ts</code>), and it would make every tap wait about half a second before the tool knew which kind of point to add, which breaks UI.md’s rule of feedback within 100 ms. iOS Safari doesn’t fire <code>contextmenu</code> for a long press on a canvas and shows its own callouts elsewhere, so the gesture would behave differently by platform. Inference: the iOS behaviour is from platform knowledge, not checked here.</li>
+<li><strong>Long press on a handle switches the point’s kind.</strong> Handles are DOM buttons, so this doesn’t touch the map’s gestures. After 500 ms without moving more than 8 px, the kind switches and the dot changes shape at once, a square for a corner and a circle for a curve. A short vibration confirms it where <code>navigator.vibrate</code> exists. Handles carry <code>touch-action: none</code>, <code>user-select: none</code> and <code>-webkit-touch-callout: none</code>, and refuse <code>contextmenu</code>, so no browser menu or text selection appears. “Make it straight” or “Make it curved” in the selected-point bar does the same, so nobody needs to know the gesture.</li>
+<li><strong>Pressure is not used.</strong> The Pointer Events standard has a device without pressure report 0.5 while a button is down, so a pressure value can’t be told apart from “no pressure”. iPhones since the XR and 11 have no 3D Touch hardware, and Android devices report pressure inconsistently. Only a stylus such as the Apple Pencil gives a reliable value. Inference: the hardware claims are from platform knowledge and weren’t checked in this repository.</li>
+<li><strong>Map gestures keep their meaning.</strong> One finger drags the map and two fingers pinch and rotate. MapLibre fires a click only when a touch didn’t move, so a drag never adds a point. The tool turns off double-tap and double-click zoom and Shift-drag box zoom while drawing, since both would otherwise act on taps meant for the tool. Inference: that a double-tap fires two clicks before zooming has to be confirmed by a test in WS-B.</li>
+<li><strong>Mistakes are cheap.</strong> A finger adds points by accident, so Undo is the first button on the bar.</li>
+</ul>
+<p><strong>Long lines.</strong></p>
+<ul>
+<li>The path line is drawn with a MapLibre GeoJSON source, not SVG, once it is longer than 200 points.</li>
+<li>Handles are drawn only for points in view, and only while 150 or fewer are in view. With more, the ends and the selected point keep their handles and a hint says “Zoom in to change points”.</li>
+<li>“Continue from this end” moves the map to that end, so extending Watling Street from where you stopped is one press.</li>
+</ul>
+<p><strong>Starting.</strong> “Mark a finding” starts the tool with nothing placed, and the map takes taps at once. There is no choice between a spot and a shape to make first. “Add a point at the cross” stays on the bar as the way to place a point by keyboard or switch, and for a precise point on a phone, but it is no longer how marking begins. After a class from the linear group is chosen (<code>linear</code>, <code>trackway</code>, <code>road</code>), a finding of one point is prompted to carry on into a line, and that stays optional.</p>
+<p><strong>What is sent.</strong> One point is sent as <code>location</code> with no <code>path</code>. Two or more are sent as a <code>path</code> with no <code>location</code>, and the server chooses the anchor. The interface no longer sends a placed point together with a shape, though the API still takes both for findings made before.</p>
+<p><strong>Guidance in the panel.</strong> The owner asked for guidance in the side panel. A short block at the top of the mark panel says what a tap will do now and what else is possible, and changes as the marking grows:</p>
+<ul>
+<li>Nothing placed: tap the map where the feature is; one tap marks a spot.</li>
+<li>One point: this is a spot; tap again to draw a line from it, or drag the point to move it.</li>
+<li>An open line: tap to carry it on, or tap the first point to close it into a shape; drag a point to move it, and select one to change or delete it.</li>
+<li>A closed shape: drag a point to move it, and select one to change or delete it.</li>
+</ul>
+<p>Each state adds one line for the device in hand: Shift-click for the other kind of point on a computer, a long press on a point to switch its kind on a phone, and the keys when the map has keyboard focus. The block is plain text in the panel, not a tooltip or a one-time tour, so it is there every time and is read by a screen reader. The status line below it still gives the count and the length.</p>
+<p><strong>Changing a saved finding.</strong> The finding page’s tools gain “Change the shape” for the finder (the existing <code>actions.edit</code>), which opens the same tool at <code>/mark/finding/:publicId</code> with the saved path and its <code>path_revision</code>. Saving sends <code>PATCH</code> with the whole path. A 409 <code>shape_changed</code> reloads the finding and says the shape was changed elsewhere.</p>
+<h3 id="drafts-and-old-data"><a class="header" href="#drafts-and-old-data">Drafts and old data</a></h3>
+<ul>
+<li>A draft’s data gains <code>path</code> and drops <code>outline</code>. <code>parseFindingDraft</code> reads an old draft with an <code>outline</code> and no <code>path</code> by turning a <code>LineString</code> or one-ring <code>Polygon</code> into an all-corner path. Anything else is dropped from the draft, keeping the rest.</li>
+<li><code>createBody</code> sends <code>path</code>, and <code>location</code> only when the finder placed one.</li>
+<li>A saved finding with an <code>outline</code> and no <code>path</code> is served with a <code>path</code> derived the same way on the server (<code>services/shapes.path_from_outline</code>), all corners, <code>shape_revision</code> 0, so it opens in the tool. An old <code>MultiLineString</code>, <code>MultiPolygon</code> or polygon with holes, which only a hand-made request could have sent, is served with <code>path: null</code> and the finding page says the shape can be replaced but not changed.</li>
+</ul>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<p>The contract above is what the workstreams build against. WS-A comes first, because WS-B needs the generated client. WS-B can start the curve module and the drawing tool against the shared vectors and stand-in answers while WS-A finishes.</p>
+<h3 id="ws-a--backend"><a class="header" href="#ws-a--backend">WS-A — Backend</a></h3>
+<p><strong>Status:</strong> Shipped, on <code>main</code> as <code>3958ced</code> and deployed on 2026-11-13. Steps 1 to 8 landed on 2026-11-12 and 2026-11-13, with the fixes two reviews of the finished backend asked for. The whole suite passes: 6,130 tests on 2026-11-13.</p>
+<p><strong>Steps, in order, each test first:</strong></p>
+<ol>
+<li><strong>The curve.</strong> <code>services/shapes.py</code>: <code>Path</code>, <code>derive(path) -&gt; LineString | Polygon</code>, <code>path_from_outline</code>, <code>classify_change(old, new)</code>, the limits. Write <code>docs/architecture/curve-vectors.json</code> and <code>tests/services/test_shapes.py</code> first: every vector, each limit at its edge and one past it, <code>points_too_close</code>, a self-crossing ring, and the extension property that no segment more than one from a new point changes.</li>
+<li><strong>The schema.</strong> Columns, indexes, <code>finding_shape_changes</code>, <code>observations.shape_revision</code>, the <code>extras.sql</code> lines. Test that <code>create_schema</code> runs twice on a database made before the change and adds the columns.</li>
+<li><strong>Create and edit.</strong> <code>services/findings.create_finding</code> and <code>update_finding</code> take a <code>path</code>, derive and simplify, choose or keep the anchor, check the gap, raise <code>shape_revision</code> and write the change row. <code>check_outline</code> becomes <code>shapes.check_shape</code>. Tests on real PostGIS: line-first creation sets a derived anchor at half the length; an extension keeps the anchor, the square and <code>grid_ref</code>; a reshape that moves the line moves the anchor to the nearest point; a placed anchor refuses with <code>outline_too_far</code>; a stale <code>path_revision</code> is 409; only the finder may edit.</li>
+<li><strong>Schemas and routes.</strong> <code>schemas/findings.py</code> (<code>Path</code>, the new <code>Location</code> fields, <code>ShapeOut</code>), the routers kept thin. <code>GET /findings?format=geojson&amp;zoom=</code> with clipped shapes and the bbox rule per viewer. <code>/meta</code> shapes. Tests through <code>TestClient</code> for every error code in the contract.</li>
+<li><strong>Second looks and the ladder.</strong> <code>observations.shape_revision</code> on answer, <code>added_since_looked_m</code>, the <code>look_at_new_part</code> next step, <code>shape_extended</code> activity and the follower notification. Tests: an extension leaves tier, score and every answer’s weight as they were; the step appears above 200 m and clears with a later answer; a viewer who hasn’t answered gets no count of answers.
+Then <strong>once looked at, most of it stays</strong>: <code>findings.looked_at</code> grows on each second look, and <code>update_finding</code> refuses <code>looked_at_moved</code>. Tests: an extension far beyond the looked-at part is allowed; shortening the looked-at part by a fifth is allowed and by a half is refused; two shortenings of a fifth each are refused at the second, because <code>looked_at</code> doesn’t shrink; deleting the looked-at part after extending elsewhere is refused; a chain of small moves can’t carry a line more than 250 m from what was looked at; a point-only finding moves 200 m and is refused at 300 m; a finding with no second looks changes freely; <code>looked_at</code> never reaches a viewer who sees only the square.</li>
+<li><strong>Sensitivity.</strong> <code>visible_location</code> and <code>location_out</code> carry the new fields; summaries drop outlines; <code>hidden_near</code> and <code>PositionGuard.near</code> measure to the shape. Extend <code>tests/findings/test_leaks.py</code> and the investigation guard tests with line and area findings at every level, including a profile beside a restricted road far from its anchor.</li>
+<li><strong>Everything else that carries a finding.</strong> Activity, mentions, tasks, review cards, search, exports, the event stream. One test per route in <code>tests/test_routes.py</code>’s table.</li>
+<li><strong>Backfill.</strong> <code>python -m fieldclub.services.shapes backfill</code>, idempotent, filling <code>outline_mid</code>, <code>outline_low</code>, <code>shape_kind</code> and <code>shape_length_m</code> for old outlines. Test that it runs twice and changes nothing the second time.</li>
+</ol>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li><code>uv run pytest</code>, <code>uv run ruff check . &amp;&amp; uv run ruff format --check .</code> and <code>uv run pyright</code> pass.</li>
+<li>Every route in <code>tests/test_routes.py</code> names a leak test that includes a line finding.</li>
+<li>A 5,000-point, 600 km path saves in under a second on the development machine, and its GeoJSON at zoom 9 is under 50 KB.</li>
+</ul>
+<h3 id="ws-b--frontend"><a class="header" href="#ws-b--frontend">WS-B — Frontend</a></h3>
+<p><strong>Status:</strong> Shipped, on <code>main</code> as <code>3958ced</code> and deployed on 2026-11-13. Steps 1 to 5 landed on 2026-11-13 (<code>42e7947</code> to <code>f616f08</code>): the curve, the path model, the generated types, the one-flow drawing tool and drafts. Steps 6 to 8 landed the same day (<code>192afcc</code> to <code>88ab10f</code>), with the phone’s drawing bar made one row of buttons and one line: changing a saved finding, second looks naming their shape revision, saved lines and areas on the map, and the chooser between overlapping findings. The chooser is built on <code>Dialog</code> alone, styled as a short sheet on a phone. WS-C is next.</p>
+<p><strong>Steps, in order, each test first:</strong></p>
+<ol>
+<li><strong>The curve.</strong> <code>src/features/mark/curve.ts</code>, a port of <code>derive</code>, tested in Vitest against <code>docs/architecture/curve-vectors.json</code>.</li>
+<li><strong>The path model.</strong> <code>src/features/mark/path.ts</code> replaces <code>outline.ts</code>: immutable operations to add at either end, insert, move, delete, switch kind, close, open, undo and redo, and the limits read from <code>/meta</code>. Vitest for each operation, the closing tolerance, and reading an old <code>outline</code> into a path.</li>
+<li><strong>Generated client.</strong> <code>pnpm gen:api</code> once WS-A step 4 lands. Fix every type the change breaks.</li>
+<li><strong>The drawing tool.</strong> <code>MarkLayer.tsx</code> and <code>MarkForm.tsx</code>: the drawing bar, handles with the roving tab stop, drag, long press on a handle, Shift-click, Alt-click, the selected-point bar, the MapLibre preview source, handle thinning, and double-tap and box zoom turned off while drawing. Tests in <code>MarkPanel.test.tsx</code> for keyboard-only drawing of a mixed path, closing, continuing from the start, and a long press switching a point’s kind; that a second tap adds a point and leaves the first where it was, and a drag moves a point; that one point is sent as <code>location</code> alone and two as a <code>path</code> with no <code>location</code>; and that the guidance block changes with each state and names the right gesture for the device.</li>
+<li><strong>Drafts.</strong> <code>findingDrafts.ts</code> carries <code>path</code>. Tests that an old draft with an outline opens as an all-corner path and saves.</li>
+<li><strong>Changing a saved finding.</strong> “Change the shape” in <code>Tools.tsx</code>, <code>/mark/finding/:publicId</code>, the 409 reload. The finding page’s “added since the last second look” line, the timeline entries and the button to <code>added_view</code>.</li>
+<li><strong>Drawing findings.</strong> Line and area layers in <code>overlayLayers.ts</code>, <code>findingsData.ts</code> building them from <code>properties.shape</code>, <code>zoom</code> sent with the box. Tests in <code>findingsData.test.ts</code> that an obscured finding never yields a line.</li>
+<li><strong>Picking.</strong> <code>findingHits.ts</code> gains the reach box by pointer type, the candidate order and the “clearly smaller” test. A chooser component in <code>src/ui/</code> built on <code>Dialog</code>, with hover highlighting. Tests for the one-candidate, many-candidate and record cases, and for focus returning to the map.</li>
+</ol>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li><code>pnpm test &amp;&amp; pnpm typecheck &amp;&amp; pnpm lint</code> and <code>pnpm build</code> pass.</li>
+<li>Every new control has a visible focus ring and is reachable by keyboard, and every gesture has a control that does the same.</li>
+</ul>
+<h3 id="ws-c--end-to-end-checks-and-documents"><a class="header" href="#ws-c--end-to-end-checks-and-documents">WS-C — End-to-end checks and documents</a></h3>
+<p><strong>Status:</strong> Shipped, on <code>main</code> as <code>3958ced</code> and deployed on 2026-11-13. Steps 1 to 5 landed on 2026-11-13. Real-browser specs: <code>frontend/e2e-full/lines.spec.ts</code> and <code>leaks.spec.ts</code> against the real backend, and <code>frontend/e2e/lines.spec.ts</code>, <code>overlap.spec.ts</code> and the drawing tests in <code>accessibility.spec.ts</code> in fixture mode. The first area doc, <a href="../../architecture/findings.html">findings</a>, holds the shapes reference. Two phone faults were put right on the way: “Change the shape” now frames a saved path clear of the search box, the map’s buttons and the bars, and the finding page says when an old shape can only be replaced. Decisions 0028 to 0031 are still Proposed.</p>
+<p><strong>Steps:</strong></p>
+<ol>
+<li><code>frontend/e2e-full/lines.spec.ts</code>, against a real backend, where the real-backend specs live: draw a mixed line by mouse with Shift-click, save it signed in, reopen it, continue from the far end, and see “added since the last second look” after a second account’s answer. Draw a closed shape on the phone project with taps, a long press on a handle and the bar’s buttons, and save it as a draft, sign in, send it.</li>
+<li><code>e2e/accessibility.spec.ts</code>: draw and finish a line with the keyboard alone, and, on the phone project, check that the drawing bar and the chooser never cover the point tapped and that Tab never lands on anything hidden.</li>
+<li>A leak run, <code>frontend/e2e-full/leaks.spec.ts</code>: a protected line seen signed out shows only its square on the map, the page, the activity feed and a download. A member sees it exactly: since Decision 0032 a signed-out visitor is the only reader kept to a square.</li>
+<li>The overlap cases: a point inside an area opens the point, a tap inside an area away from its edge opens nothing of it, a road through a field system opens the road, a tap where two roads cross shows the chooser with both, a finger’s tap opens the chooser where a mouse’s click at the same spot opens one finding, and Explore’s list reaches all of them by keyboard.</li>
+<li>Documents: the findings area doc gains “Shapes” with the curve definition and the limits, <code>docs/ARCHITECTURE.md</code> gains the columns, routes and codes, <code>docs/UI.md</code> gains the drawing tool, the line and area styles and the chooser, <code>docs/DESIGN.md</code>’s “Findings” says a finding can be a line or a shape and extended later, <code>CHANGELOG.md</code> <code>[Unreleased]</code> leads with what it means for you, and the decision records below. <code>uv run docs/scripts/doctool.py lint</code> passes.</li>
+</ol>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li><code>pnpm e2e</code> passes on the desktop and phone projects.</li>
+<li>Every present-tense sentence added to the docs is true of the merged code.</li>
+</ul>
+<h2 id="decisions-to-write"><a class="header" href="#decisions-to-write">Decisions to write</a></h2>
+<p>They were written on 2026-11-12 as four records, Proposed, and are checked against the code when it lands.</p>
+<ul>
+<li><strong>Decision 0028 — A finding’s shape is its tapped points under one fixed curve, within size caps, around an anchor that stays put.</strong> The path model and <code>catmull-rom-centripetal-1</code>, the 25 km, 600 km, 5,000-point and 50,000-vertex caps and what each guards, and the anchor that doesn’t trail squares along a protected line.</li>
+<li><strong>Decision 0029 — Only the finder changes a shape, a change keeps the second looks, and most of what was looked at stays.</strong> The owner’s choices on who changes a shape and what extensions and reshapes keep, the accepted leak of a date, and the <code>looked_at</code> rule of 250 m and three-quarters.</li>
+<li><strong>Decision 0030 — The privacy guard measures to a protected finding’s whole shape, and open shapes near one aren’t generalised.</strong> Replaces the first point of Decision 0023, and records the accepted limit for open lines.</li>
+<li><strong>Decision 0031 — A point’s kind is switched by a control or a long press on its handle, and overlapping findings are picked by their edges.</strong> Why neither pressure nor a long press on the map is used, the reach for mouse and finger, and the “clearly smaller” test that opens the chooser.</li>
+</ul>
+<h2 id="risks"><a class="header" href="#risks">Risks</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+</thead>
+<tbody>
+<tr><td>A protected shape reaches someone who sees the square</td><td>High</td><td>One function picks the fields, summaries carry no outline at all, and every route’s leak test includes a line finding</td></tr>
+<tr><td>The two curve implementations drift</td><td>Medium</td><td>The server’s geometry is stored and served, so a drift only changes the preview. Shared vectors run in both suites</td></tr>
+<tr><td>A long line holds back many investigation views near it when protected</td><td>Medium</td><td>Linear classes default to open. Moderators can hide a scribble. The walk-back is to judge views against <code>outline_low</code> only</td></tr>
+<tr><td>A dense scribble inside the length cap</td><td>Medium</td><td>Rate limits, the report button and moderators’ hide. Watch for it and add a density rule if it happens</td></tr>
+<tr><td>Thousands of handles slow a phone</td><td>Medium</td><td>Handles only in view and at most 150, preview line in MapLibre, not SVG</td></tr>
+<tr><td>A finder moves a finding with answers to ground nobody looked at</td><td>Medium</td><td><code>looked_at</code>, the 250 m reach and the three-quarters that must stay (Decision 0029)</td></tr>
+<tr><td>An answer about a road’s first stretch counts for the whole road</td><td>Low</td><td>The owner accepted this. <code>look_at_new_part</code> asks for looks at what was added</td></tr>
+<tr><td>A double tap adds two points before zooming</td><td>Low</td><td>Double-tap zoom is off while drawing, and a test checks it</td></tr>
+<tr><td>A member changes a long path over and over, and each change stores the path before it</td><td>Medium</td><td>The hourly limit on writes, moderators’ hide and ban, and the page serving only the newest 50. Watch the size of <code>finding_shape_changes</code>. A cap on changes to one finding in a day is the walk-back</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="left-out-of-the-first-version"><a class="header" href="#left-out-of-the-first-version">Left out of the first version</a></h2>
+<ul>
+<li>Joining or merging different people’s lines into one finding, or one person’s two findings. Nothing here makes it harder: a path is a list of points, and the change table can record a join later.</li>
+<li>Other people’s changes as suggestions. The owner proposed on 2026-11-12 that someone else’s change to a marking be a suggestion its owner accepts or declines, that ownership can be handed on, and that admins can remove orphaned markings that cause trouble. It needs its own plan, and the owner confirmed it as a second phase that mustn’t change how this one is built. Three habits in this build keep it cheap: who may change a finding is asked in one place, <code>findings.check_finder</code>, and the interface asks the server’s <code>actions.edit</code>, never who the author is; applying a change of shape is a service function of its own that is told who made the change, apart from the check of who may; and the path editor in the browser doesn’t know how its result is saved. <code>finding_shape_changes.user_id</code> already says who made a change, so an accepted suggestion can credit its author. Today a deleted account’s findings stay published and nobody can change them, and a moderator can already hide a finding.</li>
+<li>Bézier handles that the finder drags. Smooth points take their curve from their neighbours alone.</li>
+<li>Snapping to terrain, to records or to other findings.</li>
+<li>Several parts in one finding, and holes in an area.</li>
+<li>Suggested records along the whole of a line. Suggestions still start from the anchor.</li>
+<li>A line as a download’s feature geometry. It stays a property.</li>
+<li>Undoing a saved change from the finding page. <code>path_before</code> is kept, so it can be added.</li>
+<li>Pressure as an input.</li>
+</ul>
+<h2 id="open-questions-for-the-owner"><a class="header" href="#open-questions-for-the-owner">Open questions for the owner</a></h2>
+<p>None. The three that were open were answered on 2026-11-12 and are under “Decided by the owner”: a reshape is treated as an extension is, an open line near somebody else’s protected finding isn’t generalised, and what was looked at stays where it was.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><code>../../architecture/decisions/0005-sensitive-findings-are-generalised-by-viewer.md</code></li>
+<li><code>../../architecture/decisions/0008-second-looks-are-blind.md</code></li>
+<li><code>../../architecture/decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.md</code></li>
+<li><code>../../architecture/decisions/0021-what-is-written-and-drawn-beside-a-protected-finding-is-generalised-for-each-reader.md</code></li>
+<li><code>../../architecture/decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.md</code></li>
+<li><code>../../architecture/decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.md</code></li>
+<li><code>../../architecture/decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.md</code></li>
+<li><code>../../ARCHITECTURE.md</code> — Findings, API and Location sensitivity</li>
+<li><code>../../UI.md</code> — layout, markers and behaviour rules the tool and the chooser follow</li>
+<li><code>../v1-england.md</code> — the plan this follows on from</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../docs/plans/archive/decisions-to-write.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../docs/plans/archive/two-sensitivity-levels.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../docs/plans/archive/decisions-to-write.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../docs/plans/archive/two-sensitivity-levels.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../highlight-abc7f01d.js"></script>
+        <script src="../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The API - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="the-api"><a class="header" href="#the-api">The API</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>The API is the FastAPI app the interface talks to. This doc covers what every route has in common: how the app is put together, the middleware and the headers it adds, errors, paging, boxes, rate limits, caching, the full list of routes, the tile and health paths, and <code>GET /meta</code>. It also covers the interface’s side of the same contract: the API client in <code>frontend/src/api/client.ts</code>, the types <code>pnpm gen:api</code> generates, and the <code>/meta</code> parser in <code>frontend/src/api/meta.ts</code>. The backend’s code is <code>backend/src/fieldclub/main.py</code>, <code>security.py</code>, <code>ratelimit.py</code>, <code>request_ids.py</code>, <code>redirects.py</code>, <code>errors.py</code>, <code>http.py</code>, <code>api/</code> and <code>schemas/common.py</code>, with <code>/meta</code> in <code>api/meta.py</code>, <code>services/meta.py</code> and <code>schemas/meta.py</code>. What each route does belongs to the area doc the <a href="#the-routes">route table</a> names. Settings and the repository’s conventions are in <a href="layout-and-conventions.html">Layout and conventions</a>, and how the suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="how-the-app-is-built"><a class="header" href="#how-the-app-is-built">How the app is built</a></h2>
+<p><code>main.create_app</code> builds the app. <code>discover_routers</code> imports every module in <code>fieldclub.api</code> and mounts its <code>router</code> under <code>/api/v1</code>, or at the root when the module sets <code>MOUNT_AT_ROOT = True</code>, as <code>tiles.py</code> and <code>record_tiles.py</code> do. A module’s <code>dev_router</code> holds routes that exist only in development and test: it is mounted when <code>FIELDCLUB_DEV_LOGIN</code> is on and <code>FIELDCLUB_ENV</code> is <code>dev</code> or <code>test</code> (<code>Settings.dev_login_enabled</code>). Today it holds <code>POST /auth/dev-login</code> and <code>GET /auth/dev-outbox</code>. A module without a router, such as <code>api/deps.py</code>, is left alone. Routers stay thin: they read the request, call a service, commit and shape the reply.</p>
+<p>Endpoints are plain <code>def</code> functions, run on FastAPI’s thread pool, with synchronous SQLAlchemy sessions on psycopg 3 (<a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048</a>, point 1). Three are <code>async</code>: <code>GET /events/stream</code>, and the two terrain tile routes, which hand their drawing to threads of their own (<code>terrain/workers.py</code>, <a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016</a>, <a href="terrain.html">Terrain</a>). The photo upload’s body is read by an <code>async</code> dependency, <code>api/media.upload_body</code>, while the endpoint stays a plain <code>def</code>. The error handlers and <code>ratelimit.rate_limit_by_address</code> are <code>async</code> too.</p>
+<p>Outbound HTTP goes through one shared client, <code>http.get_client()</code>, which carries a timeout (<code>FIELDCLUB_HTTP_TIMEOUT_S</code>, 20 s by default, connecting within 10 s at most) and the project’s <code>User-Agent</code>. An address someone else chose, such as a link a member typed, is fetched through <code>safe_fetch.fetch</code>, which has a client of its own with guards against reaching inside the network. One connector builds a client of its own with an extra certificate (<code>ingest/connectors/portsmouth_gb1900_gazetteer.py</code>). <a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048</a>, point 3, says why there are three clients. How callers use the client is in <a href="layout-and-conventions.html">Layout and conventions</a>.</p>
+<p><code>fieldclub-api</code> (<code>main.run</code>) serves the app with uvicorn on <code>FIELDCLUB_HOST</code> and <code>FIELDCLUB_PORT</code>, with uvicorn’s own proxy-header handling off, and one log handler that writes the request’s id into each line. After SIGTERM it ends open event streams first and waits at most <code>FIELDCLUB_SHUTDOWN_GRACE_S</code> (5 s) for other connections.</p>
+<p>When the frontend has been built, <code>mount_frontend</code> serves <code>frontend/dist</code>. Files under <code>/assets</code> are sent as immutable. A GET or HEAD for another file in <code>frontend/dist</code> gets that file. Any other GET or HEAD for a path no route claims gets <code>index.html</code> with <code>no-cache</code>, so a deep link such as <code>/f/7K3QXM</code> loads the app. A path under <code>api</code>, <code>tiles</code>, <code>healthz</code> or <code>assets</code> (<code>RESERVED_ROOTS</code>), or one whose last segment looks like a file name, gets the JSON 404 instead.</p>
+<h2 id="rules-every-route-follows"><a class="header" href="#rules-every-route-follows">Rules every route follows</a></h2>
+<ul>
+<li><strong>Paths.</strong> Every route but the tiles and <code>/healthz</code> is under <code>/api/v1</code>. Bodies are JSON, apart from a photo upload.</li>
+<li><strong>Request bodies.</strong> Every request body model is a <code>schemas.common.RequestModel</code>. An unknown field is 422 <code>validation_error</code>, strings are stripped of surrounding white space, and a string the database can’t store, or free-form JSON nested more than 32 deep, is refused (<code>schemas/text.py</code>, <code>MAX_JSON_DEPTH</code>).</li>
+<li><strong>Geometry.</strong> A geometry a client sends, a finding’s <code>outline</code> or an investigation’s area, has at most 2,000 positions and 200 parts (<code>schemas/shapes.py</code>, <code>GEOMETRY_MAX_POINTS</code> and <code>GEOMETRY_MAX_PARTS</code>), or the request is 422 <code>geometry_too_complex</code>. <code>check_shape</code> checks the structure before shapely sees it: every list is the right depth and none is empty, a line has two positions or more, a ring has four or more and ends where it starts, and a position is two or three finite numbers. Counting stops at the limit, so a huge shape costs no more than that. <code>schemas.common.from_geojson</code> then refuses an empty shape, one that crosses itself, and coordinates outside longitude and latitude with 422 <code>validation_error</code>. A finding’s <code>path</code> has its own limits (<a href="findings.html#limits">Findings</a>).</li>
+<li><strong>Size.</strong> A body is at most 1 MB (<code>security.BODY_MAX_BYTES</code>). <code>BodyLimitMiddleware</code> refuses a longer one with 413 <code>request_too_large</code> before anything reads it, whether it states its length or is sent chunked. Only <code>POST /media</code> is exempt, and it holds its body to <code>media.MAX_UPLOAD_BYTES</code> as it reads.</li>
+<li><strong>The client header.</strong> Every POST, PUT, PATCH and DELETE must carry <code>X-OpenAntiquity-Client: web</code>, or <code>auth.csrf.ClientHeaderMiddleware</code> answers 403 <code>client_header_required</code>. The exempt paths are the exact callback paths of the providers that post back cross-site (<code>auth.oauth.FORM_POST_CALLBACK_PATHS</code>), today <code>POST /auth/oauth/apple/callback</code>, and only for POST. The session cookie itself is <a href="accounts.html">Accounts</a>’s.</li>
+<li><strong>Writes.</strong> Every write is rate-limited. One that stores a contribution takes <code>Contributor</code> (<code>auth/deps.py</code>, re-exported by <code>api/deps.py</code>), which needs a signed-in account that has finished the welcome step and otherwise answers 403 <code>onboarding_required</code>, or 403 <code>below_minimum_age</code> for an account whose band the minimum age no longer admits (<a href="decisions/0002-accounts-required-to-save.html">Decision 0002</a>, <a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>). Everything under <code>/mod</code> needs the welcome step too, reads included (<a href="decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.html">Decision 0013</a>).</li>
+<li><strong>Responses.</strong> Every route has a response model, or for a body that isn’t JSON its media types, or a 204, or is a redirect, so the generated client covers it. The two terrain tile routes and <code>/healthz</code> are left out of the OpenAPI schema, and every other route is in it.</li>
+<li><strong>A finding.</strong> Every route that names a finding finds it through <code>services.findings.get_finding</code>: a hidden finding is found only by its finder and moderators, and anyone else gets 404 <code>finding_not_found</code>. Lists leave hidden findings out, and withdrawn ones unless <code>state=withdrawn</code> is asked for. A route about one finding finds a withdrawn one too, so its reads answer for it, suggested records included. Most writes then refuse it with 409 <code>finding_withdrawn</code> (<code>findings.check_open</code>). What each reader is then sent of it is <a href="findings.html">Findings</a>’ and <a href="sensitivity.html">Sensitivity</a>’s.</li>
+<li><strong><code>actions</code>.</strong> A finding’s page carries <code>actions</code>, one <code>{allowed, reason}</code> for each thing the viewer might do there, worked out by running the checks the route itself runs (<code>services/actions.py</code>). The interface offers only what <code>actions</code> allows. The flags and their reasons are described in <a href="evidence-and-discussion.html">Evidence and discussion</a>.</li>
+</ul>
+<h3 id="the-callers-address"><a class="header" href="#the-callers-address">The caller’s address</a></h3>
+<p>Rate limits, bans and the hashed address kept with a session use the caller’s address, from <code>auth.deps.client_ip</code>.</p>
+<ul>
+<li>When <code>FIELDCLUB_CLIENT_IP_HEADER</code> is set, that header alone is read, and a request without exactly one valid address in it gets the socket’s. On Fly it is <code>Fly-Client-IP</code> (<code>fly.toml</code>), which Fly’s proxy overwrites.</li>
+<li>Otherwise the address is the <code>FIELDCLUB_TRUSTED_PROXY_HOPS</code>th entry of <code>X-Forwarded-For</code> counted from the right, every <code>X-Forwarded-For</code> line joined in order, or the socket’s when the setting is 0 or the list is too short.</li>
+<li>Production refuses to start with neither setting given. A Fly machine refuses to start without the header, or with <code>FIELDCLUB_ENV</code> other than <code>prod</code>.</li>
+</ul>
+<p>The header is believed from any sender, so it is safe only while every request reaches the service through Fly’s proxy. The image binds <code>0.0.0.0</code> (<code>FIELDCLUB_HOST</code> in <code>infra/Dockerfile</code>). The hosting on Fly is described in <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/infra/README.md">the hosting guide</a>.</p>
+<h3 id="the-sites-other-names"><a class="header" href="#the-sites-other-names">The site’s other names</a></h3>
+<p>When <code>FIELDCLUB_REDIRECT_HOSTS</code> is set, a request whose <code>Host</code> is one of those names is answered 308 with the same path and query on <code>FIELDCLUB_PUBLIC_URL</code> (<code>redirects.CanonicalHostMiddleware</code>). 308 keeps the method. A raw path that doesn’t start with <code>/</code> is sent to the front page. Any other name is served, so the platform’s own address and its health checks still answer. The settings refuse a list that names the public address’s own host.</p>
+<h3 id="middleware-order"><a class="header" href="#middleware-order">Middleware order</a></h3>
+<p>From the outside in: <code>RequestIdMiddleware</code>, <code>SecurityHeadersMiddleware</code>, <code>CanonicalHostMiddleware</code> when there are names to redirect, <code>PrivateByDefaultMiddleware</code>, <code>ClientHeaderMiddleware</code>, <code>BodyLimitMiddleware</code>, then the routes and the error handlers. So every answer, a redirect and a refusal by middleware included, carries the request id and the security headers. Being middleware, they cover every route, including one added later.</p>
+<h3 id="errors"><a class="header" href="#errors">Errors</a></h3>
+<p>Every error leaves the app as one envelope (<code>errors.py</code>):</p>
+<pre><code class="language-json">{"error": {"code": "finding_not_found", "message": "There's no finding with that id.", "request_id": "3f2a9c01b7de4410"}}
+</code></pre>
+<p><code>details</code> is present only when the error has some, and <code>request_id</code> whenever the error is raised while a request is handled. <code>note</code> is present only where the route that refused knows better than <code>message</code> what to tell the person who met it: the terrain routes give one (<a href="terrain.html#refusals">Terrain</a>). A client reads it as optional.</p>
+<ul>
+<li>Every error raised on purpose is a subclass of <code>AppError</code> with a stable <code>code</code>, a status and a default <code>message</code>. The interface may show <code>message</code> and decides what to do by <code>code</code>.</li>
+<li>A request that fails validation is 422 <code>validation_error</code>, with <code>details</code> a list of <code>{field, message}</code>, <code>field</code> being the path to it, such as <code>body.title</code>.</li>
+<li>An HTTP error from the framework takes its code from its status: <code>not_found</code>, <code>method_not_allowed</code>, <code>payload_too_large</code> and so on, <code>http_error</code> for another 4xx, <code>internal_error</code> for a 5xx.</li>
+<li>Anything unexpected is 500 <code>internal_error</code>, logged with its traceback.</li>
+<li>A 5xx <code>AppError</code> marked <code>expected</code>, such as <code>elevation_preparing</code>, is logged at INFO without a traceback. Every other 5xx is logged at ERROR with one.</li>
+</ul>
+<p>Errors every route may answer:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Status</th><th>Code</th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td>400</td><td><code>invalid_bbox</code></td><td>A <code>bbox</code> that isn’t a box</td></tr>
+<tr><td>400</td><td><code>invalid_cursor</code></td><td>A page cursor that is wrong in any way</td></tr>
+<tr><td>401</td><td><code>unauthorised</code></td><td>Signed out where a session is needed</td></tr>
+<tr><td>403</td><td><code>client_header_required</code></td><td>A write without <code>X-OpenAntiquity-Client: web</code></td></tr>
+<tr><td>403</td><td><code>forbidden</code></td><td>A role the route needs is missing (<code>require_role</code>)</td></tr>
+<tr><td>403</td><td><code>onboarding_required</code></td><td>A contribution before the welcome step</td></tr>
+<tr><td>403</td><td><code>below_minimum_age</code></td><td>An account whose age band the minimum age no longer admits</td></tr>
+<tr><td>403</td><td><code>banned</code></td><td>A banned account</td></tr>
+<tr><td>413</td><td><code>request_too_large</code></td><td>A body over 1 MB</td></tr>
+<tr><td>422</td><td><code>validation_error</code></td><td>A value, parameter or <code>limit</code> that isn’t allowed</td></tr>
+<tr><td>429</td><td><code>rate_limited</code></td><td>A limit is spent. <code>Retry-After</code> says how many seconds to wait, rounded up and at least 1</td></tr>
+<tr><td>500</td><td><code>internal_error</code></td><td>Anything unexpected</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="request-ids"><a class="header" href="#request-ids">Request ids</a></h3>
+<p>Every response carries <code>X-Request-ID</code>, 16 hex digits the server makes for the request and never takes from the client (<code>request_ids.py</code>). Redirects, refusals by other middleware, 404s, tiles and event streams carry it. An error body repeats it as <code>error.request_id</code>.</p>
+<p>Each log line written while the request is handled carries it: on the event loop, in the thread pool, and on the tile threads, which run in a copy of the request’s context (<code>terrain/workers.py</code>). The last-resort 500 handler, which Starlette runs outside the middleware, takes the id back from the request’s scope (<code>request_ids.from_scope</code>). When an exception escapes, the middleware leaves the id bound, so the 500’s access line and uvicorn’s traceback carry it. Work that outlives the request logs without it: the event listener’s task is made in a context of its own (<code>services/events.py</code>), and a thread such as a background fetch of a missing elevation tile starts with none.</p>
+<h3 id="paging"><a class="header" href="#paging">Paging</a></h3>
+<p>Every list comes as <code>Page</code>: <code>{"items": [...], "next_cursor": "..."}</code>, with <code>next_cursor</code> null on the last page. A list takes <code>limit</code> and <code>cursor</code> (<code>schemas.common.PageParams</code>): <code>limit</code> is 50 by default and at most 200 unless the list sets its own, and a <code>limit</code> above a list’s maximum is 422 <code>validation_error</code>.</p>
+<ul>
+<li>The cursor is opaque, base64 of a JSON list, at most 512 characters. A cursor that is wrong in any way is 400 <code>invalid_cursor</code>.</li>
+<li>A list whose order is fixed pages by key (<code>paginate</code>). A list whose order moves as people answer pages by offset (<code>offset_page</code>), and no offset goes past 2,000 (<code>MAX_OFFSET</code>).</li>
+<li>A number held in a cursor or named in a path must fit PostgreSQL’s BIGINT (<code>MAX_ID</code>).</li>
+</ul>
+<h3 id="boxes-and-filters"><a class="header" href="#boxes-and-filters">Boxes and filters</a></h3>
+<p>A <code>bbox</code> is <code>west,south,east,north</code> in degrees: four finite numbers with west &lt; east and south &lt; north, inside ±180 and ±90. Anything else is 400 <code>invalid_bbox</code> (<code>schemas.common.parse_bbox</code>, <code>check_bbox</code>), and <code>fieldclub-ingest --bbox</code> takes the same boxes. A filter with several values is a repeated parameter, <code>category=a&amp;category=b</code>, and an unknown value is 422 <code>validation_error</code>. The record tile address is the exception: its <code>category</code> is comma-separated.</p>
+<h3 id="rate-limits"><a class="header" href="#rate-limits">Rate limits</a></h3>
+<p>Limits are token buckets kept in the process (<code>ratelimit.py</code>). Each named limiter gives each caller <code>capacity</code> requests over <code>per_seconds</code>, refilling steadily, and routes that share a name share a budget. Each instance keeps its own count, so the limits are a brake on abuse and not exact quotas.</p>
+<ul>
+<li><code>rate_limit(name, capacity, per_seconds)</code> keys a signed-in caller by account and anyone else by a hash of their address. An IPv6 address counts by its /64, and an IPv4 address written as IPv6 as the IPv4 address. With <code>contributor=True</code> the caller is checked first, so a refused 401 or 403 spends nothing.</li>
+<li><code>rate_limit_by_address</code> keys by address alone and never looks up a session, so a publicly cacheable answer never carries a refreshed session cookie. The tiles and <code>GET /squares/coverage</code> use it.</li>
+<li><code>enforce</code> and <code>enforce_key</code> spend a token from inside a route, for a limit that depends on what is asked. A key built with <code>caller_key(..., ipv6_prefix=IPV6_SITE_PREFIX)</code> counts an IPv6 caller by its /48, as the per-mailbox budget of <code>POST /auth/email/start</code> does (<a href="accounts.html">Accounts</a>).</li>
+<li>A limiter holds at most 50,000 keys. When it is full, buckets that have refilled go first, then the one used longest ago.</li>
+<li><code>FIELDCLUB_RATELIMIT_ENABLED=false</code> switches every limit off.</li>
+</ul>
+<p>Each route’s own numbers are in its area doc.</p>
+<h3 id="caching"><a class="header" href="#caching">Caching</a></h3>
+<p><code>PrivateByDefaultMiddleware</code> (<code>main.py</code>) sends a response that sets no cache policy of its own as <code>private, no-cache</code>, with <code>Vary: Cookie</code>. A response that sets a cookie is sent <code>private, no-store</code> whatever the route said. A route marks itself with <code>deps.private</code> or <code>deps.shared</code>.</p>
+<p>Only answers that are the same for everyone are publicly cacheable:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Answer</th><th>Cache-Control</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/meta</code>, <code>GET /sources</code>, <code>GET /sources/refresh-state</code>, record search, nearby records, a record’s page (<code>deps.shared</code>)</td><td><code>public, max-age=300</code></td></tr>
+<tr><td><code>GET /squares/coverage</code></td><td><code>public, max-age=300</code></td></tr>
+<tr><td><code>GET /terrain/coverage</code></td><td><code>public, max-age=60</code>, with an ETag</td></tr>
+<tr><td><code>GET /context/live-sources</code></td><td><code>public, max-age=86400</code></td></tr>
+<tr><td><code>GET /context/links</code></td><td><code>public, max-age=3600</code></td></tr>
+<tr><td>A terrain tile asked for with the token of the build it was drawn from, or a record tile with the current token while no ingest run is going</td><td><code>public, max-age=31536000, immutable</code></td></tr>
+<tr><td>Any other tile, except the terrain tiles in the next row</td><td><code>public, max-age=3600</code>, and for a record tile <code>stale-while-revalidate=86400</code> as well</td></tr>
+<tr><td>A terrain tile drawn as not cacheable (<code>RenderedTile.cacheable</code>, <a href="terrain.html">Terrain</a>)</td><td><code>no-cache</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>tests/test_routes.py</code> marks each public route with <code>public</code> and fails when a route’s policy and its row disagree, or when a public answer differs between a signed-in member and a signed-out visitor.</p>
+<h3 id="security-headers"><a class="header" href="#security-headers">Security headers</a></h3>
+<p><code>security.SecurityHeadersMiddleware</code> adds to every response that hasn’t set its own: <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code>, <code>Cross-Origin-Opener-Policy: same-origin</code>, <code>Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)</code>, and, when <code>FIELDCLUB_PUBLIC_URL</code> is https, <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>. The app can’t tell https from the request itself, since the proxy speaks plain http to it.</p>
+<p>The headers and the policy below are one <code>security.ResponseHeaders</code>, built in <code>create_app</code> and kept on <code>app.state.response_headers</code>. Starlette builds the 500 for an unhandled exception outside every middleware, so <code>errors.unexpected_error</code> adds them to that answer itself.</p>
+<p>A preview of a pull request, one with <code>FIELDCLUB_PREVIEW</code> set, also sends <code>X-Robots-Tag: noindex</code> on every response, including errors, an unhandled exception’s 500 and responses that set their own headers (<code>security.NOINDEX</code>). The live site sends no <code>X-Robots-Tag</code>.</p>
+<p>Every response also carries a <code>Content-Security-Policy</code>, from <code>security.content_security_policy</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Directive</th><th>Allows</th></tr>
+</thead>
+<tbody>
+<tr><td><code>default-src</code>, <code>script-src</code>, <code>font-src</code>, <code>manifest-src</code></td><td><code>'self'</code> alone. No inline script and no <code>eval</code></td></tr>
+<tr><td><code>style-src</code></td><td><code>'self'</code> and the hash of each inline <code>&lt;style&gt;</code> block in the built <code>index.html</code> (<code>inline_style_hashes</code>). An inline <code>&lt;script&gt;</code> in the shell fails an assertion</td></tr>
+<tr><td><code>img-src</code></td><td><code>'self'</code>, <code>data:</code>, <code>blob:</code>, the map hosts and the video thumbnail hosts (<code>VIDEO_IMAGE_HOSTS</code>: <code>i.ytimg.com</code>, <code>i0</code> to <code>i9.ytimg.com</code>, <code>i.vimeocdn.com</code>)</td></tr>
+<tr><td><code>connect-src</code></td><td><code>'self'</code>, the map hosts and the live-source hosts</td></tr>
+<tr><td><code>worker-src</code>, <code>child-src</code></td><td><code>'self'</code> and <code>blob:</code>, for MapLibre’s workers</td></tr>
+<tr><td><code>frame-src</code>, <code>object-src</code>, <code>base-uri</code>, <code>frame-ancestors</code></td><td><code>'none'</code></td></tr>
+<tr><td><code>form-action</code></td><td><code>'self'</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Over https the policy ends with <code>upgrade-insecure-requests</code>. The map hosts (<code>map_hosts</code>) are the origins of every tile, TileJSON and glyph address in <code>layers.py</code>’s <code>VIEWS</code>, <code>DEM</code> and <code>OVERLAYS</code>. The live-source hosts (<code>live_source_hosts</code>) are the origins of every shown source’s <code>endpoint</code> in <code>data/live_sources.json</code> (<code>services.context.shown_live_sources</code>). An address in either catalogue must be https or a path on this site. The policy is worked out once, when the app is built. A photo (<code>api/media.py</code>, <code>default-src 'none'; sandbox</code>) and the printable investigation report send stricter policies of their own, which win. The development docs pages go without the policy.</p>
+<p>Production serves no API docs and no <code>/api/openapi.json</code>. Elsewhere they are at <code>/api/docs</code> and <code>/api/openapi.json</code>. <code>fieldclub-openapi</code> writes the schema to stdout, development-only routes included, so the generated client is the same on every machine.</p>
+<h2 id="the-routes"><a class="header" href="#the-routes">The routes</a></h2>
+<p>This is every route the app serves, as <code>tests/test_routes.py</code> lists them in <code>ROUTES</code>. That test fails when the app has a route the table doesn’t list, so a new route arrives with its row, and its leak test when it returns a position. All paths below are under <code>/api/v1</code> unless they start with <code>/tiles</code> or <code>/healthz</code>.</p>
+<h3 id="accounts-and-people"><a class="header" href="#accounts-and-people">Accounts and people</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /auth/me</code></td><td>The signed-in person, 401 signed out</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /auth/session</code></td><td>The person or null, never an error</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>PATCH /auth/me</code></td><td>Change name, handle, bio or settings</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>DELETE /auth/me</code></td><td>Delete the account</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>POST /auth/welcome</code></td><td>The welcome step</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>POST /auth/logout</code>, <code>POST /auth/logout-everywhere</code></td><td>End this session, or all of them</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /auth/handle-suggestion</code></td><td>A free handle</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /auth/oauth/{provider}/start</code></td><td>Start a provider sign-in</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET</code> and <code>POST /auth/oauth/{provider}/callback</code></td><td>A provider’s return</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>POST /auth/email/start</code>, <code>POST /auth/email/verify</code></td><td>The emailed link</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>POST /auth/dev-login</code>, <code>GET /auth/dev-outbox</code></td><td>Development and test only</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /users/{handle}</code></td><td>A person’s page</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /users/{handle}/findings</code></td><td>Their findings</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /users/{handle}/contributions</code></td><td>Their evidence, comments, mentions, or their own second looks</td><td><a href="accounts.html">Accounts</a></td></tr>
+<tr><td><code>GET /users/{handle}/points</code></td><td>A person’s own itemised points</td><td><a href="confidence.html">Confidence</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="findings-and-markings"><a class="header" href="#findings-and-markings">Findings and markings</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /findings</code></td><td>List, filter, or GeoJSON for the map</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>POST /findings</code></td><td>Mark a finding</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>GET /findings/{public_id}</code></td><td>A finding’s page</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>PATCH /findings/{public_id}</code></td><td>Change it, its shape included</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>POST /findings/{public_id}/withdraw</code></td><td>Withdraw it</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>PUT /findings/{public_id}/sensitivity</code></td><td>Raise its level</td><td><a href="sensitivity.html">Sensitivity</a></td></tr>
+<tr><td><code>GET /findings/export</code>, <code>GET /findings/{public_id}/export</code></td><td>Download a filtered set, or one</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>POST /findings/{public_id}/suggestions</code></td><td>Suggest a change to the shape</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>DELETE /findings/{public_id}/suggestions/{suggestion_id}</code></td><td>Withdraw a suggestion</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>POST /findings/{public_id}/suggestions/{suggestion_id}/accept</code>, <code>/decline</code></td><td>The keeper decides</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>PUT</code> and <code>DELETE /findings/{public_id}/keeping/offer</code></td><td>Offer the keeping, or take the offer back</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>POST /findings/{public_id}/keeping/accept</code></td><td>Take the keeping on</td><td><a href="findings.html">Findings</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="second-looks-and-help-wanted"><a class="header" href="#second-looks-and-help-wanted">Second looks and help wanted</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PUT /findings/{public_id}/observation</code></td><td>Give a second look</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>POST /findings/{public_id}/observation/reveal</code></td><td>The detail of a second look, and the reveal</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>DELETE /findings/{public_id}/observation</code></td><td>Withdraw one’s answer</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>GET /findings/{public_id}/observations</code></td><td>The answers given</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>GET /review/next</code></td><td>Blind review cards</td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>GET /review/tasks</code></td><td>Help wanted, grouped by next step</td><td><a href="confidence.html">Confidence</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="evidence-discussion-mentions-and-photos"><a class="header" href="#evidence-discussion-mentions-and-photos">Evidence, discussion, mentions and photos</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /findings/{public_id}/evidence</code></td><td>Add evidence</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>DELETE /evidence/{evidence_id}</code></td><td>Remove one’s own</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>PUT /evidence/{evidence_id}/vote</code></td><td>Vote on it</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>POST /evidence/{evidence_id}/verify</code></td><td>Verify an official item</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>GET</code> and <code>POST /findings/{public_id}/comments</code></td><td>Comments</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>DELETE /comments/{comment_id}</code></td><td>Remove one’s own comment</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>PUT</code> and <code>DELETE /findings/{public_id}/follow</code></td><td>Follow or stop following</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>GET</code> and <code>POST /findings/{public_id}/mentions</code></td><td>Mentions</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>DELETE /mentions/{mention_id}</code></td><td>Remove one’s own mention</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>POST /mentions/preview</code></td><td>A link’s preview</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>GET /mentions/recent</code></td><td>The newest mentions</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>POST /media</code></td><td>Upload a photo, as the request body</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>GET /media/{media_id}</code></td><td>A photo</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>GET /mod/media</code>, <code>POST /mod/media/{media_id}/approve</code>, <code>/reject</code></td><td>The photo approval queue</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="investigations-and-scanning"><a class="header" href="#investigations-and-scanning">Investigations and scanning</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET</code> and <code>POST /investigations</code></td><td>List or start one</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET</code>, <code>PATCH</code> and <code>DELETE /investigations/{public_id}</code></td><td>One investigation</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET</code> and <code>POST /investigations/{public_id}/items</code></td><td>Its items</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>PATCH</code> and <code>DELETE /investigations/{public_id}/items/{item_id}</code></td><td>One item</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>POST /investigations/{public_id}/items/{item_id}/move</code></td><td>Reorder an item</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET /investigations/{public_id}/members</code></td><td>Its members</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>PUT</code> and <code>DELETE /investigations/{public_id}/members/{handle}</code></td><td>Invite, remove, leave or decline</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>POST /investigations/{public_id}/invitation</code></td><td>Accept an invitation</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET /investigations/{public_id}/export</code></td><td>GeoJSON, CSV or the printable report</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET /squares/next</code></td><td>A square to scan</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>PUT /squares/{ref}</code></td><td>One’s result for a square</td><td><a href="investigations.html">Investigations</a></td></tr>
+<tr><td><code>GET /squares/coverage</code></td><td>Scans per square</td><td><a href="investigations.html">Investigations</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="records-places-and-terrain"><a class="header" href="#records-places-and-terrain">Records, places and terrain</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /records/search</code>, <code>GET /records/nearby</code></td><td>Find records</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /records/{record_id}</code></td><td>A record’s page</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /records/{record_id}/findings</code></td><td>The findings linked to it that the viewer sees exactly</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /sources</code></td><td>Every enabled source</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /sources/refresh-state</code></td><td>How the refresh is going</td><td><a href="ingest.html">Ingest</a></td></tr>
+<tr><td><code>GET /findings/{public_id}/suggested-records</code></td><td>Records that may describe a finding</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /context/live-sources</code></td><td>The sources the browser queries itself</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /context/links</code></td><td>Links to outside viewers for a point</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /geo/search</code></td><td>The search box</td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>GET /geo/point</code></td><td>Grid reference, nation, county, height and nearest place of a point</td><td><a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>POST /terrain/profile</code></td><td>Heights along a line</td><td><a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>GET /terrain/coverage</code></td><td>The 5 km tiles with 1 m elevation</td><td><a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>GET /tiles/lidar/{style}/{z}/{x}/{y}.png</code></td><td>A terrain view, 512 px</td><td><a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>GET /tiles/dem/{z}/{x}/{y}.png</code></td><td>Elevation in Terrarium encoding, 512 px</td><td><a href="terrain.html">Terrain</a></td></tr>
+<tr><td><code>GET /tiles/records/{z}/{x}/{y}.mvt</code></td><td>Records as vector tiles</td><td><a href="records.html">Records</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="activity"><a class="header" href="#activity">Activity</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /activity</code></td><td>The activity feed</td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>GET /events/stream</code></td><td>Server-sent events</td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>GET /notifications</code></td><td>One’s notifications, with <code>unread_count</code></td><td><a href="activity.html">Activity</a></td></tr>
+<tr><td><code>POST /notifications/read</code></td><td>Mark them read</td><td><a href="activity.html">Activity</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="reports-and-moderation"><a class="header" href="#reports-and-moderation">Reports and moderation</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>POST /reports</code></td><td>Report something</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>GET /mod/reports</code>, <code>POST /mod/reports/{report_id}/resolve</code></td><td>The report queue</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>POST /mod/{findings,comments,evidence,mentions,media,investigations}/{target_id}/hide</code> and <code>/unhide</code></td><td>Hide or show again, twelve routes from <code>moderation._HIDE_PATHS</code></td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>PUT /mod/findings/{public_id}/sensitivity</code></td><td>A moderator sets the level</td><td><a href="sensitivity.html">Sensitivity</a></td></tr>
+<tr><td><code>GET /mod/users/eligible</code></td><td>Members with points enough for trusted</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>GET /mod/users/{handle}</code></td><td>One account, as moderators see it</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>PUT /mod/users/{handle}/role</code></td><td>Change a role</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>POST /mod/users/{handle}/ban</code>, <code>/unban</code></td><td>Ban or lift a ban</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>GET /mod/actions</code></td><td>The moderation log</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>GET /mod/markings/orphaned</code></td><td>Markings without a keeper, admins only</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>GET /mod/findings/{public_id}/shapes</code></td><td>A marking’s earlier shapes, admins only</td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>PUT /mod/findings/{public_id}/marking</code></td><td>Take back an orphaned marking’s shape, admins only</td><td><a href="findings.html">Findings</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-app-itself"><a class="header" href="#the-app-itself">The app itself</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What</th><th>Described in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /meta</code></td><td>The meta document</td><td><a href="#the-meta-document">The meta document</a></td></tr>
+<tr><td><code>GET /healthz</code></td><td><code>{"status": "ok", "version": ...}</code> for the platform’s probes</td><td>This doc</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tiles-and-health"><a class="header" href="#tiles-and-health">Tiles and health</a></h2>
+<p>The tile routes sit outside <code>/api/v1</code>. Each address may ask for 2,400 terrain tiles and, from a separate budget, 2,400 record tiles a minute (<code>TILES_PER_MINUTE</code> in <code>api/tiles.py</code> and <code>api/record_tiles.py</code>), counted by address alone with <code>rate_limit_by_address</code>.</p>
+<p>Every tile carries an ETag and answers <code>If-None-Match</code> with 304 through one helper, <code>api.deps.not_modified</code>, which <code>GET /terrain/coverage</code> uses too. A 304 repeats the ETag and the cache policy. The addresses in <code>/meta</code> carry <code>?v=</code>, a token of everything that could change the tile, and a tile asked for with the current token is sent as immutable, on the conditions in <a href="#caching">Caching</a>. What goes into each token, the zoom ranges and the refusals are <a href="terrain.html">Terrain</a>’s and <a href="records.html">Records</a>’.</p>
+<p><code>GET /healthz</code> sits outside <code>/api/v1</code> and the schema and needs no session. Its <code>version</code> is the package version.</p>
+<h2 id="the-meta-document"><a class="header" href="#the-meta-document">The meta document</a></h2>
+<p><code>GET /meta</code> is the one place the interface learns vocabularies, layers, sign-in providers, sources, notices, the terrain’s state, the ladder’s numbers and the limits on shapes (<code>api/meta.py</code>, <code>services/meta.build_meta</code>, <code>schemas/meta.py</code>). It needs no session and no client header. It is the same for everyone and is sent <code>public, max-age=300</code>. Its top-level keys come in this order: <code>app</code>, <code>auth</code>, <code>vocab</code>, <code>layers</code>, <code>sources</code>, <code>notices</code>, <code>terrain</code>, <code>ladder</code>, <code>shapes</code>, <code>limits</code>.</p>
+<pre><code class="language-json">{
+  "app": {"name": "OpenAntiquity", "version": "0.1.0", "contribution_licence": "CC BY 4.0", "contribution_licence_url": "https://creativecommons.org/licenses/by/4.0/", "contact": null, "commit": "0123456789abcdef0123456789abcdef01234567", "report_email": null},
+  "auth": {
+    "providers": [{"id": "google", "label": "Google", "enabled": true}, {"id": "email", "label": "Email link", "enabled": true}],
+    "dev_login": false, "age_bands": ["16_17", "18_plus"], "terms": {"summary": "...", "url": "/about#terms"}
+  },
+  "vocab": {
+    "feature_classes": [{"id": "enclosure", "label": "Enclosure", "hint": "...", "fish_term": "ENCLOSURE", "sensitivity": "open"}],
+    "periods": [{"id": "iron_age", "label": "Iron Age", "hint": "800 BC to AD 43"}],
+    "evidence_kinds": [{"id": "aerial", "label": "Aerial photo", "strand": "aerial", "group": "desk", "hint": "...", "follow_up": "none"}],
+    "tiers": [{"id": "seen", "label": "Seen by others", "description": "...", "base_score": 30}],
+    "states": [{"id": "known", "label": "Matches a known record", "description": "..."}],
+    "checks": [{"id": "not_modern", "question": "Could it be modern?", "hint": "..."}],
+    "explanations": [{"id": "modern", "label": "Modern feature", "hint": "..."}],
+    "mention_kinds": [{"id": "video", "label": "Video"}],
+    "record_categories": [{"id": "designation", "label": "Designations", "colour": "#ff2f99"}],
+    "report_reasons": [{"id": "spam", "label": "Spam", "hint": "...", "due_hours": null}],
+    "next_steps": [{"id": "need_strand", "label": "Another kind of evidence", "description": "...", "met_by": "evidence", "evidence_kinds": ["lidar_view", "aerial", "historic_map", "record_link", "document"], "record_relations": ["part_of", "related"], "outcome": null, "stance": "supports", "endorsement": "if_added_by_finder", "needs_verification": false}],
+    "link_shows": [{"id": "historic_maps", "label": "Old maps", "description": "..."}],
+    "link_coverages": [{"id": "gb", "label": "Great Britain"}],
+    "link_verified": [{"id": "redirect_only", "label": "Redirects", "description": "..."}],
+    "sensitivity_levels": [{"id": "protected", "label": "Protected", "who_sees": "...", "square_sentence": "... Sign in to see it.", "downloads": "Downloads give its exact place only to ...", "exact_for": ["member", "finder", "trusted", "expert", "moderator"]}],
+    "step_causes": [{"id": "second_look", "label": "Someone took a second look."}]
+  },
+  "layers": {
+    "views": [
+      {"id": "multi_shade", "title": "Multi-direction shade", "description": "...", "group": "lidar", "type": "raster", "tiles": ["/tiles/lidar/multi_shade/{z}/{x}/{y}.png?v=3f2a9c01b7de"], "tile_size": 512, "minzoom": 7, "maxzoom": 16, "attribution": "...", "licence": "Open Government Licence v3.0", "licence_url": "...", "reuse": "open", "bounds": null, "default": true},
+      {"id": "raking", "title": "Raking light", "group": "lidar", "type": "raking", "description": "...", "attribution": "...", "licence": "...", "licence_url": "...", "reuse": "open"}
+    ],
+    "dem": {"tiles": ["/tiles/dem/{z}/{x}/{y}.png?v=8c41d07e5a26"], "tile_size": 512, "encoding": "terrarium", "minzoom": 7, "maxzoom": 16, "attribution": "...", "licence": "...", "licence_url": "...", "reuse": "open"},
+    "overlays": [
+      {"id": "osm", "title": "OpenStreetMap", "type": "openmaptiles", "tilejson": "...", "glyphs": "...", "default_opacity": 0.8, "attribution": "...", "licence": "Open Database License 1.0", "licence_url": "...", "reuse": "share_alike"},
+      {"id": "records", "title": "Heritage records", "type": "records", "tiles": ["/tiles/records/{z}/{x}/{y}.mvt?v=5be0c2d19a47"]},
+      {"id": "findings", "title": "Findings", "type": "findings"},
+      {"id": "coverage", "title": "Scan coverage", "type": "coverage"}
+    ],
+    "initial_view": {"center": [-1.8542, 51.4286], "zoom": 14}
+  },
+  "sources": [{"key": "nhle-scheduled", "name": "...", "publisher": "...", "licence": "...", "licence_url": "...", "attribution": "...", "reuse": "open", "licence_label": "OGL v3", "credit": "...", "homepage": "...", "coverage": "...", "category": "designation", "access": "bulk", "record_count": 0, "last_ingest_at": null}],
+  "notices": {"field_visit": {"england": ["..."], "scotland": ["..."], "wales": ["..."], "northern_ireland": ["..."]}, "field_visit_16_17": "...", "sensitivity": "...", "find_reporting": {"england": {"scheme": "Portable Antiquities Scheme", "url": "https://finds.org.uk/", "text": "..."}}},
+  "terrain": {"fine_minzoom": 13, "catalogue_tiles": 5877, "mirrored_tiles": 430, "overview": {"built": true, "built_at": "2026-11-10T09:00:00Z", "tiles": 412, "covers_mirror": false}},
+  "ladder": {
+    "weights": {"member": 1.0, "trusted": 1.5, "expert": 3.0, "moderator": 1.5, "admin": 1.5},
+    "seen": {"weight": 2.0, "observers": 2, "ratio": 0.6666666666666666},
+    "corroborated": {"strands": 2, "class_agreement": 0.6666666666666666, "class_people": 2, "class_support": 2.0},
+    "probable": {"check_weight": 2.0, "check_margin": 2.0, "seen_without_reviewer": 7.0},
+    "evidence": {"endorsement_weight": 1.0, "known_weight": 2.0},
+    "disputed": {"weight": 2.0, "ratio_low": 0.33, "ratio_high": 0.6666666666666666},
+    "ruled_out": {"unseen": 3.0, "ratio": 0.33, "explanation": 3.0}
+  },
+  "shapes": {"path_max_points": 5000, "shape_max_vertices": 50000, "shape_max_across_m": 25000, "line_max_length_m": 600000, "shape_max_gap_m": 1000, "curve": "catmull-rom-centripetal-1", "looked_at_max_move_m": 250, "looked_at_min_kept": 0.75}
+}
+</code></pre>
+<h3 id="app"><a class="header" href="#app"><code>app</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code>, <code>version</code></td><td><code>fieldclub.APP_NAME</code> and the package version</td></tr>
+<tr><td><code>contribution_licence</code>, <code>contribution_licence_url</code></td><td>The licence contributions are published under, and its page (<code>vocab.CONTRIBUTION_LICENCE</code>, <code>CONTRIBUTION_LICENCE_URL</code>)</td></tr>
+<tr><td><code>contact</code></td><td><code>FIELDCLUB_CONTACT</code>, an email or web address, or null when it is unset or blank</td></tr>
+<tr><td><code>commit</code></td><td>The commit the running image was built from, 40 hex digits, read from <code>FLY_IMAGE_REF</code> by <code>config.commit_from_image</code>, which takes <code>registry.fly.io/&lt;app&gt;:&lt;commit&gt;</code> with or without <code>@sha256:&lt;digest&gt;</code> after it. Null off Fly or for any other form</td></tr>
+<tr><td><code>report_email</code></td><td><code>FIELDCLUB_REPORT_EMAIL</code>, where the problem report’s email link writes, or null. The report form is <a href="interface.html">The interface</a>’s</td></tr>
+<tr><td><code>source_url</code></td><td><code>FIELDCLUB_SOURCE_URL</code>, where the source of the running site is published, <code>https://github.com/robtaylor/openantiquity</code> when unset or empty (<code>config.DEFAULT_SOURCE_URL</code>). It must be a plain http or https address, with no user name, query, fragment, backslash, space or control character, and a port, if it names one, that is a port, or the app doesn’t start. Every closing <code>/</code> is dropped, since a preview adds <code>/pull/N</code> to it. The project is AGPL, so the interface offers it as the site’s source (<a href="interface.html">The interface</a>)</td></tr>
+<tr><td><code>preview_pull_request</code></td><td><code>FIELDCLUB_PREVIEW</code>, the number of the pull request this deployment is a preview of. Present only on a preview: the live site leaves the key out, and it is never null. The schema marks it optional</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="auth"><a class="header" href="#auth"><code>auth</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>providers</code></td><td>Every sign-in provider in the order the sign-in sheet shows them, each <code>{id, label, enabled}</code>. <code>enabled</code> is true only when its flow is built and its credentials are configured (<code>auth.providers.provider_statuses</code>)</td></tr>
+<tr><td><code>dev_login</code></td><td>True where <code>POST /auth/dev-login</code> exists</td></tr>
+<tr><td><code>age_bands</code></td><td>The bands <code>POST /auth/welcome</code> accepts, youngest first, from <code>FIELDCLUB_MIN_AGE</code> (<code>auth.onboarding.allowed_age_bands</code>)</td></tr>
+<tr><td><code>terms</code></td><td><code>{summary, url}</code> from <code>FIELDCLUB_TERMS_SUMMARY</code> and <code>FIELDCLUB_TERMS_URL</code>. <code>url</code> is a path on this site or a full https address</td></tr>
+</tbody>
+</table>
+</div>
+<p>What these mean for signing in is <a href="accounts.html">Accounts</a>’.</p>
+<h3 id="vocab"><a class="header" href="#vocab"><code>vocab</code></a></h3>
+<p>Each list is built from a table in <code>vocab.py</code>, in the table’s order. <code>vocab._check_complete</code> asserts at import that each descriptive table matches its enum.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Each item</th><th>Meaning in</th></tr>
+</thead>
+<tbody>
+<tr><td><code>feature_classes</code></td><td><code>id</code>, <code>label</code>, <code>hint</code>, <code>fish_term</code>, <code>sensitivity</code>, the level a new finding of the class starts at (<code>sensitivity.default_sensitivity</code>), and <code>draws_as_line</code>, whether a finding of one point is invited to carry on into a line (<code>vocab.FeatureClassInfo.draws_as_line</code>, true for <code>linear</code>, <code>trackway</code> and <code>road</code>)</td><td><a href="findings.html">Findings</a>, <a href="sensitivity.html">Sensitivity</a></td></tr>
+<tr><td><code>periods</code></td><td><code>id</code>, <code>label</code>, <code>hint</code></td><td><a href="findings.html">Findings</a></td></tr>
+<tr><td><code>evidence_kinds</code></td><td><code>id</code>, <code>label</code>, <code>strand</code>, <code>group</code>, <code>hint</code>, and <code>follow_up</code>: <code>field</code> or <code>official</code> for the kinds whose adding is logged as <code>followup_logged</code>, and <code>none</code> for the rest. The sets are <code>services.findings.FIELD_KINDS</code> and <code>OFFICIAL_KINDS</code>, read by <code>services.meta.follow_up</code></td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>tiers</code></td><td><code>id</code>, <code>label</code>, <code>description</code>, <code>base_score</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>states</code></td><td><code>id</code>, <code>label</code>, <code>description</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>checks</code></td><td><code>id</code>, <code>question</code>, <code>hint</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>explanations</code></td><td><code>id</code>, <code>label</code>, <code>hint</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>mention_kinds</code></td><td><code>id</code>, <code>label</code></td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>record_categories</code></td><td><code>id</code>, <code>label</code>, <code>colour</code></td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>report_reasons</code></td><td><code>id</code>, <code>label</code>, <code>hint</code>, <code>due_hours</code> (null where no deadline applies)</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>next_steps</code></td><td><code>confidence.STEP_RULES</code>: <code>id</code> (the step code), <code>label</code> and <code>description</code> naming its work for the help-wanted lists, <code>met_by</code> (<code>second_look</code> or <code>evidence</code>), <code>evidence_kinds</code>, <code>record_relations</code>, <code>outcome</code>, <code>stance</code>, <code>endorsement</code> (<code>not_needed</code>, <code>if_added_by_finder</code> or <code>unless_added_by_trusted_other</code>) and <code>needs_verification</code></td><td><a href="confidence.html">Confidence</a></td></tr>
+<tr><td><code>link_shows</code>, <code>link_coverages</code>, <code>link_verified</code></td><td>The words for the <code>shows</code>, <code>coverage</code> and <code>verified</code> values of <code>GET /context/links</code></td><td><a href="records.html">Records</a></td></tr>
+<tr><td><code>sensitivity_levels</code></td><td><code>id</code>, <code>label</code>, <code>who_sees</code>, <code>square_sentence</code>, which is null for open, <code>downloads</code>, which is null where a download gives the same as the page, and <code>exact_for</code>, the viewers who see the exact place, in <code>vocab.SensitivityViewer</code> order</td><td><a href="sensitivity.html">Sensitivity</a></td></tr>
+<tr><td><code>step_causes</code></td><td><code>id</code>, <code>label</code>: what may move a finding a step on the ladder, as a finding’s <code>steps</code> name it (<code>vocab.ShownStepCause</code>), with the sentence the timeline shows (<code>vocab.STEP_CAUSES</code>)</td><td><a href="evidence-and-discussion.html#the-follow-up-timeline">Evidence and discussion</a></td></tr>
+<tr><td><code>roles</code></td><td><code>id</code>, <code>label</code>, <code>hint</code>: what each role is called and means, weakest first (<code>vocab.ROLES</code>)</td><td><a href="accounts.html">Accounts and drafts</a></td></tr>
+<tr><td><code>moderation_targets</code></td><td><code>id</code>, <code>label</code>, <code>phrase</code>, <code>this_phrase</code>: what a report or a moderator’s action can be about, as a heading (“Comment”), in a sentence (“a comment”) and on a button (“this comment”), in <code>vocab.ReportTarget</code> order (<code>vocab.REPORT_TARGETS</code>)</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>moderation_actions</code></td><td><code>id</code>, <code>label</code>: what the moderation log says each kind of action did, to be followed by what it was done to (“hid”, “lifted the ban on”), in <code>vocab.ModerationActionKind</code> order (<code>vocab.MODERATION_ACTIONS</code>)</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>report_outcomes</code></td><td><code>id</code>, <code>label</code>: what the log says of a <code>resolve_report</code> action that ended as <code>upheld</code> or <code>dismissed</code> (“upheld a report on”, <code>vocab.REPORT_OUTCOMES</code>)</td><td><a href="moderation.html">Moderation</a></td></tr>
+<tr><td><code>stances</code>, <code>outcomes</code></td><td><code>id</code>, <code>label</code>: how evidence bears on the claim (“Supports it”) and what a site visit, survey or dig found (“Found it”), most helpful first, in <code>vocab.Stance</code> and <code>vocab.Outcome</code> order (<code>vocab.STANCES</code>, <code>vocab.OUTCOMES</code>)</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>credit_kinds</code></td><td><code>id</code>, <code>label</code>: what a finding’s credits say each person did, to follow their name (“spotted it”), in <code>CreditKind</code> order (<code>confidence.CREDIT_WORDS</code>)</td><td><a href="evidence-and-discussion.html">Evidence and discussion</a></td></tr>
+<tr><td><code>point_reasons</code></td><td><code>id</code>, <code>label</code>: where a member’s points came from, <code>label</code> said to the person who got them and <code>about</code> to a moderator reading about them, by the reason each award is written with (<code>reputation.POINT_REASONS</code>). A tier reason is <code>tier_&lt;tier&gt;</code>, with the tier’s label in the sentence, and <code>evidence_endorsed</code> stands for each <code>evidence_endorsed_&lt;id&gt;</code>. <code>second_looks</code> is the one source a moderator’s list of members sums</td><td><a href="accounts.html">Accounts and drafts</a></td></tr>
+<tr><td><code>help_kinds</code></td><td><code>id</code>, <code>name</code>, <code>line</code>: each kind of help in Help wanted, by <code>second_look</code>, a desk strand’s id or a step code (<code>need_ground</code>, <code>need_official</code>), with what the people who do it are called (“Map detectives”) and what the work is, in the order Help wanted offers them (<code>vocab.HELP_KINDS</code>)</td><td><a href="confidence.html">Confidence and second looks</a></td></tr>
+<tr><td><code>activity_groups</code></td><td><code>id</code>, <code>label</code>, <code>kinds</code>: the groups of activity kinds the feed’s “What” filter offers, in its order (<code>vocab.ACTIVITY_GROUPS</code>). Every kind the feed lists is in exactly one group, and the five kinds that are only notifications (<code>vocab.NOTIFICATION_ONLY_KINDS</code>) are in none</td><td><a href="activity.html#the-activity-feed-in-the-interface">Activity</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="layers"><a class="header" href="#layers"><code>layers</code></a></h3>
+<p>The layer catalogue, from <code>layers.build_layers</code> with the record tiles’ address given the current token (<code>services.meta.build_layers_for</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>views</code></td><td>The main and comparison layers, grouped <code>lidar</code>, <code>imagery</code>, <code>historic</code>, <code>map</code>, <code>geology</code> in that order. A <code>raster</code> view has <code>tiles</code>, <code>tile_size</code>, <code>minzoom</code>, <code>maxzoom</code>, <code>bounds</code> and <code>default</code>. The one <code>raking</code> view is drawn in the browser from <code>dem</code>. Every view carries <code>attribution</code>, <code>licence</code>, <code>licence_url</code> and <code>reuse</code></td></tr>
+<tr><td><code>dem</code></td><td>The elevation tiles: <code>tiles</code>, <code>tile_size</code>, <code>encoding</code> (<code>terrarium</code>), the zooms and the terms</td></tr>
+<tr><td><code>overlays</code></td><td><code>openmaptiles</code> (<code>tilejson</code>, <code>glyphs</code>, <code>default_opacity</code> and terms), <code>records</code> (<code>tiles</code>), <code>findings</code> and <code>coverage</code>. The findings overlay is fetched from <code>GET /findings?format=geojson</code> and never tiled</td></tr>
+<tr><td><code>initial_view</code></td><td><code>center</code> as longitude then latitude, and <code>zoom</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Every layer someone else publishes carries its attribution, licence and reuse class (<a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004</a>). What each layer is, and which are offered or held back, is <a href="map.html">Map</a>’s, and the terrain views and their tokens <a href="terrain.html">Terrain</a>’s.</p>
+<h3 id="sources"><a class="header" href="#sources"><code>sources</code></a></h3>
+<p>The same list, in the same order and shape, as <code>GET /sources</code>: every enabled source (<code>schemas.records.SourceOut</code>, <code>services.meta.list_sources</code>). What each field means is <a href="records.html">Records</a>’.</p>
+<h3 id="notices"><a class="header" href="#notices"><code>notices</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>field_visit</code></td><td>Lines for a visit to the ground, by nation: <code>england</code>, <code>scotland</code>, <code>wales</code>, <code>northern_ireland</code> (<code>vocab.FIELD_VISIT_NOTICES</code>)</td></tr>
+<tr><td><code>field_visit_16_17</code></td><td>Shown with them to an account in the 16 to 17 band</td></tr>
+<tr><td><code>sensitivity</code></td><td>The general sentence about protected places (<code>vocab.SENSITIVITY_NOTICE</code>)</td></tr>
+<tr><td><code>find_reporting</code></td><td>Where to report an object found, by nation, each <code>{scheme, url, text}</code>, <code>url</code> null where there is no one address (<code>vocab.FIND_REPORTING</code>, <a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>, item 9)</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="terrain"><a class="header" href="#terrain"><code>terrain</code></a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fine_minzoom</code></td><td>The zoom from which terrain is drawn from the 1 m data</td></tr>
+<tr><td><code>catalogue_tiles</code></td><td>How many 5 km tiles of 1 m elevation exist</td></tr>
+<tr><td><code>mirrored_tiles</code></td><td>How many the mirror holds, or null when it couldn’t be listed</td></tr>
+<tr><td><code>overview</code></td><td><code>built</code> (null when its state couldn’t be read), <code>built_at</code>, <code>tiles</code>, and <code>covers_mirror</code>, whether the build holds every tile the mirror holds</td></tr>
+</tbody>
+</table>
+</div>
+<p>What these mean is <a href="terrain.html">Terrain</a>’s.</p>
+<h3 id="ladder"><a class="header" href="#ladder"><code>ladder</code></a></h3>
+<p>The confidence engine’s <code>Thresholds</code>, every field once, and the role weights, read from the engine at each request and never copied (<code>services.meta.build_ladder</code>, <code>services.confidence.THRESHOLDS</code>, <code>vocab.role_weight</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>weights</code></td><td>Every role’s weight: <code>member</code>, <code>trusted</code>, <code>expert</code>, <code>moderator</code>, <code>admin</code>. <code>parseMeta</code> checks the first three, and the interface reads <code>moderator</code> and <code>admin</code> as optional</td></tr>
+<tr><td><code>seen</code></td><td><code>weight</code>, <code>observers</code>, <code>ratio</code></td></tr>
+<tr><td><code>corroborated</code></td><td><code>strands</code>, <code>class_agreement</code>, <code>class_people</code>, <code>class_support</code></td></tr>
+<tr><td><code>probable</code></td><td><code>check_weight</code>, <code>check_margin</code>, <code>seen_without_reviewer</code></td></tr>
+<tr><td><code>evidence</code></td><td><code>endorsement_weight</code>, <code>known_weight</code></td></tr>
+<tr><td><code>disputed</code></td><td><code>weight</code>, <code>ratio_low</code>, <code>ratio_high</code></td></tr>
+<tr><td><code>ruled_out</code></td><td><code>unseen</code>, <code>ratio</code>, <code>explanation</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>What each number decides is <a href="confidence.html">Confidence</a>’s. The ratios are sent as floats: <code>disputed.ratio_low</code> and <code>ruled_out.ratio</code> are 0.33 in the engine itself, and the others are <code>2 / 3</code> as a float.</p>
+<h3 id="limits"><a class="header" href="#limits"><code>limits</code></a></h3>
+<p>Numbers the interface used to copy from the server, each read from the constant the server checks, in groups. A client reads the key and each group as optional, because a server older than it sends none, and says in its own code what it does without one.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Group</th><th>Fields</th><th>Read from</th></tr>
+</thead>
+<tbody>
+<tr><td><code>profile</code></td><td><code>max_points</code>, <code>max_samples</code></td><td><code>terrain.service.MAX_PROFILE_VERTICES</code> and <code>MAX_PROFILE_SAMPLES</code></td></tr>
+<tr><td><code>moderation</code></td><td><code>trusted_at_points</code></td><td><code>services.reputation.TRUSTED_AT</code></td></tr>
+<tr><td><code>records</code></td><td><code>query_max_chars</code>, <code>features_from_zoom</code>, <code>square_precision_m</code></td><td><code>services.records.MAX_QUERY_CHARS</code>, <code>services.record_tiles.FEATURES_FROM_ZOOM</code> and <code>services.records.SQUARE_PRECISION_M</code>. The interface doesn’t read the last two yet: the map’s style needs the zoom when it is built, and an older server would leave it nothing to use, so its copies go one deploy after these are served</td></tr>
+<tr><td><code>scan</code></td><td><code>max_exclude</code>, <code>max_seconds</code>, <code>max_findings</code>, <code>max_coverage_km2</code></td><td><code>services.squares.MAX_EXCLUDE</code>, <code>MAX_SECONDS</code>, <code>MAX_FINDINGS</code> and <code>MAX_COVERAGE_KM2</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="shapes"><a class="header" href="#shapes"><code>shapes</code></a></h3>
+<p>The limits on a finding’s line or shape and the curve’s name, from <code>services.shapes</code> and <code>services.looked_at</code>. They are described in <a href="findings.html#limits">Findings</a>.</p>
+<h2 id="the-interfaces-client"><a class="header" href="#the-interfaces-client">The interface’s client</a></h2>
+<p><code>frontend/src/api/client.ts</code> is the one place the interface talks to the API.</p>
+<ul>
+<li><code>apiFetch(path, request)</code> asks <code>/api/v1</code> + <code>path</code>, with the session cookie (<code>credentials: "include"</code>) and <code>Accept: application/json</code>. Every method but GET and HEAD carries <code>X-OpenAntiquity-Client: web</code>. A list in <code>query</code> is sent as a repeated parameter. A body is sent as JSON, or a <code>file</code> as itself with its own type. <code>cache</code> passes through to <code>fetch</code>.</li>
+<li>A failed answer becomes an <code>ApiError</code> with <code>status</code>, <code>code</code> and <code>message</code> from the envelope, <code>details</code> when it is an object, <code>fields</code> when <code>details</code> is a list of <code>{field, message}</code>, <code>requestId</code> from the envelope or <code>X-Request-ID</code>, <code>retryAfterMs</code> from <code>Retry-After</code>, and <code>note</code> from the envelope (null when it has none). An answer without the envelope gets the code <code>http_&lt;status&gt;</code>, and a 502, 503 or 504 a message saying the server may be restarting. A dropped connection is status 0, <code>network_error</code>, and a reply that isn’t JSON is <code>bad_response</code>.</li>
+<li>Every 401 is told to <code>onUnauthorised</code> listeners and every 403 to <code>onForbidden</code> listeners, which is how the session learns someone was signed out or still owes the welcome step.</li>
+<li><code>isTransient</code> is true for status 0 or a 5xx. <code>isEndpointMissing</code> is true for 404, 405 or 501, and <code>useOptionalEndpointQuery</code> stops asking an endpoint the server answered that way.</li>
+<li><code>apiUpload</code> posts a file through <code>XMLHttpRequest</code> so it can report progress, with the same errors and listeners.</li>
+<li>A failure is kept for a problem report unless the caller aborted it or listed its status in <code>expected</code> (<code>api/failures.ts</code>, described in <a href="interface.html">The interface</a>).</li>
+<li><code>api/geo.ts</code> reads <code>GET /geo/point</code> and checks the answer (<code>fetchGeoPoint</code>, <code>parseGeoPoint</code>, <code>GeoPointError</code>, <code>isFromFineData</code>). What the route answers is <a href="terrain.html">Terrain</a>’s. <code>api/guards.ts</code> holds the shape checks the parsers share, such as <code>isRecord</code> and <code>isFiniteNumber</code>.</li>
+</ul>
+<h3 id="generated-types"><a class="header" href="#generated-types">Generated types</a></h3>
+<p><code>pnpm gen:api</code> (<code>frontend/scripts/gen-api.mjs</code>) runs <code>uv run fieldclub-openapi</code> in <code>backend/</code> and writes two files: <code>src/api/schema.d.ts</code>, the types <code>openapi-typescript</code> makes from the schema, and <code>src/api/paths.ts</code>, every path below <code>/api/v1</code> with its parameters as <code>{name}</code>. Nothing is written unless both steps succeed. It then type-checks <code>scripts/schema-compat.ts</code> with <code>tsconfig.schema.json</code>, which fails when the generated <code>Meta</code> no longer fits the hand-written one in <code>src/api/meta.ts</code>. Both generated files are committed. Feature folders take their request and response types from <code>schema.d.ts</code>.</p>
+<h3 id="reading-meta"><a class="header" href="#reading-meta">Reading <code>/meta</code></a></h3>
+<p><code>useMeta</code> (<code>src/api/useMeta.ts</code>) fetches <code>/meta</code> once and keeps it for the life of the page, retrying a transient failure once after 600 ms. <code>fetchMeta</code> hands the answer to <code>parseMeta</code>. When <code>parseMeta</code> refuses it, <code>fetchMeta</code> asks once more with <code>cache: "reload"</code>, past the browser’s cache. A second refusal fails the query. The shell then shows nothing but “The map couldn’t start”, the parser’s message and “Try again” (<code>BootScreen</code> in <code>features/shell/Shell.tsx</code>).</p>
+<p>The page keeps a second copy beside that one, <code>useNewerMeta</code>. It starts as the first, and is asked for again every 30 minutes (<code>NEWER_META_CHECK_MS</code>) and when the window regains focus after that long, with one request however many components read it. Every request for it goes past the browser’s cache (<code>fetchFreshMeta</code>). The first copy is never replaced, because the map is built from it and a changed copy would build the map again. Two things read the newer copy as it arrives: the tile addresses (<a href="map.html#keeping-tile-addresses-current">Map</a>) and the rules of a finding’s next steps (<a href="evidence-and-discussion.html#what-would-move-it-up">Evidence and discussion</a>). <code>useAskingMetaAgain</code> asks for it at once when a component meets something neither copy names, and not again while that stays the thing missing. It says it is asking until the answer comes or the ask fails, and for no longer than ten seconds (<code>META_ASK_WAIT_MS</code>), since a request can hang. An answer that can’t be read, or none, leaves both copies as they were.</p>
+<p><code>parseMeta</code> (<code>src/api/meta.ts</code>) checks what the interface can’t work without and throws <code>MetaError</code> for anything else:</p>
+<ul>
+<li><code>app.name</code>, <code>app.contribution_licence</code> and <code>app.contribution_licence_url</code> as text, and <code>app.contact</code>, <code>app.commit</code> and <code>app.report_email</code> each text or null, so each must be present, <code>app.preview_pull_request</code> a whole number above 0 when present, and <code>app.source_url</code> text when present;</li>
+<li><code>auth.providers</code>, each with <code>id</code>, <code>label</code> and <code>enabled</code>, and <code>auth.age_bands</code>, a list of text when present;</li>
+<li>every <code>vocab</code> list but <code>step_causes</code>, <code>roles</code>, <code>activity_groups</code>, <code>moderation_targets</code>, <code>moderation_actions</code>, <code>report_outcomes</code>, <code>stances</code>, <code>outcomes</code>, <code>credit_kinds</code>, <code>point_reasons</code> and <code>help_kinds</code>, each <code>sensitivity_levels</code> item’s words and <code>exact_for</code>, and its <code>downloads</code> as text or null when present, each evidence kind’s <code>follow_up</code>, each link term’s <code>id</code> and <code>label</code>, each next step’s <code>id</code>, words, <code>met_by</code> and <code>evidence_kinds</code>, and each record category’s <code>id</code>, and its <code>colour</code> as something MapLibre reads (<code>isColour</code>);</li>
+<li><code>vocab.step_causes</code>, <code>vocab.roles</code>, <code>vocab.activity_groups</code>, <code>vocab.moderation_targets</code>, <code>vocab.moderation_actions</code>, <code>vocab.report_outcomes</code>, <code>vocab.stances</code>, <code>vocab.outcomes</code>, <code>vocab.credit_kinds</code> and <code>vocab.point_reasons</code>, when present, lists whose items each have an <code>id</code> and a <code>label</code>, and <code>vocab.help_kinds</code>, when present, a list whose items each have an <code>id</code>, a <code>name</code> and a <code>line</code>, each role a <code>hint</code>, each point reason an <code>about</code>, each group a list of <code>kinds</code> and each moderation target a <code>phrase</code> and a <code>this_phrase</code>. A server older than the field leaves it out;</li>
+<li><code>sources</code> a list, and <code>notices.field_visit_16_17</code> and <code>notices.find_reporting</code>;</li>
+<li>every number in <code>shapes</code> and its <code>curve</code>, and every number in each part of <code>ladder</code> (<code>LADDER_FIELDS</code>);</li>
+<li><code>terrain.fine_minzoom</code> and <code>terrain.overview.built</code>;</li>
+<li>the layer catalogue: views with unique ids, a title, a known group and type, tiles, tile size, a zoom range that runs forwards and bounds of four numbers, at most one raking view; <code>dem</code> with tiles, tile size, zooms and a <code>terrarium</code> or <code>mapbox</code> encoding; overlays with unique ids, a title, at most one of each type and what each type needs; and <code>initial_view</code>.</li>
+</ul>
+<p>It checks nothing else. In particular it doesn’t check <code>app.version</code>, <code>auth.dev_login</code>, <code>auth.terms</code>, the layers’ terms, <code>notices.field_visit</code> and <code>notices.sensitivity</code>, <code>terrain.catalogue_tiles</code>, <code>terrain.overview.built_at</code> and <code>tiles</code>, the items of the other vocabularies, or the <code>sources</code> items. <code>terrain.mirrored_tiles</code> and <code>terrain.overview.covers_mirror</code> aren’t in the interface’s <code>Meta</code> type.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p><code>backend/tests/api/test_meta.py</code> holds <code>/meta</code>’s keys, each vocabulary’s shape, the providers, the notices, the caching, the next-step rules and the ladder to the code that makes them. <code>tests/test_routes.py</code> lists every route, and <code>tests/test_security.py</code> checks the headers, the policy, the body limit, the tile limits and that production serves no docs. The middleware and helpers have their own: <code>test_errors.py</code>, <code>test_ratelimit.py</code>, <code>test_request_ids.py</code>, <code>test_redirects.py</code>, <code>test_http.py</code>, <code>test_main.py</code>, <code>test_frontend_paths.py</code> and <code>tests/auth/test_csrf.py</code>. The interface’s are beside the code in <code>frontend/src/api/</code>: <code>client.test.ts</code>, <code>meta.test.ts</code>, <code>useMeta.test.ts</code>, <code>failures.test.ts</code>, <code>expectedFailures.test.ts</code> and <code>geo.test.ts</code>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li><strong>A required field of <code>/meta</code> ships first.</strong> A field <code>parseMeta</code> requires has to be in the API’s answer in the same release as the interface that requires it, or an earlier one. Otherwise the new interface, reading the old server’s <code>/meta</code> after asking past the cache, refuses it and shows only “The map couldn’t start”. An earlier version serving beside a new one during a deploy is the case to plan for.</li>
+<li><strong>A new host goes in a catalogue first.</strong> The policy’s <code>img-src</code> and <code>connect-src</code> list only the hosts in <code>layers.py</code> and <code>data/live_sources.json</code>, so the browser refuses tiles, images or live records from any other. A host the interface uses has to be added there, as an https address, before it is used. The policy is worked out once when the app is built, so a host added to a list at run time isn’t in it.</li>
+<li><strong>A new route needs its row.</strong> <code>tests/test_routes.py</code> fails for a route <code>ROUTES</code> doesn’t list: it must say whether it is a write and who may make it, how it leaves hidden things out, whether it is public, and name its leak test when it returns a position.</li>
+<li><strong>The client header can’t be skipped.</strong> Only an exact path in <code>FORM_POST_CALLBACK_PATHS</code>, for POST, is exempt. A pattern can’t be.</li>
+<li><strong>Rate limits are per process.</strong> With several machines each keeps its own buckets.</li>
+<li><strong>No inline script.</strong> The app shell must not hold an inline <code>&lt;script&gt;</code>, and editing its inline <code>&lt;style&gt;</code> changes the hash the policy allows, worked out from the built <code>index.html</code>.</li>
+<li><strong>The service stays bound to <code>0.0.0.0</code>.</strong> The address it listens on is <code>FIELDCLUB_HOST</code>, set to <code>0.0.0.0</code> in <code>infra/Dockerfile</code>, and the header named by <code>FIELDCLUB_CLIENT_IP_HEADER</code> is believed from any sender (<a href="#the-callers-address">The caller’s address</a>). Only requests through Fly’s proxy reach that address, so don’t change the bind address. The reasoning is in <a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047</a>, point 1.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The app, its middleware and the frontend fallback</td><td><code>backend/src/fieldclub/main.py</code></td></tr>
+<tr><td>Security headers, the policy and the body limit</td><td><code>backend/src/fieldclub/security.py</code></td></tr>
+<tr><td>The client header</td><td><code>backend/src/fieldclub/auth/csrf.py</code></td></tr>
+<tr><td>Redirects from the site’s other names</td><td><code>backend/src/fieldclub/redirects.py</code></td></tr>
+<tr><td>Request ids</td><td><code>backend/src/fieldclub/request_ids.py</code></td></tr>
+<tr><td>Errors</td><td><code>backend/src/fieldclub/errors.py</code></td></tr>
+<tr><td>Rate limits</td><td><code>backend/src/fieldclub/ratelimit.py</code></td></tr>
+<tr><td>Paging, boxes and request bodies</td><td><code>backend/src/fieldclub/schemas/common.py</code></td></tr>
+<tr><td>Router helpers and caching</td><td><code>backend/src/fieldclub/api/deps.py</code></td></tr>
+<tr><td>The meta document</td><td><code>backend/src/fieldclub/api/meta.py</code>, <code>services/meta.py</code>, <code>schemas/meta.py</code></td></tr>
+<tr><td>The outbound client</td><td><code>backend/src/fieldclub/http.py</code></td></tr>
+<tr><td>The interface’s client, generated types and <code>/meta</code> parser</td><td><code>frontend/src/api/client.ts</code>, <code>schema.d.ts</code>, <code>paths.ts</code>, <code>meta.ts</code>, <code>useMeta.ts</code>, <code>geo.ts</code>, <code>guards.ts</code>, <code>frontend/scripts/gen-api.mjs</code>, <code>schema-compat.ts</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>The disputed share</td><td><code>ladder.disputed.ratio_low</code> and <code>ladder.ruled_out.ratio</code> are 0.33, not an exact fraction</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Which parts of moderation a role opens</td><td>Copied from the server’s checks into <code>isModerator</code>, <code>isAdmin</code> and <code>mayApprovePhotos</code> (<code>features/moderation/access.ts</code>)</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>The zoom from which records are drawn one by one, and the precision of a square</td><td>Served in <code>limits.records</code>, and still held by the interface as <code>RECORD_FEATURES_FROM_ZOOM = 12</code> and <code>SQUARE_PRECISION_M = 1000</code> in <code>map/overlayLayers.ts</code>, to be removed one deploy after the fields went live</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>A profile’s caps</td><td><code>MAX_DISPLAY_NAME</code>, <code>MAX_BIO</code> (<code>features/account/AccountPage.tsx</code>) and <code>HANDLE_MAX_LENGTH</code> (<code>features/account/handles.ts</code>)</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/archive/0001-synchronous-endpoints.html">Decision 0001 — Plain synchronous endpoints</a>, superseded by Decision 0048</li>
+<li><a href="decisions/0002-accounts-required-to-save.html">Decision 0002 — Accounts are required to save</a></li>
+<li><a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004 — Field Club is non-commercial</a></li>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0013-moderators-hide-what-others-posted-and-every-moderation-route-needs-the-welcome-step.html">Decision 0013 — Moderators hide what others posted and every moderation route needs the welcome step</a></li>
+<li><a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 1, 2, 3, 12, 34 and 38</li>
+<li><a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/data-model.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/testing.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/data-model.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/testing.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

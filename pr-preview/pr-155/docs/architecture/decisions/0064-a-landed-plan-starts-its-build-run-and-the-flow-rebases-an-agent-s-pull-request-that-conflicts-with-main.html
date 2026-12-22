@@ -1,0 +1,320 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>0064 A landed plan starts its build run - OpenAntiquity (pull request 155)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../searchindex-ba1c57e6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../toc-a80b5941.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 155)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="decision-0064--a-landed-plan-starts-its-build-run-and-the-flow-rebases-an-agents-pull-request-that-conflicts-with-main"><a class="header" href="#decision-0064--a-landed-plan-starts-its-build-run-and-the-flow-rebases-an-agents-pull-request-that-conflicts-with-main">Decision 0064 — A landed plan starts its build run, and the flow rebases an agent’s pull request that conflicts with main</a></h1>
+<p><strong>Status:</strong> Proposed.</p>
+<p><strong>Current architecture:</strong> <a href="../issue-agent.html#plan-runs-and-build-runs">Issue agent, “Plan runs and build runs”</a>.</p>
+<!--
+Status words and their meaning: see README.md § Status legend.
+
+This record is immutable once accepted. Only the Status line and the
+Current architecture link change. When the code moves, edit the area doc.
+When the decision changes, write a new record and archive this one:
+  uv run docs/scripts/doctool.py archive docs/architecture/decisions/NNNN-<name>.md
+
+Write the body in past tense, as the state at decision time. While this is
+Proposed, open the Context with one line on what the code does today.
+-->
+<p><strong>TL;DR.</strong> In the context of the issue agent’s plan PRs, facing a second <code>agent:fix</code> label that a maintainer had to add after landing a plan and plan PRs that fell into conflict with <code>main</code> as other decisions landed, we chose to have a workflow on <code>main</code> that wakes on every push to <code>main</code>, dispatches a build run for each plan that push landed, and rebases each open agent pull request that conflicts with <code>main</code>, renumbering a decision record whose number <code>main</code> has since taken, to achieve a flow that goes from an approved plan to its code with no step a maintainer must remember, accepting a paid session that starts by itself and a fresh go-ahead from the owner after each rebase.</p>
+<h2 id="context"><a class="header" href="#context">Context</a></h2>
+<p>Today a build run starts only when a maintainer adds <code>agent:fix</code> to an issue whose plan PR has landed, and nothing in the flow rebases a branch: <code>push</code> pushes without force and refuses work that doesn’t sit on the branch’s head.</p>
+<p>A plan run opens a plan PR from <code>claude/issue-N-plan</code> as the machine account (<a href="0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.html">Decision 0061</a>). Landing it is the maintainer’s approval. The maintainer then adds <code>agent:fix</code> to the issue a second time, and <code>infra/agent_fix.py kind</code> sees the landed plan and makes the run a build run. That run’s brief holds the issue’s title, body and comments as they stood when the label was added, which anyone could have written, and then a section that names the plan’s pull request.</p>
+<p>The owner asked for two changes: “i think we need to fix the general agent flow so rebasing happens, and we shouldn’t need a agent:fix again on the issue - there’s no public input, the implementation is fully driven from repo content that has been reviewed”.</p>
+<p>Pull request 128, the plan for issue 30, showed the second problem. The owner approved it, and it then conflicted with <code>main</code>. <code>doctool.py new decision</code> had numbered its record 0062, the next free number on the branch, and added a row at the end of the decision index. <code>main</code> had since taken 0062 and 0063 for other records, each with its own row in the same place. Plan PRs written in parallel take the same next number and append at the same line, so this conflict is the usual one for them, and it is mechanical.</p>
+<p>These facts shaped the choice:</p>
+<ul>
+<li><code>agent-fix.yml</code> starts on <code>issues: labeled</code>. Every job reads the issue’s number from the event, and the workflow’s concurrency group, <code>agent-fix-N</code>, is named from it before any job runs. A push to <code>main</code> names no issue, and one push can land more than one plan.</li>
+<li>GitHub starts no workflow from an event the workflow’s own token made, but for <code>workflow_dispatch</code> and <code>repository_dispatch</code>, by its documentation. A dispatched run on <code>main</code> uses <code>main</code>’s workflow file and can take the <code>agent</code> environment, which admits runs from <code>main</code> alone.</li>
+<li><code>deploy.yml</code> also starts on <code>workflow_dispatch</code>, so a token that may dispatch workflows may start a deploy.</li>
+<li>The ruleset <code>branches: only the owner, but for the agent's own</code> leaves out every branch under <code>claude/</code>, so the workflow’s token can update those branches. The ruleset on <code>main</code> lets only a repository admin update it. None of the three rulesets was recorded as requiring a review or a status check, and CI’s jobs must never be required checks.</li>
+<li>CI on a pull request with a branch under <code>claude/</code> runs only once the owner’s go-ahead review names its head (<a href="0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>). A rebase makes a new head, so any go-ahead already sent names a commit that is no longer the head.</li>
+<li><code>doctool.py lint</code> reports two decision files that share a number. Its <code>archive</code> command already moves a record and repoints every link to it.</li>
+<li>The owner takes the simple, proven option, trusts the machine account as much as any contributor, and asked that these GitHub flows stay portable to other repositories where that is cheap.</li>
+</ul>
+<h2 id="decision"><a class="header" href="#decision">Decision</a></h2>
+<ol>
+<li><strong>A workflow on <code>main</code> acted on each push to <code>main</code>.</strong> It started on <code>push</code> to <code>main</code> and ran <code>main</code>’s scripts alone. It had two jobs, each with its own permissions, and neither held a secret or ran an agent.</li>
+<li><strong>Its first job dispatched a build run for each plan the push landed.</strong> It listed the commits the push brought, from GitHub’s comparison of the push’s <code>before</code> and <code>after</code>, and the closed pull requests into <code>main</code>. A plan counted as landed by the push when its pull request was merged into <code>main</code>, its head was a branch <code>claude/issue-N-plan</code> in this repository, and its <code>merge_commit_sha</code> was one of the push’s commits. Whoever opened it counted, as <code>landed_plan</code> already counted it. For each such plan the job dispatched <code>agent-fix.yml</code> on <code>main</code> with the issue’s number as its one input. The job held <code>actions: write</code> for that, and <code>contents: read</code> and <code>pull-requests: read</code>. A push that landed no plan, which is most of them, dispatched nothing.</li>
+<li><strong><code>agent-fix.yml</code> took a dispatch as a second way in.</strong> It gained <code>workflow_dispatch</code> with an input <code>issue</code>. Its run name and concurrency group took the issue’s number from the event’s issue or from that input, so a dispatched run and a label’s run for one issue shared <code>agent-fix-N</code> and never overlapped. The suffix for another label applied to <code>issues</code> events alone. Every script read the issue’s number through one function that took either, and the gate fetched the issue itself for a dispatch.</li>
+<li><strong>A dispatched run could only build a landed plan.</strong> Its gate went on only for a dispatch on <code>refs/heads/main</code> whose actor was <code>github-actions[bot]</code> or the repository’s owner, on the run’s first attempt and with debug logging off. The script’s gate then required the issue to be open and not a pull request. <code>kind</code> ran as it does for a label. A dispatch whose kind came out <code>plan</code> or <code>fix</code> started no agent and posted nothing. One that came out <code>stale:P</code> posted the stale comment, as a label’s run does.</li>
+<li><strong>A dispatched build run’s brief held no text a stranger wrote.</strong> It held the issue’s number, the plan’s pull request and the commit it landed as, the deadline, the handoff section and the build section. It held none of the issue’s title, body or comments. The frame’s end line was still written, so the prompt read the brief as it reads any other. So the premise that the run had no public input was true by construction: the agent read the landed plan from <code>main</code>, which a maintainer had read and landed.</li>
+<li><strong>A label still started a build run, with today’s brief.</strong> <code>agent:fix</code> on an issue whose plan had landed started a build run as before, for a build that stopped or needed another pass. Its brief kept the issue’s text as it stood when the label was added, since a maintainer’s comment asking for that pass is in the issue.</li>
+<li><strong>The words changed to match.</strong> The plan PR’s body and the plan run’s comment said that landing the plan starts the build run, and that a maintainer adds <code>agent:fix</code> only to have a build carry on. A dispatched run’s comment said the plan had landed and the run started by itself. It removed no label, since none was added.</li>
+<li><strong>The workflow’s second job rebased each open agent pull request that conflicted with <code>main</code>.</strong> It looked at the open pull requests into <code>main</code> whose head was a branch under <code>claude/</code> in this repository and whose author wasn’t the repository’s owner. For each it fetched the head and tested it against <code>main</code> with <code>git merge-tree</code>. It left a pull request alone when the merge was clean and the branch added no decision number <code>main</code> already held. A pull request that was only behind <code>main</code> was left for GitHub’s rebase-and-merge. Otherwise it rebased the branch onto <code>main</code> in its own clone, with no hook able to run and with the built-in <code>union</code> merge for <code>docs/architecture/decisions/README.md</code> set in that clone’s <code>info/attributes</code> alone, so two rows added at the same line both stayed.</li>
+<li><strong>A decision number <code>main</code> had taken was renumbered by rule.</strong> After the rebase, each decision record the branch added whose number <code>main</code> also held was given the next free number, in the order of their old numbers. A new command of <code>doctool.py</code>, <code>renumber</code>, moved the file with <code>git mv</code>, rewrote its heading and its index row, and repointed every link to it with the machinery <code>archive</code> uses. The job rewrote the bare words <code>Decision NNNN</code> for the old number on the lines the branch had added, and on no other line, since elsewhere they name <code>main</code>’s record. It committed that as the bot the fix run’s commits name, with a fixed message.</li>
+<li><strong>The job checked the result before pushing it.</strong> It ran <code>main</code>’s copies of <code>doctool.py lint</code> and <code>build-book.py --check</code> against the rebased tree. It pushed only when the rebase had stopped on no other conflict and both checks passed, with <code>--force-with-lease</code> naming the head it had read, so a branch that had moved since was left alone. The job held <code>contents: write</code> and <code>pull-requests: write</code>, and nothing else.</li>
+<li><strong>The job said what it did on the pull request.</strong> After a push it commented with the new head, the decision numbers it changed, and that CI and the preview wait for the owner’s go-ahead naming the new head. When it couldn’t rebase, it commented that a maintainer rebases by hand, without quoting any path from the branch. It wrote at most one such comment for each head commit.</li>
+<li><strong>The owner’s review was not carried across a rebase.</strong> A rebased head got CI and a preview only from a go-ahead naming it, as any other new head did. The protection of Decision 0055 stayed as it was.</li>
+<li><strong>This changed one point in each of two records and nothing else in either.</strong> In <a href="0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.html">Decision 0061</a>, point 6’s sentence that <code>agent:fix</code> after the landing started the build run. In <a href="0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a>, point 6’s last sentence, that no job could start or re-run a workflow. The fix run’s own jobs still couldn’t, and the dispatching job ran no agent.</li>
+</ol>
+<h2 id="alternatives-considered"><a class="header" href="#alternatives-considered">Alternatives considered</a></h2>
+<ul>
+<li><strong>A <code>push</code> trigger on <code>agent-fix.yml</code> itself.</strong> Rejected. A push names no issue, so the workflow’s concurrency group couldn’t be named before the gate had run, and a label’s run and a push’s run for one issue could overlap. One push can land two plans, which one run can’t build. Every job would also have needed the issue’s number handed on from the gate, where a dispatch carries it in the event.</li>
+<li><strong>A dispatched build run’s brief with the issue’s text, as today.</strong> Rejected, since that keeps strangers’ words in a run nobody started by reading them. The plan is what the run builds, and a maintainer who wants more in it says so before landing it.</li>
+<li><strong>Every label-started build run without the issue’s text too.</strong> Rejected for now. A maintainer adds the label to a landed plan’s issue to ask for another pass, and writes what that pass is on the issue.</li>
+<li><strong>Rebasing every agent pull request that is behind <code>main</code>.</strong> Rejected. Each rebase makes a new head and asks the owner for another go-ahead, so every push to <code>main</code> would cost the owner one review on each open agent pull request. GitHub’s rebase-and-merge lands a branch that is only behind.</li>
+<li><strong>A run of the agent that rebases and resolves the conflict.</strong> Rejected. <code>push</code> would have to accept a rewritten branch and push with force, which is a new path through the most guarded script, and each conflict would cost a session. The usual conflict is mechanical and needs no model. It stays as a walk-back for the conflicts the job can’t mend.</li>
+<li><strong>Numbering a plan’s decision when it lands.</strong> Rejected. The landing would need a commit on <code>main</code> by the flow, which the ruleset on <code>main</code> refuses to anyone but an admin, and CI’s docs checks would have to take a record with no number.</li>
+<li><strong>A <code>.gitattributes</code> on <code>main</code> with the <code>union</code> merge for the index.</strong> Not taken. It would help a person rebasing by hand, but GitHub’s own test of a pull request may not read it, and the job needs it in its own clone alone. It stays an option.</li>
+<li><strong>Carrying the owner’s go-ahead across a rebase the job shows changed nothing but the base and the numbers.</strong> Rejected. CI’s gate would then trust a claim the job makes, which loosens the protection of Decision 0055. A go-ahead is one review.</li>
+<li><strong>Leaving the flow as it was.</strong> Rejected by the owner.</li>
+</ul>
+<h2 id="consequences"><a class="header" href="#consequences">Consequences</a></h2>
+<ul>
+<li>A plan PR that lands starts its build run with no step from a maintainer. A maintainer who adds <code>agent:fix</code> out of habit as well gets a second run after the first, which carries on from the first’s branch and costs a second session.</li>
+<li>Landing a plan starts a paid session by itself. The fix run’s key is billed per token. The one fix run with both skills measured so far cost 42 cents, and the workspace’s spending limit stays the one bound on the total.</li>
+<li>A dispatched build run reads only what a maintainer landed, so it has no public input. What it loses is the issue’s discussion. The plan has to carry what the build needs.</li>
+<li>A job that may dispatch workflows exists on <code>main</code>. It could dispatch <code>deploy.yml</code>, which is why it runs <code>main</code>’s script alone, reads only GitHub’s own facts about pull requests and commits, and is not the job that reads an agent’s commits.</li>
+<li>A dispatch from <code>github-actions[bot]</code> proves only that some workflow in the repository sent it. Today only the owner can add a workflow: the machine account’s token has no <code>workflow</code> scope, and the workflow’s own token can’t change one. If a collaborator who can change workflows joins, the gate’s test of the actor needs reading again. Whoever sends one, a dispatch can only start the build of a plan a maintainer landed.</li>
+<li>A rebased pull request needs the owner’s go-ahead again before CI and its preview run. GitHub keeps the earlier review, shown against an older commit. The owner reads the force-push in the pull request’s timeline and sends one review.</li>
+<li>A fix run that is writing a branch while the job rebases it has its push refused, since the branch moved. Its comment says so, and a maintainer adds the label again.</li>
+<li>A conflict that isn’t the index row or a clashing decision number is left to a maintainer, with a comment.</li>
+<li>The rebase job runs git on an agent’s commits with a token that can write branches under <code>claude/</code>. It runs no code from the branch: hooks are off, <code>main</code>’s copies of the two checks are the ones run, and a filter or merge driver the branch’s own <code>.gitattributes</code> names has no configuration in the job’s clone.</li>
+<li><code>renumber</code> lives in <code>doctool.py</code>, which comes from <code>claude-project-discipline</code>, so the command is proposed there too, and the workflow uses nothing of this repository’s but the branch prefix and the docs checks.</li>
+</ul>
+<h2 id="walk-back-options"><a class="header" href="#walk-back-options">Walk-back options</a></h2>
+<ul>
+<li><strong>If dispatched runs start builds nobody wanted</strong> — drop the dispatching job, and the label starts every build as before.</li>
+<li><strong>If the job’s rebases cost the owner too many reviews</strong> — rebase only plan PRs, or only on a maintainer’s comment.</li>
+<li><strong>If conflicts the job can’t mend become common</strong> — have a run of the agent resolve them, with <code>push</code> taught to push a rebased branch.</li>
+<li><strong>If GitHub’s own test of a pull request reads <code>.gitattributes</code></strong> — commit the <code>union</code> merge for the index, so the row conflict stops arising at all.</li>
+</ul>
+<h2 id="links"><a class="header" href="#links">Links</a></h2>
+<ul>
+<li><a href="0061-the-fix-run-s-session-has-a-session-s-tools-and-skills-and-a-feature-starts-with-a-plan-pr.html">Decision 0061</a> — the plan run and the build run, whose point 6 this changes</li>
+<li><a href="0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a> — the issue agent, whose point 6 this changes</li>
+<li><a href="0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a> — the go-ahead a rebased head needs again</li>
+<li><a href="0050-a-fix-run-s-pull-request-is-opened-by-the-machine-account-and-ci-on-it-waits-for-the-owner-s-approval.html">Decision 0050</a> — the machine account that opens the pull requests this rebases</li>
+<li><a href="../../plans/issue-agent.html">Plan: issue agent</a>, WS7 — the order of the work</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../docs/architecture/decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../docs/architecture/decisions/0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../docs/architecture/decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../docs/architecture/decisions/0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../highlight-abc7f01d.js"></script>
+        <script src="../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

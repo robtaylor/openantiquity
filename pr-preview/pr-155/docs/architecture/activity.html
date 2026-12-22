@@ -1,0 +1,525 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Activity, notifications and live events - OpenAntiquity (pull request 155)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-ba1c57e6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-a80b5941.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 155)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="activity-notifications-and-live-events"><a class="header" href="#activity-notifications-and-live-events">Activity, notifications and live events</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>An event is a row in <code>activity</code> that says something happened to a finding or an investigation. Recording one also writes a notification for each of the finding’s followers and announces the event on a PostgreSQL channel, which the live stream fans out to browsers. The backend’s code is <code>services/activity.py</code> (recording), <code>services/feed.py</code> (what the feed and notifications may list), <code>services/events.py</code> (the live stream’s hub), <code>api/activity.py</code>, <code>api/notifications.py</code>, <code>api/events.py</code> and <code>schemas/activity.py</code>. The interface’s is <code>src/features/activity/</code> and <code>src/features/notifications/</code>. The tables are in <a href="data-model.html">Data model</a>, the route rules every list follows in <a href="api.html">API</a>, the follow button and the finding’s timeline in <a href="evidence-and-discussion.html">Evidence and discussion</a>, and second looks in <a href="confidence.html">Confidence</a>.</p>
+<h2 id="recording-an-event"><a class="header" href="#recording-an-event">Recording an event</a></h2>
+<p><code>activity.record(db, kind, actor, finding=None, investigation=None, data=None, *, quiet_for=None)</code> does three things in the caller’s transaction, and the caller commits:</p>
+<ol>
+<li>It inserts an <code>activity</code> row with the kind, the actor, the finding or investigation, <code>data</code> and <code>location</code>.</li>
+<li>When there is a finding, it inserts a <code>notifications</code> row for every user in <code>follows</code> for that finding, copying the kind, actor, finding and <code>data</code>. The actor is left out, and so is <code>quiet_for</code>.</li>
+<li>It runs <code>pg_notify('fieldclub_events', payload)</code>. PostgreSQL holds the notification until the transaction commits and drops it on a rollback, so a listener hears of an event only once it is true.</li>
+</ol>
+<p>The payload is <code>{id, kind, finding, investigation, actor}</code>: the activity id, the kind, the finding’s and investigation’s public ids and the actor’s handle, each null when absent (<code>activity.event_payload</code>). An assertion holds it to at most <code>MAX_PAYLOAD_BYTES = 7900</code>, below PostgreSQL’s 8,000-byte limit on a <code>NOTIFY</code> payload. It carries no position and no text.</p>
+<p>Nobody is notified of their own action. A second look’s events have no actor, so the person who answered can’t be left out as the actor, and <code>review.py</code> passes them as <code>quiet_for</code> instead (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). <code>record</code> asserts that <code>quiet_for</code> is given only when <code>actor</code> is None.</p>
+<p><code>activity.location</code> is the centre of the finding’s 1 km grid square (<code>sensitivity.square_centre</code>), whatever the finding’s level, and null for an event with no finding or a finding off both grids. It is never the exact position, because a finding open today may be protected tomorrow and the row wouldn’t follow (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>). <code>activity.relocate(db, finding)</code> moves every row of the finding to its current square. <code>findings.update_finding</code> calls it when an edit moves the anchor, and <code>findings.apply_shape_change</code> when a change of shape does.</p>
+<p>Three helpers write or clear notifications that don’t come from an event:</p>
+<ul>
+<li><code>notify_invitation(db, invited, owner, investigation)</code> writes one <code>investigation_invitation</code> notification to the invited person, naming the owner as actor and the investigation by id. It writes no <code>activity</code> row and sends nothing on the bus.</li>
+<li><code>has_unread(db, to, kind, finding, actor=None)</code> says whether <code>to</code> already has an unread notification of that kind about that finding, so an offer or a replaced suggestion isn’t sent twice while the first waits.</li>
+<li><code>mark_read_about(db, to, kind, finding, actor=None)</code> marks those notifications read once the person has acted on them.</li>
+</ul>
+<h2 id="who-follows-a-finding"><a class="header" href="#who-follows-a-finding">Who follows a finding</a></h2>
+<p>Notifications go to the rows of <code>follows</code> for the finding. <code>findings.follow</code> inserts one and ignores a duplicate. A member follows a finding when they:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Mark it</td><td><code>findings.create_finding</code></td></tr>
+<tr><td>Add evidence or log a follow-up</td><td><code>findings.add_evidence</code></td></tr>
+<tr><td>Vote on evidence, but not when taking a vote back</td><td><code>findings.vote</code></td></tr>
+<tr><td>Verify an item</td><td><code>findings.verify</code></td></tr>
+<tr><td>Comment</td><td><code>findings.add_comment</code></td></tr>
+<tr><td>Add a mention by hand</td><td><code>mentions._insert</code></td></tr>
+<tr><td>Answer a second look</td><td><code>review._reassessed</code></td></tr>
+<tr><td>Take on the keeping of a marking</td><td><code>keeping.take</code></td></tr>
+<tr><td>Suggest a change to its shape</td><td><code>suggestions.suggest</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>PUT /findings/{id}/follow</code> and <code>DELETE /findings/{id}/follow</code> follow and unfollow by hand. Both need a contributor and are limited to 300 an hour (<code>api/comments.py</code>). Following is the only thing that decides who hears of a finding’s events: a follower is notified whatever their role, and the listing rules below decide what they may read.</p>
+<h2 id="activity-kinds"><a class="header" href="#activity-kinds">Activity kinds</a></h2>
+<p><code>vocab.ActivityKind</code> has sixteen kinds. Eleven are events, written by <code>activity.record</code> as an <code>activity</code> row, with notifications to the finding’s followers when there is a finding. Five are notifications to one person only, written straight to <code>notifications</code>, never to <code>activity</code> and never on the bus.</p>
+<p><code>data</code> is stored as written. A client sees it only through <code>ActivityDetails.from_data</code> (<code>schemas/activity.py</code>), which copies named keys by kind, so a key reaches a client only once that model names it.</p>
+<h3 id="events"><a class="header" href="#events">Events</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Kind</th><th>Recorded by</th><th>Actor</th><th>Notified</th><th><code>details</code> sent</th></tr>
+</thead>
+<tbody>
+<tr><td><code>finding_created</code></td><td><code>findings.create_finding</code></td><td>The finder</td><td>Followers but the finder, so nobody at creation</td><td>None</td></tr>
+<tr><td><code>tier_changed</code></td><td><code>findings.reassess</code>, when the tier moves</td><td>Whoever’s action moved it, or none (below)</td><td>Followers but the actor or <code>quiet_for</code></td><td><code>tier_from</code>, <code>tier_to</code>, and <code>evidence_id</code> when an item’s adding, removal or verification caused it</td></tr>
+<tr><td><code>state_changed</code></td><td><code>findings.reassess</code>, when the state moves</td><td>As for <code>tier_changed</code></td><td>As for <code>tier_changed</code></td><td><code>state_from</code>, <code>state_to</code>, <code>state_reason</code></td></tr>
+<tr><td><code>observation_added</code></td><td><code>review.py</code>, when a second look is answered</td><td>None</td><td>Followers but the answerer (<code>quiet_for</code>)</td><td>None. <code>from_data</code> asserts the row has no data</td></tr>
+<tr><td><code>evidence_added</code></td><td><code>findings.add_evidence</code>, for a desk kind</td><td>The contributor</td><td>Followers but the contributor</td><td><code>evidence_id</code>, <code>evidence_kind</code></td></tr>
+<tr><td><code>followup_logged</code></td><td><code>findings.add_evidence</code>, for a field or official kind</td><td>The contributor</td><td>Followers but the contributor</td><td><code>evidence_id</code>, <code>evidence_kind</code></td></tr>
+<tr><td><code>comment_added</code></td><td><code>findings.add_comment</code></td><td>The commenter</td><td>Followers but the commenter</td><td><code>comment_id</code></td></tr>
+<tr><td><code>mention_added</code></td><td><code>mentions._insert</code></td><td>The member who added it, or none for one the channel scan found</td><td>Followers but the actor</td><td><code>mention_id</code>. The row also stores the mention’s <code>kind</code>, which isn’t sent</td></tr>
+<tr><td><code>investigation_published</code></td><td><code>investigations._record_published</code>, when an investigation is made public or turned public</td><td>The owner or whoever changed it</td><td>Nobody: it has no finding</td><td>None</td></tr>
+<tr><td><code>shape_extended</code></td><td><code>findings.apply_shape_change</code>, for an extension or a reshape that leaves an open line at least <code>NEW_PART_LOOK_M</code> (200 m) longer</td><td>Whoever the change is credited to, which for an accepted suggestion is the suggester</td><td>Followers but the actor</td><td>None</td></tr>
+<tr><td><code>keeper_changed</code></td><td><code>keeping.take</code></td><td>The new keeper</td><td>Followers but the new keeper</td><td>None</td></tr>
+</tbody>
+</table>
+</div>
+<p>When an investigation stops being public, <code>investigations._forget_published</code> deletes its <code>investigation_published</code> row.</p>
+<p>An admin’s removal of an orphaned marking passes <code>unannounced</code>, so it records no <code>shape_extended</code> and reassesses with no actor (<a href="findings.html#removing-an-orphaned-marking">Findings</a>).</p>
+<h3 id="who-a-step-or-a-change-of-state-names"><a class="header" href="#who-a-step-or-a-change-of-state-names">Who a step or a change of state names</a></h3>
+<p><code>findings.reassess(db, finding, actor, *, cause, state=None, quiet_for=None, evidence_id=None)</code> records <code>tier_changed</code> and <code>state_changed</code> with the actor and <code>evidence_id</code> its caller passes. A <code>tier_changed</code> row also keeps <code>cause</code>, a <code>vocab.StepCause</code>, in <code>data</code>. The feed and notifications don’t serve it. A finding’s page serves it as a <code>vocab.ShownStepCause</code>, through <code>vocab.shown_step_cause</code> (<a href="evidence-and-discussion.html#the-follow-up-timeline">Evidence and discussion</a>). The callers decide:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What happened</th><th><code>cause</code> stored, and shown</th><th>Actor</th><th><code>evidence_id</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Adding evidence (<code>add_evidence</code>)</td><td><code>evidence</code></td><td>The contributor</td><td>The item</td></tr>
+<tr><td>Removing your own evidence (<code>delete_evidence</code>)</td><td><code>evidence</code></td><td>The contributor</td><td>The item</td></tr>
+<tr><td>Verifying an item (<code>verify</code>)</td><td><code>evidence</code></td><td>The verifier</td><td>The item</td></tr>
+<tr><td>A vote, or taking one back (<code>vote</code>)</td><td><code>vote</code></td><td>The voter</td><td>None</td></tr>
+<tr><td>Marking the finding (<code>create_finding</code>)</td><td><code>created</code></td><td>The finder</td><td>None</td></tr>
+<tr><td>A change of class (<code>update_finding</code>)</td><td><code>edited</code></td><td>The editor</td><td>None</td></tr>
+<tr><td>A change of shape (<code>apply_shape_change</code>)</td><td><code>edited</code>, as a change of class, so that no step tells someone who sees only the square that the finding has a shape</td><td>Whoever it is credited to, or none for an admin’s removal</td><td>None</td></tr>
+<tr><td>Withdrawing (<code>withdraw_finding</code>)</td><td><code>withdrawn</code></td><td>The finder</td><td>None</td></tr>
+<tr><td>Answering or revealing a second look (<code>review.py</code>)</td><td><code>second_look</code></td><td>None, with the answerer as <code>quiet_for</code></td><td>None</td></tr>
+<tr><td>Taking back a second look (<code>review.delete_observation</code>)</td><td><code>second_look_withdrawn</code>, shown as <code>counts_changed</code></td><td>None, with the answerer as <code>quiet_for</code></td><td>None</td></tr>
+<tr><td>A moderator hiding evidence or showing it again (<code>moderation.set_hidden</code>)</td><td><code>moderation</code>, shown as <code>counts_changed</code></td><td>None</td><td>None</td></tr>
+<tr><td>A moderator changing someone’s role or standing (<code>moderation.reassess_standing</code>), see <a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019</a></td><td><code>moderation</code>, shown as <code>counts_changed</code></td><td>None</td><td>None</td></tr>
+</tbody>
+</table>
+</div>
+<p>A vote’s step names no item, because with the voter as its actor it would say who voted on which item and, from the step’s direction, how, while an item gives its votes only as counts. A second look’s step names no item and no actor, and <code>reassess</code> asserts that no <code>evidence_id</code> comes without an actor, that only <code>evidence</code> names an item, and that neither <code>second_look</code> nor <code>second_look_withdrawn</code> has an actor (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). A finding’s page shows <code>second_look</code> only for a look given, which the <code>observation_added</code> event beside it says already. A look taken back records no event of its own, so the page shows it as <code>counts_changed</code>, “What counts towards it changed.”, the cause it shares with a moderator hiding evidence or showing it again and with a change to someone’s role or standing, a ban and its lifting included. The words are true whichever way the step went. A reader can’t tell those apart, as before causes were served: a ban gives a step at the same instant to every finding the person added to, and a separate cause would mark those findings out and tell a ban from a deleted account. The stored row keeps the exact cause. The item named may since have been hidden or removed, and the step stays listed when it is.</p>
+<h3 id="notifications-only"><a class="header" href="#notifications-only">Notifications only</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Kind</th><th>Written by</th><th>To</th><th>Actor</th><th>Finding</th><th><code>details</code> sent</th></tr>
+</thead>
+<tbody>
+<tr><td><code>investigation_invitation</code></td><td><code>activity.notify_invitation</code>, from <code>investigations.put_member</code> on a new invitation</td><td>The invited person</td><td>The owner</td><td>None. <code>investigation</code> carries the investigation’s public id</td><td>None</td></tr>
+<tr><td><code>keeping_offered</code></td><td><code>keeping.offer</code>, unless the person has an unread one about the finding</td><td>The person offered</td><td>None, so an admin’s offer reads as a keeper’s</td><td>Yes</td><td>None</td></tr>
+<tr><td><code>shape_suggested</code></td><td><code>suggestions.suggest</code>, unless the keeper has an unread one from the same suggester about the finding</td><td>The keeper</td><td>The suggester</td><td>Yes</td><td>None</td></tr>
+<tr><td><code>suggestion_decided</code></td><td><code>suggestions.accept</code> and <code>suggestions.decline</code></td><td>The suggester</td><td>The keeper</td><td>Yes</td><td><code>accepted</code></td></tr>
+<tr><td><code>keeper_gone</code></td><td><code>keeping.forget_keeping</code>, when a deleted account kept markings</td><td>Each active admin but the person</td><td>None</td><td>None</td><td><code>markings</code>, how many markings were left without a keeper</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>suggestions._notify</code> writes nothing to an inactive account or to the actor. None of these carries free text. An invitation names its investigation by id and never by title (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>).</p>
+<p>Taking an offer, or saying “no thanks” to it, marks the <code>keeping_offered</code> notification read. A keeper’s answer to a suggestion marks their <code>shape_suggested</code> notification from that suggester read, so the suggester’s next one tells them again.</p>
+<h2 id="what-the-feed-and-notifications-list"><a class="header" href="#what-the-feed-and-notifications-list">What the feed and notifications list</a></h2>
+<p><code>GET /activity</code> and <code>GET /notifications</code> both go through <code>feed._listed</code>, which keeps a row only while what it is about can still be seen by the viewer:</p>
+<ul>
+<li>Its kind is one this version names. A row of a kind a later version added is passed over (<a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033</a>).</li>
+<li>Its finding, if it has one, isn’t hidden from the viewer (<code>findings.not_hidden_clause</code>) and isn’t withdrawn. A withdrawn finding’s events leave both lists. So the <code>state_changed</code> to <code>withdrawn</code> that <code>withdraw_finding</code> writes to each follower is never listed or counted as unread, and every earlier notification about the finding leaves the list at the same moment.</li>
+<li>A <code>shape_extended</code> row is listed only to a viewer who sees the finding exactly: any signed-in member, and a signed-out visitor only on an open finding (<code>sensitivity.sees_exact_clause</code>).</li>
+<li>Its actor isn’t banned. A deleted actor is shown as no one (<code>feed._shown_actor</code>).</li>
+<li>A <code>comment_added</code>, <code>evidence_added</code>, <code>followup_logged</code> or <code>mention_added</code> row is left out once the comment, evidence or mention named in <code>data</code> (<code>comment_id</code>, <code>evidence_id</code>, <code>mention_id</code>) is deleted or hidden from the viewer. A hidden comment or mention stays listed for moderators and its author. Hidden evidence, and evidence by a banned account, leaves the lists for everyone (<code>findings.standing_evidence_clause</code>). A <code>tier_changed</code> row isn’t checked against its <code>evidence_id</code>.</li>
+<li>In the feed, an event on an investigation is listed only while the investigation is public and not hidden from the viewer. A hidden one stays listed for moderators and its owner (<code>feed.investigation_listed_clause</code>).</li>
+<li>In notifications, an invitation is listed while the person is still invited to the investigation or belongs to it. Once a moderator hides the investigation it leaves the list, except for an accepted member and for moderators (<code>feed._invitation_listed</code>).</li>
+</ul>
+<p>Both lists are newest first by id, with the last id as the cursor.</p>
+<h3 id="get-activity"><a class="header" href="#get-activity"><code>GET /activity</code></a></h3>
+<p>The feed is public. Its response is private and varies by cookie, because each item’s finding carries its position as the viewer may see it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Parameter</th><th>Matches</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bbox</code></td><td><code>activity.location</code>, the centre of the finding’s square, by <code>ST_Intersects</code></td><td>The API’s box errors</td></tr>
+<tr><td><code>kind</code>, repeatable, at most 16</td><td>Those kinds. Duplicates are ignored</td><td>422 for a kind this version doesn’t name</td></tr>
+<tr><td><code>finding</code></td><td>One finding, by public id</td><td>404 <code>finding_not_found</code>, also for a finding hidden from the viewer</td></tr>
+<tr><td><code>investigation</code></td><td>One public investigation not hidden from the viewer</td><td>404 <code>investigation_not_found</code></td></tr>
+<tr><td><code>person</code></td><td>The actor, by handle</td><td>404 <code>user_not_found</code> for an unknown, deleted or banned account</td></tr>
+<tr><td><code>limit</code>, <code>cursor</code></td><td>50 by default, at most 200</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Filtering by box can tell nobody more than the square, which everyone may see, so a shrinking box can’t narrow a protected finding down to its spot (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>). An event a second look caused has no actor, so it never matches <code>person</code>.</p>
+<p>Each item is an <code>ActivityOut</code> with <code>id</code>, <code>kind</code>, <code>created_at</code>, <code>actor</code>, <code>finding</code>, <code>investigation</code> and <code>details</code>. <code>actor</code> is a <code>PublicUser</code>, or null. <code>finding</code> is an <code>ActivityFinding</code>: the public id, the title as the viewer may read it (<code>sensitivity.visible_text</code>), the class, the tier, the state and the location from <code>schemas.findings.location_out</code>. These are the finding’s values now, not at the time of the event. <code>investigation</code> is the public id and the title, passed through the investigation’s position guard for the viewer as its page does (<a href="investigations.html">Investigations</a>). No response carries <code>activity.location</code>, a comment’s text or an evidence link.</p>
+<h3 id="a-findings-steps-for-the-timeline"><a class="header" href="#a-findings-steps-for-the-timeline">A finding’s steps for the timeline</a></h3>
+<p>The follow-up timeline doesn’t read the feed. A finding’s page lists its steps itself, from the same <code>tier_changed</code> rows, naming nobody (<code>steps</code> on <code>FindingDetail</code>, <a href="evidence-and-discussion.html#the-follow-up-timeline">Evidence and discussion</a>). It leaves out a banned actor’s rows while the ban lasts, by the condition the feed uses (<code>findings.actor_listed_clause</code>), so the page lists no step the feed leaves out. A step left out still breaks the chain of tiers: the next step’s <code>tier_from</code> differs from the one before’s <code>tier_to</code>, or the finding’s tier from the last step’s <code>tier_to</code>. A deleted actor’s rows stay, so a break marks a banned actor’s step, as the feed’s <code>tier_from</code> and <code>tier_to</code> have always shown. A withdrawn finding’s page still lists its steps, where the feed lists none.</p>
+<h3 id="get-notifications-and-post-notificationsread"><a class="header" href="#get-notifications-and-post-notificationsread"><code>GET /notifications</code> and <code>POST /notifications/read</code></a></h3>
+<p>Both need a session and nothing more: a signed-in person who hasn’t finished joining has notifications too. Every query is limited to the caller’s own rows.</p>
+<p><code>GET /notifications</code> answers a <code>NotificationPageOut</code>: the page of <code>NotificationOut</code> items and <code>unread_count</code>, the number of the person’s listed notifications still unread. An item has <code>id</code>, <code>kind</code>, <code>created_at</code>, <code>read</code>, <code>actor</code>, <code>finding</code>, <code>investigation</code> and <code>details</code>. <code>finding</code> is an <code>ActivityFinding</code>, and <code>investigation</code> is a public id, set only for an invitation. <code>limit</code> and <code>cursor</code> are as for the feed.</p>
+<p><code>POST /notifications/read</code> takes <code>{"ids": [...]}</code>, 1 to 200 ids (<code>MAX_MARK_IDS</code>), or <code>{"all": true}</code>, optionally with <code>up_to</code>, the newest id the person has seen, so one that arrived meanwhile stays unread. Anything else is 422: both or neither of <code>ids</code> and <code>all</code>, <code>up_to</code> without <code>all</code>, or an id outside 1 to 2^63−1. Ids that aren’t the caller’s are skipped without a word. The answer is <code>{marked, unread_count}</code>. It is limited to 600 an hour.</p>
+<h2 id="the-live-stream"><a class="header" href="#the-live-stream">The live stream</a></h2>
+<p><code>GET /events/stream</code> sends server-sent events. It is one of three <code>async</code> endpoints, with the two terrain tile routes in <code>api/tiles.py</code>; every other endpoint is a plain <code>def</code> (<a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048</a>, <a href="api.html">API</a>). It asks for no database session, because one would stay open as long as the stream.</p>
+<p>On the wire:</p>
+<ul>
+<li><code>: connected</code> with <code>retry: 3000</code> first (<code>RETRY_MS</code>).</li>
+<li><code>event: activity</code>, with <code>id:</code> the activity id and <code>data:</code> a <code>StreamEvent</code>, <code>{id, kind, finding, investigation, actor}</code>. A client refetches through the API to show anything.</li>
+<li><code>event: resync</code>: events may have been missed, so refetch what is on screen.</li>
+<li><code>event: dropped</code> or <code>event: closed</code>, which end the stream. Each signal carries <code>{}</code>, because a browser ignores an event with no data.</li>
+<li><code>: ping</code> every <code>FIELDCLUB_EVENTS_HEARTBEAT_S</code> seconds.</li>
+</ul>
+<p><code>bbox</code> and <code>finding</code> narrow the events. A box matches the centre of the finding’s square, and the square never leaves the server. A stream ends after <code>FIELDCLUB_EVENTS_MAX_STREAM_S</code>.</p>
+<h3 id="the-hub"><a class="header" href="#the-hub">The hub</a></h3>
+<p>Each process has one <code>EventHub</code> (<code>events.get_hub</code>), made on the first stream and tied to that event loop. Its listener starts with the first subscriber. It holds a psycopg <code>AsyncConnection</code> that runs <code>LISTEN fieldclub_events</code>. Each client is a <code>Subscription</code>, an async generator waiting on its own bounded <code>asyncio.Queue</code>, so a client costs a coroutine and holds no worker thread and no database connection.</p>
+<p>For each payload, when any client is connected, the hub parses it (<code>Announcement.parse</code>, which refuses any keys but the five) and asks once, in a worker thread with a session of its own, whether a signed-out visitor’s feed lists the event and which square it is in (<code>feed.public_event</code>, <code>lookup_public</code>). So the stream announces only what the public feed lists: nothing on a hidden or withdrawn finding, a non-public investigation or by a banned account, and <code>shape_extended</code> only on an open finding. An event that can’t be checked is logged and skipped, never announced unchecked. The event then goes to every client whose filter matches.</p>
+<p>A client whose queue is full, <code>FIELDCLUB_EVENTS_QUEUE_SIZE</code> events behind, is dropped: its queue is emptied and given <code>dropped</code>, and it is sent nothing more. It keeps its place under the caps until its response ends (<code>unsubscribe</code>), because a client that stopped reading may still hold the connection.</p>
+<p>The listener reconnects after any failure, waiting 0.25, 1, 2, 5 and then 10 seconds after failures in a row (<code>RETRY_DELAYS_S</code>), and sends <code>resync</code> to every client once back, because events sent meanwhile are lost. It runs <code>SELECT 1</code> every 15 s (<code>IDLE_CHECK_S</code>) whatever arrives, and at once when a client subscribes, and gives the connection up when no answer comes within 10 s (<code>CHECK_TIMEOUT_S</code>). Making the connection and running its <code>LISTEN</code> each have the same 10 s limit, so a reconnect can’t hang on a peer that accepts it and never answers. TCP keepalives and a 30 s user timeout (<code>db.KEEPALIVES</code>), which every connection asks for, watch the connection in between, so one that went silent while Fly had the machine suspended is replaced within seconds of the first visitor after the resume. Should the listener stop all the same, the next subscriber starts it again.</p>
+<p><code>events.stop_hub()</code> ends every stream with <code>closed</code>. <code>fieldclub-api</code> calls it before uvicorn waits for open responses, and the app’s lifespan calls it on shutdown, so shutdown doesn’t wait for streams (<code>main.py</code>).</p>
+<h3 id="the-bus-needs-a-direct-connection"><a class="header" href="#the-bus-needs-a-direct-connection">The bus needs a direct connection</a></h3>
+<p><code>LISTEN</code> hears nothing through a transaction pooler, so <code>config.database_address</code> turns Fly’s pooled host <code>pgbouncer.&lt;cluster&gt;.flympg.net</code> into its direct one, <code>direct.&lt;cluster&gt;.flympg.net</code>, and gives every address the <code>postgresql+psycopg</code> driver. It finds the host with SQLAlchemy’s own URL pattern, so a password holding a raw <code>/</code>, or an address with options and no database name, is rewritten too. It applies to <code>FIELDCLUB_DATABASE_URL</code> and, on a Fly machine only, to <code>DATABASE_URL</code>, which is read when the first is unset. The hub connects with <code>events.conninfo()</code>, the engine’s address as a libpq string. The settings are in <a href="layout-and-conventions.html">Layout and conventions</a>.</p>
+<h3 id="limits-on-streams"><a class="header" href="#limits-on-streams">Limits on streams</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Limit</th><th>Value</th><th>Setting or constant</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td>Events a client may fall behind</td><td>64, 1 to 10,000</td><td><code>FIELDCLUB_EVENTS_QUEUE_SIZE</code></td><td><code>dropped</code></td></tr>
+<tr><td>Streams from one address</td><td>8 by default, 6 in production, and never more than a quarter of the process’s cap</td><td><code>FIELDCLUB_EVENTS_MAX_PER_ADDRESS</code></td><td>429 <code>too_many_streams</code></td></tr>
+<tr><td>Streams in one process</td><td>1,000 by default, 26 in production</td><td><code>FIELDCLUB_EVENTS_MAX_STREAMS</code></td><td>429 <code>too_many_streams</code></td></tr>
+<tr><td>Streams opened from one address</td><td>240 an hour</td><td><code>event_stream_opens</code> limiter</td><td>429 <code>rate_limited</code></td></tr>
+<tr><td>Seconds between pings</td><td>15</td><td><code>FIELDCLUB_EVENTS_HEARTBEAT_S</code></td><td></td></tr>
+<tr><td>Longest stream</td><td>1,800 s by default, 540 s in production</td><td><code>FIELDCLUB_EVENTS_MAX_STREAM_S</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Settings refuse to load when the per-address cap is more than a quarter of the process’s (<code>Settings._check_consistency</code>). Production’s values are in <code>fly.toml</code>, and the previews have the same in <code>infra/fly/preview.toml</code>: 26 streams leave four of a machine’s 30 requests (the service’s <code>hard_limit</code>) for tiles and JSON, and 540 s is inside the 600 s a spike held one stream open through Fly’s proxy.</p>
+<h2 id="the-activity-feed-in-the-interface"><a class="header" href="#the-activity-feed-in-the-interface">The activity feed in the interface</a></h2>
+<p>The feed is the panel at <code>/activity</code> (<code>ActivityPanel.tsx</code>). It asks <code>GET /activity</code> for 30 items at a time (<code>ACTIVITY_PAGE_SIZE</code>), newest first, with “Show more” (<code>useActivityFeed.ts</code>). A page is used for 30 seconds before it is asked for again, live events aside (<code>FEED_STALE_MS</code>).</p>
+<p>The filters are “Where” and “What”, kept in a zustand store outside the panel (<code>useFeedFilters</code>), so the layer panel can open over the feed without losing them. “In the map’s view” sends the box the map’s markers ask for: <code>snapBbox</code> widens the view by half a grid square, because the server matches each event by the centre of its finding’s square, and the box is taken 300 ms after the map holds still. “What” offers the kinds in groups, as <code>vocab.activity_groups</code> in the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> names them (<code>vocab.ACTIVITY_GROUPS</code>, which <code>vocab._check_complete</code> holds to every kind the feed lists in exactly one group):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Group</th><th>Kinds</th></tr>
+</thead>
+<tbody>
+<tr><td>Findings marked, drawn further or handed on</td><td><code>finding_created</code>, <code>shape_extended</code>, <code>keeper_changed</code></td></tr>
+<tr><td>Steps and states</td><td><code>tier_changed</code>, <code>state_changed</code></td></tr>
+<tr><td>Second looks</td><td><code>observation_added</code></td></tr>
+<tr><td>Evidence and visits</td><td><code>evidence_added</code>, <code>followup_logged</code></td></tr>
+<tr><td>Comments</td><td><code>comment_added</code></td></tr>
+<tr><td>Mentions</td><td><code>mention_added</code></td></tr>
+<tr><td>Investigations</td><td><code>investigation_published</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>activityGroups</code> in <code>kinds.ts</code> reads them from the loaded <code>/meta</code>. It leaves out a kind this build doesn’t know, and a group left with none, so a choice always asks for what it says. A server older than the field names no groups, and the filter then offers “Where” only. <code>kinds.ts</code> also lists the kinds the feed shows (<code>FEED_KINDS</code>) and the five notification-only kinds (<code>NOTIFICATION_ONLY</code>), typed over every <code>ActivityKind</code>, so a new kind in the generated schema doesn’t build until this build says whether the feed lists it. The filter bar also links to “Recent mentions”, which belongs to the Activity mode.</p>
+<p><code>describe.ts</code> turns an item into a sentence from what the server sent and nothing more. An event with no actor, which is every event a second look caused (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>), every event by a deleted account and anything the system did, names nobody and never guesses. Steps, states, explanations and evidence kinds take their words from <code>/meta</code>. <code>EventRow.tsx</code> draws the sentence, an icon for the kind and the time in words (<code>time.ts</code>). Each row opens its finding, marked on the map as Explore marks it, or its investigation, or for <code>keeper_gone</code> the admins’ list of markings without a keeper. A finding whose place the viewer may not see is given by its square.</p>
+<p>A line under the filters says what the live stream means for the feed: that new activity shows as it happens, that it is checked every minute or so, or that the reader is offline.</p>
+<h2 id="notifications-in-the-interface"><a class="header" href="#notifications-in-the-interface">Notifications in the interface</a></h2>
+<p>Notifications live in <code>src/features/notifications/</code>. Nothing is asked for, and no count is shown, unless someone is signed in.</p>
+<p>The first page of <code>GET /notifications</code>, 20 at a time (<code>NOTIFICATIONS_PAGE_SIZE</code>), carries the unread count. It sits on the Account item of the mode rail, and on a phone on “More” and on the Account item under it (<code>NotificationCount.tsx</code>). It is drawn small for sight, as “99+” beyond 99, and said in words in the link’s name (<code>unreadWords</code>). While the blind second-look queue is open, the count isn’t shown and isn’t asked for, because notifications carry findings’ titles and steps (<code>useUnreadCount</code>, <a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>). When the count goes up, one hidden polite live region in the shell (<code>NotificationAnnouncer.tsx</code>) says the new count. It says nothing for the count the page loads with, nor when the count goes down.</p>
+<p>The list is the first section of the account page (<code>NotificationsSection.tsx</code>), drawn with the feed’s <code>EventRow</code>. An unread notification is marked read once 60% of its row has been on screen (<code>useSeen.ts</code>, an <code>IntersectionObserver</code>). Rows seen within 800 ms of each other go in one <code>POST /notifications/read</code>, in chunks of at most 200 ids. A row keeps its “New” mark for as long as the page stays open. “Mark all as read” sends <code>{all: true, up_to}</code> with the newest id shown. Both show at once and are put back with a toast if the server refuses (<code>useMarkRead</code>, <code>readState.ts</code>).</p>
+<p>The list is asked for again every ten minutes while the page is in view (<code>NOTIFICATIONS_REFRESH_MS</code>), because an invitation to an investigation has no event behind it.</p>
+<h2 id="live-events-in-the-interface"><a class="header" href="#live-events-in-the-interface">Live events in the interface</a></h2>
+<p><code>LiveEvents.tsx</code>, mounted once by the shell, holds the app’s one <code>EventSource</code> on <code>GET /events/stream</code>, through <code>liveStream.ts</code>. It asks for every event, with no box or finding, because a notification can be about any finding the person follows anywhere. The stream is open only while the page is visible and the browser online, and closed as soon as either stops.</p>
+<p>An event is a hint, never data to show. <code>liveRefetch.ts</code> invalidates the queries it could have changed, and only those on screen ask again. Each target waits a short while so a burst is one request:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Target</th><th>Asked for</th><th>Wait</th></tr>
+</thead>
+<tbody>
+<tr><td>The finding’s page</td><td>When the event names a finding</td><td>250 ms</td></tr>
+<tr><td>The feed</td><td>Every event</td><td>1 s</td></tr>
+<tr><td>Notifications</td><td>When someone is signed in and the event’s actor isn’t them</td><td>2 s</td></tr>
+<tr><td>The map and the Explore list</td><td><code>finding_created</code>, <code>tier_changed</code>, <code>state_changed</code>, <code>shape_extended</code></td><td>5 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The feed and notifications ask only for their first page again when the reader has paged further, and put what is new in front of what is already shown (<code>withNewestPage</code>), so reading far back doesn’t multiply the requests. A tier change caused anywhere shows on an open finding’s page within the 250 ms wait. The page’s badge is keyed on the tier and state (<code>FindingHead.tsx</code>), so a new step or state swaps it in with the <code>fc-badge-in</code> animation (<code>finding.css</code>). Reduced motion turns every animation off (<code>ui/base.css</code>), and the badge then swaps without moving. <code>onLiveEvent</code> lets another feature hear each event for queries of its own. An open investigations list or page (<code>investigations/useLiveInvestigations.ts</code>) asks the lists, and that investigation, again on <code>investigation_published</code>.</p>
+<p><code>resync</code> refetches every query on screen except <code>/meta</code>, the session and the blind queue (<code>resyncs</code>).</p>
+<p>When the stream stops, <code>LiveStream</code> does this:</p>
+<ul>
+<li>After <code>dropped</code> or <code>closed</code> it reopens the stream after 3 to 6 seconds (<code>REOPEN_AFTER_END_MS</code>).</li>
+<li>When the stream ends or breaks, the browser reconnects by itself once (<code>SELF_RETRIES</code>). If that fails too, because the server is down or a proxy drops the connection, the stream is closed and treated as a refusal, since a browser would otherwise retry every three seconds for ever.</li>
+<li>After a refusal before it starts, which a browser never retries, it tries again after a growing wait: five seconds, doubling, up to five minutes, each spread by a fifth either way (<code>retryDelay</code>). Meanwhile it asks <code>GET /activity?limit=1</code> every minute (<code>POLL_MS</code>), and refetches what is on screen when the newest id has moved on.</li>
+<li>Any reopening after events may have gone by unheard, and a return from hidden or offline, refetches what is on screen.</li>
+</ul>
+<p>An <code>activity</code> event whose kind this build doesn’t know, or whose fields aren’t strings or null, is ignored (<code>parseStreamEvent</code>). A browser with no <code>EventSource</code> gets the status <code>unsupported</code>, and <code>LiveStream.start</code> returns without polling (<code>liveStream.ts</code>). The feed then says it is checked every minute or so, but nothing asks again until the reader does: <code>useActivityFeed</code> has no refetch interval.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The backend’s tests are in <code>backend/tests/activity/</code>: the feed and its filters (<code>test_feed.py</code>), notifications and who is told (<code>test_notifications.py</code>), the hub and the stream under a real uvicorn server (<code>test_events.py</code>), what a step names (<code>test_tier_evidence.py</code>), blindness across every list (<code>test_blind.py</code>), exact positions in every response (<code>test_leaks.py</code>), kinds a newer version stored (<code>test_newer_vocabulary.py</code>) and the plans over 100,000 rows (<code>test_performance.py</code>). The interface’s unit tests sit beside the code in both feature folders. <code>frontend/e2e/activity.spec.ts</code> covers the feed, notifications and live changes in fixture mode. Fixture-mode tests stand in for <code>EventSource</code> themselves (<code>e2e/support/events.ts</code>, <code>src/test/fakeEventSource.ts</code>), and the default stubs answer the stream with one that says nothing and asks the browser to wait an hour. How suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>The event payload must stay under 7,900 bytes. It holds ids and a kind, and anything added to it reaches every connected browser unchecked by viewer.</li>
+<li>The stream announces only what a signed-out visitor’s feed lists. A member hears no live event for a <code>shape_extended</code> on a protected finding, and sees it only when the feed is next asked for.</li>
+<li>Events sent while the listener is reconnecting are lost. Clients get <code>resync</code> and refetch.</li>
+<li>The hub’s connection must reach PostgreSQL directly. Through a transaction pooler <code>LISTEN</code> hears nothing.</li>
+<li><code>activity.location</code> is a square’s centre, so a box filter is only as fine as 1 km.</li>
+<li>An <code>ActivityFinding</code> carries the finding’s values at the time of reading. A row can’t say what a finding’s title or class was when the event happened.</li>
+<li>A finding’s page lists at most 100 steps, the newest (<code>findings.LADDER_STEPS_SHOWN</code>).</li>
+<li>A follower is written a notification when a finding is withdrawn, and never sees it: notifications on withdrawn findings aren’t listed.</li>
+<li>Notifications are written when the event is recorded, to the followers at that moment. Following a finding later brings none of its earlier events.</li>
+<li>Activity kinds have no words in <code>/meta</code>. The interface writes them in <code>kinds.ts</code> and <code>describe.ts</code>.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Recording events, notifications to followers, the bus payload, <code>relocate</code></td><td><code>backend/src/fieldclub/services/activity.py</code></td></tr>
+<tr><td>What the feed and notifications list, marking read</td><td><code>backend/src/fieldclub/services/feed.py</code></td></tr>
+<tr><td>The hub, its listener and the stream’s caps</td><td><code>backend/src/fieldclub/services/events.py</code></td></tr>
+<tr><td>The routes</td><td><code>backend/src/fieldclub/api/activity.py</code>, <code>api/notifications.py</code>, <code>api/events.py</code></td></tr>
+<tr><td>Response shapes and <code>details</code></td><td><code>backend/src/fieldclub/schemas/activity.py</code></td></tr>
+<tr><td>The direct database address</td><td><code>backend/src/fieldclub/config.py</code> (<code>database_address</code>)</td></tr>
+<tr><td>The feed panel, sentences and kinds</td><td><code>frontend/src/features/activity/</code></td></tr>
+<tr><td>The live stream and refetching</td><td><code>frontend/src/features/activity/LiveEvents.tsx</code>, <code>liveStream.ts</code>, <code>liveRefetch.ts</code></td></tr>
+<tr><td>Notifications, the count and the announcer</td><td><code>frontend/src/features/notifications/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Telling followers of a withdrawal</td><td><code>withdraw_finding</code> writes a <code>state_changed</code> notification to each follower, but notifications on a withdrawn finding are never listed, so nobody sees it</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Checking for news without <code>EventSource</code></td><td>The feed says it is checked every minute or so, but nothing polls when the browser has no <code>EventSource</code></td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/archive/0001-synchronous-endpoints.html">Decision 0001 — Plain synchronous endpoints</a>, superseded by Decision 0048</li>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0008-second-looks-are-blind.html">Decision 0008 — Second looks are blind</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0019-answers-and-votes-keep-the-weight-they-were-given-with.html">Decision 0019 — Answers and votes keep the weight they were given with</a></li>
+<li><a href="decisions/0033-a-version-passes-over-stored-values-a-later-one-added.html">Decision 0033 — A version passes over stored values a later one added</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 16, 22 and 25</li>
+<li><a href="decisions/0048-endpoints-stay-synchronous-with-the-terrain-tiles-async-and-two-outbound-clients-beside-the-shared-one.html">Decision 0048 — Endpoints stay synchronous, with the terrain tiles async and two outbound clients beside the shared one</a>, point 2</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/evidence-and-discussion.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/investigations.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/evidence-and-discussion.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/investigations.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

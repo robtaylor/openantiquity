@@ -1,0 +1,456 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Pull-request previews - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--pull-request-previews-a-maintainers-pull-request-deploys-a-preview-of-the-whole-site"><a class="header" href="#plan--pull-request-previews-a-maintainers-pull-request-deploys-a-preview-of-the-whole-site">Plan — Pull-request previews: a maintainer’s pull request deploys a preview of the whole site</a></h1>
+<p><strong>Status:</strong> Active. Previews have run since 2026-12-06. A maintainer’s own pull request that changes code gets one, another’s from a branch of the repository waits for a maintainer’s go-ahead, and one from a fork gets none. Sign-in has worked on a preview since that evening, and the workflow has run from <code>main</code> since that night. The nightly copy has run by itself each night since 2026-12-07. WS7’s exit criteria have all been seen on GitHub, the last on 2026-12-09. Three things are open. No OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site. The morning check has never found a stale template, so its warning to the owner hasn’t been seen on GitHub. And WS8, the go-ahead review in place of the <code>preview</code> label, has been on <code>main</code> since 2026-12-15 with none of its exit criteria met yet.</p>
+<!--
+Status lifecycle:
+  Proposed → Active → Implemented (YYYY-MM-DD)
+  (also: Deferred; Withdrawn (YYYY-MM-DD) if dropped)
+The first word must be one of these; doctool.py lint checks it.
+Update in place; don't stack past states.
+When Implemented or Withdrawn, move this file to docs/plans/archive/ with
+  uv run docs/scripts/doctool.py archive docs/plans/<this-file>.md
+so links to and from it are repointed.
+-->
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>A pull request from a branch of the repository gets a preview of the whole site at a fixed address, with its own copy of the live database, and gives it up when it closes. <a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a> says what was chosen and why.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>Decision 0045 is accepted. The owner agreed to its design on 2026-12-05 and approved the record on 2026-12-06, after the trial had changed parts of it. Sign-in on a preview was the last part to work, on the evening of 2026-12-06.</li>
+<li><a href="../architecture/decisions/spikes/pull-request-previews-on-fly.html">The spike</a> is resolved, with every question answered.</li>
+<li>Every step on Fly, Tigris, GitHub’s secrets and the sign-in providers is taken in the main session, never by a sub-agent, and each step that touches production waits for the owner’s word (WS5).</li>
+</ul>
+<h2 id="where-things-stand-2026-12-18"><a class="header" href="#where-things-stand-2026-12-18">Where things stand (2026-12-18)</a></h2>
+<ul>
+<li>WS1 The rest of the trial: done, except one check. Terrain and sign-in were each seen on a preview on 2026-12-06, and the spike is resolved. No OpenStreetMap sign-in has yet opened an account that was already on the live site. One thing wasn’t measured: what the template’s turned-down write-ahead logging saves on the restore.</li>
+<li>WS2 The template and the nightly copy: built, landed and scheduled. Three whole copies ran on 2026-12-05 and 2026-12-06, two started by hand and one by <code>schedule</code>, and the daily machine <code>copy</code> exists. The morning check ran on its own schedule for the first time on 2026-12-06 and found the template 6.5 hours old. The copy it found was the one <code>schedule</code> started at 01:20 UTC when it made the machine: Fly had not then started <code>copy</code> by itself. It has since, on three nights running. The morning checks of 2026-12-07, 2026-12-08 and 2026-12-09 each found a template copied at 01:20 UTC that day, and the machine’s events show the last two starts, each ending about 19 minutes later.</li>
+<li>WS3 The previews script and the workflow: built, landed and running. Its four exit criteria are met, the fourth on 2026-12-10 by pull request 70, from a fork. One fault found on 2026-12-06 was fixed the same day: a claim made while the nightly copy ran forked the template in the middle of a restore, and its database then needed hours to replay the log. A claim now waits for the template to stop. The workflow has run from <code>main</code> since the night of 2026-12-06, and treats the pull request’s tree as data (WS7).</li>
+<li>WS4 A preview says that it is one: done. It landed as pull request 35 and has been live since 2026-12-06.</li>
+<li>WS5 Set-up: done. On 2026-12-06 the owner confirmed the three grants, gave the storage key its role on the elevation bucket and made the two sign-in clients, whose values went on the ten apps the same day.</li>
+<li>WS6 Documents: done.</li>
+<li>WS7 Previews that commits nobody with write access pushed can’t start: live since the night of 2026-12-06. All seven of its exit criteria have been seen on GitHub, the last on 2026-12-09, so Decision 0045’s condition about who can push a branch is met.</li>
+<li>WS8 A maintainer’s go-ahead review in place of the label: in flight. On <code>main</code> since the night of 2026-12-15, and seen on GitHub then on the owner’s own pull request 98. None of its four exit criteria has been seen on GitHub yet.</li>
+</ul>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws1--the-rest-of-the-trial"><a class="header" href="#ws1--the-rest-of-the-trial">WS1 — The rest of the trial</a></h3>
+<p><strong>Status:</strong> Done on 2026-12-06, except one check and one thing that wasn’t measured. No OpenStreetMap sign-in on a preview has yet opened an account that was already on the live site: the owner’s made a new one, because the copy held none of theirs. What the template’s turned-down write-ahead logging saves on the restore isn’t known: every copy ran with it turned down. The spike’s Findings hold each answer, and Decision 0045 holds what they changed.</p>
+<p>Each answer goes in the spike’s Findings as it is found. Decision 0045 has been accepted since 2026-12-06, so a finding that changes the design now needs a new record.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><strong>The nightly copy, by hand once.</strong> An app <code>openantiquity-snapshot</code>, attached to the live cluster, runs the PostGIS image and pipes <code>pg_dump</code> of the live database into <code>pg_restore</code> on the template machine over Fly’s private network. Find out:
+<ul>
+<li>how long it takes at the volume’s 16 MB a second, and what it does to the live database while it runs;</li>
+<li>what a dump of a Managed Postgres database needs to restore on a plain one: who owns what, which extensions need a superuser, anything Fly’s own;</li>
+<li>that <code>fieldclub-release</code> finds nothing to add to the restored schema, and the application runs on it.</li>
+</ul>
+</li>
+<li><strong>The template’s settings.</strong> It has no replica and can be made again from the live database, so its write-ahead logging can be turned down. Measure what that saves on the restore.</li>
+<li><strong>The template’s size.</strong> A fork keeps its source’s size and a volume can’t be made smaller. Make the template’s volume about twice the database.</li>
+<li><strong>A clean fork.</strong> Find out whether a fork has to be taken with the template’s machine stopped for the fork’s database to start without replaying its log.</li>
+<li><strong>A preview by hand, end to end.</strong> Fork the template, start a Postgres machine on the fork, deploy the web app’s image to <code>openantiquity-preview-01</code> against it, and check the release command, terrain from the live elevation bucket, and sign-in at the fixed address once a preview sign-in client exists.</li>
+<li><strong>How a preview finds its database.</strong> Either a name that stays the same for each app’s database machine, or the machine’s own address set as a secret when the app is taken.</li>
+<li><strong>What a deploy token can do.</strong> Check that a token for <code>openantiquity-previews-db</code> alone can fork a volume and start and destroy a machine there, and that a token for a preview app alone can deploy to it, destroy its machines and set a secret on it.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The spike is Resolved, with its Outcome written.</li>
+<li>Decision 0045 says what was found, where a finding changed it.</li>
+</ul>
+<h3 id="ws2--the-template-and-the-nightly-copy"><a class="header" href="#ws2--the-template-and-the-nightly-copy">WS2 — The template and the nightly copy</a></h3>
+<p><strong>Status:</strong> Built and running. <code>infra/fly/snapshot.sh</code> makes the copy, <code>infra/fly_snapshot.py</code> keeps its daily machine and reads the template’s age, and <code>template-check.yml</code> raises an issue when the template is more than two days old. The runbook is <code>infra/README.md</code>, “The nightly copy”. The check failed on its first run on GitHub, by hand on 2026-12-06, because the runner had <code>flyctl</code> and no <code>fly</code>. It has passed since the workflow links the two. The machine <code>copy</code> was made on 2026-12-06 and its first copy ran at once. The second exit criterion was met that day: pull request 36’s preview answered with the live site’s 30 findings. The first was met on 2026-12-08: Fly started the copy by itself at 01:20 UTC on 2026-12-07, 2026-12-08 and 2026-12-09, and each morning’s check found a template 6.5 hours old.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The nightly copy as a scheduled machine in <code>openantiquity-snapshot</code>, made and kept up to date by a script in <code>infra/</code>, in the manner of <code>infra/fly_jobs.py</code>: settings in a file under <code>infra/fly/</code>, <code>--dry-run</code>, and no secret read by the script.</li>
+<li>The image pinned by its digest. The trial ran <code>postgis/postgis:17-3.6</code>, which Fly’s mirror gave as <code>sha256:5d4c5c5d10b415bec52b0b9cea1ae93ace3a451ff10ab8f8974988e336274452</code>.</li>
+<li>A copy that either replaces the template whole or leaves the last good one in place. A fork taken while a copy runs has the copy’s log to replay, which was on course to take hours when it happened on 2026-12-06. So a claim waits for the template to stop (WS3).</li>
+<li>A way to see the template’s age, and something that tells the owner when it is more than two days old, as <code>refresh-check.yml</code> does for the source refresh.</li>
+<li>Tests in <code>backend/tests/infra/</code>, each against a stand-in for the command it drives.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The template is refreshed on two nights running with nobody’s help. Seen on the three nights from 2026-12-07.</li>
+<li>A fork of it starts a database with the live site’s findings in it.</li>
+</ul>
+<h3 id="ws3--the-previews-script-and-the-workflow"><a class="header" href="#ws3--the-previews-script-and-the-workflow">WS3 — The previews script and the workflow</a></h3>
+<p><strong>Status:</strong> Built and running since 2026-12-06. <code>infra/fly_previews.py</code>, <code>infra/fly/preview-slots.toml</code>, <code>infra/fly/preview.toml</code> and <code>.github/workflows/preview.yml</code>, with <code>backend/tests/infra/test_fly_previews.py</code>. Pull request 36 got its address in a comment and answered there with its own build and the template’s data. A second run for pull request 39 kept a database made on its preview. Closing pull requests 36 and 38 left ten apps and nothing of theirs. Pull requests 38 and 39 held two slots at once. Pull request 70, opened on 2026-12-10 from a fork by an account with no access, got nothing: its run skipped every job by the first job’s condition, that the head branch is in this repository.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><code>infra/fly_previews.py</code>: take the lowest free app for a pull request, fork the template and start its database, deploy, and give the app up. Which pull request holds an app is read from Fly, from what its machines carry, and kept nowhere else.</li>
+<li><code>infra/fly/preview.toml</code>: the web app’s settings for a preview. One machine, suspended when idle. <code>backend/tests/infra/test_fly_config.py</code> starts the application’s settings from it, as it does from <code>fly.toml</code>.</li>
+<li><code>.github/workflows/preview.yml</code>:
+<ul>
+<li>on <code>pull_request_target</code>, for <code>opened</code>, <code>reopened</code>, <code>synchronize</code> and <code>closed</code>, and on <code>workflow_run</code> for CI’s run for a review, so that <code>main</code>’s copy runs (WS7). It ran on <code>labeled</code> too until the <code>preview</code> label was retired on 2026-12-15;</li>
+<li>only when the pull request’s branch is in this repository;</li>
+<li>in a <code>preview</code> environment that holds the tokens;</li>
+<li>one run at a time for each pull request. Different pull requests run at once, and two can’t take the same app because Fly refuses a second database machine of the same name. One group for all pull requests would lose events, because GitHub cancels a waiting run when another joins the group;</li>
+<li>the preview’s address as a comment on the pull request, written once and kept up to date;</li>
+<li>third-party actions pinned by commit, and <code>actionlint</code> clean.</li>
+</ul>
+</li>
+<li>A push to a pull request deploys again and keeps its database. Closing removes the preview’s machines, its database machine and its volume.</li>
+<li>When all ten are taken, a comment says so and the run doesn’t fail the pull request’s checks.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A pull request from a branch gets its address in a comment, and the site answers there with the pull request’s build and the template’s data.</li>
+<li>A push to it redeploys with what was made on the preview still there.</li>
+<li>Closing it leaves ten apps and no machine or volume of its own.</li>
+<li>A pull request from a fork gets nothing, and reads no secret. Seen on pull request 70: no job ran, so none was given an environment, nothing was deployed and no comment was written. Its CI waited for a maintainer’s approval, which wasn’t given.</li>
+</ul>
+<h3 id="ws4--a-preview-says-that-it-is-one"><a class="header" href="#ws4--a-preview-says-that-it-is-one">WS4 — A preview says that it is one</a></h3>
+<p><strong>Status:</strong> Done. It landed as pull request 35 on 2026-12-05 and went live with the deploy of 2026-12-06. The setting is <code>FIELDCLUB_PREVIEW</code>, the pull request’s number as digits.</p>
+<p>A change to the application, test first. One setting marks a deployment as a preview.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A banner on every page that says this is a test copy of a pull request and that what is made here is thrown away. <code>docs/UI.md</code> fixes its place and words.</li>
+<li><code>X-Robots-Tag: noindex</code> on every answer.</li>
+<li>No mail sent, whatever the mail settings say.</li>
+<li>The setting in <code>/meta</code>, optional to the interface’s parser, and in <code>backend/.env.example</code>.</li>
+<li>The area docs that describe what changed: <a href="../architecture/api.html">The API</a>, <a href="../architecture/interface.html">The interface</a> and the settings table in <a href="../architecture/layout-and-conventions.html">Layout and conventions</a>.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Both check suites and the browser tests pass, with a test for each deliverable that fails without it.</li>
+<li>With the setting off, nothing a visitor to the live site is sent changes.</li>
+</ul>
+<h3 id="ws5--set-up-with-the-owners-word-at-each-step-that-touches-production"><a class="header" href="#ws5--set-up-with-the-owners-word-at-each-step-that-touches-production">WS5 — Set-up, with the owner’s word at each step that touches production</a></h3>
+<p><strong>Status:</strong> Done on 2026-12-06. The apps, the bucket, the logins and the tokens were made on 2026-12-05, and the owner’s two steps followed on 2026-12-06: the storage key’s role and the sign-in clients. <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “Previews”, records what was made and how.</p>
+<p>This plan had held three new grants for the owner’s word at each step: the read-only login on the live database for <code>openantiquity-snapshot</code>, the previews’ storage key, and the eleven deploy tokens at GitHub. All three were made on the night of 2026-12-05, after the owner had agreed the design and had said, on leaving the session, not to stop for questions about deploying to production. That reading of the owner’s word was the session’s own. The owner confirmed all three on 2026-12-06.</p>
+<p>One step turned up that the plan hadn’t listed, and it was the owner’s: the previews’ storage key couldn’t read <code>openantiquity-elevation</code> until it was given the role ReadOnly there in the Tigris console. The owner gave it on 2026-12-06, and terrain then drew on two previews.</p>
+<p>The sign-in clients were the last step, and only the owner could take it. On 2026-12-06 the owner made one at Google and one at OpenStreetMap and put their ids and secrets in <code>.env</code>. The session set them on the ten apps and deployed them to the four previews that had a machine, and the owner then signed in on a preview with each provider.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The ten apps, <code>openantiquity-preview-01</code> to <code>-10</code>, made once and never destroyed.</li>
+<li><code>openantiquity-previews-db</code>, which holds the template’s machine and volume and each preview’s database machine. The spike’s last finding gives the commands the trial made it with.</li>
+<li><code>openantiquity-snapshot</code>, attached to the live cluster. <code>fly mpg attach</code> prints the secret it sets: send its output through a filter.</li>
+<li>A bucket for previews’ rendered tiles and photos, and one storage key that can write it and can only read <code>openantiquity-elevation</code>, set on the ten apps. <code>fly storage create</code> prints the key: capture it to an untracked file without showing it.</li>
+<li>On each preview app: a session key of its own, and the database’s password.</li>
+<li>A deploy token for each of the ten apps and for <code>openantiquity-previews-db</code>, piped into the GitHub environment <code>preview</code> without being shown, each with an expiry.</li>
+<li>Sign-in clients for previews, which only the owner can make: one at Google and one at OpenStreetMap, each with the ten callbacks <code>https://openantiquity-preview-NN.fly.dev/api/v1/auth/oauth/&lt;provider&gt;/callback</code>, where <code>&lt;provider&gt;</code> is <code>google</code> or <code>osm</code>. Their ids and secrets are then set on the ten apps as secrets. The runbook gives the steps.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each of the ten apps holds every secret a preview needs and no machine.</li>
+<li>GitHub’s <code>preview</code> environment holds eleven tokens, and none for the organisation, <code>openantiquity</code>, <code>openantiquity-jobs</code> or <code>openantiquity-snapshot</code>.</li>
+</ul>
+<h3 id="ws6--documents"><a class="header" href="#ws6--documents">WS6 — Documents</a></h3>
+<p><strong>Status:</strong> Done on 2026-12-06. Decision 0045 changed during the trial, and the owner approved it as changed on 2026-12-06. Its status went from Accepted (partial) to Accepted when sign-in was seen to work on a preview, and the row for previews under Implementation status in Layout and conventions went the same day.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><code>infra/README.md</code>, “Previews”, as the runbook: what exists, what each set-up step was, how to see what holds each app, how to free one by hand, and how to make the template again.</li>
+<li><a href="../architecture/testing.html">Testing</a>: how to try a pull request on a preview.</li>
+<li><a href="../architecture/layout-and-conventions.html">Layout and conventions</a>: the new files under <code>infra/</code>, and its row for previews under Implementation status gone.</li>
+<li>Decision 0045’s status set from what the code does, and its forward-link checked.</li>
+<li><code>CHANGELOG.md</code>.</li>
+<li><a href="owner-actions.html">Owner actions</a>, WS16, already says what has to be settled before anyone but the owner has an account: either the privacy notice says copies are made for testing, or the nightly copy is narrowed. Check it is settled before the site opens to others.</li>
+<li>The handoff folded into these and removed.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li><code>uv run docs/scripts/doctool.py lint</code> reports no errors and no warnings.</li>
+</ul>
+<h3 id="ws7--previews-that-commits-nobody-with-write-access-pushed-cant-start"><a class="header" href="#ws7--previews-that-commits-nobody-with-write-access-pushed-cant-start">WS7 — Previews that commits nobody with write access pushed can’t start</a></h3>
+<p><strong>Status:</strong> Done. It landed on <code>main</code> on 2026-12-06 as <code>819af49</code>, and the limit on the <code>preview</code> environment was made in the same step. The policy for <code>preview.yml</code> was narrowed to <code>pull_request_target</code> alone that night, once the workflow had run on it. All seven exit criteria below have been seen on GitHub, the last on 2026-12-09, and Decision 0045’s condition about who can push a branch is met.</p>
+<p>Seen on GitHub that night, and the last on 2026-12-09:</p>
+<ul>
+<li>The <code>preview</code> label on pull request 39 deployed its head commit to slot 02 and came off, and the comment named the whole commit.</li>
+<li>Pull request 53 was a trial from the branch <code>claude/trial/preview-from-main</code>, opened by the owner. It got the comment that asks for the label, and its run skipped <code>slots</code> and <code>deploy</code>. Its branch changed what <code>infra/fly_previews.py</code> prints when it deploys and added a variable to <code>infra/fly/preview.toml</code>. The label then deployed it to slot 05 with <code>main</code>’s copies of both. The log holds <code>main</code>’s line and not the branch’s, Fly validated <code>trusted/infra/fly/preview.toml</code>, and the machine has no such variable. Closing the pull request emptied the slot, and reopening it asked for the label again. It was closed unmerged.</li>
+<li>A workflow on the trial branch <code>trial/environment-refused</code> named the <code>preview</code> and <code>agent</code> environments on a push. GitHub refused both jobs before a step ran. Its message for the first was <code>Branch "trial/environment-refused" is not allowed to deploy to preview due to environment protection rules.</code></li>
+<li>Both deploys built with Fly’s Depot builder. Neither had a cached step, each being the first build in its app’s own cache.</li>
+<li>Pull request 54, pushed by the owner to a branch outside <code>claude/</code>, got its preview on slot 05 without a label, and the comment named the whole commit. It was the second build in that app’s cache, and 20 of its steps came from the cache.</li>
+<li>Pull request 53 was reopened and given the label, and its branch was brought up to <code>main</code> with “Update branch” while that run was deploying. The new run waited two and a half minutes for the deploy to end, then asked for the label for the new head.</li>
+<li>On 2026-12-09 pull request 53 was closed while the label’s run was deploying, and the label <code>invalid</code> was added while the closing run waited. The run for <code>invalid</code> skipped every job. The closing run stayed waiting, and released the slot once the deploy had ended.</li>
+</ul>
+<p>Decision 0045 accepted that the workflow ran the pull request’s own copy of the previews script with all eleven tokens, while the owner was the only person who could push a branch. Its walk-back options name two ways to end that before anyone else can push: an approval on the <code>preview</code> environment, or a workflow that runs the script from <code>main</code> and only builds the pull request’s code. This workstream takes the second. Agents are to push branches under <code>claude/</code>, and the repository’s rulesets let only the owner push anywhere else.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><code>preview.yml</code> on <code>pull_request_target</code>, in four jobs. <code>decide</code> holds no secret and runs <code>infra/preview_pr.py plan</code>. <code>slots</code> holds the eleven tokens in the two steps that release and claim, and never checks out the pull request. <code>deploy</code> holds the claimed slot’s token alone, checks the head commit out into <code>pr/</code> with no credentials, and hands that folder to Fly’s builder. <code>report</code> holds no secret, takes the label off and writes the comment. Every job runs only <code>main</code>’s scripts.</li>
+<li><code>plan</code> releases a pull request that is closed, has a base other than <code>main</code>, or changes only documents. It deploys on its own only when the sender, whoever ran the run and the author are maintainers, on any branch. Anything else waits for a maintainer’s go-ahead: since 2026-12-15 a review of the head that approves it or whose first line is <code>/preview</code>, which reaches the workflow through CI’s run for it (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>). Until then it waited for the <code>preview</code> label. A run whose head has moved on does nothing, and writes no comment. CI’s runs for anything but a review have a concurrency group of their own, so they can’t cancel a waiting run.</li>
+<li>The comment names the commit by all 40 characters, as a link.</li>
+<li>Both scripts print every line of text they didn’t write through one function, so no line of the build’s log, a file’s name or another program’s error can be a command to the runner. <code>deploy</code> reads its one token from <code>FLY_SLOT_TOKEN</code> and treats a missing token on GitHub as an error.</li>
+<li>Previews and the live site’s deploy both ask for Fly’s Depot builder with a cache of the app’s own: <code>--depot=true --builder-pool=false --depot-scope=app</code>.</li>
+<li>The <code>preview</code> environment takes runs from <code>main</code> alone, set when this lands.</li>
+<li><code>backend/tests/infra/test_preview_workflow.py</code> pins the workflow as allow-lists, and <code>test_fly_previews.py</code> and <code>test_preview_pr.py</code> test the two scripts.</li>
+</ul>
+<p><strong>Exit criteria, each seen on GitHub:</strong></p>
+<ul>
+<li>A push by the owner to a branch outside <code>claude/</code> deploys its preview, and the comment names the whole commit. Seen on pull request 54.</li>
+<li>A pull request from a <code>claude/</code> branch gets the comment that asks for the label, and its run names no token: <code>slots</code> and <code>deploy</code> are skipped. Seen on pull request 53.</li>
+<li>The label then deploys it and comes off. Closing the pull request releases the slot. Seen on pull request 53.</li>
+<li>A reopen, an “Update branch” and a maintainer-opened pull request from a <code>claude/</code> branch each ask for the label. All three were seen on pull request 53.</li>
+<li>A run started from a branch other than <code>main</code> is refused the <code>preview</code> environment. Seen on the branch <code>trial/environment-refused</code>.</li>
+<li>A preview’s deploy and the live site’s build with <code>--depot=true --builder-pool=false --depot-scope=app</code>. The previews’ logs show Depot’s builder and don’t print the flags, and a second build on slot 05 took 20 steps from that app’s cache. The live site’s deploy of <code>73f27d7</code> on 2026-12-09 ran <code>flyctl deploy</code> with the three flags, and its log shows Depot’s builder. No step came from a cache. It was the live app’s first build with these flags.</li>
+<li>Adding a label other than <code>preview</code> to a pull request with a waiting run leaves that run waiting. Seen on pull request 53 on 2026-12-09.</li>
+</ul>
+<p>Follow-ups, not part of this workstream and not built:</p>
+<ul>
+<li>flyctl is downloaded at run time with no checksum, in <code>deploy.yml</code>, <code>preview.yml</code> and <code>template-check.yml</code>.</li>
+<li>A scheduled sweep that releases a slot whose pull request is closed. Events can be lost while runs wait, and the newest run puts things right only when one comes. A slot also stays held when a closing run’s <code>slots</code> job fails, or when the run that takes a waiting closing run’s place fails in <code>decide</code>.</li>
+<li>“Re-run failed jobs” on an old run keeps the plan <code>decide</code> gave and skips its reading of the pull request as it is now. It can deploy that run’s commit to a pull request closed since, or release the preview of one reopened since. The jobs after <code>decide</code> go on for a later attempt only when the repository’s owner started it, so this is left to the owner alone, and it deploys nothing a maintainer wasn’t behind. Passing the run’s attempt number out of <code>decide</code>, and comparing it in <code>slots</code> and <code>deploy</code>, would refuse it for the owner too and leave “Re-run all jobs” working.</li>
+<li>An old run that is run again can put an older comment back for the same commit. It misleads and changes nothing else.</li>
+</ul>
+<h3 id="ws8--a-maintainers-go-ahead-review-in-place-of-the-label"><a class="header" href="#ws8--a-maintainers-go-ahead-review-in-place-of-the-label">WS8 — A maintainer’s go-ahead review in place of the label</a></h3>
+<p><strong>Status:</strong> In flight. Built and tested against stand-ins on 2026-12-15 (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>), on <code>main</code> since that night as <code>945c891</code>, and first seen on GitHub then, on the owner’s own pull request 98. A maintainer’s review naming the head, an approval or an unedited comment whose first line is <code>/preview</code>, starts CI and the preview, and reaches the previews’ workflow through CI’s run for it on <code>workflow_run</code>.</p>
+<p><strong>Steps, in order:</strong></p>
+<ol>
+<li>The owner decides whether the Actions policy “Previews may run on pull_request_target” is widened for <code>workflow_run</code>. GitHub’s documentation calls its list of events an allow-list, so the review path doesn’t run until then. Done on 2026-12-15: the owner agreed, and the policy lists both events.</li>
+<li>Land it on <code>main</code>. Done on 2026-12-15, as <code>945c891</code>, through pull request 95.</li>
+<li>Delete the label <code>preview</code> from the repository: it starts nothing once this is on <code>main</code>. Done the same night.</li>
+<li>See on GitHub what <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “What can only be checked on the real platform”, lists for the go-ahead. Begun on 2026-12-15: a <code>/preview</code> review on pull request 98 reached the previews’ workflow, which kept the preview that already served the head. That list says what is still to see, and none of the exit criteria below is met yet.</li>
+</ol>
+<p><strong>Exit criteria:</strong> a <code>/preview</code> review on an agent’s pull request deploys its head and runs CI; an approval does too; a review by anyone but the owner runs no job of the previews’ workflow; a review of a closed pull request releases nothing it doesn’t hold.</p>
+<h2 id="choices-the-trial-left-for-the-owner"><a class="header" href="#choices-the-trial-left-for-the-owner">Choices the trial left for the owner</a></h2>
+<p>None blocks the plan.</p>
+<ul>
+<li><strong>Keeping previews from each other, and off the organisation’s private network.</strong> Decision 0045 records how, under what could be walked back: a password for each preview’s database, and a Fly network of their own for the preview apps. The second means making the ten apps again, and between an app’s destruction and its making its name is free for anyone to take. The sign-in providers have held the ten addresses since 2026-12-06, so the addresses would have to come out of both clients first and go back in after.</li>
+<li><strong>Fly’s scheduled snapshots on each preview’s volume.</strong> A fork inherits them from the template: <code>fly volumes list</code> shows them on, with five kept, on the template and on a fork alike. A preview’s volume is thrown away with its pull request, so they could be turned off for forks.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox" checked=""> A pull request from a branch of the repository gets a preview’s address as a comment, and the preview has the pull request’s build and yesterday’s live data.</li>
+<li><input disabled="" type="checkbox"> Signing in on a preview with Google or OpenStreetMap works, and lands the owner in their own account. Seen on 2026-12-06 for Google. OpenStreetMap signed the owner in to a new account, because the copy of the live database held none of theirs by OpenStreetMap. Still to see: an OpenStreetMap sign-in that opens an account already on the live site.</li>
+<li><input disabled="" type="checkbox" checked=""> Closing the pull request removes the preview’s machines and database and leaves its app.</li>
+<li><input disabled="" type="checkbox"> The template is refreshed each night, and the owner is told when it isn’t. Fly has started the copy by itself on three nights running, from 2026-12-07. Still to see: the morning check raising its issue. No issue has carried its label <code>template-stale</code>, checked on 2026-12-18.</li>
+<li><input disabled="" type="checkbox" checked=""> GitHub’s <code>preview</code> environment holds no token that can deploy to production. The criterion first said that GitHub held none at all. It names the environment because the <code>production</code> environment has held the live site’s deploy token since 2026-11-27.</li>
+<li><input disabled="" type="checkbox" checked=""> Decision 0045’s condition about who can push a branch is met: each of WS7’s exit criteria has been seen on GitHub, the last on 2026-12-09.</li>
+<li><input disabled="" type="checkbox"> All workstreams shipped or explicitly deferred to a successor plan.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a> — what was chosen, and what was turned down</li>
+<li><a href="../architecture/decisions/spikes/pull-request-previews-on-fly.html"><code>architecture/decisions/spikes/pull-request-previews-on-fly.md</code></a> — what the trial measured</li>
+<li><a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a> — the hosting runbook</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/report-a-problem.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/report-a-problem.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

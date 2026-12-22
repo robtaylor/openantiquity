@@ -1,0 +1,399 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Interface leftovers - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--interface-leftovers-routes-for-what-the-interface-still-holds-the-small-faults-wave-f3-turned-up-and-what-the-check-of-the-code-found"><a class="header" href="#plan--interface-leftovers-routes-for-what-the-interface-still-holds-the-small-faults-wave-f3-turned-up-and-what-the-check-of-the-code-found">Plan — Interface leftovers: routes for what the interface still holds, the small faults wave f3 turned up, and what the check of the code found</a></h1>
+<p><strong>Status:</strong> Active. WS3 is done, WS1 and WS2 are under way, and WS4 hasn’t started.</p>
+<!--
+Status lifecycle:
+  Proposed → Active → Implemented (YYYY-MM-DD)
+  (also: Deferred; Withdrawn (YYYY-MM-DD) if dropped)
+The first word must be one of these; doctool.py lint checks it.
+Update in place; don't stack past states.
+When Implemented or Withdrawn, move this file to docs/plans/archive/ with
+  uv run docs/scripts/doctool.py archive docs/plans/<this-file>.md
+so links to and from it are repointed.
+-->
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>Give the interface, from the API, the last rules, numbers and words it still keeps copies of, clear the small faults that wave f3 of the interface work turned up, and settle each place where the code was found to differ from a decision or from what a page says. Each item below is also a row under Implementation status in the area doc it belongs to.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>Wave f3 is on <code>main</code> and live. It landed on 2026-11-29 and changed no backend code.</li>
+<li>The area docs under <a href="../architecture/README.html"><code>architecture/</code></a> describe what the code does today for each item.</li>
+</ul>
+<h2 id="where-things-stand-2026-12-18"><a class="header" href="#where-things-stand-2026-12-18">Where things stand (2026-12-18)</a></h2>
+<ul>
+<li>WS1 Routes for what the interface still holds: in progress. The first three items are done. The fourth is struck: its route is served, and the owner answered on 2026-12-15 that the card stays as built. The fifth, sixth and seventh are done, the sixth on the owner’s answer that 0.33 stays. The ninth is part done, with its two numbers served and their copies in the interface to go one deploy later, and the tenth and the twelfth are done. Not done: the eighth, the notebook note, which was built, failed its review and waits on a choice of direction, and the eleventh, the evidence forms’ rules, which waits on a choice.</li>
+<li>WS2 Small faults in the interface: in progress. Every fault found by 2026-12-10 but one is fixed and on <code>main</code>: pull request 39 landed the last three on 2026-12-15 as <code>776e765</code>. Reviews of that work found five more, fixed on 2026-12-15. Left: a phone shows no height, and a view with no one-metre LIDAR stays black for some seconds with no notice, which needs a choice first.</li>
+<li>WS3 The LERC abort, reported upstream: done on 2026-12-06. It was already reported and fixed upstream, so nothing was filed.</li>
+<li>WS4 What the check of the code found: not started. The area docs were written from the code on 2026-11-30, and every decision was checked against it. Each item in WS4 was read in the code by an author and again by a reviewer.</li>
+<li>Three choices wait for the owner: the notebook note’s direction, whether the hourly jobs run the backfill of public titles, and uploads on more evidence forms. They are under “Choices for the owner”.</li>
+</ul>
+<h2 id="choices-for-the-owner"><a class="header" href="#choices-for-the-owner">Choices for the owner</a></h2>
+<p>Wave f3 changed three things the owner may want a say in. Each stays as it is until the owner says otherwise.</p>
+<ul>
+<li><strong>Where a ban is given.</strong> A reported person’s card in the report queue and each “Could be trusted” card used to carry a Ban button, offered by a rule of the interface’s own. They now link to the member lookup, where the server says what may be done. That is one more press for a moderator handling a report. Putting the button back is the fourth item of WS1.</li>
+<li><strong>“Compare two layers” opens on the 2016 satellite view.</strong> The second pane takes the first view of another group (<code>map/store.ts</code>). On the live site that has been the satellite view since the layer was added.</li>
+<li><strong>A refused tile’s notice has no “Try again” of its own.</strong> The notice says why terrain is blank. The layer’s own toast offers “Try again” when the layer goes on failing, as for every layer. Both can be on screen at once.</li>
+</ul>
+<p>WS1’s routes, and the reviews of the guard that followed, left nine more. Each was built the cautious way. The owner answered seven of them on 2026-12-15, on pull requests 44 and 45 and to the session, and each answer is at the end of its item. One of the seven, the notebook note, is open again since its review. Two have no answer yet: the stored public title, and uploads on more evidence forms.</p>
+<ul>
+<li><strong>How much a step’s cause may say.</strong> A step on a finding’s ladder caused by a moderator’s hide or show, a ban or its lifting, a change of role, or a second look taken back is served with the one cause <code>counts_changed</code>, “What counts towards it changed.”, to every reader. The row stores whether it was a look taken back or an act of moderation. Serving more would tell a reader that a moderator acted, or that someone changed their mind. Answered on 2026-12-15: it stays as built.</li>
+<li><strong>A banned person’s steps.</strong> A finding’s page leaves out a step whose actor is banned, as the feed does and as the page did when it read the feed. The step after it then starts from a tier the one before didn’t reach, which marks a step left out, as the feed always has. Showing a banned actor’s rows as nobody’s, on the page and in the feed alike, would close that. The author of the routes recommends it. Answered on 2026-12-15: it stays as built. The owner left the choice to the session, and the gap it marks is one the feed has always had.</li>
+<li><strong>The Ban button on a reported person’s card.</strong> Each report on a person now carries <code>person_actions</code>, so the card could offer Ban by the server’s rule. The card doesn’t read them yet. The author recommends putting the button back. Answered on 2026-12-15: the card stays as built, with its link to the member lookup. The owner left the choice to the session, and the link costs a moderator one more press. <code>person_actions</code> is still served, and nothing reads it.</li>
+<li><strong>The disputed share: 0.33 or a third.</strong> The guide writes “33%” beside “67%”. A third would read better, and would change the engine: <code>services/confidence.py</code>, note 9, keeps an exact one-to-two split disputed because 0.33 lies below a third. The author recommends keeping 0.33. Answered on 2026-12-15: 0.33 stays.</li>
+<li><strong>Numbers the server doesn’t hold.</strong> The owner took the recommendations on 2026-12-15, and they are built as of that day. <code>/meta</code> gives <code>app.source_url</code> from the setting <code>FIELDCLUB_SOURCE_URL</code>, and <code>draws_as_line</code> on each feature class from <code>vocab.py</code>, and the interface reads both as optional, its own <code>SOURCE_URL</code> and <code>LINEAR_CLASSES</code> left as the fallback for an older server. Every live source asked for an area already names its <code>min_zoom</code> in the catalogue, so nothing needed serving: the interface’s default of 13 is gone, and a source that names none isn’t asked. <code>limits.records</code> serves the zoom of single records (12) and the 1,000 m precision of a square. Left: removing the interface’s copies of those two numbers, and <code>SOURCE_URL</code> as a fallback and <code>LINEAR_CLASSES</code>, in the deploy after the one that serves them.</li>
+<li><strong>A notebook note whose markup joins a grid reference.</strong> Not on <code>main</code>. On 2026-12-15 the owner left the choice to the session, which chose that the server refuse such a note when it is saved. It was built that way that day, with the server’s reading of a note made a port of the interface’s, and is kept on the branch <code>notes-joins</code>. A review then showed the rule doesn’t hold. The two readings agreed on some 600,000 generated notes, but the interface puts more on the page than the words the check reads: a link’s address as the browser tidies it, the hidden words after a link, and an item’s name cut at 60 characters. Each can form a position the check never saw, and closing each means two programs agreeing on more, for good. So the direction is open, and it goes to the owner before anything more is built, because the first way changes what the guard hides in every text, not only in notes. The guard itself (<code>services/text_positions.py</code>) could recognise a position written with emphasis marks, escapes, brackets or a line break between its parts, and hide it like any other, with no second reading of a note: the session recommends this. The server could send a note already read, and check everything it sends. Or markup could be left to moderation, as a position spelt out in words is. The review also found a fault in the guard older than this work: hiding one position could uncover another written against it. That is fixed on its own, and the fix’s own reviews found two more that are fixed with it: characters that show as nothing or as a blank, and a number written beside a pair of coordinates. They also add a fact to this choice. A title may hold a line break when it is sent through the API, and a title is shown on one line, so <code>SU 123</code> and <code>456</code> split that way read whole to someone who is signed out. A lone carriage return and Unicode’s line and paragraph separators aren’t read through either. See <a href="../architecture/sensitivity.html#constraints">Sensitivity</a>.</li>
+<li><strong>A stored public title after the rules change.</strong> A finding’s <code>title_public</code> is set when the finding is saved, so a release that changes what counts as a position is followed by a backfill run by hand, as the runbook says. Two things would make that sturdier, and neither is built. The hourly jobs could run the backfill, which bounds a stale title to an hour whatever anyone forgets, for the cost of reading every title each hour: the session recommends this. And the command, <code>python -m fieldclub.services.shapes backfill</code>, now runs three services’ backfills from one service’s module, where a <code>fieldclub-jobs backfill</code> would be the usual home.</li>
+<li><strong>A tile that waited too long on another process has no words.</strong> A server answers <code>elevation_busy</code> when it gave up waiting for the lock another process holds while it adds that area to the mirror (<code>terrain/blobs.py</code>). The owner took the recommendation on 2026-12-15, and it is built as of that day: a tile and a profile refused <code>elevation_busy</code> carry the sentence <code>elevation_unavailable</code> has, from the same constant. See <a href="../architecture/terrain.html#refusals">Terrain</a>.</li>
+<li><strong>Uploads on more evidence forms.</strong> Not built, and it holds up the eleventh item of WS1. The server takes an uploaded image with an aerial photo, a historic map and a site visit, and only the ground-photo form offers one. A ground photo is nearly always the person’s own. An aerial photo or a historic map is nearly always someone else’s: a view saved from a satellite service, a scan of a published map. Offering those uploads invites images the site may have no right to show, and the approval queue would be where each is judged. Whether to offer them, and with what words about rights, is the owner’s choice: the reading of the risk here is the session’s own, not advice. The rest of the item needs no ruling and isn’t started: <code>/meta</code> describing what each kind needs, the forms asking no more than the server does, and an HER entry or designation that links a stored record.</li>
+</ul>
+<p>Two costs were accepted without asking. Each lasts the minutes of a rolling deploy, while an older server answers the new interface. A finding’s page doesn’t draw its Moderation section, because the older answer doesn’t say whether the moderator may hide or show. A role is named by the server’s id for it, so an archaeologist shows as “expert”, because the older answer carries no names for roles.</p>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws1--routes-for-what-the-interface-still-holds"><a class="header" href="#ws1--routes-for-what-the-interface-still-holds">WS1 — Routes for what the interface still holds</a></h3>
+<p><strong>Status:</strong> Active. About a day.</p>
+<p>The interface decides or words each of these itself because no route gives it. They are in rough order of worth.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><strong>Done.</strong> <strong>A finding’s steps on the ladder, with the finding.</strong> A finding’s page now lists its <code>steps</code>, each with its cause and no name, and <code>/meta</code>’s <code>step_causes</code> gives the words, so the timeline no longer asks <code>GET /activity</code> and a step with no item says why it happened. See <a href="../architecture/evidence-and-discussion.html">Evidence and discussion</a>.</li>
+<li><strong>Done.</strong> <strong>Why an action isn’t allowed, in the server’s words.</strong> Each of a person’s <code>actions</code> on <code>GET /mod/users/{handle}</code> now carries the route’s <code>message</code>, and the interface shows it in place of its own sentences. <code>not_eligible</code>’s message gives the points the person has. See <a href="../architecture/moderation.html">Moderation</a>.</li>
+<li><strong>Done.</strong> <strong>What a moderator may do to a finding.</strong> A finding’s <code>actions</code> now carry <code>hide</code> and <code>show</code>, and <code>FindingModeration.tsx</code> shows itself and offers levels by them and by <code>raise_level</code> and <code>lower_level</code>. <code>HideButton.tsx</code> on comments and evidence still decides by a rule of its own: their <code>actions</code> say nothing about hiding. See <a href="../architecture/moderation.html">Moderation</a>.</li>
+<li><strong>Struck, on the owner’s answer.</strong> <strong>The report queue’s people.</strong> Each report on a person carries <code>person_actions</code>, as <code>GET /mod/users/{handle}</code> gives <code>actions</code>. The card doesn’t read them, and the owner answered on 2026-12-15 that it stays as built, with its link to the member lookup. The answer is under “Choices for the owner”.</li>
+<li><strong>Done.</strong> <strong><code>who_sees</code> for the protected level as one sentence</strong>, with the rule about downloads in <code>downloads</code>, a field of its own that the interface reads as optional. The marking form shows <code>who_sees</code> alone. See <a href="../architecture/sensitivity.html">Location sensitivity</a>.</li>
+<li><strong>Done.</strong> <strong>Ladder numbers as exact fractions.</strong> <code>ladder.weights</code> now gives every role’s weight, and the guide names moderators and admins beside trusted members. The disputed share stays 0.33, so the guide writes “33%” beside “67%”: the owner answered on 2026-12-15 that it stays. Making it a third would change the engine: the comparisons that keep an exact one-to-two split disputed rather than ruled out (<code>services/confidence.py</code>, note 9) rest on 0.33 lying below a third. See <a href="../architecture/confidence.html">Confidence and second looks</a>.</li>
+<li><strong>Done.</strong> <strong>Elevation words.</strong> <code>GET /geo/point</code> gives <code>elevation_note</code>, a sentence for each <code>elevation_status</code>, and a new status, <code>not_fetched</code>, tells a server that adds nothing to its mirror from one whose fetch failed. The status bar shows the note, and its own copy has gone. Each terrain refusal, tile and profile alike, carries <code>error.note</code>, the route’s own sentence, and the map’s notice and the profile panel show it with no copy of their own. See <a href="../architecture/terrain.html">Terrain</a>.</li>
+<li><strong>Built, and not landed.</strong> <strong>A notebook note that joins figures into a grid reference.</strong> Markup such as <code>SU 123**456**</code> makes a reference the text as typed doesn’t hold. The printable report shows such a note as plain text (<code>services/notes_markdown.py</code>), and the interface’s renderer can’t know to. Nothing checks a note for positions when it is saved: the guard hides positions when the note is read, and only in the text as typed. A refusal at save was built on 2026-12-15 and failed its review, so it is kept on the branch <code>notes-joins</code> and waits on a choice of direction: see the choices above.</li>
+<li><strong>Part done.</strong> <strong>Numbers and lists with no route.</strong> <code>/meta</code>’s new <code>limits</code> serves a profile’s caps (<code>limits.profile</code>), the scan limits (<code>limits.scan</code>), the longest search (<code>limits.records</code>) and the points for trusted (<code>limits.moderation</code>). Each is optional to the interface, which says in its own code what it does without it. Since 2026-12-15 <code>/meta</code> also gives the repository’s address (<code>app.source_url</code>), the classes that invite a line (<code>draws_as_line</code>), and in <code>limits.records</code> the zoom from which records are drawn one by one and the 1,000 m precision of a square (<code>records.SQUARE_PRECISION_M</code>). The interface reads the first two. A live source’s lowest zoom needed no route: the catalogue names it for every source asked for an area, and the interface’s default is gone. Still held by the interface, each to be removed in the deploy after the one that serves it: <code>SOURCE_URL</code> as a fallback, <code>LINEAR_CLASSES</code>, and <code>RECORD_FEATURES_FROM_ZOOM</code> and <code>SQUARE_PRECISION_M</code>, which the style needs at build time. Also still held: which parts of moderation a role opens (the server holds sets of roles, and the shape to serve is a choice); and the word “fifty” in the note above a member’s own points (<code>people/ProfilePanel.tsx</code> doesn’t read <code>limits.moderation</code> yet).</li>
+<li><strong>Done.</strong> <strong>Words with no route.</strong> The names of roles, with each one’s sentence, are <code>/meta</code>’s <code>vocab.roles</code>, from <code>vocab.ROLES</code>, in the words the interface showed (the server’s own descriptions were different and unused, and now say the same). The kinds of activity are <code>vocab.activity_groups</code>: the feed’s filter reads the groups and their names, and the interface’s own table of them is gone. The names of moderation actions, of what they act on (three forms, for a heading, a sentence and a button) and of how a resolved report ended are <code>vocab.moderation_actions</code>, <code>moderation_targets</code> and <code>report_outcomes</code>, read by the moderation log, the queue, the report and hide buttons. The server held no words for them, so nobody was sent different ones. The words for a stance, an outcome and a kind of credit are <code>vocab.stances</code>, <code>outcomes</code> and <code>credit_kinds</code>; the server held none. The reason given with each award of points is <code>vocab.point_reasons</code>, in the words the interface showed; <code>point_reasons</code> gives each reason twice, to the member and about them to a moderator, and a moderator’s list of members still joins the steps a member’s finding reached in a sentence of its own (“Their finding reached …”), which is the interface’s. The kinds of helper in Help wanted, with each one’s name and line, are <code>vocab.help_kinds</code>; the interface keeps the icons and which step codes are a kind of their own. What each said before is now only a fallback for an older server, which is <code>/meta</code>’s other words for the work. One vocabulary this item didn’t list is still the interface’s: the name and hint of each way a record relates to a finding (<code>RELATION_WORDS</code>).</li>
+<li><strong>The evidence forms’ rules.</strong> <code>finding/evidenceForms.ts</code> holds its own copy of what each kind of evidence needs, and asks for more than the server requires. The aerial-photo form demands a link and offers no upload, though the server takes either. See <a href="../architecture/evidence-and-discussion.html">Evidence and discussion</a>.</li>
+<li><strong>Done.</strong> <strong>The age bands on the welcome sheet.</strong> The sheet offers the bands <code>auth.age_bands</code> gives, after “Under” the minimum age, and its hint says that minimum. See <a href="../architecture/accounts.html">Accounts and drafts</a>.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each item is served by a route and read by the interface, or is struck from this list with the reason.</li>
+<li>The interface’s copy of each served item is gone, and <code>pnpm gen:api</code> has been run.</li>
+</ul>
+<h3 id="ws2--small-faults-in-the-interface"><a class="header" href="#ws2--small-faults-in-the-interface">WS2 — Small faults in the interface</a></h3>
+<p><strong>Status:</strong> Active. Two faults are left: the height on a phone, and a black view with no notice while coverage is asked for, which needs a choice first. A profile on a server without the supply’s login waits on the route’s note. Hours.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Dates are formatted in local time on a record’s page and in investigations, and in UTC on a finding’s page. West of Greenwich a date with no time can show a day early. One rule for all three. See <a href="../architecture/interface.html">The interface</a>. Done on 2026-12-05: every day shown is the day in Britain (<code>ui/dates.ts</code>).</li>
+<li>With every terrain tile in view refused and the street overlay off, the map is black apart from the notice. The default layers include the streets. See <a href="../architecture/map.html">The map</a>. Done on 2026-12-10: while the notice says the terrain is blank and staying so and the street map is off, it offers “Show the streets”. A view with no one-metre LIDAR anywhere in it counts as blank. The owner chose that over turning the streets on without asking, and over always drawing a map under the terrain.</li>
+<li>A backend without the elevation supply’s login answers each 1 m tile the mirror lacks <code>elevation_preparing</code> on the first request each minute and <code>elevation_credentials_missing</code> after it, so a contributor’s clone draws no terrain. See <a href="../architecture/terrain.html">Terrain</a>. Done on 2026-12-05: such a tile is answered <code>elevation_credentials_missing</code> at once and nothing is started. What a clone fetches is unchanged.</li>
+<li>The terrain notice watches the main pane only. A refused tile in the comparison pane gets the layer’s toast and no reason. Done on 2026-12-05: the notice watches both panes.</li>
+<li>The reason a height is approximate is a tooltip and hidden text for a screen reader. A sighted person using a keyboard or a tablet doesn’t meet it. Done on 2026-12-05: an approximate height is a button that shows why. A phone still shows no height.</li>
+<li>The compact status bar a phone gets shows no height, so a phone has neither the height nor the reason it is approximate. See <a href="../architecture/map.html">The map</a>.</li>
+<li>The guide has no notes for the two hillshade layers other publishers serve, <code>ea_hillshade</code> and <code>nls_hillshade</code>. Done on 2026-12-05: each has two sentences from <code>docs/sources/</code>, and no picture.</li>
+<li><code>finding/NextSteps.tsx</code> shows a step code <code>/meta</code> doesn’t name by its prompt, with no button. It could use the step’s label. Done on 2026-12-10 another way, which the owner chose. A step in an assessment carries no label to use, and a page meets such a step only when it was opened before the deploy that added it. The page asks for <code>/meta</code> once more, past the browser’s cache, and the step’s buttons come from that copy. A link from help wanted to the step waits for the answer, ten seconds at most. The copy the page started with is left as it is, because the map is built from it and a changed one would build the map again.</li>
+<li>A map notice takes the pointer. <code>.fc-stage__notice</code> sets <code>pointer-events: none</code> in <code>layers.css</code>, and <code>.fc-stage &gt; *</code> in <code>shell.css</code>, loaded after it, sets it back to <code>auto</code>, so a drag that starts on a notice doesn’t move the map. Found on 2026-12-10 while the button above was built. See <a href="../architecture/map.html">The map</a>. Done on 2026-12-10: a more specific rule lets the pointer through to the map, and the button takes its own presses.</li>
+<li>The shots spec for investigations, “the lists”, failed once with two “Accept” buttons and passed in the runs either side. The cause isn’t known. The in-memory stand-in isn’t shared: each page gets a new one. The shots configuration runs a file’s tests one at a time, on two workers. CI doesn’t run shots. See <a href="../architecture/testing.html">Testing</a>. Done on 2026-12-05: the list kept the last tab’s investigations as placeholder data while Invitations loaded, so the person’s own two showed with Accept beside each. A list now keeps only its own.</li>
+<li>Form screenshots scroll 4 to 16 pixels differently from run to run, so they can’t be compared exactly. Done on 2026-12-05: the page’s own smooth scroll on opening a form raced the spec’s. The shots now ask for reduced motion and scroll after the page has, and three runs differ by at most one level of grey in a pixel.</li>
+<li><code>FindingPanel.test.tsx</code>, “opens the form again as it was, with the server’s reason, when evidence is refused”, failed in CI on 2026-11-14 and 2026-12-15 with no toast, and passed in the runs either side. Opening an evidence form gives its heading focus a frame later, and jsdom’s frames come from a timer whose phase an earlier frame set. When the frame came after <code>user.type</code>’s click on the field and before its first key, every key went to the heading and the empty form was refused before it was sent. See <a href="../architecture/testing.html">Testing</a>. Done on 2026-12-15: the tests wait for the heading to have focus before they type (<code>test/evidenceForm.ts</code>), and the test set-up cancels any frame a test leaves pending, which could take focus in the next test.</li>
+<li>With two panes compared, a refusal with no note in the main pane hid one with a note in the comparison pane, so the terrain notice said nothing. See <a href="../architecture/map.html">The map</a>. Done on 2026-12-15: <code>shownRefusal</code> takes a refusal with a note before one without.</li>
+<li>A height profile refused with <code>elevation_credentials_missing</code> shows the error’s message, which is written for a developer and names the <code>DEFRA_SFTP_*</code> settings, and offers “Try again”, which can’t help. See <a href="../architecture/map.html">The map</a>. Done in the interface on 2026-12-15: the panel shows a refusal’s <code>note</code> when it has one and offers no “Try again” for a supply that isn’t set up. The profile route has no note for this code (<code>PROFILE_NOTES</code> in <code>terrain/refusals.py</code>), so until it has one the panel still shows the message.</li>
+<li>Words that fell behind the code: what <code>onTileRefused</code> listeners are told, the terrain notice’s comments on what it speaks by, the activity doc’s claim that the event stream is the one <code>async</code> endpoint, and the stream limits production sets. Done on 2026-12-15: <code>map.md</code>, <code>activity.md</code>, <code>MapNotices.tsx</code> and <code>terrainLoading.ts</code> say what the code does.</li>
+<li><code>pnpm lint</code> gave one note, <code>noUselessFragments</code>, in <code>map/StatusBar.tsx</code>. Done on 2026-12-15: the fragment is gone.</li>
+<li>With the street map off, a view with no one-metre LIDAR stayed black with no notice for about six seconds, until the answer about coverage arrived. Seen on a preview on 2026-12-15. The notice says a view has no data only once the coverage summary is ready, and “Show the streets” comes with those words. See <a href="../architecture/map.html">The map</a>. Not started: what to show before the server has said whether there is data is a choice, such as a notice that coverage is being checked or the streets drawn under the terrain until it is known.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each fault is fixed with a test that fails without the fix, or is struck from this list with the reason.</li>
+</ul>
+<h3 id="ws3--the-lerc-abort-reported-upstream"><a class="header" href="#ws3--the-lerc-abort-reported-upstream">WS3 — The LERC abort, reported upstream</a></h3>
+<p><strong>Status:</strong> Done on 2026-12-06. Nothing was filed, because the search found the fault already reported and fixed: <a href="https://github.com/geopandas/pyogrio/issues/705">geopandas/pyogrio#705</a>, fixed by <a href="https://github.com/geopandas/pyogrio/pull/706">#706</a>. No release carries the fix yet, so the workaround stays, and the comment beside it links both.</p>
+<p>The fault was reduced to a few lines that use only <code>pyogrio</code>, <code>rasterio</code> and <code>numpy</code>: with pyogrio 0.13.0 imported before rasterio 1.5.2, writing a LERC-compressed file aborts on macOS on Apple Silicon. It didn’t abort on Linux on arm64. <a href="../architecture/ingest.html">Ingest, the refresh and jobs</a> says what was found of the cause.</p>
+<p>A process aborts in LERC when <code>pyogrio</code>’s GDAL loads before <code>rasterio</code>’s. <code>ingest/adapters/ogr.py</code> works round it, and <code>tests/ingest/adapters/test_ogr.py</code> reproduces it. See <a href="../architecture/ingest.html">Ingest, the refresh and jobs</a>.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The fault reduced to a few lines that use none of this project’s code.</li>
+<li>A report to the project at fault, with those lines, after a search for an existing report.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The report is filed and linked from the comment beside the workaround.</li>
+</ul>
+<h3 id="ws4--what-the-check-of-the-code-found"><a class="header" href="#ws4--what-the-check-of-the-code-found">WS4 — What the check of the code found</a></h3>
+<p><strong>Status:</strong> Not started. Each item needs a ruling first: change the code, or change the decision or the words.</p>
+<p>The area docs were written from the code on 2026-11-30, and every decision record was checked against it point by point. These are the places where the code differs from a decision, or does something a reader of the page wouldn’t expect. Each area doc states what the code does today.</p>
+<p><strong>Where the code differs from a decision:</strong></p>
+<ul>
+<li><strong>Decision 0018, points 6 and 10.</strong> The Terraform, <code>bootstrap.sh</code> and <code>add-defra-secrets.sh</code> are still in the repository, and the Google project <code>fieldclub-uk</code> still runs, held back. WS8 of <a href="v1-england.html"><code>v1-england.md</code></a> takes it down. See <a href="../architecture/layout-and-conventions.html">Layout and conventions</a>.</li>
+<li><strong>Decision 0003, point 5.</strong> An archaeologist finder’s own “same as” link to a record makes their finding <code>known</code> with nobody else’s input, and pays them the point. See <a href="../architecture/confidence.html">Confidence and second looks</a>.</li>
+<li><strong>Decision 0007.</strong> Some live sources are withheld from the interface, the Archaeology Data Service catalogue and Know Your Place among them. No route fills in the context links built from a record’s own id, Heritage Gateway’s and the Portable Antiquities Scheme’s among them. See <a href="../architecture/records.html">Records and search</a>.</li>
+<li><strong>Decision 0027, point 2.</strong> With <code>FIELDCLUB_TERRAIN_API_FETCH</code> off, the API still runs its background fetcher. The first request each minute for a tile the mirror lacks is answered <code>elevation_preparing</code>, and only the later ones <code>elevation_unavailable</code>. The live mirror is complete, so no visitor meets this today. The setting’s description in <code>config.py</code> and <code>infra/README.md</code> says what the decision intended. See <a href="../architecture/terrain.html">Terrain</a>.</li>
+<li><strong>Decision 0039, point 5.</strong> Followers hear of an accepted suggestion only when it extends the line, as for a keeper’s own change. See <a href="../architecture/findings.html">Findings</a>.</li>
+<li><strong>Decision 0049, point 4.</strong> Per-survey provenance is the decision’s aim and isn’t built: a tile carries only the years its surveys were flown, and no layer says which survey a height came from. See <a href="../architecture/terrain.html">Terrain</a>.</li>
+</ul>
+<p><strong>Where the privacy guard has a gap:</strong></p>
+<ul>
+<li><strong>A notebook note’s markup can join a grid reference</strong>, the eighth item of WS1.</li>
+<li><strong>The notebook’s notice to a reader who sees only the square.</strong> <code>GENERALISED_NOTICE</code> tells every reader who sees it to leave each <code>[position hidden]</code> in place when editing, a merge that isn’t built, even one who can’t edit. It shows only when an item’s own finding is obscured, and not when the guard holds something back because it lies near one. See <a href="../architecture/sensitivity.html">Location sensitivity</a>.</li>
+<li><strong>Some routes name no leak test.</strong> The route table in <code>backend/tests/test_routes.py</code> holds each route that returns a place to a test that tries to leak a protected line through it. The <code>GET</code>, <code>POST</code> and <code>PATCH</code> routes on investigations, <code>/mod/reports</code> and <code>/mod/actions</code> name none, though other tests cover the investigation guard.</li>
+</ul>
+<p><strong>Where the code does something a reader wouldn’t expect:</strong></p>
+<ul>
+<li><strong>A withdrawn finding can still be changed.</strong> <code>PATCH /findings/{id}</code> doesn’t check the state, so its keeper can edit and reshape it. Evidence on it can be removed, and its keeping can be offered though never taken. Answers, votes, new evidence, mentions and suggestions are all refused with <code>finding_withdrawn</code>.</li>
+<li><strong>The withdraw dialog says the finding “stays on the map”.</strong> A withdrawn finding keeps its page and is left off the map and every list but an investigation’s. The withdraw route’s description in <code>api/findings.py</code> says the finding stays visible, and the edit route’s says the finder corrects it, where the keeper does. Both reach the OpenAPI document.</li>
+<li><strong>A withdrawal’s notification is never seen.</strong> Followers are written a <code>state_changed</code> notification that is never listed, counted or sent live. See <a href="../architecture/activity.html">Activity, notifications and live events</a>.</li>
+<li><strong>A banned person’s step leaves the timeline.</strong> A ladder step whose actor is later banned drops out of the feed, and so out of the finding’s timeline, while the vote that caused it still counts.</li>
+<li><strong>A browser with no <code>EventSource</code> is told the feed is checked every minute.</strong> Nothing checks it.</li>
+<li><strong>A report on the reporter’s own work is accepted.</strong> Only the button hides itself. See <a href="../architecture/moderation.html">Moderation</a>.</li>
+<li><strong>An investigation’s item for a finding that is hidden, withdrawn or gone.</strong> The API sends the item’s own title and note with positions removed, and the printable report prints the title. The page shows neither. See <a href="../architecture/investigations.html">Investigations and scanning</a>.</li>
+<li><strong>A GeoJSON download of records gives a GB1900 record no <code>url</code>.</strong> The download uses the stored address, which those records don’t have, where a record’s page builds one. See <a href="../architecture/records.html">Records and search</a>.</li>
+<li><strong>Lifting a ban clears an offer the keeper made before the ban</strong>, along with any made meanwhile.</li>
+<li><strong><code>notifications.kind</code> has no database check</strong>, though <code>activity.kind</code> has one. See <a href="../architecture/data-model.html">Data model</a>.</li>
+<li><strong>Going over the rate limit on a provider sign-in answers a raw JSON 429</strong>, where every other failure of a sign-in sends the browser back with a message. On the callback it also leaves the flow’s cookie in place. See <a href="../architecture/accounts.html">Accounts and drafts</a>.</li>
+</ul>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A ruling on each item, recorded where it belongs: a new decision record that supersedes the old point, or a fix with a test that fails without it.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>No decision is Accepted (partial) for a reason listed here.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Every item of WS1 and WS2 is done or struck with its reason.</li>
+<li><input disabled="" type="checkbox"> The owner has answered each choice that waits for an answer under “Choices for the owner”, and the answer is in the area doc it changes. Three wait as of 2026-12-18. The first three there, from wave f3, stay as they are unless the owner says otherwise.</li>
+<li><input disabled="" type="checkbox" checked=""> The LERC abort is reported upstream.</li>
+<li><input disabled="" type="checkbox"> Each area doc’s Implementation status no longer lists an item this plan closed.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="v1-england.html"><code>v1-england.md</code></a>: WS7, the interface work this plan follows.</li>
+<li><a href="../architecture/README.html"><code>architecture/README.md</code></a>: the area docs.</li>
+<li><a href="archive/decisions-to-write.html"><code>archive/decisions-to-write.md</code></a>: the finished plan that listed the reasons the build contract held. Decision 0047 holds them now.</li>
+<li><a href="https://github.com/libgeos/geos/issues/1604">libgeos/geos#1604</a>: the earlier upstream report, fixed by pull request 1607. The project’s guards against it stay.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/faster-backend-tests-in-ci.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/issue-agent.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/faster-backend-tests-in-ci.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/issue-agent.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

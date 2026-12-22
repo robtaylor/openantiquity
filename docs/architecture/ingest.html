@@ -1,0 +1,547 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Ingest, the refresh and jobs - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="ingest-the-refresh-and-jobs"><a class="header" href="#ingest-the-refresh-and-jobs">Ingest, the refresh and jobs</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>Ingest copies outside datasets into OpenAntiquity’s database. A connector feeds the record index (<code>records</code>), and a reference loader feeds the gazetteer (<code>places</code>) or the nation and county boundaries (<code>admin_areas</code>). Shared adapters do the reading, a runner does the storing, the nightly refresh decides what is due, and <code>fieldclub-jobs</code> is what a scheduler starts. The code is <code>backend/src/fieldclub/ingest/</code>, <code>backend/src/fieldclub/jobs/</code> and <code>backend/src/fieldclub/services/refresh.py</code>. <code>ingest/</code> holds the base, the runner, the registry, the errors, the CLI and the <code>adapters/</code>, <code>connectors/</code> and <code>reference/</code> folders. What the record index means, and how records are searched, tiled and shown, is <a href="records.html">Records</a>. The tables are <a href="data-model.html">Data model</a>. The hosting of the jobs, the volume and the hourly machine is <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>. Every source’s licence and attribution is catalogued in <a href="../sources/README.html"><code>docs/sources/</code></a>. Only sources whose licence allows a copy are stored (<a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>).</p>
+<h2 id="connectors"><a class="header" href="#connectors">Connectors</a></h2>
+<p>A connector subclasses <code>ingest.base.Connector</code>, declares its <code>sources</code> row as a <code>SourceInfo</code>, and implements <code>fetch(*, bbox=None, limit=None) -&gt; Iterator[RecordIn]</code>. It holds no credentials and never touches the database. <code>bbox</code> and <code>limit</code> are hints, and the runner enforces both. <code>ingest/connectors/README.md</code> is the guide to writing one.</p>
+<ul>
+<li><strong><code>SourceInfo</code></strong> requires a key of lower-case words joined by hyphens, a name, publisher, licence, attribution, category, access and reuse class, asserted in <code>__post_init__</code>. <code>reuse</code> is <code>open</code>, <code>share_alike</code>, <code>non_commercial</code> or <code>link_only</code> and has no default (<a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004</a>). <code>enabled</code> defaults to true. The licence label and credit line shown to a visitor come from <code>fieldclub.credits</code> by key when the class doesn’t give them. <code>[year]</code> and <code>[date]</code> in the attribution and credit are filled in when the row is stored (<code>fill_attribution</code>), from the date the data was obtained.</li>
+<li><strong><code>RecordIn</code></strong> is one record: <code>external_id</code>, <code>name</code>, <code>geom</code>, and optionally <code>category</code>, <code>summary</code>, <code>record_type</code>, <code>monument_types</code>, <code>periods</code> (<code>vocab.Period</code> values), <code>precision_m</code>, <code>url</code>, <code>raw</code> and <code>source_updated_at</code>. <code>geom</code> is a shapely geometry in WGS84, longitude first.</li>
+<li><strong><code>bounds</code></strong> is the box every record must fall in. It is <code>BRITISH_ISLES</code>, <code>(-11.5, 49.0, 2.5, 61.5)</code>, unless a class overrides it.</li>
+<li><strong><code>is_configured()</code></strong> returns false when a setting the source needs is missing. The runner then skips it. Only <code>wikimedia-wikidata-heritage-items</code> overrides it: it needs <code>FIELDCLUB_CONTACT</code> or <code>FIELDCLUB_USER_AGENT</code>, because Wikimedia asks for a contact in the <code>User-Agent</code>. Loaders have the same method, and none overrides it.</li>
+<li><strong><code>obtained_at</code></strong>, set by <code>fetch()</code>, is when the data was obtained upstream, such as a kept download’s fetch time. The runner dates the attribution from it.</li>
+</ul>
+<p><code>ingest.base.in_britain_and_ireland(lon, lat)</code> and <code>geometry_in_britain_and_ireland(geom)</code> are the coarse test the research connectors use to leave out the Continent, which the runner’s <code>BRITISH_ISLES</code> box still holds. They test against <code>ISLES_BOX</code> minus a rough outline of the French and Belgian coast from Cherbourg to Dunkirk.</p>
+<p><code>ingest/registry.py</code> holds the connectors. <code>@register</code> adds a class under its source key and asserts that no two classes claim one key. <code>discover()</code> imports every module under <code>ingest/connectors/</code>, so adding a file adds a source. <code>get(key)</code> raises <code>UnknownConnectorError</code> (<code>unknown_connector</code>), and <code>all_connectors()</code> lists them in key order.</p>
+<h3 id="a-record-is-a-thing"><a class="header" href="#a-record-is-a-thing">A record is a thing</a></h3>
+<p>Where a source publishes several features for one thing, its connector joins them into one record.</p>
+<ul>
+<li><code>york-her-monuments</code> reads three layers of York’s <code>LV_LeisureCulture</code> map service, points, lines and areas, 9,662 features, and stores one record per <code>MonUID</code> with every part as one geometry. That is about 5,200 records. A partial run by area finds the monuments in the box, then reads all their parts.</li>
+<li><code>ne-historic-parklands-undesignated</code> joins the parts of one park into a MultiPolygon. Parts of the same name and HER more than <code>MAX_GAP_M</code> (2,000 m) apart, or marked distinct in a comment, stay separate parks.</li>
+</ul>
+<p>When a source has no identifier of its own, the connector builds one from the fields that name the thing and raises <code>UpstreamFormatError</code> when two features give the same one, as <code>hull-beresford-lost-villages</code> does with a hash of name and grid reference. The lost villages are placed from their grid references, and the layer’s own geometry is used only when the reference doesn’t parse.</p>
+<p><code>FeatureKeys</code> (<code>adapters/common.py</code>) gives stable keys to a layer with no identifier: a hash of the fields that name the feature and its shape. The shape is the reader’s native one, in the source’s own coordinates to one decimal place, which is a tenth of a metre on the British grid. When the reader has no native shape it is the WGS84 one to seven decimal places. A native shape means a change of PROJ or datum grid doesn’t renumber every feature. <code>distinct_key</code> tells apart features that share fields and shape but differ in their other attributes, by a hash of those attributes, and returns None for an exact repeat, which the connector skips. The detailed mapping uses it this way.</p>
+<h3 id="the-national-heritage-list-layers"><a class="header" href="#the-national-heritage-list-layers">The National Heritage List layers</a></h3>
+<p>The National Heritage List layers subclass <code>NhleLayer</code> in <code>ingest/connectors/he_nhle_hub.py</code>, which holds the Open Data Hub address, the export address (<code>hub_export_url</code>), the Open Government Licence address, Historic England’s currency statement and the list-entry link. <code>NhleLayer.fetch</code> downloads the layer’s GeoPackage export, checks its fields, its CRS (<code>EPSG:27700</code>) and its geometry type, and raises when two rows share an id. <code>he-conservation-areas</code> is built on <code>NhleLayer</code> with its own licence text and an id hashed from authority, name and designation date.</p>
+<p>Where a layer comes as points and as polygons of the same entries, one is registered disabled, so no designation is found twice. The listed buildings keep their points, and the building preservation notices and certificates of immunity keep their polygons. A disabled layer’s records are stored when it is run by hand and are left out of search, lists and tiles (<a href="records.html">Records</a>).</p>
+<p>Eight more Historic England layers are connectors. Seven are read from ArcGIS FeatureServers: monument extents, project areas, Heritage at Risk 2026, Research Spatial Reports, Turning the Plough 2, the removed designations and the Greater London priority areas. The AIM detailed mapping is read from the Hub’s GeoPackage export of about 4.7 GB. Its FeatureServer’s pages time out near object id 400,000. The project areas are survey coverage, recorded with a type in <code>vocab.COVERAGE_RECORD_TYPES</code>, which nearby results and record suggestions leave out (<a href="records.html">Records</a>).</p>
+<h3 id="what-isnt-a-connector"><a class="header" href="#what-isnt-a-connector">What isn’t a connector</a></h3>
+<p>Some sources aren’t records and have no connector: Natural England’s CRoW access land, the National Historic Landscape Characterisation grid and the Forestry Commission’s woodland opportunity map. They are map layers, catalogued in <a href="../sources/map-layers.html"><code>docs/sources/map-layers.md</code></a>. HER boundaries isn’t a connector either, because <code>records</code> has no category for it. <code>wikimedia-wikidata-heritage-items</code> is a connector that only cross-walks identifiers. It declares <code>enabled=False</code>, so its records stay off the map, tiles and search (<a href="decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.html">Decision 0011</a>).</p>
+<h2 id="every-connector-and-loader"><a class="header" href="#every-connector-and-loader">Every connector and loader</a></h2>
+<p>There are 31 connectors and 3 reference loaders. All 34 have <code>access</code> <code>bulk</code>, so the refresh considers all of them and passes over a disabled one (<a href="#the-refresh">The refresh</a>). “Due after” is the source’s <code>max_age</code>: how old its last completed full run may get before the refresh runs it again. “Kept file” is how long the source’s download is reused by a second run (see <a href="#downloads-and-the-kept-copy">Downloads and the kept copy</a>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source key</th><th>Kind</th><th>Adapter</th><th>Due after</th><th>Kept file</th><th>Enabled</th></tr>
+</thead>
+<tbody>
+<tr><td><code>aarhus-itinere-roman-roads</code></td><td>Connector</td><td><code>download</code>, then <code>files.read_ndjson</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>bern-xronos-radiocarbon</code></td><td>Connector</td><td><code>rest</code>, <code>RestJson.document</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>datacite-ads-dois</code></td><td>Connector</td><td><code>rest</code>, <code>RestJson.items</code> with kept pages</td><td>7 days</td><td>Each page 1 day</td><td>Yes</td></tr>
+<tr><td><code>he-aim-detailed-mapping</code></td><td>Connector</td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td>7 days (<code>MAX_AGE</code>)</td><td>Yes</td></tr>
+<tr><td><code>he-aim-monument-extents</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-aim-project-areas</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-conservation-areas</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-de-designated-sites</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-greater-london-apas</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-heritage-at-risk-2026</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-nhle-building-preservation-notices-points</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>No</td></tr>
+<tr><td><code>he-nhle-building-preservation-notices-polygons</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-certificates-of-immunity-points</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>No</td></tr>
+<tr><td><code>he-nhle-certificates-of-immunity-polygons</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-listed-buildings-points</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-listed-buildings-polygons</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>No</td></tr>
+<tr><td><code>he-nhle-protected-wreck-sites</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-registered-battlefields</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-registered-parks-and-gardens</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-scheduled-monuments</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-nhle-world-heritage-sites</code></td><td>Connector, <code>NhleLayer</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>he-research-spatial-reports</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>he-turning-the-plough-2</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>hull-beresford-lost-villages</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>isaw-pleiades-places</code></td><td>Connector</td><td><code>download</code>, then <code>files.read_csv</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>ne-historic-parklands-undesignated</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>oxford-edinburgh-atlas-of-hillforts</code></td><td>Connector</td><td><code>arcgis</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>portsmouth-gb1900-gazetteer</code></td><td>Connector</td><td><code>download</code>, then <code>files.read_csv</code></td><td>180 days</td><td>180 days</td><td>Yes</td></tr>
+<tr><td><code>ribonline-rib-sites</code></td><td>Connector</td><td><code>rest</code>, <code>RestJson.document</code></td><td>7 days</td><td><code>SAME_DAY</code></td><td>Yes</td></tr>
+<tr><td><code>wikimedia-wikidata-heritage-items</code></td><td>Connector</td><td><code>sparql</code>, rows kept as JSON</td><td>7 days</td><td><code>SAME_DAY</code></td><td>No</td></tr>
+<tr><td><code>york-her-monuments</code></td><td>Connector</td><td><code>arcgis</code>, <code>by_object_id=True</code></td><td>7 days</td><td>None</td><td>Yes</td></tr>
+<tr><td><code>ons-counties-2025</code></td><td>Loader, <code>admin_areas</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>30 days</td><td>30 days</td><td>Yes</td></tr>
+<tr><td><code>ons-countries-2025</code></td><td>Loader, <code>admin_areas</code></td><td><code>download</code>, then <code>files.read_vector</code></td><td>30 days</td><td>30 days</td><td>Yes</td></tr>
+<tr><td><code>os-open-names</code></td><td>Loader, <code>places</code></td><td><code>download</code>, then <code>files.read_csv</code></td><td>30 days</td><td>30 days</td><td>Yes</td></tr>
+</tbody>
+</table>
+</div>
+<p>“Enabled” is what the class declares. Once a <code>sources</code> row exists, its <code>enabled</code> column decides, and the runner never changes it (<code>runner.upsert_source</code>).</p>
+<h2 id="adapters"><a class="header" href="#adapters">Adapters</a></h2>
+<p>The readers in <code>ingest/adapters/</code> yield <code>Feature</code> objects: a plain dict of properties and a shapely geometry in WGS84, longitude first. None of them knows the database.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Module</th><th>Reads</th></tr>
+</thead>
+<tbody>
+<tr><td><code>arcgis</code></td><td><code>ArcGISLayer</code>: ArcGIS feature and map service layers in Esri JSON. Counts first, then pages by <code>resultOffset</code>, or by ranges of object ids when the layer doesn’t paginate or the caller passes <code>by_object_id=True</code>. A layer that is a view of several shapes needs <code>by_object_id=True</code>, because its offsets count rows it hides</td></tr>
+<tr><td><code>download</code></td><td>A published file, kept under <code>var/ingest/&lt;source key&gt;/</code> and resumed after a dropped connection</td></tr>
+<tr><td><code>files</code></td><td><code>read_vector</code> for anything OGR reads, through pyogrio in chunks; <code>read_csv</code> for CSV, from a file or a zip member; <code>read_ndjson</code></td></tr>
+<tr><td><code>ogr</code></td><td>The one import of pyogrio, after rasterio (see <a href="#constraints">Constraints</a>)</td></tr>
+<tr><td><code>wfs</code></td><td><code>WFSLayer</code>: OGC WFS 2.0, counted with <code>resultType=hits</code>, paged with <code>count</code> and <code>startIndex</code>, with a required unique <code>sort_by</code>. No connector uses it today</td></tr>
+<tr><td><code>sparql</code></td><td><code>SparqlQuery</code>: SPARQL endpoints, paged with <code>LIMIT</code> and <code>OFFSET</code>, with WKT literals parsed by <code>wkt_literal</code></td></tr>
+<tr><td><code>rest</code></td><td><code>RestJson</code>: paged JSON by next link or cursor, and single JSON documents</td></tr>
+<tr><td><code>common</code></td><td><code>Polite</code>, <code>Tally</code>, <code>FeatureKeys</code>, <code>cache_dir</code>, <code>to_wgs84</code> and the adapter errors</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Polite</code> spaces requests at least <code>delay_s</code> apart, 1 s by default. It retries a dropped connection, a timeout, and 408, 429, 500, 502, 503 and 504 (<code>RETRY_STATUSES</code>) up to 4 times. It waits a doubling backoff from 2 s, or the <code>Retry-After</code> it is given, never more than <code>max_backoff_s</code> (120 s). It raises <code>AdapterError</code> on any other error status. Requests go through the shared client, which sends the project <code>User-Agent</code>.</p>
+<p>A paged read can’t pass for a whole one. <code>Tally</code> counts the distinct features a read gave against the count the service promised, and raises <code>IncompleteReadError</code> when fewer arrive. The ArcGIS reader tells features apart by object id, the WFS reader by <code>sort_by</code>, and <code>RestJson.items</code> by <code>id_path</code>. A <code>RestJson</code> may be given a <code>tolerance</code>, a share it lets the count fall short by.</p>
+<p><code>RestJson</code> follows a next page by an address in the answer, <code>next_url</code>, such as DataCite’s <code>links.next</code>, or by a cursor, <code>cursor</code> with <code>cursor_param</code>. It follows a next-page address only on the scheme, host and port of the first page, without credentials (<code>_check_same_service</code>). It makes each request with <code>follow_redirects=False</code> and follows a redirect itself, only to the same host, over http or https, with no credentials, at most <code>MAX_REDIRECTS</code> (5) times (<code>_check_redirect</code>). It stops with an error when a next address or cursor repeats, or after <code>MAX_PAGES</code> (5,000). With <code>cache</code>, a folder, <code>items</code> keeps each page as it arrives and reads it back for <code>max_age</code>, a day by default, when it was kept for the same address and parameters.</p>
+<p><code>ingest/errors.py</code> holds the errors more than one module raises. With the others ingest raises, they are:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Error</th><th>Code</th><th>Raised by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IngestError</code></td><td><code>ingest_error</code></td><td>The base of every error in <code>ingest/errors.py</code>, and a bad <code>--bbox</code> (<code>runner.check_bbox</code>)</td></tr>
+<tr><td><code>InvalidRecordError</code></td><td><code>ingest_invalid_record</code></td><td>The runner and loaders, for a record or row that breaks the rules</td></tr>
+<tr><td><code>EmptyIngestError</code></td><td><code>ingest_empty</code></td><td>A full run that yields nothing</td></tr>
+<tr><td><code>ShrinkTooLargeError</code></td><td><code>ingest_shrink_too_large</code></td><td>A full run that would remove too much</td></tr>
+<tr><td><code>IngestFailedError</code></td><td><code>ingest_failed</code></td><td>The runner and loaders, after recording a failed run</td></tr>
+<tr><td><code>ConnectorNotConfiguredError</code></td><td><code>ingest_not_configured</code></td><td>The runner and the refresh, for a source missing a setting</td></tr>
+<tr><td><code>AdapterError</code></td><td><code>ingest_adapter_error</code></td><td>Every adapter, when upstream can’t be read</td></tr>
+<tr><td><code>UpstreamFormatError</code></td><td><code>ingest_upstream_format</code></td><td>Adapters and connectors, when upstream answers in the wrong shape</td></tr>
+<tr><td><code>IncompleteReadError</code></td><td><code>ingest_incomplete_read</code></td><td><code>Tally</code>, when fewer distinct features arrive than promised (<code>adapters/common.py</code>)</td></tr>
+<tr><td><code>DiskFullError</code></td><td><code>ingest_disk_full</code></td><td><code>download()</code>, when the disk fills</td></tr>
+<tr><td><code>BBoxNotSupportedError</code></td><td><code>ingest_bbox_not_supported</code></td><td>A loader that loads whole (<code>reference/base.py</code>)</td></tr>
+<tr><td><code>IngestBusyError</code></td><td><code>ingest_busy</code></td><td>The source lock, when another run holds it (<code>runner.py</code>)</td></tr>
+<tr><td><code>IngestLockLostError</code></td><td><code>ingest_lock_lost</code></td><td>The source lock, once its connection has gone (<code>runner.py</code>)</td></tr>
+<tr><td><code>UnknownConnectorError</code></td><td><code>unknown_connector</code></td><td><code>registry.get</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="downloads-and-the-kept-copy"><a class="header" href="#downloads-and-the-kept-copy">Downloads and the kept copy</a></h3>
+<p><code>adapters.download.download(url, dest, *, client, polite, max_age, max_wait_s, params)</code> fetches a file to <code>dest</code> under <code>cache_dir(settings, key)</code>, which is <code>var/ingest/&lt;source key&gt;/</code> under <code>FIELDCLUB_VAR_DIR</code>. Beside the file it keeps a note, <code>&lt;name&gt;.json</code>, of when it was fetched.</p>
+<ol>
+<li>When <code>max_age</code> is given, the file exists and its note says when it was fetched, a copy younger than <code>max_age</code> is returned as it is (<code>from_cache=True</code>) and nothing is asked.</li>
+<li>Otherwise the copy and its note are removed before anything is asked of the publisher (<a href="decisions/0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.html">Decision 0043</a>). That covers a copy past <code>max_age</code>, a copy with no note and a call that gives no <code>max_age</code>.</li>
+<li>The new file is written to <code>&lt;name&gt;.part</code> and renamed into place only when complete. A dropped connection resumes with <code>Range</code> and <code>If-Range</code>, so a file that changed upstream meanwhile comes back whole. A body that arrives shorter than promised is never renamed into place.</li>
+<li>An ArcGIS Hub export that answers 202 while it is rebuilt is asked again after a growing gap, from 10 s up to 120 s, until <code>max_wait_s</code> (1,800 s by default, 7,200 s for the detailed mapping).</li>
+<li>When a write fails because the disk is full, the partial file and its note are removed, or the whole file when the disk fills as its note is written, and <code>DiskFullError</code> names the file, the bytes written and the bytes promised. Any other fault in writing leaves the partial file to be resumed.</li>
+</ol>
+<p>A refresh therefore needs room for one copy of each file. A fetch that fails leaves no copy of that file on disk.</p>
+<p>The kept file’s <code>max_age</code> is the caller’s and isn’t the refresh’s interval. Most callers pass <code>SAME_DAY</code>, 20 hours, so a second run the same day costs the publisher nothing, and a run that failed on what it fetched reads a new file the next night. The detailed mapping keeps its 4.7 GB export for 7 days. The GB1900 gazetteer keeps its file for its 180-day <code>max_age</code>, and the loaders for their 30 days. Pages kept by <code>RestJson.items</code> don’t go through <code>download()</code>: each is written to <code>&lt;page&gt;.part</code> and renamed.</p>
+<h2 id="the-runner"><a class="header" href="#the-runner">The runner</a></h2>
+<p><code>runner.run_connector(connector, *, bbox, limit, batch_size, allow_shrink, session_factory)</code> runs one connector and returns its <code>ingest_runs</code> row. A full run is one with no <code>bbox</code> and no <code>limit</code>.</p>
+<ol>
+<li>It raises <code>ConnectorNotConfiguredError</code> when <code>is_configured()</code> is false, before anything is touched.</li>
+<li>It takes a Postgres advisory lock for the source on a connection of its own, or raises <code>IngestBusyError</code> (<code>ingest_busy</code>, 409). While records flow it uses that connection every <code>LOCK_CHECK_EVERY_S</code> (60 s), and raises <code>IngestLockLostError</code> (<code>ingest_lock_lost</code>) once the lock has gone with its connection. A full run asks that connection once more just before it deletes anything, so a run that has lost its lock never deletes. A loader asks it just before it commits its replaced rows.</li>
+<li>It upserts the <code>sources</code> row, so licence and attribution exist before any data, and marks any of the source’s runs still <code>running</code> as failed with “Interrupted before it finished.”.</li>
+<li>It writes an <code>ingest_runs</code> row with status <code>running</code> and <code>stats.full</code> set from the start, so a run that is killed still says whether it was of the whole source.</li>
+<li>It validates each record (<code>prepare_row</code>) and upserts in batches on <code>(source_key, external_id)</code>, committing after every batch. A batch is <code>FIELDCLUB_INGEST_BATCH_SIZE</code> records, 500 by default and 1 to 4,000. A record outside <code>bbox</code>, or with an id already seen in the run, is counted and passed over.</li>
+<li>A full run that saw nothing fails with <code>EmptyIngestError</code>. A full run that would remove more than <code>FIELDCLUB_INGEST_MAX_SHRINK</code> of the stored records fails with <code>ShrinkTooLargeError</code>, unless it was started with <code>allow_shrink</code>. The share is 0.25 by default. A run may always remove <code>SHRINK_ALWAYS_ALLOWED</code> (10). Otherwise it deletes the source’s rows the run didn’t touch.</li>
+<li>It finishes the <code>ingest_runs</code> row with <code>stats</code> and any error, sets <code>sources.record_count</code>, sets <code>sources.last_ingest_at</code> on a completed run, and rebuilds the source’s stored cell counts for record tiles (<code>record_tiles.refresh_counts</code>), on a failed run too.</li>
+</ol>
+<p>A failed run records <code>"&lt;ExceptionType&gt;: &lt;message&gt;"</code> in <code>ingest_runs.error</code>, cut to 4,000 characters (<code>error_text</code>), deletes nothing and raises <code>IngestFailedError</code>. Batches already committed stay, and the next run upserts them again. Runs are idempotent.</p>
+<p>A run’s <code>stats</code> holds <code>full</code>, <code>seen</code>, <code>inserted</code>, <code>updated</code>, <code>duplicates</code>, <code>outside_bbox</code>, <code>repaired</code>, <code>deleted</code> and <code>seconds</code>.</p>
+<h3 id="what-a-record-must-be"><a class="header" href="#what-a-record-must-be">What a record must be</a></h3>
+<p><code>prepare_row</code> refuses a record with <code>InvalidRecordError</code> when its <code>external_id</code> is empty or over 500 characters, it has no name, its category isn’t a <code>RecordCategory</code>, a period isn’t a <code>vocab.Period</code>, a monument type is empty, <code>precision_m</code> isn’t a positive number, <code>source_updated_at</code> has no zone, <code>raw</code> isn’t a JSON object, or its geometry fails <code>_clean_geometry</code>. That function refuses an empty geometry, removes empty members and empty holes (<code>without_empty_parts</code>), drops Z, refuses coordinates that aren’t finite or fall outside the connector’s <code>bounds</code>, and repairs an invalid geometry with <code>make_valid</code> or refuses it.</p>
+<p>As it is stored, every record’s name, summary, type and monument types have their HTML character references decoded up to three rounds deep (<code>runner.plain_text</code>). The name is cut to <code>MAX_NAME_LENGTH</code> (500) characters and the summary to <code>MAX_SUMMARY_LENGTH</code> (20,000), each ending with an ellipsis when cut. The address is kept only when it is an absolute http or https address with a host, no credentials and at most 2,000 characters (<code>schemas.common.web_url</code>). The stored <code>centroid</code> is <code>ST_PointOnSurface</code> of the geometry.</p>
+<h2 id="reference-loaders"><a class="header" href="#reference-loaders">Reference loaders</a></h2>
+<p>A reference loader in <code>ingest/reference/</code> subclasses <code>reference.base.Loader</code>. It declares its <code>SourceInfo</code>, the model it fills, which of that table’s rows are its own (<code>owned()</code>), and a <code>fetch(*, bbox)</code> that yields plain rows with a shapely <code>geom</code>. <code>ingest/reference/__init__.py</code> registers and discovers loaders as the registry does connectors.</p>
+<p><code>run_loader(loader, *, bbox, allow_shrink, batch_size, session_factory)</code> takes the same source lock as a connector, upserts the <code>sources</code> row, marks interrupted runs failed and writes an <code>ingest_runs</code> row with <code>stats.full</code>. In one transaction it deletes the loader’s rows, only those meeting the box when <code>bbox</code> is given, and inserts what <code>fetch()</code> yields, so a search never sees half a table. Each row must have a non-empty, valid geometry inside <code>BRITISH_ISLES</code>, and has empty parts removed. A full run that inserts nothing fails. So does one that would lose more than <code>FIELDCLUB_INGEST_MAX_SHRINK</code> of the rows it replaces and more than <code>SHRINK_ALWAYS_ALLOWED</code> (10), unless <code>allow_shrink</code> is given. A failed run rolls back, so the last good run’s rows stay. A loader takes no limit. A loader that sets <code>supports_bbox = False</code> refuses a box with <code>BBoxNotSupportedError</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Loader</th><th>Fills</th><th>What it keeps</th></tr>
+</thead>
+<tbody>
+<tr><td><code>os-open-names</code></td><td><code>places</code></td><td>Great Britain’s populated places, landforms, water, woods and other land cover, and the airports, airfields, harbours and railway stations, about 270,000 of OS Open Names’ 3,050,396 rows. Postcodes, roads and buildings are left out. A place’s <code>rank</code> is its kind in the hundreds, from 9 for a city, 8 a town and 7 a village down to 1, plus 0 to 99 for the diagonal of its bounding box (<code>kind_rank</code>, <code>size_rank</code>). A new type of entry, or a new kind of place under <code>populatedPlace</code>, <code>landform</code>, <code>hydrography</code> or <code>landcover</code>, stops the run with <code>UpstreamFormatError</code>. A new kind under <code>transportNetwork</code> or <code>other</code> is left out. A Welsh or Gaelic second name (<code>NAME2</code>) is stored as a place of its own at the same point</td></tr>
+<tr><td><code>ons-countries-2025</code></td><td><code>admin_areas</code></td><td>ONS’s four nations, December 2025, generalised to 20 m, simplified by <code>SIMPLIFY_M</code> (20 m) as one coverage so neighbours share their borders, and reaching <code>SEAWARD_M</code> (2 km) out to sea where no other area is that close. It loads whole: <code>supports_bbox</code> is false</td></tr>
+<tr><td><code>ons-counties-2025</code></td><td><code>admin_areas</code></td><td>ONS’s counties and unitary authorities, December 2025, about 220 areas, made the same way. It loads whole</td></tr>
+</tbody>
+</table>
+</div>
+<p>How the search box ranks places and records is <a href="records.html">Records</a>. What a finding’s page gives of the nation under a 1 km square is <a href="sensitivity.html">Sensitivity</a>.</p>
+<h2 id="the-refresh"><a class="header" href="#the-refresh">The refresh</a></h2>
+<p>The rules of the source refresh are in <code>services/refresh.py</code>, and <code>jobs.sources.refresh</code> runs it.</p>
+<p><strong>What it covers.</strong> <code>everything()</code> is every registered connector, then every loader, each in key order. <code>bulk()</code> keeps those with <code>access</code> <code>bulk</code>. A source is passed over, counted as <code>skipped</code>, when its <code>sources</code> row is disabled, or when no row exists yet and its class declares <code>enabled=False</code> (<code>is_enabled</code>).</p>
+<p><strong>When a source is due.</strong> A source is due when it has never had a completed full run, or when its last one finished <code>max_age</code> ago or longer (<code>is_due</code>). A run limited by area or count doesn’t count. <code>max_age</code> is the class’s own <code>max_age</code> attribute, or <code>DEFAULT_MAX_AGE</code>, 7 days. It must be a positive <code>timedelta</code>, and <code>tests/jobs/test_sources.py</code> refuses any class that sets less than a week. The GB1900 gazetteer sets 180 days, and the three loaders 30. The refresh runs every night, so a source with the default comes round on the seventh or eighth night. Which one depends on where in the hour Fly starts the machine and how long the sources ahead of it take.</p>
+<p><strong>A run.</strong> <code>refresh()</code> writes a <code>refresh_runs</code> row with <code>started_at</code>, then runs each due source in turn, one at a time, as a full run without <code>allow_shrink</code>. A source that isn’t configured, or that another process is already ingesting, is <code>skipped</code>. One that fails is recorded by the runner as usual, counted as <code>failed</code> and left until the next refresh, and the others carry on. At the end the row gets <code>finished_at</code> and <code>stats</code>, the lists of source keys <code>ran</code>, <code>failed</code>, <code>current</code> and <code>skipped</code>. A refresh that is stopped, or raises, is left without <code>finished_at</code>. A night with nothing due still writes a finished row (<a href="decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.html">Decision 0044</a>).</p>
+<p><strong>The constants.</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Constant</th><th>Value</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DEFAULT_MAX_AGE</code></td><td>7 days</td><td>How old a source’s data may get unless its class sets longer</td></tr>
+<tr><td><code>REFRESH_HOUR_UTC</code></td><td>3</td><td>The refresh runs in the hour 03:00 to 03:59 UTC</td></tr>
+<tr><td><code>RUN_LIMIT</code></td><td>6 hours</td><td>The limit a refresh, or one run by hand, is given on Fly. <code>tests/infra/test_fly_jobs.py</code> holds it to <code>infra/fly_jobs.py</code></td></tr>
+<tr><td><code>REFRESH_OVER_AFTER</code></td><td>7 h 15 min</td><td>One hour to start in, <code>RUN_LIMIT</code>, and 15 minutes</td></tr>
+<tr><td><code>OVERDUE_AFTER</code></td><td>36 hours</td><td>How far past its <code>max_age</code> a source’s data may be before it is overdue</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-refresh-report"><a class="header" href="#the-refresh-report">The refresh report</a></h3>
+<p><code>GET /api/v1/sources/refresh-state</code> gives <code>services.refresh.report</code>. Its route is <code>refresh_state</code> in <code>api/records.py</code>. It needs no sign-in, is the same for everyone and carries the shared cache header (<a href="api.html">API</a>).</p>
+<pre><code class="language-json">{
+  "refresh": {"state": "current", "expected_at": "…", "started_at": "…", "finished_at": "…"},
+  "sources": [
+    {"source_key": "…", "state": "failed", "last_success_at": "…", "last_run_at": "…", "error": "DiskFullError"}
+  ]
+}
+</code></pre>
+<ul>
+<li><strong>The refresh itself</strong> is <code>current</code> when a <code>refresh_runs</code> row that started at or after <code>expected_at</code> has finished, and <code>overdue</code> otherwise. <code>expected_at</code> is 03:00 UTC of the last night that is over, a night being over <code>REFRESH_OVER_AFTER</code> after it starts (<code>expected_at</code>). <code>started_at</code> and <code>finished_at</code> are those of the newest refresh of any night.</li>
+<li><strong>Each source</strong> the refresh covers, in the order it runs them and leaving out disabled ones, is one of four states, decided in this order:
+<ul>
+<li><code>failed</code> when its newest run of the whole source failed, or is still <code>running</code> more than <code>RUN_LIMIT</code> and 15 minutes after it started;</li>
+<li><code>not_loaded</code> when it has never had a completed full run;</li>
+<li><code>overdue</code> when its last completed full run is older than its <code>max_age</code> plus <code>OVERDUE_AFTER</code>, which is what a source the refresh keeps passing over looks like;</li>
+<li><code>current</code> otherwise.</li>
+</ul>
+</li>
+<li><code>last_success_at</code> is when its last completed full run finished. <code>last_run_at</code> is when its newest run of the whole source finished, or started when it hasn’t. A row with no <code>stats.full</code> counts as a run of the whole source here.</li>
+<li><code>error</code> is the kind of error a failed run ended with: the exception’s type name, read from the start of <code>ingest_runs.error</code> (<code>runner.error_kind</code>). It never gives the message. A run marked interrupted has no kind, so its <code>error</code> is null.</li>
+</ul>
+<h3 id="the-refresh-check"><a class="header" href="#the-refresh-check">The refresh check</a></h3>
+<p><code>.github/workflows/refresh-check.yml</code> runs <code>infra/refresh_issue.py</code> at 10:23 UTC every day, and on demand, with the workflow’s own token, allowed <code>contents: read</code> and <code>issues: write</code>. <code>tests/infra/test_refresh_issue.py</code> holds that time to after a night is over.</p>
+<p>The script reads the report from <code>https://openantiquity.org/api/v1/sources/refresh-state</code>, asking up to 4 times 20 s apart. Something is behind when the refresh is <code>overdue</code> or a source is <code>failed</code> or <code>overdue</code>. It keeps one issue open under the label <code>refresh-failed</code>:</p>
+<ul>
+<li>Something is behind and no issue is open: it opens one, assigned to the repository’s owner.</li>
+<li>What is behind has changed: it rewrites the issue’s title and body and adds a comment saying what changed.</li>
+<li>Nothing has changed: it does nothing.</li>
+<li>Nothing is behind: it closes the issue with a comment.</li>
+</ul>
+<p>What the issue was last told is kept in its body in an HTML comment, <code>&lt;!-- refresh-check: … --&gt;</code>. An open issue under the label without that line is left alone. A run that can’t read the site, gets anything but the report, or finds <code>gh</code> failing exits non-zero and raises nothing. A <code>not_loaded</code> source raises nothing. How to read the error messages behind an issue is <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “What to watch”.</p>
+<h2 id="the-commands"><a class="header" href="#the-commands">The commands</a></h2>
+<p><code>fieldclub-ingest</code> is <code>ingest/cli.py</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th><th>Exit</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fieldclub-ingest list</code></td><td>Prints every connector, then every loader: key, category, access, whether it is configured (<code>READY</code>) and name</td><td>0</td></tr>
+<tr><td><code>fieldclub-ingest run &lt;key&gt;</code></td><td>One full run of a connector, or of a loader when the key is a loader’s, and prints its counts</td><td>0 on success, or when the connector isn’t configured, which prints why; 1 when the key is unknown, the run failed or another run holds the source</td></tr>
+<tr><td><code>… --bbox W,S,E,N</code></td><td>A partial run of the records in the box, in degrees, checked by the API’s box rule. A connector’s partial run adds and updates records, and deletes none. A loader replaces its rows in the box, or refuses when it loads whole. <code>--bbox -2,51,-1,52</code> is accepted with its leading minus sign</td><td></td></tr>
+<tr><td><code>… --limit N</code></td><td>A partial run that stops after N records. A loader refuses it, before anything is touched, because a run that kept N rows would delete the rest</td><td>1 for a loader</td></tr>
+<tr><td><code>… --allow-shrink</code></td><td>Lets a full run remove more than <code>FIELDCLUB_INGEST_MAX_SHRINK</code> of what is stored</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>fieldclub-jobs</code> is <code>jobs/cli.py</code>. Each job logs a one-line summary and exits 0 when everything it tried worked, or 1 when anything failed, after carrying on with the rest. An exception that escapes a job is logged and exits 1.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fieldclub-jobs refresh-sources</code></td><td>The refresh: runs each enabled bulk connector and loader that is due (<a href="#the-refresh">The refresh</a>). Exits 1 when any source failed</td></tr>
+<tr><td><code>fieldclub-jobs due</code></td><td>For a scheduler that starts it every hour. First deletes expired sessions and old sign-in links, as <code>purge-sign-ins</code> does. Then asks <code>jobs.due.what_is_due</code> and runs the channel scan if due, then the refresh if due. Exits 1 when any of them failed</td></tr>
+<tr><td><code>fieldclub-jobs purge-sign-ins</code></td><td>Deletes expired sessions and old sign-in links (<code>auth.sessions.purge</code>, <a href="accounts.html">Accounts</a>)</td></tr>
+<tr><td><code>fieldclub-jobs scan-channels [--max-channels N] [--delay SECONDS]</code></td><td>The channel scan. <code>--max-channels</code> defaults to 50, <code>--delay</code> to 2 s and must be 0 to 600</td></tr>
+<tr><td><code>fieldclub-jobs add-channel &lt;channel id&gt; [--title TEXT] [--disable]</code></td><td>Watches a YouTube channel, or changes one already watched. The id must be <code>UC</code> and 22 more characters. <code>--disable</code> stops it being scanned</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>jobs/due.py</code> decides from the database and the clock, keeping nothing between runs:</p>
+<ul>
+<li>The scan is due when some channel is enabled and none has been checked in the last <code>SCAN_EVERY - SCAN_SLACK</code>, six hours less one, so five. With the hour Fly takes to start the machine, scans come five to seven hours apart.</li>
+<li>The refresh is due when the hour is <code>REFRESH_HOUR_UTC</code>. A second start in that hour finds every source current.</li>
+</ul>
+<p>On Fly one machine named <code>due</code> is started hourly and runs <code>fieldclub-jobs due</code> under a 6-hour <code>timeout</code>, with the jobs volume holding <code>var/</code> (<code>infra/fly_jobs.py</code>, <code>schedule</code>). <code>infra/fly_jobs.py ingest &lt;key&gt;</code> runs one <code>fieldclub-ingest run</code> on its own machine under the same limit. Both are described in <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, steps 10 and “The jobs”, and its “What runs on a timer” says why the chores run there and what starts them.</p>
+<h3 id="the-channel-scan"><a class="header" href="#the-channel-scan">The channel scan</a></h3>
+<p><code>jobs/channels.py</code> reads, for each enabled row of <code>watch_channels</code>, oldest checked first, the channel’s public YouTube feed, one channel at a time with <code>delay_s</code> between them and at most <code>max_channels</code> a run. It sends the stored <code>ETag</code> and <code>Last-Modified</code> back, so an unchanged feed costs a 304. It reads the feed through <code>safe_fetch</code> with a 1 MB cap and 2 redirects, looks at the newest <code>max_entries</code> (15) videos, and for every link in a description to <code>&lt;FIELDCLUB_PUBLIC_URL&gt;/f/&lt;public id&gt;</code>, with or without <code>www.</code>, adds an <code>auto_detected</code> mention of that video to that finding with no member against it (<code>mentions.add_detected</code>). A finding has one mention per canonical address, so a second scan adds nothing. A channel whose feed fails has its error recorded in <code>last_error</code>, and the scan goes on to the next. Every channel reached is stamped <code>last_checked_at</code>. What a mention is and how it shows is <a href="evidence-and-discussion.html">Evidence and discussion</a>.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The runner, base, registry, CLI, loader base and lock tests are in <code>backend/tests/ingest/</code>, the adapters’ in <code>backend/tests/ingest/adapters/</code> and each connector’s, against recorded fixtures, in <code>backend/tests/connectors/</code> (<code>he</code>, <code>land</code>, <code>names</code>, <code>nhle</code>, <code>research</code>). The jobs are tested in <code>backend/tests/jobs/</code>, the report’s rules in <code>backend/tests/services/test_refresh.py</code>, the route in <code>backend/tests/records/test_records_api.py</code>, and the issue script and the Fly limits in <code>backend/tests/infra/</code>. How the suites run is <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li><strong>GEOS and empty parts.</strong> GEOS treats a polygon with an empty hole as valid and then crashes the whole process in <code>contains</code>, <code>covers</code>, <code>within</code> and <code>relate</code> (<a href="https://github.com/libgeos/geos/issues/1604">libgeos/geos#1604</a>). The fix is in no GEOS release the project ships: <code>backend/uv.lock</code> pins shapely 2.2.0, whose wheel bundles GEOS 3.14.1. <code>ingest.base.without_empty_parts</code> strips empty members and empty holes from every publisher’s shape before it is stored or tested, in the runner and in the loaders, and <code>schemas.shapes.check_shape</code> refuses such a shape from a request before shapely sees it. Both guards apply whatever GEOS is installed.</li>
+<li><strong>pyogrio after rasterio.</strong> rasterio and pyogrio each bundle their own GDAL. When pyogrio’s is loaded first, the process aborts the first time rasterio writes a LERC-compressed file, which is how every mirrored elevation tile is stored. <code>ingest/adapters/ogr.py</code> imports rasterio before pyogrio and is the only module that imports pyogrio, and ruff’s banned-api rule refuses a direct <code>import pyogrio</code> elsewhere. <code>tests/ingest/adapters/test_ogr.py</code> checks the combination in a fresh process. The fault is in pyogrio 0.13.0’s macOS wheel: its GDAL exports the symbols of the LERC built into it, and macOS binds rasterio’s own, older LERC to them. It is reported as <a href="https://github.com/geopandas/pyogrio/issues/705">geopandas/pyogrio#705</a> and fixed by <a href="https://github.com/geopandas/pyogrio/pull/706">#706</a>, which no release carries yet. Linux on arm64 didn’t abort in either order when tried on 2026-12-06, and Linux on x86-64, which the site runs on, wasn’t tried.</li>
+<li><strong>One copy of each file.</strong> A refresh needs disk room for one copy of each source’s largest file. The hourly machine’s volume holds <code>var/ingest/</code>, and nothing else prunes it (<a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, step 10).</li>
+<li><strong>The six-hour limit.</strong> A refresh is stopped after <code>RUN_LIMIT</code>: <code>timeout</code> sends SIGTERM at the limit and SIGKILL two minutes later (<code>KILL_AFTER</code> in <code>infra/fly_jobs.py</code>), and nothing in the job catches either. The run it was on is left <code>running</code>, shows as failed in the report 15 minutes after the limit, and is marked interrupted by the source’s next run. The sources after it wait for the next night.</li>
+<li><strong>A full run is the only one that deletes.</strong> A record that comes back after being deleted gets a new id, and evidence and investigation links to the old one are cleared. The shrink check guards against a truncated answer, not against a publisher renumbering a share smaller than <code>FIELDCLUB_INGEST_MAX_SHRINK</code>.</li>
+<li><strong>Disabled is the stored row’s.</strong> Once a source has a <code>sources</code> row, its <code>enabled</code> column decides whether the refresh runs it and whether its records show, whatever the class declares.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Connector base, records, source rows, the isles tests, empty parts</td><td><code>backend/src/fieldclub/ingest/base.py</code></td></tr>
+<tr><td>The registry</td><td><code>backend/src/fieldclub/ingest/registry.py</code></td></tr>
+<tr><td>The runner</td><td><code>backend/src/fieldclub/ingest/runner.py</code></td></tr>
+<tr><td>Shared errors</td><td><code>backend/src/fieldclub/ingest/errors.py</code></td></tr>
+<tr><td>Adapters and downloads</td><td><code>backend/src/fieldclub/ingest/adapters/</code></td></tr>
+<tr><td>31 connectors</td><td><code>backend/src/fieldclub/ingest/connectors/</code></td></tr>
+<tr><td>Reference loaders</td><td><code>backend/src/fieldclub/ingest/reference/</code></td></tr>
+<tr><td><code>fieldclub-ingest</code></td><td><code>backend/src/fieldclub/ingest/cli.py</code></td></tr>
+<tr><td>The refresh’s rules and report</td><td><code>backend/src/fieldclub/services/refresh.py</code></td></tr>
+<tr><td>The refresh</td><td><code>backend/src/fieldclub/jobs/sources.py</code></td></tr>
+<tr><td>What is due each hour</td><td><code>backend/src/fieldclub/jobs/due.py</code></td></tr>
+<tr><td>The channel scan</td><td><code>backend/src/fieldclub/jobs/channels.py</code></td></tr>
+<tr><td><code>fieldclub-jobs</code></td><td><code>backend/src/fieldclub/jobs/cli.py</code></td></tr>
+<tr><td><code>GET /sources/refresh-state</code></td><td><code>backend/src/fieldclub/api/records.py</code></td></tr>
+<tr><td>The refresh check</td><td><code>.github/workflows/refresh-check.yml</code>, <code>infra/refresh_issue.py</code></td></tr>
+<tr><td>The hourly machine and runs by hand</td><td><code>infra/fly_jobs.py</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>The LERC abort</td><td>The import order stays until a pyogrio release carries the fix. The newest, 0.13.0, doesn’t</td><td><a href="https://github.com/geopandas/pyogrio/issues/705">geopandas/pyogrio#705</a>. When a later release is out, raise the pin and run the abort without the order</td></tr>
+<tr><td>A WFS source</td><td><code>adapters/wfs.py</code> is built and tested, and no connector uses it</td><td>Not planned</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004 — Field Club is non-commercial</a></li>
+<li><a href="decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007 — The record index stores only what licences allow</a></li>
+<li><a href="decisions/0011-the-wikidata-cross-walk-is-stored-but-kept-off-the-map.html">Decision 0011 — The Wikidata cross-walk is stored but kept off the map</a></li>
+<li><a href="decisions/0043-a-download-removes-the-copy-it-replaces-before-it-fetches-and-its-partial-file-when-the-disk-fills.html">Decision 0043 — A download removes the copy it replaces before it fetches, and its partial file when the disk fills</a></li>
+<li><a href="decisions/0044-the-refresh-writes-down-each-of-its-runs-and-a-scheduled-workflow-raises-an-issue-when-it-is-behind.html">Decision 0044 — The refresh writes down each of its runs, and a scheduled workflow raises an issue when it is behind</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 12 and 28 to 33</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/moderation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/data-model.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/moderation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/data-model.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

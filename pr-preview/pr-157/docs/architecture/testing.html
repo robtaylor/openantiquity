@@ -1,0 +1,479 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Testing - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="testing"><a class="header" href="#testing">Testing</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>OpenAntiquity has five suites. The backend’s tests run with pytest against a real PostGIS, from <code>backend/tests/</code>. The interface’s unit tests run with vitest, beside the code in <code>frontend/src/</code>. <code>pnpm e2e</code> runs the browser tests in <code>frontend/e2e/</code> in fixture mode, <code>pnpm e2e:full</code> runs those in <code>frontend/e2e-full/</code> against the real backend, and <code>pnpm shots</code> takes the design-review screenshots in <code>frontend/e2e/shots/</code>. CI runs all but the screenshots, from <code>.github/workflows/ci.yml</code>. Each area doc says where its own tests are. This doc says how each suite runs, what it needs, and what it creates and removes. The stack and the repository’s layout are in <a href="layout-and-conventions.html">Layout and conventions</a>, and hosting in <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/infra/README.md"><code>infra/README.md</code></a>.</p>
+<h2 id="the-development-database-and-the-suites-beside-it"><a class="header" href="#the-development-database-and-the-suites-beside-it">The development database and the suites beside it</a></h2>
+<p>The development database is <code>fieldclub</code> on the PostGIS server at <code>localhost:54329</code>, started with <code>docker compose -f infra/docker-compose.yml up -d db</code>. It holds real records, and no suite reads or writes it. Each suite that needs a database creates one of its own on the same server, under a name no other code uses, and drops it at the end.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Suite or tool</th><th>Database it creates</th><th>When it’s dropped</th></tr>
+</thead>
+<tbody>
+<tr><td><code>uv run pytest</code></td><td><code>fieldclub_test_&lt;pid&gt;_&lt;8 hex digits&gt;</code>, one for each session (<code>tests/conftest.py</code>, <code>TEST_DATABASE</code>)</td><td>When the session ends, by pass, failure, Ctrl-C or SIGTERM. A later session drops one left by a killed session</td></tr>
+<tr><td><code>tests/test_db.py</code>’s <code>scratch_database</code> fixture</td><td>A second <code>fieldclub_test_&lt;pid&gt;_&lt;8 hex digits&gt;</code>, empty</td><td>When the test ends</td></tr>
+<tr><td><code>pnpm e2e:full</code></td><td><code>fieldclub_e2e_&lt;pid&gt;</code>, or the name in <code>FIELDCLUB_E2E_DATABASE</code> (<code>e2e-full/support/env.ts</code>)</td><td>By the global teardown (<code>e2e-full/support/globalTeardown.ts</code>). A database of the same name is dropped before it is created</td></tr>
+<tr><td><code>uv run python -m tests.records.bench_record_tiles</code></td><td><code>fieldclub_bench_&lt;pid&gt;</code></td><td>When the benchmark ends</td></tr>
+<tr><td><code>pnpm test</code>, <code>pnpm e2e</code>, <code>pnpm shots</code></td><td>None</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>The server is <code>FIELDCLUB_TEST_SERVER_URL</code> for both the backend’s tests and <code>pnpm e2e:full</code>. It defaults to <code>postgresql+psycopg://fieldclub:fieldclub@localhost:54329/fieldclub</code>, and its own database is only used to issue <code>CREATE DATABASE</code> and <code>DROP DATABASE</code>. The user needs the right to create databases. <code>e2e-full/support/database.py</code> and <code>e2e-full/support/records.py</code> refuse any name that doesn’t match <code>fieldclub_e2e_[a-z0-9_]{1,40}</code>.</p>
+<h2 id="backend-tests"><a class="header" href="#backend-tests">Backend tests</a></h2>
+<p>The backend’s tests run with pytest from <code>backend/</code>, against a real PostGIS, never a mock database. <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/backend/tests/README.md"><code>backend/tests/README.md</code></a> is the contributor’s guide to them: every fixture, the helpers, and the habits a test has to keep. This section says how the suite is set up.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>uv run pytest</code></td><td>Everything but the tests marked <code>live</code></td></tr>
+<tr><td><code>uv run pytest -n 4</code></td><td>The same on four processes, each with a database of its own. <code>-n auto</code> takes one for each core, as CI does</td></tr>
+<tr><td><code>uv run pytest tests/auth</code></td><td>One folder</td></tr>
+<tr><td><code>uv run pytest tests/findings/test_shapes.py</code></td><td>One file</td></tr>
+<tr><td><code>uv run pytest -k sensitivity</code></td><td>Tests whose names match</td></tr>
+<tr><td><code>uv run pytest -m live</code></td><td>Only the tests that reach a real third-party service</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="settings"><a class="header" href="#settings">Settings</a></h3>
+<p><code>backend/pyproject.toml</code> sets <code>addopts = "-ra --strict-markers --strict-config --import-mode=importlib -m 'not live' --dist loadgroup"</code>, <code>xfail_strict = true</code> and <code>filterwarnings = ["error"]</code>, so a warning fails the test. A warning from a dependency that the project can’t fix gets a narrow <code>ignore</code> line there, with its reason. <code>pythonpath = ["."]</code> lets a test import a helper as <code>tests.&lt;folder&gt;.&lt;module&gt;</code>. Test folders have no <code>__init__.py</code>.</p>
+<p><code>tests/conftest.py</code> fixes the settings in the environment before anything imports <code>fieldclub</code>, because <code>fieldclub.db</code> builds its engine at import time. It sets <code>FIELDCLUB_ENV_FILE</code> empty, so a developer’s <code>.env</code> is ignored, <code>FIELDCLUB_ENV=test</code>, the session’s own <code>FIELDCLUB_DATABASE_URL</code>, a <code>FIELDCLUB_VAR_DIR</code> of its own in the system’s temporary directory, local storage, rate limits off, <code>FIELDCLUB_AUTO_CREATE_SCHEMA=false</code> and <code>FIELDCLUB_DEV_LOGIN=true</code>. It removes the variables that would point the app at a real store or a real host: <code>FIELDCLUB_S3_BUCKET</code>, <code>DATABASE_URL</code>, the <code>AWS_*</code> endpoint variables, and those Cloud Run and Fly set. It also fixes a secret key, no trusted proxy and a frontend folder that doesn’t exist, and removes the developer’s <code>FIELDCLUB_COOKIE_SECURE</code>, <code>FIELDCLUB_USER_AGENT</code>, <code>FIELDCLUB_CONTACT</code>, <code>FIELDCLUB_CLIENT_IP_HEADER</code>, <code>FIELDCLUB_INGEST_MAX_SHRINK</code> and <code>PORT</code>. The <code>env</code> fixture changes a setting for one test and puts it back after.</p>
+<h3 id="the-sessions-database"><a class="header" href="#the-sessions-database">The session’s database</a></h3>
+<p>The session-scoped <code>database</code> fixture creates the session’s database, retrying up to ten times when another session is copying <code>template1</code> at the same instant, and builds the schema with <code>fieldclub.db.create_schema()</code>. When the server can’t be reached, pytest exits with status 3 and says how to start PostGIS. At the end of the session it drops the database <code>WITH (FORCE)</code>.</p>
+<p>The session sets <code>log_min_messages</code> to <code>fatal</code> on the database it creates, in the <code>database</code> fixture, and <code>test_db.py</code> does the same for each scratch database, both with <code>helpers.quiet_log</code>. The tests provoke refusals by the hundred, such as a broken constraint or a statement timeout, and the server would log each with its statement, which CI prints when the job ends. A crash is still logged, a failing test still shows the error the driver raised, and the development database on the same server logs as before.</p>
+<p><code>pytest_sessionstart</code> makes SIGTERM end the session as Ctrl-C does, so the fixtures are torn down and the database dropped. A session ended by SIGTERM exits with status 143. A session killed outright leaves its database and its runtime directory behind, and the next session removes them (<code>_reap_stale_databases</code>, <code>_reap_stale_var_dirs</code>). A database is removed only when the process named in it has gone and nothing is connected to it, and only on a server on the same machine, because a process id means nothing elsewhere.</p>
+<p>The <code>db</code> fixture truncates every table, restarting identity columns, before each test that uses it. A test that doesn’t ask for the database doesn’t pay for the truncate. Several sessions can run at once without seeing each other, and the processes of <code>-n</code> are such sessions (pytest-xdist), so a test must not assert anything about the server as a whole. A query on <code>pg_locks</code> or <code>pg_stat_activity</code> sees every database, so filter it to <code>current_database()</code>.</p>
+<h3 id="fixtures-and-helpers"><a class="header" href="#fixtures-and-helpers">Fixtures and helpers</a></h3>
+<p><code>tests/conftest.py</code> gives <code>database</code>, <code>db</code>, <code>app</code>, <code>client</code>, <code>client_for</code>, <code>client_as</code>, <code>make_user</code>, <code>newcomer</code>, <code>make_finding</code>, <code>env</code> and <code>limits_on</code>. A client sends <code>X-OpenAntiquity-Client: web</code>, as the web app does, at <code>https://testserver</code>, so the <code>Secure</code> session cookie comes back. <code>make_user</code> makes an account that has finished the welcome step as an adult. <code>tests/helpers.py</code> holds the fixture types <code>MakeUser</code>, <code>MakeFinding</code>, <code>ClientAs</code> and <code>ClientFor</code>, the constants <code>BASE_URL</code>, <code>WEB</code> and <code>AVEBURY</code>, the small helpers <code>error_code</code>, <code>envelope</code>, <code>count</code>, <code>nested</code>, <code>lon_lat</code>, <code>settings</code> and <code>run_fresh</code>, the row builders <code>add_source</code>, <code>add_record</code> and <code>admin_area</code>, and <code>checks_lifted</code> and <code>assert_checks_are_made_with_their_tables</code> for tests of the stored checks. The README describes each.</p>
+<p>Outbound HTTP is mocked with <code>respx</code>, which intercepts the shared client from <code>fieldclub.http</code>. <code>tests/fake_s3.py</code> has <code>FakeS3</code>, an in-memory S3 store that refuses conditional writes as Tigris does: 412 for <code>IfNoneMatch="*"</code> over an object and for <code>IfMatch</code> with another ETag (<a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018</a>). Its <code>serve_for_gdal</code> answers GDAL’s <code>/vsis3/</code> range reads from the same objects, so a test can follow an <code>s3://</code> path to a rendered tile. <code>tests/ingest/fakes.py</code> has <code>FakeConnector</code> for anything that drives the ingest runner.</p>
+<h3 id="the-route-table-and-the-leak-record"><a class="header" href="#the-route-table-and-the-leak-record">The route table and the leak record</a></h3>
+<p><code>tests/test_routes.py</code> lists every route the app serves in <code>ROUTES</code>, and fails for any route without a row. Each row names the route’s leak test when it returns a finding’s position or anything drawn from one (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>), who may call it when it writes, how a read leaves out what a moderator has hidden, and an address to check its caching at. The same file checks that every write is rate-limited, that every write storing a contribution needs the welcome step (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>), that every read under <code>/mod</code> needs it too, that every route documents its response, and that nothing that depends on the viewer is sent as publicly cacheable. A new route needs its row, and its leak test when it carries a position.</p>
+<p><code>tests/leak_record.py</code> lets <code>test_routes.py</code> prove that each route’s leak test really read a line through that route as someone who sees only its square (<a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030</a>). A route that answers only someone signed in and isn’t a download is exempt. On a page or in a reply, only a signed-out visitor sees a line as its square, and in a download, only a signed-out visitor or a member who isn’t trusted (<a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032</a>). <code>tests/findings/test_two_levels.py</code> pins that every signed-in member sees every level exactly. The check is skipped when the session runs no leak test, so <code>uv run pytest tests/test_routes.py</code> alone proves nothing about leaks. While a test runs, <code>tests/conftest.py</code> wraps <code>send</code> on both <code>httpx.Client</code> and Starlette’s <code>httpx2.Client</code> and notes every request: the route, the reader found from the session cookie, and which lines the test built that the reader doesn’t see exactly. <code>pytest_collection_modifyitems</code> moves <code>test_every_leak_test_includes_a_line_finding</code> to the end of the run, so every leak test has left its record first. The records are one process’s. So the same hook gives every leak test the routes table names, and that last test, the <code>xdist_group</code> <code>leaks</code>, and <code>--dist loadgroup</code> keeps a group in one process when the tests run on several. <code>pytest_configure</code> there refuses any other <code>--dist</code> given on the command line, which would split the group. The option is in <code>addopts</code> because each worker reads the command line again, so a hook in the first process can’t choose it for them. It follows that the plugin can’t be turned off with <code>-p no:xdist</code>. <code>test_the_leak_tests_and_the_test_that_reads_their_records_share_a_process</code> checks the group holds those tests and no others.</p>
+<h3 id="live-tests"><a class="header" href="#live-tests">Live tests</a></h3>
+<p>A test that reaches a real third-party service carries <code>@pytest.mark.live</code> and is deselected by default. The one there is today, <code>tests/terrain/test_live.py</code>, downloads the smallest tile of Defra’s bulk supply over SFTP. It needs <code>DEFRA_SFTP_HOST</code>, <code>DEFRA_SFTP_USER</code> and <code>DEFRA_SFTP_PASSWORD</code> in the environment or the repository’s <code>.env</code>, and the pinned host key in <code>var/defra_known_hosts</code>. Run it with <code>uv run pytest -m live tests/terrain</code>.</p>
+<h3 id="tests-that-read-documents"><a class="header" href="#tests-that-read-documents">Tests that read documents</a></h3>
+<p>A document is a <code>.md</code> file under <code>docs/</code> or directly at the top of the repository, such as <code>README.md</code> or <code>CHANGELOG.md</code>. Every other file is code, Markdown elsewhere included: <code>frontend/README.md</code>, <code>infra/README.md</code>, <code>backend/tests/README.md</code>, anything under <code>.github/</code>, and every file under <code>docs/</code> that isn’t Markdown, such as <code>docs/nav.toml</code>, the JSON worklists and <code>docs/architecture/curve-vectors.json</code>. <code>is_document</code> in <code>infra/ci_changes.py</code> holds the rule.</p>
+<p>A change to documents alone skips CI’s Backend job (see <a href="#ci">CI</a>), so a test that reads a document lives under <code>backend/tests/docs/</code>, which the Docs job runs on every change. These tests need no database. Today they are <code>test_build_book.py</code>, which checks the real docs tree, <code>test_ui_colours.py</code>, which reads the colour tokens in <code>docs/UI.md</code>, <code>test_stated_times.py</code>, which holds the layout document to the time the credential check’s workflow runs, <code>test_frontend_names_no_document.py</code>, and <code>test_document_guard_is_live.py</code>. <code>test_publish_site.py</code> sits beside them though it reads no document: it runs <code>docs/scripts/publish-site.sh</code> against bare git repositories made in the test, with git cut off from the machine’s own settings. Among its cases, a site holding a name git refuses fails the script and leaves the branch as it was, and a sparse checkout publishes the whole site.</p>
+<p><code>tests/document_guard.py</code> enforces it. <code>tests/conftest.py</code> installs an audit hook (<code>sys.addaudithook</code>) before anything else is imported, which notes every file opened in the process that names a document of this repository, by <code>ci_changes.py</code>’s own <code>is_document</code>, whether through a relative path, a whole one, or a link whose own name ends <code>.md</code>. <code>conftest.py</code> tells it which test is running, or which path pytest is collecting. A test outside <code>tests/docs/</code> that opens a document fails, in its setup, call or teardown, and the failure names the file and says to move the test under <code>tests/docs/</code>. A session fixture’s read in its setup counts against the test that first asked for it, and a read in its teardown against the session’s last test. A module that opens one as it is imported fails to collect, and a read outside any test or collection fails the run, named in the summary. On several processes each worker hands such reads to the process that started it as it ends (<code>hand_on</code>, <code>take</code>), since a worker’s own exit status and summary reach nobody. The hook returns at once for every event but <code>open</code>. It doesn’t see everything. A test escapes it when it runs a program that reads a document, since the hook can’t see a file a subprocess opens. It also escapes through a link to a document whose own name doesn’t end <code>.md</code>, such as <code>x.txt</code> pointing at <code>docs/UI.md</code>, since only a name ending <code>.md</code> is followed, so that every other <code>open</code> stays cheap. A path given to <code>os.open</code> with <code>dir_fd</code> is taken from the working directory as if it had none. And anything that lists or stats documents without opening one, such as <code>glob</code>, <code>exists</code> or <code>stat</code>, isn’t seen at all. <code>tests/test_document_guard.py</code> tests its decision as plain functions, and <code>tests/docs/test_document_guard_is_live.py</code> shows it noting a real open.</p>
+<p><code>tests/docs/test_frontend_names_no_document.py</code> holds the interface to the same rule. No file of the interface’s source, tests, scripts or settings may name, in a quoted path, a document outside <code>frontend/</code>, taken from its own folder or from <code>frontend/</code>. <code>curve.test.ts</code> imports <code>docs/architecture/curve-vectors.json</code>, which is code, and passes. The image needs no such check: <code>.dockerignore</code> leaves <code>docs/</code> out, a change to the Dockerfile is itself code, and the Deployment code job builds and starts the image on every change.</p>
+<h2 id="unit-tests"><a class="header" href="#unit-tests">Unit tests</a></h2>
+<p>The interface’s unit tests run with vitest in jsdom. <code>pnpm test</code> runs them once (<code>vitest run</code>), <code>pnpm test:watch</code> keeps watching, and <code>pnpm test src/features/mark/curve.test.ts</code> runs one file. The set-up is the <code>test</code> block of <code>frontend/vite.config.ts</code>: it collects <code>src/**/*.test.{ts,tsx}</code>, loads <code>src/test/setup.ts</code>, processes CSS and restores mocks after each test. <code>setup.ts</code> adds the <code>jest-dom</code> matchers, cleans up after each test, and gives jsdom a <code>matchMedia</code> that answers the desktop layout. It also cancels every animation frame a test asked for that hasn’t run when the test ends, so a frame that moves focus can’t run in the next test. It does so after the page unmounts, so a frame asked for during the unmount is cancelled too, and <code>src/test/setup.test.tsx</code> checks both. In CI, <code>DEBUG_PRINT_LIMIT</code> is 200000, so a query that fails prints the whole page.</p>
+<p><code>frontend/src/test/</code> holds what the tests share:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>What it gives</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fixtures/</code></td><td>Stand-in answers for the API: <code>meta.ts</code>, findings, a finding’s page, investigations, records, people, squares, mentions and more. <code>pnpm e2e</code> and <code>pnpm dev:fixtures</code> use them too</td></tr>
+<tr><td><code>fixtures/investigations.ts</code></td><td><code>FakeInvestigations</code>, an in-memory stand-in for the investigation routes that keeps the rules the interface depends on. Vitest and Playwright both answer requests with it</td></tr>
+<tr><td><code>apiRoutes.ts</code>, <code>http.ts</code></td><td>Answering <code>fetch</code> by method and path under <code>/api/v1</code>, and <code>json()</code> for a response</td></tr>
+<tr><td><code>fakeMapLibre.ts</code></td><td><code>FakeMap</code>, because jsdom has no WebGL. It keeps two habits of the real map: listeners stay after <code>remove()</code>, and <code>jumpTo</code> passes its event data to every event it fires</td></tr>
+<tr><td><code>fakeEventSource.ts</code></td><td>A stand-in for <code>EventSource</code>, which jsdom lacks</td></tr>
+<tr><td><code>fakeUpload.ts</code></td><td>A stand-in for <code>XMLHttpRequest</code>, which <code>apiUpload</code> uses for progress</td></tr>
+<tr><td><code>evidenceForm.ts</code></td><td><code>openEvidenceForm</code>, which presses a button that opens an evidence form on a finding’s page and returns the form once its heading has focus. The page gives the heading focus a frame after the form opens, so a test that types sooner can send its keys to the heading</td></tr>
+<tr><td><code>shellHarness.tsx</code></td><td>The whole app in a memory router with the API answered from fixtures and the fake map. A test file that uses it mocks <code>maplibre-gl</code> with <code>FakeMap</code> itself, because <code>vi.mock</code> works only from the file under test</td></tr>
+<tr><td><code>linkSinks.test.ts</code></td><td>Reads the app’s source and refuses any <code>href</code> set from data without <code>safeHref</code> or <code>mentionHref</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="browser-tests-in-fixture-mode-pnpm-e2e"><a class="header" href="#browser-tests-in-fixture-mode-pnpm-e2e">Browser tests in fixture mode: <code>pnpm e2e</code></a></h2>
+<p><code>pnpm e2e</code> runs Playwright over <code>frontend/e2e/</code> against the Vite dev server in fixture mode, with no backend and no network. <code>playwright.config.ts</code> starts <code>vite --port &lt;port&gt; --strictPort</code> with <code>VITE_USE_FIXTURES=1</code> on <code>FIELDCLUB_E2E_PORT</code> (default 5199), so it never collides with <code>pnpm dev</code> on 5173. Outside CI it reuses a server already on that port. Every spec runs twice, as the <code>desktop</code> project (1440 × 900) and the <code>phone</code> project (390 × 844, touch), in parallel, with a 60-second limit for each test and 15 seconds for each expectation. In CI a failing test is tried once more and <code>test.only</code> fails the run.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pnpm e2e</code></td><td>Every spec in <code>e2e/</code>, both projects. <code>e2e/shots/</code> is left out</td></tr>
+<tr><td><code>pnpm e2e e2e/drafts.spec.ts</code></td><td>One file</td></tr>
+<tr><td><code>pnpm e2e --project=phone</code></td><td>One project</td></tr>
+</tbody>
+</table>
+</div>
+<p>In fixture mode the answer to the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> comes from <code>src/test/fixtures/meta.ts</code>, and <code>main.tsx</code> loads a stand-in kind of draft (<code>features/drafts/fixtureSaver.ts</code>) that saves by posting to <code>/_fixture/drafts</code>, which only the tests answer. Every spec takes <code>test</code> from <code>e2e/support/fixtures.ts</code>. Its automatic <code>network</code> fixture puts <code>stubNetwork</code> (<code>e2e/support/network.ts</code>) in front of the page: tiles get recorded stand-ins, such as flat colours for imagery and sea level for elevation, and the API gets stand-in answers, such as no findings and nobody signed in. A spec answers any of them differently with a route of its own, which Playwright tries first. When the test ends, it fails on any request that escaped the stubs, on any uncaught error, on any console error except the 401 that <code>GET /auth/me</code> gives someone signed out, and on any <code>[map]</code> warning. A test that makes things fail on purpose sets <code>pageProblems: "page-errors"</code>, and then only uncaught errors count. A first visit opens the map in 3D, the slowest thing the test browser draws, so the automatic <code>flatFirstVisit</code> fixture gives every address with no hash the hash <code>FLAT</code> (<code>#t=0/1.5</code>, in <code>e2e/support/app.ts</code>) before the app reads it. An address that names a place or a view is flat already unless it has <code>t=1</code>. A test of the first visit itself sets <code>openFlat: false</code>. The real-backend suite’s <code>test</code> (<code>e2e-full/support/fixtures.ts</code>) has the same fixture, and a helper’s browser (<code>people.ts</code>) opens flat too. The script looks a second time when the page’s scripts have loaded, because the emailed sign-in link’s page clears its address then, and a context a spec makes for itself adds the script itself.</p>
+<p><code>e2e/support/</code> holds the stand-ins and helpers the specs share: a finding’s page (<code>findingPage.ts</code>), investigations, records, review, keeping, mentions, moderation, events for the live stream, marker tiles, shapes, squares and terrain. <code>app.ts</code> has the helpers for the shell and the map, such as <code>openMap</code>, <code>panelTitled</code>, <code>tapMap</code>, <code>sheetTo</code>, <code>drag</code> and <code>tabTo</code>.</p>
+<h3 id="how-the-helpers-find-things"><a class="header" href="#how-the-helpers-find-things">How the helpers find things</a></h3>
+<p>A helper finds an element by its role and accessible name where it can, and narrows any search by the region or panel it’s in. A class alone isn’t enough when the same component can be drawn in a second place on the page, because the test then finds two and fails only some of the time, depending on what has rendered. <code>tierBadge(panel)</code> finds a finding’s own step badge inside the region “About this finding”, which is the head of the page (<code>FindingHead.tsx</code>). The timeline further down draws a small badge for each step the finding took, so <code>.fc-tier-badge</code> alone would find several.</p>
+<h3 id="drafts-taken-over-at-sign-in"><a class="header" href="#drafts-taken-over-at-sign-in">Drafts taken over at sign-in</a></h3>
+<p>After a sign-in from the tab that made them, drafts wait to be sent (<a href="decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.html">Decision 0024</a>). The browser tests send them as a person would: <code>sendDraftsFromBeforeSignIn(page, count)</code> in <code>e2e/support/app.ts</code> checks that the drafts bar says how many are waiting, presses “Check”, then “Send it” or “Send all”. Both <code>pnpm e2e</code> and <code>pnpm e2e:full</code> use it.</p>
+<h2 id="browser-tests-on-the-real-backend-pnpm-e2efull"><a class="header" href="#browser-tests-on-the-real-backend-pnpm-e2efull">Browser tests on the real backend: <code>pnpm e2e:full</code></a></h2>
+<p><code>pnpm e2e:full</code> runs Playwright over <code>frontend/e2e-full/</code> against the real backend, for the flows fixture mode can’t prove: the interface and the API disagreeing, sign-in and the welcome step, the emailed link, drafts saved after sign-in, second looks and the reveal, the live stream, moderation, investigations, suggestions and keeping, mentions, scanning a square, lines and curves, records and search, terrain tiles the server is too busy to draw, and a protected line read by someone signed out (<code>leaks.spec.ts</code>). Add a spec here for any flow fixture mode can’t prove.</p>
+<p><code>playwright.full.config.ts</code> starts one web server, from <code>backend/</code>, whose command runs three steps in order:</p>
+<ol>
+<li>It builds the interface with <code>vite build</code> into a folder of its own in the system’s temporary directory, <code>fieldclub-e2e-dist-&lt;port&gt;</code> (<code>E2E_DIST</code>), and writes the build’s output to <code>fieldclub-e2e-build-&lt;port&gt;.log</code>.</li>
+<li>It creates the database <code>fieldclub_e2e_&lt;pid&gt;</code> with <code>e2e-full/support/database.py create</code>, which drops any database of that name first and builds the schema.</li>
+<li>It runs <code>uv run fieldclub-api</code>, with its output in <code>fieldclub-e2e-backend-&lt;port&gt;.log</code> (<code>BACKEND_LOG</code>).</li>
+</ol>
+<p>Playwright waits up to 240 seconds for <code>/healthz</code>. The global teardown drops the database after the server stops. The backend’s settings come from <code>backendEnv()</code> in <code>e2e-full/support/env.ts</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_ENV_FILE</code></td><td>Empty, so no developer <code>.env</code> is read</td></tr>
+<tr><td><code>FIELDCLUB_ENV</code></td><td><code>test</code></td></tr>
+<tr><td><code>FIELDCLUB_DEV_LOGIN</code></td><td><code>true</code></td></tr>
+<tr><td><code>FIELDCLUB_DATABASE_URL</code></td><td>The run’s database on <code>FIELDCLUB_TEST_SERVER_URL</code>’s server</td></tr>
+<tr><td><code>FIELDCLUB_HOST</code>, <code>FIELDCLUB_PORT</code></td><td><code>127.0.0.1</code> and <code>FIELDCLUB_E2E_API_PORT</code> (default 6198)</td></tr>
+<tr><td><code>FIELDCLUB_PUBLIC_URL</code></td><td><code>http://localhost:&lt;port&gt;</code></td></tr>
+<tr><td><code>FIELDCLUB_SECRET_KEY</code></td><td><code>e2e-full-secret-key</code></td></tr>
+<tr><td><code>FIELDCLUB_RATELIMIT_ENABLED</code></td><td><code>false</code></td></tr>
+<tr><td><code>FIELDCLUB_AUTO_CREATE_SCHEMA</code></td><td><code>false</code></td></tr>
+<tr><td><code>FIELDCLUB_MAIL_BACKEND</code></td><td><code>log</code></td></tr>
+<tr><td><code>FIELDCLUB_LOG_LEVEL</code></td><td><code>INFO</code>, so the log mailer’s links reach the log</td></tr>
+<tr><td><code>FIELDCLUB_VAR_DIR</code></td><td><code>fieldclub-e2e-var-&lt;database&gt;</code> in the temporary directory</td></tr>
+<tr><td><code>FIELDCLUB_FRONTEND_DIST</code></td><td>The build folder</td></tr>
+</tbody>
+</table>
+</div>
+<p>The browser goes to the backend itself, which serves the built interface as production does, with its security headers. The suite runs one worker with no retries and doesn’t run in parallel, because every test shares one backend and one database. Each spec runs as <code>desktop</code> and as <code>phone</code>, and the two projects share the database, so a spec signs in with handles of its own for each project and marks its findings at places of its own.</p>
+<h3 id="the-security-policy"><a class="header" href="#the-security-policy">The security policy</a></h3>
+<p>Every test fails on a <code>Content-Security-Policy</code> violation in any page it opens. The automatic <code>csp</code> fixture in <code>e2e-full/support/fixtures.ts</code> calls <code>watchPolicy</code> (<code>e2e-full/support/policy.ts</code>), which collects each <code>securitypolicyviolation</code> event and each console line Chrome writes about the policy, in the test’s page and in every other person’s browser the test opens (<code>e2e-full/support/people.ts</code>). <code>policy.spec.ts</code> checks that the page is served with the policy, <code>X-Frame-Options: DENY</code> and <code>X-Content-Type-Options: nosniff</code>, and that the check sees a violation it causes on purpose.</p>
+<p><code>content_security_policy</code> in <code>backend/src/fieldclub/security.py</code> builds the policy. <code>img-src</code> lists the hosts of the layer catalogue (<code>map_hosts()</code>, from <code>backend/src/fieldclub/layers.py</code>) and the video thumbnail hosts in <code>VIDEO_IMAGE_HOSTS</code>. <code>connect-src</code> lists the layer hosts and the endpoints of the live sources that are shown (<code>live_source_hosts()</code>, from <code>data/live_sources.json</code>). A host the interface fetches from has to be in one of these before it is used, or the browser blocks it and the full suite fails. The headers themselves are described in <a href="api.html">API</a>.</p>
+<h3 id="stubs-people-and-the-inbox"><a class="header" href="#stubs-people-and-the-inbox">Stubs, people and the inbox</a></h3>
+<p>The automatic <code>stubs</code> fixture answers every request to an outside host with <code>stubUpstream</code> from <code>e2e/support/network.ts</code>, and answers the backend’s own terrain tiles with 204, so no test reaches the internet or the elevation mirror. A test fails on any request that escaped the stubs and on any uncaught error. <code>/meta</code> is the backend’s own, and it says <code>auth.dev_login: true</code> because this backend has the development sign-in on, so the sign-in sheet offers it.</p>
+<p><code>e2e-full/support/people.ts</code> gives each extra person a browser of their own with the same stubs and policy watch. <code>join</code> signs a browser in with <code>POST /api/v1/auth/dev-login</code> and finishes the welcome step with <code>POST /api/v1/auth/welcome</code>. <code>e2e-full/support/inbox.ts</code> reads the emailed sign-in links the log mailer writes to <code>BACKEND_LOG</code>, waiting up to 15 seconds for one, so <code>email-link.spec.ts</code> opens a link in the browser that asked for it and in another. The backend also lists the same messages at <code>GET /auth/dev-outbox</code>, which is mounted only when <code>FIELDCLUB_DEV_LOGIN</code> is on and the environment is <code>dev</code> or <code>test</code> (<a href="accounts.html">Accounts</a>). No browser test reads it. <code>backend/tests/auth/test_email_link.py</code> does. <code>e2e-full/support/records.py</code> seeds three sources, three records near Avebury that share the word “barrow”, and one place for <code>records.spec.ts</code>, and leaves rows already there as they are.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>What it runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pnpm e2e:full</code></td><td>Every spec in <code>e2e-full/</code>, both projects</td></tr>
+<tr><td><code>pnpm e2e:full e2e-full/lines.spec.ts</code></td><td>One file</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="design-review-screenshots-pnpm-shots"><a class="header" href="#design-review-screenshots-pnpm-shots">Design-review screenshots: <code>pnpm shots</code></a></h2>
+<p><code>pnpm shots</code> runs <code>frontend/e2e/shots/</code> with <code>playwright.shots.config.ts</code>, which takes the fixture-mode config and changes the folder, a 120-second limit for each test, two workers, no parallelism within a file and no retries. It asks for reduced motion, so a part the page scrolls into view arrives at once instead of gliding, and <code>scrollTo</code> in <code>e2e/support/app.ts</code> waits two frames before it scrolls, so the page’s own scroll on opening a form (<code>useReveal</code> in <code>FindingPanel.tsx</code>) has landed first. Taken twice, the evidence forms’ shots differ by at most one level of grey in a pixel, at the anti-aliased edge of a box. The screenshots go to <code>FIELDCLUB_SHOTS_DIR</code> (default <code>test-results/shots</code>), named by the shot and the viewport’s size. They assert almost nothing and are for looking at the design. <code>shots.spec.ts</code> uses the live tile services the fixture <code>/meta</code> names, so its pictures show real terrain, and retries a page whose tiles haven’t all arrived. Specs such as <code>investigations.spec.ts</code> stub the network as the tests do. <code>pnpm shots e2e/shots/investigations.spec.ts</code> takes one file, and <code>FIELDCLUB_E2E_PORT</code> moves the dev server when another run has 5199.</p>
+<h2 id="ci"><a class="header" href="#ci">CI</a></h2>
+<p><code>.github/workflows/ci.yml</code> starts on every push to <code>main</code>, every pull request, and every review submitted on one. Third-party actions are pinned by commit.</p>
+<p>Its first job, <code>gate</code>, holds <code>contents: read</code> and sets two outputs. <code>run</code> comes from expressions on the event alone. <code>only_documents</code> comes from <code>infra/ci_changes.py</code>, as <a href="#a-change-to-documents-alone">A change to documents alone</a> describes. Every other job needs <code>gate</code> and runs only when <code>run</code> is <code>yes</code>. Backend, Frontend, the browser tests and End to end on the real backend also need <code>only_documents</code> not to be <code>yes</code>. The gate waits for the owner on a pull request whose head or base branch starts <code>claude/</code>, in any case: a branch the agent can push to, such as the fix run’s, whose pull request the run opens as the machine account (<a href="issue-agent.html">Issue agent</a>). The base counts so that a stranger’s pull request into <code>claude/issue-7</code> isn’t tested merged with code nobody read. The jobs run (<a href="decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>):</p>
+<ul>
+<li>on a push to <code>main</code>, always;</li>
+<li>on a pull request whose head and base are both outside <code>claude/</code>, always;</li>
+<li>on a pull request with a branch under <code>claude/</code>, only when the repository’s owner opened it and sent the event. So the agent’s push to the owner’s own pull request waits, as its preview does;</li>
+<li>on a review of a pull request with a branch under <code>claude/</code>, whoever opened it, when the reviewer is the repository’s owner, the review’s <code>commit_id</code> is the pull request’s head, and the review’s state is <code>approved</code>, or its state is <code>commented</code> and its body starts <code>/preview</code>. That review is a go-ahead, which starts the pull request’s preview too.</li>
+</ul>
+<p>So CI on such a pull request runs once the owner has sent a go-ahead naming its head, and again for each later go-ahead naming a new head. GitHub compares strings without case, so a login in another case, <code>Claude/</code> and <code>/PREVIEW</code> all count. <code>infra/preview_pr.py</code> holds the same go-ahead for previews, with the same <code>/preview</code>, which <code>test_ci_workflow.py</code> ties to the gate, and the gate’s <code>claude/</code> is tied to the fix run’s branch in <code>infra/agent_fix.py</code>. The script asks GitHub for the admin role where the gate compares with the owner, reads every review on the pull request where the gate reads the one review that started its run, takes any maintainer’s go-ahead naming the head whatever was sent after it, passes over a <code>/preview</code> that GraphQL says was edited, and wants the whole first line to be <code>/preview</code>, where an expression can only test <code>startsWith</code>. So a body that starts <code>/previews</code> runs CI and gives no preview.</p>
+<p>The rule has these limits:</p>
+<ul>
+<li>GitHub records a review against the pull request’s head at the moment it is sent, not the commit the page showed (<a href="decisions/archive/0046-a-preview-of-an-agent-s-branch-that-someone-other-than-a-maintainer-opened-needs-a-maintainer-s-approval-naming-its-head.html">Decision 0046</a>, from a test on 2026-12-13). So a go-ahead sent from a page opened before a push names the pushed commit, and CI runs it. The owner reloads the page before sending one, as for previews. A push by anyone but the owner after the go-ahead runs nothing until another go-ahead of the owner’s names its head.</li>
+<li>A job the gate skips reports as passed, and GitHub’s documentation says a skipped job counts as a success even for a required status check. So such a pull request shows green before CI has run, and CI’s jobs must never be made required status checks. Every review on any pull request, a comment-only one included, starts a run whose jobs are all skipped unless it is a go-ahead, and that run starts the previews’ workflow on <code>workflow_run</code>, which runs no job unless the repository’s owner sent the review.</li>
+<li>A pull request the owner opened from a <code>claude/</code> branch runs CI at once, and on every later push the owner makes to it. A push by anyone else, a fix run’s included, waits for a go-ahead. Previews treat that case the same way.</li>
+<li>On a review every checkout takes the commit the review names, <code>github.event.review.commit_id</code>, alone and not merged with <code>main</code>, so <code>main</code>’s newer commits aren’t in what is tested. On a push or a pull request that value is empty and the checkout takes the event’s own commit.</li>
+<li>Anyone with write access can re-run a review’s run for as long as GitHub keeps it. It replays the commit the owner’s go-ahead named, with no secrets. <code>gate</code> reads nothing a re-run could change, so its jobs may be run again, unlike the issue agent’s jobs after their gates. <code>run</code> reads the event. <code>only_documents</code> comes from <code>main</code>’s script at a commit the event names, comparing two commits the event names, and a comparison of two fixed commits gives a re-run the same answer.</li>
+<li>The rule is in the pull request’s own copy of <code>ci.yml</code>, which GitHub runs for both pull request events. It holds for the agent, whose work the fix run refuses when it touches <code>.github/</code>. It doesn’t hold for a collaborator who changes the workflow on their own branch, whose pull request runs their copy at once, nor for a fork’s author who changes their pull request’s copy, who is held only by GitHub’s approval of an outside contributor’s runs, with a read-only token and no secrets. The base clause protects against a stranger who leaves <code>ci.yml</code> alone.</li>
+</ul>
+<p>A newer run for the same pull request cancels the older one, and so does a newer push to the same ref. The group is <code>ci-pr-N</code> for pull request N and <code>ci-REF</code> for a push. A pull request’s run is named by its number, never its ref, so a pull request’s run never shares a group with a push to <code>main</code>, whatever ref GitHub gives it. A review’s run has a group of its own, <code>ci-pr-N-review-ID</code>, so no review cancels a run a push or an earlier approval started, and no later review cancels a review’s run.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Job</th><th>Needs</th><th>Runs</th></tr>
+</thead>
+<tbody>
+<tr><td>Gate</td><td><code>contents: read</code>, <code>main</code>’s <code>infra/ci_changes.py</code> for a pull request into <code>main</code></td><td>Sets <code>run</code> to <code>yes</code> or <code>no</code> by the rule above, and <code>only_documents</code> to <code>yes</code> when the change touches documents alone</td></tr>
+<tr><td>Backend</td><td>A PostGIS service, the same image as <code>infra/docker-compose.yml</code> pinned by digest, on port 54329</td><td><code>uv sync --locked</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>pyright</code>, <code>pytest</code></td></tr>
+<tr><td>Frontend</td><td>Node 24, pnpm</td><td><code>pnpm test</code>, <code>pnpm typecheck</code>, <code>pnpm lint</code>, <code>pnpm build</code></td></tr>
+<tr><td>Browser tests, 1 to 4 of 4</td><td>Node 24, pnpm, Playwright’s Chromium</td><td><code>pnpm e2e --shard=N/4</code>, the browser tests in fixture mode, a quarter on each of four runners. A shard that fails doesn’t stop the others, and uploads <code>frontend/test-results</code> under a name of its own</td></tr>
+<tr><td>End to end on the real backend</td><td>The same PostGIS service, the backend’s Python, Node, pnpm, Chromium</td><td><code>pnpm e2e:full</code>. On failure it uploads <code>frontend/test-results</code> and the build’s and the backend’s logs from <code>/tmp/fieldclub-e2e-*.log</code></td></tr>
+<tr><td>Docs</td><td>uv and the backend’s environment, no database, mdBook 0.5.4 and d2 0.9.0, each of which a step of its own downloads from its release on GitHub, checks against a pinned SHA-256 before unpacking, and puts on the path from a folder of its own under <code>$RUNNER_TEMP</code></td><td><code>uv run docs/scripts/doctool.py lint</code>, which checks the docs’ links, the decision index, statuses, archive placement, forward-links and the handoff count, <code>uv run docs/scripts/build-book.py --check</code>, which checks that <code>docs/nav.toml</code> places every page of the docs site once, and the pages’ names, links and raw HTML (<a href="layout-and-conventions.html#what-the-check-refuses">Layout and conventions</a>), and <code>uv run pytest tests/docs</code> from <code>backend/</code>, the tests that read documents, with <code>DOCS_REQUIRE_MDBOOK=1</code> and <code>DOCS_REQUIRE_D2=1</code>, so a test that builds a site fails there if mdBook is missing and a test that renders a diagram fails if d2 is. On a pull request’s run and a review’s, it then builds the docs site with <code>build-book.py</code> and saves it as the artifact <code>docs-site</code> for a day, for the pull request’s docs preview (<a href="layout-and-conventions.html#docs-previews">Layout and conventions</a>). It runs on a change to documents alone too</td></tr>
+<tr><td>Deployment code</td><td>Terraform, shellcheck, Docker</td><td>Terraform format, validate and offline tests in <code>infra/terraform</code>, shellcheck on <code>infra/*.sh</code>, and a build of <code>infra/Dockerfile</code> that is started, must answer <code>/healthz</code> and <code>/</code>, and must stop within 8 seconds of SIGTERM</td></tr>
+</tbody>
+</table>
+</div>
+<p>The Backend job runs <code>uv run pytest -n auto</code>, one process for each core of the runner. The backend’s tests in CI include <code>tests/infra/</code>, which test the Python tools in <code>infra/</code>, such as <code>dns.py</code>, <code>fly_jobs.py</code>, <code>fly_previews.py</code>, <code>preview_pr.py</code>, <code>docs_preview.py</code>, <code>ci_changes.py</code>, <code>refresh_issue.py</code>, <code>credential_issue.py</code>, <code>kept_issue.py</code>, <code>agent_issue.py</code>, <code>agent_fix.py</code>, <code>agent_runner.py</code>, <code>agent_rules.py</code>, <code>agent_api.py</code> and <code>agent_probe.py</code>. <code>test_workflows.py</code> there reads the workflows themselves: wherever one installs flyctl, the next step makes it answer to <code>fly</code> as well, the name those tools run and GitHub’s runners may lack. It also checks that every workflow pins each action by a whole commit with its version beside it, and that no <code>run:</code> holds a <code>${{ }}</code> expression. <code>test_preview_workflow.py</code> reads <code>preview.yml</code> as allow-lists: its two triggers, its four jobs, each job’s condition, permissions and environment, the keys a step may have, each step’s <code>env:</code> names, every expression that names a secret, and that only the <code>deploy</code> job names the pull request’s checkout. It evaluates the first job’s condition, the concurrency group and the values <code>plan</code> is given on each event with the same reader. <code>test_preview_pr.py</code> and <code>test_preview_pr_go_ahead.py</code> run <code>preview_pr.py</code> against a stand-in <code>gh</code>, from <code>preview_pr_support.py</code>. The previews’ tests share stand-ins and workflow readers in <code>tests/infra/support.py</code>. <code>test_agent_look_workflow.py</code> reads <code>agent-look.yml</code> with PyYAML and pins what keeps the issue agent’s credential from strangers’ text (<a href="issue-agent.html">Issue agent</a>). It runs <code>actionlint</code> only where it is installed, so CI skips that one test. <code>test_ci_workflow.py</code> reads <code>ci.yml</code>: the triggers, that every job but <code>gate</code> needs it and runs only on its yes, and which skip on a change to documents alone, that <code>gate</code> decides from the event alone, by <code>event_only_gate</code> in <code>support.py</code>, which <code>test_workflows.py</code>’s re-run rule uses too and which allows the documents step only as <code>DOCUMENTS_GATE_STEPS</code> there, the gate’s checkout and the values its step is given on each event, that the Docs job runs <code>tests/docs</code> and first installs a pinned mdBook and then a pinned d2, in steps whose lines it holds exactly and runs against a stand-in for <code>curl</code>, d2’s with an archive that holds the program at <code>d2-v&lt;version&gt;/bin/d2</code>, that no other step names either, that its last two steps build the site and save it on a pull request’s run and a review’s alone, with a title <code>build-book.py</code> accepts for the longest pull request number, the checkouts, the concurrency group, the prefix it shares with the fix run’s branch and the <code>/preview</code> it shares with <code>preview_pr.py</code>, and the rule itself, as a table of events. It evaluates the file’s own expressions with <code>evaluate</code> from <code>support.py</code>, a small reader of GitHub’s expression language written from GitHub’s documentation, which compares strings without case, turns both sides into numbers when their types differ, gives null for a property that isn’t there, and binds <code>!</code> tighter than a comparison, as GitHub’s runner does, so the table tests the text in the file and not a copy. <code>test_agent_fix_workflow.py</code> reads <code>agent-fix.yml</code> as allow-lists in the same way, <code>test_agent_fix.py</code> runs the fix run’s checks before a push against real git repositories made in a temporary folder, <code>test_agent_runner.py</code> runs <code>agent_runner.py</code>’s units through a stand-in for <code>sudo</code>, systemd, Docker and <code>iptables</code>, <code>local_machine</code> in <code>support.py</code>, so no test runs a real <code>sudo</code> or changes a firewall, and <code>test_agent_api.py</code> and <code>test_agent_probe.py</code> cover the key proxy and the sandbox’s probe. <code>test_workflow_caches.py</code> reads every workflow and fails for a job that holds a secret, an environment or a write permission and restores a cache. <code>test_docs_site_workflow.py</code> reads <code>docs-site.yml</code>: its triggers, each job’s permissions and condition, that the concurrency group is <code>publish</code>’s alone, the order of each job’s steps, that both checkouts name <code>main</code>, that <code>publish</code>’s mdBook and d2 steps are the Docs job’s in <code>ci.yml</code> word for word, that uv’s cache is off, the identity both jobs commit as, that the folder <code>publish</code> publishes is the one <code>book.toml</code> has the build write, and which scripts each job runs. For <code>preview</code> it evaluates the job’s condition over a table of CI runs, holds the review’s half of it to <code>preview.yml</code>’s <code>decide</code>, checks that each plan runs its own steps and no other, that the artifact is fetched into the runner’s temporary space with the action <code>agent-fix.yml</code> pins, and that the pull request’s number passed on is the one <code>plan</code> printed. It runs the step that lists the closed pull requests, which both jobs hold word for word, against a stand-in <code>gh</code>. <code>test_docs_preview.py</code> runs <code>infra/docs_preview.py</code> against the stand-in <code>gh</code> from <code>preview_pr_support.py</code> and folders made in the test: each answer <code>plan</code> gives and the requests it makes, <code>check</code> on links, other kinds of file, names that begin <code>.git</code> and both caps, and the comment. It also holds the list of files that build the site to what <code>build-book.py</code> copies from this repository. <code>test_agent_issue.py</code> reads two renders recorded from GitHub on 2026-12-06 in <code>tests/infra/fixtures/markdown/</code>, and its one <code>live</code> test sends both to the real <code>gh api markdown</code>. <code>tests/docs/test_build_book.py</code> tests the docs site’s build (<a href="layout-and-conventions.html#the-docs-as-a-site">Layout and conventions</a>), and <code>tests/docs/test_build_book_diagrams.py</code> beside it how the build renders and checks diagrams. Its tests that build a site need mdBook, and those that render a diagram need d2, marked <code>needs_mdbook</code> and <code>needs_d2</code> from <code>tests/docs/tools.py</code>, one gate for each program the Docs job installs. The Docs job installs both, so they run there, and with <code>DOCS_REQUIRE_MDBOOK=1</code> and <code>DOCS_REQUIRE_D2=1</code> they fail there if one is missing. The Backend job has neither and skips them. Each refusal of the check of a rendered SVG is also tested on an SVG written in the test, which needs no d2. <code>tests/docs/test_publish_site.py</code> tests the script that publishes the site. CI doesn’t run <code>pnpm shots</code> or the <code>live</code> tests. The deploy, the daily refresh check and the daily credential check are other workflows, described in <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/infra/README.md"><code>infra/README.md</code></a>.</p>
+<h3 id="a-change-to-documents-alone"><a class="header" href="#a-change-to-documents-alone">A change to documents alone</a></h3>
+<p>A pull request into <code>main</code>, or an owner’s review of one, that changes only documents skips Backend, Frontend, the browser tests and End to end on the real backend, and still runs Docs and Deployment code. A push never skips, and nor does a pull request into any other branch. What a document is, and where a test that reads one lives, is in <a href="#tests-that-read-documents">Tests that read documents</a>. The skipped jobs report as passed, as the gate’s other skips do (<a href="decisions/0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.html">Decision 0053</a>).</p>
+<p>Both of <code>gate</code>’s steps run only when <code>github.event.pull_request.base.ref</code> is <code>main</code>. GitHub compares that without case, and only the owner can make a branch outside <code>claude/</code> and <code>gh-pages</code>. On a push they are skipped, so a push checks nothing out and answers <code>no</code>: a push compared with the one before it could pass over a code commit whose run was cancelled or failed. A <code>claude/</code> base is a branch the agent can push the script to, so its copy is never run. The first step checks out one file, <code>infra/ci_changes.py</code>, sparse and without credentials, from <code>main</code> at <code>github.event.pull_request.base.sha</code>, with a limit of one minute and <code>continue-on-error</code>. So a pull request into <code>main</code> can’t change how it is itself classified, and a change to the script takes effect once it is on <code>main</code>. That protects only the script: anyone who can edit <code>.github/</code> on their branch could always change <code>ci.yml</code> itself. The second step runs the script under <code>timeout 90</code>. It is given <code>BASE</code>, the pull request’s base, and <code>HEAD</code>, the review’s commit or the pull request’s head, and asks GitHub once with <code>gh api repos/{repo}/compare/{BASE}...{HEAD}</code>. It writes <code>only_documents=yes</code> only when every changed file is a document, counting a renamed file under its old name and its new one, so a file moved out of <code>docs/</code> is code. It answers <code>no</code> on any doubt and always exits 0: a variable missing or of the wrong shape, <code>gh</code> failing, an answer that isn’t the JSON expected, an empty list, or 300 files or more, since the comparison lists 300 at most. A checkout that failed, was slow or brought no script, and a failed or slow script, all answer <code>no</code>, and the output is <code>no</code> when the steps were skipped or wrote nothing. Those jobs skip only on <code>yes</code>, so an empty or odd answer runs them too. The gate’s limit is four minutes. File names come from the pull request and are never printed, since a line starting <code>::</code> is a command to the runner. The script prints counts and fixed sentences. <code>tests/infra/test_ci_changes.py</code> runs it against a stand-in <code>gh</code>.</p>
+<h2 id="trying-a-pull-request-on-a-preview"><a class="header" href="#trying-a-pull-request-on-a-preview">Trying a pull request on a preview</a></h2>
+<p>A pull request from a branch of this repository gets a preview of the whole site, built from its head commit, at one of ten addresses <code>https://openantiquity-preview-NN.fly.dev</code>. <code>.github/workflows/preview.yml</code> deploys it on its own when the pull request’s author, and whoever opened, reopened or pushed to it, are maintainers, on any branch, and writes the address in one comment on the pull request. A maintainer has the admin role, which write access alone doesn’t give (<a href="issue-agent.html">the issue agent</a>). Otherwise the comment names the commit in full and says a preview of it waits for a maintainer’s go-ahead: once they have read that commit, they reload the page and send a review whose first line is <code>/preview</code>, or one that approves it. That review starts CI and the preview of the commit it names. Any maintainer’s go-ahead naming the head counts, whatever review was sent after it, and a <code>/preview</code> that was edited doesn’t. A review by anyone but the repository’s owner starts nothing in the previews’ workflow. A later review of a head the preview already serves keeps it, and the owner builds the same commit again by re-running a go-ahead’s run for it. Opening or reopening a pull request is itself a maintainer’s go-ahead for whatever its head is then, an agent’s commits included: read the head before reopening one. A pull request from a fork, or one that changes only documents, gets none. The workflow runs from <code>main</code>, so a change to <code>infra/fly/preview.toml</code>, the previews’ scripts or the workflow isn’t tried by its own pull request’s preview. The preview’s database is a fork of a nightly copy of the live one, so it has the live site’s findings and accounts up to a day old. What is made on a preview stays there across pushes. Its database is thrown away when the pull request closes, and its photos and tiles when the previews bucket’s expiry rule reaches them. A pull request opened during the nightly copy waits for it to finish, about twenty minutes and twenty-five at most, before its preview is made. When all ten are taken, the comment says so, and once another pull request closes the next push by a maintainer, or a maintainer’s go-ahead, gets one. <code>uv run infra/fly_previews.py status</code> says which pull request holds each, and <a href="https://github.com/robtaylor/openantiquity/blob/3f6d63ca567c6a0f2eb7812a424ddbf4c0686e87/infra/README.md"><code>infra/README.md</code></a>, “Previews”, is the runbook. Sign-in on a preview is by Google or OpenStreetMap alone, through clients made for previews, and opens the account the same sign-in opens on the live site, as it stood at the last nightly copy. The runbook’s “The sign-in clients” says how to check the clients and what to read when a sign-in fails.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>The backend’s tests and <code>pnpm e2e:full</code> need PostGIS on <code>localhost:54329</code>, or on the server <code>FIELDCLUB_TEST_SERVER_URL</code> names, with a user that may create databases.</li>
+<li>Tests must not depend on live third-party services. The backend’s tests mock outbound HTTP with <code>respx</code>, and both browser suites fail on any request that escapes their stubs. Only tests marked <code>live</code> reach a real service.</li>
+<li>The backend’s test sessions find leftovers by process id, so a database left by a killed session on another machine’s server is never removed automatically. <code>pnpm e2e:full</code> doesn’t look for leftovers at all: a run that is killed leaves <code>fieldclub_e2e_&lt;pid&gt;</code> until someone drops it.</li>
+<li>Every test in <code>pnpm e2e:full</code> shares one backend and one database, so the suite runs one test at a time, and specs keep apart by handle and by place, not by database.</li>
+<li>A new outside host for tiles or live records has to be in <code>layers.py</code> or <code>data/live_sources.json</code>, and a new image host in <code>VIDEO_IMAGE_HOSTS</code> in <code>security.py</code>, before the interface uses it, or <code>pnpm e2e:full</code> fails on the policy violation.</li>
+<li>Outside CI, <code>pnpm e2e</code> reuses whatever server already answers on <code>FIELDCLUB_E2E_PORT</code>. A server there that isn’t Vite in fixture mode gives wrong results.</li>
+<li>On one developer’s Mac, the Vite server under <code>pnpm e2e</code> has died with Node’s “Lazy deopt” abort, and every test after it failed with <code>ERR_CONNECTION_REFUSED</code>. Running the suite again passed. This hasn’t been seen in CI.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Backend tests, their database and fixtures</td><td><code>backend/tests/conftest.py</code>, <code>backend/tests/helpers.py</code>, <code>backend/tests/README.md</code></td></tr>
+<tr><td>The route table and the leak record</td><td><code>backend/tests/test_routes.py</code>, <code>backend/tests/leak_record.py</code></td></tr>
+<tr><td>The S3 stand-in</td><td><code>backend/tests/fake_s3.py</code></td></tr>
+<tr><td>Unit test set-up and shared stand-ins</td><td><code>frontend/vite.config.ts</code>, <code>frontend/src/test/</code></td></tr>
+<tr><td>Fixture-mode browser tests</td><td><code>frontend/playwright.config.ts</code>, <code>frontend/e2e/</code>, <code>frontend/e2e/support/</code></td></tr>
+<tr><td>Browser tests on the real backend</td><td><code>frontend/playwright.full.config.ts</code>, <code>frontend/e2e-full/</code>, <code>frontend/e2e-full/support/</code></td></tr>
+<tr><td>Design-review screenshots</td><td><code>frontend/playwright.shots.config.ts</code>, <code>frontend/e2e/shots/</code></td></tr>
+<tr><td>CI</td><td><code>.github/workflows/ci.yml</code></td></tr>
+<tr><td>A change to documents alone, and the guard on tests that read documents</td><td><code>infra/ci_changes.py</code>, <code>backend/tests/document_guard.py</code>, <code>backend/tests/docs/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Shots in CI</td><td>CI doesn’t run <code>pnpm shots</code></td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0018-hosting-moves-to-fly-io-with-managed-postgres-and-tigris.html">Decision 0018 — Hosting moves to Fly.io with Managed Postgres and Tigris</a></li>
+<li><a href="decisions/0022-signed-out-drafts-belong-to-the-tab-that-made-them.html">Decision 0022 — Signed-out drafts belong to the tab that made them</a></li>
+<li><a href="decisions/0024-drafts-taken-over-at-sign-in-wait-to-be-sent.html">Decision 0024 — Drafts taken over at sign-in wait to be sent</a></li>
+<li><a href="decisions/0030-the-privacy-guard-measures-to-a-protected-finding-s-whole-shape-and-open-shapes-near-one-aren-t-generalised.html">Decision 0030 — The privacy guard measures to a protected finding’s whole shape, and open shapes near one aren’t generalised</a></li>
+<li><a href="decisions/0032-findings-are-open-or-protected-and-the-restricted-level-is-dropped.html">Decision 0032 — Findings are open or protected, and the restricted level is dropped</a></li>
+<li><a href="decisions/0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.html">Decision 0053 — A change to documents alone skips the slow suites, and the tests that read documents run with the docs</a></li>
+<li><a href="decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055 — A maintainer’s go-ahead review naming the head starts a preview and CI, and the preview label is retired</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/api.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/issue-agent.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/api.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/issue-agent.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

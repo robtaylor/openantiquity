@@ -1,0 +1,8 @@
+/* The docs site's additions to mdBook's stylesheet. book.toml names this file. */
+
+/* A page listed under a part of the sidebar is set in from the part's title,
+   so that the parts read as headings. mdBook puts both at the same edge. The
+   front page comes before the first part, and stays where it is. */
+.chapter > li.part-title ~ li.chapter-item {
+  padding-inline-start: 1em;
+}

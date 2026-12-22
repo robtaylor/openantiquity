@@ -1,0 +1,304 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>How much volunteer agreement makes a LIDAR identification reliable? - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="spike--how-much-volunteer-agreement-makes-a-lidar-identification-reliable"><a class="header" href="#spike--how-much-volunteer-agreement-makes-a-lidar-identification-reliable">Spike — How much volunteer agreement makes a LIDAR identification reliable?</a></h1>
+<p><strong>Status:</strong> Resolved (2026-11-10) — PARTIAL; one field-checked study gave precision by agreement count for Dutch barrows only, so the ladder’s thresholds stayed judgement calls and needed a UK calibration set</p>
+<h2 id="question"><a class="header" href="#question">Question</a></h2>
+<p>Does published evidence say how many agreeing volunteers make a LIDAR identification reliable enough to set the thresholds of a confidence ladder?</p>
+<h2 id="why-this-is-in-question"><a class="header" href="#why-this-is-in-question">Why this is in question</a></h2>
+<p><a href="../0003-confidence-ladder.html">Decision 0003</a> sets tier rules built on how many other people can see a feature and whether they agree what it is. <a href="../0008-second-looks-are-blind.html">Decision 0008</a> hides earlier answers from reviewers and raises the weight needed for “probable” from 5.0 to 7.0 without a trusted reviewer. Both rest on a belief that agreement among a few volunteers is weak evidence. The belief needed a measured number, and it needed a check that the evidence behind it was cited correctly.</p>
+<h2 id="approach"><a class="header" href="#approach">Approach</a></h2>
+<p>A research pass on 2026-11-10 read the published accuracy studies and the stated rules of platforms that turn many opinions into one answer.</p>
+<ul>
+<li><strong>Q1.</strong> Is there a field-checked accuracy study of volunteer LIDAR classification?
+<ul>
+<li>Read Bourgeois, Kaptijn, Verschoof-van der Vaart and Lambers 2024 (Antiquity) for the Heritage Quest project.</li>
+<li>Checked the two citations in the research brief against Crossref.</li>
+<li>Searched for a peer-reviewed evaluation of Deep Time (DigVentures).</li>
+</ul>
+</li>
+<li><strong>Q2.</strong> What consensus rules do other platforms publish?
+<ul>
+<li>Read the stated rules of iNaturalist, Zooniverse, Galaxy Zoo 2 and eBird, and the review flows of MapRoulette, Chilterns Beacons of the Past and the Kent LiDAR Portal.</li>
+</ul>
+</li>
+<li><strong>Q3.</strong> Is there evidence on blind review, on participation and on retention?
+<ul>
+<li>Read Lin et al. 2014, Sauermann and Franzoni 2015, Eveleigh et al. 2014 and the Chilterns participation report.</li>
+</ul>
+</li>
+</ul>
+<h2 id="decision-matrix"><a class="header" href="#decision-matrix">Decision matrix</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Outcome</th><th>Means</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>No field-checked study exists</td><td>Thresholds can only be guessed</td><td>Decision 0003 accepted with a warning that every number is untested</td></tr>
+<tr><td>A study exists and transfers to UK features</td><td>Its thresholds can be copied</td><td>Decision 0003 accepted with those thresholds, spike resolves YES</td></tr>
+<tr><td>A study exists but covers one feature class in one country</td><td>Its shape is informative and its numbers are not portable</td><td>Decision 0003 accepted with thresholds as judgement calls, a calibration set planned, spike resolves PARTIAL</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<ul>
+<li>2026-11-10: Bourgeois et al. 2024 hand-cored at least three cores at each of 380 consensus locations. 226 were barrows, giving precision 0.59 overall. Evidence: <a href="https://www.cambridge.org/core/product/AD514BA3713EFC518038EC9232C3B5AD/core-reader">https://www.cambridge.org/core/product/AD514BA3713EFC518038EC9232C3B5AD/core-reader</a>.</li>
+<li>2026-11-10: Below 7 agreeing volunteers, precision “fluctuates between 0.21 and 0.41”. It was 0.75 at 10, about 0.82 at 12 or more, and 0.85 at 15 or more. The conclusion says “Even a lower consensus of 7 or higher still has a precision of 0.7 on average”. Same evidence address.</li>
+<li>2026-11-10: A single mark had a 35% chance of being a barrow. The authors call that inflated by one urnfield. About 1,000 potential new barrows had over 50% probability. Same address.</li>
+<li>2026-11-10: The study covered Dutch barrows on tiles seen by at least 15 users in the Veluwe and 60 in the Utrechtse Heuvelrug. 2,063 and 4,572 users classified 396,552 and 300,971 tiles. The research report called the thresholds uncalibrated for any other class, country or viewing depth. Same address.</li>
+<li>2026-11-10: A dozen urnfield mounds only 0.2 to 0.3 m high were missed by most volunteers and marked by one user who had classified more than 20,000 images. The tutorial had left that class out. Majority vote suppressed the subtle class. Same address.</li>
+<li>2026-11-10: Heritage Quest ran on Zooniverse with 300 x 300 m tiles, two visualisations side by side, an always-available field guide with positive and negative examples, and a dedicated staff member running the forum. The Zooniverse API showed project 8112 as “finished” with 56,847 classifications and 3,560 classifiers, lower than the paper’s Dutch totals. The reason was not established. Evidence: <a href="https://www.zooniverse.org/api/workflows?project_id=8112&amp;page_size=20">https://www.zooniverse.org/api/workflows?project_id=8112&amp;page_size=20</a>.</li>
+<li>2026-11-10: Two citations in the research brief were wrong. “Stewart et al. 2020” is Remote Sensing 12(17):2795, a PyBossa pilot on Bing Bird’s Eye cropmarks near Rome, not Deep Time. Of 18,765 completed tasks, positive detections were recorded once for 1,447, twice for 57 and three or more times for 10. Evidence: <a href="https://api.crossref.org/works/10.3390/rs12172795">https://api.crossref.org/works/10.3390/rs12172795</a>.</li>
+<li>2026-11-10: “Lambers et al. 2019” (Remote Sensing 11(7):794, published 3 April 2019) described the planned Heritage Quest workflow and predates any results. The accuracy figures are in Bourgeois et al. 2024, Antiquity 98(402):1662-1678, doi 10.15184/aqy.2024.127. MDPI returned 403, so only the Crossref abstract of the 2019 paper was read. Evidence: <a href="https://api.crossref.org/works/10.3390/rs11070794">https://api.crossref.org/works/10.3390/rs11070794</a>.</li>
+<li>2026-11-10: No peer-reviewed evaluation of Deep Time was found in Crossref or a web search. The evidence was a Nesta write-up, DigVentures’ case studies and two ECSA 2026 conference abstracts. Evidence: <a href="https://digventures.com/projects/deep-time/">https://digventures.com/projects/deep-time/</a>.</li>
+<li>2026-11-10: Deep Time’s accuracy claims were self-reported. The Brightwater pilot (220 km2) scored the HER at 88% and the combined data at 94% on a random 5% sample. The case-study PDF gave 94.32% and 88.71%. Other missions reported 84% (Peak District, up from 63%), 87.3% (Purbeck) and 92.7% (Wallington). The FAQ claim that participant data “matched or outperformed machine-learning baselines in 88% of cases” named no assessor and linked no report. Evidence: <a href="https://digventures.com/wp-content/uploads/2025/08/Deep-Time-Case-Studies.pdf">https://digventures.com/wp-content/uploads/2025/08/Deep-Time-Case-Studies.pdf</a>.</li>
+<li>2026-11-10: Per a Nesta summary as extracted, a model trained on Deep Time crowd labels “didn’t work at all” for most classes. Ridge and furrow made up over 90% of labels. Burial mounds were drawn over 100 m wide where experts expect 10 to 15 m. The crowd was good at rejecting AI false positives. Confidence was “likely”, not verified. Evidence: <a href="https://www.nesta.org.uk/project-updates/using-crowdsourcing-ai-to-generate-new-archaeological-discoveries/">https://www.nesta.org.uk/project-updates/using-crowdsourcing-ai-to-generate-new-archaeological-discoveries/</a>.</li>
+<li>2026-11-10: Casana 2020 reported students with some training found under 5% of looted sites while flagging looting at 20 to 30% of other sites. The TerraWatchers pilot found 7% correct, rising to a reported 39% with more training. In Lin et al. 2014, 55 of 100 top-ranked crowd locations were confirmed on the ground. Evidence: <a href="https://par.nsf.gov/servlets/purl/10190315">https://par.nsf.gov/servlets/purl/10190315</a>.</li>
+<li>2026-11-10: iNaturalist’s community taxon score is “cumulative count / (cumulative count + disagreement count + ancestor disagreements)”. It chooses the finest-ranked taxon with a score over 2/3 and at least 2 identifications. Research Grade also needs a passing Data Quality Assessment, and votes can demote a record to Casual. Evidence: <a href="https://help.inaturalist.org/en/support/solutions/articles/151000173076-what-is-the-community-taxon-id-and-how-is-it-calculated-">https://help.inaturalist.org/en/support/solutions/articles/151000173076-what-is-the-community-taxon-id-and-how-is-it-calculated-</a>.</li>
+<li>2026-11-10: Zooniverse retirement is a per-workflow classification count. Its help text says “We suggest starting out high, between 10 and 20”. Point answers cluster with DBSCAN or HDBSCAN. Question answers reduce to most_likely, num_votes and agreement. Gold-standard subjects can give immediate feedback. Evidence: <a href="https://aggregation-caesar.zooniverse.org/reducers.html">https://aggregation-caesar.zooniverse.org/reducers.html</a>.</li>
+<li>2026-11-10: Galaxy Zoo 2 weighted each user by consistency, w = min(1.0, (k/0.6)^8.5). That gave w = 1 for about 95% of classifiers and w &lt; 0.01 for about 1%, with “no up-weighting of the most consistent classifiers”. The study had 16,340,298 classifications by 83,943 volunteers, median 44 per galaxy. Evidence: <a href="https://arxiv.org/pdf/1308.3496">https://arxiv.org/pdf/1308.3496</a>.</li>
+<li>2026-11-10: eBird held flagged records out of public output until a volunteer reviewer had evaluated them, and asked observers to say how look-alikes were ruled out. “Simply writing seen well, yes, etc. is insufficient.” Confidence was “likely”. Evidence: <a href="https://support.ebird.org/en/support/solutions/articles/48000795278-the-ebird-review-process">https://support.ebird.org/en/support/solutions/articles/48000795278-the-ebird-review-process</a>.</li>
+<li>2026-11-10: Chilterns used two portals. Anyone recorded in a Citizen Portal. Trained reviewers decided which records were accepted. By December 2020 there were over 10,000 citizen records, more than 40 trained reviewers and “nigh on 4500 records processed”. Evidence: <a href="https://chilternsbeacons.org/wp/2020/12/17/2020-in-review/">https://chilternsbeacons.org/wp/2020/12/17/2020-in-review/</a>.</li>
+<li>2026-11-10: Chilterns chose not to show citizen finds to other users, to avoid early records being “taken as a model … assumed to be gospel truth”, to avoid drawing attention to sites at risk of looting, and to avoid clutter. Evidence: <a href="https://chilternsbeacons.org/wp/2020/06/08/where-to-look/">https://chilternsbeacons.org/wp/2020/06/08/where-to-look/</a>.</li>
+<li>2026-11-10: Lin et al. 2014 reported that participants who saw earlier tags only after committing their own had median accuracy 23.6%, against 16.6% working in isolation, a reported 42% increase. The authors cautioned that copying bias may explain part. Confidence was “likely”. Evidence: <a href="https://doi.org/10.1371/journal.pone.0114046">https://doi.org/10.1371/journal.pone.0114046</a>.</li>
+<li>2026-11-10: Chilterns nine months after launch had over 2,000 registrants. Just over 300 completed a tutorial and 166 created at least one feature. The top 5 recorders made about 4,500 of 8,336 records. Evidence: <a href="https://chilternsbeacons.org/wp/2020/05/07/citizen-science-and-lidar-apparently-mostly-on-wednesdays/">https://chilternsbeacons.org/wp/2020/05/07/citizen-science-and-lidar-apparently-mostly-on-wednesdays/</a>.</li>
+<li>2026-11-10: Sauermann and Franzoni 2015 covered seven Zooniverse projects and 100,386 users. The top 10% supplied 71 to 88% of contributions (mean 79%). Only 17 to 40% of users returned (mean 27%). Time per active day was 7 to 26 minutes. Evidence: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4311847">https://pmc.ncbi.nlm.nih.gov/articles/PMC4311847</a>.</li>
+<li>2026-11-10: Eveleigh et al. 2014 (Old Weather, 299 matched respondents) tied dropping out to “an anxiety about the quality of contribution”. Segal et al. found that only a message about the individual’s helpfulness, sent at predicted times of disengagement, raised contributions. The venue of Segal et al. was recalled as IJCAI 2016 and not confirmed. Evidence: <a href="https://discovery.ucl.ac.uk/id/eprint/1418573/1/p2985-eveleigh.pdf">https://discovery.ucl.ac.uk/id/eprint/1418573/1/p2985-eveleigh.pdf</a> and <a href="https://www.erichorvitz.com/engagement_intervention.pdf">https://www.erichorvitz.com/engagement_intervention.pdf</a>.</li>
+<li>2026-11-10: MapRoulette scored “Not an Issue” 3 points against 5 for “Fixed”, so declaring a false positive was rewarded. Reviewers could approve, approve with fixes or reject with a comment. Evidence: <a href="https://learn.maproulette.org/en-US/documentation/point-scoring/">https://learn.maproulette.org/en-US/documentation/point-scoring/</a>.</li>
+<li>2026-11-10: The research pass named data artefacts and look-alikes behind false positives. Examples were wavy swath interference that looks like ridge and furrow, 1 m height steps that look like lynchets, a covered reservoir that “gives every appearance of being a burial mound”, roundabouts, dunes and saw pits. Historic England’s test was “Any feature that visibly crosses a modern road or hedge is not of archaeological origin”. Evidence: <a href="https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-4637-1/dissemination/pdf/nmr1-516675_212455.pdf">https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-4637-1/dissemination/pdf/nmr1-516675_212455.pdf</a>.</li>
+<li>2026-11-10: The research pass did not examine Reddit, Facebook groups, X, Bluesky or Discord. Deep Time’s app was login-gated and its other hostname returned 500.</li>
+</ul>
+<h2 id="outcome"><a class="header" href="#outcome">Outcome</a></h2>
+<p>One field-checked study existed. It showed precision rising with agreement and sitting between 0.21 and 0.41 below 7 agreeing volunteers, which supports treating a few agreeing volunteers as weak evidence. It covered Dutch barrows seen by 15 to 60 people per tile, so its numbers could not be carried over to UK feature classes or to a map where a few people look at each spot. The research brief’s two citations for accuracy were wrong and were corrected above. The ladder’s thresholds therefore stayed judgement calls, and the research recommended seeding gold-standard subjects from known scheduled monuments and arranging field checks with a county HER or society to calibrate them.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../../docs/architecture/decisions/spikes/pull-request-previews-on-fly.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/what-the-children-s-code-the-law-and-the-sign-in-providers-ask-of-junior-accounts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../../docs/architecture/decisions/spikes/pull-request-previews-on-fly.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/what-the-children-s-code-the-law-and-the-sign-in-providers-ask-of-junior-accounts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../../highlight-abc7f01d.js"></script>
+        <script src="../../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

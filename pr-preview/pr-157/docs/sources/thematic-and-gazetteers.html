@@ -1,0 +1,1290 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Thematic, gazetteer and vocabulary sources - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="thematic-gazetteer-and-vocabulary-sources"><a class="header" href="#thematic-gazetteer-and-vocabulary-sources">Thematic, gazetteer and vocabulary sources</a></h1>
+<p>This page covers the community and thematic datasets, OpenStreetMap heritage tags, place-name gazetteers, geocoders, georeferenced photographs, grid-reference libraries and the controlled vocabularies that a research pass tested on 2026-11-10. OpenAntiquity was not built when this was written,. Every observation below is about someone else’s service on that date, in the past tense. Open and usable in bulk were the Atlas of Hillforts, GB1900, OS Open Names, Itiner-e, Pleiades, XRONOS, the Geograph index, Wikidata and the FISH thesauri. OpenStreetMap was open, but Decision 0007 keeps it out of the index. Not open were Beresford’s Lost Villages, Open Domesday and Gatehouse, which are non-commercial only, and the ADS thematic archives, the Megalithic Portal, NMRS, KEPN and Vision of Britain, which are links at best.</p>
+<p>Reuse classes and access modes follow <a href="../architecture/decisions/0004-field-club-is-non-commercial.html">Decision 0004</a> and <a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>. A source licensed for non-commercial use counts as usable. A publisher that blocks scripts or forbids harvesting is a deep link whatever its licence. Anything untested is marked “not tested”.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Coverage</th><th>Licence</th><th>Reuse</th><th>Mode</th><th>Records</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#atlas-of-hillforts-of-britain-and-ireland">Atlas of Hillforts</a></td><td>Oxford and Edinburgh</td><td>UK, IoM, Ireland</td><td>CC BY-SA 4.0</td><td>share_alike</td><td>bulk</td><td>4,147 points</td></tr>
+<tr><td><a href="#gb1900-gazetteer">GB1900 gazetteer</a></td><td>Portsmouth and partners</td><td>Great Britain</td><td>CC BY-SA 4.0</td><td>share_alike</td><td>bulk</td><td>2,552,459 labels</td></tr>
+<tr><td><a href="#os-open-names">OS Open Names</a></td><td>Ordnance Survey</td><td>Great Britain</td><td>Open Government Licence</td><td>open</td><td>bulk</td><td>3,050,396 rows</td></tr>
+<tr><td><a href="#openstreetmap-geofabrik-extract">OpenStreetMap, Geofabrik extract</a></td><td>Geofabrik GmbH</td><td>UK</td><td>ODbL 1.0</td><td>share_alike</td><td>live</td><td>104,564 objects</td></tr>
+<tr><td><a href="#openstreetmap-public-overpass">OpenStreetMap, public Overpass</a></td><td>OSM / FOSSGIS</td><td>UK, worldwide</td><td>ODbL 1.0</td><td>share_alike</td><td>live</td><td>as above</td></tr>
+<tr><td><a href="#taginfo-great-britain">taginfo, Great Britain</a></td><td>Geofabrik</td><td>Great Britain</td><td>statistics from ODbL data</td><td>share_alike</td><td>live</td><td>101,390 objects</td></tr>
+<tr><td><a href="#itiner-e-nightly-export">Itiner-e nightly export</a></td><td>Aarhus and UAB</td><td>Roman Empire</td><td>CC BY 4.0</td><td>open</td><td>bulk</td><td>17,184 segments</td></tr>
+<tr><td><a href="#itiner-e-static-version-2024">Itiner-e static version 2024</a></td><td>Zenodo</td><td>Roman Empire</td><td>CC BY 4.0</td><td>open</td><td>bulk</td><td>same dataset, frozen</td></tr>
+<tr><td><a href="#pleiades-gis-csv-bundle">Pleiades GIS CSV</a></td><td>ISAW (NYU)</td><td>Ancient world</td><td>CC BY 3.0</td><td>open</td><td>bulk</td><td>42,422 places</td></tr>
+<tr><td><a href="#pleiades-place-json">Pleiades place JSON</a></td><td>ISAW (NYU)</td><td>Ancient world</td><td>CC BY 3.0</td><td>open</td><td>live</td><td>one place per call</td></tr>
+<tr><td><a href="#digital-atlas-of-the-roman-empire-dare">DARE</a></td><td>Johan Åhlfeldt</td><td>Roman Empire</td><td>not stated</td><td>link_only</td><td>deeplink</td><td>24 in a Britain bbox</td></tr>
+<tr><td><a href="#darmc-roman-road-network">DARMC Roman roads</a></td><td>Harvard University</td><td>Roman Empire</td><td>none set</td><td>link_only</td><td>deeplink</td><td>not counted</td></tr>
+<tr><td><a href="#beresfords-lost-villages">Beresford’s Lost Villages</a></td><td>University of Hull</td><td>England</td><td>CC BY-NC-SA 4.0</td><td>non_commercial</td><td>bulk</td><td>2,222 points</td></tr>
+<tr><td><a href="#gatehouse-gazetteer">Gatehouse Gazetteer</a></td><td>Philip Davis</td><td>England, Wales, Islands</td><td>non-commercial only</td><td>non_commercial</td><td>deeplink</td><td>5,113 England records</td></tr>
+<tr><td><a href="#open-domesday-json-api">Open Domesday JSON API</a></td><td>Anna Powell-Smith</td><td>England</td><td>CC BY-NC-SA data</td><td>non_commercial</td><td>deeplink</td><td>endpoint gone</td></tr>
+<tr><td><a href="#xronos-radiocarbon-database">XRONOS</a></td><td>University of Bern</td><td>Worldwide</td><td>CC BY 4.0</td><td>open</td><td>bulk</td><td>23,190 GB dates</td></tr>
+<tr><td><a href="#p3k14c-radiocarbon-database">p3k14c</a></td><td>PEOPLE 3000</td><td>Worldwide</td><td>data licence not stated</td><td>link_only</td><td>deeplink</td><td>not counted</td></tr>
+<tr><td><a href="#bgs-mine-plans-catalogue">BGS mine plans catalogue</a></td><td>BGS</td><td>UK</td><td>BGS terms, OGL unconfirmed</td><td>link_only</td><td>deeplink</td><td>131,768 records</td></tr>
+<tr><td><a href="#coal-mine-entries">Coal mine entries</a></td><td>Mining Remediation Authority</td><td>GB coalfields</td><td>Open Government Licence</td><td>open</td><td>live</td><td>tile layer</td></tr>
+<tr><td><a href="#wikidata-query-service">Wikidata</a></td><td>Wikimedia Foundation</td><td>Worldwide</td><td>CC0 1.0</td><td>open</td><td>bulk</td><td>7,880 UK sites</td></tr>
+<tr><td><a href="#osni-gazetteer-and-historic-settlements">OSNI gazetteer and NI historic settlements</a></td><td>OSNI / DfC NI</td><td>Northern Ireland</td><td>Open Government Licence</td><td>open</td><td>bulk</td><td>336 names, 672 settlements</td></tr>
+<tr><td><a href="#nominatim-public-instance">Nominatim, public</a></td><td>OSMF</td><td>Worldwide</td><td>ODbL 1.0</td><td>share_alike</td><td>live</td><td>n/a</td></tr>
+<tr><td><a href="#photon-public-instance">Photon, public</a></td><td>komoot</td><td>Worldwide</td><td>ODbL 1.0</td><td>share_alike</td><td>live</td><td>n/a</td></tr>
+<tr><td><a href="#photon-british-islands-dump">Photon British Islands dump</a></td><td>GraphHopper / komoot</td><td>GB, IM, GG, JE</td><td>ODbL 1.0</td><td>share_alike</td><td>bulk</td><td>1.03 GB dump</td></tr>
+<tr><td><a href="#os-names-api">OS Names API</a></td><td>Ordnance Survey</td><td>Great Britain</td><td>OS Data Hub terms</td><td>link_only</td><td>deeplink</td><td>not used</td></tr>
+<tr><td><a href="#postcodesio">postcodes.io</a></td><td>Ideal Postcodes</td><td>UK</td><td>MIT, OS and ONS data</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td><a href="#geograph-api">Geograph API</a></td><td>Geograph Project</td><td>Great Britain and Ireland</td><td>CC BY-SA 2.0 per image</td><td>share_alike</td><td>live</td><td>over 11,000 near Avebury</td></tr>
+<tr><td><a href="#geograph-database-dumps">Geograph dumps</a></td><td>Geograph Project</td><td>Great Britain and Ireland</td><td>CC BY-SA 2.0</td><td>share_alike</td><td>bulk</td><td>over 7 million images</td></tr>
+<tr><td><a href="#wikimedia-commons-geosearch">Wikimedia Commons geosearch</a></td><td>Wikimedia Foundation</td><td>Worldwide</td><td>per file</td><td>share_alike</td><td>live</td><td>per query</td></tr>
+<tr><td><a href="#heritagedataorg-skos-linked-data">FISH thesauri on heritagedata.org</a></td><td>FISH, HES, RCAHMW</td><td>UK</td><td>OGL v3 or CC BY 3.0</td><td>open</td><td>bulk</td><td>57 schemes</td></tr>
+<tr><td><a href="#heritagedataorg-seneschal-web-services">SENESCHAL web services</a></td><td>FISH / University of South Wales</td><td>UK</td><td>as per scheme</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td><a href="#heritagedataorg-sparql-endpoint">heritagedata.org SPARQL</a></td><td>FISH / University of South Wales</td><td>UK</td><td>as per scheme</td><td>open</td><td>live</td><td>n/a</td></tr>
+<tr><td><a href="#fish-terminologies-bulk-downloads">FISH bulk downloads</a></td><td>FISH</td><td>England-led, UK-wide use</td><td>free to use, OGL v3</td><td>open</td><td>bulk</td><td>Monument Types version 29</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="atlas-of-hillforts-of-britain-and-ireland"><a class="header" href="#atlas-of-hillforts-of-britain-and-ireland">Atlas of Hillforts of Britain and Ireland</a></h2>
+<p>A point record for every confirmed or possible hillfort, with morphology, dating, HER, NMR and scheduling identifiers and four related tables.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS FeatureServer, no key</td></tr>
+<tr><td>Address</td><td><code>https://services1.arcgis.com/PTDJItLzolyiewT6/arcgis/rest/services/Atlas_of_Hillforts/FeatureServer/0</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. One-record GeoJSON request returned EN0001 Aconbury Camp, Herefordshire. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. Native EPSG:3857, with X/Y national grid, NGR and Longitude/Latitude fields.</td></tr>
+<tr><td>Licence</td><td>CC BY-SA 4.0</td></tr>
+<tr><td>Attribution</td><td>“Lock, Gary and Ralston, Ian. 2024. Atlas of Hillforts of Britain and Ireland. Available at: https://hillforts.arch.ox.ac.uk”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>4,147 hillforts: Scotland 1,695, England 1,225, Wales 690, Republic of Ireland 475, Northern Ireland 32, Isle of Man 30. That is 3,642 in the UK. Tables: Investigations 17,322, References 10,236, Entrances 4,656, Dating Evidence 1,064.</td></tr>
+<tr><td>Positional precision</td><td>Points. The research recorded no accuracy figure.</td></tr>
+<tr><td>Paging and limits</td><td>maxRecordCount 2,000, pagination supported</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services1.arcgis.com/PTDJItLzolyiewT6/arcgis/rest/services/Atlas_of_Hillforts/FeatureServer/0/query?where=1%3D1&amp;outFields=*&amp;resultRecordCount=1&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>253 fields, including Atlas_Number, HER_Primary_Record_Number, NMR_Monument_Number, Scheduled_Monument_Number and Dating_Evidence__*.</li>
+<li>The data is a snapshot from 2012 to October 2016, so it will disagree with current HER records.</li>
+<li>The service sits on a university ArcGIS Online account, found through hillforts.arch.ox.ac.uk. The site had already moved once.</li>
+<li>The HER, NMR and scheduling numbers allow links to official records without spatial matching.</li>
+</ul>
+<p>Suggested use: snapshot the service, and keep the layer in its own table with the licence on each row.</p>
+<h2 id="gb1900-gazetteer"><a class="header" href="#gb1900-gazetteer">GB1900 gazetteer</a></h2>
+<p>Every text label on the Ordnance Survey six-inch County Series maps of about 1900, transcribed by volunteers, with coordinates.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://www.visionofbritain.org.uk/downloads/GB1900_gazetteer_complete_july_2018.zip</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/zip, 146 MB. The first attempt dropped the connection and the retry succeeded. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>ZIP containing a 703 MB UTF-16 CSV. EPSG:27700 and WGS84 columns.</td></tr>
+<tr><td>Licence</td><td>CC BY-SA 4.0 for the complete and abridged files. The raw dump is CC0 1.0.</td></tr>
+<tr><td>Attribution</td><td>Acknowledge “the Great Britain Historical GIS Project at the University of Portsmouth, the GB1900 partners and volunteers”. Derived works must not be named “GB1900”.</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>2,552,459 rows, 692,647 distinct strings. The abridged file had 1,174,449 rows.</td></tr>
+<tr><td>Positional precision</td><td>Point at the label position, not at the feature.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -o complete.zip https://www.visionofbritain.org.uk/downloads/GB1900_gazetteer_complete_july_2018.zip
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields: pin_id, final_text, nation, parish, osgb_east, osgb_north, latitude, longitude.</li>
+<li>The file covers Great Britain and not Northern Ireland. It stops at July 2018.</li>
+<li>The abridged file removes every string that occurs 300 or more times, with a short list of exceptions. That removes the generic antiquity labels, so the complete file is the one to use. The abridged file is at <code>https://www.visionofbritain.org.uk/downloads/GB1900_gazetteer_abridged_july_2018.zip</code> and was 72.7 MB.</li>
+<li>Exact-label counts in the complete file:</li>
+</ul>
+<p>Old Quarry 24,673; Stone 13,625; Old Shaft 6,436; Tumulus 3,674; Moat 3,351; Tumuli 1,606; Cairn 1,459; Old Level 1,368; Old Limekiln 1,245; Camp 867; Mound 814; Fort 626; Standing Stone 497; Intrenchment 261; Hut Circles 246.</p>
+<p>About 35,773 rows matched an antiquity keyword pattern.</p>
+<p>Suggested use: a “what the 1900 six-inch map labelled here” layer built from the antiquity rows, which lines up directly with LIDAR. It doubles as a name source for the search box.</p>
+<h2 id="os-open-names"><a class="header" href="#os-open-names">OS Open Names</a></h2>
+<p>Ordnance Survey’s open gazetteer of settlements, roads, postcodes and named natural features.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://api.os.uk/downloads/v1/products/OpenNames/downloads?area=GB&amp;format=CSV&amp;redirect</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. Version 2026-10. CSV zip 103 MB. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>CSV zip 103 MB, about 820 files. GeoPackage zip 210 MB. GML. EPSG:27700.</td></tr>
+<tr><td>Licence</td><td>Open Government Licence (OS OpenData licence)</td></tr>
+<tr><td>Attribution</td><td>“Contains OS data © Crown Copyright and database rights 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. Contains National Statistics data © Crown copyright and database right 2026.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>3,050,396 rows: Postcode 1,743,934, Named Road 884,116, landcover 121,153, landform 76,443, populatedPlace 43,274, hydrography 26,874.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://api.os.uk/downloads/v1/products/OpenNames/downloads
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The download needed no API key. The hosted API for the same data does, see <a href="#os-names-api">OS Names API</a>.</li>
+<li>34 columns, including NAME1, NAME2 (Welsh or Gaelic), TYPE, LOCAL_TYPE, GEOMETRY_X, GEOMETRY_Y and COUNTY_UNITARY.</li>
+<li>Great Britain only. Northern Ireland is the gap, see <a href="#osni-gazetteer-and-historic-settlements">OSNI gazetteer</a>.</li>
+</ul>
+<p>Suggested use: the base of a self-hosted gazetteer for the search box, joined with GB1900 and OSM names.</p>
+<h2 id="openstreetmap-geofabrik-extract"><a class="header" href="#openstreetmap-geofabrik-extract">OpenStreetMap Geofabrik extract</a></h2>
+<p>Daily OSM PBF extracts for the UK and its nations.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://download.geofabrik.de/europe/united-kingdom-latest.osm.pbf</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HEAD only: HTTP 200 via a 307 redirect. Last-modified 9 to 10 November 2026. Files were not downloaded.</td></tr>
+<tr><td>Format and CRS</td><td>OSM PBF, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>ODbL 1.0</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors”.</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live, as an overlay that is not indexed, following Decision 0007. The research suggested bulk. See Open questions</td></tr>
+<tr><td>Records</td><td>Extract sizes: united-kingdom 2.28 GB, great-britain 2.20 GB, england 1.71 GB, scotland 330 MB, wales 151 MB, ireland-and-northern-ireland 418 MB.</td></tr>
+<tr><td>Positional precision</td><td>Point, line and polygon geometry. No accuracy figure recorded.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -sIL https://download.geofabrik.de/europe/united-kingdom-latest.osm.pbf
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Counts from the public Overpass service for the whole UK, area 3600062149:</li>
+</ul>
+<p>historic=* 104,564 (52,226 nodes, 50,890 ways, 1,448 relations); historic=ruins 26,835; historic=archaeological_site 15,757; historic=castle 1,349; archaeological_site=fortification 2,729; archaeological_site=tumulus 2,200; archaeological_site=megalith 1,267; fortification_type=hill_fort 391; site_type key 45; historic=tumulus 0.</p>
+<ul>
+<li>Overpass counts the UK and <a href="#taginfo-great-britain">taginfo</a> counts Great Britain, so their totals differ.</li>
+<li>OSM held 391 hill forts UK-wide against 3,642 UK entries in the Atlas of Hillforts, about 11%. The research called OSM a crosswalk and not a complete inventory. In Great Britain, 214,317 objects carried a wikidata tag, 11,410 carried HE_ref and 4,160 carried ref:GB:nhle.</li>
+<li>Overpass queries for roman_road, mine_shaft, bunker and pillbox did not complete (502). See taginfo for those counts.</li>
+<li>Under the OSMF Collective Database Guideline, mixing OSM and non-OSM records of the same feature type in one table moves towards a Derivative Database, which must be offered under ODbL if used publicly. That was the research’s reading and not legal advice.</li>
+</ul>
+<p>Why an extract beats Overpass: the public service rejected generic User-Agents, failed on 10 of 23 attempts and took 27 to 137 seconds for a UK-wide count. A dated PBF file has none of those problems.</p>
+<p>Suggested use: Decision 0007 says OSM is drawn as an overlay and isn’t indexed. The research suggested filtering the extract with <code>osmium tags-filter</code> for historic=<em>, archaeological_site=</em>, military=bunker and man_made=adit, then loading it with osm2pgsql into its own schema. Both routes start from the extract. Keep OSM features out of tables of other sources’ records.</p>
+<h2 id="openstreetmap-public-overpass"><a class="header" href="#openstreetmap-public-overpass">OpenStreetMap public Overpass</a></h2>
+<p>Live queries over OSM historic=<em>, archaeological_site=</em> and related tags. The research recommended avoiding it on any production path.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST, Overpass QL, no key</td></tr>
+<tr><td>Address</td><td><code>https://overpass-api.de/api/interpreter</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 with a descriptive User-Agent. HTTP 406 with <code>Mozilla/5.0 (research)</code> and with curl’s default. HTTP 502 or 504 “at capacity” on 10 of 23 attempts. UK-wide count queries took 27 to 137 s. A three-feature bbox query took 38 s.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, CSV, XML. EPSG:4326.</td></tr>
+<tr><td>Licence</td><td>ODbL 1.0</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors, linked to https://www.openstreetmap.org/copyright”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live, for development queries only</td></tr>
+<tr><td>Records</td><td>See the Geofabrik entry for counts.</td></tr>
+<tr><td>Paging and limits</td><td>2 slots per IP at the status endpoint.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -A 'landscape-research-tool/0.1' --data-urlencode 'data=[out:json][timeout:25];nwr["historic"="archaeological_site"](51.40,-1.90,51.45,-1.80);out tags center 3;' https://overpass-api.de/api/interpreter
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The sample returned West Kennet Long Barrow, node 370206805.</li>
+<li>A group-by query over all UK historic values failed on overpass-api.de, overpass.private.coffee and maps.mail.ru.</li>
+<li>The server text says the public endpoint is for “browser-based and human-operated tools”.</li>
+</ul>
+<h2 id="taginfo-great-britain"><a class="header" href="#taginfo-great-britain">taginfo Great Britain</a></h2>
+<p>Per-tag usage counts for the Great Britain extract, useful for planning tag filters.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://taginfo.geofabrik.de/europe:great-britain/api/4/key/values?key=historic&amp;sortname=count&amp;sortorder=desc</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/json. Data until 2026-11-09.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, no geometry</td></tr>
+<tr><td>Licence</td><td>Statistics derived from OSM, ODbL 1.0</td></tr>
+<tr><td>Attribution</td><td>Not recorded. Use “© OpenStreetMap contributors”.</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>historic key: 101,390 objects, 804 distinct values</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://taginfo.geofabrik.de/europe:great-britain/api/4/tag/stats?key=bunker_type&amp;value=pillbox
+</code></pre>
+<p>Notes: Northern Ireland sits in the europe:ireland-and-northern-ireland extract. The counts for Great Britain were:</p>
+<ul>
+<li>historic: ruins 26,489; memorial 19,783; archaeological_site 14,413; mine_shaft 9,235; monument 2,941; roman_road 2,257; castle 1,251; crop_mark 903.</li>
+<li>archaeological_site: tumulus 2,194; mineral_extraction 2,117; fortification 2,076; megalith 1,183; settlement 528; hut_circle 474; crannog 303; broch 301.</li>
+<li>fortification_type: dun 630; hill_fort 384; broch 239; motte 181.</li>
+<li>megalith_type: menhir 416; stone_circle 370; long_barrow 67.</li>
+<li>bunker_type: pillbox 1,953.</li>
+<li>water: moat 231.</li>
+</ul>
+<p>The site_type key was effectively dead at 45 uses. archaeological_site=* is the live sub-key, at 10,716 uses.</p>
+<h2 id="itiner-e-nightly-export"><a class="header" href="#itiner-e-nightly-export">Itiner-e nightly export</a></h2>
+<p>An open digital atlas of Roman roads. Each line is a GeoJSON LineString segment with certainty, dates, bibliography and nearby Pleiades places.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://itiner-e.org/route-segments/download</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/octet-stream, 57.8 MB. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>NDJSON of GeoJSON features, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>CC BY 4.0</td></tr>
+<tr><td>Attribution</td><td>“Itiner-e: the digital atlas of ancient roads © 2024 by Brughmans, Pažout, de Soto and Bjerregaard Vahlstrup is licensed under CC BY 4.0”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>17,184 segments. About 1,465 fell in a Britain bounding box, about 18,260 km: Secondary Road 829, Main Road 598, Sea Lane 32, River 6.</td></tr>
+<tr><td>Positional precision</td><td>Mostly conjectured alignment, not survey grade.</td></tr>
+<tr><td>CORS</td><td>no access-control header</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -A 'Mozilla/5.0 (research)' -o export.ndjson https://itiner-e.org/route-segments/download
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Properties include name, type, lowerDate, upperDate, segmentCertainty and bibliography.</li>
+<li>Across the export, segmentCertainty was Conjectured 15,112, Certain 1,082 and Hypothetical 990. In the Britain bounding box it was Conjectured 1,136 and Hypothetical 329, with no Certain segments at all. Lines will often sit off the agger visible in LIDAR.</li>
+</ul>
+<p>Suggested use: draw segments styled by segmentCertainty so that a conjectured line isn’t read as a surveyed one. Prefer this nightly file for ingest and cite the Zenodo DOI. The research gave Itiner-e as superseding DARMC, which has no clear licence.</p>
+<h2 id="itiner-e-static-version-2024"><a class="header" href="#itiner-e-static-version-2024">Itiner-e static version 2024</a></h2>
+<p>A citable frozen copy of the Itiner-e dataset, described in Scientific Data in 2025.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download from Zenodo, no key</td></tr>
+<tr><td>Address</td><td><code>https://zenodo.org/records/17122148</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 for the Zenodo API metadata. Files were not downloaded.</td></tr>
+<tr><td>Format and CRS</td><td>GeoPackage 33.6 MB, GeoJSON 78 MB, Shapefile 138 MB</td></tr>
+<tr><td>Licence</td><td>CC BY 4.0</td></tr>
+<tr><td>Attribution</td><td>“de Soto, P. et al. (2025) A High-Resolution Dataset of Roads of the Roman Empire: Itiner-e static version 2024. Zenodo. https://doi.org/10.5281/zenodo.17122148”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk, as a citation copy</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://zenodo.org/api/records/17122148
+</code></pre>
+<p>Notes: metadata and file list only were checked. The research marked it reference-only and preferred the nightly export for ingest.</p>
+<h2 id="pleiades-gis-csv-bundle"><a class="header" href="#pleiades-gis-csv-bundle">Pleiades GIS CSV bundle</a></h2>
+<p>A gazetteer of ancient places with representative points, names, place types and precision flags.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://atlantides.org/downloads/pleiades/gis/pleiades_gis_data.zip</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/zip, 35.7 MB. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>ZIP of CSV, EPSG:4326. Location points, lines and polygons as WKT.</td></tr>
+<tr><td>Licence</td><td>CC BY 3.0</td></tr>
+<tr><td>Attribution</td><td>“Copyright © The Contributors. Sharing and remixing permitted under terms of the Creative Commons Attribution 3.0 License (cc-by).”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>42,422 places. About 1,445 fell in a crude British Isles bounding box: 1,390 “precise” and 55 “rough”.</td></tr>
+<tr><td>Positional precision</td><td>Representative point, with a location_precision flag.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -o pleiades_gis_data.zip https://atlantides.org/downloads/pleiades/gis/pleiades_gis_data.zip
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>places.csv fields include title, uri, id, representative_latitude, representative_longitude, bounding_box_wkt and location_precision.</li>
+<li>Itiner-e segments embed nearby Pleiades place IDs, which gives a cross-reference without spatial matching.</li>
+</ul>
+<p>Suggested use: flag location_precision=rough on the map so a centroid isn’t read as a site position.</p>
+<h2 id="pleiades-place-json"><a class="header" href="#pleiades-place-json">Pleiades place JSON</a></h2>
+<p>The full JSON record for one Pleiades place.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://pleiades.stoa.org/places/{id}/json</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. Londinium/Augusta returned reprPoint [-0.088949, 51.513335].</td></tr>
+<tr><td>Format and CRS</td><td>JSON, point</td></tr>
+<tr><td>Licence</td><td>CC BY 3.0</td></tr>
+<tr><td>Attribution</td><td>“Copyright © The Creators. Sharing and remixing permitted under terms of the Creative Commons Attribution 3.0 License (cc-by).”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>One place per call.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://pleiades.stoa.org/places/79574/json
+</code></pre>
+<p>Notes: the bulk CSV suits a list of British places. This endpoint suits a click-through to one place.</p>
+<h2 id="digital-atlas-of-the-roman-empire-dare"><a class="header" href="#digital-atlas-of-the-roman-empire-dare">Digital Atlas of the Roman Empire (DARE)</a></h2>
+<p>Roman-period places with a rendered Roman Empire basemap.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST GeoJSON and XYZ tiles, no key</td></tr>
+<tr><td>Address</td><td><code>https://imperium.ahlfeldt.se/api/geojson.php?bbox={w},{s},{e},{n}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. A tile at <code>https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png</code> returned a 256 px PNG for 7/63/42.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON and PNG tiles, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>“Not stated on any page I could fetch”. The 2017 GitHub snapshot (johaahlf/dare) is Apache-2.0.</td></tr>
+<tr><td>Reuse class</td><td>link_only, until a licence is found</td></tr>
+<tr><td>Suggested mode</td><td>deeplink</td></tr>
+<tr><td>Records</td><td>A whole-Britain bbox returned only 24 features: 20 cities and 4 fortresses.</td></tr>
+<tr><td>Positional precision</td><td>Point, with a precision field in metres.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://imperium.ahlfeldt.se/api/geojson.php?bbox=-0.3,51.4,0.1,51.6
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The sample returned London / Londinium, id 1888.</li>
+<li>The old host dare.ht.lu.se no longer connected. The GitHub snapshot has places2.geojson (8.3 MB) and roads_low.geojson (4.1 MB).</li>
+<li>No licence for the API or the tiles was found. This is an open question below.</li>
+</ul>
+<h2 id="darmc-roman-road-network"><a class="header" href="#darmc-roman-road-network">DARMC Roman Road Network</a></h2>
+<p>A Barrington Atlas-derived Roman road shapefile from Harvard’s DARMC. The research recorded it as a source to avoid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Dataverse download, no key</td></tr>
+<tr><td>Address</td><td><code>https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/TI0KAU</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 through the Dataverse API. darmc.harvard.edu returned 403.</td></tr>
+<tr><td>Format and CRS</td><td>Shapefile, 1.5 MB. CRS not recorded.</td></tr>
+<tr><td>Licence</td><td>None set. The Dataverse terms read: “This dataset is made available with limited information on how it can be used.”</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. Avoid</td></tr>
+<tr><td>Records</td><td>Not counted. Version 2008, small-scale lines.</td></tr>
+<tr><td>Positional precision</td><td>Small scale, so coarser than Itiner-e.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/TI0KAU
+</code></pre>
+<p>Notes: Itiner-e supersedes it and has a clear licence.</p>
+<h2 id="beresfords-lost-villages"><a class="header" href="#beresfords-lost-villages">Beresford’s Lost Villages</a></h2>
+<p>Deserted medieval villages from Beresford and Hurst’s 1971 list, with tax, Domesday and investigation history. The research called it the only national dataset of deserted medieval villages.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>ArcGIS FeatureServer, no key</td></tr>
+<tr><td>Address</td><td><code>https://services2.arcgis.com/GTEgXeL0m6EyJsOO/arcgis/rest/services/Lost_Villages/FeatureServer/0</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. One-record GeoJSON request returned Astwick, TL 213385. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, GeoJSON, PBF. Native EPSG:3857, with x_coord and y_coord in OSGB and Latitude/Longitude fields.</td></tr>
+<tr><td>Licence</td><td>CC BY-NC-SA 4.0, stated in the website footer. The ArcGIS item’s licence field was empty.</td></tr>
+<tr><td>Attribution</td><td>“(c) 2009-2024 The University of Hull. This work is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.”</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>bulk, as a separate layer</td></tr>
+<tr><td>Positional precision</td><td>Grid references mostly 6-figure, so about 100 m.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services2.arcgis.com/GTEgXeL0m6EyJsOO/arcgis/rest/services/Lost_Villages/FeatureServer/0/query?where=1%3D1&amp;outFields=*&amp;resultRecordCount=1&amp;outSR=4326&amp;f=geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>45 fields, including Site_name, Grid_reference, NMR_no, HER_no, Site_status, Domesday_reference and Site_type.</li>
+<li>NMR_no, HER_no and Site_status, which carries scheduling numbers, link to official records.</li>
+<li>The old dmv.hull.ac.uk site is now WordPress plus an ArcGIS Experience. The service is on a university ArcGIS Online account.</li>
+<li>Under Decision 0004, any later monetisation would first require removing this layer.</li>
+</ul>
+<h2 id="gatehouse-gazetteer"><a class="header" href="#gatehouse-gazetteer">Gatehouse Gazetteer</a></h2>
+<p>A gazetteer and bibliography of medieval castles, fortified houses and palaces in England, Wales and the Islands.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download of tab-delimited files, no key</td></tr>
+<tr><td>Address</td><td><code>https://www.gatehouse-gazetteer.info/downlf/England.tab.zip</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/zip, 7.4 MB. A record page at <code>https://www.gatehouse-gazetteer.info/English%20sites/3079.html</code> also returned 200.</td></tr>
+<tr><td>Format and CRS</td><td>Tab-delimited text (UTF-8, CR line endings) and FileMaker Pro. EPSG:27700 and WGS84 columns.</td></tr>
+<tr><td>Licence</td><td>No open licence. “Please feel free to download these for your own, non-commerical use.” Commercial use “may breach copyright restrictions”. The spelling “non-commerical” is the publisher’s.</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>deeplink</td></tr>
+<tr><td>Records</td><td>England 5,113 records with 69 columns. Licences to crenellate: 610.</td></tr>
+<tr><td>Paging and limits</td><td>maxRecordCount 2,000</td></tr>
+<tr><td>Positional precision</td><td>Point from OS grid reference, easting and northing, lat/lon.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://www.gatehouse-gazetteer.info/English%20sites/3079.html
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Last updated 13 July 2017. Columns include grid ref, site type, confidence, PastScape, HER and NHLE numbers. Other files: Wales, Islands and LOC.</li>
+<li>The research recommended a deep link either way unless permission is obtained. The wording invites a personal non-commercial download and is silent on republishing.</li>
+</ul>
+<h2 id="open-domesday-json-api"><a class="header" href="#open-domesday-json-api">Open Domesday JSON API</a></h2>
+<p>A documented REST API for Domesday places, manors and hundreds with WGS84 coordinates. It was gone on 2026-11-10.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, documented as keyless</td></tr>
+<tr><td>Address</td><td><code>https://opendomesday.org/api/1.0/placesnear?lat=52.5&amp;lng=1.0&amp;radius=10</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 404 on every documented route: place, placesnear, manor, hundred, area, county and image. Tested over http and https.</td></tr>
+<tr><td>Format and CRS</td><td>none</td></tr>
+<tr><td>Licence</td><td>Underlying data CC BY-NC-SA, per the site’s about page</td></tr>
+<tr><td>Attribution</td><td>See the place-pages entry under Deep link only.</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. Avoid the API</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://opendomesday.org/api/1.0/place/20086
+</code></pre>
+<p>Notes: that request returned 404 text/html. The <code>/api/</code> documentation page still loaded with 200 and said no key was needed, but the endpoints were gone. The API vanished without its documentation changing.</p>
+<h2 id="xronos-radiocarbon-database"><a class="header" href="#xronos-radiocarbon-database">XRONOS radiocarbon database</a></h2>
+<p>An open aggregation of archaeological radiocarbon dates with site coordinates.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://xronos.ch/api/v1/data?query_country=GB</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/json, 35 MB for the GB query. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>CC BY 4.0</td></tr>
+<tr><td>Attribution</td><td>XRONOS: “This work is licensed under a Creative Commons Attribution 4.0 International License.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>23,190 measurements. 22,956 had coordinates. 4,940 site names and 4,628 distinct coordinate pairs.</td></tr>
+<tr><td>Positional precision</td><td>Site-level point. 16,939 of 22,956 latitudes had 4 decimal places, about 10 m, though the real precision is whatever the source recorded.</td></tr>
+<tr><td>CORS</td><td>no access-control header</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://xronos.ch/api/v1/data?query_site=Stonehenge
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Fields include labnr, bp, std, material, site, country, lat, lng and reference.</li>
+<li>Most GB records cite p3k14c (19,386) and Bevan2017 (15,958), so expect duplicate lab numbers across references.</li>
+<li>Country labels were inconsistent. The Stonehenge record carried “England/Wales”, so <code>query_country=GB</code> may undercount. A bounding-box filter on the full dump is safer.</li>
+<li>On 2026-12-09 the <code>GB</code> query answered 38,889 measurements in 62 MB. XRONOS had moved the dates it held under <code>England/Wales</code> and <code>Scotland</code> to <code>GB</code>. It answered <code>null</code> with HTTP 200 for those two labels, and for a label that doesn’t exist.</li>
+</ul>
+<h2 id="p3k14c-radiocarbon-database"><a class="header" href="#p3k14c-radiocarbon-database">p3k14c radiocarbon database</a></h2>
+<p>A global archaeological radiocarbon dataset and an upstream source of XRONOS.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://www.p3k14c.org/data/p3k14c_2022.06.csv</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HEAD only: HTTP 200 text/csv, 25.9 MB</td></tr>
+<tr><td>Format and CRS</td><td>CSV, point</td></tr>
+<tr><td>Licence</td><td>The data licence was not stated on the download page. The R package repository is MIT.</td></tr>
+<tr><td>Reuse class</td><td>link_only, until a licence is stated</td></tr>
+<tr><td>Suggested mode</td><td>deeplink</td></tr>
+<tr><td>Positional precision</td><td>Coordinates are obfuscated to county centroids only for the United States, Canada and one named database, not for the UK.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://www.p3k14c.org/data/p3k14c_2022.06.csv
+</code></pre>
+<p>Notes: XRONOS, under CC BY 4.0, is the safer route to the same dates.</p>
+<h2 id="bgs-mine-plans-catalogue"><a class="header" href="#bgs-mine-plans-catalogue">BGS mine plans catalogue</a></h2>
+<p>A catalogue of mine plans held by the British Geological Survey, with links to scans where public.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>OGC API Features, no key</td></tr>
+<tr><td>Address</td><td><code>https://ogcapi.bgs.ac.uk/collections/mine_plans/items?f=json&amp;limit=3</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. The sample returned a Pant-y-Mwyn tunnel, lead, SJ26NW.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, CRS84</td></tr>
+<tr><td>Licence</td><td>BGS terms of use. Each record points to <code>https://www.bgs.ac.uk/legal-and-policy/terms-of-use/</code>. The research did not confirm OGL and did not read that page.</td></tr>
+<tr><td>Reuse class</td><td>link_only until the terms are read</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. Bulk only once the terms are confirmed</td></tr>
+<tr><td>Records</td><td>131,768. 5,510 had publicly visible scans.</td></tr>
+<tr><td>Positional precision</td><td>None in practice. Every feature had an empty Polygon. Location is an OS quarter-sheet code such as SJ26NW, a 5 km square.</td></tr>
+<tr><td>Paging and limits</td><td><code>limit</code> parameter. No cap recorded.</td></tr>
+<tr><td>CORS</td><td>yes, echoes the request origin</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://ogcapi.bgs.ac.uk/collections/mine_plans/items?f=json&amp;limit=3&amp;has_public_visible_scans_yn=Y
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>bbox filters returned 0 matches over three mining districts, and bbox-crs 27700 was rejected. Plans must be attached to 5 km cells and not drawn as points.</li>
+<li>Fields include plan_title, mine_name, mineral_trans_comma_list, year_abandoned, qs_comma_list and scan_url_comma_list.</li>
+<li>Many records were borehole plans, not mines.</li>
+</ul>
+<h2 id="coal-mine-entries"><a class="header" href="#coal-mine-entries">Coal mine entries</a></h2>
+<p>Recorded coal mine shafts and adits, served as a cached tile layer.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>WMTS and XYZ tiles, no key</td></tr>
+<tr><td>Address</td><td><code>https://services-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries/MapServer/WMTS/1.0.0/WMTSCapabilities.xml</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 for the capabilities and one tile. The tile was a 256 px PNG of 384 bytes.</td></tr>
+<tr><td>Format and CRS</td><td>PNG tiles, EPSG:3857, 23 zoom levels</td></tr>
+<tr><td>Licence</td><td>UK Open Government Licence, as listed on data.gov.uk</td></tr>
+<tr><td>Attribution</td><td>Not recorded. The OGL statement is “Contains public sector information licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://services-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries/MapServer/tile/10/328/505
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The one tile fetched was 384 bytes, so probably blank.</li>
+<li>The vector service at <code>.../MineEntries/FeatureServer</code> returned HTTP 499 Token Required.</li>
+<li>Publisher: Mining Remediation Authority, formerly the Coal Authority. Coverage is the Great Britain coalfields.</li>
+</ul>
+<h2 id="wikidata-query-service"><a class="header" href="#wikidata-query-service">Wikidata Query Service</a></h2>
+<p>CC0 knowledge base with typed, georeferenced heritage items and external identifiers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>SPARQL, no key</td></tr>
+<tr><td>Address</td><td><code>https://query.wikidata.org/sparql</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 for small GET queries. HTTP 429 on POST: “Aggressively rate-limiting to 1 req / min - this rule was created during active wdqs outage”. HTTP 504 for a broad subclass query that timed out at 65 s.</td></tr>
+<tr><td>Format and CRS</td><td>SPARQL JSON or CSV, WGS84</td></tr>
+<tr><td>Licence</td><td>CC0 1.0</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk, by per-class queries or the dumps</td></tr>
+<tr><td>Paging and limits</td><td>A rate rule of 1 request per minute was observed that day.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -G -A 'landscape-research-tool/0.1' -H 'Accept: text/csv' --data-urlencode 'query=SELECT (COUNT(*) AS ?n) WHERE { ?i wdt:P31 wd:Q1935728 ; wdt:P17 wd:Q145 . }' https://query.wikidata.org/sparql
+</code></pre>
+<p>That query returned 343 stone circles. UK items with coordinates, by class label:</p>
+<p>archaeological site 7,880; cairn 3,606; castle 2,457; round barrow 2,445; moated site 812; motte-and-bailey castle 654; standing stone 633; Roman villa 372; menhir 371; stone circle 338; hillfort 322; broch 317; chambered cairn 312; tumulus 292; long barrow 262; deserted medieval village 217; pillbox 136; henge 79.</p>
+<p>Notes:</p>
+<ul>
+<li>A generic and a descriptive User-Agent both got 429 on POST. GET with a descriptive one worked. The research advised per-class queries with long pauses, or the dumps.</li>
+<li>Medieval and military coverage from open sources was thin. Moated sites: 812 in Wikidata, 231 water=moat in OSM and 3,351 “Moat” labels in GB1900. Pillboxes: 1,953 in OSM for Great Britain and 136 in Wikidata. The full Defence of Britain set is under ADS terms. Castles: 1,349 in OSM, 2,457 in Wikidata and 5,113 Gatehouse records for England.</li>
+</ul>
+<h2 id="osni-gazetteer-and-historic-settlements"><a class="header" href="#osni-gazetteer-and-historic-settlements">OSNI gazetteer and historic settlements</a></h2>
+<p>A Northern Ireland place-name gazetteer, plus a gazetteer of historic nucleated and urban settlements with SMR references.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://admin.opendatani.gov.uk/dataset/d27903f1-15e6-4c07-8564-ddc655e9c549/resource/411c6ea5-c079-43aa-bd62-438423d070cc/download/osni_open_data_-_gazetteer_-_place_names.csv</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. Size and time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>CSV and GeoJSON. Irish Grid, EPSG:29902 declared in the GeoJSON.</td></tr>
+<tr><td>Licence</td><td>UK Open Government Licence</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>Place names: 336 rows only. Historic settlements: 672 features.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://admin.opendatani.gov.uk/dataset/cc308891-4639-4dde-ac72-d75a750add93/resource/85640193-221a-4893-9cb1-e1237a8decf5/download/ghnus_05112026.geojson
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The place-name file is far too small for a search box. Northern Ireland search needs OSM names or another OSNI product.</li>
+<li>A later check listed “OSNI Open Data - Largescale Boundaries - Townlands (2013)” under OGL on OpenDataNI’s CKAN API. The listing was seen and the file was not downloaded.</li>
+<li>The research did not test the terms for BT postcodes.</li>
+</ul>
+<h2 id="nominatim-public-instance"><a class="header" href="#nominatim-public-instance">Nominatim public instance</a></h2>
+<p>A free-text geocoder over OSM.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://nominatim.openstreetmap.org/search?q={query}&amp;format=jsonv2&amp;countrycodes=gb</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200</td></tr>
+<tr><td>Format and CRS</td><td>JSON, point plus bounding box</td></tr>
+<tr><td>Licence</td><td>ODbL 1.0 data, under the OSMF Nominatim Usage Policy</td></tr>
+<tr><td>Attribution</td><td>“Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live, submit-on-enter only</td></tr>
+<tr><td>Paging and limits</td><td>“Absolute maximum 1 request per second across the whole application”. Auto-complete is forbidden. No systematic queries. A Referer or User-Agent identifying the application is required.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://nominatim.openstreetmap.org/search?q=Maiden+Castle+Dorset&amp;format=jsonv2&amp;limit=2&amp;countrycodes=gb
+</code></pre>
+<p>Notes: suitable only at low volume, and not for type-ahead.</p>
+<h2 id="photon-public-instance"><a class="header" href="#photon-public-instance">Photon public instance</a></h2>
+<p>A search-as-you-type geocoder over OSM, run by komoot.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST GeoJSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://photon.komoot.io/api/?q={query}&amp;bbox=-8.7,49.8,1.9,60.9</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON, point plus extent</td></tr>
+<tr><td>Licence</td><td>ODbL 1.0 data. Terms: “please be fair - extensive usage will be throttled. We do not guarantee for the availability”.</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Paging and limits</td><td>No number published. Throttled on extensive use.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://photon.komoot.io/api/?q=Maiden+Castle&amp;limit=2&amp;bbox=-8.7,49.8,1.9,60.9
+</code></pre>
+<p>Notes: it is designed for type-ahead but offers no availability guarantee. Self-hosting from the dump below removes that dependency.</p>
+<h2 id="photon-british-islands-dump"><a class="header" href="#photon-british-islands-dump">Photon British Islands dump</a></h2>
+<p>A pre-built weekly Photon data dump for Great Britain, the Isle of Man and the Channel Islands.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://download1.graphhopper.com/public/europe/british-islands/photon-dump-british-islands-master-latest.jsonl.zst</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HEAD only: HTTP 200, last-modified 5 November 2026. Not downloaded.</td></tr>
+<tr><td>Format and CRS</td><td>JSONL, zstd, 1.03 GB</td></tr>
+<tr><td>Licence</td><td>ODbL 1.0</td></tr>
+<tr><td>Attribution</td><td>“© OpenStreetMap contributors”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>bulk, to self-host as the geocoder fallback</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -sIL https://download1.graphhopper.com/public/europe/british-islands/photon-dump-british-islands-master-latest.jsonl.zst
+</code></pre>
+<p>Notes: Ireland is a separate extract. The older path <code>/public/extracts/by-country-code/gb/</code> still existed but was stale, at July 2025 and 3 GB.</p>
+<h2 id="os-names-api"><a class="header" href="#os-names-api">OS Names API</a></h2>
+<p>Hosted search over OS Open Names. The research recorded it as a source to avoid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, key required</td></tr>
+<tr><td>Address</td><td><code>https://api.os.uk/search/names/v1/find?query={query}&amp;key={key}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 401 without a key: “Failed to resolve API Key variable request.queryparam.key”</td></tr>
+<tr><td>Format and CRS</td><td>JSON</td></tr>
+<tr><td>Licence</td><td>OS Data Hub terms</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink. Not used. Open Names covers it</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://api.os.uk/search/names/v1/find?query={query}&amp;key={key}
+</code></pre>
+<p>Notes: the same data is in the keyless <a href="#os-open-names">OS Open Names</a> download. The research sent the request without a key.</p>
+<h2 id="postcodesio"><a class="header" href="#postcodesio">postcodes.io</a></h2>
+<p>An open-source UK postcode and place lookup API.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://api.postcodes.io/postcodes/{postcode}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200</td></tr>
+<tr><td>Format and CRS</td><td>JSON. WGS84, plus BNG eastings and northings. Irish Grid for Northern Ireland.</td></tr>
+<tr><td>Licence</td><td>MIT for the software. OS and ONS open data underneath.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://api.postcodes.io/postcodes/SN81RF
+</code></pre>
+<p>Notes: the sample returned parish Avebury, E 410014 N 169888. A place search, <code>https://api.postcodes.io/places?q=Avebury&amp;limit=2</code>, also worked. The service is self-hostable.</p>
+<h2 id="geograph-api"><a class="header" href="#geograph-api">Geograph API</a></h2>
+<p>Georeferenced photographs searchable by grid square or location.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, also RSS and KML. A personal API key is required by the documentation.</td></tr>
+<tr><td>Address</td><td><code>https://api.geograph.org.uk/syndicator.php?key={apikey}&amp;format=JSON&amp;q={gridref}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. A request with an empty key still returned data, which is undocumented.</td></tr>
+<tr><td>Format and CRS</td><td>JSON</td></tr>
+<tr><td>Licence</td><td>CC BY-SA 2.0 per image</td></tr>
+<tr><td>Attribution</td><td>Show the photographer’s credit, state that the image is Creative Commons licensed, and link to <code>https://www.geograph.org.uk/photo/{id}</code>.</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>The sample, grid square SU1069, returned 15 items. 11,609 images lay within 10 km of Avebury.</td></tr>
+<tr><td>Positional precision</td><td>Point at the photo subject position.</td></tr>
+<tr><td>Paging and limits</td><td>Searches reach only the first 1,000 matching images. Feeds are “not for bulk download”.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://api.geograph.org.uk/syndicator.php?key=&amp;format=JSON&amp;q=SU1069
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>A key is requested at <code>https://www.geograph.org.uk/get-api-key.php</code>. Don’t rely on the empty-key behaviour.</li>
+<li>Adapted images must also be CC licensed.</li>
+</ul>
+<h2 id="geograph-database-dumps"><a class="header" href="#geograph-database-dumps">Geograph database dumps</a></h2>
+<p>Daily dumps of the full Geograph image index: titles, credits, coordinates, tags and descriptions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://data.geograph.org.uk/dumps/</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. Only the sample file was downloaded.</td></tr>
+<tr><td>Format and CRS</td><td>TSV and mysqldump, gzip. National grid eastings and northings plus WGS84.</td></tr>
+<tr><td>Licence</td><td>CC BY-SA 2.0</td></tr>
+<tr><td>Attribution</td><td>“© Copyright Geograph Project and individual contributors; see https://www.geograph.org.uk/credits/”</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>The listing page said “over 7 million images as of Dec 2021”.</td></tr>
+<tr><td>Positional precision</td><td>4 to 10 figure grid reference. Viewpoint and view direction are in gridimage_geo.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://data.geograph.org.uk/dumps/gridimage_base_sample.tsv.gz
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The sample held 10,000 rows. Full files, all dated 2026-11-10: gridimage_base.tsv.gz 248 MB, gridimage_geo.tsv.gz 114 MB and gridimage_text.tsv.gz 367 MB.</li>
+<li>Base fields include gridimage_id, realname, title, imagetaken, grid_reference, wgs84_lat and wgs84_long.</li>
+<li>Image files need a separate request form.</li>
+</ul>
+<p>Suggested use: a local “photos near here” index linking to the Geograph photo page with the photographer’s credit and the CC BY-SA 2.0 notice.</p>
+<h2 id="wikimedia-commons-geosearch"><a class="header" href="#wikimedia-commons-geosearch">Wikimedia Commons geosearch</a></h2>
+<p>Geotagged media files near a point, with licence and credit metadata.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>MediaWiki REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://commons.wikimedia.org/w/api.php?action=query&amp;generator=geosearch&amp;ggscoord={lat}%7C{lon}&amp;ggsradius=500&amp;ggsnamespace=6&amp;prop=imageinfo&amp;iiprop=url%7Cextmetadata&amp;iiurlwidth=320&amp;format=json&amp;origin=*</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200</td></tr>
+<tr><td>Format and CRS</td><td>JSON, point</td></tr>
+<tr><td>Licence</td><td>Per file. The two sampled were CC BY-SA 2.0.</td></tr>
+<tr><td>Attribution</td><td>Per file, from the extmetadata Artist, Attribution and LicenseShortName fields</td></tr>
+<tr><td>Reuse class</td><td>share_alike, to be checked per file</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>Per query.</td></tr>
+<tr><td>CORS</td><td>yes, <code>*</code>, with <code>origin=*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://commons.wikimedia.org/w/api.php?action=query&amp;list=geosearch&amp;gscoord=51.4288%7C-1.8544&amp;gsradius=1000&amp;gsnamespace=6&amp;gslimit=3&amp;format=json&amp;origin=*
+</code></pre>
+<p>Notes: all three Avebury results were Geograph imports, so expect duplicates with Geograph.</p>
+<h2 id="heritagedataorg-skos-linked-data"><a class="header" href="#heritagedataorg-skos-linked-data">heritagedata.org SKOS linked data</a></h2>
+<p>The monument type, period, evidence, event, object and related thesauri of FISH, HES and RCAHMW, as SKOS concept schemes with dereferenceable URIs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST linked data, content chosen by suffix .ttl, .json, .rdf or .n3</td></tr>
+<tr><td>Address</td><td><code>http://purl.org/heritagedata/schemes/{scheme}[/concepts/{id}].{ttl, json, rdf or n3}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200, after a redirect from the purl.org address to <code>https://heritagedata.org/live/...</code></td></tr>
+<tr><td>Format and CRS</td><td>text/turtle, RDF/JSON, RDF/XML, N-Triples. No geometry.</td></tr>
+<tr><td>Licence</td><td>Per scheme. OGL v3 for the main Historic England and FISH schemes: eh_tmt2, eh_period, eh_evd, eh_com, mda_obj, agl_et. CC BY 3.0 for some: Defence of Britain, Farmsteads, Heritage Crime and the OASIS lists. Open Government Licence for the HES and RCAHMW schemes.</td></tr>
+<tr><td>Attribution</td><td>cc:attributionName “Historic England”, or HES or RCAHMW per scheme, plus “Contains public sector information licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>57 schemes. eh_tmt2 5,111 concepts, eh_period 152, eh_evd 59, eh_com 1,403, Scotland monument types (scheme 1) 2,735, Wales monument types (scheme 10) 2,113, Wales events (scheme 17) 66.</td></tr>
+<tr><td>CORS</td><td>no Access-Control-Allow-Origin header observed</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L 'http://purl.org/heritagedata/schemes/eh_tmt2/concepts/70204.json'
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The per-scheme licences above came from getSchemes. Scheme numbers 560, 571 and 547 are OGL v3 with attributionName “Historic England”. Defence of Britain is 365, Farmsteads 573 and Heritage Crime 596, all CC BY 3.0. The HES schemes (1, 2, 3, scapa) and RCAHMW schemes (10 to 25) use <code>http://reference.data.gov.uk/id/open-government-licence</code>. The site footer default is CC BY 3.0 “except where otherwise noted”.</li>
+<li>Canonical URIs are the <code>http://purl.org/...</code> form, and the research advised storing those as identifiers.</li>
+<li>dct:issued on eh_tmt2 showed releases in January, June and July 2026.</li>
+<li>Heneb’s guidance for submitting data to Welsh HERs, version 4, requires terms from schemes 10, 11, 19, 17, 13 and 18: Monument Type (Wales), Period (Wales), Evidence, Event, Survival Condition and Condition Rating.</li>
+</ul>
+<p>Suggested use: ingest once and make monument type, period and evidence controlled pick-lists that store the purl.org URI. Use schemes 10, 11 and 19 for Wales and 1 and scapa for Scotland. Don’t depend on the live services at request time.</p>
+<h2 id="heritagedataorg-seneschal-web-services"><a class="header" href="#heritagedataorg-seneschal-web-services">heritagedata.org SENESCHAL web services</a></h2>
+<p>JSON lookup services over the same thesauri: label search, scheme lists, top concepts, relations and an existence check.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, JSONP supported, no key</td></tr>
+<tr><td>Address</td><td><code>https://www.heritagedata.org/live/services/{service}</code>, where service is one of getSchemes, getTopConceptsForScheme, getConceptsForScheme, getConceptRelations, getConceptLabels, getConceptLabelMatch or getConceptExists</td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200. The JSON body was served as text/html; charset=UTF-8.</td></tr>
+<tr><td>Format and CRS</td><td>JSON, no geometry</td></tr>
+<tr><td>Licence</td><td>As per scheme, OGL v3 or CC BY 3.0. The service source code is CC BY.</td></tr>
+<tr><td>Attribution</td><td>“Historic England / FISH”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>A “barrow” search returned an 11.9 KB array beginning Barrow, Bank Barrow.</td></tr>
+<tr><td>Paging and limits</td><td>None published. <code>limit</code> and <code>offset</code> parameters page results.</td></tr>
+<tr><td>CORS</td><td>no header. Use the <code>callback</code> parameter for JSONP or call it from the server.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl 'https://www.heritagedata.org/live/services/getConceptLabelMatch?schemeURI=http://purl.org/heritagedata/schemes/eh_tmt2&amp;contains=barrow'
+</code></pre>
+<p>Notes: parameters are schemeURI, conceptURI, contains, limit, offset, alias, verbose and pretty. The research preferred to ingest once and serve type-ahead from PostGIS.</p>
+<h2 id="heritagedataorg-sparql-endpoint"><a class="header" href="#heritagedataorg-sparql-endpoint">heritagedata.org SPARQL endpoint</a></h2>
+<p>SPARQL query access to all hosted concept schemes.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>SPARQL, no key</td></tr>
+<tr><td>Address</td><td><code>https://heritagedata.org/live/sparql.php?query={sparql}&amp;output=json</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 for simple queries. HTTP 500 for queries with OPTIONAL.</td></tr>
+<tr><td>Format and CRS</td><td>application/sparql-results+json, no geometry</td></tr>
+<tr><td>Licence</td><td>As per scheme</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live, not on a request path</td></tr>
+<tr><td>Records</td><td>A count query returned 5,111 for eh_tmt2.</td></tr>
+<tr><td>CORS</td><td>no header. The form offers a jsonp parameter.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -G 'https://heritagedata.org/live/sparql.php' --data-urlencode 'query=PREFIX skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; SELECT (COUNT(?c) AS ?n) WHERE { ?c skos:inScheme &lt;http://purl.org/heritagedata/schemes/eh_tmt2&gt; }' --data-urlencode 'output=json'
+</code></pre>
+<p>Notes: the store was ARC2 with a SPARQL+ dialect, so keep queries simple.</p>
+<h2 id="fish-terminologies-bulk-downloads"><a class="header" href="#fish-terminologies-bulk-downloads">FISH Terminologies bulk downloads</a></h2>
+<p>The current FISH thesauri as CSV zips, RDF/SKOS files and PDFs, with table structure documentation.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Row</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Bulk download, no key</td></tr>
+<tr><td>Address</td><td><code>https://heritage-standards.org.uk/fish-vocabularies/</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>HTTP 200 application/x-zip-compressed, 383,971 bytes, for MonumentTypeV29.zip</td></tr>
+<tr><td>Format and CRS</td><td>ZIP of CSV, also RDF/XML and CSV for periods. No geometry.</td></tr>
+<tr><td>Licence</td><td>The page said the files were “free to use and do not require FISH membership”. The scheme-level licence on heritagedata.org is OGL v3 for the main thesauri.</td></tr>
+<tr><td>Attribution</td><td>“Historic England / FISH”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>Version 29, April 2026. The Historic England Periods CSV had 149 rows with MIN_DATE and MAX_DATE.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -L -O 'https://heritage-standards.org.uk/2026/zip_files/MonumentTypeV29.zip'
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>The zip held ThesaurusTerms.csv, ThesaurusTermRelations.csv, ThesaurusTermUses.csv, ThesaurusTermPreferences.csv, ClassificationGroups.csv and ThesaurusVersion.csv.</li>
+<li>The periods CSV was at <code>https://heritage-standards.org.uk/2026/csv_files/HE_Periods1_20260408.csv</code>, with columns NAME, PERIOD_UID, CHRON_ORDER, PARENT_UID, MIN_DATE, MAX_DATE, DESCRIPTION, VALID_FLAG, SHORT_NAME and altLabel.</li>
+</ul>
+<h2 id="grid-reference-libraries"><a class="header" href="#grid-reference-libraries">Grid-reference libraries</a></h2>
+<p>These are software, so they have no reuse class. The research tested them against the OS Caister Water Tower test point, where the OSTN15 value was E 651409.804, N 313177.450, quoted from memory in the report.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Library</th><th>Version</th><th>Licence</th><th>Result on 2026-11-10</th></tr>
+</thead>
+<tbody>
+<tr><td>pyproj (Python)</td><td>3.8.0, PROJ 9.8.1</td><td>not recorded</td><td>With PROJ_NETWORK=ON it selected the OSTN15 operation, accuracy 0.03 m, and returned E 651409.805, N 313177.452.</td></tr>
+<tr><td>osbng (Python)</td><td>0.5.1</td><td>MIT, Ordnance Survey</td><td>Parsed and built grid references correctly.</td></tr>
+<tr><td>convertbng (Python)</td><td>2.0.0</td><td>not recorded</td><td>Implements OSTN15. Not run.</td></tr>
+<tr><td>geodesy (JavaScript)</td><td>2.4.0</td><td>MIT</td><td>Parsed “SU 102 699” to 410200, 169900. Helmert transform. 1.4 m east and 3.1 m north of the OSTN15 value.</td></tr>
+<tr><td>proj4 (JavaScript)</td><td>2.22.0</td><td>MIT</td><td>Same result as geodesy with the standard EPSG:27700 towgs84 definition. It exposes nadgrid() for loading OSTN15, which was not tested.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li>The only other ETRS89 to BNG operation pyproj offered was a “ballpark” transform that put the point at E 651282.5, about 127 m off. If the OSTN15 grid is missing, PROJ can fall back to it.</li>
+<li>pyproj resolved EPSG:29901 (OSNI 1952), 29902 (TM65), 29903 (TM75) and EPSG:2157 (ITM). The three Irish Grid codes agreed within 0.7 m for Belfast. NI open data seen that day declared EPSG:29902. proj4 with an EPSG:29903 definition matched pyproj for Belfast at 333835.8, 374054.3.</li>
+<li>The research found no maintained npm or PyPI library for Irish Grid letter references, and geodesy does not cover them.</li>
+</ul>
+<p>Suggested use: bake the OSTN15 grid into the backend image and assert at startup that the operation is sub-metre. Use geodesy for BNG parsing and display on the client, where a Helmert error of about 3.5 m is acceptable, and proj4 for Irish Grid. Parse grid references, lat/lon pairs and postcodes locally before any text search.</p>
+<h2 id="deep-link-only"><a class="header" href="#deep-link-only">Deep link only</a></h2>
+<p>These sources either block scripts, forbid reproduction or have no usable interface. Each is a link to the publisher’s page. Nothing from them is stored.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse</th><th>Link pattern</th></tr>
+</thead>
+<tbody>
+<tr><td>Open Domesday place pages</td><td>non_commercial</td><td><code>https://opendomesday.org/place/{1km-grid-ref}/{slug}/</code></td></tr>
+<tr><td>Hull Domesday dataset</td><td>non_commercial</td><td><code>https://digitalcollections.hull.ac.uk/collections/3t945r28b</code></td></tr>
+<tr><td>England’s Rock Art</td><td>non_commercial</td><td><code>https://archaeologydataservice.ac.uk/archives/view/era_eh_2009/</code></td></tr>
+<tr><td>Defence of Britain Archive</td><td>non_commercial</td><td><code>https://archaeologydataservice.ac.uk/archives/view/dob/</code></td></tr>
+<tr><td>Megalithic Portal</td><td>link_only</td><td><code>https://www.megalithic.co.uk/article.php?sid={id}</code></td></tr>
+<tr><td>Roman Roads Research Association</td><td>link_only</td><td><code>https://www.romanroads.org/gazetteer/gazetteer_home.html</code></td></tr>
+<tr><td>Northern Mine Research Society</td><td>link_only</td><td><code>https://nmrs.org.uk/mines-map/index/</code></td></tr>
+<tr><td>Key to English Place-Names</td><td>link_only</td><td><code>https://kepn.nottingham.ac.uk/</code></td></tr>
+<tr><td>A Vision of Britain through Time</td><td>link_only</td><td><code>https://www.visionofbritain.org.uk/place/place_page.jsp?p_id={id}</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="open-domesday-place-pages-and-vector-tiles"><a class="header" href="#open-domesday-place-pages-and-vector-tiles">Open Domesday place pages and vector tiles</a></h3>
+<ul>
+<li>Tested: place pages and vector tiles returned HTTP 200. Sample page <code>https://opendomesday.org/place/NZ2011/aldbrough/</code>. A tile at <code>https://tiles.opendomesday.org/services/domesday/mytiles-65536/tiles/8/127/84.pbf</code> was 167 KB. Tiles were z5 to 14, 512 px, one layer with 31 attributes, CORS <code>*</code>.</li>
+<li>Licence: “The raw Domesday data is hosted by Hull University, under a CC-NC-BY-SA licence”. Folio images are CC BY-SA.</li>
+<li>Attribution: “Maps and site by Anna Powell-Smith. Domesday data created by Professor J.J.N. Palmer and team. Images: credit Professor John Palmer, George Slater and opendomesday.org.”</li>
+<li>The research advised against hotlinking the tiles without asking, because they are on a private server and the data is non-commercial.</li>
+</ul>
+<h3 id="hull-domesday-dataset"><a class="header" href="#hull-domesday-dataset">Hull Domesday dataset</a></h3>
+<ul>
+<li>Palmer’s Domesday databases and notes at Hull. Nine items, last updated 2025-04-01.</li>
+<li>Only the collection page was fetched. The files were not downloaded, so coordinate content is not tested. Open Domesday describes the licence as CC BY-NC-SA. The Hull page said the licence was detailed with each item.</li>
+</ul>
+<h3 id="englands-rock-art-at-ads"><a class="header" href="#englands-rock-art-at-ads">England’s Rock Art at ADS</a></h3>
+<ul>
+<li>A database of prehistoric rock art panels, mainly Northumberland and County Durham. One search result said locations were accurate to 100 m.</li>
+<li>Tested: the archive page returned HTTP 403, a Cloudflare “Just a moment…” challenge, for curl and WebFetch. The ADS follow-up, written later, reached the per-record page <code>https://archaeologydataservice.ac.uk/archives/collections/view/era_eh_2009/fullrecord.cfm?id=2880</code> with 200. It also found 2,103 to 2,106 panel records in the ADS catalogue API, each with a geopoint, such as “Green Grag 09 (ERA ID: 2880)” at 53.909332,-1.802103. Decision 0007 treats the catalogue as a live source.</li>
+<li>Licence: ADS Terms of Use and Access. DataCite: “ADS Terms and Conditions apply to reuse”. Cite depositors and ADS with DOI 10.5284/1138794.</li>
+</ul>
+<h3 id="defence-of-britain-archive-at-ads"><a class="header" href="#defence-of-britain-archive-at-ads">Defence of Britain Archive at ADS</a></h3>
+<ul>
+<li>A Council for British Archaeology survey of twentieth-century anti-invasion defences, including pillboxes.</li>
+<li>Tested: HTTP 403 behind a Cloudflare challenge, including through doi.org. The ADS terms page, <code>https://archaeologydataservice.ac.uk/about/policies/use-access-to-data/ads-terms-of-use-and-access/</code>, returned 200. The later follow-up found 20,173 site-level records in the catalogue API, each with a geopoint, such as “Army Barracks” at 59.88505,-1.306351.</li>
+<li>Licence: “The data must not be sold or supplied to a third party. The data should only be used for teaching, learning, and research purposes.” The terms also say that if you build on the material “you must distribute your contributions in the public domain”. The CBA radiocarbon index, doi:10.5284/1017767, is under the same terms.</li>
+<li>Attribution: “Council for British Archaeology (2007) Defence of Britain Archive. York: Archaeology Data Service. doi:10.5284/1000327”</li>
+<li>The follow-up read the terms as allowing browser-direct live queries with no server cache for a free non-commercial tool. That was its interpretation and not an ADS statement. Its draft permission letter to ADS had not been sent.</li>
+<li>Rural Settlement of Roman Britain, DOI 10.5284/1030449, is under the same terms. The catalogue held one collection-level record for it. Its roughly 3,600 site records were in no API found, and its archive page returned 403.</li>
+</ul>
+<h3 id="megalithic-portal"><a class="header" href="#megalithic-portal">Megalithic Portal</a></h3>
+<ul>
+<li>A community database of megalithic and other ancient sites. Tested: HTTP 200. Sample <code>https://www.megalithic.co.uk/article.php?sid=132</code>, Pobull Fhinn Stone Circle, North Uist.</li>
+<li>Licence: all rights reserved. Terms 6.1(d): “no part of this site may be reproduced or stored in any other website or included in any public or private electronic retrieval system or service without the prior written permission of megalithic.co.uk.” Use is “personal use only”.</li>
+<li>robots.txt disallowed asb_kml.php, asb_gpx.php, georss.php and le_ajaxmapdata.php.</li>
+</ul>
+<h3 id="roman-roads-research-association"><a class="header" href="#roman-roads-research-association">Roman Roads Research Association</a></h3>
+<ul>
+<li>Road-by-road gazetteer pages for parts of Britain: Yorkshire, Cumbria, Cheshire and Lancashire. Licence: “All content © Roman Roads Research Association 2024, all rights reserved; unless otherwise stated.”</li>
+<li>The home page, last modified 27 September 2026, said a new digital map of Roman Britain “will be made freely available before the end of the year, as a geopackage for use in GIS, and as KMZ files”. No download link existed on 2026-11-10.</li>
+</ul>
+<h3 id="northern-mine-research-society"><a class="header" href="#northern-mine-research-society">Northern Mine Research Society</a></h3>
+<ul>
+<li>Online maps and databases of collieries, metal mines, quarries and smelt mills. Tested: HTTP 200. Licence: “© Northern Mine Research Society; ‘Please contact us also if you wish to reproduce any of the content on this site.’”</li>
+</ul>
+<h3 id="key-to-english-place-names"><a class="header" href="#key-to-english-place-names">Key to English Place-Names</a></h3>
+<ul>
+<li>Etymologies of English place-names, as a JavaScript app. The home page returned 200. <code>/api/*</code> and a guessed place URL returned 404, so the link is to the home page only. Licence: “© 2026 University of Nottingham. All Rights Reserved.”</li>
+</ul>
+<h3 id="a-vision-of-britain-through-time"><a class="header" href="#a-vision-of-britain-through-time">A Vision of Britain through Time</a></h3>
+<ul>
+<li>Historical gazetteer, statistics and travel writing. HTTP 200 for the sample page. One earlier request timed out, and the GB1900 download dropped one connection. <code>/api</code> returned 404.</li>
+<li>The site content isn’t openly licensed. Statistical and boundary data come through the UK Data Service and are “mostly deposited under open licenses but limiting commercial use”. Historic parish boundaries are not open.</li>
+</ul>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>Should Gatehouse be ingested under Decision 0004? The research recommended a deep link and did not settle it.</li>
+<li>Will ADS and the CBA allow Defence of Britain and England’s Rock Art points to be indexed? The follow-up drafted a permission request and did not send it. The browser-direct live reading of the terms is the follow-up’s interpretation.</li>
+<li>What are the download formats for the ADS thematic archives? Someone needs to check them in a browser, since scripts are blocked.</li>
+<li>When will the RRRA release its promised Roman Britain GeoPackage, and under what licence? It could supersede Itiner-e for Britain.</li>
+<li>Are the BGS mine plan records under OGL? The research didn’t read the BGS terms page.</li>
+<li>Does the Hull Domesday dataset hold place coordinates, and what licence is on each item?</li>
+<li>What licence covers the DARE data and tiles? No page fetched stated one.</li>
+<li>What licence covers the p3k14c data file? Only the R package is MIT. XRONOS, under CC BY 4.0, is the safer route.</li>
+<li>Which open source should supply Northern Ireland place names and postcodes? The OSNI gazetteer had 336 rows, the townlands listing under OGL was not downloaded, and BT postcode terms were not tested.</li>
+<li>Does the Coal Mine Entries tile layer draw points at working zoom levels?</li>
+<li>Does proj4’s nadgrid() with the OSTN15 file give centimetre accuracy in the browser, and is the file small enough to ship? Not tested.</li>
+<li>Geograph answered an empty key on 2026-11-10. That is undocumented, so a key should be requested.</li>
+<li>Decision 0007 says OSM is an overlay and is not indexed, while the research recommended loading an extract into its own schema. The Photon British Islands dump is OSM-derived and was suggested as bulk. The owner has to settle which applies.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/sources/records-scotland-wales-ni.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/decisions/README.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/sources/records-scotland-wales-ni.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/decisions/README.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

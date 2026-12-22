@@ -1,0 +1,822 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Finds and literature sources - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="finds-and-literature-sources"><a class="header" href="#finds-and-literature-sources">Finds and literature sources</a></h1>
+<p>This page records what a research pass found on 2026-11-10 about services that hold archaeological finds, fieldwork reports, scholarly papers, place gazetteers and inscription corpora. Nothing here is built. Each observation is dated and describes someone else’s service. Suggestions are under “Suggested use” in each section. Two reuse classes and access modes follow <a href="../architecture/decisions/0004-field-club-is-non-commercial.html">Decision 0004</a> and <a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a>.</p>
+<p>The headline: the open material is thin and mostly not about England’s finds. Wikidata, DataCite, OpenAlex, Pleiades, Roman Inscriptions of Britain and Internet Archaeology were open and could be read by script. The Archaeology Data Service catalogue held 2.47 million UK records and answered every query, but 43% of them carried terms limiting use to teaching, learning and research. The Portable Antiquities Scheme relaunched in July 2026 with terms that forbid scripted access, and its only open copy stopped in May 2022. No ready-made georeferenced index of papers existed.</p>
+<p>Where two reports disagreed, this page gives the later one and says so. Where the terms were not read, the reuse class is the most cautious one and is marked provisional.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Publisher</th><th>Coverage</th><th>Licence</th><th>Reuse</th><th>Mode</th><th>Records</th></tr>
+</thead>
+<tbody>
+<tr><td>ADS Data Catalogue API: search</td><td>Archaeology Data Service</td><td>UK</td><td>Per record: ADS Terms, CC-BY, OGL v3, CC BY NC ND</td><td>non_commercial</td><td>live</td><td>2,469,603</td></tr>
+<tr><td>ADS catalogue: map mode and geohash grid</td><td>Archaeology Data Service</td><td>UK</td><td>As search</td><td>non_commercial</td><td>live</td><td>Counts only</td></tr>
+<tr><td>ADS catalogue: facet counts</td><td>Archaeology Data Service</td><td>UK</td><td>None published</td><td>non_commercial</td><td>live</td><td>8 publishers</td></tr>
+<tr><td>ADS catalogue: single record</td><td>Archaeology Data Service</td><td>UK</td><td>Per record</td><td>non_commercial</td><td>live</td><td>One per call</td></tr>
+<tr><td>ADS grey-literature reports</td><td>Archaeology Data Service</td><td>UK, mainly England</td><td>ADS Terms, some OGL or CC BY 4.0</td><td>non_commercial</td><td>live</td><td>106,728</td></tr>
+<tr><td>Historic England Excavation Index</td><td>Historic England, hosted by ADS</td><td>England</td><td>ADS Terms</td><td>non_commercial</td><td>live</td><td>167,822</td></tr>
+<tr><td>DataCite REST, prefix 10.5284</td><td>DataCite and ADS</td><td>UK and wider</td><td>CC0 metadata</td><td>open</td><td>bulk</td><td>146,930 DOIs</td></tr>
+<tr><td>DataCite OAI-PMH, set BL.ADS</td><td>DataCite</td><td>UK and wider</td><td>CC0 metadata</td><td>open</td><td>bulk</td><td>146,930</td></tr>
+<tr><td>DataCite public data file</td><td>DataCite</td><td>World</td><td>CC0 waiver</td><td>open</td><td>bulk</td><td>Not tested</td></tr>
+<tr><td>Wikidata Query Service</td><td>Wikimedia Foundation</td><td>UK heritage items</td><td>CC0</td><td>open</td><td>bulk</td><td>398,651 NHLE items</td></tr>
+<tr><td>PAS snapshot via ADS and ARIADNE</td><td>PAS, British Museum, via ADS</td><td>England and Wales</td><td>“CC-BY” label</td><td>open, disputed</td><td>deeplink</td><td>902,750 or 945,228</td></tr>
+<tr><td>Portable Antiquities Scheme, new site</td><td>PAS, British Museum</td><td>England and Wales</td><td>CC BY-NC-SA metadata</td><td>link_only</td><td>deeplink</td><td>1,800,000+ claimed</td></tr>
+<tr><td>Wikimedia Commons PAS category</td><td>Commons volunteers</td><td>England and Wales</td><td>CC BY 2.0 or CC BY-SA 2.0 per file</td><td>share_alike</td><td>live</td><td>620,669 files</td></tr>
+<tr><td>OpenAlex</td><td>OurResearch</td><td>World</td><td>CC0</td><td>open</td><td>live</td><td>Not counted</td></tr>
+<tr><td>Crossref REST</td><td>Crossref</td><td>World</td><td>No statement read</td><td>open, provisional</td><td>live</td><td>33,570 fuzzy matches</td></tr>
+<tr><td>Internet Archaeology via Crossref</td><td>University of York</td><td>World, UK focus</td><td>CC BY 3.0</td><td>open</td><td>bulk</td><td>1,002 DOIs</td></tr>
+<tr><td>CORE API v3</td><td>The Open University</td><td>World</td><td>Terms not read</td><td>link_only, provisional</td><td>live</td><td>61 hits for one query</td></tr>
+<tr><td>Wikipedia geosearch</td><td>Wikimedia Foundation</td><td>World</td><td>CC BY-SA 4.0</td><td>share_alike</td><td>live</td><td>Not counted</td></tr>
+<tr><td>Wikimedia Commons geosearch</td><td>Wikimedia Foundation</td><td>World</td><td>Per file</td><td>share_alike</td><td>live</td><td>Not counted</td></tr>
+<tr><td>Roman Inscriptions of Britain sites</td><td>RIB Online</td><td>Britain</td><td>CC BY 4.0</td><td>open</td><td>bulk</td><td>1,046 sites</td></tr>
+<tr><td>Epigraphic Database Heidelberg</td><td>Heidelberg Academy</td><td>Roman Empire</td><td>CC BY-SA 4.0</td><td>share_alike</td><td>bulk</td><td>4,471 Britannia</td></tr>
+<tr><td>Pleiades</td><td>ISAW, NYU</td><td>Ancient world</td><td>CC BY 3.0</td><td>open</td><td>bulk</td><td>Dump 136 MB</td></tr>
+<tr><td>ARIADNE portal API</td><td>ARIADNE</td><td>Europe</td><td>Per record</td><td>non_commercial</td><td>live</td><td>4,168,691</td></tr>
+<tr><td>Europeana Search API</td><td>Europeana Foundation</td><td>Europe</td><td>CC0 metadata</td><td>open</td><td>live</td><td>Not tested</td></tr>
+<tr><td>OASIS REST API</td><td>ADS and OASIS</td><td>UK</td><td>Login by role</td><td>link_only</td><td>deeplink</td><td>Not readable</td></tr>
+<tr><td>ADS Library and BIAB</td><td>Archaeology Data Service</td><td>UK and Ireland</td><td>ADS Terms</td><td>non_commercial</td><td>deeplink</td><td>391,316</td></tr>
+<tr><td>ADS archive pages</td><td>Archaeology Data Service</td><td>UK</td><td>ADS Terms</td><td>non_commercial</td><td>deeplink</td><td>Varies</td></tr>
+<tr><td>Archaeological Investigations Project</td><td>Bournemouth University, ADS</td><td>England</td><td>ADS Terms</td><td>non_commercial</td><td>deeplink</td><td>80,000+</td></tr>
+<tr><td>Celtic Inscribed Stones Project</td><td>UCL, ADS</td><td>Celtic regions</td><td>ADS Terms</td><td>non_commercial</td><td>deeplink</td><td>Not counted</td></tr>
+<tr><td>Corpus of Anglo-Saxon Stone Sculpture</td><td>Durham University</td><td>England</td><td>None stated</td><td>link_only</td><td>deeplink</td><td>532 in volume I</td></tr>
+<tr><td>British Museum Collection Online</td><td>British Museum</td><td>World</td><td>Not verified</td><td>link_only</td><td>deeplink</td><td>Not read</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="ads-data-catalogue-api-search"><a class="header" href="#ads-data-catalogue-api-search">ADS Data Catalogue API: search</a></h2>
+<p>An undocumented JSON search over 2,469,603 UK archaeology records, held by the Archaeology Data Service and shared with the ARIADNE portal.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key. Found in the catalogue’s front-end JavaScript.</td></tr>
+<tr><td>Address</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>. Cloudflare sits in front. About 350 requests at one per second saw no throttling. Response size and time were not recorded for a single call.</td></tr>
+<tr><td>Format and CRS</td><td>JSON in the ARIADNE AO-Cat model, with <code>total.value</code>, <code>hits[].id</code> and <code>hits[].data</code>. EPSG:4326, latitude then longitude.</td></tr>
+<tr><td>Licence</td><td>Per record in <code>accessRights</code>. See “Licence by publisher” below. No terms are published for the API.</td></tr>
+<tr><td>Attribution</td><td>“Acknowledge in any publication the original depositors, the funders of the data collections (if different) and the ADS supplying the data materials”. ADS gives this citation model: “Southampton City Council (2013) Chapel, Royal South Hants Hospital, Fanshawe Street, Southampton (SOU1570) (data-set). York: Archaeology Data Service (distributor) (doi:10.5284/1018074).”</td></tr>
+<tr><td>Reuse class</td><td>non_commercial for the 43% under ADS Terms. open for PAS, Historic Environment Scotland and Historic England wreck records. non_commercial with no derivatives for RCAHMW.</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>2,469,603. England 1,642,907, Scotland 372,568, Wales 324,896, Isle of Man 54,372 and Northern Ireland 33,442. 2,448,763 have geometry and 20,840 have none.</td></tr>
+<tr><td>Positional precision</td><td>Points to six or more decimals for sites, events and reports. Boxes or polygons as WKT with a centroid for others. PAS records are squares.</td></tr>
+<tr><td>Paging and limits</td><td><code>size</code> is clamped to 50. <code>page</code> times <code>size</code> cannot pass 10,000. Page 201 at size 50 returned HTTP 200 with <code>{"error":{"msg":"Scrolling exceeded maximum"}}</code>. No rate limit or rate-limit headers.</td></tr>
+<tr><td>CORS</td><td><code>Access-Control-Allow-Origin: *</code>, methods GET. The open-source backend sets the header on purpose.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -sG 'https://archaeologydataservice.ac.uk/data-catalogue-api/api/search' \
+  --data-urlencode 'q=' --data-urlencode 'size=50' --data-urlencode 'page=1' \
+  --data-urlencode 'bbox=52.69,-0.75,52.65,-0.70'
+</code></pre>
+<p>That request returned a total of 900 and 50 hits.</p>
+<p>Notes:</p>
+<ul>
+<li>The <code>bbox</code> order is north latitude, west longitude, south latitude, east longitude. Spatial matching is by geometry intersection, not by centroid. A 7 km box around Dorchester returned PAS squares whose centroid lay outside it. Records with national bounding boxes, such as “The Archaeological Journal”, match almost everything.</li>
+<li>Filters are exact match and pipe-separated for OR: <code>publisher</code>, <code>contributor</code>, <code>owner</code>, <code>creator</code>, <code>responsible</code>, <code>ariadneSubject</code>, <code>derivedSubject</code>, <code>nativeSubject</code>, <code>country</code>, <code>dataType</code>, <code>resourceType</code>, <code>placeName</code>, <code>temporal</code>, <code>isPartOf</code> and <code>range</code>. <code>range</code> filters the archaeological date of the subject, and only 2,084,668 records have one. <code>q</code> is a simple query string with AND as the default. <code>sort</code> takes <code>_score</code>, <code>issued</code>, <code>datingfrom</code>, <code>datingto</code>, <code>publisher</code>, <code>resource</code> or <code>distance</code>.</li>
+<li>No filter exists for <code>accessRights</code> or for <code>issued</code> date. Sorting by <code>issued</code> descending gives newest first, which allows an incremental read but cannot pass 10,000. The default sort with an empty <code>q</code> has no tiebreaker.</li>
+<li>A hit has <code>title.text</code>, <code>description.text</code>, <code>accessRights</code>, <code>accessPolicy</code>, <code>publisher[]</code>, <code>contributor[]</code>, <code>ariadneSubject[]</code>, <code>derivedSubject[]</code> from Getty AAT, <code>temporal[]</code>, <code>spatial[]</code> with <code>placeName</code>, <code>geopoint</code>, WKT <code>boundingbox</code> or <code>polygon</code> and <code>centroid</code>, plus <code>isPartOf[]</code>, <code>originalId</code>, <code>landingPage</code>, <code>issued</code> and <code>resourceType</code>. <code>landingPage</code> was null for many inventory records, including the Excavation Index, Merseyside and Manx.</li>
+<li>Type counts by <code>ariadneSubject</code>: Site/monument 1,167,640, Artefact 501,127, Coin 442,095, Fieldwork 175,658, Fieldwork report 106,728, Maritime 99,865.</li>
+<li>The country field has errors. All 50,641 Historic England wreck records were tagged “Isle of Man”. Merseyside HER records carried a second, empty publisher.</li>
+<li>Other endpoints in the front-end bundle: <code>getSearchAggregationData</code>, <code>autocompleteFilter</code>, <code>getMiniMapData</code>, <code>getRecord/{id}</code>, <code>getTotalRecordsCount</code> and others. <code>getTotalRecordsCount</code> returned 4,168,691, the whole ARIADNE index, not the ADS subset.</li>
+<li>The backend is <code>github.com/ARIADNE-Infrastructure/portal</code>, EUPL-1.2, PHP over OpenSearch, last pushed 2026-10-15. Parameters were read from <code>QuerySettings.php</code> and <code>Query.php</code>. The catalogue user guide is at <code>https://uoy-ads.github.io/ads-data-catalogue-docs/</code>.</li>
+</ul>
+<h3 id="licence-by-publisher"><a class="header" href="#licence-by-publisher">Licence by publisher</a></h3>
+<p>The <code>publisher</code> facet partitioned the catalogue exactly: the eight counts summed to 2,469,603. Licence counts were derived from facet totals, 150 sampled records per publisher and full-text token cross-checks, because <code>accessRights</code> cannot be aggregated. The follow-up report said to treat them as accurate to within a few hundred.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Publisher</th><th>Records</th><th><code>accessRights</code></th><th>Reuse class</th></tr>
+</thead>
+<tbody>
+<tr><td>Archaeology Data Service</td><td>1,061,169</td><td>ADS Terms, except 144 as CC BY 4.0 and 383 as “CC BY NC ND”</td><td>non_commercial</td></tr>
+<tr><td>British Museum, the PAS copy</td><td>902,750</td><td>“CC-BY”</td><td>open, disputed</td></tr>
+<tr><td>Historic Environment Scotland, Canmore sites</td><td>334,636</td><td>OGL v3</td><td>open</td></tr>
+<tr><td>RCAHMW, Coflein</td><td>118,452</td><td>“CC BY NC ND”</td><td>non_commercial</td></tr>
+<tr><td>Historic England, maritime wrecks</td><td>50,641</td><td>OGL v3</td><td>open</td></tr>
+<tr><td>Manx National Heritage</td><td>1,916</td><td>“CC-BY-NC”</td><td>non_commercial</td></tr>
+<tr><td>Natural History Museum</td><td>29</td><td>Mixed: 24 open, 2 NC, 3 unspecified</td><td>Mixed</td></tr>
+<tr><td>Heritage Science Data Service</td><td>10</td><td>ADS Terms</td><td>non_commercial</td></tr>
+</tbody>
+</table>
+</div>
+<p>In total 1,288,195 records (52.2%) were open, 120,753 (4.9%) were non-commercial or no-derivatives, 1,060,652 (42.9%) carried ADS Terms and 3 were unspecified. Everything unique to ADS sat in the last group: the NRHE with 309,810 sites, the Excavation Index with 167,820 events, 106,728 reports, copies of HER inventories, Defence of Britain with 20,173 and England’s Rock Art with 2,103.</p>
+<p>By record type, the open site records were 385,320 of 1,167,640: Historic Environment Scotland 334,636, Historic England wrecks 50,641 and 43 ADS CC BY 4.0. A further 120,751 were non-commercial. The other 661,569 carried ADS Terms. In England the only open site records were the wrecks. None of the 175,658 fieldwork events was open. None of the 106,728 reports was labelled open in the catalogue.</p>
+<p>The catalogue label was unreliable. Three DOIs labelled with the ADS Terms address in the catalogue were CC BY 4.0 in DataCite: <code>10.5284/1145341</code>, <code>10.5284/1145201</code> and <code>10.5284/1078330</code>. Across the 109,833 report DOIs in DataCite, about 6,500 (6%) were open and 103,295 carried ADS Terms. The label looked like a blanket default. ADS Terms appeared in five spellings, about 901,000 and 123,000 records under the two main URLs, and <code>accessPolicy</code> was a second field that often differed from <code>accessRights</code>. Other labels seen: “CC-BY” for PAS, a CC BY 4.0 URL, an OGL v3 URL, “CC BY NC ND”, “CC-BY-NC” and “Not provided”.</p>
+<h3 id="the-three-conflicting-licence-statements"><a class="header" href="#the-three-conflicting-licence-statements">The three conflicting licence statements</a></h3>
+<p>On 2026-11-10 ADS made three different statements about the licence on catalogue metadata.</p>
+<ol>
+<li>The Metadata Policy said: “all ADS metadata is distributed under a Creative Commons Zero (CC0) in line with existing open metadata services.”</li>
+<li>The website terms and conditions said: “Access to and use of discovery metadata provided by the ADS is subject to the conditions set by the Creative Commons License CC BY 4.0 unless otherwise stated.” The glossary defined discovery metadata as “Descriptive information about data that aids in data discovery”.</li>
+<li>Every ADS-published catalogue record carried <code>accessRights</code> of ADS Terms of Use and Access, and the catalogue user guide said of that field: “Licence indicates the permitted access and reuse of the metadata.”</li>
+</ol>
+<p>The collection-level record “ADS Archives” was itself labelled CC-BY while its 6,792 members were labelled ADS Terms. For NRHE and HER inventories the record is arguably the depositor’s data, not ADS metadata. The research did not resolve this and named it the main question for ADS.</p>
+<p>The Deposit Agreement of July 2025, clause 3.2, said the depositor “grants the Recipient a non-exclusive, royalty-free, worldwide licence, with the right to grant sublicences, to the Metadata relating to the Data Collection”. ADS can therefore sublicense metadata for archives and reports. Older inventory deposits, namely the NRHE of 2004 and HERs of 2001 to 2013, may sit under different agreements.</p>
+<h3 id="the-ads-terms-of-use-and-access"><a class="header" href="#the-ads-terms-of-use-and-access">The ADS Terms of Use and Access</a></h3>
+<p>The default ADS licence, read in full on 2026-11-10, comprises the Copyright and Liability Statement and the Common Access Agreement. It applies unless a Creative Commons or Open Government licence is attached to the collection.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Topic</th><th>Wording recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>Third parties</td><td>“The data must not be sold or supplied to a third party.”</td></tr>
+<tr><td>Duplication</td><td>“duplication or sale of all or part of any of the Data Collections is not permitted, except that material may be duplicated by you for your research use or educational purposes in electronic or print form. You must obtain permission for any other use.”</td></tr>
+<tr><td>Purpose</td><td>“The data should only be used for teaching, learning, and research purposes.”</td></tr>
+<tr><td>Commercial sponsorship</td><td>Research “may be commercially sponsored”, but results must be “made accessible for others to use”. Other purposes need permission from ADS.</td></tr>
+<tr><td>Derivatives</td><td>Summary box: “If you remix, transform, or build upon the material, you must distribute your contributions in the public domain.” “Public domain” was not defined.</td></tr>
+</tbody>
+</table>
+</div>
+<p>No ADS page documented the catalogue API or set terms for harvesting, robots or text mining. <code>robots.txt</code> banned only named bots: Baiduspider, Yandex, UT-Dorkbot, PetalBot, turnitinbot, SemrushBot, AhrefsBot and Amazonbot. <code>/.well-known/tdmrep.json</code> returned 404. The only relevant website clause said users “must not use our website in any way or take any action that causes, or may cause, damage to the website or impair the performance, availability or accessibility of the website”.</p>
+<h3 id="harvest-test"><a class="header" href="#harvest-test">Harvest test</a></h3>
+<p>A bounding-box partition completed beyond the 10,000 window at one request per second. A 900-record cell paged with zero duplicate ids. Its halves returned 843 and 519 ids, their union equalled the parent, and 462 ids sat in both. A quadtree of boxes with de-duplication on <code>id</code> was therefore complete. Records with no geometry need a partition by <code>isPartOf</code>, <code>contributor</code> or <code>nativeSubject</code>.</p>
+<p>The <code>isPartOf</code> filter takes the prefix <code>https://ariadne-infrastructure.eu/aocat/Collection/</code> followed by one of these:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Collection</th><th>Suffix</th><th>Records</th></tr>
+</thead>
+<tbody>
+<tr><td>NRHE</td><td><code>ADS/AAA81A6D-56F3-341C-BAF0-791C31BC7F73</code></td><td>309,810</td></tr>
+<tr><td>Excavation Index</td><td><code>ADS/F350D267-D463-33DE-883B-3561AA523168</code></td><td>160,701</td></tr>
+<tr><td>Grey Literature Library</td><td><code>ADS/5910411B-ED97-364E-8D28-6024558AA14B</code></td><td>106,708</td></tr>
+<tr><td>Defence of Britain</td><td><code>ADS/C2BC1925-493E-3047-858E-A720403D1F68</code></td><td>20,173</td></tr>
+<tr><td>England’s Rock Art</td><td><code>ADS/0D3BE6DB-061C-3C13-B188-322AEB50773C</code></td><td>2,103</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="freshness"><a class="header" href="#freshness">Freshness</a></h3>
+<p>The newest <code>issued</code> date per set: reports 2026-10-30, Excavation Index 2020-06-08, RCAHMW 2023-09-07, Historic Environment Scotland 2022-05-27, PAS 2022-05-12, Historic England wrecks 2012-12-19 and the NRHE 2004-09-15 for every record. The NRHE text still cited the retired Pastscape site, and <code>issued</code> may be a collection date, so its true age was unknown.</p>
+<h3 id="suggested-use"><a class="header" href="#suggested-use">Suggested use</a></h3>
+<p>ADS’s own follow-up recommended treating all 1,060,652 ADS-terms records as live-query only until ADS answers: the user’s browser calls the API, nothing is cached on the server, and every display shows the depositor, “Archaeology Data Service (distributor)” and a link. A finding linked to an ADS record would store only the catalogue id and URL. That reading is the research’s interpretation. ADS did not say it. The API was undocumented and nothing invited third-party clients. A tool run for profit would fall outside “not-for-profit teaching and research” even with no cache.</p>
+<p>The research also suggested taking PAS, Canmore and Historic England wreck records from their publishers, not from this catalogue, because the copies were snapshots. It suggested licensing user findings openly, since the ADS terms require derivatives to be placed in the public domain. A draft permission request to ADS sits in <code>followup-ads-catalogue-reuse-and-harvest-terms.json</code>. It was not sent.</p>
+<h2 id="ads-catalogue-map-mode-and-geohash-grid"><a class="header" href="#ads-catalogue-map-mode-and-geohash-grid">ADS catalogue: map mode and geohash grid</a></h2>
+<p>The same search with <code>mapq=true</code>, which returns up to 500 trimmed marker records, or a geohash grid when the viewport holds more.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?q=&amp;mapq=true&amp;bbox={N},{W},{S},{E}</code> and <code>.../api/getMiniMapData?q=&amp;bbox={N},{W},{S},{E}&amp;ghp={precision}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>. Map mode with 450 markers returned 0.5 MB. <code>getMiniMapData</code> at <code>ghp=6</code> returned 20 KB.</td></tr>
+<tr><td>Format and CRS</td><td>JSON. <code>aggregations.geogridCentroid.grids.buckets[{key, doc_count}]</code>. EPSG:4326, geohash keys.</td></tr>
+<tr><td>Licence</td><td>As search</td></tr>
+<tr><td>Attribution</td><td>As search</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>Counts only. The earlier report’s top bucket at <code>ghp=6</code> near Maiden Castle held 518.</td></tr>
+<tr><td>Positional precision</td><td>Markers are points. Map mode grid cells are geohash 7, about 150 m.</td></tr>
+<tr><td>Paging and limits</td><td>Up to 500 markers, otherwise zero hits and a grid. The grid is capped at the 5,000 busiest cells.</td></tr>
+<tr><td>CORS</td><td><code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -sG 'https://archaeologydataservice.ac.uk/data-catalogue-api/api/search' \
+  --data-urlencode 'q=' --data-urlencode 'mapq=true' \
+  --data-urlencode 'bbox=52.675,-0.735,52.665,-0.720'
+</code></pre>
+<p>That returned a total of 450 and 450 hits, each with title, description, spatial, publisher, <code>ariadneSubject</code> and <code>resourceType</code>.</p>
+<p>Notes: the grid is not clipped to the bounding box, so it undercounts at regional zoom. In one Midlands test with 112,358 site records, the buckets covered 26,560 of 169,904 centroids. The grid supports a heatmap, not cluster counts. Exact counts per cell would need one <code>size=1</code> request per cell.</p>
+<h2 id="ads-catalogue-facet-counts-and-single-record"><a class="header" href="#ads-catalogue-facet-counts-and-single-record">ADS catalogue: facet counts and single record</a></h2>
+<p>Two smaller endpoints on the same API, both 200 on 2026-11-10 with CORS <code>*</code>, reuse class non_commercial and suggested mode live.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Endpoint</th><th>Address</th><th>Observed</th></tr>
+</thead>
+<tbody>
+<tr><td>Facet counts</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/getSearchAggregationData?q=&amp;publisher=Archaeology%20Data%20Service</code></td><td>Site/monument 661,995, Fieldwork 175,658, Fieldwork report 106,728. 8 publishers, 2,697 contributors, 16 resource types. No <code>accessRights</code> facet. The <code>total</code> ignored filters when <code>q</code> was empty.</td></tr>
+<tr><td>Facet list</td><td><code>.../api/autocompleteFilter?q=&amp;filterName=contributor&amp;filterSize=3000</code></td><td>Returned the full facet list. Null unless <code>filterQuery</code> or <code>filterSize</code> was given.</td></tr>
+<tr><td>Single record</td><td><code>.../api/getRecord/{id}</code>, with <code>/xml</code> for XML</td><td>46 KB JSON, per-record licence, nearby, similar and parent-collection lists. Example id <code>49EB20A5-69EE-3A0B-9EC0-5138FFDF47AF</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The research suggested using <code>getRecord</code> to fill in a finding’s linked record at display time, not to store its content.</p>
+<h2 id="ads-grey-literature-reports"><a class="header" href="#ads-grey-literature-reports">ADS grey-literature reports</a></h2>
+<p>Unpublished fieldwork reports such as evaluations, watching briefs and building records, with abstract, author, DOI and a point location.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON through the ADS search endpoint</td></tr>
+<tr><td>Address</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?q=&amp;ariadneSubject=Fieldwork%20report&amp;bbox={N},{W},{S},{E}&amp;size=50</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code></td></tr>
+<tr><td>Format and CRS</td><td>JSON, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>ADS Terms of Use and Access on the sampled records. Some newer DOIs carried “Open Government Licence” in DataCite.</td></tr>
+<tr><td>Attribution</td><td>Author, organisation and DOI, plus “Archaeology Data Service (distributor)”, per the ADS citation example</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>106,728, of which 104,677 fell inside a UK bounding box</td></tr>
+<tr><td>Positional precision</td><td>Point in <code>spatial[]</code>, held separately from <code>placeName</code>. Precision not stated. Descriptions often quoted a 10-figure NGR.</td></tr>
+<tr><td>Paging and limits</td><td>As the ADS search endpoint</td></tr>
+<tr><td>CORS</td><td><code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?q=&amp;ariadneSubject=Fieldwork%20report&amp;bbox=50.72,-2.52,50.66,-2.42&amp;size=3
+</code></pre>
+<p>That returned 129 hits, for example <code>https://doi.org/10.5284/1040209</code>.</p>
+<p>Notes: the research called this the nearest thing to a georeferenced literature index for the UK. Report descriptions contained explicit grid references such as “centred on NGR SY 68960 90557”. Landing pages are DOIs that resolve to ADS Library pages, which were challenged for scripts. The catalogue licence label was a blanket default, so the per-report licence has to come from DataCite.</p>
+<h2 id="historic-england-excavation-index"><a class="header" href="#historic-england-excavation-index">Historic England Excavation Index</a></h2>
+<p>An index of archaeological investigations with a short description and a point, inherited from the NRHE fieldwork events. They include excavations, watching briefs and surveys.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON through the ADS search endpoint</td></tr>
+<tr><td>Address</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?q=&amp;ariadneSubject=Fieldwork&amp;contributor=Historic%20England&amp;bbox={N},{W},{S},{E}&amp;size=50</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code></td></tr>
+<tr><td>Licence</td><td>ADS Terms of Use and Access</td></tr>
+<tr><td>Attribution</td><td>“Historic England and Archaeology Data Service”</td></tr>
+<tr><td>Reuse class</td><td>non_commercial</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>167,822: the Excavation Index with 160,701 and the Microfilm index with 7,119</td></tr>
+<tr><td>Positional precision</td><td>Point, with some place-name-only records</td></tr>
+<tr><td>CORS</td><td><code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?size=1&amp;q=&amp;ariadneSubject=Fieldwork&amp;contributor=Historic%20England
+</code></pre>
+<p>The first hit was “OLD CHAPEL”, Milcombe, at 52.007805,-1.4029. Notes: the newest <code>issued</code> date was 2020-06-08. The pattern <code>https://archaeologydataservice.ac.uk/archsearch/record?titleId={originalId}</code> returned a 301 to <code>/data-catalogue/?titleId=...</code> and then 200. Whether that page opened the record in a browser was not verified.</p>
+<h2 id="datacite-rest-api-ads-prefix-105284"><a class="header" href="#datacite-rest-api-ads-prefix-105284">DataCite REST API, ADS prefix 10.5284</a></h2>
+<p>DOI metadata for ADS archives, reports and articles, with the true per-item licence in <code>rightsList</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON:API, no key</td></tr>
+<tr><td>Address</td><td><code>https://api.datacite.org/dois?client-id=bl.ads&amp;page[cursor]=1&amp;page[size]=1000</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>. Newest update in the set was 2026-11-10.</td></tr>
+<tr><td>Format and CRS</td><td>JSON:API, also DataCite XML and JSON-LD. EPSG:4326.</td></tr>
+<tr><td>Licence</td><td>CC0: “All metadata contained in the file is freely available under a CC0 waiver”. The reports keep their own licence in <code>rightsList</code>. A later report quoted the ADS website as putting discovery metadata under CC BY 4.0.</td></tr>
+<tr><td>Attribution</td><td>None required for CC0 metadata. Cite the DOIs.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>146,930 DOIs: 109,833 reports, 7,048 datasets or archives, 311 collections</td></tr>
+<tr><td>Positional precision</td><td>A point on 14,393 DOIs, a place name or box on 56,272, nothing on the rest</td></tr>
+<tr><td>Paging and limits</td><td>3,000 requests per 5 minutes per IP, from DataCite support documents. Page size up to 1,000 with a cursor.</td></tr>
+<tr><td>CORS</td><td>The first report saw the Origin header echoed. Not needed for a server-side ingest.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -sG https://api.datacite.org/dois --data-urlencode 'client-id=bl.ads' \
+  --data-urlencode 'page[cursor]=1' --data-urlencode 'page[size]=3'
+</code></pre>
+<p>That returned <code>meta.total</code> 146,930 and a <code>links.next</code> cursor.</p>
+<p>Notes: rights across the prefix were 120,597 ADS Terms, 25,759 Creative Commons (18,467 cc-by-4.0, 2,215 cc-by-sa-4.0, 245 by-nc), 520 OGL and 54 none. Facets were no longer returned in <code>meta</code>, so counts need a query such as <code>rightsList.rightsIdentifier:cc-by-4.0</code>. The join key to the ADS catalogue is the DOI in <code>landingPage</code>. DataCite did not cover the NRHE, the Excavation Index or HER records. A box around Maiden Castle returned 4 DOIs here against 129 reports in the catalogue. A DOI resolves with a 302 to an ADS page that was blocked to scripts. Dataset DOIs: AIP <code>10.5284/1050106</code>, CISP <code>10.5284/1000215</code>, CASSS <code>10.5284/1124431</code>, Rural Settlement of Roman Britain <code>10.5284/1030449</code>.</p>
+<p>Suggested use: ingest the metadata for a clean index of reports and archives, take location from the ADS catalogue joined on the DOI, and use the DOI as the deep link.</p>
+<h2 id="datacite-oai-pmh-set-blads"><a class="header" href="#datacite-oai-pmh-set-blads">DataCite OAI-PMH, set BL.ADS</a></h2>
+<p>The same ADS DOI metadata by OAI-PMH, at <code>https://oai.datacite.org/oai?verb=ListRecords&amp;metadataPrefix=oai_datacite&amp;set=BL.ADS</code>. Tested on 2026-11-10: 200 <code>application/xml</code>, <code>completeListSize</code> 146,930. Only <code>ListIdentifiers</code> with <code>oai_dc</code> was run, which returned 50 identifiers and a resumption token. <code>ListRecords</code> with <code>oai_datacite</code> was not run. CC0, reuse class open, suggested mode bulk.</p>
+<h2 id="datacite-public-data-file"><a class="header" href="#datacite-public-data-file">DataCite public data file</a></h2>
+<p>An annual dump of all DataCite DOI metadata at <code>https://datafiles.datacite.org/</code>. Not tested: it was far larger than needed and might require contact details. CC0 waiver under the DataCite Data File Use Policy. Reuse class open. The REST cursor or OAI set covers 146,930 records.</p>
+<h2 id="wikidata-query-service"><a class="header" href="#wikidata-query-service">Wikidata Query Service</a></h2>
+<p>Structured items for UK heritage sites with coordinates and external identifiers that link to the national records.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>SPARQL, no key</td></tr>
+<tr><td>Address</td><td><code>https://query.wikidata.org/sparql?format=json&amp;query={SPARQL}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/sparql-results+json</code>. An Atlas of Hillforts query returned 4,188 rows in 3.8 s, and a <code>SERVICE wikibase:box</code> query took 5.4 s. A seven-property UNION count timed out at 65 s.</td></tr>
+<tr><td>Format and CRS</td><td>SPARQL JSON, or CSV with <code>Accept: text/csv</code>. WKT <code>Point(lon lat)</code>, EPSG:4326.</td></tr>
+<tr><td>Licence</td><td>CC0</td></tr>
+<tr><td>Attribution</td><td>None required</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>See the table below</td></tr>
+<tr><td>Positional precision</td><td>Point (P625). Precision varies by source import.</td></tr>
+<tr><td>Paging and limits</td><td>60 s query timeout. 429 with <code>retry-after: 8</code> after about seven rapid calls from a generic User-Agent. Calls spaced 1.5 to 3 s apart avoided it.</td></tr>
+<tr><td>CORS</td><td><code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>SELECT ?item ?nhle ?coord WHERE { ?item wdt:P1216 ?nhle ; wdt:P625 ?coord }
+</code></pre>
+<p>That returned 401,438 CSV rows in 47 s, close to the limit, so the research suggested one property per query.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Identifier</th><th>Property</th><th>Items</th><th>With P625</th></tr>
+</thead>
+<tbody>
+<tr><td>NHLE</td><td>P1216</td><td>398,651</td><td>398,650</td></tr>
+<tr><td>British Listed Buildings</td><td>P12485</td><td>476,898</td><td>476,894</td></tr>
+<tr><td>Canmore</td><td>P718</td><td>105,099</td><td>105,079</td></tr>
+<tr><td>Historic Environment Scotland</td><td>P709</td><td>75,779</td><td>75,776</td></tr>
+<tr><td>Cadw Building</td><td>P1459</td><td>29,951</td><td>29,951</td></tr>
+<tr><td>Coflein</td><td>P4658</td><td>29,074</td><td>29,009</td></tr>
+<tr><td>NIEA building</td><td>P1460</td><td>14,890</td><td>14,887</td></tr>
+<tr><td>Heritage Gateway</td><td>P8169</td><td>11,876</td><td>11,867</td></tr>
+<tr><td>Cadw Monument</td><td>P3007</td><td>4,242</td><td>4,088</td></tr>
+<tr><td>Atlas of Hillforts</td><td>P4102</td><td>4,146</td><td>4,146</td></tr>
+<tr><td>Historic England research records</td><td>P4117</td><td>3,889</td><td>3,843</td></tr>
+<tr><td>PAS record</td><td>P14426</td><td>27</td><td>8</td></tr>
+<tr><td>RIB</td><td>P13241</td><td>21</td><td>6</td></tr>
+</tbody>
+</table>
+</div>
+<p>Other counts: scheduled monuments with coordinates 32,605, UK archaeological sites with coordinates 49,236, and items with a national heritage identifier, coordinates and an English Wikipedia article 25,677. The PAS and RIB identifiers were barely used, so Wikidata could not stand in for a finds or inscriptions index. Suggested use: a cross-walk between national identifiers, coordinates and Wikipedia articles.</p>
+<h2 id="portable-antiquities-scheme"><a class="header" href="#portable-antiquities-scheme">Portable Antiquities Scheme</a></h2>
+<p>The Portable Antiquities Scheme (PAS) records finds reported by the public in England and Wales, and relaunched its site in late July 2026.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>Website and API behind a Cloudflare challenge</td></tr>
+<tr><td>Address</td><td><code>https://finds.org.uk/</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>403 with <code>cf-mitigated: challenge</code> to scripts. <code>robots.txt</code> was readable. Most other evidence came from Wayback captures, dated below.</td></tr>
+<tr><td>Format and CRS</td><td>HTML, a client-rendered Vue app on a Drupal site. The API returns JSON.</td></tr>
+<tr><td>Licence</td><td>Terms of service updated 21/01/2026, read in a Wayback capture of 2026-10-13: “Metadata and catalogue data about a find object that is submitted to our site will be made publicly available under a Creative Commons CC-BY-NC-SA licence.” No version was given.</td></tr>
+<tr><td>Attribution</td><td>“The Portable Antiquities Scheme/The Trustees of the British Museum”. For images: “Available under a Creative Commons CC-BY 3.0 Licence. The Portable Antiquities Scheme/The Trustees of the British Museum.”</td></tr>
+<tr><td>Reuse class</td><td>link_only</td></tr>
+<tr><td>Suggested mode</td><td>deeplink</td></tr>
+<tr><td>Records</td><td>“1,800,000+ artefacts on the database”, a home-page claim in a Wayback capture of 2026-10-29. Not counted.</td></tr>
+<tr><td>Positional precision</td><td>Anonymous users saw a parish, or a district where there was no parish</td></tr>
+<tr><td>Paging and limits</td><td>Unknown. No public bounding-box or latitude and longitude search on the new site.</td></tr>
+<tr><td>CORS</td><td>Not applicable</td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes on the 2026 relaunch:</p>
+<ul>
+<li>The FAQ dated 31/07/2026 referred to “the first week of launch”. The old code base at <code>github.com/findsorguk/findsorguk</code> was archived on 2026-08-05 with the note “This version of the PAS software is now archived and ceases to be maintained… The replacement website is still live and at the same address”.</li>
+<li>The old JSON search at <code>https://finds.org.uk/database/search/results/format/json</code> returned a 301 to <code>https://finds.org.uk/database</code> on 2026-11-10, as did every <code>/database/search/*</code> path. Its last archived response, 2025-05-05, held 1,078,932 records, was fetched anonymously, and accepted <code>bbox</code> and <code>lat</code>, <code>lon</code>, <code>d</code>. Page size was 20, capped at 100 through <code>show</code>. The first report saw only the 403 and called the endpoint blocked. The later report is followed here.</li>
+</ul>
+<p>The current terms, from the 2026-10-13 capture:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Topic</th><th>Wording recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>Commercial use</td><td>“you must not use any part of the content of our site for commercial purposes without obtaining a licence to do so from us”</td></tr>
+<tr><td>Scraping and mining</td><td>“For the avoidance of doubt no text or data mining or web scraping is permitted.” The clause covered any “robot”, “bot”, “spider”, “scraper” or other automated device, and AI training, “without our express written permission”.</td></tr>
+<tr><td>Contacts</td><td>Licence requests to <code>permissions@britishmuseum.org</code>. General contact <code>info@finds.org.uk</code>.</td></tr>
+<tr><td>Images</td><td>“Images of found objects (the Find Images) are the copyright of the individual photographer or institution who took them… Whilst many of the Find Images are licensed under a Creative Commons CC-BY 3.0 Licence, the Rightsholders may specify a different licence”. One archived record carried both “CC-BY” and “All rights reserved”, so images need a per-image check.</td></tr>
+<tr><td>Links</td><td>“You may link to our home page, provided you do so in a way that does not damage our reputation”. For other use: “please contact info@finds.org.uk”. Record-page links were not pre-authorised.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The old terms, from a capture of 2026-02-05, said: “We licence all our work under a Creative Commons Share-Alike agreement (CC BY 3.0).” The words said Share-Alike while the link went to CC BY 3.0. They had no image clause and no findspot clause, and were in force when the 2022 snapshot was made.</p>
+<h3 id="findspot-precision-policy"><a class="header" href="#findspot-precision-policy">Findspot precision policy</a></h3>
+<p>The higher-level access terms, updated 31/03/2026, said: “Finds location data can be published online, in hard-copy or any other format to no greater precision than a 4-figure NGR (1 km) or using the agreed alias for sensitive findspots.” Data finer than that, or flagged sensitive, was “not transferable to a third party, including through AI”. The old public site gave a 1 km square in <code>fourFigure</code>, <code>fourFigureLat</code> and <code>fourFigureLon</code>. The new site gave anonymous users a parish or district as <code>fuzzy_location</code> with a centroid, seen in four archived API responses of 2026-10-15.</p>
+<h3 id="robots-and-crawlers"><a class="header" href="#robots-and-crawlers">Robots and crawlers</a></h3>
+<p><code>finds.org.uk</code>, <code>api.finds.org.uk</code> and <code>historicengland.org.uk</code> each returned the same Cloudflare-managed <code>robots.txt</code>: <code>Content-Signal: search=yes,ai-train=no,use=reference</code>, <code>Allow: /</code>, then <code>Disallow: /</code> for named AI crawlers including ClaudeBot, anthropic-ai, Claude-Web, GPTBot and CCBot.</p>
+<h3 id="suggested-use-1"><a class="header" href="#suggested-use-1">Suggested use</a></h3>
+<p>Treat PAS as deep link only until written permission arrives, and draw any PAS location as an area, never a point. The research drafted an email to PAS asking for an API token or the daily export, for confirmation of deep links and for the licence version. It was not sent.</p>
+<h2 id="pas-safety-warning-precise-grid-references-in-archived-api-responses"><a class="header" href="#pas-safety-warning-precise-grid-references-in-archived-api-responses">PAS safety warning: precise grid references in archived API responses</a></h2>
+<p>All four archived anonymous responses from <code>api.finds.org.uk/api/recorded-finds/{ID}/</code>, captured by Wayback on 2026-10-15, included a field named <code>legacy_national_grid_reference</code>. It held a 10-figure grid reference with about 1 m effective precision, beside the intended parish-level <code>fuzzy_location</code>. That conflicts with PAS’s own 1 km rule and looked unintended. The research did not use or reproduce the values.</p>
+<p>This field must never be ingested, stored or displayed. The research recommended a deny-list on any PAS ingest path for <code>legacy_national_grid_reference</code>, <code>location</code>, <code>national_grid_reference</code>, <code>easting</code> and <code>northing</code>, and a cap on all finds geometry at a 4-figure NGR, which is 1 km. PAS should be told privately, not publicly. Showing finds over high-resolution LIDAR at finer precision than PAS supplies, or inviting users to refine a PAS location, would work against PAS’s protection. Whether the exposure was still live on 2026-11-10 was not tested, because the live API returned 403.</p>
+<p>Four archived JSON files holding these precise findspots sit in the research scratch folder. They should be deleted with the owner’s consent and never copied into the project.</p>
+<h2 id="pas-snapshot-via-ads-and-ariadne-may-2022"><a class="header" href="#pas-snapshot-via-ads-and-ariadne-may-2022">PAS snapshot via ADS and ARIADNE, May 2022</a></h2>
+<p>A copy of PAS find records made by the Archaeology Data Service for ARIADNEplus, searchable as JSON.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue-api/api/search?q=&amp;publisher=British%20Museum&amp;bbox={N},{W},{S},{E}&amp;size=50&amp;page={n}</code>, and the same path on <code>https://portal.ariadne-infrastructure.eu/api/search</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code> on both hosts</td></tr>
+<tr><td>Format and CRS</td><td>JSON. Polygon box with a centroid, WGS84, derived from the OSGB grid.</td></tr>
+<tr><td>Licence</td><td><code>accessRights</code> “CC-BY” on every sampled record. <code>accessPolicy</code> pointed to <code>https://finds.org.uk/info/termsandconditions</code>, the old CC BY 3.0 terms. PAS’s current terms say CC BY-NC-SA.</td></tr>
+<tr><td>Attribution</td><td>“The Portable Antiquities Scheme/ The Trustees of the British Museum”, the old-terms wording</td></tr>
+<tr><td>Reuse class</td><td>open by label only, disputed by the current terms</td></tr>
+<tr><td>Suggested mode</td><td>deeplink under Decision 0007</td></tr>
+<tr><td>Records</td><td>The ADS catalogue held 902,750, of which 902,666 fell in a UK box. The ARIADNE portal held 945,228 under publisher “British Museum”. The later report called the difference unexplained.</td></tr>
+<tr><td>Positional precision</td><td>Squares only, never a point. In a non-random sample of 500, 250 newest and 250 oldest, 147 were about 1 km and 353 about 10 km.</td></tr>
+<tr><td>Paging and limits</td><td>As the ADS search endpoint</td></tr>
+<tr><td>CORS</td><td><code>*</code> on both hosts</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>curl -G 'https://portal.ariadne-infrastructure.eu/api/search' \
+  --data-urlencode 'q=OXON-CDA4F5' --data-urlencode 'size=2'
+</code></pre>
+<p>That returned one hit with <code>originalId</code> <code>OXON-CDA4F5</code> and <code>landingPage</code> <code>https://finds.org.uk/database/artefacts/record/id/1064818</code>.</p>
+<p>Notes: the reports disagreed on square size. The first measured 1 km and 10 km squares in the sample above. The later one described 1 km squares and gave no sample. Both are recorded. The newest <code>issued</code> date was 2022-05-12, so the copy was about four and a half years old and, by the later report’s estimate, missed about 135,000 later records to May 2025. The collection description said “Records are available with differing levels of information, depending on the type of user account”. <code>originalId</code> is the PAS find ID and builds the new deep link. A 4 by 3 km box returned 794 hits with some centroids outside it. The later report suggested a visible “snapshot May 2022” label and asking PAS whether it objected.</p>
+<h2 id="wikimedia-commons-pas-category"><a class="header" href="#wikimedia-commons-pas-category">Wikimedia Commons: PAS category</a></h2>
+<p>Bulk-uploaded PAS find photographs with a per-file licence, at <code>https://commons.wikimedia.org/w/api.php?action=query&amp;prop=categoryinfo&amp;titles=Category:Portable%20Antiquities%20Scheme&amp;format=json&amp;origin=*</code>. Tested on 2026-11-10: 200 <code>application/json</code>, CORS <code>*</code> with <code>origin=*</code>. 620,669 files, 619,551 with a FindID in the title. No coordinates, county only. Licence per file, CC BY 2.0 or CC BY-SA 2.0, with attribution “The Portable Antiquities Scheme/ The Trustees of the British Museum” plus the named photographer. Reuse class share_alike. Suggested mode live.</p>
+<pre><code>https://commons.wikimedia.org/w/api.php?action=query&amp;list=search&amp;srsearch=incategory:%22Portable%20Antiquities%20Scheme%22%20intitle:FindID&amp;srnamespace=6&amp;srlimit=4&amp;format=json
+</code></pre>
+<p>Notes: titles carry the old numeric FindID, for example “(FindID 658243)”. The bulk upload ended about 2019. Suggested use: an openly licensed image beside a PAS deep link.</p>
+<h2 id="openalex"><a class="header" href="#openalex">OpenAlex</a></h2>
+<p>An open catalogue of scholarly works with title and abstract search, topics and open-access links.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, and a bulk snapshot</td></tr>
+<tr><td>Address</td><td><code>https://api.openalex.org/works?filter=title_and_abstract.search:{phrase},primary_topic.field.id:12|33&amp;per-page={1-100}&amp;select=id,doi,title,publication_year,open_access</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code></td></tr>
+<tr><td>Format and CRS</td><td>JSON. Snapshot as JSONL and Parquet on S3. No coordinates.</td></tr>
+<tr><td>Licence</td><td>CC0: “Every record is released under a CC0 public-domain license”</td></tr>
+<tr><td>Attribution</td><td>None required. Citation requested.</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Records</td><td>144 works for “Maiden Castle” in fields 12 and 33</td></tr>
+<tr><td>Paging and limits</td><td>Budget-metered. Without a key, all requests from one IP shared $0.10 per day. A free key gave $1 per day. A search cost $1 per 1,000 calls, a filtered list $0.10 per 1,000, single lookups were free.</td></tr>
+<tr><td>CORS</td><td><code>*</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes: the free quarterly snapshot at <code>https://openalex.s3.amazonaws.com/?list-type=2&amp;prefix=data/&amp;delimiter=/</code> listed <code>data/jsonl/</code> and <code>data/parquet/</code>. A key needs an email-verified account, which the research did not create. <code>open_access.oa_url</code> carries the open-access link. On shared cloud egress the keyless budget would be unpredictable. Suggested use: first choice for paper discovery by site name, cached per monument and not called on every map move.</p>
+<h2 id="crossref-rest-api"><a class="header" href="#crossref-rest-api">Crossref REST API</a></h2>
+<p>Bibliographic metadata and DOIs for articles, books and chapters, at <code>https://api.crossref.org/works?query.bibliographic={text}&amp;rows={n}&amp;select=DOI,title,container-title,issued,type,license</code>. Tested on 2026-11-10: 200 <code>application/json</code>, CORS <code>*</code>. No licence statement was read, and the research noted Crossref metadata is generally treated as open facts. Reuse class open, provisional. Suggested mode live. A query for “Maiden Castle” Dorset hillfort returned 33,570 fuzzy matches, topped by Wheeler 1943 and a 2011 PPS paper. Limits from documentation updated 2025-10-16: public pool 5 requests per second with concurrency 1, polite pool with a <code>mailto</code> 10 per second with concurrency 3. The polite pool needs a project contact email. Ranking was fuzzy and returned many irrelevant matches, so the suggested use is DOI resolution and a fallback behind OpenAlex.</p>
+<h2 id="internet-archaeology-via-crossref"><a class="header" href="#internet-archaeology-via-crossref">Internet Archaeology via Crossref</a></h2>
+<p>An open-access journal from the University of York, read through Crossref’s prefix 10.11141 at <code>https://api.crossref.org/prefixes/10.11141/works?rows={n}&amp;cursor=*</code>. Tested on 2026-11-10: 200 <code>application/json</code>, CORS <code>*</code>. 1,002 DOIs. Licence “Creative Commons Attribution 3.0 (CC BY) Unported licence” except where otherwise noted. Attribution “attribution to the author(s), the title of the work, the Internet Archaeology journal and the relevant URL/DOI”. Reuse class open, suggested mode bulk. No coordinates: article HTML carried Dublin Core and citation fields only, so georeferencing needs a gazetteer. <code>robots.txt</code> disallowed <code>/about/stats/</code>, <code>/cfm/</code>, <code>/cgi-bin/</code> and <code>/news/</code>. No OAI endpoint answered at <code>/oai/</code> or <code>intarch.ac.uk/oai/articles/OAIHandler</code>, both 404.</p>
+<h2 id="core-api-v3"><a class="header" href="#core-api-v3">CORE API v3</a></h2>
+<p>Aggregated open-access papers with full text, at <code>https://api.core.ac.uk/v3/search/works/?q={query}&amp;limit={n}</code>. Tested on 2026-11-10: the first call returned 500 with “Azure search failed with status code: 503”, and the retry returned 200 <code>application/json</code>. Free access “subject to our T&amp;Cs”, which the research did not read in full, so the reuse class is link_only, provisional. Suggested mode live, server-side only, because a request with an Origin header returned 403. 61 hits for <code>"Maiden Castle" AND hillfort</code>. Limit “One batch request or five single requests per 10 seconds”. The path without the trailing slash returned a 301. Suggested use: mining grid references and place names from open full text, treated as best-effort.</p>
+<h2 id="wikipedia-geosearch-api"><a class="header" href="#wikipedia-geosearch-api">Wikipedia geosearch API</a></h2>
+<p>Wikipedia articles with coordinates near a point or inside a small box, with Wikidata id, short description and thumbnail.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>REST JSON, no key</td></tr>
+<tr><td>Address</td><td><code>https://en.wikipedia.org/w/api.php?action=query&amp;generator=geosearch&amp;ggsbbox={N}|{W}|{S}|{E}&amp;ggslimit={1-500}&amp;prop=coordinates|pageprops|description|pageimages&amp;ppprop=wikibase_item&amp;format=json&amp;origin=*</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code></td></tr>
+<tr><td>Format and CRS</td><td>JSON, point per article, EPSG:4326</td></tr>
+<tr><td>Licence</td><td>Article text CC BY-SA 4.0, the standard licence, not re-read on the day. Images per file.</td></tr>
+<tr><td>Attribution</td><td>Link to the article and state the licence</td></tr>
+<tr><td>Reuse class</td><td>share_alike</td></tr>
+<tr><td>Suggested mode</td><td>live</td></tr>
+<tr><td>Paging and limits</td><td><code>gsradius</code> 10 to 10,000 m. <code>gslimit</code> at most 500. A 0.5 by 1.0 degree box returned <code>toobig</code>. Rapid anonymous use returned 429.</td></tr>
+<tr><td>CORS</td><td><code>*</code> with <code>origin=*</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Notes: a box around Maiden Castle returned Maiden Castle (Q1232816) and Clandon Barrow (Q1095021). For bulk use the research pointed to <code>https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-geo_tags.sql.gz</code>, HEAD 200, 54 MB, dated 2026-11-07, not downloaded.</p>
+<h2 id="wikimedia-commons-geosearch-api"><a class="header" href="#wikimedia-commons-geosearch-api">Wikimedia Commons geosearch API</a></h2>
+<p>Geotagged photographs near a point, with thumbnail, author and licence per file, at <code>https://commons.wikimedia.org/w/api.php?action=query&amp;generator=geosearch&amp;ggscoord={lat}|{lon}&amp;ggsradius={10-10000}&amp;ggslimit={n}&amp;ggsnamespace=6&amp;prop=coordinates|imageinfo&amp;iiprop=url|extmetadata&amp;iiurlwidth=320&amp;format=json&amp;origin=*</code>. Tested on 2026-11-10: 200 <code>application/json</code>, CORS <code>*</code> with <code>origin=*</code>. Point at the camera position, EPSG:4326. Licence per file. All five samples near Maiden Castle were “CC BY-SA 2.0” with <code>AttributionRequired</code> true, imported from Geograph. Attribution from <code>Artist</code> and licence in extmetadata. Reuse class share_alike, suggested mode live, same limits as the Wikipedia API. Bulk coordinates: <code>https://dumps.wikimedia.org/commonswiki/latest/commonswiki-latest-geo_tags.sql.gz</code>, HEAD 200, 768 MB, dated 2026-10-03, not downloaded.</p>
+<h2 id="roman-inscriptions-of-britain-online-sites"><a class="header" href="#roman-inscriptions-of-britain-online-sites">Roman Inscriptions of Britain Online: sites</a></h2>
+<p>Point locations of every site with RIB inscriptions or tablets, with modern and Latin names.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Access</td><td>GeoJSON from the site’s own map feed, not a documented API</td></tr>
+<tr><td>Address</td><td><code>https://romaninscriptionsofbritain.org/findspot.php?format=json&amp;entity=site&amp;qtype=radius&amp;key=&amp;radius={km}&amp;lat={lat}&amp;lng={lon}</code></td></tr>
+<tr><td>Tested on 2026-11-10</td><td>200 <code>application/json</code>, 473 KB, 1,046 features. Time not recorded.</td></tr>
+<tr><td>Format and CRS</td><td>GeoJSON with <code>id_code</code>, <code>site_key</code>, <code>name</code>, <code>name_latin</code>, <code>type</code>, <code>region</code>, <code>section</code>. EPSG:4326.</td></tr>
+<tr><td>Licence</td><td>“The texts of RIB and the TEI XML from which they are derived are published under a Creative Commons Attribution 4.0 International License”. Photographs reserved to their owners.</td></tr>
+<tr><td>Attribution</td><td>“Roman Inscriptions of Britain (romaninscriptionsofbritain.org), CC BY 4.0”</td></tr>
+<tr><td>Reuse class</td><td>open</td></tr>
+<tr><td>Suggested mode</td><td>bulk</td></tr>
+<tr><td>Records</td><td>1,046 sites</td></tr>
+<tr><td>Positional precision</td><td>Point per site, not per findspot. City of London 51.513335,-0.088949 matched the Pleiades point for Londinium.</td></tr>
+<tr><td>Paging and limits</td><td><code>robots.txt</code> Crawl-delay 20. Disallowed <code>/search/</code>, <code>/search.php</code>, <code>/includes/</code>, <code>/misc/</code>, <code>/admin/</code>.</td></tr>
+<tr><td>CORS</td><td>None observed</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>https://romaninscriptionsofbritain.org/findspot.php?format=json&amp;entity=site&amp;qtype=radius&amp;key=&amp;radius=600&amp;lat=54.09&amp;lng=-2.2
+</code></pre>
+<p>Notes: site pages at <code>/sites/{slug}</code> link GeoNames and Wikidata. Inscription pages at <code>/inscriptions/{n}</code> link EDH, Trismegistos and Historic England numbers. Per-inscription harvesting at a 20 s delay would be slow. One request for the sites plus deep links was enough.</p>
+<h2 id="epigraphic-database-heidelberg"><a class="header" href="#epigraphic-database-heidelberg">Epigraphic Database Heidelberg</a></h2>
+<p>Latin inscriptions of the Roman Empire including Britannia, at <code>https://edh.ub.uni-heidelberg.de/data/api/inschrift/suche?provinz=Bri&amp;limit={n}&amp;offset={n}</code>. Tested on 2026-11-10: 200 <code>application/json</code> with curl’s default User-Agent. With a <code>Mozilla/5.0</code> User-Agent the same URL returned an Anubis bot-check page, HTTP 200 <code>text/html</code>. CORS <code>*</code>. Licence “All data of the Open Data Repository by the Epigraphic Database Heidelberg can be reused under the CC BY-SA 4.0 licence”. Attribution “Epigraphic Database Heidelberg, CC BY-SA 4.0”. Reuse class share_alike, suggested mode bulk. 4,471 Britannia inscriptions of 81,882. Inscription records had no coordinates, only <code>findspot_modern</code> and <code>findspot_ancient</code> names. A separate geography API was not tested. A bounding-box parameter in the form tried was ignored. The sample record was last updated in 2019. Keep EDH fields separable.</p>
+<pre><code>https://edh.ub.uni-heidelberg.de/data/api/inschrift/suche?provinz=Bri&amp;limit=2
+</code></pre>
+<h2 id="pleiades-gazetteer-of-ancient-places"><a class="header" href="#pleiades-gazetteer-of-ancient-places">Pleiades gazetteer of ancient places</a></h2>
+<p>An ancient-world gazetteer including Roman Britain, at <code>https://pleiades.stoa.org/places/{id}/json</code>, with a dump at <code>https://atlantides.org/downloads/pleiades/json/pleiades-places-latest.json.gz</code>. Tested on 2026-11-10: 200 <code>application/json</code> for place 79574, Londinium/Augusta at <code>[-0.088949, 51.513335]</code>. The dump returned HEAD 200, 136 MB, dated 2026-11-10, and was not downloaded. CORS <code>*</code>. EPSG:4326, <code>reprPoint</code> and a box. Licence “Sharing and remixing permitted under terms of the Creative Commons Attribution 3.0 License (cc-by)”. Attribution “Pleiades”, “Copyright © The Creators”, CC BY 3.0. Reuse class open, suggested mode bulk.</p>
+<h2 id="ariadne-portal-api"><a class="header" href="#ariadne-portal-api">ARIADNE portal API</a></h2>
+<p>The parent index behind the ADS catalogue, with 4,168,691 European records, at <code>https://portal.ariadne-infrastructure.eu/api/search?q={text}&amp;bbox={N},{W},{S},{E}&amp;publisher={name}&amp;size={1-50}&amp;page={n}</code>. The first report got 200 <code>application/json</code> and 3,072 hits around Maiden Castle. The follow-up reached the host through a web-fetch tool because curl could not resolve it from its sandbox, so it has no status line. The first report saw <code>access-control-allow-origin: *</code>. The follow-up could not observe it, though the backend source sets it. The reports also differed on hosting: the first said the Swedish National Data Service built the portal, the later one said D4Science hosts it. Licence per record with the ADS labels, and no catalogue-wide licence. The portal said third-party material “may be subject to specific use constraints”. Software EUPL-1.2. Reuse class non_commercial. Suggested mode live, only for Ireland, with 161,818 records, and cross-border context. ADS publisher records totalled 1,061,169. The 50 and 10,000 limits matched ADS, so it offered no route round the ADS Terms.</p>
+<h2 id="europeana-search-api"><a class="header" href="#europeana-search-api">Europeana Search API</a></h2>
+<p>Aggregated European museum, library and archive metadata, at <code>https://api.europeana.eu/record/v2/search.json?query={q}&amp;wskey={key}</code>. Tested on 2026-11-10: 401 <code>application/json</code>, “Invalid API key provided!”. No data was retrieved because a key is required and the research did not sign up, so geographic filtering and UK archaeology coverage are not tested. Metadata licence: “All Metadata available on europeana.eu are published free of restrictions, under the terms of the Creative Commons CC0 1.0 Universal Public Domain Dedication”. Media per item rights statement. Attribution encouraged, to the data provider. Reuse class open for metadata. Suggested mode live, once a key exists.</p>
+<h2 id="deep-link-only"><a class="header" href="#deep-link-only">Deep link only</a></h2>
+<p>These sources could not be read by script on 2026-11-10, or had no machine route to the records. Do not fetch or check them server-side. A server can check only the redirect hosts, which answered without a challenge: <code>doi.org</code>, <code>canmore.org.uk</code>, <code>www.heritagegateway.org.uk</code>, <code>list.historicengland.org.uk</code> and <code>pastscape.org.uk</code>. A 301 or 302 there shows a link is alive.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Link pattern</th><th>What was observed</th></tr>
+</thead>
+<tbody>
+<tr><td>PAS record page</td><td><code>https://finds.org.uk/pas/recorded-find/{FIND-ID}</code></td><td>403 live. 200 in Wayback on 2026-08-11 for <code>BERK-F72627</code>. Reuse class link_only.</td></tr>
+<tr><td>PAS legacy record URL</td><td><code>https://finds.org.uk/database/artefacts/record/id/{numeric id}</code></td><td>403 live. 301 in Wayback on 2026-08-21 to <code>/pas/recorded-find/YORYM-9526A2</code>. These are the snapshot’s <code>landingPage</code> values. Old thumbnail URLs returned 404.</td></tr>
+<tr><td>PAS search</td><td><code>https://finds.org.uk/pas/recorded-find/search?q={text}&amp;sort_by=updated_at_desc&amp;per_page=48&amp;page=1</code></td><td>403 live. 200 in Wayback on 2026-10-15. Other parameters: <code>object_types</code>, <code>county</code>, <code>district</code>, <code>broad_period</code>, and <code>distance</code> with <code>reference_find_id</code>. No public bounding-box parameter. Behaviour needs a browser check.</td></tr>
+<tr><td>ADS catalogue record</td><td><code>https://archaeologydataservice.ac.uk/data-catalogue/resource/{id}</code></td><td>200, a 2.5 KB app shell. Old <code>archsearch/record?titleId=N</code> links redirect to <code>/data-catalogue/?titleId=N</code>.</td></tr>
+<tr><td>ADS report or archive</td><td><code>https://doi.org/10.5284/{id}</code></td><td>The DOI returns 302 to an ADS page that returned 403 to scripts.</td></tr>
+<tr><td>ADS Library and BIAB</td><td><code>https://archaeologydataservice.ac.uk/library/browse/details.xhtml?recordId={id}</code></td><td>Home, about and statistics pages 200. Record pages 403. 391,316 bibliographic records, 170,299 with an open-access document. BIAB, 150,000+ references from 1695, was merged in 2016. No public API found.</td></tr>
+<tr><td>Archaeological Investigations Project</td><td><code>https://doi.org/10.5284/1050106</code></td><td>302 to an ADS archive page that returned 403. 80,000+ projects in England, 1990 to 2010. ADS Terms. A person would need to download the archive in a browser to assess its fields.</td></tr>
+<tr><td>Celtic Inscribed Stones Project</td><td><code>https://doi.org/10.5284/1000215</code></td><td>UCL’s page returned 403, and the ADS archive page <code>cisp_2003</code> challenged scripts. ADS Terms. A 2026 registry entry existed in the Open Digital Epigraphy Hub as <code>10.82261/zspg-dq23</code>.</td></tr>
+<tr><td>ADS thematic archives</td><td><code>https://archaeologydataservice.ac.uk/archives/view/dob/</code>, <code>.../archives/view/era_eh_2009/</code> and DOI <code>10.5284/1030449</code></td><td>403 on all three. ADS Terms. The catalogue API held Defence of Britain with 20,173 points and England’s Rock Art with 2,103 to 2,106 points. The Rural Settlement of Roman Britain, about 3,600 sites, had one collection-level record with a national box, so its sites were reachable only through the blocked interface.</td></tr>
+<tr><td>Corpus of Anglo-Saxon Stone Sculpture</td><td><code>https://chacklepie.com/ascorpus/catvol{1-14}.php?pageNum_urls={n}&amp;totalRows_urls={total}</code></td><td>200 <code>text/html</code>. Volume I had 532 entries. Grid references at 6 figures, 100 m. No open licence stated. The ADS version, DOI <code>10.5284/1124431</code>, said “ADS Terms and Conditions apply to reuse”. Crawl-Delay 20. The site said it was moving to ADS and due offline January to April 2026, yet still served pages.</td></tr>
+<tr><td>British Museum Collection Online</td><td><code>https://www.britishmuseum.org/collection</code></td><td>403 challenge for <code>/collection</code>, <code>/api/_search</code> and the terms page. Licence not verified. The research recalled, unchecked, that collection images are CC BY-NC-SA 4.0. The old SPARQL host did not resolve.</td></tr>
+<tr><td>OASIS</td><td><code>https://api.oasis.ac.uk/v1/projects</code></td><td>HTTP 200 with body <code>{"error":{"status":401,"detail":"Unauthorised"}}</code>. Basic authentication by role. Client-side calls fail by same-origin policy. Level 7 “Specialist Data Users” access was by application to the OASIS Management Board. Signed-off reports reach the ADS catalogue.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Suggested use: ask PAS to confirm record links, since its terms name only the home page. Link to OASIS reports through their ADS DOIs and do not integrate its API.</p>
+<h2 id="unavailable-or-avoided"><a class="header" href="#unavailable-or-avoided">Unavailable or avoided</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Address</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>PAS API, new</td><td><code>https://api.finds.org.uk/api/recorded-finds/{FIND-ID}/</code></td><td>Live search returned 403. Structure was read from archived front-end bundles and four archived responses and was not queried. Terms forbid automated access without written permission. Archived anonymous responses carried the full-precision grid field described above.</td></tr>
+<tr><td>PAS old JSON search</td><td><code>https://finds.org.uk/database/search/results/format/json</code></td><td>Retired. 301 to <code>/database</code>. Last 200 in Wayback on 2025-05-05.</td></tr>
+<tr><td>ADS OAI-PMH</td><td><code>https://archaeologydataservice.ac.uk/oai/archives/OAIHandler?verb=Identify</code></td><td>404 on archives, OASIS and journals paths. Documented until at least January 2024, then removed. The research suggested asking ADS to restore it.</td></tr>
+<tr><td>ADS Linked Data and SPARQL</td><td><code>https://data.archaeologydataservice.ac.uk/query/</code></td><td>200 with only “This website is currently under maintenance”. The 2020 Linked Data Strategy planned to decommission it.</td></tr>
+<tr><td>ARIADNE knowledge base SPARQL</td><td><code>https://ariadne.d4science.org/</code></td><td>Not tested. Reachable only inside a D4Science research environment that needs an account.</td></tr>
+<tr><td>Europeana SPARQL, PAS records</td><td><code>https://api.europeana.eu/sparql/</code></td><td>200, but only a 2016 aggregation of 428,204 PAS records with district-level names and no coordinates. Metadata CC0, <code>edm:rights</code> CC BY 3.0. Preview links 404.</td></tr>
+<tr><td>Unpaywall</td><td><code>https://api.unpaywall.org/v2/{doi}?email={address}</code></td><td>422, “Email address required in API call”. OpenAlex exposes the same open-access status.</td></tr>
+<tr><td>Zenodo</td><td><code>https://zenodo.org/api/records</code></td><td>200, but no dump of the ADS catalogue, NRHE or Excavation Index. A PAS search found small subsets only, such as record 15272359, medieval coins, CC BY 4.0.</td></tr>
+<tr><td>PASampo</td><td><code>https://ldf.fi/pas/sparql</code></td><td>404, as was <code>/pasampo/sparql</code>. A 2024 paper described it as not yet online.</td></tr>
+<tr><td><code>findsorguk</code> on GitHub</td><td><code>https://github.com/findsorguk</code></td><td>20 repositories of code and boundary geodata. No finds dump.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="georeferencing-papers-suggested-method"><a class="header" href="#georeferencing-papers-suggested-method">Georeferencing papers: suggested method</a></h2>
+<p>None of OpenAlex, Crossref, CORE or Internet Archaeology metadata carried subject coordinates. The closest existing indexes were ADS grey-literature reports with points, the Excavation Index with points, DataCite geolocations on about 10% of ADS DOIs, and Wikipedia articles with coordinates. Journal literature would have to be georeferenced by the project. The research suggested building the index in tiers and storing the geometry, <code>precision_m</code>, method and confidence on every link.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tier</th><th>Method</th><th>Precision</th><th>Sources</th><th>Display</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td>Explicit coordinates or grid references</td><td>100 m or better. For a grid reference, the precision equals its digit count.</td><td>ADS report points, DataCite geolocations, and NGRs extracted from abstracts by pattern, for example “centred on NGR SY 68960 90557”, then converted from OSGB to WGS84</td><td>Pin</td></tr>
+<tr><td>B</td><td>Title or abstract matched to a gazetteer of named monuments, disambiguated by a co-mentioned county or parish</td><td>Monument extent, typically under 250 m</td><td>NHLE, Canmore, Coflein and Wikidata labels</td><td>Pin, labelled as a match</td></tr>
+<tr><td>C</td><td>Match to a parish or settlement</td><td>Roughly 1 to 5 km</td><td>OS Open Names or parish polygons</td><td>Area list, never a pin</td></tr>
+<tr><td>D</td><td>County</td><td>County</td><td>County name in the text</td><td>Filter only</td></tr>
+</tbody>
+</table>
+</div>
+<p>Users would confirm or reject links, which fits the corroboration model. Common site names produce false matches. Many places are called “Maiden Castle” or “Castle Hill”. Without a county or parish and user confirmation the links would be unreliable.</p>
+<p>For discovery the research suggested OpenAlex first with <code>filter=title_and_abstract.search:"&lt;site name&gt;",primary_topic.field.id:12|33</code>, Crossref <code>query.bibliographic</code> for DOIs, and CORE server-side for open full text. All Wikimedia, OpenAlex and Crossref calls would go through one backend service with a descriptive project User-Agent, backoff on 429 and <code>Retry-After</code>, and a cache.</p>
+<p>Records whose geometry is a national or regional box should be filtered before showing bounding-box results, with a maximum-area threshold at ingest or query time. Linked resources arrive as points, grid squares, parish names and national boxes, so the schema needs geometry, precision in metres, method, licence and source per link, and the map should draw squares and areas as such.</p>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>What do the current PAS terms say about the CC BY-NC-SA version, record deep links and image licences? Will PAS grant an API token or the daily export to a non-commercial open project?</li>
+<li>Does the <code>legacy_national_grid_reference</code> exposure still exist, and how does PAS want it reported?</li>
+<li>Is the 902,750-record PAS copy in the ADS catalogue a subset of the 945,228 in ARIADNE? Are the squares 1 km, or a mix of 1 km and 10 km?</li>
+<li>What does a new PAS record page show for location to a logged-out visitor? That needs a browser.</li>
+<li>Which licence governs ADS catalogue records as metadata: CC0, CC BY 4.0 or ADS Terms? Does the answer differ for depositor inventories such as the NRHE and the HERs?</li>
+<li>Can ADS allow caching of NRHE and Excavation Index records, or must Historic England consent? How current is the NRHE copy?</li>
+<li>Does “distribute your contributions in the public domain” mean a CC0-style dedication? Does a donation-funded service with no paywall count as not-for-profit?</li>
+<li>Will ADS supply an export, restore OAI-PMH or name harvest limits? Does it accept browsers calling the API directly, which CORS allows but no policy states?</li>
+<li>Why does the catalogue label every report ADS Terms when DataCite shows about 6,500 reports as open?</li>
+<li>Does <code>/data-catalogue/?titleId=N</code> open the matching record in a browser?</li>
+<li>Are the Rural Settlement of Roman Britain site records available by any route other than the blocked web interface?</li>
+<li>Has the Corpus of Anglo-Saxon Stone Sculpture moved to ADS, and under what licence?</li>
+<li>Are RCAHMW records available under OGL elsewhere? The Scotland, Wales and Northern Ireland reports found OGL v3 on DataMapWales.</li>
+<li>Does Europeana hold georeferenced UK archaeology beyond what ADS and ARIADNE expose? Untested without a key.</li>
+<li>Can the project obtain OASIS Level 7 access, and would it add anything beyond what reaches the ADS catalogue?</li>
+<li>What does the British Museum say about collection image licences? The CC BY-NC-SA 4.0 recollection is unverified.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/sources/england-her-coverage.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/sources/lidar-england-bulk-supply.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/sources/england-her-coverage.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/sources/lidar-england-bulk-supply.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

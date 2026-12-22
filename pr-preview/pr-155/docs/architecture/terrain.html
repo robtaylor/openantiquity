@@ -1,0 +1,610 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Terrain - OpenAntiquity (pull request 155)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-ba1c57e6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-a80b5941.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 155)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="terrain"><a class="header" href="#terrain">Terrain</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>Terrain is OpenAntiquity’s own drawing of the ground: England’s 1 m LIDAR elevation, held in a mirror of cloud-optimised GeoTIFFs, rendered on the server into archaeological visualisations and Terrarium elevation tiles, and read for point heights, height profiles and a coverage layer (<a href="decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.html">Decision 0049</a>). The backend’s code is <code>backend/src/fieldclub/terrain/</code>, with the routes in <code>api/tiles.py</code>, <code>api/terrain.py</code> and <code>api/geo_point.py</code>, and the terrain views of the layer catalogue in <code>layers.py</code>. The sources themselves are catalogued in <a href="../sources/lidar.html">LIDAR sources</a> and <a href="../sources/lidar-england-bulk-supply.html">England LIDAR bulk supply</a>. <a href="map.html">Map</a> holds how the map draws terrain, its notices and its terrain tools, the height profile panel among them. The full route list, the error envelope and the rate limiter are in <a href="api.html">API</a>. Where the mirror is hosted is in <a href="https://github.com/robtaylor/openantiquity/blob/fe21c259fadc3f1b80d8de6c479405eb57ef70a7/infra/README.md">infra/README.md</a>.</p>
+<h2 id="the-catalogue"><a class="header" href="#the-catalogue">The catalogue</a></h2>
+<p><code>terrain/catalogue.py</code> lists every 5 km tile of England’s 2022 composite DTM in Defra’s bulk supply: 5,877 tiles, each with the size in bytes of its source GeoTIFF, packaged as <code>terrain/data/england-dtm-2022.tsv</code>. <code>england_catalogue()</code> asserts the count. A tile is named by its 10 km square and quadrant: <code>SU16nw</code> covers eastings 410000 to 415000 and northings 165000 to 170000. <code>normalise_name</code> turns <code>su16NW</code> into <code>SU16nw</code> and refuses anything else with <code>invalid_tile_name</code>.</p>
+<p>The catalogue’s edition is <code>england-dtm-2022</code> (<code>ENGLAND_EDITION</code>), and it is part of every cache key. A tile that isn’t in the catalogue has no data, so nothing is ever fetched for it and no network call is made to learn that. <code>Catalogue.covering(bounds)</code> gives the listed tiles a British National Grid box touches.</p>
+<h2 id="the-mirror"><a class="header" href="#the-mirror">The mirror</a></h2>
+<p>Elevation is read only from the mirror (<code>terrain/mirror.py</code>, Decision 0049 point 4). It is a folder of <code>&lt;tile&gt;.tif</code> files: a local directory in development, or <code>s3://bucket/prefix</code>, which GDAL reads through <code>/vsis3/</code>. Each file is a COG made by <code>cog.to_cog</code>:</p>
+<ul>
+<li>512-pixel blocks (<code>BLOCK_SIZE</code>);</li>
+<li>LERC_ZSTD with a maximum error of 1 cm (<code>MAX_Z_ERROR_M = 0.01</code>), or lossless ZSTD with predictor 3 where the installed GDAL can’t write LERC (<code>lerc_supported</code>);</li>
+<li>three internal overviews at 2, 4 and 8 m, averaged, each a whole number of pixels so neighbouring tiles’ overviews share one grid.</li>
+</ul>
+<p><code>COG_FORMAT = "c1"</code> names the encoding. The mirror’s edition is the catalogue’s edition and the format, <code>england-dtm-2022.c1</code> (<code>Mirror.edition</code>). A conversion is written to a temporary file, read back by <code>check_cog</code>, compared with the source’s grid, and only then renamed into place.</p>
+<p>The mirror only adds files and never replaces one. <code>MirrorStore.publish</code> uploads with <code>replace=False</code>, which in a bucket is a single PUT sent with <code>If-None-Match: *</code>, followed by a check that the stored size is the size sent. Another server that published the same tile first has done the job.</p>
+<h3 id="adding-a-tile"><a class="header" href="#adding-a-tile">Adding a tile</a></h3>
+<p><code>Mirror.ensure(name)</code> returns the path GDAL should open, adding the tile first when it is missing:</p>
+<ol>
+<li>A name not in the catalogue answers None.</li>
+<li>A tile the mirror holds answers its path. Tiles once seen are remembered in the process. No code removes a mirror file.</li>
+<li>A tile that failed lately is refused at once with <code>elevation_unavailable</code>, unless <code>retry_failed=True</code>, which <code>fieldclub-terrain mirror</code> passes. The failures it remembers are in the table below.</li>
+<li>A mirror with no fetchers adds nothing: it raises <code>elevation_unavailable</code> before any lock is written.</li>
+<li>Otherwise the tile is added under three locks: a <code>threading.Lock</code> per tile in the process, an <code>fcntl</code> file lock at <code>&lt;work dir&gt;/locks/&lt;tile&gt;.lock</code> across processes, and, for a mirror in a bucket, an <code>ObjectLock</code> at <code>locks/&lt;tile&gt;.lock</code> in the bucket across machines. Whoever held the lock first may have added the tile, so it is looked for again.</li>
+</ol>
+<p>Adding tries each fetcher in order. <code>LocalSourceFetcher</code> takes <code>&lt;tile&gt;_DTM_1m.tif</code> from <code>FIELDCLUB_TERRAIN_SOURCE_DIR</code> when its size matches the catalogue’s. <code>SftpFetcher</code> downloads it from Defra’s bulk supply. Downloads in one process are limited to <code>FIELDCLUB_TERRAIN_FETCH_CONCURRENCY</code> at once. The source is converted to <code>&lt;work dir&gt;/&lt;tile&gt;.cog.tif</code>, published, and any failure record for the tile is deleted. A downloaded source is deleted afterwards.</p>
+<p>A source GDAL can’t read (<code>cog.UNREADABLE_ERRORS</code>) is set aside and the next fetcher is tried: a local file is renamed with <code>.unreadable</code> added, and a download is deleted. The mirror remembers two kinds of failure:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Failure</th><th>Raised as</th><th>Not fetched again for</th><th>Remembered where</th></tr>
+</thead>
+<tbody>
+<tr><td>Every copy found was unreadable</td><td><code>SourceUnreadableError</code>, 500 <code>data_integrity_error</code></td><td>6 hours (<code>UNREADABLE_RETRY_S</code>)</td><td>In the process, and as <code>failed/&lt;tile&gt;.json</code> in the mirror’s folder, so every server sharing it waits too</td></tr>
+<tr><td>The download failed</td><td><code>FetchFailedError</code>, 502 <code>elevation_fetch_failed</code></td><td>5 minutes (<code>FETCH_RETRY_S</code>)</td><td>In the process only</td></tr>
+</tbody>
+</table>
+</div>
+<p>While a failure is remembered, <code>ensure</code> and <code>Mirror.refuse_if_failed</code> raise 503 <code>elevation_unavailable</code>, marked expected, with no <code>Retry-After</code>. A refused login or a wrong host key is neither: the fetcher pauses instead (see the next section).</p>
+<h3 id="the-bulk-supply"><a class="header" href="#the-bulk-supply">The bulk supply</a></h3>
+<p><code>terrain/sftp.py</code> reads Defra’s SFTP bulk supply, from <code>composite/2022/GeoTiffs/1m/DTM</code> (<code>catalogue.REMOTE_DIR</code>). The server’s habits are described in <a href="../sources/lidar-england-bulk-supply.html">England LIDAR bulk supply</a>. The code:</p>
+<ul>
+<li>reads each file in windows of 8 MiB (<code>WINDOW_BYTES</code>), reopening the file handle for each, in requests of 32 KiB;</li>
+<li>writes to <code>&lt;name&gt;.part</code> and resumes from what that holds, renaming it into place only when its size matches both the server’s and the catalogue’s;</li>
+<li>gives up a read or a connection attempt after 60 s of silence (<code>READ_TIMEOUT</code>), and sends a keepalive every 30 s;</li>
+<li>after a failed attempt waits 2 s, doubling up to 60 s, and gives up after 5 failures in a row with no bytes gained (<code>MAX_FAILURES</code>);</li>
+<li>pins the host key from <code>DEFRA_SFTP_KNOWN_HOSTS</code>, refusing any host whose key isn’t in it;</li>
+<li>keeps sessions open between tiles in a <code>SessionPool</code>, at most <code>FIELDCLUB_TERRAIN_FETCH_CONCURRENCY</code> idle.</li>
+</ul>
+<p>No log line or error names the host, the port or the credentials, and no error chains the transport’s exception.</p>
+<p><code>defra_connector</code> raises 503 <code>elevation_credentials_missing</code> before any connection when <code>DEFRA_SFTP_HOST</code>, <code>DEFRA_SFTP_USER</code> or <code>DEFRA_SFTP_PASSWORD</code> isn’t set, and 500 <code>config_error</code> when the pinned host key file doesn’t exist. A refused login or a host key that isn’t the pinned one raises 503 <code>elevation_supply_refused</code> (<code>SupplyRefusedError</code>). <code>SftpFetcher</code> then fails every fetch at once with the same error for 15 minutes (<code>REFUSAL_PAUSE</code>), so no tile sends Defra a login attempt of its own.</p>
+<h3 id="folders-in-a-bucket"><a class="header" href="#folders-in-a-bucket">Folders in a bucket</a></h3>
+<p><code>terrain/blobs.py</code> gives the mirror and the overview one <code>Folder</code> interface over a local directory (<code>LocalFolder</code>) or a bucket prefix (<code>S3Folder</code>). A bucket is reached through the S3 interface with the credentials the settings require; the storage settings are in <a href="layout-and-conventions.html">Layout and conventions</a>.</p>
+<ul>
+<li><code>create</code> writes only if nothing is there (<code>If-None-Match: *</code>). <code>replace_if</code> and <code>delete_if</code> send <code>If-Match</code> with the ETag <code>stat</code> gave. A 412 is a refusal, and so is a 409, which S3 answers while another conditional write to the object is under way.</li>
+<li>A 404 means “no object” only when its code is <code>NoSuchKey</code> (<code>storage.s3_refusal</code>). A missing bucket or a refused key is an error, so a misnamed bucket fails at its first read and isn’t taken for an empty folder (<code>NoSuchBucket</code>).</li>
+<li><code>ObjectLock</code> is the lock for a bucket. Whoever creates <code>locks/&lt;tile&gt;.lock</code> holds it, and a heartbeat thread rewrites it every quarter of <code>FIELDCLUB_TERRAIN_LOCK_STALE_S</code> (90 s by default). Every write carries a random value, so its ETag is new each time. A refused rewrite is tried again while the lock still names its holder, so only another owner, or none, ends a heartbeat. A waiter polls from 0.5 s, doubling up to 5 s. A lock not rewritten for <code>FIELDCLUB_TERRAIN_LOCK_STALE_S</code> is removed by its ETag, so a take-over can only remove the very lock it saw stale, and the waiters race to create it again. A waiter that has waited <code>FIELDCLUB_TERRAIN_LOCK_WAIT_S</code> (120 s) raises 503 <code>elevation_busy</code> (<code>LockTimeoutError</code>).</li>
+</ul>
+<p><code>configure_gdal_for_s3</code> gives GDAL the endpoint from <code>AWS_ENDPOINT_URL_S3</code>: its host as <code>AWS_S3_ENDPOINT</code>, <code>AWS_HTTPS</code> as the address says, and <code>AWS_VIRTUAL_HOSTING=FALSE</code>, none of them a secret. It writes them into the process’s environment, where GDAL finds them on every thread. The API’s lifespan (<code>main._lifespan</code>) and <code>terrain.cli.main</code> call it before starting any thread, and every <code>S3Folder</code> calls it again (<a href="decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.html">Decision 0027</a>).</p>
+<h2 id="the-national-overview"><a class="header" href="#the-national-overview">The national overview</a></h2>
+<p>Zooms below 13 read one national COG at 8 m instead of the 1 m tiles (<code>terrain/national.py</code>, <code>terrain/overview.py</code>, <a href="decisions/0012-the-national-overview-is-built-from-our-own-mirror.html">Decision 0012</a>).</p>
+<p><strong>Building.</strong> <code>fieldclub-terrain national build</code> runs <code>national.Builder</code>:</p>
+<ol>
+<li>The tiles the mirror holds are grouped into 50 km chunks (<code>CHUNK_M</code>).</li>
+<li>A chunk file at <code>&lt;work dir&gt;/national/chunks/&lt;col&gt;-&lt;row&gt;.tif</code> that lacks some of its tiles is read back, the missing tiles’ 8 m pixels are pasted in with the same windowed read the mirror’s readers use (<code>sources.paste</code>), and it is written to a new file and renamed into place. Chunks are lossless ZSTD and record their tiles and edition in the tags <code>FIELDCLUB_TILES</code> and <code>FIELDCLUB_EDITION</code>. A chunk of another edition is started again.</li>
+<li>A VRT lays the chunks on a grid whose edges are multiples of 512 m (<code>ALIGN_M</code>) from the British National Grid origin, and it is written as one COG with six overviews, 16 to 512 m, leaving blocks with no data unwritten (<code>SPARSE_OK</code>).</li>
+<li>The COG is uploaded as <code>england-&lt;build&gt;.tif</code>, where <code>&lt;build&gt;</code> is a hash of the format, the mirror’s edition and the tiles it holds (<code>build_id</code>), and <code>national.json</code> is replaced to name it.</li>
+<li>Build files other than the new one and the one it replaced are removed. Only names <code>filename_for</code> makes are ever removed.</li>
+</ol>
+<p>So a build reads only tiles no chunk holds yet, and an interrupted build resumes at the next unfinished chunk. A build of the same tiles as the current one reports it is up to date and writes nothing. An empty mirror raises 500 <code>overview_nothing_to_build</code>. One build runs at a time per work directory, by a file lock that answers 409 <code>overview_build_running</code>, and per bucket, by the lock object <code>locks/build.lock</code>. Each build starts by removing the staged files a killed build left. All of England needs about 8 GB of local disk: 4.2 GB of chunks, kept between builds, and the 3.5 GB COG staged before upload.</p>
+<p><strong>Reading.</strong> <code>Overview.snapshot()</code> reads <code>national.json</code> at most once a minute (<code>REFRESH_S = 60</code>) and hands out one <code>OverviewSnapshot</code> per build. A manifest that can’t be read keeps the build already in use. A map tile takes one snapshot for everything it does, so its pixels, its cache key and its URL token name the same build. The snapshot’s edition is <code>&lt;mirror edition&gt;.n1-&lt;build&gt;</code>, or <code>...n1-none</code> before any build (<code>overview_edition</code>).</p>
+<p>A low-zoom read is cacheable when the build holds every 5 km tile it touches, with the sampler’s margin. Where it touches tiles the build doesn’t hold, the mirror’s tiles mirrored since the build, and the mirrored tiles beside them, are read at the overview’s levels and drawn over it, uncached. Past 64 such tiles in view (<code>MAX_FALLBACK_TILES</code>) the mirror isn’t read, and those tiles draw after the next build. A read that touches a tile neither holds is uncacheable too. Low zooms never fetch.</p>
+<p><code>Overview.mirrored()</code> lists the mirror at most once a minute, whether or not the listing succeeds, and keeps the last good listing. It is None until a listing has succeeded.</p>
+<h2 id="reading-elevation-onto-a-map-grid"><a class="header" href="#reading-elevation-onto-a-map-grid">Reading elevation onto a map grid</a></h2>
+<p><code>terrain/sources.py</code> reads elevation onto any Web Mercator window through <code>CogMosaicSource</code>, which implements the <code>ElevationSource</code> interface: <code>read(bounds, width, height)</code> returns float32 metres with NaN for no data, and <code>cacheable_for(...)</code> says whether that read can change under its edition.</p>
+<ul>
+<li>Each output pixel’s centre is projected to the British National Grid. From zoom 10 up (<code>LATTICE_MINZOOM</code>) the projection is worked out on a lattice every 16 global pixels and interpolated.</li>
+<li>The elevation there is a cubic B-spline over the 4 by 4 cells round it. A pixel with any no-data cell among the 16 is NaN. A pixel’s value depends on its global index alone, so neighbouring tiles agree on the pixels they share.</li>
+<li>Only pixels inside <code>ENGLAND_WGS84 = (-7.0, 49.8, 2.1, 55.9)</code> are projected. Everything outside is no data and reads no file.</li>
+<li>The level read is the coarsest of 1, 2, 4, 8, 40, 200 and 1,000 m (<code>MIRROR_RESOLUTIONS</code>) no coarser than the zoom’s nominal ground resolution, and no finer than the files. Each divides 5 km, so tiles never share a cell.</li>
+<li>A window whose projected box is more than 1.5 times its Web Mercator size, or a fetching read that would touch more than 9 tiles (<code>MAX_FETCHED_TILES</code>), raises 500 <code>elevation_read_too_large</code>. Neither happens for a real tile or profile, so either is a bug.</li>
+</ul>
+<p><code>mirror_source(mirror, ...)</code> builds the 1 m source in three forms. With a <code>Prefetcher</code>, as the API has, a read starts adding what is missing in the background and raises <code>elevation_preparing</code>. With <code>fetch</code> and no prefetcher, as the commands have, it adds what is missing first, several tiles side by side. With <code>fetch=False</code>, as point heights use, tiles not yet mirrored read as no data and the source isn’t cacheable.</p>
+<h2 id="styles-and-rendering"><a class="header" href="#styles-and-rendering">Styles and rendering</a></h2>
+<h3 id="visualisations"><a class="header" href="#visualisations">Visualisations</a></h3>
+<p><code>terrain/visualise.py</code> holds pure numpy reimplementations of the Relief Visualization Toolbox’s algorithms and presets: <code>hillshade</code>, <code>multi_hillshade</code>, <code>slope</code>, <code>local_relief</code>, <code>sky_view_and_openness</code>, the blends <code>blend_multiply</code>, <code>blend_overlay</code> and <code>blend_luminosity</code>, <code>vat</code> with the <code>VAT_GENERAL</code> and <code>VAT_FLAT</code> presets, and <code>combined_vat</code>. Each takes elevation in metres and the ground resolution per row, and returns an array of the input’s shape. Stretches are fixed and linear and never depend on a tile’s own values, so neighbouring tiles match (Decision 0049 point 3).</p>
+<p><code>terrain/styles.py</code> defines the served styles. Kernel radii are in ground metres and become pixels per zoom at the reference latitude of 52.5° N (<code>grid.nominal_ground_resolution</code>), with a floor in pixels.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Style id</th><th>Version</th><th>What it draws</th><th>Radius</th><th>Stretch</th></tr>
+</thead>
+<tbody>
+<tr><td><code>composite</code></td><td>2</td><td>Combined VAT: VAT general and VAT flat, half each</td><td>10 m, at least 5 px; and 20 m, at least 10 px, ignoring the nearest 40%</td><td>The presets’</td></tr>
+<tr><td><code>local_relief</code></td><td>2</td><td>Simple local relief model</td><td>10 m, 3 to 50 px</td><td>±2 m at 10 m, widened in proportion to the radius used</td></tr>
+<tr><td><code>sky_view</code></td><td>2</td><td>Sky-view factor</td><td>10 m, at least 5 px</td><td>0.7 to 1.0</td></tr>
+<tr><td><code>multi_shade</code></td><td>1</td><td>Hillshade lit from 315°, 22.5° and 90° in red, green and blue, at 35°</td><td>None</td><td>0 to 1</td></tr>
+<tr><td><code>slope</code></td><td>2</td><td>Slope, inverted so steep ground is dark</td><td>None</td><td>0 to 25°</td></tr>
+<tr><td><code>openness</code></td><td>3</td><td>Positive openness</td><td>10 m, at least 5 px</td><td>85 to 93°</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>DEFAULT_STYLE = "multi_shade"</code> is the view the map opens on and the one <code>fieldclub-terrain warm</code> renders unless told otherwise. A style’s buffer is its largest radius in pixels plus one, and the elevation buffer at a zoom is the largest of all the styles’ (<code>elevation_buffer</code>).</p>
+<h3 id="drawing-a-tile"><a class="header" href="#drawing-a-tile">Drawing a tile</a></h3>
+<p><code>terrain/render.py</code>’s <code>TileRenderer</code> draws 512-pixel tiles at zooms 7 to 16 (<code>MINZOOM</code>, <code>MAXZOOM</code>). From zoom 13 (<code>FINE_MINZOOM</code>) the source is the 1 m mirror, with the overview as the Terrarium tile’s fill. Below 13 it is the overview (<code>Terrain.select</code>). One <code>Selection</code> is chosen per request.</p>
+<p>A tile’s elevation is read once, with the elevation buffer round it, and cached in <code>Storage</code> under <code>elevation/e2/&lt;edition&gt;/b&lt;buffer&gt;/&lt;z&gt;/&lt;x&gt;/&lt;y&gt;.npy.z</code>, a zlib-compressed numpy array, or the marker <code>empty</code> when it has no data. Every style and the Terrarium tile are made from that one array, so switching style never reads the mirror again. Rendered PNGs are cached under <code>lidar/&lt;style&gt;/v&lt;version&gt;/e2/&lt;edition&gt;/&lt;z&gt;/&lt;x&gt;/&lt;y&gt;.png</code> and <code>dem/v2/e2/&lt;edition&gt;/&lt;z&gt;/&lt;x&gt;/&lt;y&gt;.png</code>, the DEM key naming the fill’s edition too when the fill drew part of it. A cache entry never expires in the code. Nothing is cached when the read raises, or when the selection isn’t cacheable. The cache is the <code>tiles</code> namespace of <code>Storage</code> (<code>storage.get_storage("tiles")</code>); its backends are described in <a href="layout-and-conventions.html">Layout and conventions</a>.</p>
+<ul>
+<li><strong>A style tile</strong> with no data at all is a fully transparent PNG. Otherwise it is greyscale or RGB, with an alpha channel only where some pixels have no data.</li>
+<li><strong>A Terrarium tile</strong> is opaque everywhere, as MapLibre expects, in steps of 1/256 m. A no-data pixel within the buffer’s width of data takes the height of the nearest pixel with data (<code>fill_near_gaps</code>), so a gap up to twice the buffer wide is filled. Further out it takes the national overview’s height, and where nothing has one, 0 m (<code>NODATA_ELEVATION_M</code>). Sea level is right for the sea and wrong elsewhere: it makes a step at the Welsh and Scottish borders, and the 2022 composite has no tiles over 351 km² of the North York Moors (SE89 and SE99sw), so the DEM draws a pit there with cliffs at its edge. The styles draw such gaps transparent.</li>
+</ul>
+<h3 id="versions-and-url-tokens"><a class="header" href="#versions-and-url-tokens">Versions and URL tokens</a></h3>
+<p>Each tile URL in the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> carries <code>?v=</code>, made by <code>render.tile_version(kind, editions)</code>: a hash of the style id and its version, <code>ELEVATION_FORMAT = "e2"</code>, the mirror’s edition and the overview’s edition. A Terrarium tile’s token uses <code>dem</code> and <code>DEM_VERSION = "2"</code> in place of the style. The token changes whenever a tile of that kind could change: a style’s parameters, the way elevation is read, the catalogue, the mirror’s encoding, or a rebuilt overview. A rebuild changes the token of every terrain tile, zoom 13 and up included, while the server-side keys of high-zoom style tiles stay valid. <code>tests/terrain/test_versions.py</code> fingerprints each style’s pixels and the elevation read, and fails when pixels change without a version.</p>
+<p><code>Terrain.url_versions()</code> reads the editions once for <code>/meta</code>. When the overview’s manifest can’t be read, it gives the tokens of no build (<code>default_editions</code>), so <code>/meta</code> still answers and no URL it offers is sent as immutable.</p>
+<h2 id="tile-routes"><a class="header" href="#tile-routes">Tile routes</a></h2>
+<p><code>GET /tiles/lidar/{style}/{z}/{x}/{y}.png</code> and <code>GET /tiles/dem/{z}/{x}/{y}.png</code> (<code>api/tiles.py</code>) are mounted at the root, outside the OpenAPI schema. The interface takes their addresses from <code>/meta</code>.</p>
+<h3 id="answers-and-caching"><a class="header" href="#answers-and-caching">Answers and caching</a></h3>
+<p>Every tile carries a strong ETag, a hash of its bytes (<code>deps.body_etag</code>), and answers an <code>If-None-Match</code> that names it with an empty 304 repeating the ETag and the cache policy (<code>deps.not_modified</code>, which the coverage route uses too).</p>
+<p>Every tile also carries <code>Server-Timing</code>, which says where its time went, in milliseconds and in the order taken (<code>render.Steps</code>, <code>tiles.server_timing</code>). <code>wait</code> is the time the tile waited for a tile thread, and then for the event loop to take the answer back. Then come the steps of making it, and last <code>other</code>, what its thread spent outside every step:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>What it times</th></tr>
+</thead>
+<tbody>
+<tr><td><code>select</code></td><td>Choosing the sources, and whether the tile may be cached. Once a minute this reads the overview’s manifest from its folder, and the tiles drawn at that moment wait for it</td></tr>
+<tr><td><code>cache</code></td><td>Looking for the finished tile in the cache</td></tr>
+<tr><td><code>elev-cache</code></td><td>Looking for the tile’s elevation in the cache</td></tr>
+<tr><td><code>elev-decode</code></td><td>Unpacking the elevation the cache held</td></tr>
+<tr><td><code>read</code></td><td>Reading the elevation from the mirror or the overview</td></tr>
+<tr><td><code>elev-store</code></td><td>Packing the elevation and caching it</td></tr>
+<tr><td><code>draw</code></td><td>Drawing the style</td></tr>
+<tr><td><code>fill</code></td><td>Filling a height tile’s near gaps</td></tr>
+<tr><td><code>fill-cache</code>, <code>fill-read</code></td><td>For a height tile that takes the overview’s heights: looking for the tile keyed with the overview’s edition, and reading the overview</td></tr>
+<tr><td><code>encode</code></td><td>Making the PNG</td></tr>
+<tr><td><code>store</code></td><td>Caching the PNG</td></tr>
+</tbody>
+</table>
+</div>
+<p>A step that wasn’t taken isn’t named, so a tile served from the cache names <code>wait</code>, <code>select</code>, <code>cache</code> and <code>other</code> alone.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>The tile</th><th><code>Cache-Control</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Cacheable, asked for with the token of the editions it was drawn from</td><td><code>public, max-age=31536000, immutable</code></td></tr>
+<tr><td>Cacheable, asked for without a token or with another</td><td><code>public, max-age=3600</code></td></tr>
+<tr><td>Not cacheable: a low-zoom tile, or a DEM tile’s overview fill, over tiles the build doesn’t hold</td><td><code>no-cache</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="refusals"><a class="header" href="#refusals">Refusals</a></h3>
+<p>Each refusal is in the error envelope that <a href="api.html">API</a> describes. Errors carry no cache policy of their own, so the API sends them <code>private, no-cache</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Status and code</th><th>When</th><th><code>Retry-After</code></th></tr>
+</thead>
+<tbody>
+<tr><td>404 <code>unknown_style</code></td><td>The style id isn’t in <code>STYLES</code></td><td></td></tr>
+<tr><td>404 <code>zoom_out_of_range</code></td><td><code>z</code> is outside 7 to 16</td><td></td></tr>
+<tr><td>404 <code>tile_not_found</code></td><td><code>x</code> or <code>y</code> isn’t on the zoom’s grid</td><td></td></tr>
+<tr><td>422 <code>validation_error</code></td><td><code>z</code>, <code>x</code> or <code>y</code> isn’t a whole number</td><td></td></tr>
+<tr><td>429 <code>rate_limited</code></td><td>The address has asked for more than 2,400 terrain tiles in a minute, lidar and DEM counted together and keyed on the address alone (<code>TILES_PER_MINUTE</code>)</td><td>Yes</td></tr>
+<tr><td>503 <code>tiles_busy</code></td><td>The tile workers and their queue are full</td><td>1 s</td></tr>
+<tr><td>503 <code>elevation_preparing</code></td><td>From zoom 13, a 5 km tile the tile needs isn’t mirrored, and it has been started in the background. <code>details.tiles</code> names the missing tiles</td><td>20 s (<code>PREPARING_RETRY_S</code>)</td></tr>
+<tr><td>502 <code>elevation_fetch_failed</code></td><td>That tile’s background download failed in the last minute</td><td>The seconds left of that minute</td></tr>
+<tr><td>503 <code>elevation_supply_refused</code></td><td>The supply refused the login or showed the wrong host key in the last minute</td><td>The same</td></tr>
+<tr><td>503 <code>elevation_credentials_missing</code></td><td>The supply’s credentials aren’t set and no source file on disk has the tile. Answered at once, and nothing is started (<code>Mirror.refuse_if_not_set_up</code>)</td><td></td></tr>
+<tr><td>503 <code>elevation_busy</code></td><td>On a bucket mirror, the background attempt waited longer than <code>FIELDCLUB_TERRAIN_LOCK_WAIT_S</code> for another server’s fetch in the last minute</td><td>The same</td></tr>
+<tr><td>503 <code>elevation_unavailable</code></td><td>The background attempt failed some other way in the last minute, or this server adds nothing; or, past that minute, the mirror still remembers the tile’s failure</td><td>The seconds left of the minute; none from the mirror’s own memory</td></tr>
+<tr><td>500 <code>data_integrity_error</code></td><td>Every copy of the tile was unreadable, in the last minute. For six hours after, <code>elevation_unavailable</code></td><td>The seconds left of the minute</td></tr>
+<tr><td>500 <code>config_error</code></td><td>The pinned host key file is missing, in the last minute</td><td>The same</td></tr>
+<tr><td>500 <code>elevation_read_too_large</code></td><td>A read would touch more than 9 tiles. A bug</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>A tile that touches several 5 km tiles is refused whole while any of them is missing.</p>
+<p>Each refusal of a map tile also carries <code>error.note</code>, a sentence for the person looking at the map, in the words of <code>TILE_NOTES</code> (<code>terrain/refusals.py</code>): one for <code>tiles_busy</code>, <code>rate_limited</code>, <code>elevation_unavailable</code>, <code>elevation_preparing</code>, <code>elevation_fetch_failed</code>, the same two sentences for <code>elevation_credentials_missing</code> and <code>elevation_supply_refused</code>, and for <code>elevation_busy</code> the sentence <code>elevation_unavailable</code> has, from the same constant, since a person can’t tell a lock another process holds from an area that can’t be read just now. A profile’s refusals carry the words of <code>PROFILE_NOTES</code>, a profile’s own, since a tile’s words speak of the terrain here: for <code>rate_limited</code>, <code>elevation_unavailable</code>, <code>elevation_preparing</code> and <code>elevation_fetch_failed</code>, for <code>elevation_busy</code> the sentence <code>elevation_unavailable</code> has, and one sentence shared by <code>elevation_credentials_missing</code> and <code>elevation_supply_refused</code>. A profile refused for <code>data_integrity_error</code> or <code>config_error</code>, faults of the server’s own, has no note, nor has a map tile refused with a code <code>TILE_NOTES</code> doesn’t list. <code>invalid_profile</code> names what to change in its message. The profile panel shows the note before the message, which is for a developer. After <code>rate_limited</code>, <code>elevation_unavailable</code>, <code>elevation_busy</code> or <code>elevation_preparing</code> with a wait of 30 s or less it says the note and that it is asking again, and asks once more. After one of those four with a longer wait or none, it says the note, “Try again in a moment.” and offers “Try again”. After any other refusal it offers “Try again” too, except for a supply that isn’t set up and for a line that can’t be profiled (400, “That line can’t be profiled”) (<a href="map.html">Map</a>). <code>LockTimeoutError</code> carries no <code>Retry-After</code> of its own. In the API it is raised only in the prefetcher’s background attempt, so a route meets <code>elevation_busy</code> as the prefetcher’s replay of that remembered failure, whose <code>Retry-After</code> is the seconds left of its minute: a profile is asked again on its own only when that is 30 s or less. Raised directly, as the commands meet it, it names no wait. The notes are added by the <code>noting</code> dependency listed first on the tile router and on the profile route, so the rate limit’s refusal gets one too. The interface shows <code>note</code> whole, in bold, as the lead of the map’s notice, and adds only its own words about asking again (“Asking again in a moment.” or “Those parts are blank for now.”), except for a supply that isn’t set up, which gets nothing after its note. It holds no words for a refusal itself: with no note it says nothing.</p>
+<h3 id="never-waiting"><a class="header" href="#never-waiting">Never waiting</a></h3>
+<p>No request waits for a tile to be added to the mirror (<a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016</a>). <code>Prefetcher.request(names)</code> (<code>terrain/prefetch.py</code>) does three things for each named tile the mirror lacks:</p>
+<ol>
+<li>raises the failure of the tile’s last background attempt, while it is remembered: for 60 s (<code>FAILURE_MEMORY_S</code>), as a copy of the same class, code and status, marked expected, with a <code>Retry-After</code> of the seconds left;</li>
+<li>asks the mirror’s own longer memory of failures (<code>Mirror.refuse_if_failed</code>), which other servers sharing a bucket write too;</li>
+<li>starts adding the tile on a pool of <code>FIELDCLUB_TERRAIN_FETCH_CONCURRENCY</code> threads of its own, unless it is already being added.</li>
+</ol>
+<p>A tile refused by any of these, or by <code>Mirror.refuse_if_not_set_up</code> (<a href="#a-backend-without-the-supplys-login">A backend without the supply’s login</a>), starts nothing, but the request goes on to start the other tiles before it raises the first refusal. Otherwise it returns the tiles still missing, and the read raises <code>elevation_preparing</code> naming them. A background attempt that raises something other than an <code>AppError</code> is remembered as <code>elevation_unavailable</code>. A background failure that is an <code>AppError</code> is logged as a warning when it happens, and any other at ERROR with its traceback. Answering it again is logged at INFO without a traceback, as every expected 5xx is.</p>
+<p><code>Terrain.close()</code> stops the prefetcher’s pool. On shutdown the API’s lifespan calls <code>terrain.service.close_terrain()</code>, which cancels queued fetches and tile draws. A fetch already running isn’t waited for, and the next request for its tile starts it again.</p>
+<h3 id="tile-workers"><a class="header" href="#tile-workers">Tile workers</a></h3>
+<p>The tile endpoints are <code>async</code> and hand each tile to <code>TileWorkers</code> (<code>terrain/workers.py</code>), so a tile never runs on the thread pool the rest of the API shares. At most <code>FIELDCLUB_TERRAIN_RENDER_WORKERS</code> tiles are drawn at once, on the pool’s own threads, and at most <code>FIELDCLUB_TERRAIN_RENDER_QUEUE</code> more wait their turn. Past that a tile is answered 503 <code>tiles_busy</code> at once. Each draw runs in a copy of the request’s context, so what it logs carries the request’s id. <code>tests/terrain/test_preparing.py</code> fills the workers and their queue with stuck tiles and gets <code>/meta</code> answered at once.</p>
+<p>The map asks again after a <code>Retry-After</code>, and draws a tile refused with <code>elevation_supply_refused</code> or <code>elevation_credentials_missing</code> blank without asking again. That client is described in <a href="map.html">Map</a>.</p>
+<h2 id="where-the-api-adds-nothing"><a class="header" href="#where-the-api-adds-nothing">Where the API adds nothing</a></h2>
+<p><code>build_terrain</code> gives the API a <code>Prefetcher</code> and a mirror with fetchers, unless <code>FIELDCLUB_TERRAIN_API_FETCH</code> is false, when the mirror has no fetchers and writes nothing to its folder, locks included. The commands always fetch, in the foreground. The web app on Fly runs with it false and holds no supply login (Decision 0027, <code>fly.toml</code>).</p>
+<p>On such a server a map tile or profile that needs a missing tile is answered <code>elevation_preparing</code> the first time, because the prefetcher starts an attempt. The attempt fails at once with <code>elevation_unavailable</code>, logged as a warning, and the tile is then answered 503 <code>elevation_unavailable</code> for the rest of the minute. After the minute the cycle starts again.</p>
+<p>Such a server lists the mirror when it starts, on a thread of its own so a slow bucket can’t hold it up (<code>main._look_at_the_mirror</code>). Whenever a listing finds the catalogue tiles it lacks have changed, it logs an error naming up to 20 of them, and “The mirror holds every tile again” when none are missing (<code>Overview._say_what_is_lacking</code>). It never refuses to start over them.</p>
+<h3 id="a-backend-without-the-supplys-login"><a class="header" href="#a-backend-without-the-supplys-login">A backend without the supply’s login</a></h3>
+<p>A backend with <code>FIELDCLUB_TERRAIN_API_FETCH</code> true and no <code>DEFRA_SFTP_*</code> credentials draws what its mirror folder holds, and what it can convert from source files in <code>FIELDCLUB_TERRAIN_SOURCE_DIR</code>. For any other tile from zoom 13, every request is answered 503 <code>elevation_credentials_missing</code> at once, with no <code>Retry-After</code>, and nothing is started. Before it starts a background attempt, <code>Prefetcher.request</code> asks <code>Mirror.refuse_if_not_set_up</code>, which raises from <code>Mirror.missing_login</code>. That goes through the fetchers in order as a fetch would: a <code>LocalSourceFetcher</code> with no file of the tile’s name is passed over, and <code>SftpFetcher.missing_login</code> builds the connector, which refuses a missing login before any connection, and returns its error. Until a login is set the connector is built on each ask, and with it the settings are read again, <code>.env</code> files included (<code>get_defra_sftp_settings</code>), so a login added there is seen without a restart. Any other fetcher, or a source file on disk, leaves the tile to be prepared as usual. Point heights over such tiles say <code>not_fetched</code>, as the map’s notice for them says this copy of the site can’t fetch more: <code>Terrain._missing_status</code> asks <code>Mirror.missing_login</code> too. A login the supply refused, or a fault of the set-up such as a missing host key file, is left for a fetch to report, and a point there still says <code>not_mirrored</code>.</p>
+<p>The mirror and source folders sit under <code>var/</code>, which git ignores, so a fresh clone holds no tiles. A contributor without the supply’s login sees every 1 m tile refused, and the map draws those tiles blank with the notice that this copy of the site can’t fetch more (<a href="map.html">Map</a>). Low-zoom style tiles are transparent, and low-zoom Terrarium tiles flat at 0 m, until an overview is built from tiles someone supplied.</p>
+<h2 id="point-heights-get-geopoint"><a class="header" href="#point-heights-get-geopoint">Point heights: <code>GET /geo/point</code></a></h2>
+<p><code>GET /api/v1/geo/point?lon=&amp;lat=</code> (<code>api/geo_point.py</code>) answers what the map’s status bar shows for the spot under the pointer:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>lon</code>, <code>lat</code></td><td>As asked</td></tr>
+<tr><td><code>grid_ref</code></td><td>Such as <code>SU 1025 6996</code>, or null off the British and Irish grids</td></tr>
+<tr><td><code>nation</code>, <code>county</code></td><td>From the boundary tables (<code>services.geo.locate</code>), or null</td></tr>
+<tr><td><code>sources</code></td><td>The boundary sources that gave the nation and county, for their attribution</td></tr>
+<tr><td><code>place</code></td><td>The nearest settlement within 10 km, with its kind, distance to the metre and source, or null</td></tr>
+<tr><td><code>elevation</code></td><td>Ground height in metres to the centimetre, or null</td></tr>
+<tr><td><code>elevation_status</code></td><td>Where the height came from</td></tr>
+<tr><td><code>elevation_note</code></td><td>Why the height isn’t from the 1 m data, in a sentence (<code>terrain.service.HEIGHT_NOTES</code>), or null for <code>ready</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>lon</code> must be within ±180 and <code>lat</code> within ±90, or the request is 422 <code>validation_error</code>. The route has no rate limit of its own.</p>
+<p>The height comes from <code>Terrain.height_at</code>, which never fetches and never starts a fetch. It reads the 1 m mirror without fetching. Where that has no height, it reads the national overview at 8 m and says why the 1 m data didn’t answer:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>elevation_status</code></th><th>Means</th><th><code>elevation</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>ready</code></td><td>The height is from the 1 m data</td><td>The 1 m height</td></tr>
+<tr><td><code>preparing</code></td><td>A 1 m tile under the point isn’t mirrored, and is being added in the background because a map tile or profile asked for it</td><td>The overview’s, or null</td></tr>
+<tr><td><code>failed</code></td><td>A 1 m tile under the point isn’t mirrored, and its last background attempt’s failure is remembered</td><td>The overview’s, or null</td></tr>
+<tr><td><code>not_mirrored</code></td><td>A 1 m tile under the point isn’t mirrored, nothing has asked for it lately, and this server could add it</td><td>The overview’s, or null</td></tr>
+<tr><td><code>not_fetched</code></td><td>A 1 m tile under the point isn’t mirrored, and this server can’t add any that is missing (<code>Mirror.missing_login</code>): its mirror adds nothing (<code>Mirror.adds_tiles</code> is false, as with <code>FIELDCLUB_TERRAIN_API_FETCH</code> off), or only the supply has the tile and its login isn’t set</td><td>The overview’s, or null</td></tr>
+<tr><td><code>none</code></td><td>Off the British National Grid, or no catalogue tile under the point is missing from the mirror</td><td>The overview’s, or null</td></tr>
+</tbody>
+</table>
+</div>
+<p>The status bar shows <code>elevation_note</code> as the reason (<a href="map.html">Map</a>).</p>
+<h2 id="height-profiles-post-terrainprofile"><a class="header" href="#height-profiles-post-terrainprofile">Height profiles: <code>POST /terrain/profile</code></a></h2>
+<p><code>POST /api/v1/terrain/profile</code> (<code>api/terrain.py</code>, <code>Terrain.profile</code>) gives ground heights at evenly spaced samples along a line.</p>
+<pre><code class="language-json">{"line": {"type": "LineString", "coordinates": [[-1.854, 51.428], [-1.850, 51.429]]}, "samples": 200}
+</code></pre>
+<p>The answer is <code>length_m</code>, <code>resolution_m</code> and <code>samples</code>, each with <code>distance_m</code>, <code>elevation</code>, <code>lon</code> and <code>lat</code>. <code>elevation</code> is metres above Ordnance Datum Newlyn to the centimetre, or null where there is no data. The line is measured on the British National Grid. It is read no finer than the spacing of its samples, at the coarsest of the mirror’s levels no coarser than that, and <code>resolution_m</code> is the level actually read: 1, 2, 4, 8, 40, 200 or 1,000 m. A profile reads the 1 m mirror with the prefetcher, so it never waits for a tile either.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Limit</th><th>Value</th><th>Constant</th><th>Refused with</th></tr>
+</thead>
+<tbody>
+<tr><td>Points in the line</td><td>2 to 200</td><td><code>MAX_PROFILE_VERTICES</code></td><td>422 <code>validation_error</code></td></tr>
+<tr><td>Samples</td><td>2 to 1,000, 200 by default</td><td><code>MAX_PROFILE_SAMPLES</code></td><td>422 <code>validation_error</code></td></tr>
+<tr><td>Length</td><td>More than 0, at most 5 km</td><td><code>MAX_PROFILE_M</code></td><td>400 <code>invalid_profile</code></td></tr>
+<tr><td>Every point on the British National Grid</td><td></td><td></td><td>400 <code>invalid_profile</code></td></tr>
+<tr><td>Profiles a minute</td><td>30 per member, or per address when signed out</td><td><code>rate_limit("terrain_profile", 30, per_seconds=60)</code></td><td>429 <code>rate_limited</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A profile across a tile that isn’t mirrored is refused as a map tile is, with <code>elevation_preparing</code> and the remembered failures in the table under <a href="#refusals">Tile routes</a>. The route is a plain <code>def</code> and runs on the API’s shared pool, not the tile workers, so it never answers <code>tiles_busy</code>. <code>/meta</code>’s <code>limits.profile</code> gives the points and samples caps, so the interface keeps no copy of them. <code>MAX_PROFILE_M</code> is not served: the interface doesn’t use it.</p>
+<h2 id="coverage-get-terraincoverage"><a class="header" href="#coverage-get-terraincoverage">Coverage: <code>GET /terrain/coverage</code></a></h2>
+<p><code>GET /api/v1/terrain/coverage?bbox=</code> (<code>terrain/coverage.py</code>) is a GeoJSON FeatureCollection with the catalogue’s <code>edition</code> and one square per 5 km tile that touches the box, or every tile without one (Decision 0049 point 7). Each feature’s id is its tile name, and its properties are <code>tile</code>, <code>capture</code> (<code>2022 composite</code>), <code>resolution_m</code> (1), <code>years</code> and <code>mirrored</code>, whether the mirror holds it yet.</p>
+<p><code>years</code> are the years the surveys behind the tile were flown, oldest first, empty where the survey index has none. They come from <code>terrain/data/england-dtm-2022-years.tsv</code>, which <code>fieldclub-terrain years build</code> writes from the Environment Agency’s survey index (<code>terrain/years.py</code>). A survey that spans several tiles counts for each it overlaps by more than 1,000 m² (<code>MIN_OVERLAP_M2</code>). Nothing is fetched when the route is asked.</p>
+<p>The answer is <code>public, max-age=60</code> with an ETag made from the catalogue’s edition, the years file’s edition and the mirrored tiles (<code>coverage_edition</code>), and answers 304 to a matching <code>If-None-Match</code>. While the mirror has never been listed it is 503 <code>elevation_unavailable</code>.</p>
+<h2 id="what-meta-says-about-terrain"><a class="header" href="#what-meta-says-about-terrain">What <code>/meta</code> says about terrain</a></h2>
+<p><code>/meta</code> (<code>api/meta.py</code>) carries the terrain views and two terrain facts, built from the terrain service:</p>
+<ul>
+<li><strong>The views.</strong> <code>layers.py</code> makes one raster view per style in <code>LIDAR_STYLES</code>, with its title and description, at <code>/tiles/lidar/&lt;style&gt;/{z}/{x}/{y}.png?v=&lt;token&gt;</code>, 512-pixel tiles, zooms 7 to 16, and the Environment Agency’s 2022 attribution. <code>multi_shade</code> is the default view. The raking-light view and the DEM source, <code>/tiles/dem/{z}/{x}/{y}.png?v=&lt;token&gt;</code> with Terrarium encoding, sit beside them. <code>build_layers</code> takes the terrain service’s <code>url_versions()</code>.</li>
+<li><strong><code>terrain</code></strong> (<code>TerrainState</code>): <code>fine_minzoom</code> (13), <code>catalogue_tiles</code> (5,877), <code>mirrored_tiles</code> (null until the mirror has been listed), and <code>overview</code> with <code>built</code> (null when the manifest can’t be read), <code>built_at</code>, <code>tiles</code> and <code>covers_mirror</code>, whether the build holds every tile the mirror holds.</li>
+</ul>
+<p>The meta document as a whole is <a href="api.html">API</a>’s.</p>
+<h2 id="the-commands"><a class="header" href="#the-commands">The commands</a></h2>
+<p><code>fieldclub-terrain</code> (<code>terrain/cli.py</code>) fills the mirror, builds the overview, warms the cache and reports. The commands build the terrain service with <code>background=False</code>, so they fetch in the foreground.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Command</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>mirror &lt;tiles…&gt;</code>, <code>--bbox=…</code> or <code>--all</code></td><td>Lists the mirror once and adds the tiles it lacks, <code>--concurrency</code> at a time (1 to 4, default 2), retrying tiles that failed lately. Stops starting tiles after <code>elevation_supply_refused</code>, <code>elevation_credentials_missing</code> or 5 failures in a row (<code>MIRROR_FAILURES_IN_A_ROW</code>). Exits 1 when any failed or weren’t tried</td></tr>
+<tr><td><code>national build</code></td><td>Builds the overview, <code>--workers</code> 1 to 16, default 4</td></tr>
+<tr><td><code>warm --bbox=…</code></td><td>Renders and caches the DEM and <code>--styles</code> over a box at <code>--zooms</code>, <code>--concurrency</code> at a time (1 to 16, default 4). The styles default to <code>multi_shade</code> and the zooms to 13-16</td></tr>
+<tr><td><code>years build</code></td><td>Writes the capture years from the survey index, to <code>--out</code> or the packaged file</td></tr>
+<tr><td><code>sources</code></td><td>Writes the LIDAR <code>sources</code> rows</td></tr>
+<tr><td><code>info</code></td><td>The edition, the mirror, how much of the catalogue it holds, and the overview’s build</td></tr>
+<tr><td><code>check</code></td><td>Whether the mirror holds the catalogue and one tile reads through GDAL on a thread of its own. It only looks</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>mirror</code>, <code>national</code>, <code>years</code> and <code>sources</code> write the <code>sources</code> rows first, which needs the database; <code>--skip-sources</code> leaves that to a later <code>fieldclub-terrain sources</code>. The first Ctrl-C or SIGTERM starts no new job, lets the jobs in hand finish, and says what was left, and the same command resumes. A run stopped so exits 130 and says how many jobs were done, failed and not started. A second Ctrl-C exits at once, leaving bucket locks to go stale. Any other refusal prints its message and exits 1.</p>
+<p><code>check</code> fails when more catalogue tiles are missing than <code>FIELDCLUB_TERRAIN_CHECK_ALLOW_MISSING</code> (0 by default), or when the tile it reads can’t be read. <code>fieldclub-release</code> (<code>release.py</code>), which a deploy runs before replacing any machine, runs <code>check</code> first and creates the schema only when it passes (Decision 0027). How a deploy uses it is in <a href="https://github.com/robtaylor/openantiquity/blob/fe21c259fadc3f1b80d8de6c479405eb57ef70a7/infra/README.md">infra/README.md</a>.</p>
+<h2 id="attribution"><a class="header" href="#attribution">Attribution</a></h2>
+<p>The two LIDAR datasets the terrain stores or shows have <code>sources</code> rows, written by <code>terrain/attribution.register_sources</code>: <code>defra-lidar-composite-dtm-2022-1m</code>, the composite in the mirror and the overview, and <code>defra-lidar-survey-index-catalogues</code>, the source of the capture years. Both are Open Government Licence v3.0, category <code>elevation</code>, access <code>bulk</code>. The terrain views in <code>layers.py</code> carry the same attribution.</p>
+<h2 id="settings"><a class="header" href="#settings">Settings</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>FIELDCLUB_TERRAIN_MIRROR</code></td><td><code>&lt;var dir&gt;/lidar/england/mirror</code></td><td>The mirror: a local folder or <code>s3://bucket/prefix</code></td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_SOURCE_DIR</code></td><td><code>&lt;var dir&gt;/lidar/england/dtm-2022</code></td><td>Defra’s source files already on disk, converted instead of fetched. Empty to fetch every tile</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_NATIONAL</code></td><td><code>&lt;var dir&gt;/lidar/england/national</code></td><td>The overview’s folder: local or <code>s3://</code></td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_WORK_DIR</code></td><td><code>&lt;var dir&gt;/lidar/england/work</code></td><td>Where downloads, conversions, chunks and file locks are kept</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_FETCH_CONCURRENCY</code></td><td>2, from 1 to 8</td><td>Downloads at once in one process, and the background pool’s threads</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_API_FETCH</code></td><td>true</td><td>Whether the API adds tiles to the mirror</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_CHECK_ALLOW_MISSING</code></td><td>0</td><td>Tiles <code>check</code> lets be missing</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_RENDER_WORKERS</code></td><td>4, from 1 to 32</td><td>Tiles drawn at once</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_RENDER_QUEUE</code></td><td>64, from 0 to 1,000</td><td>Tiles waiting for a worker</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_LOCK_STALE_S</code></td><td>90</td><td>Seconds before a bucket lock is taken for abandoned</td></tr>
+<tr><td><code>FIELDCLUB_TERRAIN_LOCK_WAIT_S</code></td><td>120</td><td>Seconds a fetch waits for another server’s</td></tr>
+<tr><td><code>DEFRA_SFTP_HOST</code>, <code>DEFRA_SFTP_USER</code>, <code>DEFRA_SFTP_PASSWORD</code></td><td>Unset</td><td>The supply’s login, read from the environment or a <code>.env</code> file, without the <code>FIELDCLUB_</code> prefix (<code>config.DefraSftpSettings</code>)</td></tr>
+<tr><td><code>DEFRA_SFTP_PORT</code></td><td>22</td><td></td></tr>
+<tr><td><code>DEFRA_SFTP_KNOWN_HOSTS</code></td><td><code>var/defra_known_hosts</code></td><td>The pinned host key</td></tr>
+</tbody>
+</table>
+</div>
+<p>A relative terrain folder is resolved against the repository root, as <code>FIELDCLUB_VAR_DIR</code> is. The settings refuse to load when the mirror and overview folders are the same or one is inside the other, when a terrain folder is neither a local path nor <code>s3://</code>, and when a terrain folder is in a bucket without <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> and <code>AWS_ENDPOINT_URL_S3</code>. <code>backend/.env.example</code> documents them.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The terrain’s tests are in <code>backend/tests/terrain/</code>, over small synthetic mirrors built by <code>fakes.py</code>. <code>test_buckets.py</code> runs the mirror, the overview and the tile cache against a stand-in S3 store that GDAL reads through <code>/vsis3/</code>. <code>test_preparing.py</code> covers never waiting and the tile workers, and <code>test_versions.py</code> holds the pixel fingerprints. <code>test_live.py</code> reaches Defra’s supply and carries the <code>live</code> marker, so it is off by default. How the suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>England alone: one catalogue, the 2022 composite, and nothing projected outside <code>ENGLAND_WGS84</code>.</li>
+<li>Terrain tiles are 512 pixels at zooms 7 to 16. Zooms 13 to 16 read the 1 m mirror, and 7 to 12 the overview.</li>
+<li>The North York Moors gap of 351 km² has no data in the 2022 composite. The DEM draws it at sea level.</li>
+<li>A read touches at most 9 tiles, and a profile is at most 5 km long, 200 points and 1,000 samples, on the British National Grid.</li>
+<li>Below zoom 13, more than 64 tiles mirrored since the overview was built aren’t drawn until the next build.</li>
+<li>Rebuilding the overview changes the URL token of every terrain tile, so browsers fetch tiles whose pixels haven’t changed.</li>
+<li>The mirror never replaces a file. A corrupt mirror file stays until someone removes it.</li>
+<li>On a server that adds nothing, a tile lost from the mirror stays blank until <code>fieldclub-terrain mirror</code> adds it.</li>
+<li>Old builds’ cached tiles stay in the tile cache until something outside the code removes them.</li>
+<li>Background fetches belong to the process. A server that stops mid-fetch leaves the tile to the next request that wants it.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The catalogue and the capture years</td><td><code>backend/src/fieldclub/terrain/catalogue.py</code>, <code>years.py</code>, <code>data/</code></td></tr>
+<tr><td>The mirror, its conversion and the bulk supply</td><td><code>backend/src/fieldclub/terrain/mirror.py</code>, <code>cog.py</code>, <code>sftp.py</code></td></tr>
+<tr><td>Folders and locks in a bucket</td><td><code>backend/src/fieldclub/terrain/blobs.py</code></td></tr>
+<tr><td>The national overview</td><td><code>backend/src/fieldclub/terrain/national.py</code>, <code>overview.py</code></td></tr>
+<tr><td>Reading elevation onto a map grid</td><td><code>backend/src/fieldclub/terrain/sources.py</code>, <code>grid.py</code></td></tr>
+<tr><td>Visualisations, styles and rendering</td><td><code>backend/src/fieldclub/terrain/visualise.py</code>, <code>styles.py</code>, <code>render.py</code></td></tr>
+<tr><td>Never waiting, and the tile workers</td><td><code>backend/src/fieldclub/terrain/prefetch.py</code>, <code>workers.py</code>, <code>errors.py</code></td></tr>
+<tr><td>The terrain service</td><td><code>backend/src/fieldclub/terrain/service.py</code></td></tr>
+<tr><td>Tile, profile, coverage and point routes</td><td><code>backend/src/fieldclub/api/tiles.py</code>, <code>api/terrain.py</code>, <code>api/geo_point.py</code>, <code>terrain/coverage.py</code></td></tr>
+<tr><td>The terrain views in <code>/meta</code></td><td><code>backend/src/fieldclub/layers.py</code></td></tr>
+<tr><td>The commands and the release check</td><td><code>backend/src/fieldclub/terrain/cli.py</code>, <code>release.py</code></td></tr>
+<tr><td>The LIDAR <code>sources</code> rows</td><td><code>backend/src/fieldclub/terrain/attribution.py</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Tiles of zooms 7 to 12 made ahead of time</td><td>Every tile is drawn when first asked for. <a href="decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html">Decision 0063</a>, proposed, has the coarse zooms made ahead for each style and the heights, by <code>fieldclub-terrain warm</code> on a machine with the web app’s settings. The map’s coarse stand-in, which shows them, is built (<a href="map.html#the-coarse-stand-in">The map</a>)</td><td><a href="../plans/a-coarse-first-look-at-the-terrain.html">Plan: a coarse first look at the terrain</a>, WS1 and WS3</td></tr>
+<tr><td>Elevation for Wales, Scotland and Northern Ireland</td><td>The catalogue, the mirror and the overview are England’s 2022 composite alone, where Decision 0049 point 4 has one mosaic for each nation as the aim</td><td><a href="../plans/v1-england.html">Plan: v1 England</a>, deferred to a successor plan</td></tr>
+<tr><td>The North York Moors</td><td>351 km² with no data, drawn at sea level by the DEM, until Defra’s post-2022 tiles fill it</td><td><a href="../plans/v1-england.html">Plan: v1 England</a>, WS2</td></tr>
+<tr><td>A profile’s length limit</td><td><code>MAX_PROFILE_M</code> isn’t in <code>/meta</code>; the interface doesn’t check a line’s length, and the server’s 400 says it is too long</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>A server that adds nothing</td><td>It answers a missing tile <code>elevation_preparing</code> once a minute before <code>elevation_unavailable</code>, where Decision 0027 point 2 has <code>elevation_unavailable</code> alone</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Per-survey provenance</td><td>Each 5 km tile carries only the years its surveys were flown (<code>years.py</code>), not which survey each pixel came from, where Decision 0049 point 4 has per-survey provenance as the aim</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/archive/0006-terrain-tiles-are-rendered-from-raw-elevation.html">Decision 0006 — Terrain tiles are rendered from raw elevation</a>, superseded by Decision 0049</li>
+<li><a href="decisions/0012-the-national-overview-is-built-from-our-own-mirror.html">Decision 0012 — The national overview is built from our own mirror</a></li>
+<li><a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own</a></li>
+<li><a href="decisions/0027-the-web-app-never-fetches-elevation-and-a-deploy-checks-the-mirror-first.html">Decision 0027 — The web app never fetches elevation, and a deploy checks the mirror first</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, point 3</li>
+<li><a href="decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.html">Decision 0049 — Terrain tiles are rendered from raw elevation, and the map opens on Multi-direction shade</a></li>
+<li><a href="decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html">Decision 0063 — The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles</a>, proposed</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/map.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/records.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/map.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/records.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
