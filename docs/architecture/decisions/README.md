@@ -104,6 +104,7 @@ Write all three in the same present tense and a reader can't tell *why we did it
 | [0064](0064-a-landed-plan-starts-its-build-run-and-the-flow-rebases-an-agent-s-pull-request-that-conflicts-with-main.md) | A landed plan starts its build run, and the flow rebases an agent's pull request that conflicts with main | Proposed |
 | [0065](0065-roman-roads-are-grouped-by-name-into-roads-that-findings-link-to-explicitly-drawn-by-certainty-with-a-corridor.md) | Roman roads are grouped by name into roads that findings link to explicitly, drawn by certainty with a corridor | Proposed |
 | [0066](0066-a-fix-run-s-session-has-two-hours-and-its-record-says-where-the-time-went.md) | A fix run's session has two hours, and its record says where the time went | Proposed |
+| [0068](0068-a-look-at-a-bug-runs-the-code-in-the-fix-run-s-sandbox-and-pushes-nothing.md) | A look at a bug runs the code in the fix run's sandbox and pushes nothing | Proposed |
 
 
 (`new decision` appends rows for you. `uv run docs/scripts/doctool.py lint` checks this table against the files.)
