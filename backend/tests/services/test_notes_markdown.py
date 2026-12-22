@@ -229,13 +229,23 @@ def test_a_long_ordinary_note_still_reads_its_emphasis_and_links() -> None:
 
 
 def _timed(source: str) -> float:
-    """The best of three, so a busy machine doesn't decide it."""
+    """The processor time this thread took for the best of three renders.
+
+    The suite runs on several processes, so elapsed time also counts what this one waited for a
+    processor, and a worker's other threads would add their own.
+    """
     best = float("inf")
     for _ in range(3):
-        start = time.perf_counter()
+        start = time.thread_time()
         render(source, 3)
-        best = min(best, time.perf_counter() - start)
+        best = min(best, time.thread_time() - start)
     return best
+
+
+# The slowest case takes about 0.05 seconds on a laptop, in step with the note's length, and has taken
+# just over 0.25 of elapsed time on GitHub's runner. The limit is there to catch a render whose time
+# grows faster than the note does, not a slow machine, so it stands clear of both.
+SLOW_SECONDS = 0.5
 
 
 SLOW_CASES = {
@@ -268,4 +278,4 @@ SLOW_CASES = {
 def test_a_hostile_note_of_the_longest_length_renders_quickly(name: str) -> None:
     source = SLOW_CASES[name]
     assert len(source) >= NOTES_MAX - 10, name
-    assert _timed(source[:NOTES_MAX]) < 0.25, name
+    assert _timed(source[:NOTES_MAX]) < SLOW_SECONDS, name
