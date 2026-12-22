@@ -1,6 +1,6 @@
 # Plan — Owner actions: permissions, letters and accounts
 
-**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter was answered on 2026-11-20 and the owner has replied. The first of WS6's three letters went on 2026-12-19, and one of WS9's is sent. Each awaits a reply. WS20 has one check left. Everything else is to do.
+**Status:** Active. WS1 and WS2 are done, and the owner's steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5's letter was answered on 2026-11-20 and the owner has replied. The first of WS6's three letters went on 2026-12-19. It was acknowledged on 2026-12-22, when an extract of the list entries' words arrived with no terms stated, and the full reply is expected in the New Year. One of WS9's letters is sent and awaits a reply. WS20 has one check left. Everything else is to do.
 
 ## Goal
 
@@ -15,14 +15,14 @@ The plan serves [v1-england.md](v1-england.md) and the decisions on accounts ([0
 - The owner has a name, role and contact address to sign with. Every draft ends with a placeholder for them.
 - OpenAntiquity facts used in every draft: free, non-commercial, citizen-science, contributors aged 16 and over, no private messaging, contributions under CC BY 4.0, deployed on Google Cloud.
 
-## Where things stand (2026-12-19)
+## Where things stand (2026-12-22)
 
 - WS1 England LIDAR: done on 2026-11-10. Defra supplied the 2022 composite in bulk with no time limit, ticket DSP3-11967.
 - WS2 Google Cloud project: the project `fieldclub-uk` has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment's state is in `v1-england.md`, WS8. The site's address is `openantiquity.org`, registered at Gandi that day with `.com` and `.co.uk`, and the three names have pointed at the site on Fly since 2026-11-12.
 - WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren't registered, and the research looked at none of them.
 - WS4 Other keys and accounts: to do. None is needed for the first build.
 - WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner has replied, as recorded on 2026-12-19, and the ADS rows of the source catalogue aren't updated.
-- WS6 Historic England: the first of three letters, revised to ask for the words of a list entry as data, was sent on 2026-12-19 and awaits a reply. The other two aren't sent.
+- WS6 Historic England: the first of three letters, revised to ask for the words of a list entry as data, was sent on 2026-12-19. Historic England acknowledged it on 2026-12-22 and expects to answer in the New Year. That day it sent an extract of every list entry's words, with no terms stated. A reply asking for the terms is drafted and not sent. The other two letters aren't sent.
 - WS7 and WS8 the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.
 - WS9 Scotland, Wales, Northern Ireland and the islands: the letter to Historic Environment Scotland was sent on 2026-11-11. Awaiting a reply. The other letters in the workstream aren't sent.
 - WS10 to WS12: to do. No letter sent.
@@ -261,7 +261,7 @@ With thanks,
 
 ### WS6 — Historic England
 
-**Status:** In progress. The first of three letters was sent on 2026-12-19 and awaits a reply. The other two aren't sent.
+**Status:** In progress. The first of three letters was sent on 2026-12-19. Historic England acknowledged it on 2026-12-22, expects to answer in the New Year, and sent an extract of the list entries' words that day with no terms stated. A reply asking for the terms is drafted below and not sent. The other two letters aren't sent.
 
 **What it unblocks.** England has no open national index of undesignated sites. The research found Historic England issues NRHE terrestrial records to HERs under OGL v3 but has no public OGL release. It also found aerial photograph footprint services with empty licence fields, and service names that carry dates and will break.
 
@@ -271,7 +271,7 @@ With thanks,
 | Aerial photograph footprints | `link_only`, licence unstated | `live` | `open`, `bulk` |
 | NMP hand-drawn raster tiles | `open` to confirm | none until confirmed | `bulk`, re-tiled to Web Mercator |
 | SmartFrame thumbnails and Archive images | `link_only` | `deeplink` | As licensed |
-| A list entry's statutory address and the text under "Details" | `open`, by the page's own statement, with no download that carries them | `deeplink` to the list entry | `bulk` from an extract |
+| A list entry's statutory address and the text under "Details" | `open`, by the page's own statement. An extract was sent on 2026-12-22 with no terms stated | `deeplink` to the list entry | `bulk` from the extract, once its terms are confirmed |
 | A list entry's photographs | `link_only`, licence unstated | `deeplink` to the list entry | As licensed |
 | Greater London HER (GLHER) | `link_only` | `deeplink`, home page only | Record-level `deeplink` or a licensed extract |
 
@@ -335,6 +335,47 @@ With thanks,
 [Name]
 [Role, OpenAntiquity]
 [Contact address]
+```
+
+**The answer so far.** Historic England's listing enquiries team acknowledged the letter on 2026-12-22. It has passed the questions to the teams they belong to and expects to answer in the New Year. The same day two archives arrived by file transfer, with no covering message: the words of every list entry, as question 2 asked. [Records in England](../sources/records-england.md#list-entries-words-sent-as-an-extract) says what they hold. They name no licence, so nothing from them is stored or shown until Historic England says what terms they come under. The other five questions aren't answered.
+
+**Draft 1b, the extract's terms.** Not sent. A reply to the acknowledgement.
+
+```text
+Subject: Re: Open release of NRHE records, list entry descriptions,
+aerial photo footprint licence and stable service names
+
+Dear [Name],
+
+Thank you for the acknowledgement, and for the two transfers that
+arrived the same day: the listed buildings by county, and the scheduled
+monuments, parks and gardens, battlefields, protected wrecks and World
+Heritage Sites. They are what question 2 of my letter asked for, and
+more. Please pass on my thanks to whoever prepared them.
+
+The files came without a covering note, so before I store or show any
+of it, could you or a colleague confirm four things?
+
+1. The terms. Each file gives its copyright as Historic England and
+   names no licence. Is the extract supplied under the Open Government
+   Licence v3.0, as each list entry's page says of its text?
+2. The credit. What wording would you like beside a description or an
+   address, and should each one link to its list entry?
+3. What I may show. I would show an entry's description, statutory
+   address, monument types, periods and materials beside its record at
+   openantiquity.org, let people search by type, and include the types
+   in the downloads members make of their own work. Is any part of the
+   extract not for publication?
+4. Keeping it current. The files are dated October and November 2026.
+   Could I ask for a fresh extract from time to time, or are these
+   fields likely to join the Open Data Hub layers?
+
+I'm holding the files unused until I hear. There is no hurry: the New
+Year is fine for this and for the rest of the letter.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
 ```
 
 **Draft 2, Heritage Gateway links.** Contact: heritagegateway@historicengland.org.uk.
