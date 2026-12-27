@@ -1,0 +1,420 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Pull-request previews on Fly - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="spike--pull-request-previews-on-fly"><a class="header" href="#spike--pull-request-previews-on-fly">Spike — Pull-request previews on Fly</a></h1>
+<p><strong>Status:</strong> Resolved (2026-12-06) — YES; a pull request from a branch of the repository gets a preview of the whole site on Fly at one of ten fixed addresses, with its own fork of a nightly copy of the live database, sign-in with Google and OpenStreetMap, and no token or login that can change production.</p>
+<!--
+At resolution, update Status to one of:
+  Resolved (YYYY-MM-DD) — YES; <one-line outcome>
+  Resolved (YYYY-MM-DD) — NO; <one-line outcome>
+  Resolved (YYYY-MM-DD) — PARTIAL; <one-line outcome>
+And fill in the Outcome section below. A resolved spike is never deleted
+or archived; the decision that follows from it cites it.
+-->
+<h2 id="question"><a class="header" href="#question">Question</a></h2>
+<p>Can a pull request from a maintainer get a preview of the whole site on Fly, at one of ten fixed addresses, with its own copy of the live database, and with no way for the preview to change production’s data?</p>
+<h2 id="why-this-is-in-question"><a class="header" href="#why-this-is-in-question">Why this is in question</a></h2>
+<p>The owner asked on 2026-12-05 for a pull request by a maintainer to deploy a preview of the whole site. Fly’s <a href="https://fly.io/docs/blueprints/review-apps-guide">review apps guide</a> and the <a href="https://github.com/superfly/fly-pr-review-apps">action it uses</a> don’t fit as they are:</p>
+<ul>
+<li>The action attaches only unmanaged Fly Postgres, with <code>flyctl postgres attach</code>. The site runs on Managed Postgres with PostGIS.</li>
+<li>It sets secrets with <code>flyctl secrets import</code>, which the runbook found strips a pair of quotes from around a value.</li>
+<li>Neither page says anything about sign-in. Google matches a redirect address exactly, so a preview at a new address each time can’t offer Google sign-in.</li>
+</ul>
+<p>Three things the owner settled the same day shape what has to be shown:</p>
+<ul>
+<li><strong>A preview’s database is a copy of the whole live database</strong>, taken from a daily snapshot, with nothing cut. On 2026-12-05 the live database held two accounts, one email address, 30 findings and no photos, and was 7.8 GB, of which the record index is 7.4 GB.</li>
+<li><strong>A preview can’t use production’s Managed Postgres.</strong> Its logins have one of three roles for the whole cluster (<code>fly mpg users create --help</code>), so a preview’s login could read and write the live database. Previews get a PostGIS server of their own, on a small machine.</li>
+<li><strong>Previews answer at ten fixed <code>fly.dev</code> names</strong>, <code>openantiquity-preview-01</code> to <code>-10</code>, so Google and OpenStreetMap can be given their callback addresses once. They stay off <code>openantiquity.org</code>, because the sign-in flow’s cookies aren’t locked to one host.</li>
+</ul>
+<h2 id="approach"><a class="header" href="#approach">Approach</a></h2>
+<p>Sub-questions, cheapest first.</p>
+<ul>
+<li><strong>Q1.</strong> Does PostGIS run on a plain Fly machine with a volume, at the live database’s version?</li>
+<li><strong>Q2.</strong> How long does it take to give a preview its own copy of a database the size of the live one?</li>
+<li><strong>Q3.</strong> Can a preview’s name be taken again after its app is destroyed?</li>
+<li><strong>Q4.</strong> Can the copy be refreshed from production each night, and what does that cost the live database?</li>
+<li><strong>Q5.</strong> Does a preview app deploy end to end: the release command, terrain from the read-only mirror, sign-in at its fixed address?</li>
+<li><strong>Q6.</strong> What does the GitHub workflow need to hold?</li>
+</ul>
+<h2 id="decision-matrix"><a class="header" href="#decision-matrix">Decision matrix</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Outcome</th><th>Means</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Q1 or Q2 fails</td><td>Previews can’t have a database of their own cheaply</td><td>Fall back to a second Managed Postgres cluster, or to previews with public records only</td></tr>
+<tr><td>Q4 fails</td><td>A whole copy can’t be taken nightly</td><td>Copy the record index weekly and the rest nightly, or seed previews another way</td></tr>
+<tr><td>Q5 fails on sign-in</td><td>A fixed address isn’t enough for a provider</td><td>Previews use another way to sign in</td></tr>
+<tr><td>All pass</td><td>The design holds</td><td>Write the decision and build it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<ul>
+<li>
+<p>2026-12-05, Q1: yes. A trial app, <code>openantiquity-previews-db</code>, ran the image <code>postgis/postgis:17-3.6</code> on one <code>shared-cpu-1x</code> machine with 1 GB and a 30 GB volume, in <code>lhr</code>, with no public address. It reported PostgreSQL 17.11 and PostGIS 3.6.4, the version the runbook records on the live cluster. <code>PGDATA</code> was a folder inside the volume, because the volume’s root holds <code>lost+found</code>. Its password was a Fly secret, generated without being shown.</p>
+</li>
+<li>
+<p>2026-12-05, Q3: yes, and it shouldn’t be relied on. <code>openantiquity-preview-01</code> was created, destroyed and created again at once. Between the two a name belongs to nobody, and Fly’s app names are shared by every customer. A callback address registered with a sign-in provider must never be free for someone else to take, so the ten apps stay in existence, and a pull request’s closing removes their machines and database, not the app.</p>
+</li>
+<li>
+<p>2026-12-05, Q2, copying a database: slow on a small machine, and the disk is why. A load of made-up rows grew its table at about 4 MB a second. The machine’s processor was 4% busy and 96% waiting on the disk, the loading process waited on the write-ahead log in nine samples of ten, and the volume took a steady 16 MB a second. That is Fly’s ceiling for a volume on <code>shared-cpu-1x</code> and <code>shared-cpu-2x</code> (<a href="https://docs.fly.io/volumes/overview">Volume limits</a>: 16 MiB/s, then 32 for <code>shared-cpu-4x</code> and 48 for <code>performance-1x</code>). Postgres writes a bulk load several times over. At that rate <code>CREATE DATABASE … TEMPLATE … STRATEGY FILE_COPY</code> of 7.8 GB would take about eight minutes. It wasn’t timed, because the next finding made it moot.</p>
+</li>
+<li>
+<p>2026-12-05, Q2, forking a volume: fast. <code>fly volumes fork</code> of the 30 GB volume, holding 4.6 GB, returned in 20 seconds with the new volume <code>hydrating</code>, on another host in <code>lhr</code>. A machine started on it 45 seconds after the fork began, and Postgres read its files while the volume was still hydrating. The volume was <code>created</code> within three minutes. The database took 103 seconds more to replay its log, only because the fork was taken from a database in the middle of a load: a template whose machine was stopped cleanly needs no replay. So a preview gets a Postgres machine of its own on a fork of a template volume, in about a minute, instead of a copied database on a shared server.</p>
+</li>
+<li>
+<p>2026-12-05, a fork keeps its source’s size, and a volume can’t be made smaller. The template volume’s size is what every preview’s volume costs.</p>
+</li>
+<li>
+<p>2026-12-05, forking the live cluster: possible, and too dear for ten. <code>fly mpg fork</code> makes a new Managed Postgres cluster from the live one’s data, with no nightly copy to run. <code>--plan developer</code>, Fly’s $4 plan, was refused with “plan is invalid”, so the smallest fork is a Basic cluster, the price of the live database again for each open preview.</p>
+</li>
+<li>
+<p>2026-12-05, a copy-on-write copy inside Postgres: not available. PostgreSQL 18 can clone a database’s files on a filesystem that supports it. The volume is ext4, and the machine’s kernel (6.12.119-fly) offers ext2, ext3, ext4, squashfs, erofs and fuse.</p>
+</li>
+<li>
+<p>2026-12-05: the trial’s two apps, <code>openantiquity-previews-db</code> and <code>openantiquity-preview-01</code>, were removed the same day at the owner’s asking, so nothing was left on Fly. The database app was made with these, each checked against <code>--help</code> of flyctl 0.5.8:</p>
+<pre><code class="language-sh">fly apps create openantiquity-previews-db --org openantiquity
+openssl rand -hex 24 | tr -d '\n' | fly secrets set POSTGRES_PASSWORD=- --app openantiquity-previews-db --stage
+fly volumes create pgdata --app openantiquity-previews-db --region lhr --size 30 --yes
+fly machine run postgis/postgis:17-3.6 --app openantiquity-previews-db --region lhr --name db \
+  --vm-size shared-cpu-1x --vm-memory 1024 --volume pgdata:/var/lib/postgresql/data \
+  --env PGDATA=/var/lib/postgresql/data/pgdata --restart always --detach
+fly volumes fork &lt;volume id&gt; --app openantiquity-previews-db --name &lt;name&gt; --json
+</code></pre>
+<p>The image sets itself up on its first start and then restarts, so a connection in the first seconds is refused.</p>
+</li>
+<li>
+<p>2026-12-05, the apps were made again that night for the build, with a 20 GB template volume and the image pinned by its digest: <code>openantiquity-previews-db</code>, <code>openantiquity-snapshot</code> and the ten preview apps. <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md#previews">The runbook</a> says what exists.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, the login: the copy needs no more than to read. <code>fly mpg users create &lt;cluster&gt; --username snapshot_reader --role reader</code> made a login that can read every table and write none, and <code>fly mpg attach --username snapshot_reader</code> gave it to <code>openantiquity-snapshot</code> as <code>DATABASE_URL</code>. <code>pg_dump</code> ran as that login with nothing refused.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, a dump piped into a restore: failed. <code>pg_dump | pg_restore</code> from a machine in <code>openantiquity-snapshot</code> into the template lost its connection to the live server after 8 minutes 22 seconds, with the record index a quarter sent. The restore is slower than the dump, so the live server held one connection open and waiting for the whole run. The live database was unharmed: its server had been up since 2026-11-12, and the site answered throughout. A pipe also holds a transaction open on the live database for as long as the slower side takes.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, a dump to disk and then a restore: works. <code>pg_dump -Fd -j 2 -Z zstd:3</code> to the copy machine’s own disk took 2 minutes 55 seconds and then 2 minutes 52 seconds on a <code>performance-1x</code> machine, and made 2.4 GB from the 7.8 GB database. <code>--rootfs-size 12</code> gives the machine room for it with no volume. The live server is busy for those three minutes and not after.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, what a Managed Postgres dump needs on a plain server: two extensions left out. <code>pg_stat_monitor</code> and <code>pgaudit</code> are Fly’s and don’t exist in the PostGIS image, so the dump takes <code>--exclude-extension</code> for each. With <code>--no-owner --no-privileges</code> nothing else was refused.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, the template’s machine: <code>shared-cpu-1x</code> is too slow to restore into. Fly lets a shared processor run flat out for a few minutes and then holds it to a sixteenth of a core. Four minutes into the restore <code>top</code> showed 92% of its processor time withheld, its <code>st</code> column, and the load fell from 11 MB a second to 2.5. The rest would have taken hours.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, the whole copy: nineteen minutes, with the template on <code>performance-1x</code>. The restore, <code>pg_restore -j 2</code> from the dump on disk, took 13 minutes 16 seconds and complained of nothing. <code>VACUUM (ANALYZE)</code> took 1 minute 41 seconds. All 34 tables in <code>public</code> had the same count on both sides: 1,245,743 records, 30 findings and two accounts among them. The restored database is 5.5 GB against the live one’s 7.8 GB. It was restored as <code>incoming</code> and renamed to <code>site</code>, so the last good copy stays until the new one is whole.</p>
+</li>
+<li>
+<p>2026-12-05, Q4, a template that sleeps: works, and costs pennies. An always-running template has to be either slow or dear, so its machine is stopped except while it is used. <code>openantiquity-previews-db</code> was given a private address (<code>fly ips allocate-v6 --private</code>) and the template machine a service on port 5432 with <code>autostart</code> on and <code>autostop</code> off. A connection from a machine in <code>openantiquity-snapshot</code> to <code>openantiquity-previews-db.flycast:5432</code> made Fly’s proxy start it, and it answered 13 seconds after the first try. A connection through the proxy sat idle for ten minutes and was not cut. A superuser stopped the server with <code>COPY (SELECT 1) TO PROGRAM 'pg_ctl stop -m fast --no-wait'</code>, and with the restart policy <code>on-failure</code> the machine stayed stopped. Any later connection to the <code>.flycast</code> name starts it again.</p>
+</li>
+<li>
+<p>2026-12-05, a clean fork: best taken from a stopped template, and good enough from a running one. A fork of the volume with the template stopped gave a database that started with “database system was shut down” and no recovery, 24 seconds after the fork began. A fork taken while the template ran idle, just after a checkpoint, replayed its log in under a second and was ready 22 seconds after <code>fly machine run</code>.</p>
+</li>
+<li>
+<p>2026-12-05, how a preview finds its database: by a name that stays the same. A machine started with the metadata <code>fly_process_group=preview-03</code> answers at <code>preview-03.process.openantiquity-previews-db.internal</code>, so each preview app’s <code>DATABASE_URL</code> is set once and never changes.</p>
+</li>
+<li>
+<p>2026-12-05, how one pull request alone gets a slot: Fly refuses a second machine of the same name in an app, with “unique machine name violation”. The database machine’s name is the lock, and no run has to wait for another.</p>
+</li>
+<li>
+<p>2026-12-05, Q5, a preview by hand: the site answers, and terrain waits for one grant. With a deploy token for <code>openantiquity-preview-01</code> alone, <code>fly deploy</code> built <code>main</code>, ran the release command against the forked database and started one machine in 93 seconds. <code>https://openantiquity-preview-01.fly.dev</code> then served the live site’s findings from its own database. <code>[build] dockerfile</code> in a configuration file is found from that file’s folder and wins over <code>--dockerfile</code>, so a configuration under <code>infra/fly/</code> leaves the line out and the command passes <code>--dockerfile</code> with a whole path. Terrain tiles answered 500, <code>AccessDenied</code> on <code>GetObject</code>: the previews’ storage key can’t read <code>openantiquity-elevation</code> until it is given the read-only role there, which Fly’s command line can’t do and Tigris’s console can. The release command for a preview is <code>python -m fieldclub.db</code>, the schema step alone, because <code>fieldclub-release</code> first checks the elevation mirror.</p>
+</li>
+<li>
+<p>2026-12-05, Q5, sign-in: not tried. The preview sign-in clients at Google and OpenStreetMap don’t exist yet, and only the owner can make them.</p>
+</li>
+<li>
+<p>2026-12-06, Q5, terrain: yes. The owner gave the previews’ storage key the role ReadOnly on <code>openantiquity-elevation</code> in the Tigris console. The previews for pull requests 40 and 45, on slots 01 and 04, then each answered 200 to six terrain tiles at three places, a shaded tile at zoom 14 and an elevation tile at zoom 12 for each, with the same number of bytes as the live site gave for each tile.</p>
+</li>
+<li>
+<p>2026-12-05, Q6, a token for one app: enough, and no more. A deploy token for <code>openantiquity-previews-db</code> alone listed, started, entered and destroyed machines there, and was refused by <code>openantiquity</code>, <code>openantiquity-jobs</code> and <code>openantiquity-snapshot</code> with “unauthorized”. <code>fly apps list</code> with it showed that one app.</p>
+</li>
+<li>
+<p>2026-12-05, Q6, the rest: a deploy token for <code>openantiquity-previews-db</code> alone forked the template’s volume in 15 seconds, started a machine on the fork, and destroyed a machine and then its volume with no wait between. <code>fly ssh console -C</code> with it ran <code>psql</code> inside a machine. It exits 1 when the remote command fails, whatever that command’s status.</p>
+</li>
+<li>
+<p>2026-12-05, a clean stop: <code>fly machine run</code> has no flag for how long a machine is given to stop. <code>--machine-config '{"stop_config":{"timeout":"120s","signal":"SIGINT"}}'</code> sets it, and merges with the other flags.</p>
+</li>
+<li>
+<p>2026-12-05, what a preview can reach on the private network: its own database, the other previews’ databases, and the template while it runs, all with the one password. <code>openantiquity.internal</code> resolved from inside a preview and refused a connection on the app’s port, so the live app is reached only through its public address. The live database needs a login no preview holds.</p>
+</li>
+<li>
+<p>2026-12-06, the nightly copy as built: nineteen minutes again, by <code>infra/fly/snapshot.sh</code> on a machine <code>infra/fly_snapshot.py run</code> started. One session on the live database counted its 34 tables and dumped 2.4 GB inside one exported snapshot, with two workers, in 3 minutes 10 seconds. The template woke 4 seconds after the first knock on its private address. The restore took 13 minutes 27 seconds, the count of the copy 40 seconds, and <code>VACUUM (ANALYZE)</code> 1 minute 40 seconds. Every count matched, the copy was swapped in, and the template stopped itself. <code>fly_snapshot.py age</code> then started the template, read the stamp and stopped it again in 13 seconds.</p>
+</li>
+<li>
+<p>2026-12-05, the previews script as built, by hand with tokens for one app each: a first claim took 44 seconds, a second by the same pull request 7, a deploy 68 with the build cached, and a release 6. The template and its volume were untouched each time.</p>
+</li>
+<li>
+<p>2026-12-06, the whole path: pull request 36, which added the workflow, was the first it previewed. The run claimed slot 01 by forking the template 28 seconds after the copy above had stopped it, so the fork’s database started with no recovery and held that night’s copy. It built and deployed the pull request’s head commit, and wrote the address in a comment. The preview answered at <code>https://openantiquity-preview-01.fly.dev</code> with that commit, the pull request’s number in <code>/meta</code>, <code>X-Robots-Tag: noindex</code>, and the live site’s 30 findings.</p>
+</li>
+<li>
+<p>2026-12-06, the copy as it landed: a second run, after two reviews had changed the script, took nineteen minutes again. The swap went on only once the copy’s own session was seen to hold its lock, and the stop, now sent from inside a <code>DO</code> block that first looks for another copy’s lock, stopped the template as before. Pull request 38, which added the copy, was previewed while that run was dumping: its fork was taken from the stopped template and started with no recovery.</p>
+</li>
+<li>
+<p>2026-12-06, a pull request that changes only documents: pull request 37 got no preview and no comment, and its run passed.</p>
+</li>
+<li>
+<p>2026-12-06, closing: when pull request 36 landed, its run removed the preview’s machine, the database machine and the volume in seconds, changed the comment to say so, and left ten free slots and the template.</p>
+</li>
+<li>
+<p>2026-12-06, a second run for the same pull request: kept its database. A database made by hand on pull request 39’s preview was still there after its workflow ran again, on the same machine, and the comment was edited, not written twice.</p>
+</li>
+<li>
+<p>2026-12-06, two pull requests at once: pull request 39 took slot 02 while pull request 38 held slot 01.</p>
+</li>
+<li>
+<p>2026-12-06, the daily machine: <code>fly_snapshot.py schedule</code> made <code>copy</code> in <code>openantiquity-snapshot</code> and its first copy ran at once, from 01:20 to 01:39 UTC, and stopped the template. <code>age</code> read it back.</p>
+</li>
+<li>
+<p>2026-12-06, a fork taken while a copy runs: holds a whole copy, and was on course to take hours to answer. Pull request 40 was opened during that copy. Its claim forked the template at 01:38:56, in the copy’s last minute, and the fork’s Postgres began crash recovery from the template’s last checkpoint, at 01:24:08, before the restore began. It had 110 segments of log to replay, about 1.8 GB, and replayed about 0.1 MB a second on the slot’s <code>shared-cpu-1x</code> machine. The claim gave up after its 300 seconds, the run failed, and the slot stayed held by a database that couldn’t answer. <code>release --pr 40</code> and a second run, with the template stopped, gave a clean one. So “good enough from a running one”, above, holds only for a template that is idle. A claim has to wait for the template to stop before it forks.</p>
+</li>
+<li>
+<p>2026-12-06, the morning check on GitHub: failed on its first run, for lack of <code>fly</code>. <code>template-check.yml</code> had landed without being run there. Run by hand, it ended with “No such file or directory: ‘fly’”: the action that installs flyctl gave the runner <code>flyctl</code> alone, and <code>fly_snapshot.py</code> runs <code>fly</code>. With the step that links the two, which <code>preview.yml</code> already had, it woke the template, read “copied from the live database at 2026-12-06 01:20 UTC, 0.5 hours ago”, raised no issue and left the template stopped.</p>
+</li>
+<li>
+<p>2026-12-06, the morning check on its own schedule: passed. GitHub started it at 07:50 UTC, three minutes after the 07:47 it is set for. It read “copied from the live database at 2026-12-06 01:20 UTC, 6.5 hours ago” and raised no issue. That copy was the one <code>schedule</code> had started: Fly had not yet started <code>copy</code> by itself.</p>
+</li>
+<li>
+<p>2026-12-06, a claim that waits: forks only a stopped template. With the template started by hand, a claim by the changed script said once that it was waiting, and after 40 seconds had made nothing. The template was stopped at 01:58:00 and the claim forked it within half a minute. The fork’s Postgres said “database system was shut down at 2026-12-06 01:58:01 UTC” and took connections in the same second. Pull request 42, which carried the change, got its own preview from GitHub the same way.</p>
+</li>
+<li>
+<p>2026-12-06, four previews at once: pull requests 39, 40, 41 and 42 held slots 02, 01, 03 and 04, and each answered. Closing pull request 41 freed slot 03 and left the other three.</p>
+</li>
+<li>
+<p>2026-12-06, Q5, sign-in: yes. The owner made one client at Google and one at OpenStreetMap, each with the ten callbacks, and their ids and secrets were set on the ten apps as secrets. On the preview in slot 01 the owner signed in with Google and was in their own account, with no welcome step. The owner signed in with OpenStreetMap too, and the preview made a new account, because the copy of the live database held no account of the owner’s by OpenStreetMap. Google accepted each of the ten callbacks and refused an eleventh that isn’t registered. OpenStreetMap’s other nine weren’t tried. The first values set were the id of one Google client and the secret of another, and Google’s token endpoint answered 401 <code>invalid_client</code> until the two were a pair. <code>fly secrets deploy</code> gave each suspended preview’s machine the new values with no new build.</p>
+</li>
+</ul>
+<h2 id="outcome"><a class="header" href="#outcome">Outcome</a></h2>
+<p>Yes. PostGIS runs on a plain machine at the live versions. A read-only login dumps the live database to disk in three minutes, and the template is refilled from that in sixteen more, on a machine that sleeps for the rest of the day. A fork of the stopped template’s volume gives a preview its database in about twenty seconds. A fork taken while a copy runs would need hours to answer, so a claim waits for the template to stop. A deploy token for one app is enough for each step, so GitHub holds none that reaches production. A preview draws terrain once the previews’ storage key has the read-only role on the elevation bucket, and it offers sign-in with Google and OpenStreetMap through clients that hold the ten addresses. Sign-in by OpenStreetMap was seen in one slot, and only into a new account. One thing wasn’t measured: what the template’s turned-down write-ahead logging saves on the restore.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../../docs/architecture/decisions/spikes/platform-duties-and-age.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/volunteer-agreement-accuracy.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../../docs/architecture/decisions/spikes/platform-duties-and-age.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/volunteer-agreement-accuracy.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../../highlight-abc7f01d.js"></script>
+        <script src="../../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

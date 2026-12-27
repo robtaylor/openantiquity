@@ -1,0 +1,362 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>0058 The build renders D2 diagrams itself - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="decision-0058--the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries"><a class="header" href="#decision-0058--the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries">Decision 0058 — The build renders D2 diagrams itself, and a rendered SVG is the only SVG the site carries</a></h1>
+<p><strong>Status:</strong> Proposed.</p>
+<p><strong>Current architecture:</strong> <a href="../layout-and-conventions.html#the-docs-as-a-site">Layout and conventions</a>.</p>
+<!--
+Status words and their meaning: see README.md § Status legend.
+
+This record is immutable once accepted. Only the Status line and the
+Current architecture link change. When the code moves, edit the area doc.
+When the decision changes, write a new record and archive this one:
+  uv run docs/scripts/doctool.py archive docs/architecture/decisions/NNNN-<name>.md
+
+Write the body in past tense, as the state at decision time. While this is
+Proposed, open the Context with one line on what the code does today.
+-->
+<p><strong>TL;DR.</strong> In the context of showing diagrams in the docs site, facing a builder that left every SVG out because a browser runs the script one may hold, we chose to have the builder render D2 sources itself into the source it assembles and to carry only those SVGs, each checked for script, to achieve diagrams kept as text with nothing rendered in the repository, accepting that a full build needs d2 and that an icon is a file among the docs.</p>
+<h2 id="context"><a class="header" href="#context">Context</a></h2>
+<p>Today the docs site shows no diagrams, the repository holds no D2 file, and the builder leaves every SVG out of the site.</p>
+<p><a href="0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> said in its point 10 that diagrams were to come in a later change, which would bring into this repository’s builder the step of the owner’s tortok repository that rendered D2 diagrams. The owner had asked for it on 2026-12-15: “lets also use the doc build step from tortok, as it has D2 diagram generation in, which we could make use of!”</p>
+<p>What tortok did, read on 2026-12-16:</p>
+<ul>
+<li><code>docs/scripts/render-diagrams.sh</code> rendered every <code>docs/architecture/diagrams/&lt;name&gt;.d2</code> to <code>&lt;name&gt;.svg</code> beside it, with three flags for the ELK layout. A file whose name started with <code>_</code> was a shared piece that diagrams imported. Git ignored the SVGs, and the script failed on an SVG whose source was gone.</li>
+<li>Its <code>build-book.py</code> ran that script before it assembled the site.</li>
+<li>Its <code>doctool.py</code> let a link to <code>&lt;name&gt;.svg</code> stand when <code>&lt;name&gt;.d2</code> was beside it (<code>is_rendered_diagram</code>).</li>
+<li>Its workflow installed d2 0.9.0 from the release on GitHub and checked the archive against a pinned SHA-256.</li>
+</ul>
+<p>What stood in this repository on 2026-12-16:</p>
+<ul>
+<li><code>build-book.py</code> copied the pages and raster images under <code>docs/</code> into <code>.book/src</code> and wrote nothing outside <code>.book/</code>. It left out every SVG, “because a browser runs the script one may hold”. With <code>--source</code> it built another tree’s documents as data. No workflow passed <code>--source</code>, and its tests did.</li>
+<li>Its <code>rewrite_links</code> pointed a link at GitHub when the target was in the source tree and not among the files the site carried. <code>--check</code> never asked whether a link’s target existed. <code>doctool.py lint</code> did, and failed a link to a file that wasn’t there.</li>
+<li><code>doctool.py</code> was the same, byte for byte, as the starter copy in the owner’s claude-project-discipline repository. A comment in <code>build-book.py</code> said it was kept as upstream had it. tortok’s copy differed from that one by <code>is_rendered_diagram</code> and its one use.</li>
+<li>CI’s Docs job and the <code>publish</code> job of <code>docs-site.yml</code> installed mdBook in a step both files held word for word, which a test ran against a stand-in for <code>curl</code>.</li>
+</ul>
+<p>What d2 0.9.0 did, tried that day on scratch files on a laptop:</p>
+<ul>
+<li>An <code>icon:</code> that named a file outside the diagram’s folder had that file embedded whole in the SVG, in an <code>&lt;image&gt;</code> element, with <code>--bundle=false</code> as well as without.</li>
+<li>A <code>link:</code> came out as an <code>&lt;a&gt;</code> element with the address given, a <code>javascript:</code> one included.</li>
+<li>On 2026-12-17, with <code>--bundle=false</code> and run from another folder: an <code>icon:</code> that named a file by a path relative to the diagram was found from the diagram’s folder and embedded as a <code>data:</code> address, and so was the picture of a <code>shape: image</code>. An <code>icon:</code> with an <code>https:</code> address stayed that address, in an <code>&lt;image&gt;</code> element. A <code>link:</code> with a relative address was written as given.</li>
+<li>No output held a <code>&lt;script&gt;</code> or a <code>&lt;foreignObject&gt;</code> element.</li>
+<li>Two renders of one source were the same byte for byte.</li>
+<li>Without <code>--layout=elk</code>, d2 took the ELK flags without complaint and they changed nothing.</li>
+<li>In the design’s review, with the network denied, d2 tried to fetch an <code>icon:</code> with an <code>https:</code> address at render time under the default bundling, and an import reached a <code>.d2</code> file outside the folder. mdBook 0.5.2 copied the files in its source that weren’t Markdown, an SVG and a D2 file, into the site.</li>
+</ul>
+<p>What stood between a diagram and the site, under <a href="0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a>, which was proposed:</p>
+<ul>
+<li>A pull request’s preview was built by the pull request’s own builder, which a pull request could change, and <code>main</code>’s job checked the kinds, number and sizes of the files it published and not what they held (points 1 and 5).</li>
+<li>A preview was published only for a pull request whose author, and whoever started CI’s run and that attempt, were maintainers, or once a maintainer’s go-ahead named its head (point 3). <code>main</code>’s own site was built from <code>main</code>, which only the owner could push.</li>
+<li><code>gh-pages</code> was left out of the ruleset (<a href="0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a>, point 2), so anything with write access could change the site with no build at all.</li>
+<li>A page showed a diagram as an image: mdBook 0.5.2 wrote an <code>img</code> element for one, seen in the design’s review. The SVG Integration specification has a browser run no script in an SVG shown that way, follow no link in it and load nothing from outside it. That wasn’t tried here. Opened at its own address, from a link in a page or in a new tab, an SVG was a document, and a browser ran what it held.</li>
+<li>In the review of 2026-12-17, d2 embedded an SVG file used as an icon whole, as a <code>data:</code> address, with the script it held. It embedded an icon once for each shape that used it: twelve uses of one picture of 120 KB gave an SVG of 1.9 MB. For an icon whose file was missing it wrote part of an SVG and exited 1. It wrote no <code>script</code> element and no attribute beginning <code>on</code> for anything tried, and wrote a <code>link:</code> of <code>JaVaScRiPt:</code> as given.</li>
+<li>In the review of the code, on 2026-12-18: for a diagram with <code>layers</code>, <code>scenarios</code> or <code>steps</code>, d2 wrote a folder of SVGs, one for each board, in place of the one file it was asked for, and exited 0.</li>
+</ul>
+<p>The first draft of this record refused every icon, image and link. On 2026-12-17 the owner said: “that seems like an odd restriction, any SVGs could only come from our codebase, no?” and “I believe previews can only happen after a maintainer has approved”.</p>
+<p>On 2026-12-16 GitHub’s record of the release gave <code>d2-v0.9.0-linux-amd64.tar.gz</code> as 18,020,287 bytes with the SHA-256 <code>5669ddc46b99e942cc96078f4a4e36d5e62103348f4c05179ede27802fdd87a9</code>, the one tortok pinned.</p>
+<h2 id="decision"><a class="header" href="#decision">Decision</a></h2>
+<ol>
+<li>
+<p><strong>A diagram was a <code>.d2</code> file under <code>docs/</code> whose name didn’t start with <code>_</code>.</strong> By convention it was kept in <code>docs/architecture/diagrams/</code>, as tortok’s were, and a file there whose name started with <code>_</code> was a shared piece. A page showed a diagram as an image whose target was <code>&lt;name&gt;.svg</code> beside the source, with the path the page needed from where it was. No SVG was committed. A <code>.d2</code> file outside <code>docs/</code> wasn’t rendered, so a link to its SVG passed the linter and failed a full build as a link to nothing.</p>
+</li>
+<li>
+<p><strong><code>doctool.py lint</code> was to let a link to <code>&lt;name&gt;.svg</code> stand</strong> when <code>&lt;name&gt;.d2</code> was beside it and the name didn’t start with <code>_</code>, with tortok’s <code>is_rendered_diagram</code>. This copy of <code>doctool.py</code> would then differ from upstream’s by that function, as tortok’s did, until upstream took it. <code>build-book.py --check</code> needed no change. Neither needed d2.</p>
+</li>
+<li>
+<p><strong>The builder was to render.</strong> When the source’s <code>docs/</code> held a diagram, it was to copy into a temporary folder outside <code>.book/src</code>, laid out as under <code>docs/</code>, every <code>.d2</code> file there, shared pieces included, and every image file there: one of the raster kinds the site carried, or an <code>.svg</code>. Each was read with the guards a page was read with, and one over the size a carried file might be failed the build whether or not a diagram used it. The copied images went nowhere else, so the site still carried no SVG from the repository. The builder was to run <code>d2</code> on the copies once for each diagram, with <code>--layout=elk</code>, tortok’s three ELK flags and <code>--bundle=false</code>, an environment of <code>PATH</code> and <code>HOME</code> alone, and 60 seconds for each diagram. d2 wrote each SVG into a second temporary folder, apart from the copies, so a render never met an SVG copied from the source. The builder wrote the SVGs into <code>.book/src</code>, each as <code>&lt;name&gt;.svg</code> where the pages expected it, only once every diagram had rendered and passed the check in point 5, so nothing of a render that failed was kept. A diagram was one board: one with <code>layers</code>, <code>scenarios</code> or <code>steps</code>, for which d2 wrote a folder of SVGs, failed the build, as did any render that ended well and left no SVG. It rendered once the folders a build cleared had been cleared, and before the pages were written. d2 was found on the <code>PATH</code> and run by its full path. A diagram that didn’t compile failed the build and named the diagram by its path in the source, and so did a missing d2 when there was a diagram to render. An icon whose file wasn’t among the copies failed the same way: one that was missing, or one named by a relative path that left <code>docs/</code>. d2 still embedded a file named by an absolute path from wherever it was on the machine. A tree with no diagram needed no d2, and nothing was copied for one.</p>
+</li>
+<li>
+<p><strong>Each diagram’s <code>&lt;name&gt;.svg</code> was added to the paths the site held before the pages’ links were rewritten</strong>, so a link to one stayed a relative link whatever lay beside the source. It wasn’t added to the files copied from the source, where there was none. The kinds of file the site carried still left out <code>.svg</code>, so an SVG an author committed was never copied into the site.</p>
+</li>
+<li>
+<p><strong>The builder was to check each SVG d2 wrote, before writing it into <code>.book/src</code>.</strong> It read each one with Python’s <code>html.parser</code>, as it read the built pages, and compared the names of elements and attributes in lower case, as that parser gave them. It failed the build for an SVG:</p>
+<ul>
+<li>over the size a carried file might be, or not UTF-8;</li>
+<li>with a <code>script</code> element, whatever prefix its name carried;</li>
+<li>with an attribute whose name began <code>on</code>;</li>
+<li>with an <code>href</code> or <code>xlink:href</code> that began <code>javascript:</code> once its entities were decoded, its white space and control characters removed and its letters lowercased;</li>
+<li>with an <code>image</code> element whose <code>href</code> or <code>xlink:href</code> wasn’t a <code>data:</code> address.</li>
+</ul>
+<p>A diagram therefore took an icon or an image from a file under <code>docs/</code>, which d2 embedded, and any link but a <code>javascript:</code> one. An icon named by a web address failed the build, with a message that said to keep it as a file: d2 was told to fetch nothing and left the address as it was, and a browser would never have loaded it into a page’s image.</p>
+</li>
+<li>
+<p><strong>d2 0.9.0 was to be installed in CI’s Docs job and in <code>publish</code></strong>, in a step of its own beside mdBook’s and of the same shape, held word for word in both files and run in a test against a stand-in for <code>curl</code>, with the SHA-256 above. The tests that rendered a diagram were to run in the Docs job, which failed them when d2 was missing, and to skip on a machine without it.</p>
+</li>
+<li>
+<p><strong>A pull request’s diagrams were rendered by its own builder in CI’s Docs job</strong>, as its pages were under <a href="0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a>, so d2 read a pull request’s files only in a job that couldn’t write. <code>publish</code> rendered <code>main</code>’s.</p>
+</li>
+</ol>
+<h2 id="alternatives-considered"><a class="header" href="#alternatives-considered">Alternatives considered</a></h2>
+<ul>
+<li><strong>tortok’s <code>render-diagrams.sh</code> unchanged</strong> — rejected because here it needed a rule for git to ignore the SVGs, <code>.svg</code> among the kinds of file the site carried with an exception for one beside a <code>.d2</code>, and a second language under test. It rendered its own checkout’s folder whatever <code>--source</code> named, and ran d2 on the source files past the guards the builder read a page with.</li>
+<li><strong>An image whose target was the <code>.d2</code> source, which the builder turned into the rendered SVG</strong> — rejected because it left tortok’s convention for a page, and the builder would have had to tell an image from a link. It would have needed no change to <code>doctool.py</code>, and the link would have held on GitHub.</li>
+<li><strong>Committing the rendered SVGs</strong> — rejected because a committed SVG went stale when its source changed, and the builder’s rule against carrying an SVG from the repository would have had to go.</li>
+<li><strong>Carrying what d2 wrote unchecked</strong> — rejected because d2 wrote a <code>javascript:</code> address when a source asked, the SVG was served at its own address on the origin the docs site and every preview shared, and a check for script cost an author nothing.</li>
+<li><strong>Refusing every icon, image and link</strong>, as this record’s first draft did — rejected on the owner’s word of 2026-12-17. A diagram reached the site from <code>main</code>, from a pull request whose author, and whoever started CI’s run and that attempt, were maintainers, or on a maintainer’s go-ahead that named its head, and anything with write access could change <code>gh-pages</code> without one. The ban guarded nothing those left open.</li>
+<li><strong>Letting d2 fetch an icon from a web address and embed it</strong> — rejected because every build would then have asked another site for it, and two builds of one source could have differed.</li>
+<li><strong>Running d2 on the source tree in place</strong> — rejected because the builder’s contract was that nothing was followed out of the source, and a <code>.d2</code> there could have been a link to somewhere else.</li>
+<li><strong>Diagrams written in a page as fenced code, rendered by a preprocessor</strong> — rejected because mdBook’s preprocessors were off on purpose, and this needed one of the builder’s own.</li>
+<li><strong>Leaving diagrams out</strong> — rejected because the owner asked for them.</li>
+</ul>
+<h2 id="consequences"><a class="header" href="#consequences">Consequences</a></h2>
+<ul>
+<li>A diagram was text in the repository, reviewed as a diff, and the site showed it rendered. A pull request’s preview showed its diagrams.</li>
+<li>Once the docs held a diagram, a full build needed d2 on the machine. The linter and <code>--check</code> didn’t.</li>
+<li>On GitHub, a page showed a broken image where a diagram was, as tortok’s pages did. The image’s text had to say what the diagram showed, and the prose had to stand without it.</li>
+<li><code>doctool.py</code> here differed from upstream’s by one function.</li>
+<li>A diagram took icons and images from files among the docs, and links. A link in a diagram wasn’t followed from a page, which showed the diagram as an image, and was followed only when the SVG was opened by itself. The builder left a link’s address as the author wrote it, so a link to a page of the site had to name the page as the site held it.</li>
+<li>A diagram was one board. One with <code>layers</code>, <code>scenarios</code> or <code>steps</code> failed the build.</li>
+<li>d2 embedded an icon whole, once for each shape that used it, so a diagram with many icons or large ones passed the size a carried file might be and failed the build.</li>
+<li>An SVG among the docs that a diagram used as an icon was carried inside the rendered one as a <code>data:</code> image, any script in it included. A browser showed such an image and ran nothing in it, under the same specification, which wasn’t tried here either.</li>
+<li>An icon had to be a file under <code>docs/</code>, named by a path relative to its diagram. The project’s own mark, kept with the frontend, had to be copied there before a diagram could show it.</li>
+<li>The Docs job and <code>publish</code> each downloaded 18 MB more.</li>
+<li>Rendering gave the same bytes each time, so a push that left the docs as they were still published nothing.</li>
+<li>The checks in point 5 read the SVG with Python’s parser of HTML, which wasn’t a parser of SVG. They were a guard on what d2 0.9.0 was seen to write, and what else d2 could be made to write wasn’t known. They were no barrier for a preview, which a pull request’s own builder built: what kept a harmful diagram off the site was that a maintainer had pushed it or had given a go-ahead to the head that held it. In the review’s trials three ordinary diagrams, with containers, a Markdown label, a table, a sequence and a class from a shared piece, passed them.</li>
+<li>d2 opened any <code>.d2</code> file an import named, and embedded any file an icon named, by an absolute path or one with <code>..</code>, wherever it was on the machine, so the copies bounded what the builder read and not what d2 did. In <code>publish</code> it ran on <code>main</code>’s diagrams in a job whose checkout kept a token that could push <code>gh-pages</code>, which rested on <code>main</code>’s diagrams being <code>main</code>’s.</li>
+</ul>
+<h2 id="walk-back-options"><a class="header" href="#walk-back-options">Walk-back options</a></h2>
+<ul>
+<li><strong>If upstream’s <code>doctool.py</code> took <code>is_rendered_diagram</code></strong> — take upstream’s copy again, and the comment in <code>build-book.py</code> can say again that it is upstream’s copy.</li>
+<li><strong>If a link in a diagram had to work from a page</strong> — have the builder show a diagram in an element that lets a browser follow its links, in a new decision that said what else that element let a diagram do.</li>
+<li><strong>If icons from a web address were wanted</strong> — fetch each once into the repository, by hand or by a script, so a build still fetched nothing.</li>
+<li><strong>If the checks refused what d2 wrote for an ordinary diagram</strong> — read what it wrote, and narrow the check to it.</li>
+<li><strong>If d2’s release or its archive’s layout changed</strong> — move the pin and the step’s member path together, checking the SHA-256 against GitHub’s record of the release.</li>
+<li><strong>If rendering in the builder proved the wrong place</strong> — tortok’s script was the other way, with the changes the first alternative lists.</li>
+</ul>
+<h2 id="links"><a class="header" href="#links">Links</a></h2>
+<ul>
+<li><a href="0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> — point 10, which this decision carried out, and the rule that the site carried no SVG from the repository.</li>
+<li><a href="0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a> — a pull request’s docs were built by its own builder in CI’s Docs job.</li>
+<li><a href="../../plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html">Publish the docs site</a> — WS5.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../docs/architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../docs/architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../docs/architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../docs/architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../highlight-abc7f01d.js"></script>
+        <script src="../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

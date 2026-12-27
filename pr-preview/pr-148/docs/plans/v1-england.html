@@ -1,0 +1,434 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>v1 England - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--v1-england-from-lidar-to-corroborated-findings"><a class="header" href="#plan--v1-england-from-lidar-to-corroborated-findings">Plan — v1 England: from LIDAR to corroborated findings</a></h1>
+<p><strong>Status:</strong> Active. WS0 to WS7 and WS9 are shipped. WS8, the deployment, is in progress: the site has been live on Fly.io since 2026-11-12, and the Google project is still to be taken down.</p>
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>A deployed OpenAntiquity covering England. People explore 1 m LIDAR in archaeological visualisations, mark findings, check each other’s findings up the confidence ladder, and link them to England’s open heritage records. This plan implements Decisions 0001 to 0009.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>The research pass of 2026-11-10 is complete. Its evidence is in the spikes under <code>architecture/decisions/spikes/</code> and the source catalogue under <code>sources/</code>.</li>
+<li>Decisions 0001 to 0009 are written. Each stays Proposed until its code is built and checked.</li>
+<li>The build contract, <code>docs/ARCHITECTURE.md</code>, described the tables, API and confidence rules to build. The area docs under <code>architecture/</code> replaced it on 2026-11-30.</li>
+</ul>
+<h2 id="where-things-stand-2026-12-18"><a class="header" href="#where-things-stand-2026-12-18">Where things stand (2026-12-18)</a></h2>
+<ul>
+<li>WS0 and WS1 are shipped in the first commits on <code>main</code>.</li>
+<li>The whole backend is on <code>main</code>: terrain, sign-in, findings with the confidence engine, the record index with its connectors, the collaboration and moderation routes, and the scheduled jobs. Its suite stood at 5,793 tests on 2026-11-12. Each track was built in its own worktree, reviewed adversarially, fixed, and rebased onto <code>main</code>, and the places where tracks meet were reviewed twice more.</li>
+<li>The whole interface is on <code>main</code>: joining, Explore, marking, a finding’s page with its two-step second look, mentions and timeline, help wanted, records, search, layers and the terrain tools, investigations, scan a square, activity, notifications and live updates, profiles, reporting, moderation, the guide and the draft notices. Its suites stood at 1,277 unit tests, 268 browser tests against stand-in answers and 34 against a real backend on 2026-11-12.</li>
+<li>The development database holds about 1.45 million records from 31 sources, a gazetteer of 273,525 place names, and the nation and county boundaries.</li>
+<li>Decisions 0010 to 0024 were written during the build, each from a review finding, a seam between tracks or an owner’s choice. WS9 checked every decision against the code on 2026-11-30: 36 are Accepted and seven are Accepted (partial), each with its gap in an area doc.</li>
+<li>The security and privacy review of the finished code ran on 2026-11-12, and its fixes are on <code>main</code> (WS9). The area docs were written from the code on 2026-11-30, one for each area, and replaced the build contract.</li>
+<li>The project was renamed from Field Club to OpenAntiquity on 2026-11-11, and <code>openantiquity.org</code> was registered (Decision 0017). The internal identifier is still <code>fieldclub</code>.</li>
+<li>The site has been live on Fly.io since 2026-11-12, at openantiquity.org and open to anyone (WS8). The web app answers there with its database. The elevation and the national overview are in their Tigris bucket: 5,877 converted tiles, 126.4 GB. Sign-in with Google and with OpenStreetMap is on, and the providers that aren’t registered are in <code>owner-actions.md</code>, WS3. Left of WS8: taking down the Google Cloud project <code>fieldclub-uk</code>. The service first ran there on 2026-11-11, held back from the public. Nothing records the project being taken down, and an image built from <code>main</code> can no longer run there.</li>
+<li>Defra supplied England’s 2022 composite DTM in bulk on the day it was asked, ticket DSP3-11967. See <code>owner-actions.md</code> and <code>../sources/lidar-england-bulk-supply.md</code>. Eleven tiles around Avebury and Stonehenge are in the local mirror folder for development.</li>
+</ul>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws0--foundation"><a class="header" href="#ws0--foundation">WS0 — Foundation</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-10 in the first commits on <code>main</code>.</p>
+<p>The backend core and the frontend shell that every later workstream builds on.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Backend package with settings, database schema, models for every table, sessions, the activity service, the ingest runner and the test fixtures.</li>
+<li>Frontend shell with the design system, the map module, layer control, compare, 3D and permalinks.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Backend and frontend check suites pass after two independent reviews and a fix pass each.</li>
+</ul>
+<h3 id="ws1--rename-and-contract-sync"><a class="header" href="#ws1--rename-and-contract-sync">WS1 — Rename and contract sync</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-10 in the first commits on <code>main</code>.</p>
+<p>One audited rename from the working name to <code>fieldclub</code> across directories, imports, settings, cookie and header names, database names, Docker volumes and docs. Then the foundation code is brought into line with the contract changes made after it was built: the age band and terms acceptance, three sensitivity levels with a stored public position, and photo approval.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>No trace of the working name left anywhere in the repo, with both check suites passing.</li>
+<li>The foundation’s models, vocabularies and services match the build contract as it then stood, with tests.</li>
+<li>Every dependency the later workstreams need is installed, so parallel work doesn’t contend for the lock file.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Both check suites pass and a search for the old name finds nothing.</li>
+<li>The first commit is made.</li>
+</ul>
+<h3 id="ws2--terrain"><a class="header" href="#ws2--terrain">WS2 — Terrain</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11. The exit criteria are met: the synthetic-terrain and seam tests pass, Avebury’s bank and ditch are clear with no seams in every view in the running app, and a cached tile is served from the cache alone. The whole-country copy into a bucket was made on 2026-11-12 (WS8). One thing remains and is deferred: the 351 km² gap over the North York Moors, which needs Defra’s post-2022 tiles.</p>
+<p>England’s elevation behind one interface, the visualisations, and the tile endpoints. See Decision 0049 and <code>sources/lidar.md</code>.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>An elevation reader over a mirror of cloud-optimised files, in a local folder or a bucket, that fetches a missing source tile from Defra’s bulk supply on first use and converts it.</li>
+<li>numpy implementations of hillshade, multi-direction hillshade, slope, local relief, sky-view factor, openness and the combined blend, with the published presets.</li>
+<li>Rendered tiles, Terrarium elevation tiles, the height profile endpoint, and a coverage layer with capture year.</li>
+<li>A command that mirrors named 5 km tiles or all of England, reading in windows and resuming after a dropped connection.</li>
+<li>A national overview for zooms below 13, built from the 8 m copies inside our own mirrored tiles. Defra’s national 10 m composite can’t be downloaded: its server cuts every response at about 1.08 GB and ignores range requests.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Tests on synthetic terrain show each visualisation responds to a known mound and ditch as expected, and adjacent tiles match at their shared edge to within one grey level.</li>
+<li>A screenshot of Avebury in the combined blend shows the henge bank and ditch clearly and has no visible tile seams.</li>
+<li>A cached tile is served without calling the publisher.</li>
+</ul>
+<h3 id="ws3--accounts"><a class="header" href="#ws3--accounts">WS3 — Accounts</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11. Each provider flow passes against a mocked provider, and <code>frontend/e2e-full/findings.spec.ts</code> marks a finding signed out, signs in through the development sign-in and finds the draft saved once. Provider credentials are an owner action (<code>owner-actions.md</code>, WS3). The owner signed in on the live site with OpenStreetMap on 2026-11-12 and with Google on 2026-11-27 (WS8), and no other provider is registered.</p>
+<p>Provider sign-in, the emailed link, the welcome sheet and account deletion. See Decisions 0002 and 0009.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A server-side sign-in flow for Google, Apple, Microsoft, Facebook and OpenStreetMap, each enabled by its settings, plus the emailed one-time link.</li>
+<li>The welcome sheet: handle, age band and contributor terms.</li>
+<li>Browser drafts for signed-out work, the sign-in sheet, and saving the drafts after sign-in.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each provider flow passes tests against a mocked provider, including a forged state, a replayed code and an unverified email.</li>
+<li>An end-to-end test marks a finding signed out, signs in through the development login, and finds the draft saved.</li>
+</ul>
+<h3 id="ws4--findings-and-confidence"><a class="header" href="#ws4--findings-and-confidence">WS4 — Findings and confidence</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11. The engine has its boundary, invariant and adversarial tests, <code>frontend/e2e-full/finding.spec.ts</code> takes a finding from spotted to corroborated with three accounts, and <code>backend/tests/test_routes.py</code> fails for any route that carries a position without a leak test.</p>
+<p>The core loop. See Decisions 0003, 0005 and 0008.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Findings, observations, evidence, votes, comments and follows, with the confidence engine recomputing on every change.</li>
+<li>The three sensitivity levels, enforced in one place and tested for every viewer type.</li>
+<li>The blind second-look queue, the help-wanted list, reputation events, and exports.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The confidence function has a test for every tier and state boundary, and a set of cases built to break it.</li>
+<li>An end-to-end test takes a finding from spotted to corroborated with three accounts and shows each tier change to its finder.</li>
+<li>No route returns an exact location to a viewer who shouldn’t have it. A test tries every route.</li>
+</ul>
+<h3 id="ws5--records"><a class="header" href="#ws5--records">WS5 — Records</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11 for the sources that are records. Thirty-one sources hold records, with counts equal to the research’s wherever a source is stored whole, and three more fill the gazetteer and the boundaries. Sources that turned out not to be records have no connector and are listed in <a href="../architecture/ingest.html">Ingest, the refresh and jobs</a>: access land, the landscape characterisation grid, the woodland opportunity map, Defra’s survey indexes and the monument-type thesaurus. Wikidata is stored as a cross-walk and kept off the map (Decision 0011).</p>
+<p>England’s open records, stored, searchable and linked. See Decision 0007 and <code>sources/records-england.md</code>.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A connector for each England source cleared for storage, run against the live source, with a recorded fixture for tests.</li>
+<li>Record search, nearby records, record pages, vector tiles, and suggested records for a finding.</li>
+<li>Live queries from the browser for the sources that may not be stored, and deep links for the rest.</li>
+<li>The place-name gazetteer and the nation and county lookup.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The development database holds every cleared England source, with counts within 2% of the counts the research recorded.</li>
+<li>A finding marked on Silbury Hill is offered its scheduled monument record as the first suggestion.</li>
+</ul>
+<h3 id="ws6--collaboration"><a class="header" href="#ws6--collaboration">WS6 — Collaboration</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11 on the server: investigations, mentions and the channel scan, field follow-ups as evidence, the activity feed, notifications, the event stream, scan a square, reports, moderation and photo approval. A mention notifies the finder and the helpers once, and hidden content is gone from every read route for everyone but its owner and moderators. The screens for these are part of WS7.</p>
+<p>Investigations, mentions, follow-ups, activity and moderation. See Decision 0009.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Investigations with items, members and exports, with private ones limited to one member.</li>
+<li>Mentions with fetched titles and thumbnails, and the job that scans listed channels for links back to findings.</li>
+<li>Field follow-ups as dated evidence, the activity feed, notifications, the event stream, scan-a-square coverage, reports and the moderation queue, and photo uploads held for approval.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A mention added to a finding notifies its finder and everyone who helped.</li>
+<li>A reported comment can be hidden by a moderator and disappears for other viewers at once.</li>
+</ul>
+<h3 id="ws7--interface"><a class="header" href="#ws7--interface">WS7 — Interface</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-11. Every screen in the deliverables is on <code>main</code> with end-to-end tests at both widths, and the three exit journeys run against a real backend in <code>frontend/e2e-full/</code>. Wave f3 followed on 2026-11-29 and adopted what the API had gained after the screens were built. The interface takes the sensitivity levels’ words, the link vocabulary, the next steps’ labels, the licence address and the ladder’s numbers from <code>/meta</code>. The moderators’ member lookup asks the server what may be done to a person. Terrain refusals are read by their code, and help wanted uses the server’s counts and filter for each strand. The wave also made one pass over the whole interface for duplicated code. What the interface still holds because no route gives it is listed, as a small backend track, in <a href="interface-leftovers.html">the interface leftovers plan</a>.</p>
+<p>Findings track (<code>f1/findings</code>), as of 2026-11-11: built are marking a finding, Explore’s list of the findings in view, a finding’s page with its second look, evidence, discussion and the finder’s controls, the blind second-look queue at <code>/review</code>, and help wanted at <code>/help</code>. Its full-stack tests take a finding from spotted to corroborated with three accounts (<code>e2e-full/finding.spec.ts</code>), and have a second account, starting signed out, answer a finding through the queue and see the reveal (<code>e2e-full/review.spec.ts</code>).</p>
+<p>Every screen over the map. See <code>UI.md</code>.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The mark-a-finding flow, the finding panel with its meter and next steps, evidence and record linking.</li>
+<li>Second look, scan a square, help wanted, record pages, investigations, profiles, activity and notifications, mentions and follow-ups, moderation.</li>
+<li>The map layers from <code>sources/map-layers.md</code>, the guide with paired examples of real and false features, and the legal notices.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each flow has an end-to-end test at desktop and phone width.</li>
+<li>Screenshots of each screen have been looked at against <code>UI.md</code>.</li>
+</ul>
+<h3 id="ws8--deployment"><a class="header" href="#ws8--deployment">WS8 — Deployment</a></h3>
+<p><strong>Status:</strong> In progress. The site has been live on Fly.io, at openantiquity.org and open to anyone, since 2026-11-12. Three of the four exit criteria are met. Left: taking the Google project down. The sign-in providers that aren’t registered are the owner’s to register (<code>owner-actions.md</code>, WS3).</p>
+<p>On Google Cloud: the owner gave standing permission for the deployment on 2026-11-11, and steps 1 to 7 of the Google runbook (now <code>git show 28488dd:infra/README.md</code>) were carried out that day in the project <code>fieldclub-uk</code>. Billing is linked, the database login and the six required secrets have values, the schema job created the 28 tables, and the image built from the renamed code runs as the service and the jobs. The service is held back from the public with <code>service_public = false</code>: an anonymous request gets 403, and the owner’s gets the API and the interface. The elevation copy (step 8) was started at 19:23 on 2026-11-11 and finished at 01:58 UTC the next morning, with all 5,877 tiles, 126.4 GB, under <code>gs://fieldclub-uk-elevation/england/mirror/</code>. The domains are registered and their DNS is managed from <code>infra/dns.toml</code>; nothing points at the service yet. The exit criterion of that deployment, <code>terraform plan</code> succeeding against the named project with nothing applied without the owner’s go-ahead, was met for the first stage that day. A plan shows the volumes of two jobs changing order on every run, which changes nothing and goes with the Terraform.</p>
+<p>The move: later on 2026-11-11 the owner chose Fly.io, with Managed Postgres and Tigris, and no Terraform (Decision 0018, after the spike <code>hosting-on-fly-io</code>). The application now speaks only S3 and reads Fly’s database address and visitor header, so an image built from main can no longer run on the Google deployment, which keeps the image it has. The deployment for Fly is written and tested offline: <code>fly.toml</code> for the web app, <code>infra/fly/jobs.toml</code> and <code>infra/fly_jobs.py</code> for the jobs app, <code>infra/fly-secrets.sh</code>, the tile cache’s expiry rule, the redirects from the other names, <code>deploy.yml</code> deploying with a token, and the runbook in <code>infra/README.md</code>. On 2026-11-12 the security fixes were joined to it: <code>fly.toml</code> carries the per-address stream limit the application now insists on, and the hourly machine deletes expired sessions and old sign-in links. What is in flight, and one choice that waits on the owner, are in <a href="../handoffs/hosting-on-fly-handoff.html">the hosting handoff</a>.</p>
+<p>On Fly, on 2026-11-12: the apps <code>openantiquity</code> and <code>openantiquity-jobs</code> were made, with no machines yet, and the bucket <code>openantiquity-elevation</code>. The mirror was copied into it from Google’s bucket by rclone on a Fly machine in 12.5 minutes, and checked against Google’s by size and MD5: 5,877 tiles, 126.4 GB, no differences. The temporary Google key the copy used was deleted afterwards. The owner chose a weekly look at the bill and fixed limits in place of an automatic check of spend (Decision 0025). The spike’s cluster, apps and bucket were deleted the same day.</p>
+<p>The owner then weighed Managed Postgres against a Postgres on a machine of our own and kept Managed Postgres, as Decision 0018 has it. Steps 2 to 7 and step 9 of the runbook followed that day. The cluster <code>openantiquity</code>, PostgreSQL 17 with PostGIS 3.6.4, is attached to both apps. The bucket <code>openantiquity-cache</code> has its 180-day rule. The web app holds its session key and the jobs app Defra’s login. The web app was deployed from commit <code>85ad12a</code>: three machines on a private address, the schema’s 30 tables, health checks passing. The jobs app’s image is of commit <code>2399ceb</code>, and its <code>sources</code> job wrote the two LIDAR rows. <code>fieldclub-terrain info</code> on a jobs machine counted 5,877 of 5,877 tiles in the mirror, and the national overview was built from them in 13 minutes, 3.08 GB. The owner then finished step 3 in Tigris’s dashboard: the bucket <code>openantiquity-photos</code> and the keys’ roles. A probe from each app’s machines found the web app’s key as intended, and the jobs app’s key able to read the cache and the photos, which the owner then removed.</p>
+<p>With the elevation readable, no terrain tile drew: GDAL had the Tigris endpoint on one thread only, and tiles are drawn on others. The fix went out the same day in commit <code>e7c0794</code>, with a check of the mirror that every deploy now runs first (Decision 0027). Tiles over Avebury then drew from the 1 m mirror, the overview and the height data. Step 10 followed: <code>he-nhle-scheduled-monuments</code> loaded 20,006 records in 19 seconds, and the hourly machine <code>due</code> exists with its 10 GB volume and ran once. Its first refresh of every bulk source is the 03:00 UTC run of 2026-11-13.</p>
+<p>The same evening the owner had the domains pointed at Fly (step 11). <code>openantiquity.org</code> answers over https, and <code>www</code>, the <code>.com</code>, the <code>.co.uk</code> and their <code>www</code> names answer 308 to it, each with its certificate. Anyone can now look at the map. OpenStreetMap and Google sign-in were switched on later that evening, once the owner had registered each application, so anyone with an account at either can join. The owner signed in with OpenStreetMap and saved a finding, which found a fault in saving a draft made before signing in, fixed the same day. The name is now written OpenAntiquity everywhere. Apple, Microsoft, Facebook and the emailed link are not configured. The repository is public on GitHub under the AGPL version 3 (Decision 0026).</p>
+<p>The first nightly refresh, on 2026-11-13, loaded every bulk source but two, whose runs of over an hour lost the connection holding their lock, fixed in <code>7175a31</code>. From 2026-11-21 to 2026-11-24 the refresh failed: the largest source’s weekly file, 4.73 GB, was written beside its old copy on the hourly machine’s 10 GB volume, the disk filled, and the partial file left no room for any other source. The owner chose a fix in code on 2026-11-24 (Decision 0043). A download now removes the copy it replaces before it fetches, and the hourly machine runs that since the same evening. The refresh of 2026-11-25 completed on it, 13 sources refreshed and none failed, and the volume went from 9,437 MB used to 5,237 with nothing deleted by hand. The same day the deploy workflow gained a last step that asks <code>/healthz</code>, so a deploy no longer leaves the first visitor waiting for a machine to start.</p>
+<p>On 2026-11-27 the owner signed in with Google the whole way, and had the deploy workflow given its token (step 12). The workflow deployed the web app twice that day, and every step passed. The same day, at the owner’s asking, the refresh began to write down each of its runs, the site to report how it is going, and a scheduled workflow to raise a GitHub issue when it is behind (Decision 0044). Tried that evening, the workflow opened an issue while no refresh had been written down and closed it once one had. The hourly machine was moved to that release a day late, on 2026-11-28, so the first scheduled check raised a false alarm, issue 23.</p>
+<p>The refresh of 2026-11-29 was the first to be written down, and that morning’s scheduled check closed the issue. The owner had asked for the sources to be refreshed less often once the check was seen working, and chose a week for all of them, where thirteen had been fetched every night. That went out the same morning in <code>a3f5eed</code>, to the web app and the hourly machine, together with wave f3 of the interface (WS7). The refresh job still runs every night and is written down whether or not a source is due.</p>
+<p>Left, as of 2026-12-18: taking the Google project down with <code>infra/terraform</code>, which is still in the repository. That is WS8’s one open exit criterion. Apple, Microsoft, Facebook and the emailed link aren’t registered, with Google and OpenStreetMap on. Registering them is the owner’s (<code>owner-actions.md</code>, WS3), and no exit criterion of WS8 waits for it. The site was opened on 2026-11-12, when the domains were pointed at it.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A container image, run as Fly Machines in London: the web app, and a jobs app that alone holds Defra’s login and runs only images its owner built, or since Decision 0052 images built by a deploy the owner started.</li>
+<li>Fly’s configuration files and small tested scripts for the apps, the jobs, the secrets and the bucket rules, and a CI workflow that deploys by hand from main.</li>
+<li>England’s converted elevation in a Tigris bucket, copied from Google Cloud Storage once.</li>
+<li>The runbook, with sizing, cost and the manual spend check Fly’s missing billing alert needs.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The web app answers <code>/healthz</code> on openantiquity.org, and the other names redirect to it. Met on 2026-11-12, and checked again on 2026-12-18.</li>
+<li>The mirror in Tigris holds all 5,877 tiles and the national overview is built from it. Met on 2026-11-12.</li>
+<li>CI runs both check suites and the docs lint on every push. Met: CI runs them on every push to <code>main</code>, and on a pull request unless it changes documents alone (<a href="../architecture/decisions/0053-a-change-to-documents-alone-skips-the-slow-suites-and-the-tests-that-read-documents-run-with-the-docs.html">Decision 0053</a>).</li>
+<li>The Google project is taken down, with nothing of the application left running there. Open: nothing records it being taken down, and <code>infra/terraform</code> is still in the repository.</li>
+</ul>
+<h3 id="ws9--verification"><a class="header" href="#ws9--verification">WS9 — Verification</a></h3>
+<p><strong>Status:</strong> Shipped 2026-11-30. What the check turned up is in <a href="interface-leftovers.html">the interface leftovers plan</a>.</p>
+<p>The security and privacy review ran on 2026-11-12 over the whole of <code>main</code>: sign-in and sessions, what each viewer may see, hostile input, the browser, and the platform. Its findings were fixed in one worktree, the fixes were reviewed twice by agents told to break them, and a last pass closed what those found. It produced Decisions 0019 to 0024. Each decision records the limits it accepts. One finding was a fault in GEOS that let a single request end the API process, reported upstream as <a href="https://github.com/libgeos/geos/issues/1604">libgeos/geos#1604</a> and guarded against here whatever GEOS is installed. The review’s hosting findings went to WS8.</p>
+<p>The area docs were written on 2026-11-30: seventeen new ones under <a href="../architecture/README.html"><code>architecture/</code></a>, and <code>findings.md</code> extended. Each was written from the code by one author, who took the build contract’s sentences as claims to check and not as text. A second reader then checked each doc’s tables, numbers and names against the code, and the build contract’s lines for anything lost, and the author applied what held. <code>docs/ARCHITECTURE.md</code> was removed in the same change, and every comment, area doc and live plan that cited it now cites the area doc that holds the rule. Decision records keep their wording.</p>
+<p>Every decision record was checked against the code point by point on the same day. Thirty-six were Accepted. Seven were Accepted (partial): 0001, 0003, 0006, 0007, 0018, 0027 and 0039. Each one’s gap was a row under Implementation status in its area doc, and <a href="interface-leftovers.html">the interface leftovers plan</a> listed them with the other places where the code was found to differ from a decision or from what a page says. Decisions 0048 and 0049 superseded 0001 and 0006 on 2026-12-17.</p>
+<p>The whole loop ran on a clean database on 2026-11-30. One real source was ingested into a new database, 47 registered battlefields from Historic England. The API served the record, its tile and the refresh report, and three accounts took a finding marked beside the record from Spotted to Seen by others to Corroborated, with both steps in the feed. A server with no elevation supply refused the terrain tile and said why, as <a href="../architecture/terrain.html">Terrain</a> describes. The browser journeys in <code>frontend/e2e-full/</code> make the same loop through the interface on a clean database in CI on every push to <code>main</code> and every pull request, and passed on the commit that landed this.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>An end-to-end run of the whole loop on a clean database.</li>
+<li>A security review of the finished code.</li>
+<li>Area docs under <code>architecture/</code> for every area, each written from the code and checked against it, with anything unbuilt under Implementation status. They replace the build contract.</li>
+<li>Every decision carries its forward-link, and each status is set from what the code does.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Every decision is Accepted, or Accepted (partial) with its gaps listed in an area doc.</li>
+<li><code>doctool.py lint</code> reports no errors and no forward-link warnings.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Someone can open the deployed site, explore England’s LIDAR, sign in, save a finding and see it climb the ladder with help from two other accounts.</li>
+<li><input disabled="" type="checkbox"> Every England source cleared for storage is indexed, with its licence and attribution shown.</li>
+<li><input disabled="" type="checkbox" checked=""> Both check suites and the docs lint pass in CI. Seen again on 2026-12-18, on <code>main</code> at <code>153ad5f</code>.</li>
+<li><input disabled="" type="checkbox"> All workstreams are shipped or explicitly deferred to a successor plan.</li>
+</ul>
+<p>Deferred to a successor plan: LIDAR and records for Wales, Scotland and Northern Ireland, the surface-model comparison layer, calibration against known monuments, and automatic feature suggestions.</p>
+<p>Also deferred, at the owner’s word on 2026-11-29, until another nation’s elevation is being copied into the mirror: two terrain screens that the live site can’t show today. One draws coverage squares that aren’t in the mirror yet differently from those that are (<code>GET /terrain/coverage</code> gives <code>mirrored</code> for each tile). The other is a notice that the far-out view is older than the copy (<code>/meta</code> gives <code>terrain.mirrored_tiles</code> and <code>terrain.overview.covers_mirror</code>). On the live site every tile is mirrored and the web app never fetches elevation (Decision 0027), so neither would appear.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><code>../architecture/decisions/README.md</code> for Decisions 0001 to 0009.</li>
+<li><a href="../architecture/README.html"><code>../architecture/README.md</code></a> for the area docs, which replaced the build contract on 2026-11-30.</li>
+<li><code>../DESIGN.md</code> and <code>../UI.md</code> for what the product does and how it looks.</li>
+<li><code>owner-actions.md</code> for the letters and accounts only the owner can provide.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/say-more-about-a-heritage-record.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/archive/decisions-to-write.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/say-more-about-a-heritage-record.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/archive/decisions-to-write.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

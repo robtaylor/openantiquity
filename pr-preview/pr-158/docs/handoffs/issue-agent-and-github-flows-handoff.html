@@ -1,0 +1,379 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The issue agent and the GitHub flows - OpenAntiquity (pull request 158)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-0c3fad18.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 158)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="handoff--the-issue-agent-and-the-github-flows-the-flow-to-change-before-it-runs-again-and-what-waits-on-the-owner"><a class="header" href="#handoff--the-issue-agent-and-the-github-flows-the-flow-to-change-before-it-runs-again-and-what-waits-on-the-owner">Handoff — The issue agent and the GitHub flows (the flow to change before it runs again, and what waits on the owner)</a></h1>
+<p><strong>Created:</strong> 2026-12-18
+<strong>Updated:</strong> 2026-12-27
+<strong>Working tree:</strong> clean
+<strong>Branch:</strong> main</p>
+<!--
+Reminder: a handoff is ephemeral. At resolution, every load-bearing piece
+below migrates into a docs/architecture/ (area doc, decision, spike) or
+docs/plans/ home, and this file is then `git rm`'d in the same commit as the migration.
+
+See docs/handoff-discipline.md for the migration table.
+-->
+<h2 id="goal--next-up"><a class="header" href="#goal--next-up">Goal &amp; next-up</a></h2>
+<p><strong>Goal of this session:</strong> The thread began on 2026-12-06 with the owner’s request that an agent look at the repository’s bugs and enhancements. By 2026-12-18 it had built the issue agent, the machine account its pull requests come from, the <code>/preview</code> go-ahead, the docs site with its previews and diagrams, and the rule that a plan is kept true as work lands. The last day switched on the problem report’s email route, moved the site’s contact address, landed the machine account’s plan and Decision 0059, and cleared the agent’s old work so the flow could be run from the start. Fix runs on issues 88 and 27 then opened pull requests 115 and 116. Neither had been simplified or reviewed, and the one for issue 27, an enhancement, had no plan agreed first. The owner had both closed, to change the flow before it runs again.</p>
+<p><strong>Next session should pick up:</strong> three plan pull requests wait for the owner’s word, and nothing is to be built before it.</p>
+<ul>
+<li>Pull request 157: <a href="../plans/issue-agent.html">the issue agent’s plan</a>, WS9, a look at a bug that runs the code in the fix run’s sandbox and pushes nothing, with Decision 0068 proposed. The owner asked for it on 2026-12-22. Once it is approved and landed, WS9’s eleven steps are a code pull request.</li>
+<li>Pull request 155: the plan for the list entries’ words Historic England sent, with Decision 0067 proposed. Its four questions for the owner are at the end of the plan, and Draft 1b in <a href="../plans/owner-actions.html">the owner’s list</a>, WS6, is the owner’s to send. The owner said on 2026-12-22 that it would be looked at later.</li>
+<li>Pull request 148: three plans’ statuses and a proposed WS6 for the coarse terrain.</li>
+</ul>
+<p>The other thing that waits is a fix run with the two-hour session and the web fetcher, which the owner starts by adding <code>agent:fix</code> to an issue. Issue 30 is the candidate. It is WS6’s step 4 and the evidence for Decisions 0062, 0064 and 0066, all still Proposed.</p>
+<p><strong>Verification command:</strong></p>
+<pre><code class="language-sh">git status --short                           # Expect: nothing
+gh run list --workflow ci.yml --branch main --limit 1   # Expect: success
+gh pr list --state open                      # Expect: 157, 155, 148, and the machine account's 130 and 129
+gh api user --jq .login                      # Expect: robtaylor, before any push or gh write
+grep -c '^\*\*Status:\*\* Proposed' docs/architecture/decisions/006[246]-*.md   # Expect: 1 each
+uv run docs/scripts/doctool.py lint          # Expect: 0 error(s), 0 warning(s)
+</code></pre>
+<h2 id="done-this-session"><a class="header" href="#done-this-session">Done this session</a></h2>
+<p>From 2026-12-19 to 2026-12-22. Each is on <code>main</code> unless it says otherwise, and the plans say how far each got.</p>
+<ul>
+<li>The issue agent’s WS5, WS6 steps 1 to 3, WS7 and WS8: the session’s tools and skills, the web fetcher, a landed plan starting its build with a rebase, and the two-hour session with its record of time.</li>
+<li>The scripted trial was dropped from WS6 on the owner’s word, as <code>aca4923</code>.</li>
+<li>A test of a hostile note’s render time failed on <code>main</code> twice. It now times its own thread’s processor time against half a second, as pull request 154.</li>
+<li>The map opens in 3D, as pull request 147, and the coarse terrain’s first two workstreams are live.</li>
+<li>Historic England sent two archives on 2026-12-22 with no terms. They were surveyed by a streaming read, and the counts are in <a href="../sources/records-england.html">the sources page</a> on pull request 155. Nothing from them is stored.</li>
+</ul>
+<h2 id="open-follow-ups-priority-ordered"><a class="header" href="#open-follow-ups-priority-ordered">Open follow-ups (priority-ordered)</a></h2>
+<h3 id="1-after-the-owners-word-on-the-plan-pull-requests"><a class="header" href="#1-after-the-owners-word-on-the-plan-pull-requests">1. After the owner’s word on the plan pull requests</a></h3>
+<ul>
+<li><strong>157 approved:</strong> land it, then build WS9 as one code pull request, tests first. The plan’s “Still to settle” has three questions to put to the owner before the code.</li>
+<li><strong>155 approved:</strong> land it. WS2 to WS4 are built only if the owner says yes to the plan’s question 2, against a made-up fixture. Nothing is loaded before the terms are recorded.</li>
+<li><strong>148 approved:</strong> land it.</li>
+<li><strong>A fix run on issue 30:</strong> when the owner adds the label, read the run’s record for the session’s length, the time in tools and the hosts fetched. Then set Decisions 0062, 0064 and 0066 from what was seen.</li>
+<li>The machine account’s pull requests 129 and 130 need the owner’s approving review. Read an agent’s diff in full before running any of it on the laptop.</li>
+</ul>
+<h3 id="2-answers-the-owner-owes-the-owner"><a class="header" href="#2-answers-the-owner-owes-the-owner">2. Answers the owner owes (the owner)</a></h3>
+<p>New since 2026-12-18:</p>
+<ul>
+<li>The three points in pull request 147’s body, and whether the map should open flat on a slow device or a phone.</li>
+<li>WS8’s two choices, 400 turns and the command word, and the step limits of 141 and 224 minutes.</li>
+<li>The fix run is billed to an API key from a Console workspace, not the owner’s plan. The owner thought otherwise on 2026-12-19 and hasn’t answered the evidence.</li>
+<li>The fetcher’s step-3 choices, and those in pull requests 123 and 125. Whether the fetcher’s count of bytes should include the TLS bytes.</li>
+<li><a href="../plans/faster-backend-tests-in-ci.html">The plan for faster backend tests in CI’s</a> WS3 and WS4: the session recommends dropping both and closing the plan.</li>
+<li><code>claude-project-discipline</code>’s pull requests 3 and 4.</li>
+<li>Whether Decisions 0060 and 0061 should have waited for the owner’s word.</li>
+<li>Historic England drafts 2 and 3, unsent.</li>
+<li>Sharper aerial imagery: the satellite layer is Sentinel-2 at 10 metres because it is the only imagery with terms that allow it. Measuring the Environment Agency’s aerial photography against where members look was offered on 2026-12-27 and not asked for.</li>
+</ul>
+<p>Carried:</p>
+<ul>
+<li>Whether anyone but the owner has an account on the live site. <a href="../plans/owner-actions.html">The owner’s list</a>, WS16, says what has to be settled before anyone else has one. The answer also decides whether a deploy still needs no asking.</li>
+<li>Whether Decisions 0057 and 0058 are accepted.</li>
+<li>The three choices in <a href="../plans/interface-leftovers.html">the interface leftovers</a>.</li>
+<li>Whether the <code>check</code> step’s search for the key counts for the exit criterion on a leaked credential in the issue agent’s plan, WS4, or the agent is to be told to write a test that looks for the real one.</li>
+<li>Their word for the two checks of the gates that need an act as the machine account, and for the repository’s debug setting, which a look run with debug logging needs for one run.</li>
+<li>Whether the worktrees <code>docs-site</code> and <code>mdbook-in-ci</code>, both superseded and unmerged, and the local branch <code>notes-joins</code>, which failed its review, can go. <code>docs-site</code> holds two untracked files.</li>
+<li>The keepers’ second looks, in <a href="../plans/lines-phase-2.html">lines phase 2</a>.</li>
+<li>Whether to delete the previews’ 45 older runs, which stay until 2027-01-09, and the trial runs.</li>
+<li>Claude Code’s <code>cleanupPeriodDays</code> setting was to be looked at before about 2026-12-24. That date passed without it.</li>
+<li>Tokens expire on 2027-03-05, the previews’, and 2027-03-15, the machine account’s and the jobs app’s.</li>
+</ul>
+<h3 id="3-not-built-days-each-plan-first"><a class="header" href="#3-not-built-days-each-plan-first">3. Not built (days each, plan first)</a></h3>
+<ul>
+<li>WS9 of <a href="../plans/issue-agent.html">the issue agent’s plan</a>, once approved. WS6’s step 5, the reading look’s own web tools, may be dropped by it.</li>
+<li>The coarse terrain’s WS3 to WS5, the notice’s wording, and asking how the change from coarse to sharp reads.</li>
+<li>A fix run started from a comment on a pull request, so that a reporter and the agent can go back and forth there. The owner noted on 2026-12-20 that adding <code>agent:look</code> again for each answer may weigh on maintainers.</li>
+<li>An unfinished run starting its own continuation.</li>
+<li>The record of the machine account itself and of who counts as a maintainer: <a href="../plans/ai-written-work-under-a-machine-account.html">the machine account’s plan</a>, WS5.</li>
+<li>Smaller: a shared base for the loopback servers in the tests, a module for the session’s log, a watch on Smokescreen’s releases, and rows for the Archaeology Data Service in <code>docs/sources/</code>.</li>
+</ul>
+<h3 id="4-lint-checks-for-plan-drift-a-day"><a class="header" href="#4-lint-checks-for-plan-drift-a-day">4. Lint checks for plan drift (a day)</a></h3>
+<p><code>doctool.py lint</code> could check that a plan’s “Where things stand” heading isn’t dated before an entry under it, and that a plan whose boxes are all ticked isn’t still Active. Offered on 2026-12-18 and not started. It is code, here and in <code>claude-project-discipline</code>.</p>
+<h2 id="critical-context"><a class="header" href="#critical-context">Critical context</a></h2>
+<ul>
+<li>
+<p>A second push to <code>main</code> cancels the CI run in progress on <code>main</code>. Wait for it to finish before pushing <code>main</code> again.</p>
+</li>
+<li>
+<p>CI’s first job runs every suite when its own checkout times out. That happened on 2026-12-18 on pull request 113, a change to documents alone, and it isn’t a fault in the change.</p>
+</li>
+<li>
+<p>That the <code>help@openantiquity.org</code> forward delivers is the owner’s word. No session has sent mail through it.</p>
+</li>
+<li>
+<p>The heads of the first two deleted branches are still in this laptop’s git store: <code>2e2c4f2</code>, which was pull request 89’s, and <code>ed07f50</code>, which was <code>claude/old-issue-27</code>. The refs <code>origin/claude/issue-88</code> and <code>origin/claude/issue-27</code> name them until a <code>git fetch --prune</code>.</p>
+</li>
+<li>
+<p>The rule that a change is simplified before it is committed was in the owner’s private instructions alone until 2026-12-18. The owner had thought the repository’s <code>CLAUDE.md</code> held it, and found that day that the rules they had in mind are in another of their projects. The rules proposed here are that project’s, in its own words at the owner’s asking: <code>/simplify</code> before a commit, <code>/code-review</code> before a PR, and a plan PR before a code PR. On 2026-12-19 the owner had it added to, in words that can go into that project’s rule too: a change that touches no code needs neither skill, a small feature’s plan may be one entry in its area doc, a plan’s author and reviewers ask whether the design is the simplest that meets the need, an approved plan lands before its code PR opens, and “the source directories” stands for <code>src/</code>. The owner asked the first of <code>/code-review</code>. The session wrote it to cover <code>/simplify</code> too, and the owner read that and approved it. The owner means to merge both projects’ process, and this project’s agent flow, into <code>claude-project-discipline</code>.</p>
+</li>
+<li>
+<p>The spike that is WS5’s first step found that a session with both skills and their sub-agents sends nothing the key proxy doesn’t already pass. Its code is on the branch <code>trial/fix-run-skills</code>, which is kept on purpose and never merged. A push to that branch runs its trial on GitHub’s runner again. Since 2026-12-19 the branch sits on step 2’s commit and takes its flags from it, so rebase it onto each later step before pushing.</p>
+</li>
+<li>
+<p>The fix run’s design is the third of 2026-12-18. The first made the review a second session, and the second a reviewer of the project’s own on Opus with the code stacked on its plan. Independent reviews found that telling whether an issue has a plan by searching for its number fails, and that a plan run that ran out of time could push code. Decision 0061 has what was chosen and why.</p>
+</li>
+<li>
+<p>The owner on 2026-12-18, of a pull request that recorded the closing of pull request 89: “I don’t think we need to record this about 89 in our architecture decisions”. The session read that as a call for less record. It cut the change to the three plan lines the closing had made false, and landed those. The owner hasn’t said whether that was what they meant.</p>
+</li>
+<li>
+<p>A plan lands on <code>main</code> before the work it orders. The machine account’s plan sat on a draft pull request for eight days while its work landed, and that confused the owner.</p>
+</li>
+<li>
+<p>The two Historic England archives are in the owner’s Downloads folder. They are untrusted and unlicensed: read them only by streaming from the zip with <code>python3 -I</code>, never extract them, and store, load or commit nothing from them. Each file’s header names a member of Historic England’s staff, which stays out of anything pushed. The survey’s scripts were in a scratch folder that is gone, and its counts are in the sources page.</p>
+</li>
+<li>
+<p>Decisions 0067 and 0068 are on two branches, numbered apart on purpose, so neither needs <code>doctool.py renumber</code> whichever lands first.</p>
+</li>
+<li>
+<p>In this Mac’s zsh a loop variable named <code>path</code> is the search path. Naming one that way broke every later command in the same call on 2026-12-27.</p>
+</li>
+<li>
+<p>A reading look can’t run code. Until WS9 is built, <code>agent:fix</code> is the only run that executes anything.</p>
+</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="hosting-on-fly-handoff.html"><code>hosting-on-fly-handoff.md</code></a> — the hosting thread’s handoff, which is separate</li>
+<li><a href="../plans/issue-agent.html"><code>issue-agent.md</code></a> — the agent’s workstreams and open exit criteria</li>
+<li><a href="../plans/ai-written-work-under-a-machine-account.html"><code>ai-written-work-under-a-machine-account.md</code></a> — the machine account</li>
+<li><a href="../plans/pull-request-previews.html"><code>pull-request-previews.md</code></a> — the go-ahead, as WS8</li>
+<li><a href="../plans/report-a-problem.html"><code>report-a-problem.md</code></a> — the email route, live since 2026-12-18</li>
+<li><a href="../plans/owner-actions.html"><code>owner-actions.md</code></a> — everything that is the owner’s</li>
+<li><a href="../architecture/decisions/0059-the-issue-agent-runs-in-github-actions-on-a-maintainer-s-label-and-only-main-s-workflows-read-a-secret.html">Decision 0059</a> — what was chosen for the agent, and why</li>
+<li><a href="https://github.com/robtaylor/openantiquity/blob/65bfc9d540cd03e42272661e3bbd126e695e4360/infra/README.md"><code>infra/README.md</code></a>, “What can only be checked on the real platform” — what has been seen on GitHub and what hasn’t</li>
+</ul>
+<h2 id="migration-note"><a class="header" href="#migration-note">Migration note</a></h2>
+<ul>
+<li>Follow-up 1: WS5’s progress goes into the issue agent’s plan as it lands, and what each run shows goes into the three plans the follow-up names.</li>
+<li>Follow-up 2: each answer goes to the plan that asks for it. An accepted decision gets its status line.</li>
+<li>Follow-ups 3 and 4: each is a workstream of a plan already, or becomes one when it is started.</li>
+<li>Critical context: the two lines on CI go to <a href="../architecture/testing.html">Testing</a> or the runbook if they aren’t there. The rest lapses once the runs are recorded.</li>
+<li>Then <code>git rm docs/handoffs/issue-agent-and-github-flows-handoff.md</code> in the migration commit.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/handoffs/hosting-on-fly-handoff.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../CLAUDE.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/handoffs/hosting-on-fly-handoff.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../CLAUDE.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

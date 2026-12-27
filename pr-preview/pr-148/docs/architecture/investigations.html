@@ -1,0 +1,470 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Investigations and scanning - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="investigations-and-scanning"><a class="header" href="#investigations-and-scanning">Investigations and scanning</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>An investigation is a shared notebook tied to the map: findings, records, saved map views, height profiles, references and notes, in an order its editors choose, with a title, a summary, Markdown notes and an area. “Scan a square” hands a member a 1 km grid square few people have looked over, takes their result for it, and counts how many people have scanned each square for the scan coverage overlay. The backend’s code is <code>services/investigations.py</code>, <code>services/investigation_exports.py</code>, <code>services/notes_markdown.py</code> and <code>services/squares.py</code>, with their routers in <code>api/</code> and schemas in <code>schemas/</code>. The interface’s is <code>frontend/src/features/investigations/</code> and <code>frontend/src/features/scan/</code>. The tables and their columns are in <a href="data-model.html">Data model</a>. What an investigation’s text, areas, views and profiles show of a protected finding nearby is decided by the position guard in <a href="sensitivity.html">Sensitivity</a>. A finding’s own downloads are in <a href="evidence-and-discussion.html">Evidence and discussion</a>, and the events and notifications these features record are in <a href="activity.html">Activity</a>.</p>
+<h2 id="investigations"><a class="header" href="#investigations">Investigations</a></h2>
+<h3 id="visibility-and-roles"><a class="header" href="#visibility-and-roles">Visibility and roles</a></h3>
+<p>An investigation is <code>private</code>, <code>unlisted</code> or <code>public</code>. Its owner always holds an <code>owner</code> row in <code>investigation_members</code>, written by <code>create_investigation</code>. Other people are <code>editor</code> or <code>viewer</code>, which the interface calls “Reader”.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Visibility</th><th>Read</th><th>Edit and add items</th><th>Members, visibility, delete</th></tr>
+</thead>
+<tbody>
+<tr><td><code>public</code></td><td>anyone</td><td>owner, editor</td><td>owner</td></tr>
+<tr><td><code>unlisted</code></td><td>anyone with the link</td><td>owner, editor</td><td>owner</td></tr>
+<tr><td><code>private</code></td><td>the owner</td><td>the owner</td><td>the owner</td></tr>
+</tbody>
+</table>
+</div>
+<p>A private investigation has exactly one member, its owner (<a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a>, point 5). Inviting someone needs it public or unlisted first, and one with other members or invitations waiting can’t be made private: either is 409 <code>private_investigation_has_one_member</code>. The service checks the rule (<code>add_member</code>, <code>set_visibility</code>), and two triggers in <code>models/extras.sql</code>, <code>investigation_members_private_check</code> and <code>investigations_private_check</code>, refuse the same write for anything that skips the service, with a database <code>check_violation</code> whose message starts with that code. <code>check_members</code> asserts the rule for one investigation.</p>
+<p><code>load(db, public_id, viewer, need, lock=)</code> finds an investigation and the viewer’s role. Anyone the rules don’t let read it gets 404 <code>investigation_not_found</code>, so an id says nothing about a private one. A banned or deleted account counts as signed out. Needing to edit without being owner or editor is 403 <code>investigation_forbidden</code>, and needing to own it is 403 <code>investigation_owner_only</code>. Every change takes the investigation’s row lock first, so membership, visibility and the order of items change one request at a time.</p>
+<p>A moderator can hide an investigation (<a href="moderation.html">Moderation</a>). A hidden one is read only by its members and moderators. The public list keeps it only for its owner and moderators (<code>findings.shown_clause</code>), and the <code>invited</code> list leaves it out for anyone but a moderator. Its <code>hidden</code> flag is <code>true</code> in what those readers are sent.</p>
+<p>When an account is deleted, <code>forget_account</code> deletes the private investigations it owns, hands each shared one to its longest-standing accepted editor, leaves a shared one with no editor readable with nobody to manage it, and removes the account’s memberships and invitations elsewhere (<a href="accounts.html">Accounts</a>).</p>
+<h3 id="routes"><a class="header" href="#routes">Routes</a></h3>
+<p>Every investigation response is private to its reader (<code>Cache-Control</code> private and <code>Vary: Cookie</code>, from <code>api.deps.private</code>). Writes need a contributor: signed in and through the welcome step (<a href="accounts.html">Accounts</a>). Leaving or declining, <code>DELETE .../members/{handle}</code>, needs only a session.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Who</th><th>Answer, and refusals</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /investigations</code> <code>scope</code>, <code>bbox</code>, <code>limit</code>, <code>cursor</code></td><td>anyone for <code>public</code>; a session for <code>mine</code> and <code>invited</code>; a moderator for <code>unlisted</code></td><td>A page of <code>InvestigationSummary</code>, most recently changed first. 401 <code>unauthorised</code> without a session for the others; 403 <code>investigation_moderator_only</code></td></tr>
+<tr><td><code>POST /investigations</code></td><td>a contributor</td><td>201 <code>InvestigationDetail</code>. Private unless <code>visibility</code> says otherwise</td></tr>
+<tr><td><code>GET /investigations/{public_id}</code></td><td>anyone who may read it</td><td><code>InvestigationDetail</code></td></tr>
+<tr><td><code>PATCH /investigations/{public_id}</code></td><td>owner or editor; <code>visibility</code> the owner’s alone</td><td><code>InvestigationDetail</code>. 422 <code>invalid_investigation</code> for a null <code>title</code> or <code>visibility</code>; 403 <code>investigation_owner_only</code> for an editor’s change of visibility; 409 <code>private_investigation_has_one_member</code></td></tr>
+<tr><td><code>DELETE /investigations/{public_id}</code></td><td>owner</td><td>204. Items, members and the investigation’s events go with it</td></tr>
+<tr><td><code>GET /investigations/{public_id}/items</code></td><td>anyone who may read it</td><td>A page of <code>InvestigationItemOut</code> in order</td></tr>
+<tr><td><code>POST /investigations/{public_id}/items</code></td><td>owner or editor</td><td>201 with the item, added at the end. 422 <code>invalid_item</code>, 409 <code>too_many_items</code>, 404 <code>finding_not_found</code> for a finding the adder can’t see, 409 <code>finding_withdrawn</code>, 404 <code>record_not_found</code></td></tr>
+<tr><td><code>PATCH /investigations/{public_id}/items/{id}</code></td><td>owner or editor</td><td>The item. 404 <code>item_not_found</code>, 422 <code>invalid_item</code>, 409 <code>item_unavailable</code></td></tr>
+<tr><td><code>POST /investigations/{public_id}/items/{id}/move</code> <code>{after}</code></td><td>owner or editor</td><td>The item, now straight after <code>after</code>, or first when it is null. 404 <code>item_not_found</code></td></tr>
+<tr><td><code>DELETE /investigations/{public_id}/items/{id}</code></td><td>owner or editor</td><td>204</td></tr>
+<tr><td><code>GET /investigations/{public_id}/members</code></td><td>anyone who may read it</td><td>The owner first, then everyone else in the order they were invited, invitations included with <code>pending: true</code></td></tr>
+<tr><td><code>PUT /investigations/{public_id}/members/{handle}</code> <code>{role}</code></td><td>owner</td><td>201 for a new invitation, 200 for a changed role. 404 <code>user_not_found</code>, 409 <code>owner_is_always_a_member</code>, 409 <code>too_many_members</code>, 409 <code>private_investigation_has_one_member</code></td></tr>
+<tr><td><code>POST /investigations/{public_id}/invitation</code></td><td>the person invited</td><td><code>InvestigationDetail</code> with their new role. 404 <code>invitation_not_found</code></td></tr>
+<tr><td><code>DELETE /investigations/{public_id}/members/{handle}</code></td><td>owner for anyone else; anyone for themselves</td><td>204. 404 <code>member_not_found</code> to the owner; 403 <code>investigation_owner_only</code> to anyone else for any handle not their own; 409 <code>owner_is_always_a_member</code></td></tr>
+<tr><td><code>GET /investigations/{public_id}/export?format=geojson|csv|html</code></td><td>anyone who may read it</td><td>The download, described under <a href="#exports">Exports</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The rate limits are per caller over an hour: <code>investigations_create</code> 30, <code>investigations_edit</code> 600, shared by every change above, and <code>investigations_export</code> 60.</p>
+<p><code>InvestigationSummary</code> holds <code>public_id</code>, <code>title</code>, <code>summary</code>, <code>visibility</code>, <code>owner</code>, <code>area</code>, <code>item_count</code>, <code>created_at</code>, <code>updated_at</code> and <code>hidden</code>. <code>InvestigationDetail</code> adds <code>notes</code>, <code>member_count</code>, <code>my_role</code> and <code>invited_as</code>. <code>member_count</code> counts accepted members, <code>my_role</code> is null for someone who isn’t a member, and <code>invited_as</code> is the role an invitation waiting for the reader offers.</p>
+<h3 id="the-lists"><a class="header" href="#the-lists">The lists</a></h3>
+<p><code>list_investigations</code> pages on <code>updated_at</code> and id, newest first.</p>
+<ul>
+<li><code>public</code> lists public investigations, with hidden ones only for their owner and moderators.</li>
+<li><code>mine</code> lists every one the reader has accepted, whatever its visibility.</li>
+<li><code>invited</code> lists the ones whose invitation the reader hasn’t answered.</li>
+<li><code>unlisted</code> lists every unlisted one, for moderators (Decision 0009, point 5).</li>
+</ul>
+<p><code>bbox</code> matches the investigation’s area as the reader is shown it. An area near a finding the reader sees only as a square is matched by <code>area_squares</code>, the whole 1 km squares its bounding box on the grid covers (<code>sensitivity.square_cover</code>, <a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023</a>, <a href="sensitivity.html">Sensitivity</a>).</p>
+<h3 id="the-area"><a class="header" href="#the-area">The area</a></h3>
+<p>An area is a GeoJSON <code>Polygon</code> or <code>MultiPolygon</code> of at most 2,000 points counting every ring (<code>AREA_MAX_POINTS</code>), inside the British Isles. It is stored with <code>area_squares</code> beside it, and the two are always set and cleared together. Sending <code>area: null</code> takes it off.</p>
+<h3 id="members-and-invitations"><a class="header" href="#members-and-invitations">Members and invitations</a></h3>
+<p>Nobody becomes a member without saying yes. The owner invites a contributor by handle, which writes their row with <code>accepted_at</code> null and sends them an <code>investigation_invitation</code> notification naming only the owner and the investigation, with no free text (<a href="activity.html">Activity</a>, Decision 0009, point 4). Until they accept they have no role, the investigation isn’t in their <code>mine</code> list, and they decline by leaving. A handle that is unknown, banned, deleted or not through the welcome step is 404 <code>user_not_found</code> (<code>find_user</code>). Inviting someone already in the list changes the role they have or were offered. An investigation holds at most 50 members, the owner and invitations counted (<code>MAX_MEMBERS</code>).</p>
+<h3 id="items"><a class="header" href="#items">Items</a></h3>
+<p>An investigation holds at most 500 items (<code>MAX_ITEMS</code>). Each has a kind, an optional title and note, the member who added it, and a place in the order.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Kind</th><th>Holds</th><th>Required</th></tr>
+</thead>
+<tbody>
+<tr><td><code>finding</code></td><td>A finding, by public id</td><td>The finding, which the adder can see, or 404 <code>finding_not_found</code>, and which isn’t withdrawn</td></tr>
+<tr><td><code>record</code></td><td>A record of the index, by id</td><td>The record, or 404 <code>record_not_found</code></td></tr>
+<tr><td><code>view</code></td><td>A saved map view: <code>centre</code> and the finding view’s fields (<code>layer</code>, <code>zoom</code>, <code>bearing</code>, <code>pitch</code>, <code>sun_azimuth</code>, <code>sun_altitude</code>, <code>exaggeration</code>), with <code>compare_layer</code></td><td>The view</td></tr>
+<tr><td><code>profile</code></td><td>A height profile’s line, 2 to 200 points (<code>PROFILE_MAX_POINTS</code>), and <code>samples</code>, 2 to 1,000, default 200</td><td>The line</td></tr>
+<tr><td><code>reference</code></td><td><code>url</code>, an http or https address of at most 2,000 characters, and <code>citation</code></td><td>A title</td></tr>
+<tr><td><code>note</code></td><td>The note alone</td><td>The note</td></tr>
+</tbody>
+</table>
+</div>
+<p>A view, profile or reference keeps its content in <code>investigation_items.data</code>. A change to an item takes only its own kind of content, or 422 <code>invalid_item</code>, and what it points at never changes. Adding a finding writes <code>investigation_held_findings</code> too, which keeps every finding an investigation has held after the item is taken out.</p>
+<p><code>move_item</code> puts an item straight after another, or first, and renumbers every place from 0. The places carry a deferred unique constraint on investigation and position.</p>
+<p><code>item_views</code> resolves each item for the reader. An item whose target can’t be shown comes back with <code>unavailable</code> set and no <code>finding</code> or <code>record</code>. A finding item’s own <code>title</code> and <code>note</code> still come, with every position in them removed (<code>investigations.item_text</code>). The printable report prints the title and not the note, and the notebook’s page shows neither:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>unavailable</code></th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td><code>hidden</code></td><td>A moderator hid the finding and the reader may not see hidden findings</td></tr>
+<tr><td><code>withdrawn</code></td><td>The finder withdrew the finding</td></tr>
+<tr><td><code>gone</code></td><td>The record has left the index or its source is turned off (<code>records_by_id</code>). A deleted finding takes its items with it</td></tr>
+<tr><td><code>near_protected</code></td><td>A saved view or a height profile near a finding the reader sees only as its square, held back by the position guard</td></tr>
+</tbody>
+</table>
+</div>
+<p>A finding item’s title and note can’t be changed while its finding isn’t shown to the editor: 409 <code>item_unavailable</code>. Everything written and drawn in an investigation, from its title to each reference’s link, goes through the reader’s <code>sensitivity.PositionGuard</code> (<code>investigations.position_guards</code>), whose rules are in <a href="sensitivity.html">Sensitivity</a>.</p>
+<h3 id="text-limits"><a class="header" href="#text-limits">Text limits</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Most characters</th><th>Constant in <code>schemas/investigations.py</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Title</td><td>120</td><td><code>TITLE_MAX</code></td></tr>
+<tr><td>Summary</td><td>1,000</td><td><code>SUMMARY_MAX</code></td></tr>
+<tr><td>Notes</td><td>50,000</td><td><code>NOTES_MAX</code></td></tr>
+<tr><td>An item’s title</td><td>200</td><td><code>ITEM_TITLE_MAX</code></td></tr>
+<tr><td>An item’s note</td><td>10,000</td><td><code>ITEM_NOTE_MAX</code></td></tr>
+<tr><td>A reference’s citation</td><td>1,000</td><td><code>CITATION_MAX</code></td></tr>
+<tr><td>A reference’s address</td><td>2,000</td><td><code>URL_MAX</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="exports"><a class="header" href="#exports">Exports</a></h2>
+<p><code>GET /investigations/{public_id}/export</code> serves the investigation in the notebook’s order, built by <code>investigation_exports.gather</code> for the reader. Each file is named <code>openantiquity-investigation-&lt;public_id&gt;</code> and sent with <code>X-Content-Type-Options: nosniff</code>. GeoJSON is the default.</p>
+<p>Positions follow the download rule: a protected finding is carried at its 1 km square unless the reader is its finder or trusted (<a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005</a>, <a href="sensitivity.html">Sensitivity</a>). Each finding’s row is made by <code>services.exports</code>, as a finding’s own download is (<a href="evidence-and-discussion.html">Evidence and discussion</a>). The rest goes through the position guard built with <code>download=True</code>, so a view or profile near a finding carried at its square is left without its place, and a finding item’s text is read as a reader who doesn’t download that finding exactly would read it. Every record carries its source’s licence and attribution, and everything members wrote is under the contribution licence (<a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004</a>, points 4 and 5).</p>
+<ul>
+<li><strong>GeoJSON</strong> is sent as <code>application/geo+json</code>, an attachment. It is a <code>FeatureCollection</code> with the investigation as the foreign member <code>investigation</code>: <code>public_id</code>, <code>title</code>, <code>summary</code>, <code>notes</code>, <code>url</code>, <code>owner</code>, <code>exported_at</code>, <code>licence</code> and <code>licence_note</code>. Each available item is a feature with <code>item_id</code>, <code>item_kind</code>, <code>item_position</code>, <code>item_title</code>, <code>item_note</code> and <code>item_added_by</code>. A finding is its download feature, a record its record feature, a view a point with the view’s settings, and a profile a <code>LineString</code> with <code>samples</code>. A note and a reference have no geometry. A withheld view or profile has no geometry and says why in <code>withheld</code>. Hidden, withdrawn and gone items are left out. A record’s <code>date</code>, in the GeoJSON and the spreadsheet, is the day in Britain of its source’s last change or, failing that, of its copying here (<code>british_day</code>), the rule the interface follows (<a href="interface.html">Interface</a>).</li>
+<li><strong>CSV</strong> is sent as <code>text/csv</code>, an attachment. It has one row per available finding and record, with the findings export’s columns and then <code>attribution</code>, <code>source</code>, <code>item_kind</code> and <code>item_note</code> (<code>CSV_COLUMNS</code>). A record’s grid reference has 4 digits when its precision is 1,000 m or coarser (<code>records.SQUARE_PRECISION_M</code>), and 8 otherwise.</li>
+<li><strong>The printable report</strong> is sent as <code>text/html</code>, inline. It is one page with no scripts and no outside requests, every piece of text escaped, served with <code>REPORT_CSP</code> and <code>sandbox</code>. It has the title, the summary, the owner and accepted members, the visibility, the date of export as the day in Britain with no leading zero (<code>day_text</code>), the notes, each item with its kind, its title or a default, its content, its note and who added it, and a table of the sources’ licences. On a preview of a pull request, one with <code>FIELDCLUB_PREVIEW</code> set, it opens with a box saying it is a test copy of that pull request and that what is made there is thrown away, styled by a <code>&lt;style&gt;</code> block of its own. Off a preview nothing is added, and a test pins the report’s bytes by their sha256. An unavailable item keeps its kind, its own title as the guard leaves it, and one line saying why.</li>
+</ul>
+<h3 id="notes-in-the-report"><a class="header" href="#notes-in-the-report">Notes in the report</a></h3>
+<p>The report reads the investigation’s notes and each item’s note with <code>notes_markdown.render</code>, the same part of Markdown the notebook reads: headings, paragraphs, bulleted and numbered lists, strong, emphasis and links. HTML stays as the characters it is, there are no images, and a link is written only for an http or https address with a host (<code>safe_href</code>), with <code>rel="noopener noreferrer external nofollow"</code>. The investigation’s first-level headings become <code>h3</code> and an item’s become <code>h4</code>. The work is bounded: each run of text remembers its last search for each closing marker, each paragraph, heading or list item has one budget for its looks ahead of 40 characters per character of its text plus 1,000 (<code>BUDGET_PER_CHAR</code>), each stop of a search costs 20 more (<code>STOP_COST</code>), emphasis nests at most 8 deep (<code>MAX_DEPTH</code>), and an address is at most 2,048 characters (<code>MAX_ADDRESS</code>). Once the budget is spent, the rest is shown as written.</p>
+<p>Markup can join figures into a grid reference the typed text doesn’t hold, as <code>SU 123**456**</code> reads <code>SU 123456</code>. When the rendered words hold a position and the typed text doesn’t, the report shows the note as plain escaped text. The notebook’s page has no such check, which <a href="sensitivity.html">Sensitivity</a> records as a gap.</p>
+<h2 id="the-notebook-in-the-interface"><a class="header" href="#the-notebook-in-the-interface">The notebook in the interface</a></h2>
+<p><code>features/investigations/</code> keeps its requests in <code>api.ts</code> and its query keys in <code>keys.ts</code>, all under <code>["investigations"]</code>. Every key depends on who is asking, so the session drops them all when the person changes. While a list or a page is open, a live <code>investigation_published</code> event invalidates the lists and that investigation’s page, which ask again with the reader’s rights (<code>useLiveInvestigations.ts</code>).</p>
+<h3 id="the-list"><a class="header" href="#the-list">The list</a></h3>
+<p><code>/investigations</code> (<code>InvestigationsPanel.tsx</code>) has a one-line explanation, a “Start an investigation” button that opens the title field, and three tabs: the person’s own (<code>scope=mine</code>), the invitations waiting for them with Accept and Decline (<code>scope=invited</code>), and the public ones. The public tab has a switch for only those whose area meets the map’s view, sent as <code>bbox</code> rounded outwards to about 100 m (<code>bboxParam</code> in <code>area.ts</code>). The tab and the switch are in the address, as <code>?list=</code> and <code>?inview=1</code>. While the public list is asked for again for a new box, it keeps showing the last one. A tab whose list hasn’t come yet shows the loading state, never another tab’s list, which under Invitations would offer Accept beside each of the person’s own. With no tab named, it opens on the person’s own when they are signed in and through the welcome step, and on the public ones otherwise. Signed out, the first two tabs say an account is needed and ask the server nothing. Starting an investigation takes a title alone, asks a signed-out person to sign in first, and opens the new one.</p>
+<h3 id="the-page"><a class="header" href="#the-page">The page</a></h3>
+<p><code>/i/:id</code> (<code>InvestigationPage.tsx</code>) shows the visibility, the owner and the date it was started, a notice when a moderator has hidden it, the invitation waiting for the reader, the summary, the notes, the items in order, who works on it (<code>People.tsx</code>), its area, who can see it, the downloads and deleting it (<code>Settings.tsx</code>). When an item’s finding is shown to the reader only as its square, a notice under the summary says that views and profiles near it are held back, its area is shown as whole 1 km squares, grid references in it are hidden, and that what is hidden is kept when the reader edits (<code>GENERALISED_NOTICE</code> in <code>describe.ts</code>).</p>
+<p>Notes, and every item’s own note, are read by <code>notesSyntax.ts</code> into plain data that <code>Markdown.tsx</code> renders as React elements, so HTML in a note stays as the characters it is, and a link becomes one only for an address <code>safeHref</code> allows. The parse follows the backend’s: each search for a closing marker or a link’s <code>](</code> is remembered for the rest of the run, each paragraph, heading or list item has one budget for its looks ahead of 40 characters per character of its text plus 1,000, emphasis nests at most 8 deep, and an address is at most 2,048 characters. Every block pattern is anchored with a fixed prefix, and a heading’s closing hashes are stripped with string operations, so a line takes linear time whatever it holds. A note’s first-level headings are drawn as <code>h4</code>.</p>
+<p>Each kind of item is drawn for what it is (<code>ItemBody.tsx</code>): a finding with Explore’s <code>FindingLink</code>, as the reader may see it; a record with its category and compact credit; a saved view with its grid reference, layers and zoom, and “Show this view”, which restores the layer, the comparison layer, the light, the tilt and the place (<code>showSavedView</code> in <code>savedView.ts</code>); a height profile with the profile panel’s chart and a link that opens it on the map; a reference, whose link is named by its site; a note. An unavailable item shows its kind and one line saying why, with none of its title, note or who added it, and can be moved or taken out but not edited. A view or profile held back as <code>near_protected</code> keeps its title, which the server has cleared of positions.</p>
+<h3 id="changing-the-order-and-the-contents"><a class="header" href="#changing-the-order-and-the-contents">Changing the order and the contents</a></h3>
+<p>Editors change the order by dragging an item’s handle, by the arrow keys, Home and End on the handle, which keeps focus, and by the up and down buttons (<code>Items.tsx</code>). Dragging uses pointer events, so touch works, and the panel or the sheet scrolls while the pointer is within 40 px of its edge (<code>dragScroll.ts</code>). On a touch screen the handle and the buttons are 44 px. Each move is said in a live region, shows at once, and is sent as “after this item”, one request at a time per investigation in the order made, naming the nearest item before it that the server has, never one still being added (<code>useNotebook</code> in <code>useInvestigation.ts</code>, <code>moveTo</code> in <code>order.ts</code>). A refused move says why in a toast, and once no move for that investigation is waiting, the server’s order is asked for and shown.</p>
+<p>Adding and editing items, and every change to the investigation, show at once and are taken back with a toast when the server refuses (<code>optimistic</code>). The dialogs that save typed words, the investigation’s own (title, summary and notes), a new note or reference, and an item’s edit, wait for the server (<code>useDialogSave</code> in <code>dialogSave.ts</code>): the button says “Saving…” or “Adding…” and a second press sends nothing, the dialog closes when the save succeeds, and on a refusal it stays open with what was typed and the server’s reason under the form. A fault on the way, such as a request that never left, is said the same way, and the button works again. The toast still says the save failed, as the evidence form’s does. Cancel, Escape or the backdrop closes the dialog while the save goes on. Each dialog is mounted only while it is open, and the page under them is drawn afresh for each notebook (<code>NotebookBody</code> has the notebook’s id as its <code>key</code>), so a dialog still on screen is always the one that sent its save, and an answer that comes after its dialog closed sets nothing and closes nothing, whichever dialog is open by then. A move to another notebook already in the cache, as Back and Forward make, closes every dialog, and what was typed in it goes. It also sends what is waiting to be taken out of the notebook left, as closing the notebook does. Taking an item out hides it at once through the items query’s <code>select</code>, so a refetch can’t bring it back, and offers “Undo” in a toast for six seconds (<code>UNDO_MS</code>). The request goes when the toast does, or when the page closes or is left (<code>pagehide</code>). Focus moves to the next item’s handle, or to the list’s heading. Each dialog gives focus back as <code>ui/Dialog.tsx</code> does for every dialog (<a href="interface.html">Interface</a>).</p>
+<p>The page adds a note, a reference or the map’s current view (<code>AddItems.tsx</code>). “Add to an investigation” (<code>AddToInvestigation.tsx</code>) is on a finding’s page unless the finding is withdrawn, a record’s page, the height profile and the layer panel, which adds the map’s view as <code>captureView</code> keeps it. It asks a signed-out person to sign in first, then offers the investigations they own and those where they are an editor, and a new one by title, with an optional note. The list doesn’t say a member’s role, so the page of each one they don’t own is asked for it. A new one started whose item couldn’t be added stays chosen, so trying again adds to it.</p>
+<h3 id="what-each-person-is-offered"><a class="header" href="#what-each-person-is-offered">What each person is offered</a></h3>
+<p><code>describe.ts</code> follows the server’s rules, and <code>powersOf</code> reads them from <code>my_role</code> and <code>invited_as</code>. The owner and editors change the title, summary, notes, area and items. Only the owner changes the visibility, invites, removes and deletes. Editors and readers can leave. A private investigation says that inviting needs it public or unlisted first and offers no invitation form. Private is offered back only while the owner is the one member, invitations counted, so not while the members are loading or couldn’t be loaded (<code>visibilityChoices</code>, Decision 0009). Publishing, making it unlisted or private, removing someone, taking back an invitation, leaving and deleting each ask first. Publishing says what it means, and for one with no area adds that it won’t be listed by place, with “Use the map’s view as its area”. Someone is invited by handle as an editor or a reader with a <code>ChipGroup</code>. The downloads are the three formats, and the report opens in a new tab.</p>
+<h3 id="the-area-on-the-map"><a class="header" href="#the-area-on-the-map">The area on the map</a></h3>
+<p>The open investigation’s area is drawn on both panes as a dashed outline in <code>--accent</code>, 2 px, over a 6% fill, under the findings’ markers (<code>useAreaOnMap.ts</code>, called from <code>MapView</code>). The page frames the area once, after the panel settles, unless some of it is already in view. Editors set the area to the part of the map’s view no panel covers, or take it off.</p>
+<h2 id="scan-a-square"><a class="header" href="#scan-a-square">Scan a square</a></h2>
+<h3 id="squares"><a class="header" href="#squares">Squares</a></h3>
+<p>A square is a 1 km square of the British National Grid, named by its compact reference such as <code>SU1069</code> (<code>squares.name</code>). A square can be scanned when its 5 km tile is in the terrain catalogue and its centre lies inside England’s boundary in <code>admin_areas</code> (<code>scannable</code>). Until <code>admin_areas</code> holds England, the tile alone decides and a warning is logged. The catalogue and the elevation behind it are in <a href="terrain.html">Terrain</a>.</p>
+<h3 id="the-next-square"><a class="header" href="#the-next-square">The next square</a></h3>
+<p><code>next_square</code> chooses a square few people have had:</p>
+<ol>
+<li>It starts from the point given, or from the middle of a random tile with elevation.</li>
+<li>It walks outwards a ring of 5 km tiles at a time, collecting scannable squares the person has no result for, of any kind, and that the request didn’t name in <code>exclude</code>, until it has 40 (<code>POOL</code>) or has gone 10 tiles out (<code>MAX_RING</code>), 50 km.</li>
+<li>It ranks them by how many people have had them, skips included, then by distance.</li>
+<li>It picks at random among the best 8 (<code>CHOICES</code>).</li>
+</ol>
+<p>A banned account’s results don’t count in the ranking or in coverage while the ban lasts (<code>counted_clause</code>).</p>
+<h3 id="results"><a class="header" href="#results">Results</a></h3>
+<p>A result is <code>nothing</code>, <code>marked</code> or <code>skipped</code>, with <code>findings_count</code> and <code>seconds</code>. <code>marked</code> needs at least one finding and the others none, or 422 <code>invalid_survey</code>. The count is at most 100 (<code>MAX_FINDINGS</code>) and the time at most 86,400 seconds (<code>MAX_SECONDS</code>). <code>SurveyIn</code> refuses more with 422 <code>validation_error</code>. A person has one result for a square, and a second replaces the first (<code>record_survey</code>). A result counts as kept from then on, whatever happens later to the findings marked there.</p>
+<h3 id="routes-1"><a class="header" href="#routes-1">Routes</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>Who</th><th>Answer, and refusals</th><th>Limit an hour</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /squares/next?lon=&amp;lat=&amp;exclude=</code></td><td>anyone</td><td><code>SquareOut</code>: <code>square</code>, <code>grid_ref</code> as people write it (<code>SU 10 69</code>), <code>centre</code>, <code>bbox</code>, <code>geometry</code> and <code>scans</code>, the people who scanned it without skips. 400 <code>invalid_point</code> for one of <code>lon</code> and <code>lat</code> alone; 400 <code>invalid_square</code>; 404 <code>no_square_available</code>. <code>exclude</code> is repeated, at most 100 (<code>MAX_EXCLUDE</code>). Private to its reader</td><td>600, <code>squares_next</code></td></tr>
+<tr><td><code>PUT /squares/{ref}</code></td><td>a contributor</td><td>201 <code>SurveyOut</code> for a first result, 200 for a replaced one. 400 <code>invalid_square</code>; 422 <code>invalid_survey</code>; 422 <code>square_has_no_elevation</code></td><td>300, <code>squares_record</code></td></tr>
+<tr><td><code>GET /squares/coverage?bbox=</code></td><td>anyone</td><td>GeoJSON of the squares touching the box that someone has scanned, each with <code>square</code>, <code>scans</code> and <code>marked</code>. 400 <code>bbox_too_large</code> over 2,500 km² (<code>MAX_COVERAGE_KM2</code>). <code>Cache-Control: public, max-age=300</code>, the same for everyone</td><td>1,200 by address alone, <code>squares_coverage</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-scan-in-the-interface"><a class="header" href="#the-scan-in-the-interface">The scan in the interface</a></h3>
+<p><code>features/scan/</code> keeps its requests in <code>api.ts</code> and its query keys in <code>keys.ts</code> under <code>["squares"]</code>, except the person’s own findings in a square, which sit under <code>["findings"]</code> so a saved finding asks for them again.</p>
+<ul>
+<li><strong>Asking for a square.</strong> <code>/scan</code> (<code>ScanPanel.tsx</code>) asks <code>GET /squares/next</code> once, near the middle of the uncovered map rounded to about 100 m (<code>nearFrom</code> from the second-look queue), with <code>exclude</code> naming every square passed in this visit and every square waiting as a draft. The newest 100 are sent, and the drafts go last so they are kept first (<code>squaresToLeaveOut</code>). A square offered that this browser has already done is passed over and asked again, up to three times (<code>nextSquareNotDone</code>, <code>MAX_REPEATS</code>).</li>
+<li><strong>The store.</strong> The square lives in <code>scanStore.ts</code>, outside the panel, so the layer panel or marking a finding over it doesn’t end the scan. The store is kept in <code>sessionStorage</code> under <code>fieldclub.scan</code>, so a provider’s sign-in comes back to the same square and the visit’s count.</li>
+<li><strong>Framing.</strong> <code>ScanLayer</code>, mounted by the shell, frames each new square once, after the panel or the sheet has settled, so it fills 80% of the uncovered map’s narrower side (<code>SQUARE_FILL</code>, <code>frameSquare</code> in <code>square.ts</code>), north up and flat, no closer than zoom 17, with 64 px left below for “Mark a finding” and, while there are drafts, 52 px above for the drafts bar. A square still framed as it was when the first draft appeared is framed again. “Back to the whole square” frames it on demand.</li>
+<li><strong>Marking from the scan.</strong> Marking opened from the scan sets <code>features/mark/markReturn.ts</code>, so saving the finding, keeping it as a draft or closing the marking panel goes back to the scan, and the marking panel offers “Back to the square”. A finding saved this way says so in a toast with “Open it”. Going to marking and back keeps the ground in the middle of the map where it was (<code>keepMiddle</code>). On a phone the sheet drops from half-way to peek for marking, and keeping the middle keeps the cross that “Add a point at the cross” uses inside the square. That ground is taken in the render that changes the stage, before the shell publishes its new cover, and every change of cover brings it back to the middle at once, until the person moves the map, places the first point or leaves. “Add a point at the cross” pressed before the map has caught up puts the first point on that ground. Coming back frames the square again only when less than half of it is in sight.</li>
+<li><strong>On the map.</strong> While <code>/scan</code>, or marking opened from it, is on screen, <code>useScanOnMap</code> draws the square on both panes as a 2 px outline in <code>--accent-strong</code>, with the ground outside it shaded in <code>--bg</code> at 38% (<code>SHADE_OPACITY</code>), under the findings’ markers.</li>
+<li><strong>Ending a square.</strong> The panel names the square and how many people have looked it over, and ends it with one of three presses (<code>useFinishSquare.ts</code>). “Nothing obvious” and “I marked something” count at once. Both wait, with a line saying so, while the terrain is still being prepared (<code>useTerrainLoading</code>). A skip doesn’t wait. Once something is marked in the square, “I marked something” comes first as the primary button. Signed in and through the welcome step, the result goes to <code>PUT /squares/{ref}</code> with the whole seconds spent, and a refusal takes it back with a toast. Otherwise it is a <code>square</code> draft (<code>squareDrafts.ts</code>), which replaces an earlier draft for the same square and is saved after sign-in (<a href="decisions/0002-accounts-required-to-save.html">Decision 0002</a>). A skip asks for the next square at once. Signed in, it is sent too, for the ranking. Signed out, it is only left out of the visit and never becomes a draft.</li>
+<li><strong>What counts as marked.</strong> “I marked something” is offered once a finding counts towards the square: a finding draft placed in it since it came up (<code>inSquare</code>, from <code>kmSquareAt</code>), or one of the person’s own findings that <code>GET /findings?bbox=&amp;author=</code> lists in it, dated no more than five minutes before it came up, for clocks that disagree (<code>useMarkedInSquare.ts</code>, <code>CLOCK_SLACK_MS</code>).</li>
+<li><strong>After a result.</strong> The panel shows “Next square”, which takes focus. The visit’s count of squares looked over is the only reward.</li>
+<li><strong>When there’s no square.</strong> The panel says when there is no square left within 50 km (<code>no_square_available</code>), with “Look again from here” and a link to give a second look; when the server is busy (429 or 503), with “Try again”; and, for any other failure, what happened, with “Try again”. When <code>GET /terrain/coverage</code> has no tile under the square’s centre, it says so, offers another square and records nothing (<code>useSquareElevation.ts</code>).</li>
+</ul>
+<h2 id="scan-coverage"><a class="header" href="#scan-coverage">Scan coverage</a></h2>
+<p>The scan coverage overlay is the <code>coverage</code> overlay that the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a> lists, “Scan coverage” (<code>layers.py</code>), filled from <code>GET /squares/coverage</code>. How the map asks for it and draws it, and what a failed request does, is in <a href="map.html">Map</a>. The scan panel offers the overlay’s switch with its status line (<code>ScanCoverageStatus.tsx</code>), and a result saved, at once or from a draft after sign-in, asks for coverage again.</p>
+<p>Coverage counts each person’s result as given, without skips. A square someone marked stays marked after the finding marked there is hidden, withdrawn or deleted, and the answer shows no more than that somebody marked something in a 1 km square.</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>The backend’s tests are in <code>backend/tests/investigations/</code>, which covers the service, the routes, access, invitations, concurrency, exports, leaks and the text written beside a finding, and in <code>backend/tests/squares/</code>, whose <code>test_performance.py</code> checks the coverage query reads through the spatial index. The interface’s unit tests sit beside the code in both feature folders. The browser tests are <code>frontend/e2e/investigations.spec.ts</code>, <code>frontend/e2e/scan.spec.ts</code>, and against a real backend <code>frontend/e2e-full/investigations.spec.ts</code> and <code>scan.spec.ts</code>. Fixture-mode tests answer every investigation route from one in-memory stand-in that keeps the server’s rules (<code>frontend/src/test/fixtures/investigations.ts</code>), shared by Vitest and Playwright. How the suites run is in <a href="testing.html">Testing</a>.</p>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>An investigation holds at most 500 items and 50 members, invitations counted.</li>
+<li>A private investigation has one member, its owner, and the database enforces it.</li>
+<li>An area is a <code>Polygon</code> or <code>MultiPolygon</code> of at most 2,000 points in the British Isles.</li>
+<li>Only squares with a catalogued tile and a centre in England are offered or recorded. A coastal square whose centre is just offshore is never offered, and one whose centre is just inland may be mostly sea.</li>
+<li>A coverage request covers at most 2,500 km² (<code>MAX_COVERAGE_KM2</code>). <code>/meta</code>’s <code>limits.scan</code> gives this and the other scan limits, <code>MAX_EXCLUDE</code>, <code>MAX_SECONDS</code> and <code>MAX_FINDINGS</code>, and the interface holds no copy of them (<code>scanLimits()</code> in <code>features/scan/api.ts</code>). Without them, a result and an <code>exclude</code> are sent as they are, and no coverage is asked for.</li>
+<li>The server takes at most 100 squares in <code>exclude</code>, so a browser that has done more relies on passing over repeats, up to three times.</li>
+<li>Dates in the notebook are formatted in the browser’s own time zone (<code>dateText</code> in <code>describe.ts</code>). <a href="interface.html">Interface</a> holds the gap across the interface.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Investigations, members, items, access and lists</td><td><code>backend/src/fieldclub/services/investigations.py</code>, <code>api/investigations.py</code>, <code>schemas/investigations.py</code></td></tr>
+<tr><td>The one-member rule in the database</td><td><code>backend/src/fieldclub/models/extras.sql</code></td></tr>
+<tr><td>Exports and the printable report</td><td><code>backend/src/fieldclub/services/investigation_exports.py</code>, <code>services/notes_markdown.py</code></td></tr>
+<tr><td>Squares, results and coverage</td><td><code>backend/src/fieldclub/services/squares.py</code>, <code>api/squares.py</code>, <code>schemas/squares.py</code></td></tr>
+<tr><td>The notebook’s list and page</td><td><code>frontend/src/features/investigations/</code></td></tr>
+<tr><td>Scan a square</td><td><code>frontend/src/features/scan/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Notes on the notebook’s page</td><td>Markup that joins figures into a grid reference is drawn joined on the page. Held by <a href="sensitivity.html">Sensitivity</a></td><td><a href="../plans/interface-leftovers.html">Plan: interface leftovers</a></td></tr>
+<tr><td>An unavailable finding item’s text</td><td>For a hidden, withdrawn or gone finding item, the API sends the item’s own title and note with positions removed, and the printable report prints the title, while the notebook’s page shows neither</td><td><a href="../plans/interface-leftovers.html">Plan: interface leftovers</a></td></tr>
+<tr><td>Dates</td><td>The notebook formats dates in the browser’s time zone, not one fixed zone. <a href="interface.html">Interface</a> holds the gap across the interface</td><td><a href="../plans/interface-leftovers.html">Plan: interface leftovers</a></td></tr>
+<tr><td>The notebook’s text limits</td><td><code>LIMITS</code> in <code>features/investigations/api.ts</code> holds copies of the notebook’s text limits, which no route serves</td><td><a href="../plans/interface-leftovers.html">Plan: interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0002-accounts-required-to-save.html">Decision 0002 — Accounts are required to save</a></li>
+<li><a href="decisions/0004-field-club-is-non-commercial.html">Decision 0004 — Field Club is non-commercial</a></li>
+<li><a href="decisions/0005-sensitive-findings-are-generalised-by-viewer.html">Decision 0005 — Sensitive findings are generalised by viewer</a></li>
+<li><a href="decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009 — Contributors are 16 or over and there is no private messaging</a></li>
+<li><a href="decisions/0023-what-is-drawn-near-a-protected-finding-is-judged-by-distance-and-shown-as-whole-squares.html">Decision 0023 — What is drawn near a protected finding is judged by distance and shown as whole squares</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, points 14, 21 and 37</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/activity.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/moderation.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/activity.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/moderation.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

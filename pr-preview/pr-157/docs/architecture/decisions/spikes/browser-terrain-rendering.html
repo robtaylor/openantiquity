@@ -1,0 +1,402 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Can the browser render archaeological LIDAR visualisations without… - OpenAntiquity (pull request 157)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../../searchindex-9f77029f.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../../toc-3ed8b47a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 157)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="spike--can-the-browser-render-archaeological-lidar-visualisations-without-server-side-processing"><a class="header" href="#spike--can-the-browser-render-archaeological-lidar-visualisations-without-server-side-processing">Spike — Can the browser render archaeological LIDAR visualisations without server-side processing?</a></h1>
+<p><strong>Status:</strong> Resolved (2026-11-10) — NO; MapLibre GL JS 6.17.0 had no raster blend modes, so the standard blend needed server-side rendering. Its hillshade slope quantisation to 8 bits was read from source and not tested in a browser</p>
+<h2 id="question"><a class="header" href="#question">Question</a></h2>
+<p>Can MapLibre GL JS, with elevation tiles sent to the browser, render the visualisations that archaeologists use to spot earthworks, without a server computing them?</p>
+<h2 id="why-this-is-in-question"><a class="header" href="#why-this-is-in-question">Why this is in question</a></h2>
+<p>Decision 0006 renders terrain tiles on the server from raw elevation. That choice costs storage, an ingest job per nation and a render service. If the browser could do the job from plain elevation tiles, most of that cost would not be needed. The question was whether MapLibre’s own hillshade and layer compositing were good enough for features a few centimetres high, and what the reference recipes asked for.</p>
+<h2 id="approach"><a class="header" href="#approach">Approach</a></h2>
+<p>The research pass of 2026-11-10 read the source and specifications. It did not run the reference implementation and it did not test in a browser. The single input was one report on LIDAR visualisation.</p>
+<ul>
+<li><strong>Q1.</strong> What recipe do archaeologists use as the standard visualisation, and what exactly are its parameters?
+<ul>
+<li>Step 1: Read the <code>rvt_py</code> source and preset files (Apache-2.0, version 2.2.3 on PyPI).</li>
+<li>Step 2: Read the papers and guidance that define the recipe: Kokalj and Somrak 2019, Kokalj and Hesse 2017, Historic England 2018 and the European Archaeological Council Guidelines 10 (2025).</li>
+</ul>
+</li>
+<li><strong>Q2.</strong> Can MapLibre GL JS compute and composite that recipe in the browser?
+<ul>
+<li>Step 1: Read the style specification (26.6.0) and the shader and renderer source at tag v6.17.0 for hillshade, raster-dem encodings and blending.</li>
+<li>Step 2: Simulate the 8-bit slope buffer and the elevation encodings in numpy on a synthetic earthwork of 0.10 m ridge and furrow at 8 m wavelength with 2 cm noise on a 1 m grid.</li>
+</ul>
+</li>
+<li><strong>Q3.</strong> If not, can a server render the recipe cheaply enough to serve on demand?
+<ul>
+<li>Step 1: Write a numpy implementation of the same algorithms and time it per tile on an Apple M4 Pro, single thread.</li>
+<li>Step 2: Test tiled computation against whole-array computation for seams.</li>
+</ul>
+</li>
+</ul>
+<h2 id="decision-matrix"><a class="header" href="#decision-matrix">Decision matrix</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Outcome</th><th>Means</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Q2 passes</td><td>The browser can blend and relight from plain elevation tiles</td><td>Decision 0006 would have been replaced by one that serves elevation only.</td></tr>
+<tr><td>Q2 fails, Q3 passes</td><td>Server rendering is needed, and is cheap per tile</td><td>Decision 0006 accepted. The server renders the blend. Resolves NO.</td></tr>
+<tr><td>Q2 fails, Q3 fails</td><td>Neither side can do it</td><td>A pre-rendering decision would have replaced Decision 0006.</td></tr>
+<tr><td>Q2 partly passes</td><td>The browser can do relighting and colour ramps but not blends</td><td>The server renders the blend and the browser does the rest.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The result was the second row, with a note from the fourth. The browser could relight and colour a single elevation channel, and the server was needed for the blend.</p>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<p>All observations were made on 2026-11-10. The MapLibre statements come from source and specification, not from a browser. The hillshade quantisation is marked “likely” by the report for that reason.</p>
+<h3 id="the-recipe"><a class="header" href="#the-recipe">The recipe</a></h3>
+<ul>
+<li>The Visualization for Archaeological Topography (VAT) general preset was read from <code>settings/blender_VAT.json</code> and the <code>general</code> block of <code>default_terrains_settings.json</code>. The table lists its layers from the base up.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Order</th><th>Layer</th><th>Parameters</th><th>Blend</th><th>Opacity</th></tr>
+</thead>
+<tbody>
+<tr><td>Base</td><td>Hillshade</td><td>azimuth 315, sun elevation 35, stretch 0-1</td><td>Normal</td><td>100%</td></tr>
+<tr><td>2</td><td>Slope gradient</td><td>degrees, stretch 0-50, inverted (1-x)</td><td>Luminosity</td><td>50%</td></tr>
+<tr><td>3</td><td>Openness, positive</td><td>stretch 68-93 degrees</td><td>Overlay</td><td>50%</td></tr>
+<tr><td>Top</td><td>Sky-view factor</td><td>stretch 0.7-1.0</td><td>Multiply</td><td>25%</td></tr>
+</tbody>
+</table>
+</div>
+<p>The general preset’s sky-view factor and openness shared <code>svf_n_dir</code> 16, <code>svf_r_max</code> 10 px and <code>svf_noise</code> 0. Normalisation clipped to [min, max] and scaled to 0-1. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/settings/blender_VAT.json</p>
+<ul>
+<li>The VAT flat preset used the same four layers, blend modes and opacities, with these overrides from the <code>flat</code> block. Hillshade sun elevation 15. Slope stretch 0-15 degrees. Positive openness stretch 85-93 degrees. Sky-view factor stretch 0.9-1.0 with <code>svf_r_max</code> 20 px and <code>svf_noise</code> 3. Noise level 3 ignored the nearest 40% of the radius, so r_min was 8 px, and openness used the same radius and noise setting. The <code>steep</code> block read sun 55, slope 0-60, sky-view factor 0.55-1.0 at radius 10, positive openness 55-95 and negative openness 45-95. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/settings/default_terrains_settings.json</li>
+<li>Combined VAT was VAT general at Normal blend and 50% opacity over VAT flat at Normal and 100%, which is 0.5 times general plus 0.5 times flat. <code>VAT_combined.py</code> set <code>general_opacity</code> to 50 and the QGIS plugin hard-coded the same. Output was single-band float 0-1, byte-scaled to 0-255. The RVT documentation called it “our preferred choice”. EAC Guidelines 10 (2025) said it “is emerging as a preferred choice for both interpretation and illustration”. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/VAT_combined.py</li>
+<li>Blend mathematics in <code>rvt/blend_func.py</code>. Opacity: out = blend(top, base) x a + base x (1 - a). Multiply: top x base. Screen: 1 - (1 - top)(1 - base). Overlay, decided on the base: if base is above 0.5, 1 - (1 - 2(base - 0.5))(1 - top), otherwise 2 x base x top. Luminosity used lum = 0.3R + 0.59G + 0.11B and shifted base RGB by lum(top) - lum(base) with clipping. Over a greyscale base it returned the top layer, so slope at 50% was a plain average with the hillshade. Slope and negative openness were inverted after normalisation. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/rvt/blend_func.py</li>
+<li>Radius units differed between code and papers. RVT radii were pixel counts. Kokalj and Somrak 2019 described the VAT default as a 5 m search radius, and for flat terrain “from 5 m to 10 m while disregarding the first 4 m”, with flat stretches of slope 0-35 degrees, openness 85-92 degrees and sky-view factor 0.95-1.00. EAC Table 6 listed “5 m radius in 16 directions”. On a 1 m DTM the shipped defaults therefore meant 10 m for general and 20 m ignoring 8 m for flat. The National Library of Scotland built its England Combined VAT with the stock module on 1 m data. The pass did not settle which convention to adopt. Evidence: https://doi.org/10.3390/rs11070747</li>
+<li><code>rvt_py</code> per-visualisation defaults, from <code>rvt/default.py</code>. <code>ve_factor</code> 1. Hillshade azimuth 315, elevation 35. Multi-hillshade 16 directions, elevation 35, with the three-band version using azimuths 315 (R), 22.5 (G) and 90 (B). SLRM <code>slrm_rad_cell</code> 20 px, allowed 10-50 only. Sky-view factor 16 directions, <code>r_max</code> 10 px, noise 0. Anisotropic sky-view factor direction 315, level 1. Local dominance minimum radius 10, maximum 20, increment 1 px, angular step 15 degrees, observer height 1.7. MSRM feature 0-20 m, scaling factor 2. MSTP local (1, 5, 1), meso (5, 50, 5), broad (50, 500, 50) px, lightness 0.9. The 8-bit stretches were slope 0-51 degrees, hillshade 0-1, SLRM -2 to 2 m, sky-view factor 0.6375-1, anisotropic sky-view factor 0.7-0.9, both opennesses 60-95 degrees, local dominance 0.5-1.8 and MSRM -2.5 to 2.5. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/rvt/default.py</li>
+<li>Algorithms, from <code>rvt/vis.py</code>. Slope by central differences, dz/dx = (z[x+1] - z[x-1]) / (2 x res). Hillshade as cos(zenith) cos(slope) + sin(zenith) sin(slope) cos(aspect - azimuth), clipped at 0. Sky-view factor and openness: divide the DEM by resolution, sample integer offsets along each of n rays at radii from r_min to r_max in steps of a third of a pixel, rounded and de-duplicated, take the maximum of (z_offset - z) / distance and convert to angle g. Sky-view factor was the mean of 1 - sin(max(g, 0)). Positive openness was 90 - mean(g) in degrees. Negative openness was positive openness of the negated DEM, shown inverted. Noise levels 0 to 3 set r_min to 0%, 10%, 20% and 40% of r_max, minimum 1 px. SLRM was the DEM minus a (2r+1)^2 box mean by integral image. MSTP took the maximum absolute DEV = (z - mean) / std over each radius range and mapped it as 1 - exp(-lightness x |DEV|) to R for broad, G for meso and B for local. Evidence: https://raw.githubusercontent.com/EarthObservation/RVT_py/master/rvt/vis.py</li>
+<li>Kokalj and Hesse 2017 gave typical settings by terrain, as general, very flat and steep or complex. Hillshade azimuth 315 and sun elevation 35, 5 and over 45. Slope 0-50, 0-15 and 0-60 degrees. Local relief model filter radius 10, 5 and 25 m. Sky-view factor radius 10 m in 16 directions with stretch 0.65-1.0, 0.9-1.0 and 0.55-1.0. Positive openness 65-95, 85-91 and 55-95 degrees. Their licence is CC BY-NC-ND 4.0, so the tables may be cited and not republished. Evidence: https://omp.zrc-sazu.si/zalozba/catalog/download/824/3485/287?inline=1</li>
+<li>Historic England 2018, citing Bennett and others 2012, said no single technique recorded more than 77% of features, any two recorded more than 80% and any three more than 90%. Single-direction hillshade was shown vanishing when lit along ridges. Evidence: https://historicengland.org.uk/images-books/publications/using-airborne-lidar-in-archaeological-survey/</li>
+<li>Kokalj and Hesse Table 15 rated shaded relief as not suitable for ridge and furrow, former field boundaries and mining pits. Local dominance was very suitable for burial mounds, former field boundaries and mining pits. Sky-view factor was very suitable for hollow ways and terraces. The report’s mapping of these onto UK feature types was marked “likely”, as its own synthesis.</li>
+</ul>
+<h3 id="what-maplibre-could-and-could-not-do"><a class="header" href="#what-maplibre-could-and-could-not-do">What MapLibre could and could not do</a></h3>
+<ul>
+<li>MapLibre GL JS latest was 6.17.0, published 2026-11-07, BSD-3-Clause. Version 6.0.0 became ESM-only and required WebGL2. Evidence: https://registry.npmjs.org/maplibre-gl/latest</li>
+<li>The <code>raster-dem</code> source took three encodings. Mapbox gave 0.1 m steps. Terrarium gave 1/256 m (3.90625 mm). <code>custom</code> took the viewer’s own factors, from JS 3.4.0. The decode formula was r x redFactor + g x greenFactor + b x blueFactor - baseShift. Evidence: https://raw.githubusercontent.com/maplibre/maplibre-gl-js/v6.17.0/src/data/dem_data.ts</li>
+<li>The England report said the style specification allowed interactive light direction with no server compute. The visualisation report read the shaders and found the limits below. The visualisation report examined the source, so this record follows it.</li>
+<li>Terrarium quantisation was fine for 10 cm earthworks. On the test surface, terrarium added slope RMSE of 0.045 degrees and SLRM error of 1.1 mm. A custom 1 mm encoding gave 0.012 degrees. A 1/32 m step gave 0.37 degrees, a 1/16 m step 0.75 degrees, and the Mapbox 0.1 m step 1.25 degrees with SLRM error of 2.9 cm, which the report called unusable.</li>
+<li>MapLibre’s native hillshade stored slope in an 8-bit texture. <code>hillshade_prepare.fragment.glsl</code> wrote Sobel derivatives to an RGBA8 framebuffer as deriv/8 + 128/255. One level was a gradient of 8/255, about 2.9 degrees of true slope at 52 N. On the test surface only 8 distinct x-derivative levels were used, with hillshade RMSE 0.012. Declaring a custom encoding with factors multiplied by 8 gave 54 levels, RMSE 0.0015, with clamping at about 39 degrees of ground slope. This came from source and a numpy simulation and was not confirmed in a browser. Evidence: https://raw.githubusercontent.com/maplibre/maplibre-gl-js/v6.17.0/src/shaders/glsl/hillshade_prepare.fragment.glsl</li>
+<li>Raster blend modes were not implemented. The style specification 26.6.0 defined <code>raster-layer-blend</code> with normal, multiply, color, luminosity, plus-lighter, screen and overlay, but its JS support entry was an issue link (maplibre-gl-js#48). maplibre-gl 6.17.0 depended on specification ^26.5.1, which lacked the property, and <code>draw_raster.ts</code> had no blend code. The VAT blend needs multiply, overlay and luminosity, so it could not be composed from separate raster layers. Raster layers did have <code>raster-contrast</code>, <code>raster-brightness-min</code> and <code>-max</code> and <code>raster-saturation</code>. Evidence: https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-style-spec@26.6.0/src/reference/v8.json</li>
+<li>Hillshade options. <code>hillshade-method</code> took standard, basic, combined, igor and multidirectional (JS 5.5.0 and later). Illumination direction and altitude defaulted to 335 and 45, and the anchor to viewport. A <code>color-relief</code> layer (JS 5.6.0 and later) mapped a decoded elevation through an interpolate ramp. 3D terrain was the root <code>terrain</code> property (JS 2.2.0 and later). The map-projection and globe options existed from 5.0.0.</li>
+<li>DEM details. Each tile was padded by 2 px and backfilled from its eight neighbours, so native hillshade had no seams, and nothing wider than a 3 by 3 kernel was possible natively. Fully transparent pixels were expected to decode as -32768 m for terrarium, which the report marked “likely”. <code>addProtocol</code> handlers could return an ImageBitmap, which allowed a client-side compute pipeline in the style of maplibre-contour.</li>
+<li>The National Library of Scotland already ran an in-browser pipeline. Its explore viewer loaded <code>slrm-layer.js</code> (“Live computed LiDAR”, v1.3, October 2026), which computed SLRM and a movable-sun hillshade from 512 px terrarium tiles. Its radius presets were Small 6 m, Medium 15 m and Broad 35 m, with a range of 1 m to 2.5 km. The code was proprietary, with reuse and reverse engineering forbidden, so it served only as a user-interface reference. Evidence: https://maps.nls.uk/guides/lidar/</li>
+<li>Native British National Grid rendering became possible in 6.15.0 through the experimental <code>addProjection</code>. Every source, including the basemap, would then have to be served in that grid. The report advised staying on Web Mercator.</li>
+<li>An idea, marked “uncertain” and untested: <code>color-relief</code> accepts any raster-dem source, so a precomputed scalar such as SLRM in metres could be coloured in the browser with an adjustable ramp. It needed a prototype.</li>
+</ul>
+<h3 id="what-a-server-could-do"><a class="header" href="#what-a-server-could-do">What a server could do</a></h3>
+<ul>
+<li>Timings came from the report’s own numpy implementation, on an Apple M4 Pro, single thread, tile plus 20 px buffer, in the table below. They exclude the COG read and the PNG encode. <code>rvt_py</code> itself was not executed.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Visualisation</th><th>256 px</th><th>512 px</th></tr>
+</thead>
+<tbody>
+<tr><td>Slope and hillshade</td><td>0.5 ms</td><td>0.8 ms</td></tr>
+<tr><td>16-direction hillshade</td><td>4 ms</td><td>9 ms</td></tr>
+<tr><td>SLRM, r = 20</td><td>1.2 ms</td><td>2.8 ms</td></tr>
+<tr><td>Sky-view factor plus openness, r = 10</td><td>9.7 ms</td><td>31 ms</td></tr>
+<tr><td>VAT general</td><td>11 ms</td><td>35 ms</td></tr>
+<tr><td>VAT flat</td><td>12.5 ms</td><td>39 ms</td></tr>
+<tr><td>Combined VAT</td><td>24 ms</td><td>75 ms</td></tr>
+<tr><td>Local dominance, 10-20 px</td><td>33 ms</td><td>114 ms</td></tr>
+<tr><td>MSTP, 500 px buffer</td><td>441 ms</td><td>672 ms</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Kokalj and Somrak Table 2 reported 3 s for a 1000 by 1000 VAT with 2019 tooling. Scripts: <code>bench_vis.py</code> and <code>bench_mstp_ld.py</code> in the research scratchpad, folder <code>research/lidar-visualisation/scripts/</code>.</li>
+<li>Buffered fetches removed seams. On 4 by 4 tiles of 256 px, a buffer equal to the search radius matched the whole-array result exactly (maximum difference 0.00000). One pixel less left small seams. No buffer gave errors up to 4.7 degrees in openness, 0.46 m in SLRM and 0.11 to 0.33 of full range in VAT. <code>rvt/tile.py</code> gave the overlaps: 1 px for slope and hillshade, <code>svf_r_max</code> for sky-view factor and openness, <code>slrm_rad_cell</code> for SLRM, and 500 px for MSTP. NLS built its Combined VAT from 5 km tiles with a 50 m buffer.</li>
+<li><code>rvt_py</code> was awkward to deploy. PyPI 2.2.3 (2025-07-04) required Python <code>&gt;=3.6,&lt;3.12</code> and installed gdal, geopandas, jupyter and rasterio. numpy 2.5.4 and xarray-spatial 0.10.20 required Python 3.12 or later, so they could not share an environment with it. <code>rvt.vis</code> imported only numpy and scipy. Evidence: https://pypi.org/pypi/rvt-py/json</li>
+<li>Alternatives shipped no VAT blend. xarray-spatial 0.10.20 (MIT) listed sky-view factor, hillshade and TPI. WhiteboxTools (MIT) had multidirectional hillshade and multiscale topographic position. TiTiler core 2.4.0 (MIT) had HillShade, Slope, Terrarium and TerrainRGB. richdem was GPLv3 and last released in 2018. The report put the VAT blend at about 20 lines of numpy.</li>
+<li>Resampling before derivatives. On the analytic 0.10 m ridge and furrow resampled from 1 m to 0.735 m, slope RMSE was nearest 0.94, bilinear 0.27, cubic 0.11 and compute-then-warp 0.40 degrees without noise. With 2 cm noise it was nearest 1.38, bilinear 0.72, cubic 0.99 and compute-then-warp 0.68 degrees.</li>
+<li>Ground pixel size at 256 px was 0.77 m at 50 N, 0.74 m at 52 N and 0.60 m at 60 N at z17. Great Britain was roughly 7.1 million z17 tiles. At about 27 KB per paletted PNG that was around 200 GB per pre-rendered layer. A terrarium set at z16 in lossless WebP was about 250 GB. A real 512 px z16 terrarium tile was 244 KB as PNG and 141 KB as lossless WebP at 1/256 m, 119 KB at 1/128 m, 96 KB at 1/64 m and 75 KB at 1/32 m.</li>
+<li>Mapterhorn’s UK terrarium tiles rounded elevation by zoom: 1/32 m at z16, 1/16 m at z15 and 1/2 m at z12. The report judged them too coarse for analysis and suitable as a 3D fallback.</li>
+<li>The report found one existing product that overlapped: waystone-ai.org, described as a “Free LiDAR Map of England &amp; Wales and 850,000 Historic Sites”. Only its landing page was read.</li>
+</ul>
+<h3 id="sources-and-suggested-use"><a class="header" href="#sources-and-suggested-use">Sources and suggested use</a></h3>
+<p>Reuse class and access mode follow Decision 0004 and Decision 0007.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access mode</th><th>Required wording, as recorded</th></tr>
+</thead>
+<tbody>
+<tr><td><code>rvt_py</code> algorithms and presets</td><td>open, Apache-2.0</td><td>reimplement, no data stored</td><td>README asks users to cite Zaksek, Ostir, Kokalj 2011 (Remote Sensing 3: 398-415); Kokalj, Zaksek, Ostir 2011 (Antiquity 85: 263-273); Kokalj and Somrak 2019 (Remote Sensing 11(7): 747)</td></tr>
+<tr><td>NLS RVT multi-direction hillshade, England</td><td>open, derived from Environment Agency data under the Open Government Licence</td><td>live</td><td>“(c) Environment Agency copyright and/or database right 2022. All rights reserved.” plus credit to NLS and the RVT processing</td></tr>
+<tr><td>NLS RVT multi-direction hillshade, Wales</td><td>open</td><td>live</td><td>“Contains public sector information licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>NLS RVT multi-direction hillshade, Scotland phases 1-6 and Hebrides</td><td>open, per-phase Crown copyright; licence per phase not checked</td><td>live</td><td>per phase, for example Phase 1 “Crown copyright Scottish Government, SEPA and Scottish Water (2012)”</td></tr>
+<tr><td>NLS Combined VAT, England</td><td>open underlying data; not on NLS’s reuse list</td><td>deeplink</td><td>“(c) Environment Agency copyright 2022. With thanks to Richard Pearson for processing using RVT”</td></tr>
+<tr><td>NLS terrarium tiles, England and Wales</td><td>open underlying data; not on NLS’s reuse list</td><td>deeplink</td><td>“LiDAR DTM: Environment Agency, DataMapWales, Open Government Licence”</td></tr>
+<tr><td>NLS Sherwood Forest 16 cm tiles</td><td>link_only, “(c) 2021 Miner2Major Veiled Landscape Project”, no open licence</td><td>deeplink</td><td>as the licence line</td></tr>
+<tr><td>Environment Agency 1 m WMS hillshade</td><td>open, Open Government Licence</td><td>live</td><td>“(c) Environment Agency copyright and/or database right 2022. All rights reserved.”</td></tr>
+<tr><td>DataMapWales LiDAR tiles</td><td>open as credited by NLS, not checked on the publisher’s page; no CORS</td><td>deeplink</td><td>“Contains public sector information licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>Mapterhorn terrarium tiles</td><td>open, UK entries Open Government Licence</td><td>live, as fallback terrain</td><td>“(c) Mapterhorn” linking to https://mapterhorn.com/attribution</td></tr>
+<tr><td>AWS Terrain Tiles (Mapzen)</td><td>licence not checked</td><td>live, as low-zoom fallback only</td><td>none found</td></tr>
+<tr><td>Kokalj and Hesse 2017 guide</td><td>non_commercial in effect, CC BY-NC-ND 4.0</td><td>deeplink, cite only</td><td>none recorded</td></tr>
+<tr><td>Kokalj and Somrak 2019, EAC Guidelines 10</td><td>open, CC BY 4.0</td><td>deeplink, cite</td><td>none recorded</td></tr>
+<tr><td>MapLibre GL JS</td><td>open, BSD-3-Clause</td><td>library, no data</td><td>none recorded</td></tr>
+</tbody>
+</table>
+</div>
+<p>Suggested use, from the research report:</p>
+<ul>
+<li>Render Combined VAT on the server as the default layer, from the 1 m DTM in EPSG:27700, and tile to Web Mercator at z17 for 256 px tiles or z16 for 512 px.</li>
+<li>Write a small numpy module for hillshade, multi-hillshade, slope, SLRM, sky-view factor, openness, local dominance and the VAT blend. Take radii in metres and convert with r_px = round(r_m / ground_pixel_size). Cite the papers.</li>
+<li>Fetch each tile with a buffer of at least the largest search radius in pixels: 1 for slope and hillshade, 10 for VAT general, 20 for VAT flat, Combined VAT, SLRM r = 20 and local dominance. Crop after computing. Pre-render MSTP offline only.</li>
+<li>Use linear stretches only. RVT 2.1.0 switched its 8-bit defaults to value mode to avoid a tiling effect, and Kokalj and Somrak noted that percentile clipping breaks comparability between areas.</li>
+<li>Publish the DTM as a terrarium raster-dem set, 512 px, lossless WebP or PNG, maximum zoom 16, alpha 255 everywhere and a vertical step no coarser than 1/128 m. Use it for 3D terrain, the height readout, profiles and a steerable hillshade.</li>
+<li>Where MapLibre’s own hillshade is used, set <code>hillshade-method</code> to <code>multidirectional</code> or <code>basic</code> and <code>hillshade-illumination-anchor</code> to <code>map</code>. Prototype the custom-encoding workaround.</li>
+<li>Warp with bilinear resampling and never nearest.</li>
+<li>Store the visualisation id and full parameter set with every finding, as the EAC guidelines ask for full documentation of visualisation parameters.</li>
+<li>Do not use Mapbox terrain-RGB or Mapterhorn as the analysis DEM.</li>
+<li>Review waystone-ai.org for overlap before building.</li>
+</ul>
+<h3 id="not-tested"><a class="header" href="#not-tested">Not tested</a></h3>
+<ul>
+<li>No browser test was made of MapLibre’s 8-bit slope quantisation or of the custom-encoding workaround.</li>
+<li><code>rvt_py</code> was inspected and not executed, so its per-tile speed was unknown.</li>
+<li>Whether <code>color-relief</code> could usefully render scalar tiles such as SLRM was not tried.</li>
+<li>The licence of each Scottish LIDAR phase was recorded only as the copyright statements that NLS quoted.</li>
+<li>Whether NLS would allow hot-linking of its Combined VAT or terrarium tiles was not asked.</li>
+</ul>
+<h2 id="outcome"><a class="header" href="#outcome">Outcome</a></h2>
+<p>The browser could not render the standard archaeological blend on its own. MapLibre GL JS 6.17.0 had no raster blend modes, and the blend needs multiply, overlay and luminosity. The report also read from source that its hillshade quantised slope to about 2.9 degree steps. It rated that “likely” and did not test it in a browser. The server could render Combined VAT for a 512 px tile in about 75 ms in numpy, so server-side rendering was cheap per tile. The browser could still relight elevation and colour a single channel from terrarium tiles. The answer is NO for the blend, and the browser was left the elevation-driven layers.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../../docs/architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/can-the-fix-run-s-session-call-a-skill-and-start-sub-agents-through-the-key-proxy.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../../docs/architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/can-the-fix-run-s-session-call-a-skill-and-start-sub-agents-through-the-key-proxy.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../../highlight-abc7f01d.js"></script>
+        <script src="../../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

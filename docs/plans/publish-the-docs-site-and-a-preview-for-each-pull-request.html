@@ -1,0 +1,463 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Publish the docs site and a preview for each pull request - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--publish-the-docs-site-and-a-preview-for-each-pull-request-mains-docs-on-the-web-and-each-pull-requests-beside-them"><a class="header" href="#plan--publish-the-docs-site-and-a-preview-for-each-pull-request-mains-docs-on-the-web-and-each-pull-requests-beside-them">Plan — Publish the docs site and a preview for each pull request: main’s docs on the web, and each pull request’s beside them</a></h1>
+<p><strong>Status:</strong> Active. All five workstreams are on <code>main</code>, the last since 2026-12-18. Some of their exit criteria haven’t been seen on GitHub yet, and each workstream says which. The plan also waits for the owner to say whether Decisions 0057 and 0058 are accepted.</p>
+<!--
+Status lifecycle:
+  Proposed → Active → Implemented (YYYY-MM-DD)
+  (also: Deferred; Withdrawn (YYYY-MM-DD) if dropped)
+The first word must be one of these; doctool.py lint checks it.
+Update in place; don't stack past states.
+When Implemented or Withdrawn, move this file to docs/plans/archive/ with
+  uv run docs/scripts/doctool.py archive docs/plans/<this-file>.md
+so links to and from it are repointed.
+-->
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p><code>main</code>’s docs are a site anyone can read, and a pull request that changes the docs gets a preview of its own. The job that builds a preview can only read and holds no secret, and the job that publishes it runs nothing the pull request wrote. <a href="../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> records where the site is served and who builds and publishes a preview. It replaces <a href="../architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html">Decision 0051</a>, which had <code>main</code>’s script build every preview.</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> accepted by the owner on 2026-12-15</li>
+<li>The build exists: <code>docs/scripts/build-book.py</code>, described in <a href="../architecture/layout-and-conventions.html#the-docs-as-a-site">Layout and conventions, “The docs as a site”</a></li>
+<li>The owner’s word to turn on GitHub Pages for the repository, and to leave the <code>gh-pages</code> branch out of the ruleset that lets only the owner update a branch: given on 2026-12-15, for when WS1 was ready to land. Both were made that night.</li>
+</ul>
+<h2 id="where-things-stand-2026-12-18"><a class="header" href="#where-things-stand-2026-12-18">Where things stand (2026-12-18)</a></h2>
+<ul>
+<li>The build and its checks run locally. CI runs <code>build-book.py --check</code>, which needs no mdBook.</li>
+<li><code>main</code>’s docs have been published at <code>https://robtaylor.github.io/openantiquity/</code> since 2026-12-15 (WS1). A pull request’s preview and what guards it have been on <code>main</code> since 2026-12-18 (WS2 and WS3), as <a href="../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a> says, which is proposed. The first preview was published that day, for pull request 68. <code>/preview</code>, which it waited for, has been on <code>main</code> since 2026-12-15 (<a href="../architecture/decisions/0055-a-maintainer-s-go-ahead-review-naming-the-head-starts-a-preview-and-ci-and-the-preview-label-is-retired.html">Decision 0055</a>).</li>
+<li>The tests that need mdBook run in CI’s Docs job, which installs it (WS4). Two guards are held only by those tests: <code>runnable = false</code>, which keeps a Run button off Rust code blocks, and the default preprocessors being off, which keeps <code>{{#include}}</code> from reading a file. So is the check of links in the built pages, which only a full build makes. CI’s Docs job builds the docs on a pull request’s run and on a review’s, for the preview, and the workflow that publishes the site builds them on each push to <code>main</code>.</li>
+<li>The build renders the docs’ diagrams with d2, which both of those jobs install, and has done on <code>main</code> since 2026-12-18 (WS5), as <a href="../architecture/decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.html">Decision 0058</a> says, which is proposed. The first diagram is in <code>main</code>’s site.</li>
+</ul>
+<h2 id="where-the-site-is-served-and-why-that-comes-first"><a class="header" href="#where-the-site-is-served-and-why-that-comes-first">Where the site is served, and why that comes first</a></h2>
+<p>A project site on GitHub Pages under the owner’s address, <code>robtaylor.github.io/&lt;repository&gt;/</code>, shares one origin with every other project site of theirs there, tortok’s among them. A script in any page published on that origin can read those sites’ local storage, and can register a service worker under its own path. That is the main reason the boundary for a hostile page (WS3) had to be chosen before any pull request’s pages are published.</p>
+<h2 id="what-the-owner-chose-on-2026-12-15"><a class="header" href="#what-the-owner-chose-on-2026-12-15">What the owner chose on 2026-12-15</a></h2>
+<ul>
+<li><strong>Previews go on the <code>gh-pages</code> branch under <code>pr-preview/pr-N/</code>, as tortok’s do.</strong> That puts every preview on the main site’s origin. The session also weighed a separate repository or domain for previews, and put neither to the owner. An artifact to download was put to them that day, as part of publishing from Actions, and not chosen.</li>
+<li><strong>A pull request’s own builder builds its preview.</strong> An agent’s pull request can then change how the docs are built and show the result, which <code>main</code>’s script alone would not allow. The build runs in a job that can only read and holds no secret, and saves the site as an artifact of the run.</li>
+<li><strong>A job taken from <code>main</code> publishes it.</strong> It runs nothing from the pull request and reads the built site as data.</li>
+<li><strong>Who gets a preview.</strong> A maintainer’s pull request gets one on every push that changes the docs. An agent’s gets one when a maintainer sends <code>/preview</code>, with CI and the app’s preview, because the build runs the agent’s code on a runner with the open network. A fork’s never gets one.</li>
+<li><strong>A preview can hold script.</strong> What is published is whatever the pull request’s builder made. That follows from the owner’s choice of the pull request’s own builder. The reason they gave for that choice was that a preview wouldn’t appear to people outside the project as its official documentation. The session’s own reasons were that the other sites known on the origin are documentation built with mdBook, and that a maintainer has given the go-ahead before an agent’s pages are published. A script in a preview can show any address on the origin, so the address alone doesn’t mark a page as a preview.</li>
+<li><strong><code>gh-pages</code> stays out of the branch ruleset, as tortok’s is.</strong> GitHub then stops no one who can write to the repository from changing the branch. The owner chose this over a ruleset with a deploy key and over publishing from Actions with no branch: the machine account can be trusted “as much as any contributor”, and they’d like to get to landing features. <a href="let-github-limit-who-can-publish-the-docs-site.html">Let GitHub limit who can publish the docs site</a> keeps what was weighed, to pick up later.</li>
+<li><strong>Diagrams come second.</strong> A later pull request brings tortok’s step that renders D2 diagrams into this repository’s builder (WS5).</li>
+</ul>
+<p>Excluding <code>gh-pages</code> from the ruleset lets everything with write access update that branch, force-push it or delete it: the publishing job, the owner, the machine account with its token or signed in, and any job that asks for <code>contents: write</code>. The owner passes the ruleset either way, so the exclusion adds the machine account and every job that asks for <code>contents: write</code>, the publishing job among them. GitHub Apps installed on the repository weren’t checked.</p>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws1--publish-mains-site"><a class="header" href="#ws1--publish-mains-site">WS1 — Publish main’s site</a></h3>
+<p><strong>Status:</strong> Live since 2026-12-15, through pull request 98. The two settings are made, and the first exit criterion was seen on 2026-12-16. The other two haven’t been seen on GitHub.</p>
+<p>A workflow on pushes to <code>main</code> builds the site with <code>main</code>’s script and puts it at the root of the <code>gh-pages</code> branch, which Pages serves at <code>https://robtaylor.github.io/openantiquity/</code>. It is tortok’s way, with tortok’s script.</p>
+<p>What gets built:</p>
+<ul>
+<li><strong><code>docs/scripts/publish-site.sh</code>.</strong> Tortok’s script, brought over as it is but for the comment that names its tests. <code>site &lt;dir&gt;</code> puts a built site at the branch’s root and keeps what is under <code>pr-preview/</code>. <code>preview &lt;number&gt; &lt;dir&gt;</code> and <code>remove &lt;number&gt;</code> come with it for WS2, and nothing calls them yet. The branch is one commit with no history. Each publish builds a new commit on the branch as just fetched and pushes it with a lease on that commit, and tries again, up to ten times, when the branch has moved. The script makes the branch when there is none, writes <code>.nojekyll</code>, refuses a site with no <code>index.html</code> or with a <code>pr-preview</code> of its own, and pushes nothing when the branch already matches.</li>
+<li><strong><code>.github/workflows/docs-site.yml</code>.</strong> Triggers: <code>push</code> to <code>main</code>, and <code>workflow_dispatch</code>, with no <code>paths</code> filter, because a push that leaves the docs as they were builds the same tree and pushes nothing. <code>permissions: {}</code> at the top, and <code>defaults: run: shell: bash</code>. A concurrency group for each ref, <code>docs-site-</code> and the ref, as tortok has, in which a newer run cancels an older one. A run started on another branch is in a group of its own, so it cancels nothing of <code>main</code>’s. One job, <code>publish</code>, on <code>ubuntu-24.04</code> with <code>timeout-minutes: 10</code>. It holds <code>contents: write</code> and nothing more, and runs only when <code>github.ref</code> is <code>refs/heads/main</code>. That condition stops a mistake, not a writer: a branch’s own copy of the workflow can drop it. Its actions are pinned by commit with the version as a comment, as every workflow’s are. The steps, in order:
+<ol>
+<li>check out <code>main</code> with <code>ref: main</code>, so every run, one started again later included, builds <code>main</code>’s head as it is then. The checkout keeps the workflow’s token for git, which the push needs;</li>
+<li>install mdBook with the Docs job’s step, copied, and uv with <code>enable-cache: false</code>;</li>
+<li><code>uv run docs/scripts/build-book.py --ref main</code>;</li>
+<li><code>bash docs/scripts/publish-site.sh site .book/html</code>, with <code>GIT_AUTHOR_NAME</code>, <code>GIT_AUTHOR_EMAIL</code>, <code>GIT_COMMITTER_NAME</code> and <code>GIT_COMMITTER_EMAIL</code> set to <code>github-actions[bot]</code> and its <code>users.noreply.github.com</code> address, as tortok’s step sets them.</li>
+</ol>
+</li>
+<li><strong>Tests.</strong> <code>backend/tests/docs/test_publish_site.py</code> runs the script against bare repositories made in the test, with the thirteen cases of tortok’s <code>publish-site.test.mjs</code> and two more: a site with no <code>index.html</code>, and the path the workflow takes, from a shallow checkout to <code>origin</code> with the site in a folder git ignores. <code>backend/tests/infra/test_docs_site_workflow.py</code> reads the workflow: its triggers, the permissions at the top and on the job, the job’s condition, that the concurrency group names the ref, the order of the steps, that the checkout names <code>main</code> and keeps its credentials, that the mdBook step is the Docs job’s word for word, that the folder published is the one <code>book.toml</code> has the build write, and that the job runs no script but <code>build-book.py</code> and <code>publish-site.sh</code>. The tests every workflow already meets hold for this one too: pinned actions, no <code>${{ }}</code> in a <code>run</code>, and no cache in a job that can write.</li>
+<li><strong>The runbook, the area doc and the changelog.</strong> <code>infra/README.md</code> gets a section, “The docs site”: how a publish runs, the two settings, how to check the site, and how to turn it off. <a href="../architecture/layout-and-conventions.html#the-docs-as-a-site">Layout and conventions</a> says what publishes the site, in the present tense, once it does. <code>CHANGELOG.md</code> says where the docs are.</li>
+</ul>
+<p>The session’s choices in this design, which the owner can overrule:</p>
+<ul>
+<li><strong>Tortok’s script, not a new one.</strong> The first design had a script in Python that refused symbolic links, hidden files and a site over a size, and kept the branch’s history. Tortok’s is proven, keeps the branch small and lets two publishes land at once. <code>main</code>’s site comes from <code>main</code>’s script and documents, which <code>build-book.py</code> has checked. What a pull request’s built site needs checking for is WS3’s.</li>
+<li><strong>One job, as tortok has.</strong> The first design built in a job that could only read and published from another. The build that runs here is <code>main</code>’s own.</li>
+<li><strong>The mdBook step is copied, not shared.</strong> WS4 had the step move into an action under <code>.github/actions/</code> once a second workflow needed it. <code>backend/tests/infra/test_workflow_caches.py</code> lets no job that can write use an action from the checkout, and the publishing job can write. So the step stays in <code>ci.yml</code>, the new workflow holds a copy, and a test keeps the two the same.</li>
+<li><strong>No <code>site-url</code> yet.</strong> mdBook’s page for an address that isn’t there takes its styles from the origin’s root, so it shows unstyled, as tortok’s does. A preview needs an address of its own there, so this is left for WS2.</li>
+</ul>
+<p>What was done by hand on 2026-12-15, in this order, on the owner’s word for the two settings:</p>
+<ol>
+<li>Before the pull request landed, <code>refs/heads/gh-pages</code> was added to the branches the ruleset “branches: only the owner, but for the agent’s own” leaves out. Under the ruleset the workflow’s token isn’t expected to be able to make the branch, which wasn’t tried.</li>
+<li>It landed as <code>a2737b0</code>. The push to <code>main</code> ran the workflow, and the script made the branch: one commit with no parent, by <code>github-actions[bot]</code>, dated 39 seconds after the push began.</li>
+<li>GitHub Pages was turned on for the root of <code>gh-pages</code>. Its first build was of that commit.</li>
+<li>The site answered: the front page and a page under <code>docs/</code> with 200, and an address that isn’t there with 404. Then, on 2026-12-16, the push that landed pull request 99 changed the docs, and the page it changed was on the site within 38 seconds of the push, with no step by hand.</li>
+</ol>
+<p>The last check mattered because GitHub’s documentation says a commit pushed with a workflow’s own token starts no Pages build. Here one did, on 2026-12-16: the workflow pushed the branch with its own token, and a Pages build whose pusher was <code>github-actions[bot]</code> was made three seconds after the workflow’s commit. Tortok’s <code>docs-site.yml</code> names no token but the workflow’s own, and its script, <code>docs/scripts/publish-site.sh</code>, pushes to <code>origin</code> and names none. On tortok’s <code>gh-pages</code>, a commit by <code>github-actions[bot]</code> was followed three seconds later by a “pages build and deployment” run. That was seen once, on 2026-12-15.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A push to <code>main</code> that changes the docs is on the site within a few minutes, with no step by hand. Seen on 2026-12-16, within 38 seconds.</li>
+<li>A failed build publishes nothing. Not seen on GitHub: no build has failed. The script’s test for a site with no <code>index.html</code> and the order of the job’s steps hold it.</li>
+<li>A run started again after a newer one has published builds <code>main</code>’s head and publishes nothing older. Not seen on GitHub: no run has been started again.</li>
+</ul>
+<h3 id="ws2--a-preview-for-each-pull-request-that-changes-the-docs"><a class="header" href="#ws2--a-preview-for-each-pull-request-that-changes-the-docs">WS2 — A preview for each pull request that changes the docs</a></h3>
+<p><strong>Status:</strong> Steps 1 to 5 were built on 2026-12-16, with WS3, in one pull request, 102, which reached <code>main</code> on 2026-12-18 as <code>93773a3</code>. Step 6 was seen in part that day, and so was the first exit criterion for a maintainer’s pull request. Designed in <a href="../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a>, which is proposed.</p>
+<p>A pull request’s own builder builds its docs in CI’s Docs job, which can only read, and saves the site as an artifact. A second job of <code>docs-site.yml</code>, taken from <code>main</code> and started by GitHub when CI’s run ends, decides from GitHub’s own record whether the head may be published, fetches the artifact, checks it and publishes it under <code>pr-preview/pr-N/</code>. It runs nothing from the pull request. An agent’s pull request gets its pages on <code>/preview</code>, because CI builds nothing for it before a go-ahead and the publishing job asks for the same go-ahead.</p>
+<p>In order:</p>
+<ol>
+<li><strong>The builder takes a title.</strong> <code>build-book.py --title</code> sets the site’s title for one build, so a preview’s pages say which pull request they are. It refuses a title over 72 characters, a blank one, or one with a character that isn’t printable, which takes in every control character.</li>
+<li><strong>CI builds and saves the site.</strong> The Docs job gains two last steps that run for a pull request or a review and not for a push: <code>build-book.py --ref &lt;head commit&gt; --title "OpenAntiquity (pull request N)"</code>, and <code>actions/upload-artifact</code> of <code>.book/html</code> as <code>docs-site</code>, kept one day, replacing one of that name the run already has and failing when there is nothing to save. The build is a full one, so the check of links in the built pages runs on every pull request from then on.</li>
+<li><strong><code>infra/docs_preview.py</code>, which only <code>main</code>’s copy runs.</strong> <code>plan</code> takes the CI run’s event, head commit, the pull request its record names, who started the run and who started the attempt, and prints <code>publish</code>, <code>remove</code> or <code>none</code>, with the pull request’s number for the first two. The number counts only when GitHub lists that pull request as the one open one into <code>main</code> with that head. It prints <code>remove</code> only when the <code>gh-pages</code> branch holds a preview for that pull request, so a pull request that never changed the docs costs no fetch of the branch. It finds the pull request and reads a go-ahead with <code>infra/preview_pr.py</code>‘s own functions, so there is one copy of each rule. <code>check &lt;folder&gt;</code> refuses a folder that holds anything but regular files and folders, a name that begins <code>.git</code> in any case, more than 5,000 files or 100 MB, or no <code>index.html</code>. <code>comment</code> writes or edits the one comment. Its tests run it against a stand-in for <code>gh</code>, as the previews’ tests do.</li>
+<li><strong><code>docs-site.yml</code> gains the trigger and the job.</strong> <code>workflow_run</code> for CI, type <code>completed</code>. The job <code>preview</code> acts for a run that a pull request or a review started from a branch of this repository and whose record names a pull request, and for a review’s run only when the owner sent the review and started the attempt, as <code>preview.yml</code>’s <code>decide</code> does. It holds <code>contents: write</code>, <code>actions: read</code>, <code>pull-requests: write</code> and <code>pages: read</code>, the last for the site’s address in the comment. Its steps: check out <code>main</code>’s scripts, <code>plan</code>, fetch the artifact with <code>actions/download-artifact</code> into the runner’s temporary space when the plan is <code>publish</code> and the run has one, <code>check</code>, <code>publish-site.sh preview</code> or <code>remove</code>, <code>comment</code>. A <code>workflow_run</code> run’s ref is <code>main</code> whatever started it, so <code>publish</code> gains <code>github.event_name != 'workflow_run'</code> in its condition, or it would publish <code>main</code>’s site after every CI run, and the workflow’s concurrency rule moves to the <code>publish</code> job. Both jobs fill <code>PREVIEW_CLOSED</code> in a step, with tortok’s one request for the hundred closed pull requests most recently updated, and <code>publish</code> gains <code>pull-requests: read</code> for it. A failed request leaves <code>PREVIEW_CLOSED</code> empty, says so in the run’s log, and the publish goes on: the next one sweeps. <code>backend/tests/infra/test_docs_site_workflow.py</code> holds the job and its steps exactly and changes with them, and the note beside <code>KNOWN_TRIGGERS</code> in <code>test_workflows.py</code> gains what <code>docs-site.yml</code> does with <code>workflow_run</code>.</li>
+<li><strong>The runbook and the area doc</strong> say what runs when, how to read a run that published nothing, and how to take a preview away by hand.</li>
+<li><strong>See it on GitHub.</strong> The trigger works only once it is on <code>main</code>. The first check is the push that lands it: when CI’s run for that push ends, a run of <code>docs-site.yml</code> should start in which neither job does anything, which shows whether GitHub starts the workflow on <code>workflow_run</code> with the policy on events as it is. The first preview is for the first pull request opened after that. Seen on 2026-12-18. CI’s run for the landing push ended, and GitHub started a run of <code>docs-site.yml</code> on <code>workflow_run</code> in which both jobs were skipped, with the policy on events as it was. Pull request 68, a maintainer’s draft of documents alone, was pushed next. CI’s run took 64 seconds, the run it started published <code>pr-preview/pr-68/</code> and wrote the comment within 25 seconds more, and GitHub Pages served the page within two minutes of that. The preview’s title named the pull request, it held the pull request’s own page, and <code>main</code>’s site stayed as it was. Pull request 106, which changed the runbook too, got its preview after a run of the suites, and lost it at the publish its landing push started. On pull request 107 a run that a newer push had cancelled ended after the head had moved, and the job published nothing for it, saying the commit wasn’t the pull request’s head.</li>
+</ol>
+<p>The session’s choices in that design, which the owner hasn’t made and can change:</p>
+<ul>
+<li><strong>A preview waits for the whole of CI’s run.</strong> That is about a minute for a pull request of documents alone and 21 to 31 minutes when the suites run. A change to the builder, its stylesheet or <code>book.toml</code> isn’t documents alone to CI, so it waits for the suites. A workflow of its own for the build would be quicker and would need a second copy of CI’s gate.</li>
+<li><strong>A preview goes when the pull request is merged, or at the next publish after it closes</strong>, not at the moment it closes. Each publish takes away the previews of the hundred closed pull requests most recently updated. A preview’s comment doesn’t change when it goes.</li>
+<li><strong>A fork’s pull request gets no note.</strong> This plan asked for a clear note of why not. The run’s log says why, and the pull request gets no comment.</li>
+<li><strong>Whether a pull request changes the docs is a list of names</strong> that <code>main</code> holds: under <code>docs/</code> or <code>theme/</code>, <code>book.toml</code>, or a Markdown file at the top. This plan first preferred the builder’s own list of what it stages.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A maintainer’s pull request gets a preview on a push that changes the docs, an agent’s gets one on <code>/preview</code>, and a fork’s gets none. Seen on GitHub for a maintainer’s, on 2026-12-18 on pull request 68. Not seen there: an agent’s, and a fork’s.</li>
+<li>A change to the script or <code>book.toml</code> in a pull request shows in that pull request’s preview. A change to the publishing workflow doesn’t change how it is published. Not seen on GitHub.</li>
+<li>A pull request that stops changing the docs loses its preview, and a merged one loses it with the push to <code>main</code> or the publish after. Seen on GitHub for a merged one, on 2026-12-18 on pull request 106. Not seen there: a pull request that stops changing the docs.</li>
+</ul>
+<h3 id="ws3--what-the-publishing-job-guards"><a class="header" href="#ws3--what-the-publishing-job-guards">WS3 — What the publishing job guards</a></h3>
+<p><strong>Status:</strong> Built with WS2 on 2026-12-16, held by tests, and on <code>main</code> since 2026-12-18. On GitHub its checks have passed one site, pull request 68’s, and have refused none. The boundary was chosen on 2026-12-15, and <a href="../architecture/decisions/0057-a-pull-request-s-docs-preview-is-built-in-ci-s-docs-job-and-published-by-the-docs-site-s-workflow-when-ci-s-run-ends.html">Decision 0057</a>, which is proposed, says how the job keeps it.</p>
+<p>A preview can hold script, so nothing is built between a page and a reader’s browser. What stands between a pull request and the site is the publishing job, which reads the artifact as data:</p>
+<ul>
+<li>It decides before it fetches anything. A run whose record names no pull request, or one that isn’t GitHub’s one open pull request into <code>main</code> from this repository with that head, or that neither a maintainer nor a maintainer’s go-ahead stands behind, publishes nothing. For a review’s run, the owner must have sent the review and started the attempt.</li>
+<li><code>actions/download-artifact</code>, at a pinned commit, unpacks the artifact into a folder of the runner’s temporary space, outside the checkout. That it writes nowhere else rests on the action.</li>
+<li><code>main</code>’s script then refuses a folder that holds a symbolic link or anything else that isn’t a regular file or a folder, more than 5,000 files or 100 MB, or no <code>index.html</code>. It refuses a name that begins <code>.git</code> too, because <code>publish-site.sh</code> stages the folder with git, which would read a <code>.gitattributes</code> there and take a folder holding a <code>.git</code> for a repository. The site is 153 files and 18.6 MB today, of which the search index is 12.1 MB.</li>
+<li><code>publish-site.sh</code> writes under <code>pr-preview/pr-N/</code> and nowhere else, with the number <code>plan</code> printed.</li>
+<li>A failed build publishes nothing. The steps that build and save the site are the Docs job’s last, so a run has an artifact only when that job passed.</li>
+<li>It runs no program from the artifact, and puts nothing from the pull request on <code>PATH</code> or in its environment.</li>
+</ul>
+<p><code>main</code>’s site is still built by <code>main</code>’s script, with the checks the area doc lists. Two findings of the build’s review stand for it: the raw HTML check is for authors and can be fooled, and links are checked in the built pages only by a full build.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li><a href="../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> is accepted in full, and the publishing job’s limits are in the area doc. Met on 2026-12-18, when the record’s status was set.</li>
+<li>An unpacked artifact that holds a symbolic link, a name that begins <code>.git</code>, more than the caps or no <code>index.html</code> is refused, and nothing of it is published.</li>
+<li>A run that no maintainer stands behind fetches nothing.</li>
+</ul>
+<h3 id="ws4--mdbook-in-ci"><a class="header" href="#ws4--mdbook-in-ci">WS4 — mdBook in CI</a></h3>
+<p><strong>Status:</strong> Built, ahead of WS1, and seen on GitHub on 2026-12-15.</p>
+<p>Install a pinned mdBook in CI, checked by its hash, so the tests that build a site stop skipping there. Those tests build small sites of their own. The Docs job still doesn’t build the real docs, so the checks a build makes after mdBook has run aren’t made on the real pages until a workflow builds them (WS1 and WS2).</p>
+<p>What was built:</p>
+<ul>
+<li>
+<p><strong>One step in the Docs job of <code>ci.yml</code>, before <code>uv run pytest tests/docs</code>.</strong> It is a few lines of shell and no script of the repository’s. The pin is in its <code>env</code>: the version, and the SHA-256 that GitHub’s release page gave on 2026-12-15 for <code>mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz</code>. The owner’s tortok repository pins the same version and hash, as its <code>docs-site.yml</code> read on that day shows. The step is this, and a test compares its lines exactly:</p>
+<pre><code class="language-yaml">- name: Install mdBook
+  shell: bash
+  env:
+    MDBOOK_VERSION: "0.5.4"
+    MDBOOK_SHA256: "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7"
+  run: |
+    mkdir "$RUNNER_TEMP/mdbook-bin"
+    curl --fail --silent --show-error --location \
+      --proto '=https' --proto-redir '=https' --max-redirs 5 \
+      --max-time 60 --retry 2 --retry-delay 5 --max-filesize 20000000 \
+      --user-agent "OpenAntiquity-CI (+https://github.com/robtaylor/openantiquity)" \
+      --output "$RUNNER_TEMP/mdbook.tar.gz" \
+      "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+    echo "${MDBOOK_SHA256}  ${RUNNER_TEMP}/mdbook.tar.gz" | sha256sum --check --strict -
+    tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook-bin" mdbook
+    "$RUNNER_TEMP/mdbook-bin/mdbook" --version
+    echo "$RUNNER_TEMP/mdbook-bin" &gt;&gt; "$GITHUB_PATH"
+</code></pre>
+</li>
+<li>
+<p><strong>What each line is for.</strong> <code>mkdir</code> fails when the folder exists. <code>curl</code> keeps the request and every redirect on HTTPS, follows at most five redirects, gives each try 60 seconds, makes three tries in all when a try times out or the server answers 408, 429, 500, 502, 503 or 504, and refuses a file over 20 MB. <code>sha256sum</code> ends the step before anything is unpacked when the file doesn’t match the pin. <code>tar</code> takes out the one member <code>mdbook</code>, and fails when the archive has no such member. The program is then run by its full path, so one that is missing or can’t run on the runner fails the step, and the log records the version. Only then is the folder appended to <code>$GITHUB_PATH</code>.</p>
+</li>
+<li>
+<p><strong>The shell.</strong> The step sets <code>shell: bash</code>, so it stops at the first failing command, a failure inside a pipeline included. Its text holds no <code>${{ }}</code> expression.</p>
+</li>
+<li>
+<p><strong>The hash is the guard.</strong> Once the archive matches the pinned hash its bytes are known, so nothing after the check looks inside it. The folder is outside the checkout and holds one program. The hash guards the download. It doesn’t guard the job against a pull request, whose own scripts the job has already run by then, and whose own copy of the step this is. The step has no <code>if</code> and no <code>continue-on-error</code>, and the job’s permissions don’t change.</p>
+</li>
+<li>
+<p><strong>A second workflow.</strong> The workflow that publishes the site (WS1) needs mdBook too. It holds a copy of the step, and a test keeps the copy the same as this one, because a job that can write may use no action from the checkout. The first plan here was a composite action under <code>.github/actions/</code>.</p>
+</li>
+<li>
+<p><strong>Nothing is cached.</strong> Each run of the job downloads the archive once. It is one 4.8 MB file from GitHub’s release host, which GitHub serves for this use, and a cache would add a step whose only guard is the same hash check.</p>
+</li>
+<li>
+<p><strong>The tests that build a site.</strong> <code>needs_mdbook</code>, in <code>backend/tests/docs/tools.py</code> since WS5 with <code>needs_d2</code> beside it, skips a test where mdBook isn’t installed. The Docs job sets <code>DOCS_REQUIRE_MDBOOK=1</code> on its pytest step. Only the value <code>1</code> counts. With it, a test the mark covers fails in its set-up, which pytest reports as an error, when <code>mdbook</code> isn’t on the <code>PATH</code>, and the message names <code>DOCS_REQUIRE_MDBOOK</code>. Without it, the mark skips. The backend job sets nothing, so the same tests skip there, and the Docs job is where they count.</p>
+</li>
+<li>
+<p><strong>Tests.</strong> <code>backend/tests/infra/test_ci_workflow.py</code> holds the Docs job to the step: its lines exactly, its place before the pytest step, a pin that is a version and 64 hexadecimal digits, <code>DOCS_REQUIRE_MDBOOK</code> on the pytest step, neither step with an <code>if</code> or a <code>continue-on-error</code>, and no other job that installs or requires mdBook. A second test there runs the step’s own text under <code>bash -eo pipefail</code>, with a stand-in for <code>curl</code> first on the <code>PATH</code> that hands over an archive made in the test, and <code>RUNNER_TEMP</code> and <code>GITHUB_PATH</code> in a temporary folder. With the archive’s hash as the pin, the step writes <code>mdbook</code> and the path line. With another hash, with an archive that holds no <code>mdbook</code>, or when <code>curl</code> fails, it ends without the path line. The test skips where <code>sha256sum</code> is missing. A test beside <code>needs_mdbook</code> holds the mark’s three outcomes, and a mark that skipped where it should fail fails it. No test reaches the network: the Docs job of this change’s own pull request is the step’s first real download.</p>
+</li>
+<li>
+<p><strong>Docs.</strong> <code>docs/architecture/testing.md</code> and “The docs as a site” in <code>layout-and-conventions.md</code> say what the Docs job does with mdBook.</p>
+</li>
+</ul>
+<p>On a pull request CI runs the pull request’s own copy of the step, as it runs its own tests. The Docs job can only read the repository, and holds no secret but its own read-only token.</p>
+<p>Seen on GitHub on 2026-12-15, in the Docs job of the CI run for this change’s pull request, 96: the archive matched the pinned hash, <code>tar</code> found <code>mdbook</code> at the archive’s top, the program printed <code>mdbook v0.5.4</code>, the step took under a second, and <code>tests/docs</code> ran with 167 passed and none skipped. So the build’s tests hold with mdBook 0.5.4. The real docs have only been built with 0.5.2, on a laptop.</p>
+<p>Not seen on GitHub: the step ending on an archive that doesn’t match the pin, and the job failing when mdBook is missing. Tests hold both, the first by running the step’s own text against a stand-in for <code>curl</code>. Where the release redirects wasn’t recorded, because <code>curl</code> runs silent. It stayed on HTTPS within five redirects, or the step would have failed.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>CI’s Docs job runs <code>backend/tests/docs/test_build_book.py</code> with none skipped. Met, and seen on GitHub on 2026-12-15.</li>
+<li>The Docs job fails when mdBook is missing. Met by a test of the mark and by a run on a laptop with mdBook taken off the path. Not seen on GitHub.</li>
+<li>The step ends before unpacking when the archive doesn’t match the pinned hash. Met by a test that runs the step’s own text. Not seen on GitHub.</li>
+</ul>
+<h3 id="ws5--diagrams"><a class="header" href="#ws5--diagrams">WS5 — Diagrams</a></h3>
+<p><strong>Status:</strong> Designed on 2026-12-16 in <a href="../architecture/decisions/0058-the-build-renders-d2-diagrams-itself-and-a-rendered-svg-is-the-only-svg-the-site-carries.html">Decision 0058</a>, which is proposed. All seven steps were built on 2026-12-18, tests first, and reached <code>main</code> that day as pull request 107. They are held by tests run on a laptop with d2 0.9.0 and mdBook 0.5.2, and by CI’s Docs job, which has installed d2 and run them since that pull request. The first diagram showed in that pull request’s preview and then in <code>main</code>’s site. The diagram tests are in <code>backend/tests/docs/test_build_book_diagrams.py</code>, beside <code>test_build_book.py</code>, which was near the size a source file may be.</p>
+<p>A diagram is written in <a href="https://d2lang.com">D2</a>, kept as text beside the docs, and rendered to an SVG by the build. Nothing rendered is committed. The conventions are tortok’s: where a diagram lives, the shared pieces, the layout flags, the release of d2 and how the linter treats a link to a diagram. What differs is that the builder renders, into the source it assembles, and checks what d2 wrote.</p>
+<p>In order:</p>
+<ol>
+<li><strong>The linter knows a rendered diagram.</strong> <code>doctool.py lint</code> lets a link to <code>&lt;name&gt;.svg</code> stand when <code>&lt;name&gt;.d2</code> is beside it and the name doesn’t start with <code>_</code>, with tortok’s <code>is_rendered_diagram</code>. <code>doctool.py</code> is a copy of the one in the owner’s claude-project-discipline repository, the same byte for byte today. After this it differs by that function, as tortok’s copy does, and the comment in <code>build-book.py</code> that calls it upstream’s copy is changed to say so. The function passes an SVG beside a <code>.d2</code> anywhere in the repository, and the builder renders only under <code>docs/</code>, so a diagram kept elsewhere passes the linter and fails a full build as a link to nothing. <code>build-book.py --check</code> needs no change: it never asks whether a link’s target is there.</li>
+<li><strong>The builder lists the diagrams.</strong> A diagram is a <code>.d2</code> file under <code>docs/</code> whose name doesn’t start with <code>_</code>, read with the guards a page is read with. Each one’s <code>&lt;name&gt;.svg</code> is added to the set of paths <code>rewrite_links</code> is given, and not to the files copied from the source, so a link to it stays relative whatever lies beside the source. <code>.svg</code> stays out of the kinds of file the site carries.</li>
+<li><strong>The builder renders</strong>, once the folders a build clears are cleared and before the pages are written. When <code>docs/</code> holds a diagram, it copies into a temporary folder outside <code>.book/src</code>, laid out as under <code>docs/</code>, every <code>.d2</code> file there, shared pieces included, and every image file there: one of the raster kinds in <code>CARRIED</code>, or an <code>.svg</code>. Each is read with <code>read_regular</code>, as a page is, so one over <code>MAX_FILE_BYTES</code> fails the build whether or not a diagram uses it. The copied images are never added to the site’s files. It runs <code>d2</code> on the copies once for each diagram with <code>--layout=elk</code>, tortok’s three ELK flags and <code>--bundle=false</code>, an environment of <code>PATH</code> and <code>HOME</code> alone, and 60 seconds for each diagram. d2 writes each SVG into a second temporary folder, apart from the copies, so a render never meets an SVG copied from the source. The builder writes the SVGs into <code>.book/src</code>, each as <code>&lt;name&gt;.svg</code> where the pages expect it, only once every diagram has rendered and passed the check in step 4, so nothing of a render that fails is kept. A diagram is one board: one with <code>layers</code>, <code>scenarios</code> or <code>steps</code>, for which d2 writes a folder of SVGs, fails the build. d2 is found on the <code>PATH</code> and run by its full path. A diagram that doesn’t compile fails the build and names the diagram by its path in the source, and so does a missing d2 when there is a diagram to render. An icon whose file isn’t among the copies fails the same way: one that is missing, or one named by a relative path that leaves <code>docs/</code>, such as <code>../../../frontend/public/favicon.svg</code>. d2 still embeds a file named by an absolute path from wherever it is on the machine. A tree with no diagram needs no d2, and nothing is copied for one.</li>
+<li><strong>The builder checks what d2 wrote</strong>, before it writes one into <code>.book/src</code>. It reads each SVG with <code>html.parser</code>, as it reads the built pages, and compares the names of elements and attributes in lower case, as that parser gives them. It fails the build for one over the size a carried file may be or not UTF-8, one with a <code>script</code> element whatever prefix its name carries, one with an attribute whose name begins <code>on</code>, one with an <code>href</code> or <code>xlink:href</code> that begins <code>javascript:</code> once its entities are decoded, its white space and control characters removed and its letters lowercased, and one with an <code>image</code> element whose <code>href</code> or <code>xlink:href</code> isn’t a <code>data:</code> address. A search of the text for <code>on…=</code> would refuse a label that says <code>on = true</code>, which is why it reads attributes. So a diagram takes an icon or an image from a file under <code>docs/</code>, which d2 embeds, and a link. An icon named by a web address fails the build with a message that says to keep it as a file, since d2 is told to fetch nothing. The builder’s docstring, which is its contract, says which SVGs the site holds and why. <code>test_build_book.py</code> gains tests for a stray SVG beside a source, each thing the check refuses, an ordinary diagram that passes it, one with an icon from a file and a link that passes it, an icon whose file is missing, no <code>.d2</code> in the site, a missing d2, and a diagram that doesn’t compile. Each refusal is tested on an SVG written in the test, which needs no d2: d2 can’t be made to write a <code>script</code> element or an attribute beginning <code>on</code>. One test puts a link of <code>JaVaScRiPt:</code> through d2, and one an icon with a web address, the two refusals a source can reach.</li>
+<li><strong>d2 in the two workflows.</strong> CI’s Docs job and the <code>publish</code> job of <code>docs-site.yml</code> install d2 0.9.0 in a step of its own, after mdBook’s and of the same shape, so mdBook’s step and the test of its exact lines stay as they are. The archive is 18 MB, so the step’s limit on a download’s size is its own. It is checked against the SHA-256 that tortok pins and that GitHub’s record of the release gave on 2026-12-16, then <code>d2-v0.9.0/bin/d2</code> alone is unpacked into a folder of its own under <code>$RUNNER_TEMP</code>, which goes on the path. The step is the same in both files, word for word, with a test that holds them together and one that runs it against a stand-in for <code>curl</code> whose archive has that layout. The tests that render a diagram carry a mark of their own, run in the Docs job with <code>DOCS_REQUIRE_D2=1</code>, which fails them when d2 is missing, and skip on a machine without it. Three existing tests change with it: <code>test_publish_s_steps_are_these_in_this_order_and_it_runs_no_other_script</code> in <code>test_docs_site_workflow.py</code>, and <code>test_the_docs_job_runs_the_tests_that_read_documents</code> and <code>test_nothing_else_in_ci_installs_mdbook_or_requires_it</code> in <code>test_ci_workflow.py</code>, the last with a twin for d2. Seen on the first real runs, on 2026-12-18: the archive passed its check and held that member, <code>d2 --version</code> printed <code>v0.9.0</code>, and the step took under a second in CI’s Docs job and in <code>publish</code>, which took 18 seconds in all, where the three publishes before it took 9, 15 and 20.</li>
+<li><strong>A first diagram</strong>, so the path is used and seen: how a pull request’s docs preview is built and published, in <code>docs/architecture/diagrams/</code>, shown in the area doc’s “Docs previews”. Its image text says what it shows, and the prose there stays whole without it.</li>
+<li><strong>The documents.</strong> In the area doc: “The docs as a site” (a build needs d2 once there is a diagram, how to add a diagram, and that a render by hand is written outside the repository, as <code>d2 x.d2 /tmp/x.svg</code>), “What the check refuses” (the checks of a rendered SVG), “Publishing” and the status row. In the testing doc, the Docs job and <code>DOCS_REQUIRE_D2</code>. In the runbook, how to move d2’s pin. The changelog. Decision 0056’s status line, which names point 10 as not built.</li>
+</ol>
+<p>A pull request’s diagrams are rendered by its own builder in CI’s Docs job, as its pages are, so its preview shows them and d2 reads a pull request’s files only in a job that can’t write. The Markdown as GitHub shows it has a broken image where a diagram is, since the SVG isn’t committed. tortok accepts the same: the site is where a diagram is seen.</p>
+<p>The session’s choices in that design, which the owner hasn’t made and can change:</p>
+<ul>
+<li><strong>The builder renders, and writes the SVG into <code>.book/src</code>.</strong> tortok’s <code>render-diagrams.sh</code> writes each SVG beside its <code>.d2</code>, in the repository, has git ignore it, and fails on an SVG whose source is gone. Here that would need an ignore rule and an exception to the rule that the site carries no SVG from the repository, and the script renders its own checkout’s folder whatever tree the builder was asked to build. The cost of the builder’s way is that no SVG lies beside the source to open in an editor.</li>
+<li><strong><code>doctool.py</code> here stops being upstream’s copy, by one function.</strong> One other way is to add the function upstream first, in the owner’s claude-project-discipline repository, and take the new copy. Either way both copies can be one again once upstream has it. A third way needs no change to <code>doctool.py</code>: a page’s image names the <code>.d2</code> source, which is there, and the builder turns it into the rendered SVG. That leaves tortok’s convention for a page, and the builder then has to tell an image from a link.</li>
+</ul>
+<p>The owner made one choice on 2026-12-17. The design had refused every icon, image and link in a diagram. The owner said: “that seems like an odd restriction, any SVGs could only come from our codebase, no?” and “I believe previews can only happen after a maintainer has approved”. A diagram now takes links, and icons and images from files under <code>docs/</code>. The check refuses script and an icon named by a web address, and nothing else but the size. Two things the session chose in making that change, which the owner can change: an icon is a file under <code>docs/</code> and never fetched at build time, and a link in a diagram isn’t followed from a page, which shows the diagram as an image.</p>
+<p>Building and reviewing it on 2026-12-18 added four refusals the design hadn’t listed, and Decision 0058 was changed that day to say so, while it was still proposed: an SVG that isn’t UTF-8, a <code>script</code> element under a prefix, a diagram of more than one board, and writing no SVG into the site’s source unless every diagram passed. They are the session’s choices, which the owner can change.</p>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A D2 file among the docs shows as a diagram in the site, and one that doesn’t compile fails the build. Met on a laptop: <code>test_a_diagram_shows_in_the_site_and_no_source_does</code> and <code>test_a_diagram_that_doesn_t_compile_fails_the_build_naming_it</code>, and a full build of the docs on 2026-12-18, which put <code>docs-preview.svg</code> beside “Layout and conventions” in the site. Seen on GitHub that day for a diagram that shows: in pull request 107’s preview, and in <code>main</code>’s site once it had landed. Not seen there: a diagram that fails a build.</li>
+<li>An SVG that an author committed is still left out, and one lying beside a diagram’s source doesn’t change where the page’s image points. Met: <code>test_the_site_carries_no_d2_source_and_no_svg_from_the_source</code>, <code>test_a_link_to_a_diagram_stays_relative_whatever_lies_beside_its_source</code> and <code>test_a_stray_svg_beside_the_source_is_left_out_and_the_rendered_one_shown</code>.</li>
+<li>A diagram with an icon from a file under <code>docs/</code> and a link shows in the site. Met: <code>test_a_diagram_with_an_icon_and_an_image_from_files_under_docs_and_a_link_shows_in_the_site</code>.</li>
+<li>The check fails an SVG that holds a script, an attribute that handles an event, a <code>javascript:</code> address or an image named by a web address, and a diagram whose link is a <code>javascript:</code> address or whose icon is a web address fails the build. Met: <code>test_the_check_refuses_an_svg_that_holds_script_or_names_an_image_by_address</code>, on SVGs written in the test, and <code>test_a_diagram_that_reaches_a_refusal_through_d2_fails_the_build</code>, through d2.</li>
+<li>No <code>.d2</code> file is in the site. Met: the build tests above, and the full build of the docs on 2026-12-18. <code>main</code>’s site and pull request 107’s preview answered 404 for the diagram’s source that day.</li>
+<li><code>doctool.py lint</code> and <code>build-book.py --check</code> pass on a page that shows a diagram, on a machine without d2. Met: <code>test_the_linter_and_the_check_pass_a_page_that_shows_a_diagram_without_d2</code>, with nothing on the path.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox" checked=""> <code>main</code>’s docs are published.</li>
+<li><input disabled="" type="checkbox" checked=""> A pull request that changes the docs gets a preview built by its own script and published by <code>main</code>’s workflow. Seen on 2026-12-18, on pull request 68.</li>
+<li><input disabled="" type="checkbox" checked=""> The publishing job’s guards are built, and Decision 0056 is accepted in full. Its last points, the previews and the diagrams, have been on <code>main</code> since 2026-12-18.</li>
+<li><input disabled="" type="checkbox"> All workstreams shipped or explicitly deferred to a successor plan. All five are on <code>main</code>, the last since 2026-12-18. Some of their exit criteria haven’t been seen on GitHub yet, and each workstream says which.</li>
+<li><input disabled="" type="checkbox"> The owner has said whether Decisions 0057 and 0058 are accepted. Keeping the plan open for this is the session’s choice.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0056-the-docs-site-is-served-from-a-gh-pages-branch-and-a-pull-request-s-own-builder-builds-its-preview-for-a-job-from-main-to-publish.html">Decision 0056</a> — where the site is served, and who builds and publishes a preview</li>
+<li><a href="../architecture/decisions/archive/0051-the-docs-site-is-built-by-main-s-script-and-settings-and-a-pull-request-s-documents-are-data.html">Decision 0051</a> — superseded: <code>main</code>’s script was to build every preview</li>
+<li><a href="let-github-limit-who-can-publish-the-docs-site.html">Let GitHub limit who can publish the docs site</a> — the ways to guard the branch that were set aside</li>
+<li><a href="../architecture/layout-and-conventions.html#the-docs-as-a-site">Layout and conventions, “The docs as a site”</a> — the build as it is</li>
+<li><a href="pull-request-previews.html">Pull-request previews</a> — the app’s previews, whose workflow already runs from <code>main</code></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/owner-actions.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/pull-request-previews.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/owner-actions.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/pull-request-previews.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

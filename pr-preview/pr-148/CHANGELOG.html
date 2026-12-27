@@ -1,0 +1,467 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Changelog - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="changelog"><a class="header" href="#changelog">Changelog</a></h1>
+<p>All notable changes to OpenAntiquity are recorded here. The format follows
+<a href="https://keepachangelog.com/">Keep a Changelog</a>. OpenAntiquity is a deployed
+service, so entries are dated, not versioned.</p>
+<h2 id="unreleased"><a class="header" href="#unreleased">[Unreleased]</a></h2>
+<h3 id="what-this-means-for-you"><a class="header" href="#what-this-means-for-you">What this means for you</a></h3>
+<p>OpenAntiquity has been live at openantiquity.org since 12 November 2026. This is what it does for you.</p>
+<ul>
+<li>The map opens in 3D, tilted as the 3D button tilts it, so the lie of the land shows from the start. Press the button for a flat map, and the link keeps it flat. A map address copied before this change opens as it did.</li>
+<li>The terrain no longer starts blank where nobody has looked before. A softer picture of the ground shows at once and sharpens as the detail is drawn, which can take a few seconds.</li>
+<li>“Report a problem” offers “Email it” beside “Open a GitHub issue” and “Copy the details”, so you can send a report with no GitHub account. It goes to <code>help@openantiquity.org</code>, and the privacy notice says who reads it.</li>
+<li>The address to write to is now <code>help@openantiquity.org</code>, on the About page and in the notices.</li>
+<li>For someone reading the docs site: a page can show a diagram, drawn from a text file beside the docs. The first shows how a pull request’s preview of the docs is built and published, in “Layout and conventions”, under “Docs previews”. On GitHub the page shows a broken image in its place, with text that says what the diagram shows, and the page’s words say the same without it.</li>
+<li>For a maintainer: one review now starts both the checks and the test copy of the site for a pull request the AI agent wrote. Read its latest commit, reload the page, and send a review whose first line is <code>/preview</code>, or approve it. There is no <code>preview</code> label to add any more, and an approval goes back to meaning the change is good to merge. Your review stands until the next push, whatever comments follow it, and a later review of the same commit leaves the copy as it is; to build it again, the owner re-runs the run that review started. Your own pushes get a test copy by themselves on any branch, and so does reopening a pull request, whatever its latest commit is, so read that commit first. A push by anyone else waits for your review of the new commit.</li>
+<li>A name on the map that someone gives up, by changing it or by deleting their account, is never given to anyone else. It used to be free again after a year, so old mentions of it and links to its page could one day lead to a stranger. You can still go back to one of your own last three names.</li>
+<li>Going back or forward from one notebook, finding, record or person to another already loaded closes any dialog you had open on the first. Before, the dialog stayed open over the wrong page, and on a notebook, a finding or a person’s page it could save what you had typed to the one you moved to.</li>
+<li>A grid reference written hard against another, as in <code>SU123456TQ123456</code>, is hidden with it on a protected finding. Hiding the first used to leave the second in view of someone who may not see the place. Figures typed as keycaps, or split by a character that shows as nothing or as a blank, are read as the position they show.</li>
+<li>Coordinates with another number written just before them, as in <code>99.12 51.4286, -1.8542</code> or <code>Pit 12 51 25 43N 1 51 15W</code>, are hidden on a protected finding. The number used to be read as half of a pair that made no sense, and the real pair was left in view.</li>
+<li>A notebook’s dialogs for its notes, a new note or reference, and an item’s edit now wait for the save. If it is refused, the dialog stays open with what you typed and says why, where it used to close and lose your words.</li>
+<li>If you cancel an offer of a marking while it is being sent and open another of the finding’s dialogs, the answer no longer closes the one you opened and loses what you typed in it.</li>
+<li>When the terrain server gives up waiting for another process that is adding an area, the map and the height profile say “can’t be read just now”, where they said nothing.</li>
+<li>A height profile on a copy of the site that can’t fetch the one-metre LIDAR says so in plain words, where it showed a message meant for whoever runs the site, and one whose heights couldn’t be fetched says that.</li>
+<li>The height under the pointer over terrain a copy of the site can’t fetch says it doesn’t fetch it, rather than that it hasn’t yet.</li>
+<li>The link to the source code goes to the address the server gives, so a copy run from a fork can link to its own code once it sets its address. The classes that invite a line come from the server. Nothing changes in what you see on openantiquity.org.</li>
+<li>For a maintainer: when the AI agent finishes work on an issue, the run opens the pull request itself, as the project’s machine account, once the owner has stored that account’s token. It has a title the agent wrote, and its description links the issue, says an AI wrote it, and quotes what the agent says it did. The comment on the issue links it. Its checks and its test copy of the site wait until the owner has read its latest commit and sent a review of it that approves it or starts <code>/preview</code>. If a pull request that isn’t the run’s own is already open from that branch, the run opens none, and the comment says that the run’s push waits for such a review of its new commit, whoever opened it. Until the token is stored, nothing changes: the comment links to opening the pull request by hand.</li>
+<li>A pull request is marked “deployed to preview” once for each build of its test copy of the site, with the copy’s address. Taking one of the ten places for a copy, and giving one up, are no longer listed as deployments, so a push to a pull request that changes only documents adds none.</li>
+<li>A push that changes only documents to a pull request with a test copy of the site leaves that copy running as it was, with no new build, and the comment says which commit’s build it still shows. The check is against the commit the copy was built from, so code pushed earlier and not yet built is never left out.</li>
+<li>The names of the kinds of helper in Help wanted, and what each does, come from the server. Nothing changes in what you see.</li>
+<li>The reason given with each award of points comes from the server, once for the member and once for a moderator reading about them. A moderator’s list of members now says that two people endorsed evidence “they added”, where it said “you added”.</li>
+<li>The words for how evidence bears on a finding, what a site visit found and what each person did for a finding come from the server. Nothing changes in what you see.</li>
+<li>The names of what a moderator can act on and what each action did, in the moderation log and on the report and hide buttons, come from the server. Nothing changes in what you see.</li>
+<li>The groups of activity the feed’s filter offers, and their names, come from the server. Nothing changes in what you see.</li>
+<li>The names of roles, and what each means, come from the server. Nothing changes in what you see.</li>
+<li>The list of members who could be trusted takes the points they need from the server. Nothing changes in what you see.</li>
+<li>The two search fields take the longest search they allow from the server, so the two can’t drift. Nothing changes in what you see.</li>
+<li>“Scan a square” takes its limits from the server, so the two can’t drift. Nothing changes in what you see.</li>
+<li>The height profile takes its caps on points and samples from the server, so the two can’t drift. Nothing changes in what you see.</li>
+<li>The notices about terrain the map and the height profile can’t get take their words from the server that refused, so they can’t drift from it. Nothing changes in what they say.</li>
+<li>A screen reader now gives the form for adding a LIDAR view as evidence the name its heading shows, “Add LIDAR view”. Before, it was named “Add lidar view”, which is read as a word.</li>
+<li>With two layers compared, the map’s notice says why terrain in the comparison pane is blank even when the main pane also has a blank tile the server gave no reason for. Before, it said nothing.</li>
+<li>The welcome sheet offers only the age bands this copy of the site accepts, and says its own minimum age.</li>
+<li>The height under the pointer says plainly when a copy of the site doesn’t fetch the one-metre LIDAR, rather than that it hasn’t yet.</li>
+<li>The guide’s account of how a finding climbs says that moderators’ and admins’ answers count as a trusted member’s.</li>
+<li>The marking form says who will see a protected site’s exact place in one sentence. The rule that downloads give the exact place to fewer people is said on the finding’s page, where its level is changed.</li>
+<li>A moderator’s tools on a finding’s page now follow what the server allows, and say at once whether the finding is hidden, without reading the moderation log.</li>
+<li>When a moderator looks someone up, each thing they can’t do says why in the server’s words, such as that only an admin makes a moderator, rather than one sentence covering several rules.</li>
+<li>A finding’s timeline now says why each step up or down the ladder happened, such as a second look or a vote, even when no single piece of evidence did it. It names nobody. Its steps come with the finding, so the page makes one request fewer.</li>
+<li>The code is open. It is published at github.com/robtaylor/openantiquity under the GNU Affero General Public License, version 3, so anyone may read it, change it and run their own copy, and whoever runs a changed copy has to share its source.</li>
+<li>“Report a problem”, on the about page and wherever something fails to load, opens a short form that shows exactly what it will send and lets you open it as a GitHub issue or copy it. It never gives where the map is unless you tick for it, and then only the one-kilometre square and the zoom. A page showing a finding, a draft or an investigation doesn’t offer it.</li>
+<li>The about page links to the source code and the list of known problems, and says which build is running.</li>
+<li>A new issue on GitHub offers two short forms, one for something that isn’t working and one for an idea. Once a maintainer has read an issue, they may ask an AI agent (Claude) to read it and the code and answer there. Its comment says an AI wrote it and that it can be wrong. “Report a problem” on the site still opens a filled-in issue as before.</li>
+<li>A maintainer can also ask the AI agent to work on an issue. It writes a test that shows the problem, then the change, working as a user of its own on the machine that can’t touch anything else there. Its work goes on a branch of its own only after a separate step has checked it. A comment on the issue says what it did, quotes the agent’s own words as its own, and notes that an AI wrote it, and a maintainer reads the change before anything lands. So far it has run on test issues only.</li>
+<li>A test copy of the site made for a proposed change says so in a strip across the top of every page, and that anything made there is thrown away. Search engines are told not to list it, and it sends no email. The live site is unchanged.</li>
+<li>If you want to work on the code, each part of it now has a page that says what it does today, under <code>docs/architecture/</code> in the repository. Start at its <code>README.md</code>.</li>
+<li>A pull request the agent wrote, or a push by anyone but a maintainer, gets its test copy of the site only once a maintainer has read it. A comment names the commit in full, and the maintainer’s review of that commit, an approval or one whose first line is <code>/preview</code>, makes the copy, of that commit alone.</li>
+<li>It is called OpenAntiquity, at openantiquity.org. While it was being built it was called Field Club, and two early letters to record holders carry that name.</li>
+<li>You can look at England’s LIDAR as slope, sky-view, relief and other views made for spotting earthworks, and light it from any direction you like. You don’t need an account to look at anything.</li>
+<li>Designated sites and other heritage records sit on the same map, each with who published it and under what licence. Where a record office doesn’t let us keep its records, the map asks it directly or links to its own site.</li>
+<li>Heritage records kept here are read again from their sources about once a week, so a change at a source can take up to eight days to show.</li>
+<li>Radiocarbon dates from XRONOS are refreshed again. The weekly read had failed since XRONOS moved its dates for England, Wales and Scotland under its <code>GB</code> label, so they had stayed as they were on 29 November.</li>
+<li>A finding can be marked as a building or ruin: the walls or foundations of a house, a barn, a chapel or another building, standing or fallen. It sits beside “Settlement earthworks” in the list of what it looks like.</li>
+<li>You can mark something you think is there. Other people then take a second look without seeing what you said, and the finding climbs from “Spotted” to “Seen by others” and on as people agree and add evidence.</li>
+<li>A heritage record linked to a finding now says what kind of record it is, where it comes from and under what licence, and the start of what its source says. Its name opens the record’s page here, and “See the original record” opens the source’s own page in another tab.</li>
+<li>A name read from the six-inch map of about 1900 now has “See it on the old map”, on its page and wherever it is linked to a finding. It opens that map at the place the lettering sits, on the National Library of Scotland’s viewer.</li>
+<li>A finding’s page now says who found it, and who keeps it when someone else does. Found by is the credit and never changes. Whoever keeps a marking can change its shape and its words.</li>
+<li>You can suggest a change to someone else’s line or shape. “Suggest a change” opens the drawing tool on it, and its keeper sees your suggestion drawn beside the shape as it is, under “Suggested changes”, and accepts or declines it. An accepted change names you in the timeline. A suggestion you haven’t sent stays on the map, like an unfinished marking, and nothing else takes the tool from it without asking.</li>
+<li>Pending suggestions are shown only to people who are signed in.</li>
+<li>A keeper can hand a marking on with “Hand it on”. The person asked sees “Keep this marking?” on its page and answers “Take it on” or “No thanks”. Nothing passes until they take it on.</li>
+<li>When the account of someone who kept markings is deleted, the admins are told, and they find those markings under “No keeper” in moderation. An admin can offer one to a member, or put back an earlier shape of one that causes trouble. The finding, its second looks and its evidence stay. Nobody else is shown that a marking has no keeper.</li>
+<li>“Change the shape” asks before it discards something you haven’t saved, an unfinished marking or a change to another finding’s shape, and can take you back to it.</li>
+<li>Findings are easier to spot at a glance. Their markers are larger, with a light ring inside the dark edge, so even a grey “Spotted” one stands out on grey or colourful terrain. Heritage record squares are smaller and a little fainter, so they sit behind the findings.</li>
+<li>Zoomed out, the map no longer fills with numbered squares counting heritage records, so the findings stand out. The counts are a switch in the Layers panel, “Counts when zoomed out”, under the heritage records, and a link you share keeps it on. Single records still appear as you zoom in.</li>
+<li>Findings stay on the map and in the Explore list however far out you zoom, where they used to vanish below a county’s width. Where there are more in view than the map can draw at once, it says so, and zooming in shows the rest.</li>
+<li>A marking you haven’t finished no longer hides when you close the tool. It stays on the map, dashed, and pressing it takes you back to it. “Mark a finding” pressed somewhere else leaves the map where it is and asks whether to go to the unfinished one or discard it and start here, where it used to jump to it. A discarded marking can be undone.</li>
+<li>The map zooms in two levels further, so something a couple of metres across can be drawn round without its points crowding each other. The terrain itself is no sharper there: the survey is one-metre data.</li>
+<li>“Change the shape” on something small now brings it up to a size you can work on, where it used to stop while the shape was still a few pixels across.</li>
+<li>A right-click on the map, which on a Mac is also a two-finger click or a Ctrl-click, no longer leaves a drawing for “Open elsewhere”. While you are marking or changing a shape it does nothing.</li>
+<li>The code is one press away: a GitHub link sits at the foot of the left-hand rail with Guide and About, and under “More” on a phone.</li>
+<li>The map opens on Multi-direction shade, lit from three sides so that nothing hides by running along the light. Composite and the other views are a press away in the Layers panel.</li>
+<li>Zoomed out, the map names its cities and towns again, with smaller places appearing as you go in. The record counts used to crowd them out.</li>
+<li>Opening the Layers panel and closing it no longer takes the map back to the record, finding or investigation whose page is open. The map stays where you had moved it.</li>
+<li>Clicking the map inside a very large record, such as the extent of a county-wide survey, no longer opens that record and carries the map off to its middle. A record that fills the whole view isn’t opened by a click inside it, and a record you open by clicking the map leaves the map where you clicked.</li>
+<li>Opening a road you’re zoomed in on, or pressing “Change the shape” on it, no longer takes the map off to the middle of the road or out to the whole of it. The map stays on the stretch you were looking at.</li>
+<li>A marking you haven’t saved is no longer lost when you open the Layers panel, a record or anything else over it, or close the marking panel. Open “Mark a finding” again and it carries on where you left it.</li>
+<li>Jumping to somewhere nobody has looked at yet no longer ends with “the layer isn’t loading”. The terrain there takes a few seconds to draw the first time, and the map now waits for it.</li>
+<li>The switch for the roads and names drawn over the terrain is the first thing in the Layers panel. Switch it off to see the terrain alone.</li>
+<li>A finding can be a spot, a line or a shape. Tap once for a spot, keep tapping for a line, straight or curved through your points, and tap the first point to close it into a shape. A line can run as far as a Roman road, and you can carry it on from either end later. On a phone a long press on a point switches it between straight and curved, and every gesture has a button that does the same.</li>
+<li>While you draw, a short list on the map, where the search box usually sits, shows what each tap, drag and key does at that moment, with a button to search instead and one to fold it away. A faint dot half way along each stretch of a line adds a point there when you drag it, which is how you bend a curve where it strays.</li>
+<li>When you add to a line others have already looked at, their second looks still count, and the page says how much is new and asks for a look at it. Most of what they looked at has to stay where it was.</li>
+<li>Where findings overlap, a tap opens the most specific one, a point before a line and a line before an area’s edge. Where two are alike, you choose from a short list. An area opens from its edge, so whatever lies inside it stays easy to reach.</li>
+<li>A protected line or shape is shown to people who aren’t signed in only as its one-kilometre square, on the map, on its page, in the activity feed and in downloads.</li>
+<li>While you take a second look, the heritage records are hidden as well as the findings, so a record at the spot can’t answer the question for you. They come back once you’ve answered.</li>
+<li>You can try marking, answering and scanning before you join. What you do is kept in your browser, and when you sign in from the same tab it waits for you to press send, so nothing someone else left in an open tab is saved as yours.</li>
+<li>On a shared computer, nothing the last person drafted is saved to your account or shown as yours. You see that it’s there, by kind alone, and can discard it, or save it as yours if you made it.</li>
+<li>An emailed sign-in link opened on another device asks you to type your address, and signs you in only if it’s the one the link was sent to.</li>
+<li>You can sign out on every device at once from your account page. A session ends after 90 days unused, and a year after you signed in at most.</li>
+<li>A mention whose link would show where a protected finding is shows its title alone to people who see only the square, and says why. A map view or height profile near such a finding in an investigation says it is held back.</li>
+<li>Signing in is with Google, Apple, Microsoft, Facebook or OpenStreetMap, or an emailed link. You must be 16 or over to add anything.</li>
+<li>Nothing anyone links, writes or draws beside a protected finding gives away more than its one-kilometre square to people who see only the square: map links, saved map views, height profiles and an investigation’s notes and area included.</li>
+<li>Nobody can tell how a named person answered a second look from what happens when their role changes or they are banned.</li>
+<li>A map view drawn near a protected finding is held back in every investigation, not only one that holds the finding, and still after the finding is taken off. An investigation’s area near one is shown as whole one-kilometre squares, and its title is hidden the same way in the activity feed.</li>
+<li>If you edit an investigation that hides a place from you, what you can’t see is kept as it was: edit around each “[position hidden]” and leave it in place.</li>
+<li>Your own map views and notes in an investigation are always shown to you as you made them.</li>
+<li>Positions written in full-width figures, plus codes and short links to map sites are hidden or refused like grid references.</li>
+<li>Once you have signed in with an emailed link, that browser can still ask for a link when strangers have asked for too many for your address.</li>
+<li>Names that pass for staff or for a deleted account, such as “Site Moderator” or “Former member (deleted)”, are refused, and changing your handle again and again can’t reserve names.</li>
+<li>Pages from OpenAntiquity make your browser fetch nothing from Google, Facebook or the other sign-in providers: profile pictures from them aren’t shown.</li>
+<li>Possible burial mounds and other sites at risk from looting are shown as a one-kilometre square to anyone who isn’t signed in.</li>
+<li>A finding is open or protected. The restricted level is gone, because it kept a finding’s exact place from people who could still draw beside it.</li>
+<li>There are no private messages. Everything people say about a finding is public and attached to it.</li>
+<li>If you find an object, OpenAntiquity records nothing about it and tells you who to report it to in your part of the UK.</li>
+<li>A second look counts the moment you press your answer. You can then say what you think it is, or not, before you see what the finder and everyone else said. If you leave in between, you’re offered the same choice when you come back.</li>
+<li>If a protected finding’s title or note says where it is more closely than its one-kilometre square, the form says which one and what to take out.</li>
+<li>When a video, article, podcast or paper talks about a finding, you can add it to the finding’s page. You see what the link is before you save it, and a video opens at the moment the finding comes up.</li>
+<li>A finding’s page has a timeline of what has happened on the ground and on record, such as visits, surveys, digs and new heritage records, and says which of them moved it up.</li>
+<li>You can keep a notebook for a piece of work, an investigation, gathering findings, records, map views and notes, and publish it when you’re ready.</li>
+<li>“Scan a square” sends you to a square few people have looked at, so the whole country gets looked over and not only the famous places.</li>
+<li>Each person has a page showing what they have found and checked. Someone aged 16 or 17 shows only a handle.</li>
+<li>Anything that looks wrong has a Report button. Moderators see reports in one place, and everything a moderator does is logged.</li>
+<li>A ground photo is shown to everyone only after a moderator, archaeologist or trusted member has approved it.</li>
+<li>A guide shows how to read LIDAR, with real earthworks beside the modern things that look like them, and the about page gives the terms, the privacy notice and how to ask for something to be taken down. Those four notices are drafts until they have been checked.</li>
+<li>The height beside the grid reference is shown with “≈” when it comes from the far-out overview and not from the one-metre survey. Rest the pointer on it and it says why.</li>
+<li>When terrain can’t be drawn, the map says why: the server is busy and the map is asking again, or part of the terrain can’t be read just now and stays blank. Terrain the server puts off is asked for again after the wait the server names, and no sooner. Where the terrain stays blank and the street map is switched off, the map is empty, so the notice offers “Show the streets”. A drag that starts on one of the map’s notices moves the map under it.</li>
+<li>A height profile the server puts off says why, tries once more after the wait it was given, and then offers “Try again”.</li>
+<li>A finding’s timeline lists every step it has taken on the ladder, up or down, by date. A step that a visit, a survey or a new record caused is shown on that entry.</li>
+<li>A finding saved without a title is named from what it looks like and the square it is in, and the name follows it when you move it. A line or a shape could be named for the wrong square before.</li>
+<li>The guide gives the ladder’s numbers: how much each kind of member’s answer weighs, and what each step needs.</li>
+<li>Help wanted counts each kind of work exactly, where it used to say “or more”.</li>
+<li>“Open elsewhere” says what the tags on its links mean. Credits in the status bar and beside a record use each source’s short form.</li>
+<li>A handle that is refused says why.</li>
+<li>The terms, the about page and the welcome step link the licence your contributions are under, and the notices say how to reach the project.</li>
+<li>Moderators can look up a banned or a deleted account. The lookup offers the roles, the ban or the lifting of one that the server allows for that person, and says why it doesn’t offer the rest. A ban is given from the lookup: a reported person’s card and each “Could be trusted” card link to it.</li>
+<li>Every date is the day in Britain, wherever you read it from. A record’s survey date no longer shows as the day before west of Greenwich, and something done just after midnight in summer no longer shows as the day before on a finding’s page.</li>
+<li>The guide says what the Environment Agency’s and the National Library of Scotland’s hillshades are and what each is good for.</li>
+<li>While two layers are compared, the map says why terrain on the right-hand side is blank, as it already did for the left.</li>
+<li>A height in the status bar marked ≈ can be pressed, by keyboard or by touch, to say why it is only approximate. The reason used to show only when a mouse rested on it.</li>
+<li>If you run your own copy without the elevation supply’s login, terrain it can’t fetch is blank at once with a notice saying so, where it used to say it was being prepared and then refuse.</li>
+<li>Opening Invitations in the investigations list no longer shows your own investigations, each with Accept, for a moment before your invitations arrive.</li>
+</ul>
+<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<p>For whoever runs the service, as it moves to Fly.io (Decision 0018):</p>
+<ul>
+<li>Buckets are reached through the S3 interface, such as Tigris, and no longer through Cloud Storage. <code>FIELDCLUB_STORAGE_BACKEND=s3</code> replaces <code>gcs</code>, <code>FIELDCLUB_S3_BUCKET</code>, <code>FIELDCLUB_S3_PREFIX</code> and <code>FIELDCLUB_S3_NAMESPACE_BUCKETS</code> replace the <code>FIELDCLUB_GCS_*</code> settings, and terrain folders are written <code>s3://bucket/prefix</code>. A <code>gs://</code> folder is refused at start-up.</li>
+<li>Anything kept in a bucket needs <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> and <code>AWS_ENDPOINT_URL_S3</code>, as Fly sets them when a Tigris bucket is attached, and the settings refuse to load without them. <code>AWS_REGION</code> is <code>auto</code> when unset.</li>
+<li><code>DATABASE_URL</code>, as Fly attaches it, is read on a Fly machine when <code>FIELDCLUB_DATABASE_URL</code> is unset, and ignored anywhere else. Either may be a plain <code>postgres://</code> address, and Fly’s pooled host is replaced by its direct one. The address used is logged with its password masked.</li>
+<li><code>FIELDCLUB_CLIENT_IP_HEADER</code> names a header the proxy sets to the visitor’s address. On Fly it must be <code>Fly-Client-IP</code>, and production accepts it in place of <code>FIELDCLUB_TRUSTED_PROXY_HOPS</code>.</li>
+<li>On a Fly machine the settings refuse to start unless <code>FIELDCLUB_ENV=prod</code> and <code>FIELDCLUB_CLIENT_IP_HEADER</code> are set, as they refuse anything but production on Cloud Run.</li>
+<li>The image listens on 8080 unless the platform sends another <code>PORT</code>, and no longer sets <code>CPL_MACHINE_IS_GCE</code>.</li>
+<li>The live event stream finds a database connection that went silent, as one may while Fly has a machine suspended, within about ten seconds of the next visitor, and tells browsers to refresh what they show.</li>
+<li>A full ingest run whose lock went with its database connection fails with <code>ingest_lock_lost</code> instead of deleting records.</li>
+<li>The deployment is now Fly.io: <code>fly.toml</code> for the web app, a second app for the jobs that alone holds Defra’s login, <code>infra/fly_jobs.py</code> to build the jobs app’s own image and start each job as a machine under a time limit, <code>infra/fly-secrets.sh</code> to set secrets without showing them, and <code>deploy.yml</code> deploying with a deploy token from main. <code>infra/README.md</code> is the new runbook. The Google Cloud deployment stays in <code>infra/terraform</code> until the cut-over, and an image built from main no longer runs there.</li>
+<li><code>FIELDCLUB_REDIRECT_HOSTS</code> lists the site’s other names. A request for one is answered 308 with the same path on <code>FIELDCLUB_PUBLIC_URL</code>.</li>
+<li><code>fieldclub-jobs due</code> deletes old sign-ins, then runs whichever of the channel scan and the source refresh is due, for a scheduler that can only start it every hour.</li>
+<li>An ingest download removes the copy it replaces before it fetches, so the disk that keeps downloads needs room for one copy of each file and not two. If the disk fills all the same, the download removes what it had fetched and the run fails with <code>DiskFullError</code>, so one source can’t leave the others without room (Decision 0043).</li>
+<li>The deploy workflow asks <code>/healthz</code> once as its last step, which wakes a machine, and fails if the site doesn’t answer.</li>
+<li>The source refresh writes down each of its runs, in a new table, <code>refresh_runs</code>. Its rules moved from <code>jobs/sources.py</code> to <code>services/refresh.py</code>.</li>
+<li>The refresh fetches each source again a week after its last good run, and no sooner. The thirteen that were fetched every night, the National Heritage List layers among them, now wait a week like the rest, so a change at a source can take up to eight days to show here. The owner chose it on 2026-11-28, because what the sources hold changes slowly. A test refuses a source that asks for less than <code>services.refresh.DEFAULT_MAX_AGE</code>. The refresh job still runs every night. A file a run kept is reused for a day, as before (<code>adapters.download.SAME_DAY</code>), so a run that failed on what it fetched reads a new file the next night.</li>
+<li><code>FIELDCLUB_TERRAIN_API_FETCH=false</code> stops the API adding tiles to the mirror, for a web app that holds no supply login: a tile it lacks is answered <code>elevation_unavailable</code> without writing anything.</li>
+<li>Terrain tiles draw on Fly. GDAL was told where the bucket is on one thread only, and tiles are drawn on others, so every tile failed there. The setting now reaches every thread.</li>
+<li>A deploy checks the elevation mirror before it replaces anything (<code>fieldclub-release</code>, Decision 0027): every tile of the catalogue is there and one can be read as a map tile reads it. <code>FIELDCLUB_TERRAIN_CHECK_ALLOW_MISSING</code> lets a deploy through with tiles missing. A server that can’t add tiles says in its log which ones the mirror lacks.</li>
+<li>On Fly a machine draws four tiles at once and keeps 16 waiting, inside its soft limit of 20 requests, so a burst of uncached tiles is answered <code>tiles_busy</code> before it can hold every request slot. The jobs app is no longer given a session key.</li>
+<li>The settings refuse a mirror and national overview folder that are the same or one inside the other, and an overview build removes only its own build files.</li>
+<li>A misnamed or missing bucket is now an error at the first read or write, instead of an empty folder or an elevation lock that waits and then says “being prepared”.</li>
+<li><code>infra/jobs/mirror_shard.py</code> takes the shares to run as <code>--shares 4 --share N</code>, one or more, in place of Cloud Run’s task variables.</li>
+<li>The interface takes from <code>/meta</code> what it used to keep copies of: the sensitivity levels’ words, the link vocabulary, each next step’s label and description, which evidence kinds are follow-ups, the ladder’s numbers, the licence address and the contact. It refuses a <code>/meta</code> that lacks any of them, after asking for it once more past the browser’s cache.</li>
+<li>The moderators’ member lookup asks <code>GET /mod/users/{handle}</code> what may be done to a person and offers only that. The interface no longer holds the rules for roles and bans.</li>
+<li>The interface sends no title with a new finding when none was typed, so the server names it and renames it when it moves.</li>
+<li>A terrain tile refused with 429 is asked for again as one refused with 503 is, after the wait the server names. In development, a tile refused because the elevation supply isn’t set up is drawn blank and asked for once, and the map says why.</li>
+<li>A deploy is one run. <code>deploy.yml</code> now builds the jobs app’s image and moves the hourly machine once it has deployed the web app, with a deploy token for the jobs app alone. Before, the owner built that image from a laptop after each deploy, and the two apps ran different commits until they had. If the hourly machine is running, the second job waits up to twenty minutes and fails if it is still running then, and its summary says how to finish (Decision 0052).</li>
+</ul>
+<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<ul>
+<li>The docs can be read as a site with a sidebar in reading order. <code>uv run docs/scripts/build-book.py</code> builds it with mdBook into <code>.book/html</code>, and fails on a page that wasn’t rendered, a link that leads nowhere, or an address in a built page that isn’t relative or on the web. Links to code and other files the site doesn’t hold go to GitHub. <code>docs/nav.toml</code> is the sidebar. CI checks that it places every page once, and that no page holds raw HTML, a link that isn’t relative or to the web, or a name the site doesn’t take.</li>
+<li>The docs site is published from <code>main</code>, at <code>https://robtaylor.github.io/openantiquity/</code>. On each push to <code>main</code>, <code>.github/workflows/docs-site.yml</code> builds <code>main</code>’s docs, and <code>docs/scripts/publish-site.sh</code> puts them on the <code>gh-pages</code> branch as one commit with no history. The script is the one the owner’s tortok repository uses. A build that fails publishes nothing, and a push that leaves the site as it was pushes nothing. It rests on two settings on GitHub, which <code>infra/README.md</code>, “The docs site”, lists. Live since 2026-12-15 (Decision 0056).</li>
+<li>A pull request from a branch of the repository that changes the docs gets a preview of the docs site at <code>https://robtaylor.github.io/openantiquity/pr-preview/pr-N/</code>, and one comment giving the address. CI’s Docs job builds it with the pull request’s own builder, and a job of <code>docs-site.yml</code> run from <code>main</code> publishes it when CI’s run ends: at once for a maintainer’s own push, and for a push to one of the issue agent’s branches only at a commit the owner’s go-ahead names. It waits for the whole of CI’s run, about a minute for a change to documents alone. The preview goes when the pull request is merged, at the next publish after it is closed, or when it stops changing the docs. A fork’s pull request gets none. Built and tested, and not yet seen on GitHub (Decision 0057).</li>
+<li>The docs site’s build renders diagrams. A diagram is a <code>.d2</code> file under <code>docs/</code>, by convention in <code>docs/architecture/diagrams/</code>, and <code>build-book.py</code> renders it with <a href="https://d2lang.com">d2</a> into the site as an SVG beside where the source is; a page shows it as an image of <code>&lt;name&gt;.svg</code>, which is never committed. Before the site carries an SVG, the build checks it and fails on script, an attribute that handles an event, a <code>javascript:</code> link, or an image named by a web address: an icon is a file under <code>docs/</code>. <code>doctool.py lint</code> lets a link to a diagram’s SVG stand. CI’s Docs job and the job that publishes the site install d2 0.9.0, checked against a pinned SHA-256. The first diagram, of how a pull request’s docs preview is built and published, is in “Layout and conventions” (Decision 0058).</li>
+<li>A pull request from a branch of the repository gets a preview of the whole site at one of ten fixed addresses, <code>https://openantiquity-preview-NN.fly.dev</code>, with its own copy of the live database, and gives it up when it closes. <code>infra/fly_previews.py</code> claims, deploys, releases and lists the ten slots, and <code>.github/workflows/preview.yml</code> runs it on each pull request and writes the address in a comment. Previews have run since 6 December 2026. Sign-in on one is by Google or OpenStreetMap, through clients made for previews alone, and opens the account the same sign-in opens on the live site.</li>
+<li><code>claim</code> in <code>infra/fly_previews.py</code> forks the previews’ template only while its machine is stopped, waiting up to <code>template_wait_s</code>, 25 minutes, for a nightly copy to finish. A fork taken mid-copy on 2026-12-06 had 1.8 GB of log to replay before it would answer, which is hours, and its claim failed with the slot held. A database still starting up now says so when the claim gives up, and how to get a clean one.</li>
+<li>The nightly copy of the live database into the previews’ template: <code>infra/fly/snapshot.sh</code> dumps, restores, checks and swaps the copy in whole or leaves the last good one, <code>infra/fly_snapshot.py</code> keeps its daily machine on Fly and reads the template’s age, and <code>template-check.yml</code> opens an issue each morning the template is more than two days old.</li>
+<li>An area doc for every area of the code under <code>docs/architecture/</code>, eighteen in all, each written from the code and checked against it by a second reader. Every decision record now carries a status set from what the code does and a link to the doc that describes it today. Seven are only partly in effect, and <code>docs/plans/interface-leftovers.md</code> lists what each lacks.</li>
+<li><code>GET /meta</code> says whether the development sign-in is on, which age bands the welcome step accepts, the contributor terms, each feature class’s starting sensitivity and, per nation, where to report a find.</li>
+<li><code>GET /auth/session</code> answers with the signed-in person or null. <code>GET /auth/me</code> carries a stable <code>id</code>, and <code>PATCH /auth/me</code> removes the picture a sign-in provider gave.</li>
+<li><code>POST /findings</code> takes a <code>client_ref</code>, so a draft sent twice is saved once.</li>
+<li><code>GET /records/{id}/findings</code>, the nearest settlement in <code>GET /geo/point</code>, what each context link shows, and how to read each live source.</li>
+<li>Explore lists the findings in view beside the map, kept in step with it, with filters for step, state and what a finding looks like. Choosing a finding in the list or on the map opens it and marks it.</li>
+<li>“Mark a finding”: place a mark by tapping, clicking or with the keyboard, drag or nudge it, pick what it looks like and save. A title, the view you were using and the period are filled in for you. Signed out, the finding waits in your browser as a draft and is saved once you sign in.</li>
+<li>A finding’s page shows how far it has got up the ladder and what would move it up, each with a button for what you could do about it. You can give it a second look there, add evidence of every kind, ground photos included, link a heritage record, join the discussion and follow it. It names the nearest place, and one press shows it as its finder saw it. Its finder can edit it, withdraw it and protect it more, and a moderator can lower its protection with a reason for the log. What anyone is offered is what the server says they may do. Evidence says how many people endorsed and disputed it. A page left open while the site is updated gets the buttons for a new kind of next step without being reloaded.</li>
+<li>Second look: findings waiting for another pair of eyes, one at a time, in the view their finder used and with nothing about what they thought. Answer with one press, or the keys 1, 2 and 3, which sends it at once, add detail if you like, and then see the finding, how your answer compares and whether it moved it up. Nearby findings come first. Signed out, your answer waits as a draft you can still change, and is saved and revealed when you sign in.</li>
+<li>Mentions on a finding’s page, newest first, with adding one after a look at what the address holds, and removing your own. Mentions the channel scan found are marked as found automatically. “Recent mentions” lists them across the map, with each finding as you may see it.</li>
+<li>The follow-up timeline on a finding’s page, drawn from its site visits, surveys, digs, heritage records and designations, in date order.</li>
+<li>Help wanted: the next steps on everyone’s findings, by the kind of work they are, such as map detectives checking old maps and sky checkers looking at aerial photos. Each finding opens with the form for that work ready. Second looks are offered only through the blind queue.</li>
+<li>Investigations: a notebook tied to the map for one piece of work. Start one with a title, then gather findings, heritage records, saved map views, height profiles, references and notes in it, in the order you choose, from its own page or with “Add to an investigation” on a finding, a record, a height profile or the layer panel. Notes take headings, bold, italics, lists and links. It starts private; make it unlisted or public to invite people by their handle, who join once they accept. Download it as GeoJSON, as a spreadsheet with Historic Environment Record field names, or as a printable report. Something taken out of one can be put back with “Undo” for a few seconds.</li>
+<li>Scan a square: one press sends you to a one-kilometre square few people have looked at, near where you are looking, framed on the map with the ground outside it shaded. Look it over in any view, mark what you see, then say “Nothing obvious” or “I marked something”, or skip it, and one more press brings the next. Saving a finding you marked there brings you back to the square. An empty square counts: it shows the ground was checked. Signed out, your squares wait in your browser and are saved when you sign in. The scan coverage layer shows how many people have looked over each square in view.</li>
+<li>Activity: what people have been doing, newest first, in plain sentences, everywhere or in the map’s view and by kind. A second look’s part in it names nobody. It keeps up by itself while the page is open.</li>
+<li>Notifications: a quiet count on Account when a finding you follow changes, and the list on your account page, marked read as you see it.</li>
+<li>A finding’s page shows a move up the ladder as it happens, without a reload.</li>
+<li>Profiles, a Report button on findings, evidence, comments, photos, mentions, investigations and profiles, the moderators’ queue and log, and photo approval.</li>
+<li>The guide to reading LIDAR, the about page with its credits, and four draft notices: contributor terms, privacy, reporting and takedown.</li>
+<li>Downloads are named <code>openantiquity-…</code>, an export’s id column is <code>openantiquity_id</code>, the cookies are <code>openantiquity_session</code>, <code>openantiquity_oauth</code> and <code>openantiquity_email_link</code>, and requests that change data carry <code>X-OpenAntiquity-Client</code>.</li>
+<li><code>GET /sources/refresh-state</code> reports how the nightly source refresh is going: whether last night’s finished, and whether each source it covers is current, failed, overdue or never loaded. It gives the kind of error a failed run ended with and never the message (Decision 0044).</li>
+<li>The issue agent’s look run: when a maintainer adds the label <code>agent:look</code> to an issue, <code>.github/workflows/agent-look.yml</code> checks they may write, has Claude Sonnet 5.5 read the issue and the code with nothing but file reading, and posts its answer in one comment under a notice that an AI wrote it. <code>infra/agent_issue.py</code> gives the agent the issue as GitHub renders it for a reader, framed as a report from outside, with comments made after the label left out. The agent runs in a restricted session that can only read, search and list files in the checkout, and the Claude token is named in that one job. Its answer is checked there for anything shaped like a credential before it leaves. When it is posted, <code>@</code> before a name gets a zero-width space so it mentions nobody, character references are spelt out, and references and addresses into other repositories are broken. Its first runs on GitHub were on 2026-12-10, on test issues. <code>docs/architecture/issue-agent.md</code> describes it, and <code>infra/README.md</code>, “The issue agent”, says how to start and stop a run and how to end the token.</li>
+<li>The issue agent’s lockdown check. <code>check</code> now refuses the answer of a session whose first message shows a tool other than Read, Grep, Glob and the schema’s, an MCP server, or a permission mode other than <code>default</code>, and the run shows red. <code>.github/workflows/agent-lockdown-check.yml</code>, run by hand, plants canaries outside the checkout, in <code>.git/config</code> and behind links, has the agent try to read them as the look run starts it, and judges from the session’s own messages whether anything came back. <code>infra/README.md</code>, “Checking the lockdown”, says when to run it and how to read it.</li>
+<li>Issue forms for a bug and an idea under <code>.github/ISSUE_TEMPLATE/</code>. Blank issues stay open for “Report a problem”.</li>
+<li>A scheduled workflow, “Refresh check”, reads that report every morning and keeps one GitHub issue open, labelled <code>refresh-failed</code>, while the refresh didn’t run or didn’t finish or a source is behind. It closes the issue when nothing is.</li>
+<li>A scheduled workflow, “Credential check”, reads <code>infra/credentials.toml</code>, the one record of when each token the workflows use expires, every morning and keeps one GitHub issue open, labelled <code>credential-expiring</code>, while any expires within 21 days or has expired. It closes the issue once each has been renewed and its date changed in the file.</li>
+</ul>
+<h3 id="security"><a class="header" href="#security">Security</a></h3>
+<ul>
+<li>A preview of a push by anyone but a maintainer is made only at a commit a maintainer’s go-ahead names: a review of the head that approves it, or one of kind “Comment” whose first line is <code>/preview</code> (Decision 0055, which supersedes Decision 0046’s approve-then-label). A push after the go-ahead gets no preview until another names its head, on a pull request a maintainer opened as on the machine account’s. The previews’ workflow takes the review through CI’s run for it, on <code>workflow_run</code>, and trusts only the head commit that event names: it finds the pull request from that commit and reads its reviews from GitHub. CI on a pull request with a branch under <code>claude/</code> takes the same go-ahead from the owner, and no longer runs at once on the owner’s pull request when someone else pushed. Any maintainer’s go-ahead naming the head counts, whatever was sent after it, because GitHub replaces a waiting run with a newer one and a run reads GitHub’s state rather than its own event. A <code>/preview</code> that GraphQL says was edited isn’t one, since the list gives a body as it is now. A go-ahead sent from a page loaded before a push names the newer commit. A maintainer who pushes on top of agent commits they haven’t read, or reopens a pull request, deploys its head. The previews’ workflow runs no job for a review unless the repository’s owner sent it, so nobody else’s review can take a waiting run’s place, release a slot or build a commit again. The owner’s review of a closed pull request starts a run that releases its slot again. Whether the repository’s policy for <code>pull_request_target</code> must be widened for <code>workflow_run</code> isn’t known yet, and none of the new path has been seen on GitHub.</li>
+<li>Only a maintainer starts the AI agent, a test copy of a change, or a deploy, and a maintainer is someone with the admin role: on this repository, its owner. Write access alone, which a collaborator has, starts none of them: not by a label, a push, or a run started by hand or run again. Until now write access was enough for the agent and the test copies, and anyone with it could start a deploy of <code>main</code>. Nobody but the owner had it. A run made before this change can still be run again by anyone with write access, for 30 days.</li>
+<li>Pull-request previews run from <code>main</code>. <code>.github/workflows/preview.yml</code> runs on <code>pull_request_target</code>, runs only <code>main</code>’s scripts, and splits the work into four jobs, so that the one that sees the pull request’s code holds one slot’s token and the ones that hold all eleven never see it. The pull request’s head is checked out as files that Fly builds and the runner never runs, and no line of the build’s log can act as a command to the runner. A preview deploys on its own only when its author and pusher are maintainers, and otherwise on a maintainer’s go-ahead naming its head. Before, the workflow ran the pull request’s own copy of the previews script with all eleven tokens.</li>
+<li>Preview builds and the live site’s builds ask Fly for a build cache of each app’s own: each deploy passes <code>--depot=true --builder-pool=false --depot-scope=app</code>, because flyctl ignores the scope unless the other two are set.</li>
+<li>No line of a build’s log, a file’s name from a pull request or another program’s error can act as a command to GitHub’s runner: the previews’ scripts print each such line behind a prefix, with <code>##[</code> broken up.</li>
+<li>The organisation named on a piece of evidence goes through the same check as its title and note: a position written in it is hidden from anyone who sees only a protected finding’s square. Before, it was sent as typed.</li>
+<li>Every page and answer is sent with a Content-Security-Policy, and no other site may show OpenAntiquity in a frame.</li>
+<li>A request body over 1 MB is refused before it is read, except a photo, which may be 15 MB.</li>
+<li>The API’s interactive docs and its schema aren’t served in production.</li>
+<li>Production refuses a secret key shorter than 32 characters and cookies that aren’t Secure.</li>
+<li>The session cookie is <code>__Host-openantiquity_session</code>, which another site on a neighbouring address can’t set.</li>
+<li>A session ends after 90 days without use and a year after sign-in, and <code>POST /auth/logout-everywhere</code> ends all of yours at once.</li>
+<li>Expired sessions, and sign-in links a day after they are spent or expire, are deleted by <code>fieldclub-jobs purge-sign-ins</code>, and by every hourly <code>fieldclub-jobs due</code> run on Fly.</li>
+<li>An emailed sign-in link opened in another browser signs in only when you type the address it was sent to, and a stranger asking for links to your address can no longer use up your allowance or spend the link you’re about to click.</li>
+<li>Handles and display names that pass for OpenAntiquity, its staff or a former member, in look-alike letters or with hyphens, are refused, and a handle someone gives up is held back from others for a year.</li>
+<li>A mention’s or an evidence item’s link on a protected finding reaches only people who see the finding exactly, and a map link to the spot is refused on such a finding.</li>
+<li>Saved map views and height profiles near a protected finding are held back, and the area is coarsened, in investigations, for people who see the finding only as its square.</li>
+<li>Outlines and areas have at most 2,000 points.</li>
+<li>Map tiles are limited to 2,400 a minute from one address, and one address may hold at most eight live update streams, six on each machine on Fly.</li>
+<li>A shape with an empty or malformed part, such as a polygon with an empty hole, is refused before the geometry library sees it. One request with such an outline used to end the whole API process (a fault in GEOS, reported as <a href="https://github.com/libgeos/geos/issues/1604">libgeos/geos#1604</a>). A publisher’s polygon with an empty hole is stored without it.</li>
+<li>A second look and a vote count at the weight of the role their giver had when they gave it, and keep counting through a ban.</li>
+<li>A page whose server names an odd character set is read as UTF-8, and a page that breaks the reader no longer causes an error.</li>
+<li>Record addresses from publishers are kept only when they are web addresses, and record names and summaries are cut to length.</li>
+</ul>
+<h3 id="removed"><a class="header" href="#removed">Removed</a></h3>
+<ul>
+<li><code>docs/ARCHITECTURE.md</code>, the build contract for the first version. The area docs replace it. Its last version is in the repository’s history.</li>
+<li><code>avatar_url</code> from every person in the API, and from <code>PATCH /auth/me</code>.</li>
+<li><code>findings_reassessed</code> from the moderators’ ban and unban answers.</li>
+<li><code>confirm</code> from <code>POST /auth/email/verify</code>, which takes the typed <code>email</code> instead.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="SECURITY.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="SECURITY.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

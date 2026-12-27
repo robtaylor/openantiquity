@@ -1,0 +1,410 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Is raw 1 m LIDAR elevation openly available for the whole UK? - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="spike--is-raw-1-m-lidar-elevation-openly-available-for-the-whole-uk"><a class="header" href="#spike--is-raw-1-m-lidar-elevation-openly-available-for-the-whole-uk">Spike — Is raw 1 m LIDAR elevation openly available for the whole UK?</a></h1>
+<p><strong>Status:</strong> Resolved (2026-11-10) — PARTIAL; raw 1 m elevation was open for 99.73% of England and all of Wales, but only 39.4% of Scotland and 16.6% of Northern Ireland</p>
+<h2 id="question"><a class="header" href="#question">Question</a></h2>
+<p>Is raw 1 m (or finer) LIDAR elevation, as float values and not as a rendered picture, openly available for the whole UK?</p>
+<h2 id="why-this-is-in-question"><a class="header" href="#why-this-is-in-question">Why this is in question</a></h2>
+<p>Decision 0006 renders terrain tiles from raw elevation, not from publishers’ ready-made hillshades. That only works if raw elevation can be fetched or mirrored in every nation, under a licence that allows it. Nothing was known about how much of each nation was covered, what each publisher offered, or whether the National Library of Scotland, Defra, Welsh Government and the Northern Ireland departments published anything in a form a program could read.</p>
+<h2 id="approach"><a class="header" href="#approach">Approach</a></h2>
+<p>The research pass of 2026-11-10 tested every route to UK LIDAR that it could find. It had three inputs: one report on England, one on Scotland, Wales and Northern Ireland, and a follow-up on coverage holes and the England bulk path. Where the follow-up and the earlier reports disagreed, this record gives the follow-up and says so.</p>
+<ul>
+<li><strong>Q1.</strong> Does each nation publish raw float elevation, as opposed to colour ramps or hillshades?
+<ul>
+<li>Step 1: Call each publisher’s raster services (WCS, ImageServer, WMS, WMTS) and read the pixel values.</li>
+<li>Step 2: List and download one sample tile or window from each bulk source and decode it.</li>
+<li>Step 3: Read the licence and attribution text on each publisher’s own record.</li>
+</ul>
+</li>
+<li><strong>Q2.</strong> How much of each nation does open raw elevation cover?
+<ul>
+<li>Step 1: Fetch the published footprint or tile-index polygons for each nation.</li>
+<li>Step 2: Clip them to the ONS Countries (December 2025) polygons and sum the area.</li>
+<li>Step 3: Test known monuments against the footprints and read pixel windows where the footprints were doubtful.</li>
+</ul>
+</li>
+<li><strong>Q3.</strong> Can the data be bulk-copied, and how big is it?
+<ul>
+<li>Step 1: Measure sample tile sizes and transfer rates.</li>
+<li>Step 2: Re-encode one England tile as cloud-optimised GeoTIFF with several codecs.</li>
+</ul>
+</li>
+</ul>
+<p>The pass downloaded about 241 MB of England tile zips, one Northern Ireland Historic Environment Division tile of 4.2 MB, one OSNI 10 m sheet of 5.2 MB, one OS Terrain 50 tile of 1.3 MB, and range-read windows from Scottish, Welsh and Copernicus files. It submitted no request form and contacted no publisher.</p>
+<h2 id="decision-matrix"><a class="header" href="#decision-matrix">Decision matrix</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Outcome</th><th>Means</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Raw elevation is open in no nation</td><td>Rendering from raw elevation is impossible</td><td>Decision 0006 is dropped. Field Club would have shown publishers’ own renderings.</td></tr>
+<tr><td>Open in every nation at full coverage</td><td>One pipeline serves the whole UK</td><td>Decision 0006 is accepted unchanged. Resolves YES.</td></tr>
+<tr><td>Open in every nation, but with large coverage holes</td><td>The pipeline works, but must show where it has no data</td><td>Decision 0006 is accepted with a coverage layer and labelled fallback terrain. Resolves PARTIAL.</td></tr>
+<tr><td>Open in some nations only</td><td>Two tiers of service</td><td>Decision 0006 is narrowed to those nations.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The result was the third row. Raw elevation was open in all four nations, with holes in two of them.</p>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<h3 id="coverage"><a class="header" href="#coverage">Coverage</a></h3>
+<p>Computed on 2026-11-10 from published footprints, clipped to the ONS Countries December 2025 polygons. Evidence: the footprint and catalogue addresses in the per-nation entries below.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Nation</th><th>Open raw elevation</th><th>Resolution</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>England</td><td>99.73% (130,107 of 130,459 km2)</td><td>1 m composite, 2022</td><td>Source patches were 1 m, 0.5 m or 0.25 m, all resampled to 1 m.</td></tr>
+<tr><td>Wales</td><td>100.00% (0.1 km2 uncovered of 20,782 km2)</td><td>1 m, 2020-23</td><td>22,473 tiles of 1 km.</td></tr>
+<tr><td>Scotland</td><td>39.4% (31,059 of 78,794 km2)</td><td>0.5 m or 1 m, with 0.25 m for some sites</td><td>60.6% (47,736 km2) uncovered. 29.6% is at 50 cm or better, 9.8% at 1 m only.</td></tr>
+<tr><td>Northern Ireland</td><td>16.6% (2,373 of 14,312 km2)</td><td>1 m river-basin, 0.125 to 0.5 m archaeology sites</td><td>83.4% uncovered. The DAERA coastal strip was not in the figure. A geometric estimate put it at about 110 km2 of land, taking the total to roughly 17%.</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>2026-11-10: 34.4% of Scotland’s scheduled monuments (2,781 of 8,076) lay outside all open LIDAR. By council, Shetland was 317 of 391 (81.1%), Highland 904 of 1,280 (70.6%), Argyll and Bute 483 of 810 (59.6%), Na h-Eileanan Siar 133 of 220 (60.5%), Dumfries and Galloway 2.2% and Orkney 0.8%. The test used one point per monument. Evidence: https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/5</li>
+<li>2026-11-10: 75.3% of Northern Ireland’s scheduled or state-care records (1,708 of 2,268) and 79.3% of its other records (12,894 of 16,251) lay outside the river-basin and Historic Environment Division LIDAR. Evidence: https://admin.opendatani.gov.uk/dataset/46240fa5-db15-469e-b1c8-0460504b951c</li>
+<li>2026-11-10: the follow-up named ten well-known Scottish sites with no open LIDAR, among them Calanais Standing Stones (7.0 km from coverage), Dun Telve and Dun Troddan (38.9 km), Dunsinane Hill (4.0 km) and Urquhart Castle (7.8 km). It named ten in Northern Ireland, among them Beaghmore stone circles (11.4 km) and Slieve Gullion passage tomb (6.4 km). Navan Fort, Giant’s Ring, Tullaghoge and Dunseverick were covered.</li>
+<li>2026-11-10: Burnswark was reported as uncovered by the earlier report and as partly covered by the follow-up. The follow-up wins. The Phase 3 50 cm footprint contains the scheduled-monument point. A 1 km window was 65.1% valid. Both Roman camps were clear, but the summit sat 103 m inside a NoData hole at the survey edge. Evidence: https://srsp-open-data.s3.eu-west-2.amazonaws.com/lidar/phase-3/dtm/27700/gridded/NY17NE_50CM_DTM_PHASE3.tif</li>
+<li>2026-11-10: the earlier Scottish report gave 41-44% coverage and the follow-up gave 39.4%. The follow-up clipped to country polygons and used the 2025 footprints, so it wins. The Northern Ireland river-basin share also moved, from about 14% to 15.7%.</li>
+<li>2026-11-10: the Scottish footprint WFS (<code>scotland:dsm-footprint-aggregate</code>, 19 features) lagged the bucket. It lacked the coastal 2025-26 survey and most National LiDAR Programme blocks. Coverage had to be derived from bucket tile names as well.</li>
+<li>2026-11-10: fallback terrain showed landform and no monument-scale features. OS Terrain 50 gave 10 by 10 pixels over a 500 m box. Copernicus GLO-30 gave 17 by 19 pixels of a surface model, not bare earth. The OSNI 10 m DTM at Beaghmore showed drumlins and stream channels but not the stone circles.</li>
+</ul>
+<h3 id="england"><a class="header" href="#england">England</a></h3>
+<ul>
+<li>2026-11-10: the 2022 composite was reachable three ways, all under Open Government Licence v3.0 with no key. These were the Defra ArcGIS ImageServer proxy (2025 edition), the Data Services Platform WCS 2.0.1 (2022 edition) and 5 km tile zips (2022 edition). Evidence: https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc</li>
+<li>2026-11-10: a newer 2025 composite existed only as an ArcGIS image service. The item said it was produced in 2025 from surveys of the 2016/17 to 2024/25 seasons, with vertical accuracy of +/-10 cm RMSE. The tile search returned <code>lidar_composite_dtm</code> for 2022 only. The ImageServer’s download operation was unsupported and <code>exportTilesAllowed</code> was false. Evidence: https://www.arcgis.com/sharing/rest/content/items/f9c4694d7d5140638536c4afe4119e6d?f=json</li>
+<li>2026-11-10: the two editions differed. Over a 500 m box at Avebury, ImageServer minus WCS had mean -0.041 m, median -0.045 m and standard deviation 0.054 m, with a range of -0.82 to +0.97 m. Only 0.3% of pixels were identical and 8% differed by more than 10 cm. The report advised against mixing them in one layer.</li>
+<li>2026-11-10: the 2025 service was valid over 100.00% of England on a 400 m sample grid. 351 km2 existed in 2025 and not in 2022, all on the North York Moors at E 470-500 km, N 480-500 km. No area existed in 2022 and not in 2025.</li>
+<li>2026-11-10: the ImageServer’s catalogue listed 5,779 tiles of 5 km, all with <code>CompYear</code> 2025-06-01. The 2022 download catalogue listed 5,876. 5,769 were shared. Evidence: https://environment.data.gov.uk/backend/catalog/api/tiles/collections/survey/search</li>
+<li>2026-11-10: a 2025-equivalent could be built from the 2022 composite plus 3,168 DTM tiles flown after it: <code>national_lidar_programme_dtm</code> 2022 (529) and 2023 (538), and <code>lidar_tiles_dtm</code> 2022 (1,034), 2023 (676) and 2024 (391). The size of those patch tiles was not measured.</li>
+<li>2026-11-10: ImageServer timings differed between reports. The earlier report measured about 0.9 s at any extent, with 29 of 30 requests succeeding. The follow-up measured a median of 1.94 s and a p90 of 2.36 s per 256 px request in a burst of 24 at concurrency 6, with an uncompressed response of 263,352 bytes. The follow-up also noted several 30-45 s timeouts and one 502 in about 128 requests. The follow-up’s figures are the later ones. No rate limit was published. Evidence: https://utility.arcgis.com/usrsvcs/servers/f9c4694d7d5140638536c4afe4119e6d/rest/services/LIDAR/LIDAR_Composite_1m_DTM/ImageServer</li>
+<li>2026-11-10: ImageServer size limits were 3072 by 3072 px accepted (27.8 MB, 4.75 s), 4096 by 4096 HTTP 500 and 5000 by 5000 HTTP 400. The follow-up recorded a 2880 by 3272 whole-England export returning 500 and 1440 by 1636 working.</li>
+<li>2026-11-10: the ImageServer returned voids as +3.4028235e38 with no nodata tag. The WCS returned nodata -3.4028234663852886e+38 with the tag set in the earlier report. The follow-up found that inside the North York Moors gap the WCS returned 256 by 256 pixels of 0.0 with no NoData tag, in 0.79 s, while the ImageServer returned 249.98 m at the same point. The follow-up wins on voids. Evidence: https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs</li>
+<li>2026-11-10: the WCS was bit-identical to the downloadable tile SU16nw_DTM_1m.tif over a 500 by 300 px overlap. It took about 1 s for 300 m boxes and 3.2-5.0 s for 20 km at 256 px. A 100 km box gave no response in 90 s. Between 2.5% and 11% of small requests never returned in one period, and 0 of 20 in a later clean sample. The earlier report suspected that part of the higher figure came from its own abandoned requests.</li>
+<li>2026-11-10: the 5 km tile zips returned HTTP 405 to HEAD and no Content-Length, and ignored Range. Five full downloads measured 38.7 to 84.0 MB per tile at about 8.5 MB/s. The follow-up estimated about 321 GB for the whole 1 m DTM, with a range of 214 to 465 GB, on a weak basis of five samples. The earlier report had given an upper bound of about 278 GB. A non-existent tile or year returned HTTP 200 with a 22-byte empty zip.</li>
+<li>2026-11-10: the Environment Agency’s survey FAQ, updated 14 March 2022, said “There’s no option of bulk download for the whole country or for a large area. This would need to be supplied offline.” It pointed to the Large Data Download request form at https://environment.data.gov.uk/support/datadownload. The form was not submitted and its fields, cost and turnaround were not read. The website capped a selection at fewer than 48 tiles, but the search API returned 2,449 results for a 50 km box. Evidence: https://environment.data.gov.uk/support/faqs/275879146</li>
+<li>2026-11-10: no numeric rate limit or anti-caching clause was found in the Data Services Platform terms, updated 5 September 2023. They said “You must also use it in a way that doesn’t infringe the rights of, or restrict or inhibit the use and enjoyment of, the site by anyone else”. No terms were found for the ArcGIS proxy beyond the item’s OGL statement.</li>
+<li>2026-11-10: the ArcGIS proxy was found through ArcGIS Online search, not through the Data Services Platform dataset page. The item carried the keyword “Service Proxy”. Its source server needed a token, and <code>serviceProxyParams</code> was null in the public JSON.</li>
+<li>2026-11-10: the 2022 survey index (<code>LIDAR_Composite_1m_DTM_2022_extents</code>, 21,380 polygons) gave flown dates per location. Source patch resolution by count was 1 m 15,094, 0.5 m 4,803 and 0.25 m 1,483. Patch area by flown year was 2018 22.6%, 2019 21.7%, 2020 20.4%, 2021 22.4%, and 4.0% for 2022. No 2025 survey index was found.</li>
+<li>2026-11-10: the CORS findings were these. The WCS, WMS, WMTS and OGC API Features sent <code>access-control-allow-origin: *</code>. The ImageServer reflected the Origin. The tile search API and tile zips sent no allow-origin header on the actual response, so they were server-side only.</li>
+<li>2026-11-10: the one old endpoint <code>environment.data.gov.uk/image/rest/services</code> returned HTTP 200 with a 72-byte error body for every path.</li>
+</ul>
+<h3 id="scotland"><a class="header" href="#scotland">Scotland</a></h3>
+<ul>
+<li>2026-11-10: raw float32 DTMs were open GeoTIFFs in the listable S3 bucket <code>srsp-open-data</code> (eu-west-2), with CORS <code>*</code> and Range preflight allowed. The bucket held 76,996 objects and 3,381.65 GB, of which DTM GeoTIFF was 625.4 GB. Evidence: https://srsp-open-data.s3.eu-west-2.amazonaws.com/?list-type=2&amp;delimiter=/&amp;prefix=lidar/</li>
+<li>2026-11-10: the WCS was switched off. The GeoServer WMS and WMTS offered colour ramps only (<code>lidar-dem-viridis</code>, <code>lidar-dem</code>, <code>lidar-presence</code>). The WMS honoured a user <code>sld_body</code> with a ShadedRelief symbolizer, but ignored it for 256 px requests aligned to the EPSG:3857 grid and for the aggregate group.</li>
+<li>2026-11-10: collections differed in structure. Phases 1 and 2 were 1 m in 10 km tiles with no overviews. A 10 km phase 1 tile read at 20 m pixels took 34 s. Phases 3 to 6 were 0.5 m in 5 km tiles of 10000 by 10000 px, up to 470 MB each. The National LiDAR Programme was 0.5 m in 1 km cloud-optimised tiles. Nodata was -9999, except for the programme at -32767.</li>
+<li>2026-11-10: DTM object counts were phase 1 382, phase 2 232, phase 3 674, phase 4 420, phase 5 250, phase 6 77, programme 5,933, coastal 1,169, Orkney 1,655, Hebrides 327 and HES 801. Phase 1 pixel size was 1.0000026 by 0.9999934 m.</li>
+<li>2026-11-10: the National LiDAR Programme was live. The Scottish Government blog of 29 January 2026 said it ran “from May 2025 - July 2027” with releases “at approximately 6 month intervals through the programme to provide full national coverage above high tide”. 5,933 DTM tiles had been released by 2026-09-25, covering 5,081 km2 on land (6.4%), about 1,490 km2 of it new ground. That commitment was a blog statement and not a dated schedule. Evidence: https://blogs.gov.scot/digital/wp-json/wp/v2/posts/5809</li>
+<li>2026-11-10: licences were not uniform. The portal’s per-collection metadata gave Open Government Licence v3 for phases 1 to 6, Outer Hebrides 2019, Orkney 2023, HES 2016, HES 2017, HES 2017sp3, coastal 2025-26 and the programme. Four HES collections (<code>hes_2010</code>, <code>hes-2010s10</code>, <code>hes-2016-2017</code>, <code>luing</code>) and the Phase 2 LAZ files were under the Non-Commercial Government Licence v2. The required wording was “HES licence this data for non-commercial use only as permitted by Fugro, the owners of the data.” The AWS registry page named only Phase 2 LAZ as an exception, so it was out of date. These sets held 6.17 GB of DTM and included the 25 cm Antonine Wall survey. Evidence: https://api.remotesensing.data.gov.scot/search/collection/scotland-gov/*</li>
+<li>2026-11-10: attribution strings, as recorded, were these. Phase 1: “Crown copyright Scottish Government, SEPA and Scottish Water (2012)”. Phases 2 and 3: “Copyright Scottish Government and SEPA (2014). Fugro retain the commercial copyright.” Hebrides: “(c) SEPA (2019)”. National programme: “Crown copyright Scottish Government (c) Crown copyright and database right (2025)”. Coastal: “Crown copyright Scottish Government”. Phases 4 to 6 and Orkney gave a licence and no attribution statement.</li>
+<li>2026-11-10: Rough Castle on the Antonine Wall was used for the Scottish read test, 500 m box 284100,679450 to 284600,679950. Phase 4 returned 1000 by 1000 float32 pixels at 0.5 m, all valid, 51.73 to 101.60 m, in 0.30 s to open and 0.66 s to read.</li>
+<li>2026-11-10: the old host <code>srsp-ows.jncc.gov.uk</code> returned a 302 redirect to <code>ows.remotesensing.data.gov.scot</code>, and <code>eo.jncc.gov.uk</code> timed out. The portal’s catalogue API was found in the portal’s JavaScript bundle and was undocumented.</li>
+<li>2026-11-10: two searches found no other open Scottish LIDAR holder outside the portal. The follow-up marked this as absence of evidence from two searches, not a catalogue audit. Nobody was contacted.</li>
+</ul>
+<h3 id="wales"><a class="header" href="#wales">Wales</a></h3>
+<ul>
+<li>2026-11-10: the DataMapWales GeoServer had no LIDAR raster WMS or WCS layers. The national 1 m DTM was one cloud-optimised GeoTIFF on Azure Blob, <code>wales_dtm_32bit_cog.tif</code>, 48,611,310,928 bytes, float32 with DEFLATE and overviews 2 to 64, quantised to 0.01 m. Evidence: https://dmwproductionblob.blob.core.windows.net/cogs/lidar/wales_dtm_32bit_cog.tif</li>
+<li>2026-11-10: the 16-bit COG held whole metres and the report rated it useless for earthworks. The tinted hillshade COG made the Tre’r Ceiri ramparts and hut circles barely visible.</li>
+<li>2026-11-10: a Tre’r Ceiri 500 m box read 500 by 500 pixels at 1 m, all valid, 304.38 to 486.50 m, in 0.25 s to open and 0.54 s to read. The per-kilometre tile carried the flight date 2021-03-02.</li>
+<li>2026-11-10: the follow-up counted 22,473 1 km tiles in the WFS catalogue, by year 2020 3,679, 2021 8,548, 2022 10,201 and 2023 45. HEAD requests on 50 random links gave a mean of 2.18 MB, so about 49.1 GB (plus or minus 2.3 GB at 95%). The tiles were float32 DEFLATE and striped, not cloud-optimised.</li>
+<li>2026-11-10: the Welsh licence was recorded inconsistently. The two map pages that published the COG URLs said “Open Government Licence for Public Sector Information (OGL)”. The tile-catalogue layer and its CSW record said “Not Specified”. No publisher attribution string was given anywhere. The follow-up did not re-read the licence.</li>
+<li>2026-11-10: the Azure blobs sent no CORS headers for third-party origins. The preflight returned 403 “CORS not enabled” and allowed only <code>https://datamap.gov.wales</code>. DataMapWales had announced a beta site on 2026-06-23, so paths might change.</li>
+<li>2026-11-10: the Natural Resources Wales archive (1998-2015) held 14,942 tiles, covering 73.2% at 2 m, 60.4% at 1 m, 5.8% at 0.5 m and 0.4% at 0.25 m. Its attribution was “Contains Natural Resources Wales information (c) Natural Resources Wales and Database Right. All rights Reserved.”</li>
+</ul>
+<h3 id="northern-ireland"><a class="header" href="#northern-ireland">Northern Ireland</a></h3>
+<ul>
+<li>2026-11-10: there was no national LIDAR. The open sets, all under UK Open Government Licence v3, were the OSNI river-basin surveys 2004-2014 (77 blocks, 1 m, 2,240 km2, Belfast excluded), the Historic Environment Division archaeology surveys 2008-2014 (39 sites, 0.125 to 0.5 m, 172.5 km2), DfI Rivers Lough Neagh 2017 (1 m) and Belfast 2006 (0.5 m), and a DAERA 2021 coastal strip. Evidence: https://admin.opendatani.gov.uk/api/3/action/package_search?q=lidar&amp;rows=200</li>
+<li>2026-11-10: the files were zipped ESRI ASCII grids with no CRS embedded. Irish Grid (EPSG:29902) was assumed from the extents shapefile. The Historic Environment Division note said some surveys were in ITM, and later zips held both copies. Nodata was -9999 or -99. The follow-up counted 39 zips, 21.86 GB and 7,312 members for the Historic Environment Division sets, and 56.9 GB for all NI downloads.</li>
+<li>2026-11-10: a 2012 river-basin tile (Burren_03_03_2012) held integer values such as 170790, which are millimetres, though the official note said metres. Only one tile was decoded, so the share of millimetre files was not known.</li>
+<li>2026-11-10: the Historic Environment Division Tullaghoge tile read 1250 by 1250 cells at 0.2 m with NoData -99, and its hillshade showed the double-banked fort and plough ridges clearly. One member was extracted by range request, 4.2 MB fetched of a 227 MB zip. Evidence: https://opendatani.blob.core.windows.net/archaeologylidar/Tullaghoge.zip</li>
+<li>2026-11-10: the DAERA coastal survey was an ArcGIS ImageServer tile cache of float32 LERC, source 0.25 m, covering the intertidal zone to about 200 m inland. Its footprint layer could not be queried. The follow-up did not re-test the elevation cache.</li>
+<li>2026-11-10: DAERA news of 2022-02-09 said “A LiDAR survey covering all of Northern Ireland, has recently been announced” for the Soil Nutrient Health Scheme. AFBI on 2024-08-20 described a “specially commissioned LiDAR survey” over 6,927 km2 of Zones 1 and 2, 48% of NI. A search of OpenDataNI for the scheme returned 0 datasets. No licence or release plan was found.</li>
+<li>2026-11-10: DAERA peatland and special-area-of-conservation hillshade services carried the item licence “Internal use only.” They were publicly reachable and not licensed for reuse.</li>
+<li>2026-11-10: Azure Blob, Cloudflare R2 and the OS Downloads redirect honoured Range. A zip’s central directory could be listed and single members extracted without downloading the archive. OpenDataNI links redirected to presigned R2 URLs that expired after 7 days and rejected HEAD.</li>
+</ul>
+<h3 id="mirror-size"><a class="header" href="#mirror-size">Mirror size</a></h3>
+<ul>
+<li>2026-11-10: the follow-up estimated DTM-only source bytes at England about 320 GB, Scotland 625 GB, Wales 49 GB and Northern Ireland about 25 GB as cloud-optimised GeoTIFF, which is about 1.02 TB. As lossless COG with overviews it came to about 1.1 TB. With LERC_ZSTD at 1 cm it came to about 0.5 TB. Adding surface models roughly doubled it.</li>
+<li>2026-11-10: one England tile (SU16nw, 48.20 MB source) re-encoded as COG with 512 px blocks came to 52.95 MB with DEFLATE and predictor 3, 51.92 MB with ZSTD, 36.43 MB with LERC_ZSTD at 1 mm, 27.87 MB with LERC at 1 cm, 23.54 MB with LERC_ZSTD at 1 cm and 10.54 MB with LERC_ZSTD at 5 cm. The factors came from one chalk-downland tile.</li>
+<li>2026-11-10: full Scottish national coverage at 50 cm would add about 1.2 TB of LZW DTM. At about $0.023 per GB-month, a price that was not re-checked, 1.1 TB was about $25 a month in Standard storage. Egress and CDN costs were not estimated.</li>
+</ul>
+<h3 id="sources-and-suggested-use"><a class="header" href="#sources-and-suggested-use">Sources and suggested use</a></h3>
+<p>Reuse class and access mode follow Decision 0004 and Decision 0007. “Bulk” here means copied into a mirror or a cache. Decision 0007 defines “live” as a query by the user’s browser with nothing stored. A server-side fetch on demand stores a copy, so it is marked bulk here, and whether Decision 0007 allows it is not settled. The suggestions come from the research reports and are not built.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access mode</th><th>Required wording, as recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>England composite DTM tiles, 2022</td><td>open, Open Government Licence v3.0</td><td>bulk</td><td>“© Environment Agency copyright and/or database right 2022. All rights reserved.”</td></tr>
+<tr><td>England 2025 ArcGIS ImageServer</td><td>open, “Open Government License (OGL)”</td><td>bulk, fetched on demand behind a cache as the interim source</td><td>“© Environment Agency copyright and/or database right 2025. All rights reserved.”</td></tr>
+<tr><td>England WCS</td><td>open</td><td>bulk, fetched on demand with a coverage mask, never alone</td><td>as the 2022 tiles</td></tr>
+<tr><td>Scotland phases 1-6, Hebrides, Orkney, coastal, programme, HES 2016, 2017 and 2017sp3</td><td>open, Open Government Licence v3</td><td>bulk</td><td>per collection, as listed above</td></tr>
+<tr><td>Scotland HES 2010, 2010 S10, 2016-2017, Luing and Phase 2 LAZ</td><td>non_commercial, Non-Commercial Government Licence v2</td><td>bulk, in a separate prefix with a licence flag</td><td>“HES licence this data for non-commercial use only as permitted by Fugro, the owners of the data.”</td></tr>
+<tr><td>Wales national 1 m COG and tiles</td><td>open, “Open Government Licence for Public Sector Information (OGL)”, with the catalogue saying “Not Specified”</td><td>bulk</td><td>none given by the publisher</td></tr>
+<tr><td>Wales NRW archive</td><td>open, Open Government Licence v3</td><td>bulk, 0.25 m and 0.5 m tiles only</td><td>“Contains Natural Resources Wales information (c) Natural Resources Wales and Database Right. All rights Reserved.”</td></tr>
+<tr><td>Northern Ireland river-basin, Historic Environment Division, Lough Neagh, Belfast</td><td>open, UK Open Government Licence v3</td><td>bulk</td><td>no statement found; Belfast 2006 needed a Cyient Europe Ltd acknowledgement, not read</td></tr>
+<tr><td>DAERA 2021 coastal tile cache</td><td>open, Open Government Licence v3.0</td><td>live</td><td>“Department of Agriculture, Environment and Rural Affairs (DAERA), Bluesky”</td></tr>
+<tr><td>DAERA peatland hillshade services</td><td>link_only, “Internal use only.”</td><td>deeplink</td><td>“(c) NIEA 2026” as recorded. Not tested</td></tr>
+<tr><td>OS Terrain 50, OSNI 10 m DTM</td><td>open, Open Government Licence v3</td><td>bulk, context only</td><td>“Contains OS data (c) Crown copyright [and database right] [year].” for Terrain 50</td></tr>
+<tr><td>Copernicus GLO-30</td><td>open, free under the Copernicus DEM licence, annex wording not read</td><td>bulk, context only</td><td>AWS page asks: “Copernicus Digital Elevation Model (DEM) was accessed on DATE from https://registry.opendata.aws/copernicus-dem.”</td></tr>
+<tr><td>National Library of Scotland rendered tiles</td><td>open underlying data; hosting terms not found</td><td>deeplink</td><td>“Crown copyright Scottish Government, SEPA, Fugro and Scottish Water (2012-2021)” and “With thanks to Richard Pearson for processing using RVT”</td></tr>
+</tbody>
+</table>
+</div>
+<p>Suggested use, from the research reports:</p>
+<ul>
+<li>Mirror each nation to cloud storage and convert to one cloud-optimised mosaic per nation with per-survey provenance. Mirror, do not proxy, England. Ask the Environment Agency through its Large Data Download form first, and ask for the 2025 composite by name. If that fails, crawl one stream at a time, which the follow-up put at about 11 hours for 320 GB.</li>
+<li>Until a nation is mirrored, read it from the publisher on demand: the ImageServer for England, a range request on the national file for Wales, the open bucket for Scotland.</li>
+<li>Ask the Defra Data Sharing &amp; Access Team whether third-party applications may call the ArcGIS proxy at tile-serving volume.</li>
+<li>Keep the four non-commercial Scottish collections out of the default mosaic and show them as a separate labelled layer.</li>
+<li>Show a coverage layer from day one, built from footprints and tile names, with capture year and resolution. Label OS Terrain 50, the OSNI 10 m DTM and Copernicus GLO-30 as context only.</li>
+<li>Write a normalising ingester for Northern Ireland that sets the CRS explicitly, handles both nodata values, and detects millimetre files by value range.</li>
+<li>Treat any monument within about 200 m of a footprint edge as needing a pixel-level check.</li>
+<li>Write to DAERA and AFBI to ask for release of the Soil Nutrient Health Scheme survey. It was the only route found to whole-nation coverage in Northern Ireland.</li>
+</ul>
+<h3 id="not-tested"><a class="header" href="#not-tested">Not tested</a></h3>
+<ul>
+<li>The <code>?subscription-key=public</code> variant of the England tile download URL appeared in the site’s JavaScript. It was not requested.</li>
+<li>The 10 m England zip was identified by its header only. A 64 KB range probe was ignored and streamed 616 MB before the timeout. The partial file stayed on disk.</li>
+<li>The sibling 2025 ImageServers (2 m DTM and the surface models) and the per-survey National LIDAR Programme and time-stamped tiles were not requested.</li>
+<li>No point cloud was sized or fetched in Scotland or England.</li>
+<li>The Belfast 2006 attribution note was not read.</li>
+</ul>
+<h2 id="outcome"><a class="header" href="#outcome">Outcome</a></h2>
+<p>Raw 1 m LIDAR elevation was open for 99.73% of England and all of Wales, under the Open Government Licence, with no key. It was open for only 39.4% of Scotland and 16.6% of Northern Ireland, so the answer for the whole UK is PARTIAL. England had one catch: its 2025 composite could be reached only as a live image service, and the downloadable edition was 2022. Scotland’s four non-commercial collections were usable only by a non-commercial service. Rendering from raw elevation worked in every nation that had coverage, and a coverage layer was needed to show the rest.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../../docs/architecture/decisions/spikes/hosting-on-fly-io.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/open-site-records.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../../docs/architecture/decisions/spikes/hosting-on-fly-io.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/open-site-records.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../../highlight-abc7f01d.js"></script>
+        <script src="../../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

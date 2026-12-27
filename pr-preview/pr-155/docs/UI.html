@@ -1,0 +1,364 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Interface rules - OpenAntiquity (pull request 155)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-ba1c57e6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-a80b5941.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 155)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="interface-rules"><a class="header" href="#interface-rules">Interface rules</a></h1>
+<p>The map is the product. Everything else is a thin layer of controls over it. This file fixes the visual language so separate pieces of the frontend look like one thing.</p>
+<h2 id="layout"><a class="header" href="#layout">Layout</a></h2>
+<p>The map fills the window at all times. Controls sit on top of it in fixed regions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Region</th><th>Desktop</th><th>Phone (under 720 px)</th></tr>
+</thead>
+<tbody>
+<tr><td>Mode rail</td><td>56 px column on the left: Explore, Second look, Scan a square, Help wanted, Investigations, Activity, Account</td><td>Bottom tab bar, five items, the rest under “More”</td></tr>
+<tr><td>Search</td><td>Top left, beside the rail, 360 px. The drawing guide takes its place while the drawing tool is open</td><td>Full width at the top. The drawing guide in its place leaves the map’s buttons their column</td></tr>
+<tr><td>Panel</td><td>Right side, 400 px, scrolls on its own</td><td>Bottom sheet with three stops: peek, half, full</td></tr>
+<tr><td>Layer button</td><td>Top right, opens the layer panel</td><td>Same</td></tr>
+<tr><td>Status bar</td><td>Bottom edge: grid reference, coordinates, height, zoom, attribution</td><td>Grid reference and attribution only</td></tr>
+<tr><td>Primary action</td><td>“Mark a finding”, bottom centre, always reachable</td><td>Same, above the tab bar</td></tr>
+</tbody>
+</table>
+</div>
+<p>On a preview of a pull request a strip runs across the top of the window, above every region, and the rest of the layout starts below it. It is <code>--warn</code> with <code>--on-accent</code> text, 28 px high, or 40 px on a phone, where it takes two lines. On a phone with a notch it grows by the notch’s depth and its words sit below the notch, and the layout below it clears nothing more. Its words are “This is a test copy of pull request 12. Anything you make here is thrown away.”, with the pull request’s number, and “pull request 12” links to the pull request on GitHub in a new tab. The live site has no strip. A preview’s printable investigation report opens with the same words, in a bordered box, without the link.</p>
+<p>Only one panel is open at a time. Opening a finding replaces the layer panel. Closing a panel returns to the bare map, except for the layer panel. Closing the layer panel returns to the mode it was opened over, so changing layer during a second look or a scan doesn’t end it. The URL always describes what’s open, so back and forward work. The layer panel opens over whatever page is showing, and closing it comes back to that page as it was left: what a page does on arriving, such as moving the map to a record or a finding, framing an investigation’s area or a shape being changed, or saying that an unsaved marking was carried on, is done once for a visit to its address and not again for having looked at the layers (<code>features/shell/arrival.ts</code>).</p>
+<h2 id="look"><a class="header" href="#look">Look</a></h2>
+<p>Dark chrome, because greyscale terrain reads best against it and a bright frame washes out faint features. One warm accent, taken from Ordnance Survey antiquity lettering and field notebooks.</p>
+<pre><code class="language-css">:root {
+  --bg: #14161a;            /* window and map backdrop */
+  --surface: #1d2026;       /* panels */
+  --raised: #262a31;        /* cards, inputs */
+  --border: #343942;
+  --text: #eceae4;
+  --text-muted: #a3a39b;
+  --accent: #e0a43a;        /* ochre: primary actions, selection */
+  --accent-strong: #f2b94f;
+  --on-accent: #1a1405;
+  --good: #7fb069;
+  --warn: #e07a3a;
+  --bad: #d9544d;
+  --info: #6ba6c9;
+
+  --tier-spotted: #9aa3ad;
+  --tier-seen: #6ba6c9;
+  --tier-corroborated: #9a8fe0;
+  --tier-probable: #e0a43a;
+  --tier-ground-checked: #7fb069;
+  --tier-confirmed: #f5d76e;
+  --state-known: #b9b2a3;
+  --state-disputed: #e07a3a;
+  --state-ruled-out: #6b6f76;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+</code></pre>
+<p>Headings and finding titles use the display serif. Controls and body text use the UI sans at 15 px. Grid references, coordinates and heights use the mono face. No web fonts are loaded.</p>
+<p>Panels are opaque. Controls floating directly on the map use <code>--surface</code> at 92% opacity with a 1 px border, so terrain doesn’t show through text.</p>
+<h2 id="markers"><a class="header" href="#markers">Markers</a></h2>
+<p>Findings lead and records recede, at every zoom and on every view. A finding is a circle filled in its tier colour, 6 px in radius for “Spotted” and half a pixel more for each step up, inside a 1.5 px ring in <code>--text</code> and a 1.5 px outline in <code>--bg</code>, so a spotted marker is 18 px across. The light ring stands a grey marker off grey terrain and coloured shading alike, and the dark outline stands it off light ground such as a street map. Known findings are hollow rings in the tier colour between dark edges, 5.5 px to the middle of the ring for “Spotted” and growing the same way. Ruled-out findings are small hollow grey rings and are hidden by default. A finding the viewer may not see exactly arrives with <code>obscured</code> set and is drawn as a dashed one-kilometre square in its tier colour, never a point. Records are small squares coloured by category, clearly different in shape from findings, with the same dark outline, drawn at 85% opacity so they sit behind the findings. Single records appear from zoom 12, where a square is about 5.5 px across inside its outline, growing to about 6.5 px at zoom 14 and 9 px at zoom 18, always smaller than a finding’s marker. Zoomed out further than zoom 12, a records tile holds counts, not records, and they are drawn only when the Layers panel’s “Counts when zoomed out” switch, under the heritage records, is on. It is off by default and kept in the map’s address. While it is off and the map is out that far, the records row says that records are shown from closer in. Several category colours are close in lightness to mid-grey terrain, so the outline, not the fill, is what separates a square from a grey LIDAR view. A category swatch in a panel sits beside its label and carries a 1 px <code>--text-muted</code> outline, because some colours fall below 3:1 against <code>--surface</code> and <code>--raised</code>.</p>
+<p>A finding drawn as a line or an area keeps its tier marker at its anchor, and its shape is drawn under the markers in the tier colour on the same dark casing, 1.5 px on each side. A line is 2.5 px wide with round joins and caps. An area is its edge, 2 px wide, over a fill at 4% opacity so the terrain inside stays readable. A known finding’s line or edge is thinner, 1.5 px and 1.25 px. A ruled-out finding’s shape is a 1.5 px line in <code>--state-ruled-out</code>, behind the ruled-out switch like its marker. An obscured finding is still its dashed square, never a line.</p>
+<p>Colour never carries meaning alone. Tier is also shown as a label in every list and panel.</p>
+<h2 id="components"><a class="header" href="#components">Components</a></h2>
+<p>Build these once in <code>src/ui/</code> and reuse them: <code>Button</code> (primary, secondary, ghost, danger), <code>IconButton</code>, <code>Chip</code> and <code>ChipGroup</code> (single and multiple choice), <code>Panel</code> and <code>Sheet</code>, <code>Tabs</code>, <code>Field</code> with label and hint, <code>Slider</code>, <code>Meter</code> (the confidence meter with tier ticks), <code>TierBadge</code>, <code>Avatar</code>, <code>Toast</code>, <code>Dialog</code>, <code>EmptyState</code>, <code>Skeleton</code>. Icons come from <code>lucide-react</code>. The one exception is GitHub’s mark on the link to the project’s repository, which that library no longer carries and which is drawn in <code>src/ui/GitHubMark.tsx</code>. Feature classes have their own small plan-view pictograms in <code>src/ui/featureIcons.tsx</code>.</p>
+<h2 id="behaviour"><a class="header" href="#behaviour">Behaviour</a></h2>
+<ul>
+<li>Every action gives feedback within 100 ms. Saves are optimistic and roll back with a toast on failure.</li>
+<li>Transitions run 150 to 200 ms. A tier change animates the meter and swaps the badge. <code>prefers-reduced-motion</code> turns all of it off.</li>
+<li>Nothing that contributes data needs more than one tap after the first. Second look answers are single buttons, and the answer is sent with that one press. Optional detail appears after the answer, never before, and goes with the press that shows how the answer compares (Decision 0008). On a phone the sheet never covers the place the person is asked to look at while they answer.</li>
+<li>Signed-out people can mark, answer and scan. Their work is a draft in the browser, shown with a “not saved yet” badge, and a quiet bar says how many drafts are waiting. Pressing save opens the sign-in sheet over what they were doing. After a sign-in from the same tab the drafts wait, without being re-entered, for one press to send them, since someone else may have used the tab first, and the page returns to the same view (Decision 0024). Drafts made in another tab or by an earlier visitor are shown by kind alone and saved only when the person says they’re theirs (Decision 0022).</li>
+<li>The sign-in sheet shows one button per provider in the provider’s own style, with “email me a link” underneath. It says in one sentence why an account is needed.</li>
+<li>Empty states say what to do next. Errors say what happened and offer a retry, and after it “Report a problem”.</li>
+<li>Every control is reachable by keyboard and has a visible focus ring. Map features are also listed in the panel, so nothing depends on pointing at a canvas. Text contrast is at least 4.5 to 1.</li>
+</ul>
+<h2 id="the-drawing-tool"><a class="header" href="#the-drawing-tool">The drawing tool</a></h2>
+<p>One tool marks a finding, whether it is a spot, a line or a closed shape, and changes a saved one (“Change the shape”). It works the same by pointer, by touch and by keyboard, and every gesture has a visible control that does the same (Decision 0031).</p>
+<ul>
+<li>
+<p><strong>Taps.</strong> “Mark a finding” opens the tool with nothing placed. Each tap or click adds a point at the active end, of the kind chosen in the bar, and a tap on the far end of three points or more closes the shape. A tap never moves a point: a drag on its handle does. On a computer, Shift-click adds the other kind of point, Shift-click on a handle switches its kind, and Alt-click on the line inserts a point there. While the tool is open, double-click and double-tap zoom and Shift-drag box zoom are off, and findings already on the map don’t take taps.</p>
+</li>
+<li>
+<p><strong>Handles.</strong> Each point has a handle: a 12 px dot in a 44 px target, square for a straight point and round for a curved one, larger and filled when selected. A long press on a handle by a finger or a pen, 500 ms without moving 8 px, switches its kind, with a short vibration where the device has one. A mouse never long-presses. A drag starts once a finger or a pen has moved 8 px, or a mouse 3 px. Handles take no text selection, no callout and no context menu. The path is one tab stop with a roving tabindex. On a handle the arrow keys move the point 3 px, or 24 px with Shift, <code>[</code> and <code>]</code> step to the previous and next point, and Delete removes it. Handles are drawn only for points in view and only while 150 or fewer are. Past that the ends and the selected point keep theirs, and the status line says “Zoom in to change points”.</p>
+</li>
+<li>
+<p><strong>The drawing bar</strong>, in the panel: Undo, Redo, “Add a point at the cross” (the keyboard’s and the switch user’s way to add a point), “Next point: Straight | Curved”, “Close the shape” and Finish, with a status line (<code>role="status"</code>) such as “3 points, 254 m. Click the map to add the next one at the north-east end.” Undo and Redo go back through 100 states. While the first point is the only one, it takes the kind chosen for the next, and its handle changes with it: it was placed before its finder could choose, and a ring drawn with curved points then closes smoothly on it.</p>
+</li>
+<li>
+<p><strong>The selected-point bar</strong>, when a handle is selected: its name (“Point 2 of 4, curved, SU 1234 5678”), “Make it straight” or “Make it curved”, “Delete point”, “Insert a point after”, “Continue from this end” on either end of an open path, which moves the map to put that end in the middle of the part clear of the floating controls, “Previous point”, “Next point” and Done.</p>
+</li>
+<li>
+<p><strong>The phone’s bar.</strong> While points are being added on a phone, the sheet rests at its peek stop and a floating bar takes the primary action’s place above it: one row of 44 px icon buttons and one line of status, so the map above stays free to tap. A selected point gets its own bar the same way. When either bar appears or grows, the map moves up just enough that no point already placed is under it. Once drawing stops, the sheet rises and the full bars are in it.</p>
+</li>
+<li>
+<p><strong>Guidance.</strong> While the tool is open, a card headed “How to draw” takes the search box’s place on the map, on a computer and on a phone, and the search box is back when the tool closes. It is a labelled region holding a list of the gestures that apply now, at most six, each row an icon, the gesture and what it does, so the eye runs down the gestures. Keys are shown as keys. The rows follow the marking as it grows from nothing to a spot, a line and a closed shape, whether points are still being added, and the device in hand: a computer’s clicks and Shift-click, a phone’s taps and long press, or the keys once the map or a handle has keyboard focus. A gesture the tool doesn’t offer at that moment has no row. While points are being added, the keys’ rows say how to add the next one: the arrow keys on the map slide it under the cross, and “Add a point at the cross” puts a point there. The header has two icon buttons. “Search for a place” swaps the card for the search box with focus in it, and the card comes back when a result is chosen, when Escape is pressed in the empty box, or when the empty box loses focus. After a result or Escape, focus is on the card’s search button. “Gestures” folds the card to its header and unfolds it again, with <code>aria-expanded</code> saying which. The browser keeps the choice for next time, and the card starts unfolded. It has its own background, as the search box has. On a phone, and on a computer whose map is under 820 px wide, the drafts bar sits below whatever is in the search box’s place, the card folded or not, at the height the shell measures. The card never moves the map: when it grows over a point, the point is the finder’s to uncover, by panning the map or folding the card. Framing a saved shape counts the card, folded or not, as it counted the search box. On a phone the card keeps to its header while points aren’t being added: the sheet has risen for the form, the map is at its smallest, and the rows come back when drawing carries on.</p>
+</li>
+<li>
+<p><strong>Midpoint dots.</strong> Half way along each segment of the path, on the curve as drawn, is a faint 8 px dot in a 32 px target, filled and smaller than a handle so it is never taken for a point. Dragging a dot inserts a point there, straight or curved as “Insert a point after” makes it, and carries on as a drag of that point, one step for undo. A drag leaves the selection as it was. The drag starts as a handle’s does, once a finger or a pen has moved 8 px or a mouse 3 px. A tap or click on a dot inserts the point and selects it, and a long press by a finger or a pen does nothing. A dot is drawn only where its target keeps clear of every handle’s target, only for what is in view, and none while more than 150 points are in view or while the path is at its point limit. The dots are a pointer’s shortcut for “Insert a point after”: they take no focus and are hidden from screen readers.</p>
+</li>
+<li>
+<p><strong>The preview.</strong> Up to 200 points the path is drawn in SVG over the map, and past that as a map layer.</p>
+</li>
+<li>
+<p><strong>Leaving.</strong> Nothing is kept until it is saved, or kept as a draft. Until then, closing or reloading the page with a line or a shape of two points or more brings up the browser’s own “leave this page?”. Opening another panel over the tool, or closing it, loses nothing either: the marking stays in hand. While the tool isn’t on it, a marking in hand is still drawn on the map, dashed, with the ring and “not saved” sign of a draft at its first point, and pressing that takes the tool back to it. Opening the tool again where any of it is in view carries on with it, and the panel says so and offers “Discard it”. Opening the tool with the map somewhere else doesn’t move the map: the panel says “You have an unfinished marking somewhere else on the map.” and offers “Go to it” and “Discard it and start here”, and until one is chosen a tap adds nothing. A discarded marking can be brought back from the toast’s “Undo” while nothing new has been placed. The browser’s “leave this page?” covers a marking in hand whether the tool is open or not.</p>
+</li>
+<li>
+<p><strong>Changing a saved shape.</strong> The tool opens with the saved path framed clear of the drawing guide in the search box’s place, folded or not, the map’s buttons, the panel or the sheet, and the bars. It doesn’t frame the path when the person chose a view that holds under half of it, as someone working along a road has: they were already looking at part of the finding when its page opened, or have moved the map since, and showing all of it would take the map a zoom level or more further out. The map then stays where it is. A finding’s page leaves the map alone in the same way when any part of the finding’s line or shape is in sight, not only its anchor. When the form opens over a marking, a marking that fits what is on show is slid by the least that shows all of it. One too big for that stays where it is while any part of it is in sight, and otherwise the map moves by as little as brings its nearest point there. Where others have given second looks, that ground is drawn as a faint wide line under the path, and a refusal of the change is shown beside the path. If the tool already holds something unsaved that isn’t this finding’s, a new marking, a change to another finding’s shape or a draft whose line has changed since it was kept, the saved shape isn’t taken up yet: the panel says what would be discarded and offers “Go back to it” and “Discard it and change this shape”. Closing the panel or pressing Escape without choosing leaves what the tool holds exactly as it was. When the saved shape changed while the person drew, whether found on saving or when the finding came back newer, the change stays with its undo, the panel says it wasn’t saved and is still here, the map shows the shape as it now is, and the panel offers “Save it over the shape as it is now” and “Start again from the shape as it is now”, which asks before it discards the change. “Mark a finding” and opening a draft ask in the same way before they replace anything unsent, and a page that can no longer send what is held offers to discard it rather than leave it stranded.</p>
+</li>
+<li>
+<p><strong>Suggesting a change.</strong> Someone who doesn’t keep a marking and may suggest a change is offered “Suggest a change” under “Its shape” on its page. The tool opens with the keeper’s shape framed as “Change the shape” frames it, and its panel says the keeper sees the suggestion drawn with the shape as it is and accepts or declines it. Nothing about where second looks were given is drawn or said. “Send the suggestion” sends it, and Cancel throws it away. Someone with a suggestion already waiting is told that sending this one replaces it. When the keeper changed the shape meanwhile, the panel keeps the drawing and offers “Send it against the shape as it is now” and “Start again from the shape as it is now”. An unfinished suggestion is held as an unfinished marking is: closing the panel or pressing Escape keeps it, it stays on the map dashed with the “not saved” ring at its first point, which takes the tool back to it, and “Mark a finding”, “Change the shape” and a suggestion on another finding each say “You have a suggested change to a finding’s shape that isn’t sent.” and offer “Go back to it” before taking the tool.</p>
+</li>
+</ul>
+<h2 id="keeping-and-suggestions"><a class="header" href="#keeping-and-suggestions">Keeping and suggestions</a></h2>
+<ul>
+<li><strong>The byline.</strong> “Found by X on date”, and under it “Kept by Y” when someone other than the finder keeps the marking. Found by never changes.</li>
+<li><strong>Suggested changes.</strong> A section headed “Suggested changes” lists each suggestion the server sends as a card on <code>--raised</code>: who suggested it and when, what it would do in a sentence (“Draws it further. It would be 355 m long.”), and “Made on an earlier shape. Accepting it replaces the changes made to the shape since.” in <code>--warn</code> when it is behind. “Show on the map” is a toggle with <code>aria-pressed</code>. It draws the suggestion beneath the finding’s own line as a band: 10 px dashed in <code>--text</code> over 14 px of <code>--bg</code> at 85%. Where the two run together the finding’s line shows solid in its tier’s colour down the middle with dashes either side, and where they part each shows alone, so what the suggestion adds and what it takes away are both in sight, on pale ground and dark. It frames the suggestion, and on a phone lowers a full sheet to half. The keeper’s Accept and Decline follow it. Accepting one that is behind asks first in a dialog, “Accept a suggestion made on an earlier shape?”, with “Keep the shape as it is” and “Accept it”. A refused accept is said under the card’s buttons as an alert. A suggester’s own card has “Withdraw it”. When a card goes after its button is pressed, focus goes to the next card’s first control, the one before, or the panel’s title.</li>
+<li><strong>Handing on.</strong> “Hand it on” opens a dialog of the usual kind with one field, “Their handle”, whose hint says the person is asked first. Every handle that can’t be offered it gets one sentence: “It can’t be offered to that handle. Check the handle and try again.” The keeper sees the offer under their tools with “Take back the offer”. The person offered sees “Keep this marking?” at the top of the page, set off by a 3 px <code>--accent</code> rule, with “Take it on” and “No thanks”.</li>
+<li><strong>No keeper.</strong> Only an admin is ever shown that a marking has no keeper: a “No keeper” section on its page with “Offer it to someone” and “Remove the marking”, and a “No keeper” tab in moderation listing every such marking. “Remove the marking” is a panel of its own. It says what stays, lists the earlier shapes as 44 px radio cards, “As it was until date” with who changed it after, and “No line or shape”, draws the one chosen as a suggestion is drawn, beneath the marking as it is, and asks “Why” for the log. Its button says what it will do: “Put this shape back” or “Remove the marking”.</li>
+</ul>
+<h2 id="choosing-between-findings"><a class="header" href="#choosing-between-findings">Choosing between findings</a></h2>
+<p>A tap where several findings meet opens the one that is clearly most specific: markers beat lines, lines beat area edges, and the smaller of two alike wins only when it is under half the other’s size. An area is picked by its edge, never its inside. A finger reaches 16 px from the tap and a mouse 6 px. Anything else opens the chooser, which says “2 findings here” and lists each with its title, tier badge and class, at most 8 and then “Show all in Explore”. On a computer it is a popover beside the pointer, and on a phone a short sheet at the top or the bottom, whichever leaves the tap in sight. Hovering or focusing an entry highlights its shape on the map. The arrow keys, Home and End move through it, Enter opens one, and Escape closes it and puts focus back on the map. On a computer the pointer highlights what a click would open, or says “2 findings here” where it would open the chooser. Explore’s list is the keyboard route to every finding in view.</p>
+<h2 id="reporting-a-problem"><a class="header" href="#reporting-a-problem">Reporting a problem</a></h2>
+<p>“Report a problem” is a secondary button on the about page, under “When something goes wrong”, and after the action of every error state a page or panel shows. It opens a dialog of the usual kind, 640 px wide, titled “Report a problem”, with focus on the title, Tab kept inside and focus returned to the button on closing.</p>
+<ul>
+<li><strong>The box</strong> “What were you doing, and what went wrong?” is the only thing the person types. Its hint asks them not to say where a protected finding is.</li>
+<li><strong>The tick box</strong> “Add where the map is looking” is off to begin with. Its hint says “Adds the one-kilometre square the map is centred on and how far in it is zoomed, never the exact spot.” On a page that shows a finding, a draft or an investigation it is unavailable to everyone, and its line says “Not on this page, because it shows a finding, a draft or an investigation.” Off both national grids it says “Not here, because the middle of the map is off the British and Irish grids.”</li>
+<li><strong>“What will be sent”</strong> is a read-only box in the mono face holding the whole text, readable and selectable, which changes as the person types or ticks.</li>
+<li><strong>The actions</strong>, the main one last: “Copy the details”, which copies the text and says “Copied.” in a status line or, when the browser refuses, how to copy it by hand; “Email it”, only when an address for reports is set; and “Open a GitHub issue”, a link in another tab to a new issue with the title and text filled in. When the text is too long for an address, a note says the issue or the email will hold the start of it and that opening either puts the full text on the clipboard to paste over it.</li>
+</ul>
+<h2 id="words"><a class="header" href="#words">Words</a></h2>
+<p>British English. Short, plain and warm. Say “seen by others”, not “consensus reached”. Explain a term the first time it appears, in a hint, in one sentence. Never tell someone they’ve made a discovery. Say what the evidence shows.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../docs/architecture/issue-agent.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../docs/sources/README.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../docs/architecture/issue-agent.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../docs/sources/README.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

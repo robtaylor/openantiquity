@@ -1,0 +1,1336 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Owner actions - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="plan--owner-actions-permissions-letters-and-accounts"><a class="header" href="#plan--owner-actions-permissions-letters-and-accounts">Plan — Owner actions: permissions, letters and accounts</a></h1>
+<p><strong>Status:</strong> Active. WS1 and WS2 are done, and the owner’s steps for WS21 are taken. WS3 is part done, with Google and OpenStreetMap registered. WS5’s letter was answered on 2026-11-20 and the owner has replied. The first of WS6’s three letters went on 2026-12-19, and one of WS9’s is sent. Each awaits a reply. WS20 has one check left. Everything else is to do.</p>
+<h2 id="goal"><a class="header" href="#goal">Goal</a></h2>
+<p>Get the permissions, accounts and legal steps that only the project owner can provide, in the order the build needs them. Agents never send anything. This plan holds the drafts, and the owner sends them, signs them and records the replies here.</p>
+<p>The plan serves <a href="v1-england.html">v1-england.md</a> and the decisions on accounts (<a href="../architecture/decisions/0002-accounts-required-to-save.html">0002</a>), non-commercial status (<a href="../architecture/decisions/0004-field-club-is-non-commercial.html">0004</a>), terrain (<a href="../architecture/decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.html">0049</a>), the record index (<a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">0007</a>) and age and messaging (<a href="../architecture/decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">0009</a>).</p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<ul>
+<li>The research pass of 2026-11-10 is complete. Every fact below comes from it, written as it was observed that day.</li>
+<li>The letters describe OpenAntiquity as Decisions 0002, 0004, 0007, 0009 and 0049 do.</li>
+<li>The owner has a name, role and contact address to sign with. Every draft ends with a placeholder for them.</li>
+<li>OpenAntiquity facts used in every draft: free, non-commercial, citizen-science, contributors aged 16 and over, no private messaging, contributions under CC BY 4.0, deployed on Google Cloud.</li>
+</ul>
+<h2 id="where-things-stand-2026-12-19"><a class="header" href="#where-things-stand-2026-12-19">Where things stand (2026-12-19)</a></h2>
+<ul>
+<li>WS1 England LIDAR: done on 2026-11-10. Defra supplied the 2022 composite in bulk with no time limit, ticket DSP3-11967.</li>
+<li>WS2 Google Cloud project: the project <code>fieldclub-uk</code> has billing, and the owner gave standing permission for its deployment on 2026-11-11. The deployment’s state is in <code>v1-england.md</code>, WS8. The site’s address is <code>openantiquity.org</code>, registered at Gandi that day with <code>.com</code> and <code>.co.uk</code>, and the three names have pointed at the site on Fly since 2026-11-12.</li>
+<li>WS3 Sign-in credentials: part done. The owner registered Google and OpenStreetMap on 2026-11-12, and sign-in with each is on at openantiquity.org. Apple, Microsoft, Facebook and the emailed link aren’t registered, and the research looked at none of them.</li>
+<li>WS4 Other keys and accounts: to do. None is needed for the first build.</li>
+<li>WS5 Archaeology Data Service: letter sent on 2026-11-11. ADS answered every question on 2026-11-20, and allowed a server-side copy of five collections, the regional HERs not among them. The owner has replied, as recorded on 2026-12-19, and the ADS rows of the source catalogue aren’t updated.</li>
+<li>WS6 Historic England: the first of three letters, revised to ask for the words of a list entry as data, was sent on 2026-12-19 and awaits a reply. The other two aren’t sent.</li>
+<li>WS7 and WS8 the Portable Antiquities Scheme and local record offices in England: to do. No letter sent.</li>
+<li>WS9 Scotland, Wales, Northern Ireland and the islands: the letter to Historic Environment Scotland was sent on 2026-11-11. Awaiting a reply. The other letters in the workstream aren’t sent.</li>
+<li>WS10 to WS12: to do. No letter sent.</li>
+<li>WS13 Browser checklist: to do.</li>
+<li>WS14 to WS18 Legal steps before launch: to do. The operating entity isn’t chosen yet, and several steps wait on it.</li>
+<li>WS19 Courtesy notices: to do.</li>
+<li>WS20 Pull-request previews: in progress. On 2026-12-06 the owner confirmed three grants, set the storage key’s role and made the previews’ sign-in clients. One check is left: the step that had no date was done that night.</li>
+<li>WS21 Issue agent: the owner’s steps were taken on 2026-12-06, and every setting agreed that day is made.</li>
+</ul>
+<h2 id="how-to-use-this-plan"><a class="header" href="#how-to-use-this-plan">How to use this plan</a></h2>
+<p>The project was renamed from Field Club to OpenAntiquity on 2026-11-11 (Decision 0017). The two letters sent that day, to the Archaeology Data Service (WS5) and Historic Environment Scotland (WS9), went out under the old name and are kept here as sent. No follow-up is sent: the reply to each answer gives the new name. Every other draft uses the new name.</p>
+<p>Each workstream has a status, a contact, what a reply unblocks, what happens without one, a draft where the research supplied or implied one, and an exit criterion. Send each draft from the address you want replies at. When a reply arrives, update the status line in place and put the decision it allows in the right home: a source’s reuse class and access mode change in the source catalogue, and a change of approach needs a new decision record.</p>
+<p>Contact addresses are the ones the research recorded. “Address to find” means the research didn’t record one.</p>
+<p>Reuse classes and access modes follow Decisions 0004 and 0007. A publisher that blocks scripts or forbids harvesting stays <code>deeplink</code> whatever its licence.</p>
+<h2 id="workstreams"><a class="header" href="#workstreams">Workstreams</a></h2>
+<h3 id="ws1--england-lidar-supply-from-defra"><a class="header" href="#ws1--england-lidar-supply-from-defra">WS1 — England LIDAR supply from Defra</a></h3>
+<p><strong>Status:</strong> Done 2026-11-10. Defra supplied the data the same day.</p>
+<p>The owner submitted Defra’s Large Dataset request form for the LIDAR Composite DTM 1 m (dataset 13787b9a-26a4-4775-8523-806d13af58fc), national coverage, reference DSP3-11967. Defra acknowledged it, and seven minutes later gave access to its bulk supply over SFTP. A second email answered the request’s three questions, and the owner replied to confirm that access worked.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Question asked</th><th>Defra’s answer</th></tr>
+</thead>
+<tbody>
+<tr><td>Can the newer composite be supplied in bulk?</td><td>The 2022 composite plus the 1 m DTM tiles is the latest available</td></tr>
+<tr><td>May the tiles be fetched one request at a time?</td><td>Not needed. The bulk supply has no time limit and may be used to download the data the project needs</td></tr>
+<tr><td>Is the image service meant for third-party applications?</td><td>The WMS and WCS services may be used in applications. They’re tuned for live viewing, and Defra recommended the bulk supply for the core dataset</td></tr>
+</tbody>
+</table>
+</div>
+<p>What the supply holds, and how it behaves in transfer, is recorded in <code>../sources/lidar-england-bulk-supply.md</code>. The connection details are in the owner’s email under the ticket and in the untracked <code>.env</code>.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Defra’s reply to the three questions, recorded above.</li>
+<li>The England supply route: the bulk supply, mirrored as Decision 0049 describes.</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Met. Copying the full set into a bucket is WS8 of <code>v1-england.md</code> and waits on WS2 below.</li>
+</ul>
+<h3 id="ws2--google-cloud-project"><a class="header" href="#ws2--google-cloud-project">WS2 — Google Cloud project</a></h3>
+<p><strong>Status:</strong> Done. On 2026-11-11 the owner approved the project <code>fieldclub-uk</code>, a budget alert of £75 a month and the contact address <code>fieldclub@shape.build</code>, freed places on the billing account, and gave standing permission for the deployment. The same day the owner registered <code>openantiquity.org</code>, <code>openantiquity.com</code> and <code>openantiquity.co.uk</code> at Gandi and made a token for their DNS (Decision 0017). What has been deployed is recorded in <code>v1-england.md</code>, WS8. The domains have pointed at the site on Fly since 2026-11-12, which was step 11 of <code>infra/README.md</code>.</p>
+<p><strong>Who.</strong> The owner, in their own Google Cloud account. The research created nothing in it.</p>
+<p><strong>What it unblocks.</strong> The deployment workstream in <a href="v1-england.html">v1-england.md</a>, the LIDAR mirror bucket, and the place where API keys and sign-in secrets will live. The research put a YouTube Data API key in “the user’s Google Cloud project”.</p>
+<p><strong>What the owner provides:</strong></p>
+<ul>
+<li>A named project with billing enabled, and who else may administer it.</li>
+<li>A budget alert. The research estimated about 0.5 TB for a four-nation DTM mirror with 1 cm lossy compression. It used a storage price of $0.023 per GB-month that it didn’t check, and it didn’t estimate egress or CDN cost, which “will likely exceed storage”.</li>
+<li>A stable public https address for the site. OpenStreetMap only accepts https redirect addresses, apart from http://127.0.0.1 for development.</li>
+<li>A contact URL or address for the project User-Agent. Overpass returned 406 and Wikidata 429 to generic agents, and Nominatim’s policy requires an identifying agent.</li>
+</ul>
+<p><strong>Meanwhile.</strong> Agents can write and check the infrastructure code against a placeholder project. Nothing is applied.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A Google Cloud project with billing, a budget alert and a site address</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The project ID, billing account, budget alert, site address and User-Agent contact are recorded in the deployment workstream of the v1 plan.</li>
+</ul>
+<h3 id="ws3--sign-in-provider-credentials"><a class="header" href="#ws3--sign-in-provider-credentials">WS3 — Sign-in provider credentials</a></h3>
+<p><strong>Status:</strong> Part done. The owner registered Google and OpenStreetMap on 2026-11-12, with the openantiquity.org redirect address, and sign-in with each has been on since. Apple, Microsoft, Facebook and a sender for the emailed link aren’t registered: the site’s <code>/meta</code> gave each as off on 2026-12-18.</p>
+<p><strong>Who.</strong> The owner registers OpenAntiquity with each provider named in Decision 0002: Google, Apple, Microsoft, Facebook and OpenStreetMap, plus a sender for the emailed one-time link. Decision 0002 offers a provider only when its credentials are configured, so each one can arrive separately.</p>
+<p><strong>What the research recorded:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Provider</th><th>Observed on 2026-11-10</th></tr>
+</thead>
+<tbody>
+<tr><td>OpenStreetMap</td><td>Register at https://www.openstreetmap.org/oauth2/applications/new with any OSM account. Give a name, redirect addresses, the “confidential application” flag and the scopes. For sign-in only, request <code>openid</code>. The client secret is shown once. A development sandbox is at master.apis.dev.openstreetmap.org and needs its own registration. Whether a third-party app can get the <code>read_email</code> scope and email claim wasn’t confirmed</td></tr>
+<tr><td>Google</td><td>OpenID discovery worked, with scopes <code>openid email profile</code> and an <code>email_verified</code> claim. Registration wasn’t tested</td></tr>
+<tr><td>Apple, Microsoft, Facebook</td><td>Not researched</td></tr>
+<tr><td>Emailed one-time link</td><td>Not researched. A sending service and address are needed</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>What it unblocks.</strong> The accounts workstream in the v1 plan. Without any credentials the site can be read but nothing can be saved.</p>
+<p><strong>Meanwhile.</strong> Development uses the OSM sandbox and the project’s development login. Suggested order: OpenStreetMap and Google first, because the research tested their discovery documents.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Registered sign-in provider clients, with secrets in the secret store</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each provider is either registered, with its client ID and secret stored in the project’s secret store and never in the repository, or recorded here as deferred.</li>
+<li>The OSM sandbox registration exists for development.</li>
+</ul>
+<h3 id="ws4--other-keys-and-accounts"><a class="header" href="#ws4--other-keys-and-accounts">WS4 — Other keys and accounts</a></h3>
+<p><strong>Status:</strong> To do. Nothing here blocks the first build.</p>
+<p>These need a person’s details, so the research didn’t create them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Account</th><th>What the research recorded</th><th>Unblocks</th></tr>
+</thead>
+<tbody>
+<tr><td>OpenAlex key</td><td>A free key needs an email-verified account and gives $1 a day. Without one, all requests from one IP share $0.10 a day, which on shared cloud egress “may already be spent by other tenants”</td><td>Paper discovery for a monument</td></tr>
+<tr><td>Europeana API key</td><td>Required for the REST API; not tested without one</td><td>Possible extra finds metadata; coverage untested</td></tr>
+<tr><td>Geograph API key</td><td>“You will need to request a Geograph API key yourself for live queries.” The dumps need no key</td><td>Live “photos near here”</td></tr>
+<tr><td>YouTube Data API key</td><td>Held in the Google Cloud project for <code>videos.list</code> backfill only. Default quota 100 <code>search.list</code> calls and 10,000 units a day</td><td>Video suggestions</td></tr>
+<tr><td>OASIS</td><td>Register as a community-group organisation, role O1a. Level 7 “Specialist Data User” access is by request to the OASIS Management Board through the OASIS Helpdesk, address to find</td><td>Reporting surveys; research reuse</td></tr>
+<tr><td>ArcGIS Location Platform</td><td>A decision, not only a sign-up. Without an account, showing Esri World Imagery or Wayback in a third-party app was outside Esri’s stated terms. The account’s stated price was “2M free then $0.15 per 1,000 tiles”. Whether OpenAntiquity’s users may then trace findings from it was unclear</td><td>The best cropmark imagery the research found</td></tr>
+<tr><td>MapTiler key</td><td>Only if the coloured 1:25,000 of 1937 to 1961 or the one-inch Seventh Series are wanted. Free tier 100,000 tile requests a month, non-commercial only. Never reuse the key embedded in the NLS viewer</td><td>Two historic map series</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Meanwhile.</strong> Every feature above has a keyless fallback or can wait.</p>
+<p><strong>Also the owner’s, and not from the research:</strong> a forward for <code>help@openantiquity.org</code>, made at Gandi. Done: the owner said on 2026-12-18 that it works, and that it counts as the mailbox the site’s contact address waited for. The email route for problem reports waited for it (<a href="report-a-problem.html">the plan</a>, “Decided by the owner”).</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Registered accounts or keys for each row, stored as secrets</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each row is created and stored as a secret, or recorded here as declined.</li>
+<li>The ArcGIS decision is made. If the answer is yes, the tracing question goes to Esri in writing before findings may be drawn over its imagery.</li>
+</ul>
+<h3 id="ws5--archaeology-data-service"><a class="header" href="#ws5--archaeology-data-service">WS5 — Archaeology Data Service</a></h3>
+<p><strong>Status:</strong> In progress. Sent on 2026-11-11. ADS answered every question on 2026-11-20, and the owner has replied, as recorded on 2026-12-19. The source catalogue’s ADS rows aren’t updated.</p>
+<p><strong>Contact.</strong> ADS Helpdesk, help@archaeologydataservice.ac.uk, the address the research found on the ADS Deposit Agreement page. The research also named a contact form at https://archaeologydataservice.ac.uk/contact/.</p>
+<p><strong>What it unblocks.</strong> Decision 0007 makes the ADS catalogue a live source and says it moves to bulk only with written permission. The research found three conflicting ADS statements on the licence of catalogue metadata: CC0 in the Metadata Policy, CC BY 4.0 in the website terms, and “ADS Terms of Use and Access” on each record. It recommended sending this letter before building anything that stores ADS-terms records.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access now</th><th>If ADS says yes</th></tr>
+</thead>
+<tbody>
+<tr><td>ADS catalogue records under ADS Terms, about 1,060,652, including NRHE sites 309,810 and Excavation Index 167,820</td><td><code>non_commercial</code></td><td><code>live</code>, from the user’s browser</td><td><code>bulk</code></td></tr>
+<tr><td>DataCite records for prefix 10.5284, 146,930 DOIs</td><td><code>open</code> (CC0)</td><td><code>bulk</code>, no letter needed</td><td>No change</td></tr>
+<tr><td>Defence of Britain and England’s Rock Art, 20,173 and 2,103 point records in the catalogue API</td><td><code>non_commercial</code></td><td><code>live</code></td><td><code>bulk</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>ADS said yes on 2026-11-20 for the NRHE, the Excavation Index, the Grey Literature Library, Defence of Britain and England’s Rock Art, and asked that the HER inventories be left for now. “The answer” below has the detail.</p>
+<p><strong>Meanwhile.</strong> The browser queries ADS directly and OpenAntiquity stores only record identifiers and addresses, as Decision 0007 sets out. The research flagged that this exposes users’ IP addresses and queries to ADS, which needs a line in the privacy notice in WS16.</p>
+<p><strong>The contact since.</strong> The letter asked whether requests that carry the project’s name and contact address could be let through. Since the deploy of 2026-12-18 the <code>User-Agent</code> carries <code>help@openantiquity.org</code>, which wasn’t the contact when the letter went. A reply that allows requests by what their agent says is to be read against the new one.</p>
+<p><strong>The answer.</strong> ADS’s Deputy Director answered each question by email on 2026-11-20:</p>
+<ul>
+<li><strong>a, which licence governs.</strong> Catalogue records for ADS’s own collections and for the grey literature are published under CC0, though the catalogue’s pages don’t say so yet. External catalogues deposited before modern licensing, the NRHE among them, fall under the ADS Terms of Use and Access. The website terms’ CC BY 4.0 covers the text and images of the archive pages, and can be set aside for catalogue records. ADS said it would reword its metadata page.</li>
+<li><strong>b, a server-side copy.</strong> Allowed as the letter described it, for five collections: the NRHE, the Excavation Index, the Grey Literature Library, Defence of Britain and England’s Rock Art. The Historic England datasets are snapshots of databases since retired, and “use for research purposes would be fine”. The regional HER records are to be left for now: they were deposited years ago, and ADS would want the HERs consulted before a mass copy. The answer didn’t say whether Historic England’s own consent is also needed.</li>
+<li><strong>c, how to fetch.</strong> OAI-PMH is down until ADS refreshes its endpoints in 2027. The catalogue API may be paged through, and ADS will let the project’s <code>User-Agent</code> through once it has the string.</li>
+<li><strong>d.</strong> Findings under CC BY 4.0 with an open download meet the terms’ condition on work that builds on the material.</li>
+<li><strong>e.</strong> Users’ browsers may go on querying the catalogue API directly.</li>
+<li><strong>f.</strong> Donations or grants that only cover hosting are within “not-for-profit teaching and research”.</li>
+<li><strong>g, link checks.</strong> ADS asked whether the challenge is met on the pages or on DOIs, and offered to allow-list a static address, with its IPv6 address if the server has one.</li>
+</ul>
+<p><strong>The reply.</strong> The owner has replied, as recorded on 2026-12-19. The reply was drafted to give the <code>User-Agent</code> string, to say that the challenge is met on the archive’s pages and not on DOIs, to give 5 working days for removing a record on request, and to ask the one thing answer b left open, whether Historic England’s own consent is needed for the NRHE and the Excavation Index. Its text as sent isn’t kept here. The letter to Historic England, WS6, says nothing of what ADS allowed.</p>
+<p><strong>Still to do.</strong> No document records a fixed outbound address for the site, so the allow-list waits on one, or isn’t needed if links are checked by DOI through DataCite. A server-side copy of the five collections is new work, and gets a plan before any code. Decision 0007 lets the catalogue move to bulk only with written permission, which this is for those five.</p>
+<p><strong>Draft.</strong> Sent on 2026-11-11:</p>
+<pre><code class="language-text">To: help@archaeologydataservice.ac.uk
+Subject: Permission request: ADS Data Catalogue records in Field Club
+
+Dear ADS team,
+
+I run Field Club, a free, non-commercial citizen-science map. Volunteers
+aged 16 and over look for earthworks in open government LIDAR, check
+each other's findings and link them to existing records and reports.
+It will carry no advertising, charge nothing and have no private
+messaging. Members' contributions will be published under CC BY 4.0. It
+will run on Google Cloud.
+
+I'd like every finding to point back to the right ADS record, in a way
+you're comfortable with. I'm interested in catalogue metadata only:
+identifier, title, description, subject and period terms, location,
+contributor and owner, landing page or DOI, and licence. No files,
+images or report texts. The collections are chiefly the NRHE, the
+Excavation Index, the Grey Literature Library, the HER and National
+Trust inventories, Defence of Britain and England's Rock Art.
+
+My questions:
+
+a. Your Metadata Policy says ADS metadata is CC0. Your website terms say
+   discovery metadata is CC BY 4.0. Each catalogue record shows the ADS
+   Terms of Use and Access. Which governs catalogue records for ADS
+   archives and reports, and which for third-party inventories such as
+   the NRHE and the HERs?
+b. May I hold a server-side copy to offer one search and one map across
+   sources? Every record would show the depositor, "Archaeology Data
+   Service (distributor)" and a link to the ADS record. Nothing would be
+   offered for download or sale, and I'd remove any record within [N]
+   working days of a request. Do I also need consent from depositors
+   such as Historic England?
+c. If so, would you prefer to send an export, re-enable OAI-PMH, or have
+   me page through the catalogue API? I'd propose one request per
+   second, overnight, with an identifying User-Agent.
+d. Your terms ask that work building on the material be distributed in
+   the public domain. Does publishing members' findings under CC BY 4.0
+   with an open download meet that condition?
+e. Until then, are you content for users' browsers to query the
+   catalogue API directly, with nothing stored by Field Club?
+f. Field Club may accept voluntary donations or grants solely to cover
+   hosting, with no paywall, advertising or sale of data. Is that within
+   "not-for-profit teaching and research"?
+g. Your Archive and Library pages check each visitor before they show
+   anything. A person's browser passes the check; a program is refused
+   with "403 Forbidden". So a program can't confirm that Field Club's
+   links to those pages still work. Is linking by DOI, through
+   DataCite, the route you'd rather I used? Or could requests that
+   carry Field Club's name and contact address be let through for
+   that check, a handful a month, asking only for a page's headers?
+
+I'll acknowledge ADS and the depositors on every record, and pass on
+any errors members find. I'd welcome a call.
+
+With thanks,
+[Name]
+[Role, Field Club]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A recorded reply from ADS to questions a, b and e</li>
+<li>Updated reuse classes and access modes for the ADS rows</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>ADS has answered questions a, b and e in writing, and the answer is recorded here. Met: ADS answered on 2026-11-20, and the answer was recorded here on 2026-12-19.</li>
+<li>The owner’s reply is sent, with the <code>User-Agent</code> string ADS asked for. Met: the owner said on 2026-12-19 that it is sent.</li>
+<li>The ADS rows in <code>docs/sources/</code> carry the reuse classes and access modes the answer gives. Open.</li>
+<li>The reuse class and access mode of each ADS collection are set from that answer.</li>
+</ul>
+<h3 id="ws6--historic-england"><a class="header" href="#ws6--historic-england">WS6 — Historic England</a></h3>
+<p><strong>Status:</strong> In progress. The first of three letters was sent on 2026-12-19 and awaits a reply. The other two aren’t sent.</p>
+<p><strong>What it unblocks.</strong> England has no open national index of undesignated sites. The research found Historic England issues NRHE terrestrial records to HERs under OGL v3 but has no public OGL release. It also found aerial photograph footprint services with empty licence fields, and service names that carry dates and will break.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access now</th><th>If Historic England says yes</th></tr>
+</thead>
+<tbody>
+<tr><td>Historic England Research Records, 354,740, on Heritage Gateway</td><td><code>link_only</code></td><td><code>deeplink</code></td><td><code>open</code>, <code>bulk</code> from an OGL extract</td></tr>
+<tr><td>Aerial photograph footprints</td><td><code>link_only</code>, licence unstated</td><td><code>live</code></td><td><code>open</code>, <code>bulk</code></td></tr>
+<tr><td>NMP hand-drawn raster tiles</td><td><code>open</code> to confirm</td><td>none until confirmed</td><td><code>bulk</code>, re-tiled to Web Mercator</td></tr>
+<tr><td>SmartFrame thumbnails and Archive images</td><td><code>link_only</code></td><td><code>deeplink</code></td><td>As licensed</td></tr>
+<tr><td>A list entry’s statutory address and the text under “Details”</td><td><code>open</code>, by the page’s own statement, with no download that carries them</td><td><code>deeplink</code> to the list entry</td><td><code>bulk</code> from an extract</td></tr>
+<tr><td>A list entry’s photographs</td><td><code>link_only</code>, licence unstated</td><td><code>deeplink</code> to the list entry</td><td>As licensed</td></tr>
+<tr><td>Greater London HER (GLHER)</td><td><code>link_only</code></td><td><code>deeplink</code>, home page only</td><td>Record-level <code>deeplink</code> or a licensed extract</td></tr>
+</tbody>
+</table>
+</div>
+<p>The two reports disagreed on the NMP raster licence. The England report found it unconfirmed. The later completeness check read an ArcGIS item stating “(c) Historic England, 2023. This resource is licensed under the Open Government Licence 3.0”, but read the metadata only and noted it may not be the service the first report tested. Ask anyway.</p>
+<p><strong>Meanwhile.</strong> England’s undesignated sites come from the ADS catalogue live, open local HERs and deep links, as Decision 0007 sets out.</p>
+<p><strong>Draft 1, open data request.</strong> Sent on 2026-12-19 from the draft below, to heritagelistenquiries@historicengland.org.uk, the address Historic England’s data downloads page gives. The draft was revised that day: it gives the site’s address, says what of Historic England’s open data the site already shows, and asks for the words of a list entry as data, which <a href="say-more-about-a-heritage-record.html">the plan to say more about a heritage record</a> waits on. A paragraph that told Historic England what ADS allowed on 2026-11-20 (WS5) was drafted and left out.</p>
+<pre><code class="language-text">Subject: Open release of NRHE records, list entry descriptions, aerial
+photo footprint licence and stable service names
+
+Dear Historic England,
+
+I run OpenAntiquity (openantiquity.org), a free, non-commercial
+citizen-science map where volunteers aged 16 and over look for
+earthworks in national LIDAR and check them against existing records.
+Members' findings are published under CC BY 4.0. The map already shows
+your open data under the Open Government Licence: the National Heritage
+List layers and the aerial investigation mapping. Two things are
+missing. One is a national index of undesignated records, so that
+someone in England can tell whether a feature is already known. The
+other is the words that say what a list entry is.
+
+1. NRHE extract. Your NRHE to HERs licensing page says terrestrial NRHE
+   records and their spatial data are issued under the Open Government
+   Licence v3.0. Could the same extract be published on the Open Data
+   Hub, or supplied to me under OGL? The fields I need are HOB UID, NMR
+   number, name, monument types, periods, summary, grid reference and
+   geometry, record type, accessioning status and the receiving HER's
+   identifier. A release without descriptions would still help if
+   third-party quotations prevent their release. Could you also tell
+   me which HERs have completed the transfer?
+2. List entries. Each official list entry's page says its text is
+   available under the Open Government Licence v3.0, except where
+   otherwise stated. The open data layers carry an entry's name, grade,
+   dates and link, and not its statutory address or the text under
+   "Details". Could those two be added to the Open Data Hub layers, or
+   supplied as an extract keyed on the list entry number? I would show
+   them beside the record, credited to you and linked to the entry.
+   The List's pages refuse a program, and I won't try to get round
+   that. What licence applies to the photographs on a list entry,
+   those added by members of the public among them?
+3. Aerial photograph footprints. What licence and attribution apply to
+   the footprint layers you serve publicly, and may they be cached and
+   shown in a third-party map? The same question applies to the
+   SmartFrame thumbnails.
+4. NMP raster tiles. May I re-tile the hand-drawn NMP raster to Web
+   Mercator on my own servers?
+5. Stable names. Several services carry dates in their names. Could you
+   provide stable addresses or redirecting aliases?
+6. Could you publish a lookup from legacy HOB UIDs to the new Research
+   Record references?
+
+I'll attribute as you specify, show each dataset's date, link every
+record back to Heritage Gateway or the relevant HER, and say that the
+data isn't for planning use.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft 2, Heritage Gateway links.</strong> Contact: heritagegateway@historicengland.org.uk.</p>
+<pre><code class="language-text">Subject: Stable links to Heritage Gateway from OpenAntiquity
+
+Dear Heritage Gateway team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map for
+finding earthworks in LIDAR. It will link out to authoritative records
+and won't copy, frame or embed Gateway content. Could you confirm:
+
+1. that /listing/heritage-gateway/results/record/{dataset id}/{reference}
+   is the permanent record address;
+2. that the "View on map" address with the initialLatLong filter is
+   supported for linking, and whether a radius can be set;
+3. whether a feed or API exists or is planned;
+4. for the Archive, that
+   /images-books/archive/collections/aerial-photos/record/{reference}
+   holds for oblique references such as 23786_011, and whether an index
+   of references with centre points could be shared.
+
+One more request. Your pages check each visitor before they show
+anything. A person's browser passes the check; a program is refused
+with "403 Forbidden". So a program can't confirm that OpenAntiquity's
+links to your records still work. Could requests that carry
+OpenAntiquity's name and contact address be let through for that check?
+It would ask only for a page's headers, a handful of times a month.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft 3, Greater London HER.</strong> Contact: glher@HistoricEngland.org.uk. The research found GLHER’s terms forbid scraping, data mining and links to anything but the home page, and recommended no programmatic use until permission arrives. It also recorded that three automated requests were sent to GLHER before its terms were read.</p>
+<pre><code class="language-text">Subject: Linking to GLHER records from OpenAntiquity
+
+Dear GLHER team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR and check them against existing
+records. Your terms allow links to the GLHER Online home page only.
+London is the largest area with a published record that OpenAntiquity
+can't point to.
+
+May I link to individual record pages? Alternatively, could you supply
+a licensed extract with record number, name, type, period, location and
+record address? I won't scrape the site or call it from scripts.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Three letters sent and their replies recorded</li>
+<li>Updated reuse classes and access modes for the table rows</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Each of the three letters has a recorded answer or has been chased once.</li>
+<li>The reuse class and access mode of each row in the table are set from the answers.</li>
+</ul>
+<h3 id="ws7--portable-antiquities-scheme"><a class="header" href="#ws7--portable-antiquities-scheme">WS7 — Portable Antiquities Scheme</a></h3>
+<p><strong>Status:</strong> To do. The research suggested sending this one first among the record holders.</p>
+<p><strong>Contact.</strong> info@finds.org.uk, copied to permissions@britishmuseum.org, the licence address in the PAS terms.</p>
+<p><strong>What it unblocks.</strong> PAS terms updated 21/01/2026 license metadata as “CC-BY-NC-SA” with no version, forbid commercial use, and say “no text or data mining or web scraping is permitted” without written permission. They pre-authorise links to the home page only.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access now</th><th>If PAS says yes</th></tr>
+</thead>
+<tbody>
+<tr><td>PAS current records</td><td><code>non_commercial</code></td><td><code>deeplink</code></td><td><code>bulk</code> minimal index at 1 km, through a token or export</td></tr>
+<tr><td>2022 ARIADNE snapshot, 945,228 records labelled CC-BY, an aggregator’s copy</td><td><code>open</code>, disputed</td><td><code>deeplink</code></td><td>Replaced by the current feed</td></tr>
+</tbody>
+</table>
+</div>
+<p>Attribution recorded by the research: “The Portable Antiquities Scheme/The Trustees of the British Museum”.</p>
+<p><strong>Meanwhile.</strong> PAS stays deep-link only. Finds are never shown finer than 1 km.</p>
+<p><strong>Draft:</strong></p>
+<pre><code class="language-text">To: info@finds.org.uk
+Cc: permissions@britishmuseum.org
+Subject: Linking to and referencing PAS records in OpenAntiquity
+
+Dear PAS team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers aged 16 and over look for earthworks in open LIDAR and
+cross-reference them with existing records. I don't intend OpenAntiquity
+to accept findspots from its members.
+
+1. May I link to record pages at finds.org.uk/pas/recorded-find/{ID}?
+   Your terms mention only the home page.
+2. Could I hold a minimal index of published records: find ID, object
+   type, broad period, parish and 4-figure grid reference, under your
+   CC BY-NC-SA licence and attributed to "The Portable Antiquities
+   Scheme/The Trustees of the British Museum"? Which version of the
+   licence applies?
+3. If so, which route would you prefer: an API token, the daily export,
+   or a periodic file?
+4. A May 2022 copy of PAS records on the ARIADNE portal carries a
+   CC-BY label. Would you object if OpenAntiquity used it, as 1 km
+   squares and not as findspots?
+
+I'll never show a findspot finer than 1 km and will honour sensitive
+aliases.
+
+Separately, and in confidence: archived anonymous responses from your
+record API appear to include a full-precision grid reference field
+beside the parish-level location. I haven't used it and thought you'd
+want to know.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The PAS letter and private note sent</li>
+<li>PAS’s recorded answers to questions 1 and 4</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>PAS has answered questions 1 and 4 in writing, and the answer is recorded here.</li>
+<li>The private note has been sent to PAS and nowhere else.</li>
+</ul>
+<h3 id="ws8--local-record-offices-in-england"><a class="header" href="#ws8--local-record-offices-in-england">WS8 — Local record offices in England</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>What it unblocks.</strong> Of England’s 83 HERs, the follow-up survey found 3 bulk-ingestable, 15 with a public queryable service under an unstated or restrictive licence, 53 deep-link only and 12 with no online record found. Openly licensed HER data covered 2.9% of England’s area strictly, 7.5% with Lincolnshire.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>HER</th><th>Reuse class</th><th>Suggested access now</th><th>Ask</th></tr>
+</thead>
+<tbody>
+<tr><td>City of York</td><td><code>open</code> (OGL v3)</td><td><code>bulk</code></td><td>None</td></tr>
+<tr><td>Cornwall and Isles of Scilly</td><td><code>open</code> to confirm</td><td><code>bulk</code>, flagged “licence to confirm”</td><td>A one-line OGL v3 confirmation, given non-commercial text on its ArcGIS Online item and 2020 metadata</td></tr>
+<tr><td>Lincolnshire</td><td><code>non_commercial</code></td><td><code>bulk</code>, flagged “licence to confirm”</td><td>Whether the OGL label or “should not be used in any commercial sense” governs</td></tr>
+<tr><td>Exmoor</td><td><code>open</code> to confirm</td><td><code>live</code></td><td>Whether Exmoor regards its layers as OGL, and permission to cache</td></tr>
+<tr><td>Devon, 120,842 features</td><td><code>link_only</code>, licence unstated</td><td><code>live</code></td><td>Permission to cache</td></tr>
+<tr><td>Other Know Your Place partners: Somerset, Gloucestershire, Wiltshire, BANES, North Somerset, South Gloucestershire, Bristol, Worcester City</td><td><code>link_only</code>, licences mixed or missing</td><td><code>live</code></td><td>Permission to cache or ingest</td></tr>
+<tr><td>All others</td><td><code>link_only</code></td><td><code>deeplink</code></td><td>The standard request below</td></tr>
+</tbody>
+</table>
+</div>
+<p>The two England reports disagreed on Exmoor. The earlier one called it “clearly ingestible without asking”. The later follow-up put it in the live, uncached group and recommended asking in writing first. This plan follows the later one.</p>
+<p>The research found two arguments for the standard request. York, Cornwall, Lincolnshire and Stirling already publish openly. And HERs that take NRHE data under OGL can’t charge for that information, and must carry the NRHE attribution when they supply it.</p>
+<p><strong>Contacts.</strong> Every HER address is to find. The research suggested sending the standard request through ALGAO if possible, address to find.</p>
+<p><strong>Meanwhile.</strong> Decision 0007’s live and deep-link modes. The map shows per area whether local records are indexed, live, linked or absent.</p>
+<p><strong>Draft, one-line confirmation for Cornwall or Lincolnshire:</strong></p>
+<pre><code class="language-text">Subject: Licence of your published HER data
+
+Dear [HER name] team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR and check them against existing
+records. I'd like to show your published monument records, with your
+attribution and a link to each record.
+
+[Cornwall: your data.gov.uk record says the INSPIRE historic service is
+under the Open Government Licence v3.0, but the ArcGIS Online item
+carries non-commercial wording. Is the service OGL v3, and is it
+current?]
+[Lincolnshire: your extract carries an OGL label and also says it should
+not be used in any commercial sense. Which applies? OpenAntiquity is
+non-commercial either way.]
+
+A one-line reply would be enough.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft, standard request to an HER:</strong></p>
+<pre><code class="language-text">Subject: A minimal open extract of [HER name] monument records
+
+Dear [HER name] team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map. Volunteers
+aged 16 and over look for earthworks in LIDAR, check each other's
+findings and see whether a feature is already recorded. Members'
+findings will be published under CC BY 4.0, and I plan to offer an
+export pack for sending them to the relevant HER.
+
+Could you release a minimal extract under an open licence: monument
+number, name, type, period, a point and the record's web address? York,
+Cornwall and Stirling already publish theirs openly. Where your records
+include NRHE content, that part already reached you under the Open
+Government Licence.
+
+If an extract isn't possible, may OpenAntiquity query your public map
+service from users' browsers, storing nothing, and link to each record?
+
+I'll show your name and a link on every record, and say that it isn't a
+substitute for a formal HER search.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The standard request sent to each record office</li>
+<li>Recorded replies, or one chase each</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Cornwall and Lincolnshire have answered before public launch, or are shown as <code>link_only</code>.</li>
+<li>Exmoor and Devon have each been asked.</li>
+<li>The standard request has gone to ALGAO or to each Know Your Place partner.</li>
+</ul>
+<h3 id="ws9--record-holders-in-scotland-wales-northern-ireland-and-the-islands"><a class="header" href="#ws9--record-holders-in-scotland-wales-northern-ireland-and-the-islands">WS9 — Record holders in Scotland, Wales, Northern Ireland and the islands</a></h3>
+<p><strong>Status:</strong> In progress. The letter to Historic Environment Scotland was sent on 2026-11-11 and awaits a reply. It asked for a link-checker allow-list, and the <code>User-Agent</code>’s contact has changed since: WS5, “The contact since”, says how to read a reply. The others aren’t sent.</p>
+<p><strong>What it unblocks.</strong> All three nations’ national indexes and designations are open and need no letter. The asks below cover the gaps around them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Holder</th><th>Contact</th><th>Ask</th><th>Reuse class and access now</th></tr>
+</thead>
+<tbody>
+<tr><td>Historic Environment Scotland</td><td>trove@hes.scot, cc GIEnquiries@hes.scot; c14@hes.scot for the radiocarbon index</td><td>A stable download for NRHE Areas and the Scottish Radiocarbon Index; licence wording; that trove.scot link patterns are permanent; a link-checker allow-list; whether trove.scot contributions are live</td><td>NRHE Areas <code>open</code>, <code>bulk</code> by manual browser download; trove.scot pages <code>deeplink</code></td></tr>
+<tr><td>Treasure Trove Unit</td><td>treasuretrove@nms.ac.uk</td><td>Licence for catalogue text and images, an export, and whether object-detail addresses are stable</td><td><code>link_only</code>, <code>deeplink</code></td></tr>
+<tr><td>Heneb, Welsh HER</td><td>her@heneb.org.uk</td><td>A data-sharing licence for HER points: name, type and link at least</td><td><code>link_only</code>, <code>deeplink</code></td></tr>
+<tr><td>Improvement Service and ALGAO Scotland</td><td>Address to find</td><td>The same, for Scottish council HERs</td><td><code>link_only</code>, <code>deeplink</code>. Stirling is <code>open</code>, <code>bulk</code>, no ask</td></tr>
+<tr><td>Manx National Heritage</td><td>Address to find</td><td>The same</td><td><code>link_only</code>, <code>deeplink</code></td></tr>
+<tr><td>Jersey Heritage</td><td>Address to find</td><td>The same</td><td><code>link_only</code>, <code>deeplink</code></td></tr>
+<tr><td>Cadw or Welsh Government</td><td>Address to find</td><td>Confirm OGL for the conservation area, World Heritage Site and guardianship layers on DataMapWales</td><td><code>open</code> to confirm, <code>bulk</code></td></tr>
+<tr><td>Historic Environment Division, Northern Ireland</td><td>Address to find</td><td>A licence for the Archaeological Investigations layer, 3,271 excavation records, which HED said isn’t released as open data</td><td><code>link_only</code>, not used until licensed</td></tr>
+<tr><td>Guernsey</td><td>Island Archives appeared to be the contact, address to find</td><td>Whether any online SMR or HER exists</td><td>None found</td></tr>
+</tbody>
+</table>
+</div>
+<p>On NRHE Areas, the research found the spatialdata.gov.scot download link was a genuine 404 and the licence wording was inconsistent: OGL v3 on the page, OGL v1.0 wording in the catalogue. It recommended using the stricter attribution until HES confirms.</p>
+<p><strong>Meanwhile.</strong> Deep links, and a manual browser download of NRHE Areas and the radiocarbon index through the checklist in WS13.</p>
+<p><strong>Draft, Historic Environment Scotland.</strong> Sent on 2026-11-11 with small changes by the owner, so the sent text differs a little from this draft:</p>
+<pre><code class="language-text">To: trove@hes.scot
+Cc: GIEnquiries@hes.scot
+Subject: Downloading NRHE Areas and the Scottish Radiocarbon Index for Field Club
+
+Dear HES team,
+
+I run Field Club, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR and compare what they see with
+existing records. To show your records beside the LIDAR, a program
+downloads each dataset you publish, keeps a copy with your attribution,
+and fetches it again from time to time so the copy stays current. For
+the site index I plan to use Canmore_Points.zip from inspire.hes.scot.
+Thank you for publishing it there.
+
+Two datasets are published only on trove.scot, and a program can't
+download them from it:
+
+- NRHE Areas ("Defining Scotland's Places"), nrhe_areas.zip
+- the Scottish Radiocarbon Index spreadsheet
+
+trove.scot checks each visitor before it shows a page or sends a file.
+A person's web browser passes the check without the person noticing. A
+program that asks for a file can't pass it, and gets the answer "403
+Forbidden". On 10 and 11 November 2026 I got that answer from every
+address I tried, including both downloads and robots.txt. For whoever
+looks after the site: it is the JavaScript challenge from the Azure
+web application firewall. I haven't tried to get round the check and
+won't. I take it to be deliberate, and clause 7.1 of your terms
+forbids scraping.
+
+The other address I know of for NRHE Areas no longer works. The
+catalogue record on spatialdata.gov.scot links to
+https://www.historicenvironment.scot/media/e04lsbyn/nrhe_areas.zip,
+which answers "404 Not Found".
+
+I'd be grateful for your help with five things.
+
+1. Could NRHE Areas and the Radiocarbon Index be published on
+   inspire.hes.scot beside Canmore_Points.zip, or at any address that
+   sends the file without the browser check? Until then I'll download
+   each by hand in a browser and load that copy. Please tell me if
+   you'd rather I didn't.
+2. Which licence and attribution apply to the two datasets? The
+   trove.scot download page says OGL v3. The catalogue record quotes
+   the attribution wording of OGL v1.0.
+3. Field Club will link to trove.scot pages, and won't frame or copy
+   them. Are these addresses meant to be permanent?
+   - a place, such as https://www.trove.scot/place/100342
+   - the map at a point, such as
+     https://www.trove.scot/search/map?q=*&amp;page_type=Places&amp;coords=228100,640290,5
+   - old Canmore addresses of the form canmore.org.uk/site/[number],
+     which redirect to trove.scot
+4. I'd like a program to check now and then that links like those
+   still lead to a page. It would ask only for a page's headers, a
+   handful of times a month, and the same check refuses it. Could
+   requests that carry Field Club's name and contact address be let
+   through for that, or is there a way you'd prefer?
+5. When a volunteer's finding in Scotland looks worth recording, where
+   should they send it? Does trove.scot take contributions from the
+   public yet?
+
+With thanks,
+[Name]
+[Role, Field Club]
+[Contact address]
+</code></pre>
+<p><strong>Draft, Treasure Trove Unit:</strong></p>
+<pre><code class="language-text">To: treasuretrove@nms.ac.uk
+Subject: Linking to the Treasure Trove database from OpenAntiquity
+
+Dear Treasure Trove Unit,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map for
+finding earthworks in LIDAR. I'd like to link to object pages on your
+database. Is there a licence for the catalogue text and images? Is an
+export available with reference, type, period, parish and council? May
+I rely on the object-detail address staying stable? OpenAntiquity would
+show nothing finer than parish, and I don't intend it to accept
+findspots from its members.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft, data-sharing request to an HER outside England.</strong> Use for Heneb, the Improvement Service, Manx National Heritage and Jersey Heritage.</p>
+<pre><code class="language-text">Subject: Linking OpenAntiquity findings to [HER name] records
+
+Dear [HER name] team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers aged 16 and over look for earthworks in LIDAR and check them
+against existing records. Your terms don't allow reuse without written
+consent, so I'm asking first.
+
+Would you grant a licence for a minimal set of HER points: record
+number, name, type and the record's web address? If not, may I link to
+individual record pages? I won't scrape or harvest your site.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Letters to HES and the other record holders in the nations</li>
+<li>Recorded replies</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>HES has answered questions 1 and 2, and the NRHE Areas attribution is settled.</li>
+<li>Each other row has a recorded answer or has been chased once.</li>
+</ul>
+<h3 id="ws10--lidar-licence-wording-for-wales-and-scotland"><a class="header" href="#ws10--lidar-licence-wording-for-wales-and-scotland">WS10 — LIDAR licence wording for Wales and Scotland</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>What it unblocks.</strong> The attribution line on the map for the two nations the mirror is to hold next (Decision 0049, point 4).</p>
+<p><strong>Wales.</strong> Contact: data@gov.wales, the address on the Welsh Government LIDAR map page. The two DataMapWales pages that publish the national file said “Open Government Licence for Public Sector Information (OGL)”. The tile catalogue layer and its catalogue record said “Not Specified: The original author did not specify a licence”. No attribution string was given anywhere.</p>
+<p><strong>Scotland.</strong> Contact: GI-SAT, address to find. Phases 4 to 6 and Orkney 2023 gave only “Open Government Licence v3”. The research suggested a generic “Contains Scottish Government LiDAR data, OGL v3” line until GI-SAT confirms. Four HES collections are under the Non-Commercial Government Licence with Fugro retaining ownership. Decision 0004 admits them. The research left open whether that restriction reaches derived hillshades in a free public tool, and whether HES would grant wider permission.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access</th></tr>
+</thead>
+<tbody>
+<tr><td>Welsh Government LiDAR 2020-23</td><td><code>open</code> to confirm</td><td><code>bulk</code></td></tr>
+<tr><td>Scottish phases 1 to 6, Orkney, Outer Hebrides, coastal, national programme</td><td><code>open</code></td><td><code>bulk</code></td></tr>
+<tr><td>HES 2010, HES 2010 S10, HES 2016-2017, Luing</td><td><code>non_commercial</code></td><td><code>bulk</code>, separate prefix</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Meanwhile.</strong> Use the wording the publishers did give, and the generic Scottish line.</p>
+<p><strong>Draft, Welsh Government:</strong></p>
+<pre><code class="language-text">To: data@gov.wales
+Subject: Licence and attribution for the Welsh Government LiDAR 2020-23
+
+Hello,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR. I'd like to use the national
+1 m DTM from DataMapWales.
+
+The map pages that publish the file say it's under the Open Government
+Licence, but the tile catalogue layer says "Not Specified". Could you
+confirm it's OGL v3, and tell me the attribution wording you'd like?
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft, GI-SAT:</strong></p>
+<pre><code class="language-text">Subject: Attribution for Scottish LiDAR phases 4 to 6 and Orkney 2023
+
+Hello,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR, using data from the Scottish
+Remote Sensing Portal.
+
+1. For phases 4, 5, 6 and Orkney 2023 the catalogue gives only "Open
+   Government Licence v3". What attribution wording would you like?
+2. For the four HES collections under the Non-Commercial Government
+   Licence, is showing derived hillshades in a free public tool within
+   the licence?
+3. Is there a release schedule for the rest of the National LiDAR
+   Programme?
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Letters to the Welsh Government and the Scottish Government</li>
+<li>Settled attribution lines</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The Welsh licence is confirmed in writing, or the Welsh layer launches with the wording on the publishing pages and a note that confirmation is pending.</li>
+<li>The Scottish attribution lines are settled.</li>
+</ul>
+<h3 id="ws11--national-library-of-scotland-tiles"><a class="header" href="#ws11--national-library-of-scotland-tiles">WS11 — National Library of Scotland tiles</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>Contact.</strong> NLS, address to find.</p>
+<p><strong>What it unblocks.</strong> Historic map layers, and the comparison layer in Decision 0049. The NLS copyright page showed CC BY 4.0 for “commercial, non-commercial, educational and private purposes”, with the credit “Reproduced with the permission of the National Library of Scotland”. The old non-commercial exception for OS maps was still in the page source inside an HTML comment. The S3 tilesets are the viewer’s internal addresses and not a published API. The research recommended asking before launch.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tiles</th><th>Reuse class</th><th>Suggested access now</th><th>Ask</th></tr>
+</thead>
+<tbody>
+<tr><td>Historic map S3 tilesets, including the 25-inch county sets</td><td><code>open</code> (CC-BY)</td><td><code>live</code></td><td>Hot-linking from a public app, or a mirror to Google Cloud</td></tr>
+<tr><td>LIDAR multi-direction hillshade sets</td><td><code>open</code></td><td><code>live</code> comparison layer</td><td>None; NLS offers these for reuse</td></tr>
+<tr><td>Combined VAT, terrarium and RVT LIDAR tiles</td><td><code>link_only</code></td><td><code>deeplink</code></td><td>Not on the NLS reuse list; ask before hot-linking</td></tr>
+<tr><td>Roy Military Survey</td><td><code>link_only</code></td><td><code>deeplink</code></td><td>British Library permission, address to find</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Meanwhile.</strong> Hot-link only the sets NLS lists for reuse, at modest volume.</p>
+<p><strong>Where the code stands (2026-11-11).</strong> The England hillshade set is offered as the comparison layer. Seven NLS layers are defined and held back in <code>backend/src/fieldclub/layers.py</code> (<code>AWAITING_NLS</code>): the air photo mosaics of 1944 to 1950, the six-inch of 1888 to 1913, the 1:25,000 of 1945 to 1965, the one-inch of the 1920s to 1940s, both Bartholomew half-inch sets and the ten-mile general map. The historic maps group in the layer panel is empty until NLS answers. To release a layer, take it out of <code>AWAITING_NLS</code> and mark it <code>clean</code> in <code>docs/sources/worklists/map-layers.json</code> with the reason. Until then a finding’s “open elsewhere” links lead to the NLS viewer for the same place.</p>
+<p><strong>Draft:</strong></p>
+<pre><code class="language-text">Subject: Using NLS map tiles in OpenAntiquity
+
+Dear NLS Maps team,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR and compare them with historic
+maps. I'd credit every layer "Reproduced with the permission of the
+National Library of Scotland" with a link to maps.nls.uk.
+
+1. May a public app load your mapseries-tilesets S3 layers directly,
+   including the 25-inch county sets? If you'd prefer, I'll mirror them
+   to my own storage under CC-BY, or use MapTiler.
+2. Your copyright page now shows CC-BY by default. Could you confirm in
+   writing that this covers the OS six-inch and 25-inch maps of England
+   and Wales?
+3. May I hot-link the Combined VAT and terrarium LIDAR tiles, which
+   aren't on your reuse list? If not, I'll render my own.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A letter to NLS</li>
+<li>An access mode set for each tileset</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>NLS has answered questions 1 and 3, and each tileset’s access mode is set from the answer.</li>
+</ul>
+<h3 id="ws12--northern-ireland-lidar"><a class="header" href="#ws12--northern-ireland-lidar">WS12 — Northern Ireland LIDAR</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>Contact.</strong> DAERA or AFBI, address to find.</p>
+<p><strong>What it unblocks.</strong> Open LIDAR covered about 16.6% of Northern Ireland. DAERA announced on 9 February 2022 “A LiDAR survey covering all of Northern Ireland” for the Soil Nutrient Health Scheme. AFBI said on 20 August 2024 it had been applied across Zones 1 and 2, 48% of Northern Ireland. OpenDataNI returned no dataset for it. The research called it “the only route found to whole-NI coverage”.</p>
+<p><strong>Meanwhile.</strong> Northern Ireland uses the open river-basin, Belfast, Lough Neagh and HED surveys, with the coverage layer showing the rest as uncovered. It sits outside the v1 England plan.</p>
+<p><strong>Draft:</strong></p>
+<pre><code class="language-text">Subject: Open release of the Soil Nutrient Health Scheme LIDAR
+
+Hello,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for archaeological earthworks in LIDAR. Open LIDAR
+covers about a sixth of Northern Ireland, so most of its monuments
+can't be seen.
+
+Your announcements describe a LIDAR survey covering all of Northern
+Ireland for the Soil Nutrient Health Scheme. Is there a plan to release
+the bare-earth terrain model under the Open Government Licence? Has
+capture for Zones 3 and 4 finished? Is the 2021 coastal survey
+available as raw GeoTIFF anywhere?
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A letter to the Northern Ireland LIDAR holders</li>
+<li>A recorded reply or one chase</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A recorded answer, or one chase sent.</li>
+</ul>
+<h3 id="ws13--browser-checklist"><a class="header" href="#ws13--browser-checklist">WS13 — Browser checklist</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>Who.</strong> The owner, in an ordinary browser. These publishers block scripts, and the research didn’t work around their challenges. Open each page and copy the facts back into this plan.</p>
+<p><strong>What it unblocks.</strong> The deep-link templates. The research asked for this before the templates are frozen in code.</p>
+<p>The checklist from the follow-up on blocked publishers:</p>
+<ol>
+<li>finds.org.uk/pas/recorded-find/OXON-CDA4F5: does it load, and what location is shown, parish or map shape?</li>
+<li>finds.org.uk/database/artefacts/record/id/1064818: where do you land?</li>
+<li>finds.org.uk/terms-of-service: the “most recently updated” date, and is a CC BY-NC-SA version given?</li>
+<li>finds.org.uk/pas/recorded-find/search: is there a map or radius filter when logged out, and what are the distance options?</li>
+<li>trove.scot/explore/download-our-data/national-record-of-the-historic-environment-data-for-download: the current nrhe_areas.zip link, file size and date. Download it.</li>
+<li>The same for the scottish-radiocarbon-index page, xlsx and zip.</li>
+<li>trove.scot/c14index/58574/: where does it land?</li>
+<li>trove.scot/terms-and-conditions: the “last updated” date and the clause 6.1 licence link.</li>
+<li>The Heritage Gateway lat/long link for 50.667761,-4.759080: does it centre the map, is there a radius control, and what are the Fetch/XHR calls? Open developer tools on the Network tab, filter to Fetch/XHR, pan and zoom once, and record each request’s address, method, payload, content type, any token header, page size and total.</li>
+<li>heritagegateway.org.uk/Gateway/Results_Single.aspx?uid=431862&amp;resourceID=19191: does the search return exactly one record?</li>
+<li>historicengland.org.uk/images-books/archive/collections/aerial-photos/record/23786_011: loads or 404?</li>
+<li>Does the Aerial Photo Explorer or the NHLE map search address change with location, and what is the pattern?</li>
+</ol>
+<p>Further checks other reports asked for:</p>
+<ol start="13">
+<li>On a Heritage Gateway results page, what does the “Download” button export: format, row limit and licence text?</li>
+<li>Do the Web AppBuilder <code>center</code> and <code>level</code> parameters position the Aerial Photo Explorer and Mapping Explorer correctly?</li>
+<li>Does archaeologydataservice.ac.uk/data-catalogue/?titleId=N open the matching record?</li>
+<li>On the ADS pages for Defence of Britain and England’s Rock Art, what download formats and licence are shown?</li>
+<li>Do NISMR detail links work directly after the disclaimer is accepted once, or does each new session land on the disclaimer?</li>
+<li>Do these deep-link patterns open at the right place: NLS viewer hash, Britain from Above, NCAP, Know Your Place, Google Earth and Old Maps Online? The research derived them from source code or memory.</li>
+<li>Logged in, where do UK hobbyists talk today? Look at Reddit, the “LiDAR and Aerial Archaeology” Facebook group, and any Discord or Patreon communities around the YouTube channels.</li>
+</ol>
+<p><strong>Meanwhile.</strong> Deep links use the templates the research confirmed from archived copies.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Answers to the checklist items, pasted into this plan</li>
+<li>Dated copies of NRHE Areas and the radiocarbon index</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>Answers to items 1 to 12 are pasted into this plan.</li>
+<li>NRHE Areas and the radiocarbon index are downloaded, with their date and size recorded.</li>
+</ul>
+<h3 id="ws14--operating-entity-and-a-named-responsible-person"><a class="header" href="#ws14--operating-entity-and-a-named-responsible-person">WS14 — Operating entity and a named responsible person</a></h3>
+<p><strong>Status:</strong> To do. WS15 to WS17 wait on it.</p>
+<p><strong>Who.</strong> The owner decides who operates OpenAntiquity: an individual, a company or a charity. The research said this “decides the Online Safety Act provider, the data controller, ICO fee liability and who carries defamation risk”.</p>
+<p><strong>What it unblocks.</strong> Ofcom’s expectations for a small low-risk service include “a specific individual responsible for compliance”. The terms, privacy notice and assessments all name the operator.</p>
+<p><strong>Meanwhile.</strong> Nothing launches publicly. Decision 0004 also asks that any grant or donation be checked against each non-commercial licence before it’s accepted. No grant was pending on 2026-11-10.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A named operator and responsible person</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The operator and the named responsible person are recorded here.</li>
+</ul>
+<h3 id="ws15--online-safety-act-assessments"><a class="header" href="#ws15--online-safety-act-assessments">WS15 — Online Safety Act assessments</a></h3>
+<p><strong>Status:</strong> To do. Waiting on WS14.</p>
+<p><strong>What the research recorded.</strong> OpenAntiquity is a regulated user-to-user service. The limited-functionality exemption covers only comments on provider content, and members’ findings, photos and comments fall outside it. Ofcom gives three months after launch to complete an illegal content risk assessment, with a written record reviewed at least annually. Every in-scope service must also do a children’s access assessment within three months of becoming available to UK users. An age limit in the terms doesn’t count as keeping children out; only highly effective age assurance does. A child is anyone under 18.</p>
+<p>Decision 0009 admits 16 and 17 year olds and accepts the children’s risk assessment and safety duties that follow. The owner’s actions:</p>
+<ul>
+<li>Complete and keep a written illegal content risk assessment, considering each kind of priority illegal content separately. Ofcom provides templates and a digital toolkit.</li>
+<li>Complete the children’s access assessment and the children’s risk assessment.</li>
+<li>Complete and keep a data protection impact assessment against the standards of the Information Commissioner’s Children’s code, and name the lawful basis in the privacy notice, which names none. Read on 2026-11-14 (<a href="../architecture/decisions/spikes/what-the-children-s-code-the-law-and-the-sign-in-providers-ask-of-junior-accounts.html">the spike</a>): the code asks for the assessment before a service children are likely to use is launched, and the Commissioner’s guidance treats a service that allows users under 18 as offered to children, which this one does at 16. Whether a free, non-commercial site falls under the code at all is open, and is a question for advice.</li>
+<li>Watch for the under-16 regulations. A gov.uk fact sheet of 18 September 2026 said “The first set of Regulations will be laid before the end of the year”. Decision 0009 reviews the minimum age when they’re published. Whether a citizen-science map counts as social media wasn’t defined.</li>
+</ul>
+<p><strong>Suggested use.</strong> Complete all three assessments before public launch rather than in the three months after.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Three dated Online Safety Act assessments</li>
+<li>A review date</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The three assessments are written, dated and stored where the operator can produce them.</li>
+<li>A review date is set.</li>
+</ul>
+<h3 id="ws16--terms-privacy-notice-complaints-route-and-contributor-terms"><a class="header" href="#ws16--terms-privacy-notice-complaints-route-and-contributor-terms">WS16 — Terms, privacy notice, complaints route and contributor terms</a></h3>
+<p><strong>Status:</strong> To do. Waiting on WS14. Agents can draft the texts; the owner adopts and publishes them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Item</th><th>Requirement the research recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>Terms of service</td><td>Easy to find and understandable; say how users are protected; describe the complaints procedure (Online Safety Act s.10 and s.21)</td></tr>
+<tr><td>Reporting and complaints</td><td>Easy reporting for users and affected non-users such as landowners (s.20); an accessible complaints procedure (s.21)</td></tr>
+<tr><td>Intimate-image reports</td><td>Take down “as soon as reasonably practicable, and no later than 48 hours” after a report, with an expedited complaints route (s.10(3A) to (3B) and s.21(2A), inserted 29 June 2026). Any service that takes photos needs it</td></tr>
+<tr><td>Defamation complaints</td><td>The 2013 Regulations: within 48 hours send the complaint to the poster and acknowledge the complainant; the poster has 5 days to respond</td></tr>
+<tr><td>Privacy notice</td><td>Required. Must say that the browser queries ADS directly, which shows users’ IP addresses and queries to ADS</td></tr>
+<tr><td>Data-protection complaints</td><td>A way to complain, such as an electronic form; acknowledge within 30 days and respond without undue delay (Data Protection Act 2018 s.164A, in force 19 June 2026)</td></tr>
+<tr><td>Cookies</td><td>A strictly necessary session cookie needs no consent; first-party statistics are allowed without consent with clear information and a simple way to object (PECR Schedule A1, from 5 February 2026)</td></tr>
+<tr><td>Contributor terms</td><td>Contributions under CC BY 4.0, the <code>contribution_licence</code> that <code>/meta</code> gives (<a href="../architecture/api.html">The API</a>). Decision 0004 requires only an open licence that permits commercial reuse. The research suggested OSM-style terms: the member keeps ownership and grants OpenAntiquity a non-exclusive, perpetual, sublicensable licence, with an extra permission for use in OpenStreetMap. Members confirm they didn’t copy from Google imagery, Ordnance Survey licensed mapping or HER data supplied under licence</td></tr>
+<tr><td>Conduct agreement</td><td>The research pointed to the Kent LiDAR Portal’s terms: no trespass without the landowner’s permission, the Countryside Code, and no metal-detecting, excavation or survey without consent</td></tr>
+</tbody>
+</table>
+</div>
+<p>The drafts in <code>frontend/src/features/about/notices.tsx</code> make statements the owner, with legal advice, must confirm or correct before they are published:</p>
+<ul>
+<li>The privacy notice says the stored form of an internet address is “made with a secret key so it can’t be read back without it”. It is an HMAC keyed with the server secret, so anyone holding the key could recover an IPv4 address by trying every address.</li>
+<li>The takedown notice says members can delete their own comments, evidence and mentions from a finding’s page.</li>
+<li>The deadlines (48 hours for an intimate image, 48 hours and five days for defamation) and the one-month reply to a data request.</li>
+<li>The privacy notice says an emailed problem report goes to the report address, that the people who run the site read it, and that it shows them the sender’s address. It doesn’t say how long such a message is kept, or that it passes through the domain’s mail host to the owner’s own mailbox.</li>
+</ul>
+<p>Once pull-request previews are built, the notice also has to cover them, or they have to change. A preview holds a copy of the whole live database, email addresses included, and runs code nobody has reviewed at a public address (<a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a>). The owner agreed on 2026-12-05 to settle this before anyone else has an account: either the privacy notice says that copies are made for testing, or the nightly copy leaves out what the site serves to nobody.</p>
+<p>ADS question d in WS5 asks whether CC BY 4.0 meets its “public domain” condition. ADS answered yes on 2026-11-20 (WS5), so the contributor terms don’t wait on it.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Published terms, privacy notice, complaints route and contributor terms</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The terms, privacy notice, complaints route and contributor terms are published at stable addresses before public launch.</li>
+</ul>
+<h3 id="ws17--data-protection-fee-check"><a class="header" href="#ws17--data-protection-fee-check">WS17 — Data-protection fee check</a></h3>
+<p><strong>Status:</strong> To do. Waiting on WS14.</p>
+<p><strong>What the research recorded.</strong> “Organisations using personal data must pay the ICO data protection fee unless exempt.” The ICO page was fetched, but the fee tiers and exemption test weren’t re-read on 2026-11-10. The research recommended checking the position once the operating entity is decided.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>A recorded fee payment or exemption check</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The fee is paid, or the exemption that applies is recorded here with the date it was checked.</li>
+</ul>
+<h3 id="ws18--sector-agreement-on-sensitive-locations-and-her-export"><a class="header" href="#ws18--sector-agreement-on-sensitive-locations-and-her-export">WS18 — Sector agreement on sensitive locations and HER export</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>What the research recorded.</strong> It found no published rule from Historic England, ALGAO, Cadw or HES on citizen platforms publishing coordinates of unrecorded sites. It recommended agreeing the policy with ALGAO and the national bodies directly, and settling who sees unreviewed findings with HER and police heritage-crime advice before launch. It also found curator involvement at the planning stage was the key to HER transfer in the Kent and Cranborne portals.</p>
+<p>The owner’s asks, all addresses to find:</p>
+<ul>
+<li>ALGAO, Historic England, Cadw, HES and the Department for Communities: which monument types they regard as sensitive, and whether they endorse the tiers in Decision 0005.</li>
+<li>Police heritage-crime advice on the public precision of unreviewed findings.</li>
+<li>Two or three English HERs and HES: whether they’ll accept an export pack built on the Heneb V4 field list, and which identifiers they want before submission.</li>
+<li>A county HER or society to arrange field checks of findings.</li>
+</ul>
+<p><strong>Meanwhile.</strong> Decision 0005 applies as written.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>Comments from a national body and from HERs</li>
+<li>An agreed export field list</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>At least one national body and one HER have commented on the sensitivity tiers, and their comments are recorded.</li>
+<li>The export field list is agreed with at least two HERs.</li>
+</ul>
+<h3 id="ws19--courtesy-notices"><a class="header" href="#ws19--courtesy-notices">WS19 — Courtesy notices</a></h3>
+<p><strong>Status:</strong> To do.</p>
+<p><strong>Peak District National Park Authority.</strong> Contact: address to find. The research couldn’t read peakdistrict.gov.uk because it returned a challenge. This is a private security notice to the service’s owner. Don’t publish or discuss it anywhere else, and don’t describe it in more detail than below.</p>
+<p>The follow-up survey found that the authority’s public ArcGIS service <code>PDNPA_HBSMR_Layers</code> advertised Create, Update and Delete to anonymous users and exposed internal file paths. Only read-only queries were issued. Whether writes succeed wasn’t tested. The research recommended not building on the service and asking instead for a read-only extract of “Digitised Peak Archaeology” and “Eastern Moors Monument” under a stated licence. Suggested use: send the notice on its own, and make the extract request later in a separate message.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access now</th></tr>
+</thead>
+<tbody>
+<tr><td>PDNPA HBSMR reference layers</td><td><code>link_only</code>, licence unstated</td><td><code>deeplink</code>; the service is not queried</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Draft, security notice:</strong></p>
+<pre><code class="language-text">Subject: Your ArcGIS service PDNPA_HBSMR_Layers
+
+Dear Peak District National Park Authority,
+
+While surveying public heritage data services for OpenAntiquity, a free,
+non-commercial citizen-science map, I noticed that your ArcGIS service
+PDNPA_HBSMR_Layers appears to advertise create, update and delete
+operations to anonymous users, and that some attributes show internal
+file paths.
+
+I haven't tried to change anything and only read from the service. I'm
+telling you privately in case it's unintended. I won't build anything
+on the service.
+
+Kind regards,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Draft, extract request, to send later:</strong></p>
+<pre><code class="language-text">Subject: A read-only extract of Peak District archaeology layers
+
+Dear Peak District National Park Authority,
+
+I run OpenAntiquity, a free, non-commercial citizen-science map where
+volunteers look for earthworks in LIDAR and check them against existing
+records. Could you supply a read-only extract of "Digitised Peak
+Archaeology" and "Eastern Moors Monument" under a stated licence? I'd
+show your attribution and a link on every record.
+
+With thanks,
+[Name]
+[Role, OpenAntiquity]
+[Contact address]
+</code></pre>
+<p><strong>Portable Antiquities Scheme.</strong> The private note about a field in PAS’s API responses goes in the WS7 letter. The research said to tell PAS privately rather than publicly.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The Peak District notice, sent</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The Peak District notice is sent and its date recorded here.</li>
+</ul>
+<h3 id="ws20--pull-request-previews-one-check-and-one-step-with-no-date"><a class="header" href="#ws20--pull-request-previews-one-check-and-one-step-with-no-date">WS20 — Pull-request previews: one check, and one step with no date</a></h3>
+<p><strong>Status:</strong> In progress. The owner’s three steps were taken on 2026-12-06. One check is left. The step that had no date was done on the night of 2026-12-06.</p>
+<p>A pull request from a branch of the repository gets a preview of the whole site (<a href="../architecture/decisions/0045-a-maintainer-s-pull-request-gets-a-preview-at-one-of-ten-fixed-addresses-with-a-database-forked-from-a-nightly-copy-of-the-live-one.html">Decision 0045</a>). Three of its steps were the owner’s.</p>
+<p>Done on 2026-12-06:</p>
+<ul>
+<li><strong>Sign-in.</strong> The owner made one sign-in client at Google and one at OpenStreetMap for previews, each with the ten callbacks, and put their ids and secrets in <code>.env</code>. They were set on the ten preview apps the same day. The owner then signed in on a preview with Google, which opened their own account, and with OpenStreetMap, which made a new one, because the copy of the live database held no account of the owner’s by OpenStreetMap. <a href="https://github.com/robtaylor/openantiquity/blob/main/infra/README.md"><code>infra/README.md</code></a>, “The sign-in clients”, says how the clients were made and how to check them. The preview apps weren’t moved to a Fly network of their own first (<a href="pull-request-previews.html">the plan</a>, “Choices the trial left for the owner”).</li>
+<li><strong>Terrain.</strong> The owner gave the previews’ storage key the role ReadOnly on the bucket <code>openantiquity-elevation</code> in the Tigris console, and terrain then drew on two previews.</li>
+<li><strong>Three grants, confirmed.</strong> They had been made on the night of 2026-12-05 without the owner’s word at each step, on a reading of what the owner had said that evening. <a href="pull-request-previews.html">The plan</a>, WS5, says what was said. The owner confirmed each: the login <code>snapshot_reader</code> on the live database, which can read every table and write none, held by <code>openantiquity-snapshot</code>; the previews’ storage key, set on the ten preview apps; and the eleven deploy tokens in GitHub’s <code>preview</code> environment, one for each preview app and one for <code>openantiquity-previews-db</code>.</li>
+</ul>
+<p>One check is left. An OpenStreetMap sign-in on a preview hasn’t been seen to open an account that was already on the live site, because the copy held none of the owner’s. It can be tried on a preview made after a nightly copy that holds such an account.</p>
+<p>One more step had no date, and was done on the night of 2026-12-06. Before anyone but the owner could push a branch to the repository, the previews’ workflow had to change, because it ran the pull request’s own script with every preview token. Decision 0045 gave the two ways to do it. <a href="issue-agent.html">The issue agent’s plan</a>, WS2, took the second way, since an agent that pushes branches was such a day. The workflow has run from <code>main</code> since then (<code>819af49</code>).</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The two clients, with the id and the secret of each set on the ten preview apps</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>The owner signs in on a preview with Google and with OpenStreetMap, and lands in their own account. Met on 2026-12-06 for Google, and not yet for OpenStreetMap, where the owner signed in to a new account.</li>
+</ul>
+<h3 id="ws21--issue-agent-settings-and-two-credentials"><a class="header" href="#ws21--issue-agent-settings-and-two-credentials">WS21 — Issue agent: settings and two credentials</a></h3>
+<p><strong>Status:</strong> In progress. The owner agreed the settings, made the login token and the API key, and answered the review’s three questions on 2026-12-06. Nothing is left for the owner, and every agreed setting is made. A push to <code>main</code> from a token other than the owner’s hasn’t been tried.</p>
+<p>An agent looks at an issue when a maintainer labels it, and pushes a branch for a maintainer to read (<a href="issue-agent.html">the plan</a>, which records each answer and what was made on it).</p>
+<p>Done on 2026-12-06:</p>
+<ul>
+<li>
+<p><strong>Three rulesets.</strong> Only a repository admin updates or deletes <code>main</code>, creates, updates or deletes a branch outside <code>claude/</code>, or touches a tag. Since 2026-12-15 the branch <code>gh-pages</code>, which the docs site is published on, is left out as <code>claude/</code> is.</p>
+</li>
+<li>
+<p><strong>An environment <code>agent</code></strong>, which only runs from <code>main</code> can use.</p>
+</li>
+<li>
+<p><strong>A policy</strong> that allows the previews’ workflow, and no other, to run on <code>pull_request_target</code>. Since 2026-12-15, on the owner’s yes, it allows <code>workflow_run</code> for that workflow too.</p>
+</li>
+<li>
+<p><strong>The login token.</strong> The owner ran <code>claude setup-token</code> and put the value in <code>.env</code> as <code>CLAUDE_CODE_OAUTH_TOKEN</code>. It was piped to the <code>agent</code> environment unread. The run that only reads an issue uses it.</p>
+</li>
+<li>
+<p><strong>An API key for the run that writes code.</strong> The owner made a workspace for the agent in the <a href="https://console.anthropic.com/">Claude Console</a> and a key in it, and put the key in <code>.env</code> as <code>ANTHROPIC_API_KEY</code>. It was piped to the <code>agent</code> environment unread. No workflow reads it yet. A run that writes code costs roughly a dollar on Sonnet 5.5, so a monthly spending limit of a few tens of dollars on the workspace covers ordinary use and caps what a leaked key could cost. Whether the workspace has one can’t be seen from the repository.</p>
+</li>
+<li>
+<p><strong>A limit on the <code>preview</code> environment</strong>, so that only runs from <code>main</code> read its eleven tokens. It was made in the same step as the previews’ workflow moved to <code>main</code> (<a href="issue-agent.html">the plan</a>, WS2).</p>
+</li>
+</ul>
+<p>The login token is ended on claude.ai, under Settings and then Claude Code. Deleting the secret on GitHub doesn’t end it.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li>The settings, the login token and the API key in the <code>agent</code> environment</li>
+</ul>
+<p><strong>Exit criteria:</strong></p>
+<ul>
+<li>A push to <code>main</code> from a token other than the owner’s is refused, and the owner’s own push is let through.</li>
+<li>A run from a branch other than <code>main</code> that names the <code>preview</code> or <code>agent</code> environment is refused its secrets. Seen on 2026-12-07 on a trial branch.</li>
+</ul>
+<h2 id="phase-exit-criteria"><a class="header" href="#phase-exit-criteria">Phase exit criteria</a></h2>
+<p>When all of these are true, this plan closes:</p>
+<ul>
+<li><input disabled="" type="checkbox" checked=""> Defra has answered DSP3-11967 and the England supply route is chosen. Met on 2026-11-10: Defra answered the same day, and its bulk supply is the route.</li>
+<li><input disabled="" type="checkbox" checked=""> The Google Cloud project is named and at least two sign-in providers are registered. Met on 2026-11-12: the project is <code>fieldclub-uk</code>, and Google and OpenStreetMap are registered.</li>
+<li><input disabled="" type="checkbox"> ADS, Historic England, PAS, HES and NLS have each answered or been chased once, and every affected source has a reuse class and access mode set from the answer.</li>
+<li><input disabled="" type="checkbox"> Items 1 to 12 of the browser checklist are answered.</li>
+<li><input disabled="" type="checkbox"> The operator and responsible person are named, the three Online Safety Act assessments are written, and the terms, privacy notice, complaints route and contributor terms are published.</li>
+<li><input disabled="" type="checkbox"> The data-protection fee position is recorded.</li>
+<li><input disabled="" type="checkbox"> The Peak District notice is sent.</li>
+<li><input disabled="" type="checkbox"> All workstreams are done or explicitly deferred to a successor plan.</li>
+</ul>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<ul>
+<li><a href="../architecture/decisions/0002-accounts-required-to-save.html">Decision 0002</a> — accounts and sign-in providers</li>
+<li><a href="../architecture/decisions/0004-field-club-is-non-commercial.html">Decision 0004</a> — non-commercial status and reuse classes</li>
+<li><a href="../architecture/decisions/0049-terrain-tiles-are-rendered-from-raw-elevation-and-the-map-opens-on-multi-direction-shade.html">Decision 0049</a> — terrain, mirroring and the on-demand path</li>
+<li><a href="../architecture/decisions/0007-the-record-index-stores-only-what-licences-allow.html">Decision 0007</a> — access modes for records</li>
+<li><a href="../architecture/decisions/0009-contributors-are-16-or-over-and-there-is-no-private-messaging.html">Decision 0009</a> — minimum age and no private messaging</li>
+<li><a href="v1-england.html">v1-england.md</a> — the build plan these actions unblock</li>
+<li><code>architecture/decisions/spikes/</code> — the evidence from the research pass of 2026-11-10</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/plans/lines-phase-2.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/plans/lines-phase-2.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/plans/publish-the-docs-site-and-a-preview-for-each-pull-request.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The map - OpenAntiquity</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-629e00ca.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="the-map"><a class="header" href="#the-map">The map</a></h1>
+<p><em>Reference: the current design as it stands in the code. The why lives in the decision records linked from each section; the not-yet-built work is under <a href="#implementation-status">Implementation status</a>. Present tense means “true today”. If a claim here is stale, the code moved and this doc didn’t.</em></p>
+<p>The map is the interface’s ground floor: one MapLibre map that is always mounted, a second one laid over it while two layers are compared, and everything the person uses to choose what it shows. Its code is <code>frontend/src/map/</code> and <code>frontend/src/features/layers/</code>. The first holds the store, the style built from the API’s <a href="api.html#the-meta-document"><code>GET /meta</code></a>, the panes, compare, 3D, the address, tile health and notices, the status bar and credits, and also the findings overlay’s data and hit-testing, which <a href="findings.html#drawing-findings-on-the-map">Findings</a> describes. The second holds the terrain tools, the terrain notice and the view previews. Neighbours hold the rest: the routes and the shell around the map are <a href="interface.html">Interface</a>; the shape of <code>layers</code> in <code>/meta</code> is <a href="api.html">API</a>; what the tile, height and coverage routes answer is <a href="terrain.html">Terrain</a>; how findings are drawn and picked is <a href="findings.html#drawing-findings-on-the-map">Findings</a>; the records overlay is <a href="records.html">Records</a>; scan a square is <a href="investigations.html">Investigations</a>. Marker shapes and colours are fixed in <a href="../UI.html#markers"><code>docs/UI.md</code>, “Markers”</a>.</p>
+<h2 id="the-map-is-always-mounted"><a class="header" href="#the-map-is-always-mounted">The map is always mounted</a></h2>
+<p>The shell renders <code>MapView</code> (<code>map/MapView.tsx</code>) inside its <code>&lt;main&gt;</code> on every route, and panels and modes sit over it as routes. The layer panel is a query parameter, <code>?panel=layers</code>, so it opens over any route, and <code>/?panel=none</code> is the map with no panel. The route list is in <a href="interface.html">Interface</a>.</p>
+<p><code>main.tsx</code> imports <code>map/maplibreWorker.ts</code> before any map is made, which tells MapLibre 6 where its bundled worker is with <code>setWorkerUrl</code>, and <code>map/tileProtocol.ts</code>, which registers the patient tile protocol. Without the first, every map fails with “Worker failed to load”.</p>
+<p><code>MapView</code> is memoised and wrapped in <code>MapErrorBoundary</code>. A render or effect that throws inside the map replaces it with “The map has stopped” and a “Start the map again” button, and the shell stays up. Inside, <code>MapPanes</code> renders the main <code>MapPane</code> and, while a comparison is on, a second <code>MapPane</code> and the <code>SwipeHandle</code>.</p>
+<p><code>MapPane</code> (<code>map/MapPane.tsx</code>) owns one MapLibre instance and its style. It builds the style from <code>/meta</code> with <code>buildStyle</code>, keeps it in step with the map store through <code>applyMapState</code>, records the camera and the area in view, and watches its sources’ tiles. Two failures stand in for the map with <code>MapFailure</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Failure</th><th>Title</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>The browser gives no WebGL context</td><td>“The map can’t be drawn here”</td><td>“Try again”, which makes a new map</td></tr>
+<tr><td>The catalogue can’t be turned into a style, or MapLibre refuses it</td><td>“The map’s layers couldn’t be set up”</td><td>“Reload the page”</td></tr>
+</tbody>
+</table>
+</div>
+<p>Once a pane’s style has loaded, <code>MapView</code> publishes the main map in <code>useMainMapStore</code> (<code>map/mainMap.ts</code>), and withdraws it before the map is removed. Features that listen to the map or draw on it read it with <code>useMainMap()</code>, and check <code>isMapLive(map)</code> before touching a map they held across renders, since MapLibre throws from a removed map. A feature adds GeoJSON sources and layers of its own with <code>addSource</code> and <code>addLayer</code>, and takes its listeners away again. Those that do are the coverage, the height profile, the scan square, investigation areas, a finding’s dashed shape, changing a shape, and marking, which adds a <code>mark-path</code> source and layers to the main map once a path has more than 200 points (<code>SVG_MAX_POINTS</code> in <code>features/mark/MarkLayer.tsx</code>). The layers built from the catalogue are <code>MapPane</code>’s alone.</p>
+<p><code>MapPanes</code> mounts the hooks that draw on both panes: the records (<code>useRecordsOnMap</code>), where there’s one-metre LIDAR (<code>useCoverageOnMap</code>), the height profile (<code>useProfileOnMap</code>), investigation areas (<code>useAreaOnMap</code>), the scan square and scan coverage (<code>useScanOnMap</code>), and the tile address refresh (<code>useTileRefresh</code>). The terrain notice’s watcher, <code>useTerrainLoadingOnMap</code>, is given each pane. Findings are fetched once by <code>useFindingsOverlay</code> and handed to both panes.</p>
+<h3 id="what-covers-the-map"><a class="header" href="#what-covers-the-map">What covers the map</a></h3>
+<p>The map fills the window, so its middle is under the side panel or the sheet. The shell publishes how much of each edge its chrome covers in <code>useMapCover</code> (<code>map/visibleArea.ts</code>): the rail and the side panel on a computer, and the search field, the sheet, the status bar and the tab bar on a phone. Anything that means “the middle of what shows” uses it:</p>
+<ul>
+<li><code>visibleOffset(cover)</code> is how far that middle lies from the window’s middle, in pixels.</li>
+<li><code>visibleCentre(camera, cover)</code> is the ground there, for the status bar and the profile’s cross.</li>
+<li><code>uncoveredBounds</code> is the part of a north-up view that isn’t covered.</li>
+<li><code>framePoints</code> and <code>centreForVisible</code> point the camera so that places sit in the uncovered part.</li>
+</ul>
+<p>The shell’s floating controls, the map notices, the drafts bar, the raking light control and the primary action sit in its stage over the map. <a href="interface.html">Interface</a> says when they are covered.</p>
+<h2 id="the-map-store-and-the-address"><a class="header" href="#the-map-store-and-the-address">The map store and the address</a></h2>
+<p><code>useMapStore</code> (<code>map/store.ts</code>) holds what the map shows. <code>initialise(meta, permalink)</code> runs once <code>/meta</code> has arrived, lays the decoded address over the defaults, and throws <code>MapStateError</code> if the store is used before it. The fields the address carries are <code>PermalinkState</code> (<code>map/permalink.ts</code>). The rest are <code>meta</code>; <code>swipe</code>, the divide’s place from 0 to 1, starting at 0.5; <code>failing</code> and <code>retries</code> by trouble key; <code>cameraRequest</code>; and <code>held</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Setting</th><th>Default</th><th>Limits (<code>LIMITS</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td>Camera</td><td><code>/meta</code>’s <code>initial_view</code>, bearing 0, pitch 60 (<code>TERRAIN_PITCH</code>)</td><td>zoom 0 to 22, pitch 0 to 75</td></tr>
+<tr><td>Main view</td><td>the view marked <code>default</code> in <code>/meta</code></td><td>a view the catalogue has</td></tr>
+<tr><td>Comparison view</td><td>none</td><td>any other view</td></tr>
+<tr><td>Sun (<code>DEFAULT_SUN</code>)</td><td>azimuth 315°, altitude 20°</td><td>altitude 15° to 70°</td></tr>
+<tr><td>Raking relief (<code>DEFAULT_HILLSHADE_EXAGGERATION</code>)</td><td>2</td><td>0.5 to 10</td></tr>
+<tr><td>3D (<code>DEFAULT_TERRAIN</code>)</td><td>on, exaggeration 1.5</td><td>0.5 to 5</td></tr>
+<tr><td>Overlays (<code>DEFAULT_VISIBLE</code>)</td><td>street map, records and findings on; scan coverage off; opacity from <code>default_opacity</code> or 1</td><td>opacity 0 to 1</td></tr>
+<tr><td>Ruled-out findings</td><td>off</td><td></td></tr>
+<tr><td>Record counts when zoomed out</td><td>off</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>A first visit with no address opens in 3D, tilted to 60°, which is how the opening view looks after “Tilt into 3D”. The opening pitch follows <code>DEFAULT_TERRAIN</code>, and is 0 when 3D starts off. A phone opens the same way.</p>
+<p>The map itself is created with the zoom and pitch limits, so a link can’t ask for a view the map can’t show.</p>
+<h3 id="the-permalink"><a class="header" href="#the-permalink">The permalink</a></h3>
+<p><code>usePermalink</code> (<code>map/usePermalink.ts</code>), mounted by the shell, keeps the URL hash and the store together. A change to the store is written to the hash 250 ms later (<code>WRITE_DELAY_MS</code>) with <code>history.replaceState</code>, so no history entry is added. A hash edited by hand, or pasted, moves the map. A link inside the app that carries a hash, such as a saved view in an investigation, moves the map to it. Back and forward don’t: the hash on an older entry is where the map was when that page was left.</p>
+<p>The hash, from <code>encodePermalink</code>:</p>
+<pre><code>#m=14/51.4286/-1.8542/0/0&amp;v=multi_shade&amp;c=eox_sentinel_2016&amp;s=315/20&amp;x=2&amp;t=0/1.5&amp;o=osm:80,records:100,findings:100,coverage:100:h&amp;rc=1&amp;r=1
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Key</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>m</code></td><td>zoom/latitude/longitude/bearing/pitch; position to six places, about 10 cm</td></tr>
+<tr><td><code>v</code></td><td>main view id</td></tr>
+<tr><td><code>c</code></td><td>comparison view id, absent when not comparing</td></tr>
+<tr><td><code>s</code></td><td>sun azimuth/altitude in degrees</td></tr>
+<tr><td><code>x</code></td><td>raking relief, as a vertical exaggeration</td></tr>
+<tr><td><code>t</code></td><td>3D on (1) or off (0), then its exaggeration</td></tr>
+<tr><td><code>o</code></td><td>overlays as <code>id:opacity-per-cent</code>, with <code>:h</code> when switched off</td></tr>
+<tr><td><code>rc</code></td><td>present when record counts are drawn zoomed out</td></tr>
+<tr><td><code>r</code></td><td>present when ruled-out findings are shown</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>decodePermalink</code> leaves out anything missing or malformed, so a damaged link restores what it can. A link that names a place or a view also fixes the comparison, <code>r</code> and <code>rc</code>, so one made before a switch existed opens with it off. <code>mergePermalink</code> treats 3D the same way: a link that names a place or a view and has no <code>t</code> opens flat. <code>encodePermalink</code> has always written <code>t</code>, so such a link was made by hand, and it opens as it did when 3D started off. When a link turns 3D off and has no <code>m</code>, <code>mergePermalink</code> levels the map as “Tilt into 3D” does, and <code>applyPermalink</code> asks the map to move. <code>mergePermalink</code> also drops view and overlay ids the catalogue lacks, and a comparison view equal to the main one. The “Where there’s one-metre LIDAR” switch isn’t in the hash.</p>
+<h3 id="other-map-state"><a class="header" href="#other-map-state">Other map state</a></h3>
+<ul>
+<li><code>usePointerStore</code> holds the pointer’s place for the status bar. A finger isn’t a pointer: touch events clear it, and the mouse events a browser makes up within 1 s of a touch (<code>GHOST_MOUSE_MS</code>) are ignored.</li>
+<li><code>useViewAreaStore</code> holds the main pane’s bounds and zoom, written when it comes to rest and on a resize. Every request for what is in view starts from it.</li>
+<li><code>useMapTool</code> (<code>map/tool.ts</code>) names the tool that has taken the map’s clicks. While one has, <code>mapToolActive()</code> is true and the records and Explore click handlers do nothing.</li>
+<li><code>holdOverlay</code> and <code>useHoldOverlayWhile</code> (<code>map/heldOverlays.ts</code>) keep an overlay off the map whatever its switch says, and leave the switch and the address alone. The review queue holds the records overlay from the moment it opens until the card is answered (<a href="decisions/0015-records-are-hidden-during-a-blind-second-look.html">Decision 0015</a>).</li>
+<li><code>useHideFindingsWhile</code> (<code>map/hiddenFindings.ts</code>) holds the findings overlay back for a named reason, so nothing about findings is fetched or drawn (<a href="decisions/0008-second-looks-are-blind.html">Decision 0008</a>).</li>
+</ul>
+<p>Three helpers serve features that draw over the map:</p>
+<ul>
+<li><code>useMapFrame</code> (<code>map/useMapFrame.ts</code>) is a number that changes at most once an animation frame whenever the map is drawn somewhere new. A component placed over the map with <code>map.project</code> reads it, with <code>lngLatAtClient</code> and <code>screenPoint</code>.</li>
+<li><code>map/ground.ts</code> measures distances along the ground on a sphere of <code>EARTH_RADIUS_M</code> (6,371,008.8 m). The server measures a path on the WGS84 ellipsoid (<code>services/shapes.py</code>), so the two can differ by a few parts in a thousand.</li>
+<li><code>compassPoint</code> (<code>map/compass.ts</code>) names the nearest of eight compass points, for “Light from the north-west”.</li>
+</ul>
+<h2 id="the-style-from-the-catalogue"><a class="header" href="#the-style-from-the-catalogue">The style from the catalogue</a></h2>
+<p>Nothing in the frontend builds a tile address. Every one is a <code>/meta</code> template, made absolute with the page’s origin by <code>absoluteUrl</code> and passed through <code>patientUrl</code> for this site’s own terrain tiles. <code>buildStyle</code> (<code>map/style.ts</code>) turns the catalogue into a style once for each <code>/meta</code> document and origin, and copies it for each pane:</p>
+<ul>
+<li>Each raster view is a source and a layer. Only the pane’s own view is visible, and a hidden layer loads no tiles.</li>
+<li>Each of this site’s own terrain views has a coarse stand-in under it, a second source and layer (<a href="#the-coarse-stand-in">The coarse stand-in</a>).</li>
+<li>The elevation is two sources over the same tiles. <code>dem</code> declares them as a custom encoding whose heights come out multiplied by <code>HILLSHADE_DEM_SCALE</code> (8), for the raking light. <code>dem-terrain</code> reads true metres, for 3D.</li>
+<li>Each overlay adds sources and layers by its type, drawn in a fixed order whatever order the catalogue lists them in (<code>STACKING</code>): scan coverage, then the street map, then records, then findings. A layer marked <code>onTop</code>, such as a place name, goes above them all.</li>
+<li>The street map’s glyphs, from the <code>openmaptiles</code> overlay, are the style’s glyphs.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Overlay type</th><th>Source</th><th>Drawn by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>openmaptiles</code></td><td>the TileJSON in <code>/meta</code></td><td><code>map/osmLayers.ts</code>: thin light lines on a dark casing and haloed names, in OpenMapTiles’ schema</td></tr>
+<tr><td><code>records</code></td><td>the record tiles, as two sources; three GeoJSON sources the records feature fills</td><td><code>recordsLayers</code> in <code>map/overlayLayers.ts</code>; see <a href="records.html">Records</a> and <a href="#record-counts">Record counts</a></td></tr>
+<tr><td><code>findings</code></td><td>GeoJSON the pane fills from <code>GET /findings</code></td><td><code>findingsLayers</code>; see <a href="findings.html#drawing-findings-on-the-map">Findings</a></td></tr>
+<tr><td><code>coverage</code></td><td>GeoJSON filled from <code>GET /squares/coverage</code></td><td><code>coverageLayers</code>; see <a href="#scan-coverage">Scan coverage</a></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>dynamicProperties</code> lists every layout and paint property that follows the store: which view is visible, the sun, the relief, each overlay layer’s visibility and its opacity scaled by the overlay’s. <code>buildStyle</code> bakes them in and <code>applyMapState</code> sets them on a live map, so the two can’t disagree. An overlay is drawn while <code>overlayShown</code> holds: its switch is on, its trouble key isn’t marked failing, and it isn’t held. A layer with <code>onlyWith</code> also waits for that switch, <code>showRuledOut</code> or <code>showRecordCounts</code>.</p>
+<p>Each pane is made with <code>attributionControl: false</code>, <code>crossSourceCollisions: false</code>, <code>hash: false</code> and a 150 ms fade. Credits are drawn from <code>/meta</code> instead, as <a href="#credits">Credits</a> describes. Each source’s symbols, such as record counts and the street map’s names, are placed among themselves. The style’s transition is 0, so sliders and the sun dial take effect at once.</p>
+<h3 id="the-coarse-stand-in"><a class="header" href="#the-coarse-stand-in">The coarse stand-in</a></h3>
+<p>A terrain tile from the zoom where the one-metre data starts is drawn on the server when first asked for, which takes seconds, and the map was blank until it came. So each of this site’s own terrain views has a stand-in under it: the view’s own tiles of the zooms below that one, enlarged, which the sharp tiles draw over as they arrive (<a href="decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html">Decision 0063</a>, point 2).</p>
+<p><code>coarseZooms</code> in <code>map/style.ts</code> says which views have one. A view has one when it is a raster view whose every tile address starts <code>/tiles/lidar/</code>, which is where this site serves the views it draws, and whose zooms lie on both sides of <code>terrain.fine_minzoom</code> in <code>/meta</code>. Another publisher’s view has none, since a stand-in would only ask it for more tiles. Nor has a view that stops below that zoom, which is coarse already, or one that starts at it.</p>
+<p>The stand-in’s source, <code>coarse-&lt;view&gt;</code>, has the view’s tile addresses, tile size and bounds, the view’s lowest zoom, and <code>fine_minzoom - 1</code> as its highest, so past that zoom MapLibre enlarges its tiles. Its layer, of the same name, sits directly under the view’s and has no fade, so a coarse tile shows the moment it arrives. The layer is shown from half a zoom below <code>fine_minzoom</code> (<code>CoarseZooms.from</code>): MapLibre rounds a raster source’s zoom, so from there the view already asks for its first slow tiles. Below that the stand-in loads nothing, since it would only ask for the tiles the view is asking for. The view’s layer keeps MapLibre’s fade, which makes the change to sharp a cross-fade. <code>dynamicProperties</code> shows and hides the stand-in with its view. A view has no opacity of its own, so there is none to follow.</p>
+<p>The stand-in’s source is declared before its view’s. MapLibre asks for image tiles source by source in that order and has at most sixteen on their way at once, and a large screen wants more sharp tiles than that. Declared second, the coarse tiles would wait behind them.</p>
+<p>Each of the stand-in’s addresses ends <code>#coarse</code> (<code>COARSE_MARK</code>, <code>coarseTiles</code>). A fragment is sent to no server and is no part of the browser’s cache key, so the tiles are the view’s own at those zooms and the server draws nothing more. The mark lets a refusal of a stand-in’s tile be told from a refusal of the view’s (<code>isCoarseTile</code>).</p>
+<p>A stand-in that doesn’t arrive leaves nothing blank, so it is never marked as failing: <code>MapPane</code> doesn’t watch its source, and the terrain notice leaves its refusals out (<a href="#the-terrain-notice">The terrain notice</a>). It is fetched patiently, as the view’s tiles are, and “Try again” on the view reloads it with the view.</p>
+<h3 id="record-counts"><a class="header" href="#record-counts">Record counts</a></h3>
+<p>Records are on by default and drawn from zoom 12 (<code>RECORD_FEATURES_FROM_ZOOM</code>, a copy of <code>FEATURES_FROM_ZOOM</code> in the backend’s <code>record_tiles.py</code>, which <code>/meta</code> serves as <code>limits.records.features_from_zoom</code>). The overlay’s own source asks only for tiles from zoom 12 to 14 and overzooms past 14. A second source, <code>recordsCountsSourceId</code>, asks for the same tiles only up to zoom 11, and its counts layer is drawn only while “Counts when zoomed out” is on. That switch starts off and the address carries it as <code>rc=1</code>. Counts that a busy tile from zoom 12 carries in place of its records come in the overlay’s own source, and are drawn whenever records are. While the map is further out than zoom 12 and the switch is off, the records row says “Records are shown from closer in. Zoom in to see them, or turn on counts.” (<a href="decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.html">Decision 0036</a>). What the record tiles hold, how counts are made, and what a count or a record looks like are in <a href="records.html">Records</a>.</p>
+<h2 id="views"><a class="header" href="#views">Views</a></h2>
+<p>The views come from <code>/meta</code> in five groups, headed in the layer panel as “Terrain from LIDAR”, “Aerial imagery”, “Historic maps”, “Modern maps” and “Geology” (<code>VIEW_GROUPS</code>, <code>GROUP_LABELS</code>). A view is a raster of tiles, or <code>raking</code>, which the browser draws.</p>
+<h3 id="raking-light"><a class="header" href="#raking-light">Raking light</a></h3>
+<p>The raking view is a MapLibre <code>hillshade</code> layer on the <code>dem</code> source with the <code>basic</code> method, the one that models the sun’s altitude, over a grey background. <code>rakingBaseGrey(altitude)</code> picks that grey so level ground comes out mid-grey whatever the sun’s height, between about 14.5° and 48.6°. No grey keeps level ground mid-grey below about 14.5°, and the sun’s altitude stops at 15° (<code>LIMITS.sunAltitude</code>). The relief a person sets is turned into the layer’s own setting by <code>hillshadeExaggerationParam</code>, which undoes <code>HILLSHADE_DEM_SCALE</code> and MapLibre’s doubling. It is a true vertical exaggeration where the elevation tiles on screen are zoom 15 or deeper; MapLibre steepens shallower tiles by 2^(0.3 × (15 − tile zoom)).</p>
+<p><code>RakingControl</code> (<code>map/RakingControl.tsx</code>) floats on the map while either pane shows the raking view: <code>SunDial</code>, a title such as “Light from the north-west”, “Sun height” (1° steps) and “Relief” (0.5 steps). The dial turns with the map’s bearing, so the sun is drawn on the side of the screen the light comes from. Dragging anywhere on it sets the azimuth, and its arrow keys turn it 5°, or 15° with Shift. On a phone the control starts as the dial alone with a button that shows the sliders.</p>
+<h2 id="3d"><a class="header" href="#3d">3D</a></h2>
+<p>“Tilt into 3D”, in the layer panel and as a floating button, sets terrain on the <code>dem-terrain</code> source. The map opens with it on, as <a href="#the-map-store-and-the-address">the map store</a> says. <code>setTerrainEnabled(true)</code> tilts a map flatter than 20° to 60° (<code>TERRAIN_PITCH</code>), and switching off levels it to 0. “Height exaggeration” runs from 0.5 to 5 in 0.25 steps. A pane switches terrain on or off at once, and waits 250 ms (<code>TERRAIN_SETTLE_MS</code>) after the slider stops before rebuilding it for a new exaggeration. <code>applyTerrain</code> always clears terrain before setting a new one, which releases MapLibre’s render-to-texture pool at once.</p>
+<p><code>CameraControls</code> (<code>map/CameraControls.tsx</code>) adds zoom buttons, a compass that shows while the map is turned and turns it north-up without changing the tilt, and “Back to plan view” while the pitch is 1° or more, which looks straight down, north-up.</p>
+<h2 id="compare"><a class="header" href="#compare">Compare</a></h2>
+<p>“Compare two layers” opens a second pane on the right of a divide. <code>toggleCompare</code> picks its view with <code>pickCompareView</code>: the first view in the catalogue from a group other than the main view’s, or any other view. With today’s catalogue the main view is a terrain view, and the first view outside that group is the Sentinel-2 picture, “Satellite, 2016” (<code>eox_sentinel_2016</code>), since the 1944 to 1950 air photos ahead of it are held back. The divide starts in the middle.</p>
+<p>The second pane is the same <code>MapPane</code>, clipped with <code>clip-path: inset(0 0 0 &lt;x&gt;px)</code>. <code>syncMaps</code> (<code>map/syncMaps.ts</code>) keeps the two cameras together: moving either moves the other, the follower is given the leader’s centre height so the two sit alike over 3D terrain, and the camera is copied once more when the leader comes to rest. A move copied from the other pane isn’t recorded in the store.</p>
+<p><code>SwipeHandle</code> (<code>map/SwipeHandle.tsx</code>) is the divide. It moves within the part of the map the rail and the panel don’t cover, and stops 32 px from each edge of it (<code>SWIPE_MARGIN</code>). It is a <code>role="slider"</code> named “Comparison divide”: the arrow keys move it 2% of the width, Shift 10%, and Home and End to its limits. Each side carries its view’s title beside the divide, and a label with less than 56 px of room is left out.</p>
+<p>In the layer panel, the “Left” and “Right” tabs choose which side the view list changes, and “Swap sides” swaps them. Choosing the other side’s view for one side swaps the two.</p>
+<h2 id="the-layer-panel"><a class="header" href="#the-layer-panel">The layer panel</a></h2>
+<p><code>LayerPanel</code> (<code>map/LayerPanel.tsx</code>) is, from the top:</p>
+<ol>
+<li>The street map overlay’s row.</li>
+<li>“Compare two layers”, and while comparing the side tabs and “Swap sides”.</li>
+<li>The views by group, each group in the catalogue’s order but with the default view first. The terrain group has a line explaining LIDAR.</li>
+<li>3D, with its exaggeration slider.</li>
+<li>The terrain tools: “Draw a height profile” and “Where there’s one-metre LIDAR”.</li>
+<li>“Keep this view”, which adds the current view to an investigation (<a href="investigations.html">Investigations</a>).</li>
+<li>“Overlays”: every other overlay, in the catalogue’s order.</li>
+<li>“Credits for what’s showing”.</li>
+</ol>
+<p>Each view is a card that is one label for its radio, with a preview, the title and the description. Its preview (<code>features/layers/ViewPreview.tsx</code>) is one tile of the view’s own template at the catalogue’s opening spot, at zoom 14 clamped to the view’s range (<code>PREVIEW_ZOOM</code>), shown at twice its size. <code>fillTileTemplate</code> (<code>features/layers/tiles.ts</code>) fills the placeholders MapLibre does, and a template it can’t fill, or a tile that fails, gives a plain preview. The raking view’s preview is a hillshade the browser draws from 128 px of the elevation tile there, with the current sun and relief (<code>features/layers/hillshade.ts</code>).</p>
+<p>An overlay’s row is its switch, with a line saying what it shows where its name doesn’t, and while it’s on an opacity slider in 5% steps and its credit. The findings row adds the ruled-out switch, the scan coverage row adds its status line, and the records row adds the counts switch and the filters and live sources described in <a href="records.html">Records</a>.</p>
+<p>The view that is on, and an overlay that is on, show their <code>attribution</code> and their <code>licence</code> as a link to <code>licence_url</code>, unless the attribution already links the licence by name (<code>LayerCredit</code>). Only views and the street map overlay carry a licence.</p>
+<h2 id="credits"><a class="header" href="#credits">Credits</a></h2>
+<p><code>visibleAttributions</code> (<code>map/style.ts</code>) lists the credits for what is drawn, each once: the views in both panes, the elevation while raking light or 3D uses it, each overlay shown, and while records show the <code>credit</code> of each source behind the records on screen. <code>useAttributions</code> (<code>map/attribution.tsx</code>) adds the credits of live sources whose records are on the map. The status bar shows them joined with “ · “ as a button that opens the full list, and the layer panel lists them.</p>
+<p>Attribution strings may hold HTML. <code>parseAttribution</code> keeps only text and links, and <code>safeHref</code> lets through only absolute http and https addresses.</p>
+<h2 id="keeping-tile-addresses-current"><a class="header" href="#keeping-tile-addresses-current">Keeping tile addresses current</a></h2>
+<p>Terrain and record tile addresses carry a <code>?v=</code> token that changes when the rendering or the data does. <code>useTileRefresh</code> (<code>map/tileRefresh.ts</code>) reads the page’s newer copy of <code>/meta</code> (<code>useNewerMeta</code>, <a href="api.html#reading-meta">API</a>), which is asked for again every 30 minutes, and when the window regains focus if the last answer is older than that. <code>changedTiles</code> compares each tiled source’s addresses with those the panes were built from, and <code>applyTileChanges</code> gives a changed source its new ones with <code>setTiles</code>, which reloads it without rebuilding the map. A view’s coarse stand-in is listed with the view’s addresses, marked, so it takes a new token when the view does. A source the fresh catalogue lacks is left alone.</p>
+<h2 id="when-a-layer-doesnt-load"><a class="header" href="#when-a-layer-doesnt-load">When a layer doesn’t load</a></h2>
+<p>Each pane watches its tiled sources with <code>createTileHealth</code> (<code>map/tileErrors.ts</code>). Each source has a trouble key (<code>map/trouble.ts</code>): <code>overlay:&lt;id&gt;</code>, <code>view:&lt;id&gt;</code>, or <code>dem</code> for both elevation sources. The record counts source shares the records overlay’s key.</p>
+<ol>
+<li>Tiles are counted as they arrive and fail. 1.5 s after a failure (<code>SETTLE_MS</code>), a source is in trouble when at least half the tiles that answered in the last 10 s failed (<code>WINDOW_MS</code>, <code>FAILED_SHARE</code>).</li>
+<li>A source in trouble is loaded again once, 3 s later, unprompted (<code>RETRY_DELAY_MS</code>).</li>
+<li>In trouble again within a minute of that (<code>RETRY_MEMORY_MS</code>), it is marked failing in the store.</li>
+<li>A marked source that loads again is unmarked.</li>
+</ol>
+<p>A failing overlay is switched off until someone tries it again. A failing view or elevation stays on. <code>useTileNotices</code> (<code>map/tileNotices.ts</code>) raises one error toast per problem on screen, with “Try again”, which stays until it is dismissed, tried again, or no longer true:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trouble</th><th>Toast</th></tr>
+</thead>
+<tbody>
+<tr><td>An overlay that is switched on</td><td>“The &lt;title&gt; layer isn’t loading, so it’s switched off for now.”</td></tr>
+<tr><td>A view in either pane</td><td>“The &lt;title&gt; layer isn’t loading.”</td></tr>
+<tr><td>The elevation, while raking light or 3D uses it</td><td>“The height data isn’t loading, so raking light and 3D may be blank.”</td></tr>
+</tbody>
+</table>
+</div>
+<p>The overlay row in the layer panel says “This layer isn’t loading right now.” with its own “Try again”. A failing view or elevation that goes off screen loses its mark. When it went because the views, the overlays or 3D changed, it is also asked for again, so it starts afresh when it comes back. An overlay keeps its mark until someone tries it again. “Try again” calls <code>retrySource(key)</code>, which bumps the key’s count. The pane then calls <code>reloadSource</code> (<code>map/reloadSource.ts</code>) for each of its sources: raster and elevation sources with <code>refreshTiles</code>; vector sources by dropping their tiles through two members MapLibre doesn’t document, <code>style.tileManagers[id].clearTiles</code> and <code>map._update</code>, falling back to the public calls if those have gone; and a TileJSON source by setting its URL again.</p>
+<p>The findings overlay and the scan coverage overlay fetch their own data. A failure of either marks the overlay failing in the same way, with the same notice and “Try again”.</p>
+<p>Tiles cancelled because the page is being left aren’t counted, and MapLibre’s errors are printed to the console once per kind.</p>
+<h3 id="terrain-tiles-that-are-put-off"><a class="header" href="#terrain-tiles-that-are-put-off">Terrain tiles that are put off</a></h3>
+<p>The server draws a few terrain tiles at a time and refuses the rest at once with a wait (<a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016</a>). MapLibre takes such a refusal as a failed tile and never asks again, so this site’s own terrain tiles, under <code>/tiles/lidar/</code> and <code>/tiles/dem/</code>, are fetched through a protocol of their own, <code>patient+https</code> (<code>map/patientTiles.ts</code>), registered where the app starts (<code>map/tileProtocol.ts</code>). <code>loadPatiently</code> reads the refusal’s code from its error envelope:</p>
+<ul>
+<li>A 429 or 503 with a <code>Retry-After</code> is asked for again after that wait, at least 1 s, and each later wait is longer by half the server’s wait again, so 1, 1.5, 2 and so on times it, plus up to 400 ms at random. A tile is tried at most 8 times (<code>MAX_TRIES</code>) and waited for at most 30 s in all (<code>MAX_WAIT_MS</code>). A named wait past what is left gives the tile up at once. Nothing is asked for while the page is hidden.</li>
+<li><code>elevation_credentials_missing</code> and <code>elevation_supply_refused</code> say the elevation supply isn’t set up (<code>isSupplyNotSetUp</code>). Such a tile is answered as an empty tile: it is drawn blank, raises no error and isn’t asked for again, and no parent tile stands in for it.</li>
+<li>Anything else fails the tile as MapLibre would have.</li>
+</ul>
+<p>Each refusal is told to <code>onTileRefused</code> listeners, with the tile’s address, the status, its code, the server’s <code>note</code> or null when it sent none, and whether the tile is being asked for again (<code>TileRefusal</code>).</p>
+<h2 id="the-terrain-notice"><a class="header" href="#the-terrain-notice">The terrain notice</a></h2>
+<p><code>CoverageNotice</code> (<code>features/layers/MapNotices.tsx</code>) speaks while either pane shows a terrain view. It says one thing, the most pressing first:</p>
+<ol>
+<li>Why a tile of the terrain in view was refused, from <code>useTerrainLoading</code>’s <code>refusals</code>: the main pane’s, or else the comparison pane’s (<code>shownRefusal</code>). A refusal with a <code>note</code> comes before one without, so the comparison pane’s is said when the main pane’s has no words.</li>
+<li>“Preparing the terrain here… The first look at a place can take a few seconds.” once the main pane’s terrain source has been loading for 1.5 s (<code>PREPARING_AFTER_MS</code>).</li>
+<li>“No one-metre LIDAR here. The terrain views have nothing to show in this area yet.” where every 5 km square in view has no data, or “Shaded squares have no one-metre LIDAR, so they show nothing, not flat ground.” where some haven’t.</li>
+<li>Below <code>/meta</code>’s <code>terrain.fine_minzoom</code>, “Zoomed out this far, the terrain is a coarse overview. Zoom in for the one-metre detail.” when <code>terrain.overview.built</code> is true, and otherwise “Zoomed out this far, only places someone has looked at closely are drawn. Zoom in to see the rest.”</li>
+</ol>
+<p>The words for a refusal (<code>refusalWords</code>) are the <code>note</code> the tile route sent with it (<code>terrain/refusals.py</code>, <code>TILE_NOTES</code>), whole and in bold, then “Asking again in a moment.” while the tile is asked for again, or “Those parts are blank for now.” once it is given up (nothing follows the note of a supply that isn’t set up):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th><code>note</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>tiles_busy</code></td><td>“The terrain server is busy.”</td></tr>
+<tr><td><code>rate_limited</code></td><td>“The map has asked for a lot of terrain at once.”</td></tr>
+<tr><td><code>elevation_unavailable</code></td><td>“Some of the terrain here can’t be read just now.”</td></tr>
+<tr><td><code>elevation_preparing</code></td><td>“Preparing the terrain here…”</td></tr>
+<tr><td><code>elevation_fetch_failed</code></td><td>“Some of the terrain here couldn’t be fetched.”</td></tr>
+<tr><td><code>elevation_credentials_missing</code>, <code>elevation_supply_refused</code></td><td>“No terrain here yet. This copy of the site can’t fetch more, so these parts stay blank.”</td></tr>
+</tbody>
+</table>
+</div>
+<p>A refusal that carries no <code>note</code>, because its code has none or the server is older than the notes, says nothing; the tile is still asked for again as the <code>Retry-After</code> says. While the notice says the terrain is blank and staying so, and the catalogue’s <code>openmaptiles</code> overlay is switched off, it offers “Show the streets” (<code>StreetsOffer</code>). The terrain is blank and staying so for a tile given up, for a supply that isn’t set up, and for a view with no one-metre elevation anywhere in it. With that overlay off, such a view shows only the dark background and any findings or records. The button switches the overlay on, and if focus went with the button it goes to the main pane’s map (<code>MAIN_MAP_CANVAS</code>). It isn’t offered while a tile is being asked for again. The notices let the pointer through, so a drag that starts on one moves the map, and the button takes its own presses. The notice offers no “Try again” of its own. A terrain view that goes on failing gets the view’s toast with “Try again”, as any layer does, and the notice and the toast can be on screen together. A tile answered blank for a supply that isn’t set up raises no error, so it gets no toast.</p>
+<p><code>useTerrainLoadingOnMap</code> (<code>features/layers/terrainLoading.ts</code>) watches one pane, and <code>MapView</code> runs it for the main pane and for the comparison pane while there is one. Only the main pane’s watcher says the terrain is being prepared. Each notes a refusal for its own pane when the tile’s address starts with that pane’s view’s template up to its first placeholder (<code>terrainTilePrefix</code>) and isn’t one the coarse stand-in asked for (<code>refusalIsOf</code>). A refusal being asked for again never replaces one given up, and is forgotten once the terrain is in or the pane starts to move. A refusal given up stays said until another view is chosen for that pane, the comparison is closed, or the pane goes idle having drawn a tile of the terrain and had none refused since it was last idle. MapLibre keeps a failed tile that is still in view and doesn’t ask for it again, so that happens after a move to ground that draws, or after another attempt at the source that succeeds.</p>
+<p>Each map notice, this one and the findings’ “Not every finding in view is drawn” (<a href="findings.html#drawing-findings-on-the-map">Findings</a>), is a <code>role="status"</code> region that stays on the page empty, so a screen reader hears the words when they come.</p>
+<h2 id="where-theres-one-metre-lidar"><a class="header" href="#where-theres-one-metre-lidar">Where there’s one-metre LIDAR</a></h2>
+<p><code>useCoverageOnMap</code> (<code>features/layers/coverage/useCoverageOnMap.ts</code>) asks <code>GET /terrain/coverage</code> for the view pushed out to a quarter-degree grid (<code>coverageBox</code>), from zoom 9 (<code>COVERAGE_MIN_ZOOM</code>), while a pane shows a terrain view or the switch is on. An answer stays fresh for an hour. <code>parseCoverage</code> checks it as it arrives and throws <code>CoverageError</code> on a malformed one.</p>
+<ul>
+<li>A pane showing a terrain view shades the 5 km British National Grid squares in view that no coverage tile holds, whatever the switch says (<code>gapsIn</code>). A square counts as covered when its middle is inside a tile. A view touching more than 900 squares (<code>MAX_CELLS</code>) isn’t shaded.</li>
+<li>The switch, “Where there’s one-metre LIDAR”, outlines each tile of data. It starts off on every page load and isn’t in the address.</li>
+</ul>
+<p>The shading and outlines are drawn on the terrain, under every overlay. While the switch is on, its line in the layer panel (<code>CoverageDetail</code> in <code>features/layers/TerrainTools.tsx</code>) says “Zoom in to see the squares.” when too far out; “In view:” with the captures, the years flown and how many squares are empty; or “No one-metre LIDAR in view.”. When a view on screen is marked failing it adds that the map may be blank where these say there is data. A failed request offers “Try again”.</p>
+<h2 id="the-height-profile"><a class="header" href="#the-height-profile">The height profile</a></h2>
+<p><code>/profile?line=lng,lat,lng,lat,...</code> is the height profile (<code>features/layers/profile/</code>), opened from “Draw a height profile”. The line lives in the address, five decimal places to a coordinate, so a profile can be shared. <code>parseLine</code> turns anything that isn’t a run of valid pairs into an empty line, and keeps at most the <code>limits.profile.max_points</code> of <code>/meta</code> (200 on the live site). A server that doesn’t give it keeps every point and refuses a line it can’t take.</p>
+<p>While the panel is open and the layer panel isn’t over it, <code>useProfileOnMap</code> sets the map tool to <code>profile</code>: a click on either pane adds a point, records and findings don’t open, double-click zoom is off, and the cursor is a cross. “Add a point at the cross” adds the ground at the middle of the uncovered map, where <code>ProfileCrosshair</code> draws a cross. “Remove the last point” and “Start again” edit the line. Opening the layer panel keeps the rest of the address, so the line survives it, and the map’s clicks are the map’s again until it closes. A profile opened from a link whose line isn’t wholly in view is framed once, in the uncovered map, no closer than zoom 17.</p>
+<p><code>useProfileQuery</code> sends <code>POST /terrain/profile</code> with about one sample a metre, at most <code>limits.profile.max_samples</code>, 1,000 on the live site (<code>sampleCount</code>), so short lines are read from the 1 m grid. The panel and the map share the one answer. The chart (<code>ProfileChart.tsx</code>, <code>chart.ts</code>) is hand-drawn SVG. The pointer, a finger, or the arrow keys move a marker along it; Shift moves a tenth of the line, Home and End go to the ends, and Escape clears the marker. <code>useProfileHover</code> shares the marker, so the pointer within 14 px of the line on the map moves it too. Under the chart are the length, how often heights were read, the lowest, the highest and the difference.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Answer</th><th>What the panel does</th></tr>
+</thead>
+<tbody>
+<tr><td>Every sample without a height</td><td>“There’s no height data along this line”, pointing to the LIDAR switch</td></tr>
+<tr><td>200 points</td><td>Says the line has the most points it can take</td></tr>
+<tr><td>400</td><td>“That line can’t be profiled”, with no “Try again”</td></tr>
+<tr><td>429 <code>rate_limited</code>, 503 <code>elevation_unavailable</code>, <code>elevation_busy</code> or <code>elevation_preparing</code> with a <code>Retry-After</code> of at most 30 s</td><td>Says why in a sentence and “Asking again in N seconds.”, then asks once more after that wait, held while the page is hidden</td></tr>
+<tr><td>The same with a longer wait, a second refusal, or any other failure but those in the next row</td><td>Says why and offers “Try again”; nothing is asked again on its own</td></tr>
+<tr><td>503 <code>elevation_credentials_missing</code> or <code>elevation_supply_refused</code></td><td>“The heights couldn’t be loaded”, with the refusal’s <code>note</code> when it has one and no “Try again”</td></tr>
+</tbody>
+</table>
+</div>
+<p>Where it says why, the panel shows the refusal’s <code>note</code> when the server sent one, and otherwise the error’s <code>message</code>, which is written for a developer. The profile route gives a note for every refusal a visitor may meet (<a href="terrain.html#refusals">Terrain</a>), so only an older server, or a fault of the server’s own, leaves the panel the message.</p>
+<p>“Copy a link to this profile” copies the address, and the profile can be added to an investigation.</p>
+<h2 id="the-status-bar"><a class="header" href="#the-status-bar">The status bar</a></h2>
+<p><code>StatusBar</code> (<code>map/StatusBar.tsx</code>) runs along the foot of the map. It follows the pointer, and with no pointer on the map it uses the middle of the uncovered map (<code>visibleCentre</code>). It shows:</p>
+<ul>
+<li>A six-figure grid reference, British or Irish, from <code>map/gridref.ts</code>, or “Off the grid”. The Helmert shift there is out by up to about 6 m in Great Britain, so it isn’t trusted for ten figures. The exact reference from <code>GET /geo/point</code> is in the title once the server has answered, and the copy button copies the middle of the map, the server’s reference when it has one.</li>
+<li>Latitude and longitude, to five places.</li>
+<li>The ground height from <code>GET /geo/point</code>, asked once the position has rested for 400 ms (<code>POINT_REST_MS</code>, <code>usePointDetail</code>). It is shown as measured, such as “161.4 m”, only when <code>elevation_status</code> is <code>ready</code>. Any other height is the national overview’s and shown as approximate, such as “≈161 m”, and with no height a dash. The title then gives the reason in the server’s words, <code>elevation_note</code>. Such a height is a button (<code>HeightWithReason</code>) with <code>aria-expanded</code>, and pressing it by keyboard, finger or mouse shows the same sentence in a box above the bar, which closes on Escape, a press elsewhere or another press of the height. While the box is closed the sentence is in the page as visually hidden text just after the readout. An answer from a server older than the note, or with no note, is shown as approximate with no sentence. A server without <code>/geo/point</code> isn’t asked again, and the height is left out.</li>
+<li>The zoom, and the credits.</li>
+</ul>
+<p>On a phone the bar keeps the grid reference, its copy button and the credits, and asks the server nothing.</p>
+<h2 id="scan-coverage"><a class="header" href="#scan-coverage">Scan coverage</a></h2>
+<p>The scan coverage overlay (<code>coverage</code> in <code>/meta</code>) shades the squares people have scanned. What counts as scanned and what <code>GET /squares/coverage</code> answers are in <a href="investigations.html">Investigations</a>. <code>useScanOnMap</code> (<code>features/scan/useScanOnMap.ts</code>) asks <code>GET /squares/coverage</code> for the main map’s view, pushed out to a 0.02 degree grid, while the overlay is on and the box is at most 2,500 km² (<code>MAX_COVERAGE_KM2</code>, a copy of the backend’s). A wider view asks nothing, clears the layer, and says “Zoom in to see scan coverage.” in the layer panel and in the scan panel, which offers the overlay’s switch too (<code>ScanCoverageStatus</code>). The squares are drawn under the street map (<code>STACKING</code>), filled in <code>--accent</code> from 10% for one scan to 25% for ten, with a thin outline, and from zoom 12 carry their count where the map has glyphs (<code>coverageLayers</code> in <code>map/overlayLayers.ts</code>). A failed request turns the overlay off with the layer panel’s notice and “Try again”. A result saved, at once or from a draft, asks for coverage again.</p>
+<h2 id="markers-on-the-map"><a class="header" href="#markers-on-the-map">Markers on the map</a></h2>
+<p>What a finding’s marker and a record’s square look like is fixed in <a href="../UI.html#markers"><code>docs/UI.md</code>, “Markers”</a>. How findings are drawn is <a href="findings.html#drawing-findings-on-the-map">Findings</a>, and how a tap picks one of several is <a href="findings.html#picking-one-of-overlapping-findings">Findings</a>. The map draws markers from code, with no sprite sheet: the record square is a signed distance field made by <code>squareSdf</code> (<code>map/markerImages.ts</code>), added to each pane as it loads. <code>useFindingHighlight</code> (<code>map/findingHighlight.ts</code>) points the findings overlay’s highlight layers at one finding. Findings are drawn above records at every zoom (<a href="decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.html">Decision 0036</a>).</p>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<p>Unit and component tests sit beside the code in <code>frontend/src/map/</code> and <code>frontend/src/features/layers/</code>. The browser tests are in <code>frontend/e2e/</code>. How they run is in <a href="testing.html">Testing</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Spec</th><th>Covers</th></tr>
+</thead>
+<tbody>
+<tr><td><code>layers.spec.ts</code></td><td>The panel, compare, the profile, 3D, coverage</td></tr>
+<tr><td><code>markers.spec.ts</code></td><td>Markers, switches, panes kept in step</td></tr>
+<tr><td><code>height.spec.ts</code></td><td>The readout’s height</td></tr>
+<tr><td><code>refusals.spec.ts</code></td><td>Refused terrain tiles and profiles</td></tr>
+<tr><td><code>resilience.spec.ts</code></td><td>Failing layers, retries, a refused style</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="constraints"><a class="header" href="#constraints">Constraints</a></h2>
+<ul>
+<li>Zoom runs from 0 to 22 and pitch from 0 to 75. The terrain stops sharpening at zoom 16.</li>
+<li>The sun’s altitude runs from 15° to 70°. Above about 48.6° the raking light drifts lighter than mid-grey.</li>
+<li>Slopes steeper than about 80% shade alike in raking light at tile zoom 15 and deeper, about 43% at tile zoom 12 and 28% at tile zoom 10, the price of <code>HILLSHADE_DEM_SCALE</code>.</li>
+<li>A profile has at most the points and samples <code>/meta</code>’s <code>limits.profile</code> gives. A terrain tile is waited for at most 30 s over 8 tries.</li>
+<li>Terrain coverage is asked for from zoom 9, and its gaps shaded only up to 900 squares in view. Scan coverage is asked for only up to <code>limits.scan.max_coverage_km2</code> (2,500 on the live site), and not at all from a server that doesn’t give it.</li>
+<li>Vector layers are fetched again after a failure through two members MapLibre doesn’t document. If an upgrade removes them, a failing vector layer isn’t fetched again.</li>
+<li>The interface holds copies of values the backend owns: record zoom 12, but no words of its own for a terrain or profile refusal.</li>
+</ul>
+<h2 id="implementation-status"><a class="header" href="#implementation-status">Implementation status</a></h2>
+<p><strong>Implemented:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>The map store, the permalink and the address</td><td><code>frontend/src/map/store.ts</code>, <code>permalink.ts</code>, <code>usePermalink.ts</code></td></tr>
+<tr><td>The panes, the style from <code>/meta</code>, and the crash and WebGL notices</td><td><code>frontend/src/map/MapView.tsx</code>, <code>MapPane.tsx</code>, <code>style.ts</code>, <code>MapFailure.tsx</code></td></tr>
+<tr><td>The street map, records, findings and scan coverage overlays’ layers</td><td><code>frontend/src/map/osmLayers.ts</code>, <code>overlayLayers.ts</code></td></tr>
+<tr><td>The coarse stand-in under this site’s own terrain views</td><td><code>frontend/src/map/style.ts</code>, <code>tileRefresh.ts</code>, <code>MapPane.tsx</code>, <code>frontend/src/features/layers/terrainLoading.ts</code></td></tr>
+<tr><td>Raking light, 3D and the camera controls</td><td><code>frontend/src/map/style.ts</code>, <code>RakingControl.tsx</code>, <code>SunDial.tsx</code>, <code>CameraControls.tsx</code></td></tr>
+<tr><td>Compare</td><td><code>frontend/src/map/syncMaps.ts</code>, <code>SwipeHandle.tsx</code></td></tr>
+<tr><td>The layer panel and the view previews</td><td><code>frontend/src/map/LayerPanel.tsx</code>, <code>frontend/src/features/layers/ViewPreview.tsx</code>, <code>tiles.ts</code>, <code>hillshade.ts</code></td></tr>
+<tr><td>Credits</td><td><code>frontend/src/map/attribution.tsx</code>, <code>style.ts</code></td></tr>
+<tr><td>Tile health, toasts, reloads and the address refresh</td><td><code>frontend/src/map/tileErrors.ts</code>, <code>tileNotices.ts</code>, <code>reloadSource.ts</code>, <code>tileRefresh.ts</code></td></tr>
+<tr><td>Patient terrain tiles</td><td><code>frontend/src/map/patientTiles.ts</code>, <code>tileProtocol.ts</code></td></tr>
+<tr><td>The terrain notice</td><td><code>frontend/src/features/layers/terrainLoading.ts</code>, <code>MapNotices.tsx</code></td></tr>
+<tr><td>Where there’s one-metre LIDAR</td><td><code>frontend/src/features/layers/coverage/</code>, <code>TerrainTools.tsx</code></td></tr>
+<tr><td>The height profile</td><td><code>frontend/src/features/layers/profile/</code></td></tr>
+<tr><td>The status bar</td><td><code>frontend/src/map/StatusBar.tsx</code>, <code>usePointDetail.ts</code>, <code>gridref.ts</code></td></tr>
+<tr><td>Scan coverage on the map</td><td><code>frontend/src/features/scan/useScanOnMap.ts</code>, <code>ScanCoverageStatus.tsx</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Deferred:</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Gap</th><th>Tracking</th></tr>
+</thead>
+<tbody>
+<tr><td>Compare’s first second view</td><td>“Compare two layers” opens on the first view of another group, which with today’s catalogue is “Satellite, 2016”, not a second terrain view</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>One way to try terrain again</td><td>A refused tile’s notice has no “Try again” of its own; the view’s toast offers it once the layer goes on failing, and both can be on screen at once</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>A height on a phone</td><td>The compact status bar shows no height, so a phone has neither the height nor the reason it is approximate</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+<tr><td>Limits from the server</td><td>The interface holds a copy of record zoom 12, which <code>/meta</code> now serves, until the deploy after</td><td><a href="../plans/interface-leftovers.html">Interface leftovers</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="decisions-behind-this"><a class="header" href="#decisions-behind-this">Decisions behind this</a></h2>
+<ul>
+<li><a href="decisions/0008-second-looks-are-blind.html">Decision 0008 — Second looks are blind</a></li>
+<li><a href="decisions/0015-records-are-hidden-during-a-blind-second-look.html">Decision 0015 — Records are hidden during a blind second look</a></li>
+<li><a href="decisions/0016-terrain-requests-never-wait-for-elevation-and-tiles-draw-on-threads-of-their-own.html">Decision 0016 — Terrain requests never wait for elevation and tiles draw on threads of their own</a></li>
+<li><a href="decisions/0036-the-map-puts-findings-first-and-record-counts-are-a-choice.html">Decision 0036 — The map puts findings first, and record counts are a choice</a></li>
+<li><a href="decisions/0047-the-build-contract-s-choices-that-no-other-record-explains-are-kept-as-one-record-a-point-for-each.html">Decision 0047 — The build contract’s choices that no other record explains are kept as one record, a point for each</a>, point 17</li>
+<li><a href="decisions/0063-the-coarse-zooms-of-the-terrain-are-made-ahead-of-time-and-shown-under-the-sharp-tiles.html">Decision 0063 — The coarse zooms of the terrain are made ahead of time and shown under the sharp tiles</a>, point 2, the coarse stand-in</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../docs/architecture/interface.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../docs/architecture/terrain.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../docs/architecture/interface.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../docs/architecture/terrain.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

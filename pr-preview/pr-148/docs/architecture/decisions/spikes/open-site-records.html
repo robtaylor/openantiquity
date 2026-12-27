@@ -1,0 +1,465 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Is there an open, storable index of known archaeological sites for each… - OpenAntiquity (pull request 148)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../../../css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../../../docs/scripts/site-9c71e0c2.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../../../searchindex-8fa72c09.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../../../toc-12d9bb1a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">OpenAntiquity (pull request 148)</h1>
+
+                    <div class="right-buttons">
+                        <a href="https://github.com/robtaylor/openantiquity" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="spike--is-there-an-open-storable-index-of-known-archaeological-sites-for-each-uk-nation"><a class="header" href="#spike--is-there-an-open-storable-index-of-known-archaeological-sites-for-each-uk-nation">Spike — Is there an open, storable index of known archaeological sites for each UK nation?</a></h1>
+<p><strong>Status:</strong> Resolved (2026-11-10) — PARTIAL; Scotland, Wales and Northern Ireland each published an open national site index, but England published none and only Cornwall and York of its 83 local records carried an explicit OGL on the dataset itself, and Cornwall’s still needed confirmation</p>
+<h2 id="question"><a class="header" href="#question">Question</a></h2>
+<p>Does each UK nation publish an index of known archaeological sites that Field Club may download and store, under a licence that permits it?</p>
+<h2 id="why-this-is-in-question"><a class="header" href="#why-this-is-in-question">Why this is in question</a></h2>
+<p>Decision 0007 sets an access mode for every source: bulk (stored), live (queried by the browser) or deeplink. The first question about any finding is whether the place is already recorded. If every nation published an open index, all sources could be bulk and the map could answer from its own database. If none did, the answer would have to come from live queries and links. The decision needed to know which nations were in which position, and what England’s alternatives were.</p>
+<h2 id="approach"><a class="header" href="#approach">Approach</a></h2>
+<p>The research pass of 2026-11-10 surveyed designation registers, national site indexes and local Historic Environment Records (HERs). It had four inputs: one report on England, one on Scotland, Wales and Northern Ireland, and two follow-ups, one on England’s undesignated site records and one on reuse of the Archaeology Data Service (ADS) catalogue. Where a follow-up disagreed with an earlier report, this record gives the follow-up and says so.</p>
+<ul>
+<li><strong>Q1.</strong> Does each nation publish a national site index under an open licence?
+<ul>
+<li>Step 1: Find the national record of each nation and read its licence and attribution text.</li>
+<li>Step 2: Download or query a sample and count the records.</li>
+</ul>
+</li>
+<li><strong>Q2.</strong> Where the national index is not open, which other routes exist for England?
+<ul>
+<li>Step 1: Classify all 83 English HERs by whether they offer bulk data, a public query service, record pages only, or nothing online.</li>
+<li>Step 2: Compute the share of England’s area that each class covers, from the HER boundary polygons.</li>
+<li>Step 3: Read the licence of each route, including the ADS catalogue API and the relaunched Heritage Gateway.</li>
+</ul>
+</li>
+<li><strong>Q3.</strong> Can the ADS catalogue be harvested, and on what terms?
+<ul>
+<li>Step 1: Read the ADS terms, metadata policy, website terms and deposit agreement.</li>
+<li>Step 2: Test paging at one request per second on a bounded area.</li>
+</ul>
+</li>
+</ul>
+<p>The pass sent no request form or email, and the two draft letters it wrote were not sent. It stopped two lines of work. It did not retry trove.scot with a browser-like User-Agent, which the permission system blocked as bot-check circumvention. It stopped querying the Greater London HER after three automated requests, once it had read that site’s terms.</p>
+<h2 id="decision-matrix"><a class="header" href="#decision-matrix">Decision matrix</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Outcome</th><th>Means</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>No nation has an open index</td><td>Everything is live or a link</td><td>Decision 0007 would have made every source live or deeplink.</td></tr>
+<tr><td>All four nations have one</td><td>Everything can be stored</td><td>Decision 0007 would have been a single bulk rule. Resolves YES.</td></tr>
+<tr><td>Three nations have one, England has designations only</td><td>Three nations answer from the database, England needs a mixed approach</td><td>Decision 0007 accepted with three modes. Resolves PARTIAL.</td></tr>
+<tr><td>A closed source had an open copy elsewhere</td><td>The licence could be taken from the copy</td><td>Rejected as a route. See the ADS findings.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The result was the third row.</p>
+<h2 id="findings"><a class="header" href="#findings">Findings</a></h2>
+<p>All observations were made on 2026-11-10 unless a different date is given.</p>
+<h3 id="position-by-nation"><a class="header" href="#position-by-nation">Position by nation</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Nation</th><th>National site index</th><th>Licence</th><th>Records</th><th>Stored?</th></tr>
+</thead>
+<tbody>
+<tr><td>Scotland</td><td>HES National Record of the Historic Environment points, formerly Canmore</td><td>Open Government Licence v3.0</td><td>314,598 terrestrial and 25,913 maritime</td><td>Yes</td></tr>
+<tr><td>Wales</td><td>RCAHMW National Monuments Record of Wales, via DataMapWales</td><td>Open Government Licence v3.0</td><td>112,894 terrestrial and 8,612 maritime</td><td>Yes</td></tr>
+<tr><td>Northern Ireland</td><td>HED Sites and Monuments Record</td><td>UK Open Government Licence v3.0</td><td>18,521</td><td>Yes</td></tr>
+<tr><td>England</td><td>None. Historic England Research Records, formerly the NRHE, held 354,740 records on Heritage Gateway only</td><td>Not open</td><td>354,740</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+<p>England’s designations were open. The National Heritage List for England and the Aerial Investigation and Mapping data were published under Open Government Licence v3.0.</p>
+<h3 id="scotland"><a class="header" href="#scotland">Scotland</a></h3>
+<ul>
+<li>2026-11-10: the nightly zip <code>Canmore_Points.zip</code> held 314,598 terrestrial points, last modified 2026-11-09 23:01 GMT, and <code>Canmore_Maritime</code> held 25,913. The <code>LICENCE</code> field read “Open Government Licence” on all 314,598 rows. Evidence: https://inspire.hes.scot/AtomService/DATA/Canmore_Points.zip</li>
+<li>2026-11-10: the open layer was an index only. It carried names, classifications, grid reference and URL, with no description text and no polygons. Terrestrial accuracy was nearest 1 m for 165,836, 10 m for 108,877, 100 m for 30,236, 1 km for 8,416 and general location for 1,233. <code>ARCHAEOLOG</code> was Y on 174,142 rows. The ISO metadata inside the zip said “UK Open Government Licence” and linked to the Non-Commercial Government Licence, while the portal terms and the row field said OGL. Evidence: https://portal.historicenvironment.scot/termsandconditions</li>
+<li>2026-11-10: the designations service held scheduled monuments 8,076, listed buildings 67,478, conservation areas 670, gardens and designed landscapes 371, battlefields 40, historic marine protected areas 27 and World Heritage Sites 10. Pagination was not supported, so paging used <code>where=FID&gt;N</code>. Evidence: https://inspire.hes.scot/arcgis/rest/services/HES/HES_Designations/MapServer/5</li>
+<li>2026-11-10: Canmore was retired and every path returned a 301 to <code>www.trove.scot</code>. trove.scot returned 403 with an Azure WAF JavaScript challenge to curl and to WebFetch. The NRHE Areas polygon download link returned 404 and its licence was recorded in the catalogue as “UK Open Government Licence” with attribution worded for OGL v1.0. Not tested: the NRHE Areas download and any trove.scot page. Evidence: https://www.trove.scot/</li>
+<li>2026-11-10: Scottish local HERs were mostly not open. The Improvement Service Spatial Hub copy was “Restricted” and needed an auth key. PastMap showed council layers but gave no reuse rights. Dundee, Fife and Inverclyde contributed nothing to PastMap.</li>
+<li>2026-11-10: the earlier report said no Scottish council HER was open. The follow-up found that to be wrong in one case. Stirling Council published 5,744 HER points, with the terms “open to use, you do not have to apply or ask for permission, but you do have to adhere to the terms of the Open Government Licence, the Ordnance Survey, Historic Environment Scotland… or equivalent terms.” Aberdeenshire exposed 38,285 polygons but reserved copyright for “personal research only”. Highland allowed free private or commercial research use but forbade circulation without written consent, and no Highland data service was found. Falkirk had 2,175 points and Dumfries and Galloway 17,365 points with attribution-only or unstated terms. Evidence: https://services-eu1.arcgis.com/cECIr59LclpO818r/arcgis/rest/services/open_data_historic_environment_records_sites/FeatureServer/0</li>
+<li>2026-11-10: the Scottish Radiocarbon Index had 952 points and no stated licence.</li>
+</ul>
+<h3 id="wales"><a class="header" href="#wales">Wales</a></h3>
+<ul>
+<li>2026-11-10: the DataMapWales WFS served Cadw scheduled monuments (4,239 features, 26 MB in 5 s), listed buildings (30,110), registered parks and gardens (385) and historic landscapes (58), with <code>Access-Control-Allow-Origin: *</code>. The NMRW terrestrial layer held 112,894 points, layer updated 2026-02-12, and the maritime layer 8,612. Evidence: https://datamap.gov.wales/geoserver/ows</li>
+<li>2026-11-10: Cadw’s metadata read “There are no use restrictions on this data. Recipients may re-use, reproduce, disseminate this data free of charge in any format or medium, provided they do so accurately, acknowledging both the source and copyright”. Its attribution wording included the date the recipient received the data. Evidence: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM</li>
+<li>2026-11-10: the Cadw conservation areas (531), World Heritage Sites (12), guardianship monuments (133) and a Woodland Opportunity Map historic layer (48,841) carried no licence statement in their metadata. Heneb’s Archwilio page listed two of them as OGL, which was not the publisher’s own statement. The protected wrecks layer (6) carried the Cadw wording.</li>
+<li>2026-11-10: RCAHMW’s legal page said “Site data held on Coflein, the Historic Wales portal and Data Map Wales is freely available under the Open Government Licence.” Its archive material was under the Non-commercial Government Licence or third-party copyright. Coflein had no public API, and its robots.txt carried ai-train=no and disallowed named AI crawlers including ClaudeBot. Evidence: https://coflein.gov.uk/en/legals</li>
+<li>2026-11-10: the Welsh HER, Archwilio, was restricted. Its terms said data “shall not be passed to a third party without written consent”, for information and research only, not for commercial projects. Evidence: https://archwilio.org.uk/wp/?page_id=801</li>
+<li>2026-11-10: the RCAHMW battlefields inventory site did not connect.</li>
+</ul>
+<h3 id="northern-ireland"><a class="header" href="#northern-ireland">Northern Ireland</a></h3>
+<ul>
+<li>2026-11-10: the HED FeatureServer held 14 layers, refreshed monthly, with the service note “Current update published 3rd November 2026”. SMR had 18,521 points, historic buildings 15,884, industrial heritage 15,788, defence heritage 4,611, battle sites 324 and scheduled zones 2,099. The OpenDataNI GeoJSON of the SMR was 7,215,463 bytes, in Irish Grid with shapefile-truncated field names and a dated filename. Evidence: https://services2.arcgis.com/BdBkthNLO9mzGAMO/arcgis/rest/services/Historic_Environment_Division_GIS_Data/FeatureServer</li>
+<li>2026-11-10: 1,709 SMR records were “Unlocated” but still had point geometry. The historic buildings layer held 6,183 “Record Only” and 491 “D1 Record Only” entries beside the listed ones. HED called scheduled zones “an indicative dataset only”.</li>
+<li>2026-11-10: the Archaeological Investigations service (3,271 points, 3,377 extents) was publicly reachable. HED said it “is not currently available through via our web service or as a standalone download”. The earlier report advised asking before use.</li>
+<li>2026-11-10: the NISMR detail pages redirected to a disclaimer page on first visit.</li>
+</ul>
+<h3 id="england-designations-and-mapped-features"><a class="header" href="#england-designations-and-mapped-features">England: designations and mapped features</a></h3>
+<ul>
+<li>2026-11-10: the National Heritage List for England FeatureServer had 11 layers, updated daily, Open Government Licence v3.0, <code>access-control-allow-origin: *</code>. Counts were listed building points 379,685, scheduled monuments 20,006, parks and gardens 1,721, battlefields 47, protected wrecks 57 and World Heritage Sites 27. Pages were capped at 2,000, so the report preferred the Open Data Hub bulk download, which returned a verified 45,322,240-byte GeoPackage of 20,006 scheduled monuments. Only 10,080 of 379,685 listed-building polygons were real footprints. The rest were about 2.5 m placeholder triangles. Evidence: https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/National_Heritage_List_for_England_NHLE_v02_VIEW/FeatureServer</li>
+<li>2026-11-10: the open data carried no description text, only a hyperlink to the list entry on historicengland.org.uk.</li>
+<li>2026-11-10: the Aerial Investigation and Mapping service held 498,295 detailed-mapping polygons, 197,372 monument extents and 163 project areas, under Open Government Licence v3.0. By <code>LAYER</code> it counted DITCH 164,310, BANK 114,319, RIDGE_AND_FURROW_AREA 69,157, RIDGE_AND_FURROW_ALIGNMENT 63,192, STRUCTURE 41,833, EXTENT_OF_FEATURE 32,428 and SCARP_SLOPE_EDGE 13,056. Coverage was project areas only, so an empty area meant unmapped. Evidence: https://services-eu1.arcgis.com/ZOdPfBS3aqqDYPUQ/arcgis/rest/services/HE_AIM_data/FeatureServer</li>
+<li>2026-11-10: other open Historic England layers were Conservation Areas (8,749 of about 10,000), Heritage at Risk 2026 (4,989 polygons), Research Spatial Reports (13,543 points), HER boundaries (83), de-designated sites (2,733), Greater London Archaeological Priority Areas (981) and Turning the Plough 2 (2,030). Natural England published undesignated historic parklands (4,517) and the national 250 m historic landscape characterisation grid (2,111,346 cells) under Open Government Licence v3.0.</li>
+<li>2026-11-10: the Aerial Photo Explorer footprint layers, 468,176 obliques and 103,185 verticals, had no stated licence. Their ArcGIS items had empty licence fields and per-record copyright text. The hand-drawn National Mapping Programme raster tiles carried “© Historic England 2023”, with <code>exportTilesAllowed</code> false, and Historic England said the raster mapping was not available for download. Service names carried dates and would rotate.</li>
+<li>2026-11-10: the Historic England licence wording came from a Wayback capture dated 2026-02-01, because the live page returned 403 to curl. Required statements were “© Historic England [year]” and, for spatial data, “Contains Ordnance Survey data © Crown copyright and database right [year].” The currency statement that Historic England recommended began “The Historic England Data contained in this material was obtained on [date].” Evidence: https://web.archive.org/web/20260201214649/https://historicengland.org.uk/terms/website-terms-conditions/open-data-hub/</li>
+</ul>
+<h3 id="england-the-national-record-of-undesignated-sites"><a class="header" href="#england-the-national-record-of-undesignated-sites">England: the national record of undesignated sites</a></h3>
+<ul>
+<li>2026-11-10: no open bulk NRHE dataset existed on the Open Data Hub or data.gov.uk. The public route was Heritage Gateway, as “Historic England Research Records”, 354,740 records. Historic England licensed terrestrial NRHE records to HERs under Open Government Licence v3.0 through the NRHE-to-HERs project, with 13 HERs complete and 12 in progress. Marine records moved to the Marine HER in September 2025. The portal said “the NRHE will not be actively updated or maintained”. Evidence: https://nrhe-to-her.esdm.co.uk/licensing-copyright</li>
+<li>2026-11-10: the follow-up read the same fact as a policy question. Publication of the NRHE terrestrial extract was a choice for Historic England and not a rights problem, except for third-party quotations inside descriptions. No Historic England statement or FOI response on public release was found in two web searches. As HERs accession their records, Historic England removes them from the national dataset, and those HERs were mostly not open.</li>
+<li>2026-11-10: Heritage Gateway was relaunched on 16 September 2026 inside historicengland.org.uk. The earlier report had put the move at around September 2026. It held 1,299,728 records from 37 HER datasets plus Historic England research records (354,740) and the National Trust (70,805). 25 HERs that were on the old site were not yet on the new one. The FAQ said “We anticipate adding more than 20 datasets during this financial year”, with a target of 95% coverage for HER monument records in England in 2027. Evidence: https://historicengland.org.uk/listing/heritage-gateway/help/</li>
+<li>2026-11-10: Heritage Gateway’s terms read “Heritage Gateway records are not authorised for commercial reuse of the information and should not be used for legal or planning purposes.” The earlier report quoted the record conditions as “for information use only. It must not be reused commercially or used for legal or planning purposes.” All historicengland.org.uk pages returned 403 with a Cloudflare challenge to curl, with either a generic or a Chrome user agent. No published API was found. The site’s internal search endpoint was reached from an open browser page only, and a bounding-box query to it was blocked by the session’s permission system and not retried. Whether map search returns coordinates was not tested.</li>
+<li>2026-11-10: legacy <code>heritagegateway.org.uk</code> links returned a 301 to the new site. Legacy NRHE links (<code>resourceID=19191</code>) redirected to a text search on the old UID. Legacy HER profile links dropped to the generic home page. The redirect responses were readable server-side. The coordinate-search link pattern came from archived HTML and was not exercised live.</li>
+<li>2026-11-10: SHINE, the Selected Heritage Inventory for Natural England, could not be obtained as a dataset. It was available per holding through portals keyed on a Single Business Identifier. The Forestry Commission’s opportunity map for new woodland (552,503 polygons, Open Government Licence v3.0) showed about 7.45 million ha of England as “No SHINE supplied”.</li>
+</ul>
+<h3 id="england-the-83-historic-environment-records"><a class="header" href="#england-the-83-historic-environment-records">England: the 83 Historic Environment Records</a></h3>
+<ul>
+<li>2026-11-10: the 83 HER boundary polygons summed to 132,940 km2. The follow-up classed them as in the table below. Class shares are of that area.</li>
+</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Class</th><th>HERs</th><th>Share of area</th><th>Members</th></tr>
+</thead>
+<tbody>
+<tr><td>Bulk, licence to confirm for two</td><td>3</td><td>7.5%</td><td>Cornwall and Isles of Scilly, City of York, Lincolnshire</td></tr>
+<tr><td>Live, public query service</td><td>15</td><td>16.0%</td><td>Bath and North East Somerset, Bristol, City of Lincoln, Dartmoor, Devon, Exmoor, Gloucestershire, North Somerset, Somerset, South Gloucestershire, Wiltshire and Swindon, Wolverhampton and Walsall, Worcester City, and Merseyside and Yorkshire Dales through ADS only</td></tr>
+<tr><td>Deeplink</td><td>53</td><td>68.2%</td><td>Record pages only</td></tr>
+<tr><td>Closed</td><td>12</td><td>8.3%</td><td>Greater London, whose terms prohibit automated use and deep links, and 11 with no public online record found</td></tr>
+</tbody>
+</table>
+</div>
+<p>The per-HER table was at <code>research/followup-england-undesignated-site-records/data/her_table.csv</code> in the research scratchpad. The 11 “no public online record found” were classed on absence. The follow-up did not open each HER’s Heritage Gateway profile or council site, so some may have a viewer it missed. Hampshire and Surrey were classed deeplink without verification, because their sites refused curl.</p>
+<ul>
+<li>2026-11-10: openly licensed HER data covered 2.94% of England’s area strictly (Cornwall 3,636 km2 and York 272 km2, together 3,908 km2). With Lincolnshire it covered 7.50% (9,975 km2), and with Exmoor 8.02% (10,668 km2). Machine-readable coverage under any licence was 23.5% (18 HERs, 31,190 km2). The earlier report had listed Cornwall, York and Exmoor as clearly open and Lincolnshire as conflicting. The follow-up found conflicts on Cornwall and Exmoor as well, so its figures are the later ones.</li>
+<li>2026-11-10: licence conflicts needing a human decision. Cornwall’s INSPIRE metadata said “Contains public sector information licensed under the Open Government Licence v3.0”, while its ArcGIS Online item for the same records granted a “non-exclusive, royalty free revocable licence solely to view the licensed data for non-commercial purposes”. Lincolnshire’s licence field and rights URL said OGL v3, while its description said the data “should not be used in any commercial sense or as evidence to form any decisions relating to the Historic Environment”. OGL permits commercial use, so the two could not both hold. Exmoor’s OGL appeared only in Bristol’s catalogue for the Know Your Place copy. North Somerset’s copy was catalogued as “Public Sector End User Licence”. Evidence: https://data.lincolnshire.gov.uk/dataset/monuments</li>
+<li>2026-11-10: Cornwall held 78,387 monument points, 2,909 lines and 50,804 polygons, 9,706 events, and 321,335 lines plus 523,276 polygons of aerial mapping. Its server sent no CORS header. Its data.gov.uk metadata was dated 2020-09-29. Evidence: https://map.cornwall.gov.uk/arcgis/rest/services/inspire/inspire_historic/MapServer</li>
+<li>2026-11-10: York’s monuments came to 3,507 points in the Hub GeoJSON of 1.4 MB, under OGL v3.0 with the Ordnance Survey derived-data exemption. The follow-up counted 3,555 monument points, 3,648 lines and 2,459 areas on the service. York completed its NRHE transfer in July 2020, with 4,568 records amended or added, so its open data already carried NRHE content. Evidence: https://opendata.arcgis.com/datasets/3f0de3422ec343e498d6d7699c114858_3.geojson</li>
+<li>2026-11-10: Lincolnshire’s CSV held 42,867 rows in the earlier report and 42,927 rows, 41,649 with coordinates, in the follow-up. The fields were ID, name and grid coordinates only. The follow-up wins. The file was cp1252 encoded and its URL changed with each release.</li>
+<li>2026-11-10: the Know Your Place server at <code>maps2.bristol.gov.uk</code> exposed queryable HER layers for ten areas with CORS, among them Devon (49,473 points and 71,369 polygons), Wiltshire (32,920), Somerset (37,380) and Exmoor (12,322). Bristol’s metadata gave Exmoor “Open Government Licence”, North Somerset “Public Sector End User Licence” and Bristol “GIS User Agreement for external use”. Devon and Gloucestershire were blank. All were flagged <code>freetouse=false</code> in the earlier report. Service names carried years. Gloucestershire’s layer was a 2017 snapshot with “update not planned”. Evidence: https://maps2.bristol.gov.uk/server2/rest/services/ext/</li>
+<li>2026-11-10: Durham’s Keys to the Past service held 66,210 points with no licence stated, while its copyright page said “You may not resell, sub-license or distribute any of the content in any form”. The Peak District service advertised Create, Update and Delete to anonymous users and exposed internal file paths. Its write access was not tested.</li>
+<li>2026-11-10: the Greater London HER’s terms said “You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping” and “nor may you create a link to any part of GLHER Online other than the home page”. The follow-up sent three automated requests before reading them and stopped.</li>
+</ul>
+<h3 id="archaeology-data-service-catalogue"><a class="header" href="#archaeology-data-service-catalogue">Archaeology Data Service catalogue</a></h3>
+<ul>
+<li>2026-11-10: the ADS Data Catalogue API returned JSON with CORS <code>*</code>. It was undocumented, with parameters read from the front-end bundle and the EUPL-1.2 backend source. Page size was capped at 50 and <code>page</code> times <code>size</code> at 10,000. About 350 requests at one per second saw no throttling. bbox order was north, west, south, east. Evidence: https://archaeologydataservice.ac.uk/data-catalogue-api/api/search</li>
+<li>2026-11-10: it held 2,469,603 records. The earlier report quoted 4,168,691, which the follow-up found to be the whole ARIADNE index. The ADS-published share was 1,061,169. NRHE site and monument records numbered 309,769 in the earlier report and 309,810 in the follow-up. The follow-up wins.</li>
+<li>2026-11-10: licences by publisher partitioned the catalogue exactly. Open were 1,288,195 records (52.2%): British Museum copy of the Portable Antiquities Scheme 902,750 “CC-BY”, Historic Environment Scotland 334,636 OGL v3, Historic England wrecks 50,641 OGL v3 and 144 ADS records CC BY 4.0. Non-commercial or no-derivatives were 120,753 (4.9%): RCAHMW 118,452 “CC BY NC ND”, Manx National Heritage 1,916 “CC-BY-NC” and Northern Ireland wrecks 383. ADS Terms covered 1,060,652 (42.9%), which included every record unique to ADS. The pass marked these as accurate to within a few hundred and not as a census.</li>
+<li>2026-11-10: no England site or event record was open except wrecks. The ADS Terms group held the NRHE (309,810), the Excavation Index (167,820 events), 106,728 reports, the HER copies, Defence of Britain (20,173) and England’s Rock Art (2,103). The open copies of Portable Antiquities Scheme and Historic Environment Scotland records were stale: newest issue dates were 2022-05-12 and 2022-05-27.</li>
+<li>2026-11-10: the ADS Terms of Use and Access said “The data must not be sold or supplied to a third party.” and “The data should only be used for teaching, learning, and research purposes.” The licence was granted “for valid not-for-profit teaching and research purposes, providing the copyright owners are acknowledged”, and “Anyone wishing to use the catalogue for any other purpose must contact the ADS to seek permission.” Research funded commercially was allowed, and a commercial product was not. Evidence: https://archaeologydataservice.ac.uk/about/policies/use-access-to-data/ads-terms-of-use-and-access/</li>
+<li>2026-11-10: ADS gave three licences for its metadata. Its Metadata Policy said “all ADS metadata is distributed under a Creative Commons Zero (CC0)”. Its website terms said discovery metadata was under “CC BY 4.0 unless otherwise stated”. Each catalogue record carried <code>accessRights</code> of ADS Terms, and the catalogue guide said that field “indicates the permitted access and reuse of the metadata”. Whether ADS or the depositor held the rights in NRHE and HER inventories was unresolved. The deposit agreement of July 2025 let ADS sublicense metadata, but older deposits, among them the NRHE in 2004 and HERs from 2001 to 2013, might sit under different agreements.</li>
+<li>2026-11-10: the terms also asked that work building on the material be distributed “in the public domain”. The summary box and the binding text conflicted on redistribution. The meaning of “public domain” was not defined.</li>
+<li>2026-11-10: the catalogue’s licence label was unreliable for reports. Of 109,833 report DOIs in DataCite, 5,980 were CC BY 4.0, 19 other Creative Commons and 520 OGL, about 6,500 or 6% open. The catalogue labelled them ADS Terms. 50,641 English wrecks were tagged country “Isle of Man”.</li>
+<li>2026-11-10: the NRHE copy was of unknown age. Every record carried <code>issued</code> 2004-09-15, and the collection text still cited the retired PastScape site. The Excavation Index was last issued 2020-06-08.</li>
+<li>2026-11-10: bulk routes other than the API did not work. The ADS OAI-PMH targets returned 404. The ADS SPARQL site returned “This website is currently under maintenance”. Zenodo held no catalogue dump. The ARIADNE SPARQL endpoint needed a D4Science login and was not tested. DataCite was the only working bulk route, at 146,930 DOIs under CC0, but it covered DOIs only and 14,393 had a point. Rate limit was 3,000 requests per 5 minutes per IP. Evidence: https://api.datacite.org/dois?client-id=bl.ads</li>
+<li>2026-11-10: a harvest test around Rutland found bounding-box partitioning complete and duplicate-free. A 900-record cell and its two halves returned 900, 843 and 519 unique ids with no duplicates across pages. 462 ids appeared in both halves. 2,448,763 of 2,469,603 records had geometry, and the other 20,840 needed a non-spatial partition. There was no date filter. Default paging had no tiebreaker, so stability beyond what was observed was not guaranteed.</li>
+<li>2026-11-10: the follow-up read the terms as consistent with browser-direct live query for a free non-commercial tool, since each user obtained records from ADS’s own server and the service never held them. It called this an interpretation and not an ADS statement. A tool run for profit would fall outside the licence even with no cache.</li>
+<li>2026-11-10: map mode (<code>mapq=true</code>) returned up to 500 marker records when the viewport held that many or fewer, and otherwise a geohash-7 grid capped at the 5,000 busiest cells and not clipped to the bounding box. In a Midlands test the buckets covered 26,560 of 169,904 centroids.</li>
+<li>2026-11-10: ADS archive pages (<code>/archives/view/</code>) returned 403 with a Cloudflare challenge to curl. The API was not blocked. Defence of Britain and England’s Rock Art had point records in the API. Rural Settlement of Roman Britain had one collection-level record only. Defence of Britain was not tested for download.</li>
+<li>2026-11-10: the ADS follow-up drafted a permission request to ADS and the England follow-up drafted one to Historic England. Neither was sent. The ADS draft asked which licence governs catalogue records, whether caching is allowed, whether ADS would supply an export, whether “public domain” allows CC0 or CC BY 4.0, whether browser-direct query is acceptable, and whether a donation-funded service counts as not-for-profit.</li>
+</ul>
+<h3 id="other-record-sources"><a class="header" href="#other-record-sources">Other record sources</a></h3>
+<ul>
+<li>2026-11-10: the National Trust Heritage Records Online held “over 97,717” records. Its terms allowed personal reference only and said “You must not link to the Site for commercial purposes without our written agreement.” No open National Trust heritage dataset was found. NT record identifiers (<code>NTSMR-MNA</code>) could be read from the ADS catalogue.</li>
+<li>2026-11-10: Church of England church locations (15,757 open, 3,402 closed) were “supplied on a not for profit basis” with the notice “© Church of England, Data Services, 2026”. Church Heritage Record pages gave no licence and carried the NHLE list entry number.</li>
+<li>2026-11-10: the Isle of Man HER (17,843 resources) and Jersey HER (11,508) both ran Arches with public JSON search endpoints. Manx terms were “personal, educational, non-commercial use only”, and Jersey showed “All Rights Reserved”. No online Guernsey HER was found.</li>
+<li>2026-11-10: <code>planning.data.gov.uk</code> had been down since 6 November 2026, though its bulk files still served. It was a secondary copy of Historic England data.</li>
+<li>2026-11-10: the Defence of Britain archive download page could not be read, so its licence and format were not tested.</li>
+</ul>
+<h3 id="sources-and-suggested-use"><a class="header" href="#sources-and-suggested-use">Sources and suggested use</a></h3>
+<p>Reuse class and access mode follow Decision 0004 and Decision 0007. Where a publisher blocks scripts or forbids harvesting, the suggested mode is deeplink whatever its licence. The suggestions come from the research reports. Nothing was built.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>Reuse class</th><th>Suggested access mode</th><th>Licence and attribution as recorded</th></tr>
+</thead>
+<tbody>
+<tr><td>HES NRHE points, designations and designation zips</td><td>open</td><td>bulk</td><td>Open Government Licence v3.0. “Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and [database right] (year), licensed under the Open Government Licence v3.0.”</td></tr>
+<tr><td>HES NRHE Areas polygons</td><td>open, unconfirmed</td><td>none until a person downloads it in a browser</td><td>catalogue says OGL v1.0 wording</td></tr>
+<tr><td>trove.scot record pages</td><td>link_only</td><td>deeplink</td><td>not machine-readable; blocks scripts</td></tr>
+<tr><td>HES Historic Land-use Assessment</td><td>link_only, End User Licence</td><td>deeplink</td><td>excluded from OGL in the portal terms</td></tr>
+<tr><td>Scottish Radiocarbon Index</td><td>link_only, licence not stated</td><td>deeplink</td><td>copyrightText “HES”</td></tr>
+<tr><td>Stirling Council HER</td><td>open</td><td>bulk</td><td>terms quoted above; attribution “Stirling Council”</td></tr>
+<tr><td>Aberdeenshire, Falkirk, Dumfries and Galloway HER services</td><td>link_only, terms reserve copyright or are unstated</td><td>live, as the research suggested for Aberdeenshire</td><td>Falkirk: “Copyright Falkirk Council, contains Ordnance Survey data © Crown copyright and database right (year)”</td></tr>
+<tr><td>Highland HER, WoSAS, Spatial Hub HER</td><td>link_only</td><td>deeplink</td><td>Spatial Hub “Restricted”</td></tr>
+<tr><td>Cadw designations and NMRW, via DataMapWales</td><td>open</td><td>bulk</td><td>Cadw: “Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw), DATE [the date that you received the data from Cadw], licensed under the Open Government Licence http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/”. NMRW: “This site data is from the National Monuments Record of Wales (NMRW), produced by the Royal Commission on the Ancient and Historical Monuments of Wales (RCAHMW). © Crown Database Right: RCAHMW, licensed under the Open Government Licence 3.0.”</td></tr>
+<tr><td>Cadw conservation areas, World Heritage Sites, guardianship</td><td>open, claimed second-hand</td><td>bulk after Cadw confirms</td><td>no publisher statement</td></tr>
+<tr><td>Coflein pages, Cadw report pages</td><td>link_only</td><td>deeplink</td><td>Coflein robots.txt opts out of AI use</td></tr>
+<tr><td>Archwilio, Welsh HER</td><td>link_only</td><td>deeplink</td><td>“shall not be passed to a third party without written consent”</td></tr>
+<tr><td>NI HED FeatureServer and OpenDataNI downloads</td><td>open</td><td>bulk</td><td>UK Open Government Licence v3.0. “Historic Environment Division, Department for Communities” with the standard OGL acknowledgement</td></tr>
+<tr><td>NI Archaeological Investigations service</td><td>link_only, not released</td><td>none until HED confirms</td><td>not covered by the OGL statement</td></tr>
+<tr><td>NI record pages and map viewer</td><td>link_only</td><td>deeplink</td><td>Crown copyright; disclaimer page first</td></tr>
+<tr><td>NHLE, AIM, Conservation Areas, Heritage at Risk, Research Spatial Reports, HER boundaries, de-designated sites, Turning the Plough</td><td>open</td><td>bulk</td><td>Open Government Licence v3.0. “© Historic England [year]. Contains Ordnance Survey data © Crown copyright and database right [year].” Turning the Plough: “© Gloucestershire County Council and Historic England”</td></tr>
+<tr><td>Natural England historic parklands and NHLC grid</td><td>open</td><td>bulk</td><td>“© Natural England 2025, Contains historical maps provided by the National Library of Scotland, © Historic England 2025 Contains Ordnance Survey data © Crown copyright and database right 2025” for parklands</td></tr>
+<tr><td>Historic England aerial photo footprints</td><td>link_only, licence not stated</td><td>live, as the research suggested, with the per-record Copyright field shown</td><td>per-record Copyright field</td></tr>
+<tr><td>NMP hand-drawn raster tiles</td><td>link_only, unconfirmed</td><td>deeplink</td><td>“© Historic England 2023”</td></tr>
+<tr><td>Heritage Gateway and Historic England Research Records</td><td>link_only</td><td>deeplink</td><td>“not authorised for commercial reuse”; blocks scripts</td></tr>
+<tr><td>historicengland.org.uk record pages</td><td>link_only</td><td>deeplink</td><td>Cloudflare challenge</td></tr>
+<tr><td>Cornwall HER</td><td>open, licence to confirm</td><td>bulk after one-line written confirmation</td><td>“Contains public sector information licensed under the Open Government Licence v3.0”</td></tr>
+<tr><td>City of York HER</td><td>open</td><td>bulk</td><td>“© Crown copyright and database rights 2016 Ordnance Survey 100020818” and the OGL acknowledgement of City of York Council</td></tr>
+<tr><td>Lincolnshire HER</td><td>non_commercial until confirmed</td><td>bulk after written confirmation</td><td>“Lincolnshire Historic Environment Record (HER), Lincolnshire County Council” and “Contains OS data © Crown copyright and database right [year]”</td></tr>
+<tr><td>Exmoor HER</td><td>open, unconfirmed</td><td>live until confirmed</td><td>“This record includes National Record of the Historic Environment Information provided by Historic England on [date] licensed under the Open Government Licence” for NRHE-derived records</td></tr>
+<tr><td>Know Your Place HER layers, Dartmoor, Wiltshire, Wolverhampton and Walsall</td><td>link_only, no open licence</td><td>live</td><td>per source HER</td></tr>
+<tr><td>ADS Data Catalogue API, ADS-terms records</td><td>non_commercial, ADS Terms of Use and Access</td><td>live</td><td>depositor, “Archaeology Data Service (distributor)” and a link; “Data copyright © Historic England” for the NRHE</td></tr>
+<tr><td>ADS archive pages</td><td>link_only</td><td>deeplink</td><td>Cloudflare challenge</td></tr>
+<tr><td>DataCite records, prefix 10.5284</td><td>open, CC0</td><td>bulk</td><td>none required; cite DOIs</td></tr>
+<tr><td>National Trust Heritage Records</td><td>link_only</td><td>deeplink</td><td>no extraction without written permission</td></tr>
+<tr><td>Church of England church points</td><td>non_commercial</td><td>live</td><td>“© Church of England, Data Services, 2026”</td></tr>
+<tr><td>Greater London HER, Isle of Man HER, Jersey HER</td><td>link_only</td><td>deeplink, home page only for London</td><td>London bars deep links beyond the home page</td></tr>
+</tbody>
+</table>
+</div>
+<p>Suggested use, from the research reports:</p>
+<ul>
+<li>Bulk-ingest the three national indexes first: HES zips, the DataMapWales WFS and the NI HED FeatureServer. That was roughly 340,000, 160,000 and 76,000 records.</li>
+<li>Load Scotland from the nightly zips and not the 1,000-row REST pages. Wales takes one WFS request per layer. NI takes the FeatureServer, or the OpenDataNI files resolved through CKAN each run.</li>
+<li>Keep each source’s native coordinates beside WGS84 geometry and carry its positional-accuracy field. About 13% of Scottish NRHE points were located to 100 m or worse.</li>
+<li>Store the exact attribution string, licence and retrieval date per source. Cadw’s wording needs the date received.</li>
+<li>In England, bulk-ingest Historic England’s open layers, then Cornwall and York. Ask Cornwall and Lincolnshire for one-line confirmation of their licences first.</li>
+<li>Query the Know Your Place and other HER services live, with the HER’s name and a record link on each result, and ask each HER for permission to cache. Start with Exmoor and Devon.</li>
+<li>Use the ADS catalogue as the interim NRHE layer by live browser query only, with nothing stored. Ingest DataCite for reports. Do not take Portable Antiquities Scheme, Canmore or Historic England wreck records from ADS, because the copies are stale snapshots.</li>
+<li>Link, and do not crawl, Heritage Gateway, trove.scot, Coflein, the National Trust and the Church Heritage Record.</li>
+<li>Show coverage per HER area as indexed, live, link only or no public record.</li>
+<li>Write to Historic England asking for an OGL extract of the NRHE terrestrial records, and to ADS with the draft questions. Ask the Peak District authority to fix its open write access.</li>
+<li>Decide a policy for precise locations of undesignated sites. Publishers warned against uses that could damage sites.</li>
+<li>Show every HER’s disclaimer that online data is not a substitute for a formal HER search.</li>
+<li>Re-run the England survey in spring 2027.</li>
+</ul>
+<h3 id="not-tested"><a class="header" href="#not-tested">Not tested</a></h3>
+<ul>
+<li>Whether the Heritage Gateway map search returns coordinates, and what its Download button exports.</li>
+<li>The NRHE Areas download and any trove.scot page, both behind a script challenge.</li>
+<li>The Defence of Britain download.</li>
+<li>Write access on the Peak District service.</li>
+<li>CORS for the Bristol, Durham, York, Natural England, Forestry Commission and Church of England services in the earlier report. The follow-up recorded the Know Your Place server as CORS-enabled.</li>
+<li>About 70 of the 83 HERs were not examined individually in the earlier report. The follow-up classified all 83 but opened only some of the 11 “no public online record” profiles.</li>
+<li>The Portable Antiquities Scheme was not assessed in these inputs.</li>
+</ul>
+<h2 id="outcome"><a class="header" href="#outcome">Outcome</a></h2>
+<p>Scotland, Wales and Northern Ireland each published an open national index of known sites under the Open Government Licence, with 314,598, 112,894 and 18,521 terrestrial records, so those three could be stored. England had no such index. Its designations and aerial-mapped features were open, but its 354,740 research records were only on Heritage Gateway, which forbade commercial reuse and blocked scripts. Of England’s 83 local HERs, only Cornwall and York carried an explicit OGL on the dataset itself, and Cornwall’s still needed confirmation. Together they covered 2.94% of the country, and 15 more offered public query services with unstated or restrictive licences. The ADS catalogue gave a live route to England’s undesignated sites under terms for not-for-profit research and teaching, and ADS contradicted itself on the metadata licence. The answer is PARTIAL.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../../../docs/architecture/decisions/spikes/open-lidar-elevation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/platform-duties-and-age.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../../../docs/architecture/decisions/spikes/open-lidar-elevation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../../../docs/architecture/decisions/spikes/platform-duties-and-age.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../../../mark-09e88c2c.min.js"></script>
+        <script src="../../../../searcher-09f2665d.js"></script>
+
+        <script src="../../../../clipboard-1626706a.min.js"></script>
+        <script src="../../../../highlight-abc7f01d.js"></script>
+        <script src="../../../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
